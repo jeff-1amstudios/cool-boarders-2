@@ -159,7 +159,7 @@ typedef struct SoundBankFileRecord {
 
 /* Queue commands: 0/1 select automatic voices, larger values are voice masks. */
 typedef struct SoundCommand {
-    unsigned long command;
+    volatile unsigned long command;
     unsigned char sample_index;
     unsigned char volume;
     unsigned short pitch;
@@ -536,13 +536,13 @@ typedef struct DisplayPositions {
     int xy[4][2];
 } DisplayPositions;
 
-extern void func_8001507C(DRAWENV *draw, DISPENV *disp);
-extern unsigned char *func_8001514C(unsigned long *ot, unsigned char *packet,
+extern void InitializeLoadingBuffers(DRAWENV *draw, DISPENV *disp);
+extern unsigned char *DrawAnimatedGlyphs(unsigned long *ot, unsigned char *packet,
     SpriteTexture *texture, int mode, int delay, int x, int y,
     unsigned char *text, int count, int frame);
-extern SPRT *func_800129E8(unsigned long *ot, SPRT *packet, short x, short y,
+extern SPRT *AppendColoredSprite(unsigned long *ot, SPRT *packet, short x, short y,
     SpriteTexture *texture, CVECTOR *color, int semitransparent);
-extern unsigned char *func_800130F0(unsigned long *ot, unsigned char *packet, RECT *texture,
+extern unsigned char *DrawRightAlignedNumber(unsigned long *ot, unsigned char *packet, RECT *texture,
     unsigned short clut, int x, int y, unsigned int number, int max_digits, CVECTOR *color);
 
 /* File-index tables copied by the two-player asset loader. */
@@ -641,5 +641,120 @@ typedef struct PadCalibration {
     short buttonDeadZone;
     short buttonRange;
 } PadCalibration;
+
+
+typedef struct GameInitials { unsigned char bytes[4]; } GameInitials;
+typedef struct GameScore {
+    unsigned int value;
+    GameInitials name;
+    unsigned char flags;
+    unsigned char character;
+    unsigned short unused;
+} GameScore;
+typedef struct GameRecord {
+    unsigned int header[3];
+    GameScore time[3];
+    GameScore score[3];
+    GameScore trick[3];
+    unsigned int value;
+    unsigned char name[34];
+    unsigned char extra_name[34];
+} GameRecord;
+typedef struct GameResult {
+    GameScore scores[3];
+    unsigned char name[34];
+    unsigned char extra_name[34];
+} GameResult;
+typedef struct GameProgress {
+    GameScore scores[3];
+    unsigned int value;
+    unsigned char name[34];
+    unsigned char extra_name[34];
+} GameProgress;
+typedef struct GameEntry {
+    GameInitials name;
+    unsigned short a, b, c, unused;
+    unsigned int value;
+} GameEntry;
+typedef struct GamePlayerSettings {
+    short rider, board, variant, board_option, extra;
+} GamePlayerSettings;
+
+
+typedef struct GameCourseRecord {
+    unsigned short value;
+    short unknown_02;
+    short flag;
+    unsigned char data[2][2][34];
+    short state;
+    int word_90;
+    short values[10];
+} GameCourseRecord;
+
+/* Shared runtime save/selection state at 0x800570C8 (0xEF0 bytes). */
+typedef struct GameState {
+    GamePlayerSettings players[2];
+    short selection;
+    short unknown_16;
+    int mode;
+    short options[8];
+    CardGameSettings settings;
+    CardAudioSettings audio;
+    int selected_record;
+    int unknown_54;
+    int unknown_58;
+    GameCourseRecord courses[8];
+    GameRecord records[10];
+    GameResult results[3];
+    GameProgress progress;
+    GameEntry entries[3];
+} GameState;
+
+extern GameState gGameState;
+
+/* Canonical resident storage shared by all images. */
+extern short gCourseScoreThresholds[8];
+extern unsigned char * gEventMenuLabels[13];
+extern DiscFileRecord gDiscFileRecords[];
+extern FileReadRequest gSharedReadRequests[20];
+extern volatile unsigned short gSoundTransferStatus;
+extern SoundTransferBank gSoundTransferBanks[2];
+extern CardAudioSettings gCardAudioSettings;
+extern void *gSoundDiscTransfer;
+extern SoundCommand gSoundCommands[16];
+extern PadCalibration gPadCalibration;
+
+
+/* Shared declarations for authored storage objects. */
+extern unsigned char gLoadingPulseText[0x4/sizeof(unsigned char)];
+extern unsigned char gCardSavingText[0xf/sizeof(unsigned char)];
+extern short gCourseFileVariants[8];
+extern int gNextSampleVoice;
+extern volatile SoundBankFileRecord gSoundBankFiles[66];
+extern int gRumbleTimers[2];
+extern short gCourseScoreLimits[30];
+extern unsigned char gNameAlphabet[0x31/sizeof(unsigned char)];
+extern int gRankingPoints[8];
+extern int gSerialReadHandle;
+
+extern int gDiscReadStartFrame;
+extern int gDiscReadSector;
+extern volatile int gDiscSectorCallbacks;
+extern volatile int gDiscReadErrors;
+extern volatile int gDiscReadRetries;
+extern int gDiscQueueTail;
+extern volatile int gDiscQueueHead;
+extern int gCdPlaylist[10];
+extern unsigned char gCdAudioResult[8];
+extern CdlLOC gCdAudioCurrentPosition;
+extern CdlLOC gCdAudioPendingPosition;
+extern CdlLOC gCdTrackEnd;
+extern int gCdEndSector;
+extern int gCdPlaybackMode;
+extern int gCdPlaylistIndex;
+extern int gCdFadeStep;
+extern int gCdFadeVolume;
+extern CdlLOC gCdPlaybackPosition;
+extern int gCdResumeMode;
 
 #endif

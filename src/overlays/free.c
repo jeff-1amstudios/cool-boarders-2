@@ -1,114 +1,99 @@
 #include "free.h"
 
-extern int func_8001F378(void *allocation);
-extern int D_800570E0;
-extern void func_8007B2D8(void *effects);
-extern void func_8007A218(void);
+extern int FreeHeapBlock(void *allocation);
+extern void FreeFreeTrail(void *effects);
+extern void FreeFreeSkyRings(void);
 
-extern void *func_8001F1A0(int size);
-extern FreeEffects *func_8007A78C(int count, CVECTOR *color);
-extern void func_8007B250(FreeEffects *effects);
+extern void *AllocateFromHeapStart(int size);
+extern FreeEffects *FreeAllocateTrail(int count, CVECTOR *color);
+extern void FreeResetTrail(FreeEffects *effects);
 extern void func_80064D78(void *a, void *b, int player, int special);
-extern void func_80079408(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch);
-extern short *D_800A3C14;
-extern CVECTOR D_8009618C;
-extern FreeObject *D_800A39C8[];
-extern void *D_8009DE68[];
-extern unsigned char D_8009DEF4[];
-extern GsOT_TAG *D_800A28BC;
-extern GsOT_TAG *D_800A28C0;
-extern int *D_800A28DC;
-extern short D_800A28EC;
-extern unsigned char D_800981C0[];
-extern unsigned char D_800981C1[];
-extern unsigned char D_800981C2[];
-extern short D_8009823C[];
-extern short D_8009823E[];
+extern void FreeCreateSkyRings(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch);
+extern short *gFreeSelection;
+extern CVECTOR gFreeTrailColor;
+extern FreeObject *gFreePlayers[];
+extern GsOT_TAG *gFreeFirstOrderingTableTags;
+extern GsOT_TAG *gFreeSecondOrderingTableTags;
+extern int *gFreeRunWorkspace;
+extern short gFreeCourseColorIndex;
 
-extern PACKET *D_800A28D0[2];
-extern GsOT D_800A2894[2];
-extern GsOT *D_800A3BC4;
+extern PACKET *gFreePacketBuffers[2];
+extern GsOT gFreeOrderingTables[2];
+extern GsOT *gFreeActiveOrderingTable;
 
-extern unsigned int D_8009827C;
+extern unsigned int gFreeRunAccumulator;
 
-extern int D_8009DE64;
+extern int gFreeRunVSyncInterval;
 
-extern PACKET *D_80058ACC;
-extern TILE D_800A28F0;
-extern DR_MODE D_800A2910;
-extern void func_80094DF4(GsOT_TAG *tag, DR_MODE *mode);
+extern PACKET *gPacketCursor;
+extern TILE gFreeAdditiveFadeTile;
+extern DR_MODE gFreeAdditiveDrawMode;
+extern void FreeAppendDrawModeCopy(GsOT_TAG *tag, DR_MODE *mode);
 
-extern TILE D_800A2900;
-extern DR_MODE D_800A291C;
+extern TILE gFreeSubtractiveFadeTile;
+extern DR_MODE gFreeSubtractiveDrawMode;
 
-extern int D_80058E10;
-extern int D_80058E18;
-extern DVECTOR D_800A28C4;
-extern short D_800A28C8;
-extern short D_800A28CA;
-extern short D_800A28CC;
-extern short D_800A28CE;
+extern int gScreenWidth;
+extern int gScreenHeight;
+extern DVECTOR gFreeViewCenter;
+extern short gFreeFirstClipX;
+extern short gFreeFirstClipY;
+extern short gFreeViewWidth;
+extern short gFreeViewHeight;
 
-extern void func_8005EE68(GsOT *ot, FreeObject *object, int from, int to);
-extern int func_8005D684(GsOT *ot, int player, int from, int to, int mode);
-extern void func_80080E90(void);
-extern void func_8005DAB0(GsOT *ot, int player, RECT *clip,
+extern void FreeDrawPlayerHud(GsOT *ot, FreeObject *object, int from, int to);
+extern int FreeRenderPlayerView(GsOT *ot, int player, int from, int to, int mode);
+extern void FreeScrollCourseTexture(void);
+extern void FreeAppendViewportTile(GsOT *ot, int player, RECT *clip,
                           unsigned char r, unsigned char g, unsigned char b);
-extern void func_80016748(void);
-extern void func_80016AEC(void);
-extern unsigned char D_800981BC[];
-extern unsigned char D_800981BD[];
-extern unsigned char D_800981BE[];
+extern void ProcessVoiceQueue(void);
+extern void FlushSoundQueue(void);
 
-extern void func_8005EB6C();
+extern void FreeDrawRunHud();
 extern void func_800601D8(FreeObject *object);
 extern void func_80060244(FreeObject *object, int state);
 extern int func_8006174C(FreeObject *object, int changing);
-extern void func_8005DC14(GsOT *ot, short *state, VECTOR *position, int mode, int value);
-extern int func_8005DB70(int mode, int value);
+extern void FreeDrawScene(GsOT *ot, short *state, VECTOR *position, int mode, int value);
+extern int FreeResolvePlayerMode(int mode, int value);
 extern void func_80079634(GsOT *ot, void *scratch, int value);
 extern void func_8007A30C(GsOT *ot, int x, int y, int z, int mode, void *scratch, int changing);
 extern void func_8007ACD0(GsOT *ot, void *effects, void *transform);
-extern void func_8005E430(GsOT *ot, FreeObject *object, int player);
-extern void func_8005E7A4(GsOT *ot, FreeObject *object);
-extern unsigned short D_8009DE24;
-extern SVECTOR D_8009DE40;
-extern int D_80097DB8;
-extern int D_800A2928;
+extern void FreeDrawPlayerObjects(GsOT *ot, FreeObject *object, int player);
+extern void FreeDrawPlayerEffects(GsOT *ot, FreeObject *object);
+extern SVECTOR gFreeScreenScale;
+extern int gFreeScratchOffset;
+extern int gFreePlayerViewFlags;
 
-extern int D_800A28D8;
-extern int D_800A2940;
-extern MATRIX D_80058E20;
-extern FreeRenderEntry *D_800A39A0;
-extern int D_800A3C1C;
+extern int gFreeSceneDrawCount;
+extern int gFreeHighlightedSceneIndex;
+extern MATRIX gIdentityMatrix;
+extern FreeRenderEntry *gFreeRenderEntries;
+extern int gFreeSceneDepthLimit;
 extern void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
                           int index, int fifth, int sixth, int seventh,
                           int mode, int ninth);
 
-extern int D_80097DB4;
-extern long D_8009DE50;
-extern void func_8005EA10(FreeObject *player);
-extern void func_8006B938(GsOT *ot, FreeObject *player, unsigned int shift);
+extern int gFreeObjectDepthShift;
+extern void FreeUpdateObjectAttributes(FreeObject *player);
+extern void FreeDrawSurfaceMarker(GsOT *ot, FreeObject *player, unsigned int shift);
 
-extern PACKET *func_8007F95C(GsOT *ot, int value, PACKET *cursor, int shift);
-extern void func_80081660(void);
-extern void func_8008174C(void);
-extern void func_8008180C(void *data);
-extern short D_80096158;
-extern short D_8009615A;
-extern unsigned int D_800983E0;
-extern void *D_800A3BE4;
+extern PACKET *FreeDrawCourseQuad(GsOT *ot, int value, PACKET *cursor, int shift);
+extern void FreeScrollUpperTexture(void);
+extern void FreeScrollLowerTexture(void);
+extern void FreeCycleTextureFrames(void *data);
+extern unsigned int gFreeCourseEffectIndex;
+extern void *gFreeCourseTextureData;
 
-extern void func_80081400(GsOT *ot, int kind, int active, int index,
+extern void FreeDrawEffectObject(GsOT *ot, int kind, int active, int index,
                           int *position, int shift, u_long *scratch);
 
 extern int func_8007E820(int value, short angle, int active, int mode, int extra);
 
-extern int func_8006B8D0(GsOT *ot, int mode, int value, int changing, int extra);
+extern int FreeSlideHudIcon(GsOT *ot, int mode, int value, int changing, int extra);
 extern void func_8006C870(GsOT *ot, int kind, void *state, int changing, int value);
 extern void func_8006C818(GsOT *ot, int kind, void *state, int changing, int value);
 extern void func_8006CE9C(GsOT *ot, void *state, int changing, int value);
-extern void func_8006C8FC(GsOT *ot, void *state, int changing);
+extern void FreeDrawAnimatedBackground(GsOT *ot, void *state, int changing);
 extern void func_8006C1E4(GsOT *ot, void *entry, void *state, int changing, int value);
 extern void func_8006CF2C(GsOT *ot, void *state, int changing, int value, int extra);
 extern int func_8006BBA8(GsOT *ot, void *state, int changing, FreeObject *object,
@@ -117,428 +102,389 @@ extern void func_8006CB5C(GsOT *ot, void *times, int count, FreeScoreEntry *entr
                           int entry_count, int x, int y, int mode, int penalty);
 extern void func_8006BF8C(GsOT *ot, FreeTelemetry *entry, void *state_data,
                           int direction, int changing, int extra);
-extern short D_800A28E0;
+extern short gFreeViewMode;
 
-extern void func_8006C7DC(GsOT *ot, void *state, int changing);
+extern void FreeDrawAnimatedBanner(GsOT *ot, void *state, int changing);
 extern void func_8006C8C0(GsOT *ot, void *state, int changing);
-extern void func_8006B7FC(GsOT *ot, unsigned int value, int mode, int extra);
-extern void func_8006B850(GsOT *ot, int changing);
-extern int D_8009DE58;
+extern void FreeDrawHudDigits(GsOT *ot, unsigned int value, int mode, int extra);
+extern void FreeDrawConditionalHudIcon(GsOT *ot, int changing);
+extern int gFreeGameplayMode;
 
-extern int func_8006B6A8(GsOT *ot, FreePlayerRenderStateView *player,
+extern int FreeDrawDistanceIndicator(GsOT *ot, FreePlayerRenderStateView *player,
                          unsigned int mask, int first, int second);
 
-extern int D_80098280[10];
+extern int gFreeCourseTargetTimes[10];
 
-extern int func_80066A3C(int *position, int mode);
-extern void func_80063B60(FreeSpawnPlayerView *player);
-extern void func_800600B8(FreeSurfaceState *surface, short mode, int value, int x, int y, int z);
-extern void func_8005FA9C(void *render, FreeSpawn *spawn, int *reset);
-extern int func_8007F7BC(short side, short first, short second, VECTOR *position, short reverse);
-extern int func_8006A788(FreeSpawnPlayerView *player, int entry, short x, short y, short z);
-extern void func_80063EE4(FreeSpawnPlayerView *player, int mode, int direction);
-extern void func_80064484(void *player, int forward_order);
+extern int FreeApplyRiderTuning(int *position, int mode);
+extern void FreeInitializePlayerCamera(FreeSpawnPlayerView *player);
+extern void FreeInitializeMotionState(FreeSurfaceState *surface, short mode, int value, int x, int y, int z);
+extern void FreeCopySetupValues(void *render, FreeSpawn *spawn, int *reset);
+extern int FreeGetPathPosition(short side, short first, short second, VECTOR *position, short reverse);
+extern int FreePlacePlayerOnSurface(FreeSpawnPlayerView *player, int entry, short x, short y, short z);
+extern void FreeSetStartPosition(FreeSpawnPlayerView *player, int mode, int direction);
+extern void FreeResetPlayerState(void *player, int forward_order);
 
-extern int D_800A292C[];
-extern int *D_800A39B8;
-extern int *D_800A3998;
-extern int D_8009DE5C;
+extern int *gFreeTargetCheckpointTimes;
+extern int *gFreeCourseValues;
+extern int gFreeRunState;
 
-extern int func_8006C5DC(FreeScoreEntry *entry, char *text, int mode);
+extern int FreeFormatTrickName(FreeScoreEntry *entry, char *text, int mode);
 extern int func_80089B44(int event, int first, int second, int time,
                           int total, int score, int *splits, unsigned int best,
                           char *text_a, char *text_b);
 
 extern int func_8008D0F4(int mode);
 
-extern int func_80015F68(void);
-extern void func_800172B8(void);
+extern int AcquireSoundFlag(void);
+extern void PauseCdAudio(void);
 
-extern int func_80015F98(void);
-extern void func_800173C0();
+extern int ReleaseSoundFlag(void);
+extern void ResumeCdAudio();
 
-extern long D_800A3C18;
-extern long D_800A3C20;
+extern long gFreeGeomOffsetX;
+extern long gFreeGeomOffsetY;
 
 extern void func_8009431C(int *destination, int *source);
-extern long func_800935AC(short x, short z);
+extern long FreeGetPlanarLength(short x, short z);
 
-extern VECTOR D_80096254;
+extern VECTOR gFreeDefaultPoseRotation;
 
-extern int D_80096284;
-extern int D_80096288;
-extern int D_8009628C;
-extern void func_80070414(FreeSurfaceMotionState *surface, VECTOR *position);
+extern int gFreeSurfaceForceY;
+extern int gFreeSlowSurfaceForceY;
+extern int gFreeAlternateSurfaceForceY;
+extern void FreeGetSurfacePosition(FreeSurfaceMotionState *surface, VECTOR *position);
 
-extern int func_80070A7C(FreeSurfaceMotionState *surface, int heading);
+extern int FreeCalculateSlopeAlongHeading(FreeSurfaceMotionState *surface, int heading);
 
-extern int D_80096290;
-extern int D_80096294;
+extern int gFreeBaseAcceleration;
+extern int gFreeAlternateAcceleration;
 
-extern void func_800945FC(SVECTOR *source, SVECTOR *destination);
+extern void FreeRotateShortVector(SVECTOR *source, SVECTOR *destination);
 
-extern FreeAllocationCounts *D_800A2954;
-extern FreeAllocationEntries *D_800A2958;
-extern GsDOBJ2 *D_800A39BC;
-extern GsCOORDINATE2 *D_800A3BD0;
-extern FreeSnapshot *D_800A2960;
-extern FreeSnapshot *D_800A2968;
-extern FreeSnapshot *D_800A296C;
-extern FreeSnapshot *D_800A2970;
+extern FreeAllocationCounts *gFreeAllocationCounts;
+extern FreeAllocationEntries *gFreeAllocationEntries;
+extern GsDOBJ2 *gFreeSceneObjects;
+extern GsCOORDINATE2 *gFreeSceneCoordinateArray;
+extern FreeSnapshot *gFreeFirstSnapshotSource;
+extern FreeSnapshot *gFreeSecondSnapshotSource;
+extern FreeSnapshot *gFreeFirstSnapshot;
+extern FreeSnapshot *gFreeSecondSnapshot;
 
-extern unsigned int D_800A399C;
-extern unsigned int D_800A3BF8;
-extern unsigned int D_800A3C00;
-extern unsigned int D_800A3C58;
-extern unsigned int D_800A3BF0;
-extern unsigned int D_800A3BF4;
-extern char *D_800A3BD4;
-extern char D_80096308[30];
+extern unsigned int gFreeAnimationFlags;
+extern unsigned int gFreeRecordFrame;
+extern unsigned int gFreeRecordIndex;
+extern unsigned int gFreeRecordCounter;
+extern unsigned int gFreeRecordOffset;
+extern unsigned int gFreeRunFrameOrTime;
+extern char *gFreeActiveRecordPath;
+extern char gFreeRecordPath[30];
 
-extern FreeLightingTable D_80096328;
-extern GsF_LIGHT D_800A3B90[3];
-extern int D_800A3DB8;
+extern FreeLightingTable gFreeCourseLighting;
+extern GsF_LIGHT gFreeCourseLights[3];
+extern int gFreeSpecialAttributesEnabled;
 
-extern int D_800A3DB0;
+extern int gFreeCameraClipParameter;
 
-extern FreeStartOffsets D_80096400;
-extern FreeStartOffsets D_800964C0;
+extern FreeStartOffsets gFreeStartOffsetsX;
+extern FreeStartOffsets gFreeStartOffsetsZ;
 
-extern FreeObjectCourseValues D_80096580;
-extern FreeObjectSpeeds D_800965A0;
-extern FreeObjectLimits D_80096820;
-extern FreeObjectPercentages D_80096960;
-extern FreeObjectEntry D_800982F4[];
-extern int D_800983E4;
+extern FreeObjectCourseValues gFreeRiderCourseValues;
+extern FreeObjectSpeeds gFreeRiderSpeeds;
+extern FreeObjectLimits gFreeRiderLimits;
+extern FreeObjectPercentages gFreeRiderPercentages;
+extern int gFreeRiderCourseIndex;
 
-extern BpAnimationFrame *func_80095198(unsigned int frame_index, BpAnimationFrame *frame,
+extern BpAnimationFrame *FreeApplyAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
-extern GsCOORDINATE2 *func_80065038(BpAnimationState *state, GsCOORDINATE2 *parent,
+extern GsCOORDINATE2 *FreeBuildAnimationHierarchy(BpAnimationState *state, GsCOORDINATE2 *parent,
                                     int offset, int extent);
 
 extern void func_800651EC(GsDOBJ3 *object, int value);
 
-extern void func_800139C4(unsigned char *buffer);
-extern void func_80013A20(unsigned char *data);
-extern RECT D_800969B8;
-extern RECT D_800969C0;
-extern RECT D_800969C8;
-extern RECT D_800969D0;
+extern void ReverseByteBlocks(unsigned char *buffer);
+extern void ReverseNibbleBlocks(unsigned char *data);
+extern RECT gFreeFirstRiderImage;
+extern RECT gFreeSecondRiderImage;
+extern RECT gFreeFirstRiderDetail;
+extern RECT gFreeSecondRiderDetail;
 
-extern const BpCourseSoundBanks D_800969D8;
-extern const BpCourseSoundBanks D_800969E8;
-extern const BpModeSoundBanks D_800969F8;
-extern void func_80066790(int first_bank, int second_bank);
-extern void func_80016804(void);
+extern void FreeLoadSoundBanks(int first_bank, int second_bank);
+extern void ResetSoundQueue(void);
 
-extern void func_80015FC8(void);
+extern void ResetSoundPlayback(void);
 /* The resident routine stores mode as an unsigned byte. This call passes -1
    in the full argument register. */
-extern void func_80016010();
-extern int func_80016220(void);
+extern void BeginSoundBankLoad();
+extern int PollSoundBankLoad(void);
 
-extern BpAnimationFrame *func_80095C14(unsigned int frame_index, BpAnimationFrame *frame,
+extern BpAnimationFrame *FreeApplyAlternateAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
 
-extern unsigned char D_800984D8[];
-extern unsigned char D_800984D9[];
-extern unsigned char D_800984DA[];
-extern unsigned char D_800984DB[];
-extern unsigned char D_800984DC[];
-extern unsigned char D_800984DD[];
-extern unsigned char D_800984DE[];
-extern unsigned char D_800984DF[];
-extern unsigned char D_800984E0[];
-extern signed char D_800984E1[];
 
-extern int func_80070320(VECTOR *position, int start, FreeSurfaceMotionState *surface, int mode);
+extern int FreeFindConnectedSurface(VECTOR *position, int start, FreeSurfaceMotionState *surface, int mode);
 
-extern int func_80016A24(unsigned long voice_bit, int sample_index);
+extern int QueueVoiceSample(unsigned long voice_bit, int sample_index);
 
-extern int D_800983E8[13];
-extern short D_8009841C[16];
-extern short D_8009843C[9];
-extern void func_8006AE5C(FreeTelemetry *state);
-extern int func_8006AEEC(FreeTelemetry *state);
+extern int gFreeTrickScoreTable[13];
+extern short gFreeSpeedBonuses[16];
+extern void FreeCombineTrickBonuses(FreeTelemetry *state);
+extern int FreeSumTrickBonuses(FreeTelemetry *state);
 
-extern FreeInputAlias D_8009844C[5];
-extern short D_8009844E[9];
-extern unsigned short D_8009DE32;
-extern unsigned short D_8009DE34;
-extern unsigned short D_8009DE36;
-extern unsigned short D_8009DE38;
+extern FreeInputAlias gFreeMoveAliases[5];
 
-extern unsigned short D_8009DE1C;
-extern unsigned short D_8009DE1E;
-extern unsigned short D_8009DE20;
-extern unsigned short D_8009DE22;
-extern unsigned short D_8009DE26;
-extern int func_8006B3FC(FreeResetEntry *entry, int amount,
+extern int FreeAdjustInputOffset(FreeResetEntry *entry, int amount,
                         unsigned int positive, unsigned int negative, unsigned int held);
 
-extern POLY_FT4 D_800A29E0;
-extern char D_80096A7C[9];
-extern char D_800A2A08[9];
-extern int D_800A2A18;
-extern int D_800A3BDC;
+extern POLY_FT4 gFreeHudPolygon;
+extern char gFreeHudTimeTemplate[9];
+extern char gFreeHudTimeText[9];
+extern int gFreeHudPolygonState;
+extern int gFreeHudPolygonFrame;
 
-extern int func_80093604(short x, short z);
-extern int func_800777E4(GsOT_TAG *tag, int value, int x, int y);
-extern void func_80076948(GsOT_TAG *tag, int x, int y);
+extern int FreeGetFixedPlanarLength(short x, short z);
+extern int FreeDrawDistanceDigits(GsOT_TAG *tag, int value, int x, int y);
+extern void FreeDrawDistanceIcon(GsOT_TAG *tag, int x, int y);
 
-extern int func_80077628(GsOT_TAG *ot, int value, int x, int y, int digits);
+extern int FreeDrawFixedDigits(GsOT_TAG *ot, int value, int x, int y, int digits);
 
-extern int D_80098564;
-extern int D_80098568;
-extern void func_80076E4C(GsOT *ot);
+extern int gFreeHudIconVisible;
+extern int gFreeHudIconTimer;
+extern void FreeDrawStatusIcon(GsOT *ot);
 
-extern void func_80076DF4(GsOT *ot, int x, int y);
+extern void FreeDrawPositionedIcon(GsOT *ot, int x, int y);
 
-extern SVECTOR D_80096A88;
-extern MATRIX D_80058EE0;
+extern SVECTOR gFreeMarkerVertex;
+extern MATRIX gViewMatrix;
 
-extern FreeScoreLabels D_80096B38;
-extern char D_80096B70[7];
-extern int D_800A3BE0;
-extern void func_80093F0C(GsOT_TAG *ot, int font, char *text, int x, int y, int mode);
+extern FreeScoreLabels gFreeScoreLabels;
+extern char gFreeScoreLineFormat[7];
+extern int gFreeDigitFont;
+extern void FreeDrawTextAt(GsOT_TAG *ot, int font, char *text, int x, int y, int mode);
 
-extern char D_80096C30[10];
-extern char D_80096C3C[10];
-extern char D_80096C48[4];
-extern char D_80096C4C[5];
-extern char *D_8009856C[];
-extern char *D_800985A0[];
+extern char gFreeFakiePrefix[10];
+extern char gFreeBacksidePrefix[10];
+extern char gFreeDegreesFormat[4];
+extern char gFreeTrickConnector[5];
 
-extern PACKET *func_8007B2F8(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+extern PACKET *FreeAppendAnimatedBanner(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
-extern PACKET *func_8007BA30(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+extern PACKET *FreeAppendAnimatedBackground(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
-extern int D_800A2A20;
-extern int D_800A2A24;
-extern BpCoursePoint *D_800A2A28[2];
-extern int D_800A2A30[2];
-extern BpCoursePoint D_800985BC[2];
-extern BpCoursePoint D_800985E4[5];
-extern BpCoursePoint D_80098648[6];
-extern BpCoursePoint D_800986C0[3];
-extern BpCoursePoint D_800986FC[4];
-extern BpCoursePoint D_8009874C[2];
+extern int gFreeCoursePointTolerance;
+extern int gFreeCoursePointListCount;
+extern BpCoursePoint *gFreeCoursePointLists[2];
+extern int gFreeCoursePointCounts[2];
+extern BpCoursePoint gFreeCoursePointsA[2];
+extern BpCoursePoint gFreeCoursePointsB[5];
+extern BpCoursePoint gFreeCoursePointsC[6];
+extern BpCoursePoint gFreeCoursePointsD[3];
+extern BpCoursePoint gFreeCoursePointsE[4];
+extern BpCoursePoint gFreeCoursePointsF[2];
 
-extern int func_80070EE8(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
+extern int FreeProjectOntoSegment(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
 
 extern int func_8006FC1C(FreeCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
                          SVECTOR *hit_start, SVECTOR *hit_end, int mode);
-extern void func_80073A08(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface);
+extern void FreeDeflectPlayerVelocity(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern void func_800730A0(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
 extern int func_8006E9B8(VECTOR *position, int entry, FreeSurfaceMotionState *surface, int mode);
 
-extern FreeBoundaryPoint *D_800A2A38;
-extern FreeBoundaryEdge *D_800A2A3C;
-extern unsigned short D_800A2A40;
-extern unsigned short D_800A2A44;
+extern FreeBoundaryPoint *gFreeCourseVertices;
+extern FreeBoundaryEdge *gFreeCourseEdges;
+extern unsigned short gFreeCourseVertexCount;
+extern unsigned short gFreeCourseEdgeCount;
 
-extern FreeCourseRecord D_80098774[][2];
-extern int D_800A2A48;
-extern int D_800A2A4C;
-extern int D_800A2A50;
-extern int D_800A2A54;
-extern FreeCourseRecord *D_800A2A58;
-extern int D_800A3BC8;
-extern int D_800A3BD8;
-extern int D_800A3BE8;
-extern void func_80072918(void);
+extern FreeCourseRecord gFreeCourseStatusTable[][2];
+extern int gFreeCollisionCooldown;
+extern int gFreeCollisionState;
+extern int gFreeLastCollisionIndex;
+extern int gFreeCollisionFlags;
+extern FreeCourseRecord *gFreeCourseStatus;
+extern int gFreePlayerHeading;
+extern int gFreeFirstCourseTrigger;
+extern int gFreeSecondCourseTrigger;
+extern void FreeClearCollisionCache(void);
 
-extern int D_800A2A5C;
-extern int D_800A2A60[64];
+extern int gFreeCollisionCacheCount;
+extern int gFreeCollisionCache[64];
 
-extern unsigned short D_8009DE3A;
-extern short D_800A39D0;
-extern unsigned int func_8007621C(void);
-extern unsigned int func_800762D0(unsigned int buttons);
-extern void func_8007403C(FreeTransitionPlayer *player, int animation, int mode, int extent);
-extern void func_8008107C(short mode);
-extern void func_80094724(SVECTOR *rotation);
-extern void func_800761FC(void);
+extern short gFreeCoursePaletteIndex;
+extern unsigned int FreeReadBothControllers(void);
+extern unsigned int FreeIgnoreButtons(unsigned int buttons);
+extern void FreeStepPlayerSequence(FreeTransitionPlayer *player, int animation, int mode, int extent);
+extern void FreeUpdateCoursePalette(short mode);
+extern void FreeSetRotationAngles(SVECTOR *rotation);
+extern void FreeResetInputState(void);
 
 extern void func_8006D294(FreeSurfaceMotionPlayer *player);
-extern void func_8007A8A0(FreeEffects *effects, int x, int y, int z, int active);
+extern void FreeUpdateTrail(FreeEffects *effects, int x, int y, int z, int active);
 
-extern unsigned char D_800A3C10;
+extern unsigned char gFreeSubtractiveIntensity;
 
-extern int D_800A2B60;
+extern int gFreeTransitionCounter;
 
-extern short D_800987F4[10][348];
-extern int D_8009A324[16][3];
-extern BpCourseStartSelection D_800A2B68;
+extern int gFreeCourseValueTables[16][3];
+extern BpCourseStartSelection gFreeCourseStartSelection;
 
-extern void func_80075720(FreeScoreEntry *entry);
-extern FreePlaybackRecord *D_800A3C04;
+extern void FreeResetRunScore(FreeScoreEntry *entry);
+extern FreePlaybackRecord *gFreeSavedPlayback;
 
-extern void func_80076048(FreeFramePlayer *player, int value);
+extern void FreeUpdateRecoveryPose(FreeFramePlayer *player, int value);
 
-extern unsigned int D_800A2B70;
-extern int D_800A3D64;
-extern int D_800A3D68;
+extern unsigned int gFreeControllerState;
+extern int gFreeFirstControllerState;
+extern int gFreeSecondControllerState;
 
-extern unsigned int func_8001B320(int port, unsigned char *state);
-extern unsigned char D_800A2B74[];
+extern unsigned int ReadController(int port, unsigned char *state);
 
-extern SPRT *D_800A2BC0;
-extern DR_MODE *D_800A2BC4;
-extern void func_8007670C(int index, int texture_x, int texture_y,
+extern SPRT *gFreeHudSprites;
+extern DR_MODE *gFreeHudDrawModes;
+extern void FreeConfigureHudSprite(int index, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int x, int y, int blend);
 
-extern void func_80094D70(GsOT_TAG *tag, SPRT *sprite);
+extern void FreeAppendSpriteCopy(GsOT_TAG *tag, SPRT *sprite);
 
-extern void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y);
-extern void func_8001EC68(int value);
+extern void InitializeTextureState(int texture_x, int texture_y, int clut_x, short clut_y);
+extern void SetTextureMode(int value);
 
-extern void func_80077174(int index, int texture_x, int texture_y, int clut_x,
+extern void FreeConfigureDigitSprite(int index, int texture_x, int texture_y, int clut_x,
                           int clut_y, int width, int height,
                           int display_width, int display_height, int mode);
-extern void func_800772B4(POLY_GT4 *polygon, int texture_x, int texture_y,
+extern void FreeConfigureTexturedQuad(POLY_GT4 *polygon, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int display_width, int display_height);
-extern POLY_GT4 D_800A2BD4;
+extern POLY_GT4 gFreeGaugeQuad;
 
-extern int D_800A3BEC;
-extern void func_800942C8(int font, int translucent, unsigned char red,
+extern int gFreeHudFont;
+extern void FreeSetFontStyle(int font, int translucent, unsigned char red,
                           unsigned char green, unsigned char blue);
 
-extern SPRT *D_800A2BC8;
-extern DR_MODE *D_800A2BCC;
-extern DVECTOR *D_800A2BD0;
+extern SPRT *gFreeDigitSprites;
+extern DR_MODE *gFreeDigitDrawModes;
+extern DVECTOR *gFreeDigitSizes;
 
-extern int D_800A39E8;
-extern FreeHudFontInit D_800A39F0[8];
+extern int gFreeFontCount;
+extern FreeHudFontInit gFreeFonts[8];
 
-extern void func_80093D00(GsOT_TAG *tag, int font);
+extern void FreeAppendFontDrawMode(GsOT_TAG *tag, int font);
 
 #include "free_digits.h"
 
 extern void func_8007856C(GsOT *ot, int x, int y, unsigned int time);
-extern char D_800972E0[4];
+extern char gFreePointsSuffix[4];
 
 #include "free_variable_digits.h"
 
-extern SVECTOR *D_800A2C08;
-extern unsigned char D_800A2C0C;
-extern unsigned char D_800A2C0D;
-extern unsigned char D_800A2C0E;
+extern SVECTOR *gFreeSkyVertices;
+extern unsigned char gFreeSkyRed;
+extern unsigned char gFreeSkyGreen;
+extern unsigned char gFreeSkyBlue;
 
-extern int D_800A39A8;
-extern BpRandomPoint *D_800A3BC0;
+extern int gFreeRandomPointCount;
+extern BpRandomPoint *gFreeRandomPoints;
 
-extern CVECTOR D_800A3C0C;
+extern CVECTOR gFreeTrailDefaultColor;
 
-extern POLY_FT4 *func_80013654(unsigned long *tag, POLY_FT4 *packet,
+extern POLY_FT4 *AppendShearedSprite(unsigned long *tag, POLY_FT4 *packet,
                                   int spacing, int x, int y, SpriteTexture *texture);
-extern POLY_FT4 *func_8007B5A8(unsigned long *tag, POLY_FT4 *packet,
+extern POLY_FT4 *FreeAppendSpinningQuad(unsigned long *tag, POLY_FT4 *packet,
                                   int angle, int scale);
-extern POLY_FT4 *func_8007B784(unsigned long *tag, POLY_FT4 *packet, int frame);
-extern SpriteTexture D_800972E4;
-extern short D_8009A3E4[];
+extern POLY_FT4 *FreeAppendBannerParticles(unsigned long *tag, POLY_FT4 *packet, int frame);
+extern SpriteTexture gFreeBannerTexture;
 
-extern DVECTOR D_800A3C60[4][16];
+extern DVECTOR gFreeBannerParticleOffsets[4][16];
 
 
-extern BackgroundTextures D_800972F0;
-extern BackgroundTextures D_80097304;
-extern SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite,
+extern BackgroundTextures gFreeBackgroundTextures;
+extern BackgroundTextures gFreeAlternateBackgroundTextures;
+extern SPRT *AppendShadedSprite(unsigned long *ordering_table, SPRT *sprite,
                          short x, short y, SpriteTexture *texture, unsigned char shade);
-extern DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
+extern DR_TPAGE *AppendTexturePage(unsigned long *ordering_table, DR_TPAGE *packet,
                             unsigned int tpage);
 
-extern FreeAnnouncementTextures D_800973A8;
-extern FreeAnnouncementVariants D_800973E4;
-extern FreeBounceTiming D_80097404;
-extern short D_800A2C10;
-extern short D_800A2C14;
-extern int D_800A3D60;
-extern PACKET *func_8007DCE4(GsOT_TAG *tag, PACKET *packet, int y,
+extern FreeAnnouncementTextures gFreeMessageTextures;
+extern FreeAnnouncementVariants gFreeMessageVariants;
+extern FreeBounceTiming gFreeMessageBounceTiming;
+extern short gFreeMessageBounceIndex;
+extern short gFreeMessageBounceTimer;
+extern int gFreeMessageVariant;
+extern PACKET *FreeAppendStretchedQuad(GsOT_TAG *tag, PACKET *packet, int y,
                             SpriteTexture *texture, int height);
 
-extern SpriteTexture D_8009740C;
-extern PACKET *func_8007DFF4(GsOT_TAG *tag, PACKET *packet, int x, int y, int value);
+extern SpriteTexture gFreeFlagBannerTexture;
+extern PACKET *FreeAppendBannerNumber(GsOT_TAG *tag, PACKET *packet, int x, int y, int value);
 
-extern char D_80097418[4];
+extern char gFreeBannerSuffix[4];
 
-extern int func_8007E368(int value, int scale);
-extern int func_8007E3F4(int value, int scale);
-extern int func_8007E48C(int value, int scale);
-extern int func_8007E520(int value, int scale);
-extern FreeProgressRange D_8009A404[];
-extern int D_8009A430;
-extern int D_8009A438;
-extern int D_8009A448;
-extern int D_8009A450;
+extern int FreeScaleCourseFiveProgress(int value, int scale);
+extern int FreeScaleCourseSixProgress(int value, int scale);
+extern int FreeScaleCourseEightProgress(int value, int scale);
+extern int FreeScaleCourseNineProgress(int value, int scale);
 
-extern BpPathRow *D_800A2C38;
-extern int D_800A2C3C[8];
-extern int D_800A2C5C[8];
-extern int func_8007F908(int x1, int z1, int x2, int z2);
+extern BpPathRow *gFreePathRows;
+extern int gFreePreviousPathX[8];
+extern int gFreePreviousPathZ[8];
+extern int FreeCalculateHeading(int x1, int z1, int x2, int z2);
 
-extern BpScrollingQuad D_800A2CA8[4];
-extern DR_TWIN D_800A2DC8[2];
-extern DR_TWIN D_800A2DE0[2];
+extern BpScrollingQuad gFreeScrollingQuads[4];
+extern DR_TWIN gFreeSecondaryTextureWindows[2];
+extern DR_TWIN gFreeTextureWindows[2];
 
-extern FreeQuadCoordinates D_800974A4;
-extern FreeQuadCoordinates D_800974D4;
+extern FreeQuadCoordinates gFreeQuadVertices;
+extern FreeQuadCoordinates gFreeQuadNormals;
 
-extern void func_80080740(BpModelHeader *model);
-extern void func_80080DF8(BpCoordinateHeader *coordinates);
-extern void func_80080E3C(CombRelativeVectorHeader *data);
+extern void FreePrepareModelObjects(BpModelHeader *model);
+extern void FreePrepareModelCoordinates(BpCoordinateHeader *coordinates);
+extern void FreePrepareRelativeVectors(CombRelativeVectorHeader *data);
 
-extern short D_8009A49C;
-extern u_long D_800A2DF8[];
+extern short gFreeCourseScrollTimer;
+extern u_long gFreeCourseScrollBuffer[];
 
-extern u_long D_800A2F40[16];
-extern u_long D_800A2F80[16];
+extern u_long gFreeSavedCoursePalette[16];
+extern u_long gFreeCoursePalette[16];
 
-extern short D_800A3064[2];
-extern short D_800A3050[2];
-extern SVECTOR D_800A3054[2];
-extern int D_800A2FC0[2];
-extern int D_800A2FC8[2];
-extern int D_800A2FD0[2];
-extern int D_800A2FD8[2];
-extern int D_800A2FE0[2];
-extern int D_800A2FE8[2];
-extern GsCOORDINATE2 D_800A2FF0;
-extern GsDOBJ2 D_800A3040;
+extern short gFreeCourseModelFrames[2];
+extern short gFreeCourseModelScales[2];
+extern SVECTOR gFreeEffectRotations[2];
+extern int gFreeCourseRotationX[2];
+extern int gFreeCourseRotationY[2];
+extern int gFreeCourseRotationZ[2];
+extern int gFreeCoursePositionX[2];
+extern int gFreeCoursePositionY[2];
+extern int gFreeCoursePositionZ[2];
+extern GsCOORDINATE2 gFreeCourseModelCoordinate;
+extern GsDOBJ2 gFreeCourseModelObject;
 
-extern short D_8009A49E;
-extern u_long D_800A3068[];
+extern short gFreeUpperScrollTimer;
+extern u_long gFreeUpperScrollBuffer[];
 
-extern short D_8009A4A0;
-extern u_long D_800A3368[];
+extern short gFreeLowerScrollTimer;
+extern u_long gFreeLowerScrollBuffer[];
 
-extern unsigned int D_800A2CA0;
-extern short D_800A2CA4;
+extern unsigned int gFreeTextureCycleTimer;
+extern short gFreeTextureFrame;
 
-extern int D_800A3680;
-extern short *D_800A3684;
-extern int D_800A3688;
-extern int D_800A368C;
-extern short D_800A3690;
-extern unsigned short D_8009DE18;
-extern int D_8009DD98;
-extern short *D_8009DD9C[31];
+extern int gFreeCameraRecordCount;
+extern short *gFreeCameraRecords;
+extern int gFreeCameraFrame;
+extern int gFreeCameraRecordIndex;
+extern short gFreeCameraMode;
+extern unsigned short gFreeCameraInitCount;
 
-extern void func_80012868(RenderBuffer *buffers, unsigned int size);
-extern int func_80015B70(int sample, int volume);
-extern void *func_8008773C(u_long *ot, void *cursor, unsigned int pressed,
+extern void InitializeRenderBuffers(RenderBuffer *buffers, unsigned int size);
+extern int PlaySample(int sample, int volume);
+extern void *FreeDrawEventMenu(u_long *ot, void *cursor, unsigned int pressed,
                            FreeMenuState *state, int fifth, int sixth);
-extern short D_8004534C;
-extern unsigned short D_80047DC0;
+extern short gDisplayBuffer;
+extern unsigned short gMenuPulsePhase;
 
-extern unsigned char *func_80012C30(u_long *ot, unsigned char *packet, RECT *texture,
+extern unsigned char *DrawString(u_long *ot, unsigned char *packet, RECT *texture,
     unsigned short clut, int x, int y, unsigned char *text, CVECTOR *color, unsigned short mode);
-extern unsigned char *func_80087CBC(u_long *ot, unsigned char *packet, int value, int selection,
+extern unsigned char *FreeDrawMenuValue(u_long *ot, unsigned char *packet, int value, int selection,
     int delay, int mode, int x, int y);
 extern unsigned char *func_80087F2C(u_long *ot, unsigned char *packet, int selection, int x,
     int y, int scale, int mode, int flags);
@@ -546,51 +492,50 @@ extern unsigned char *func_80088588(u_long *ot, unsigned char *packet, int selec
     int y, int scale, int mode, int flags);
 extern unsigned char *func_80088C14(u_long *ot, unsigned char *packet, int selection, int x,
     int y, int scale, int mode, int flags);
-extern DR_TPAGE *func_80089A58(unsigned long *ordering_table, SPRT_16 *sprite,
+extern DR_TPAGE *FreeDrawSpacedIcons(unsigned long *ordering_table, SPRT_16 *sprite,
                                  int x, int y, int spacing);
-extern SpriteTexture D_80097904;
-extern RECT D_80097910;
-extern CVECTOR D_80097918;
-extern unsigned char *D_80047DC4[];
+extern SpriteTexture gFreeEventMenuTexture;
+extern RECT gFreeEventMenuFont;
+extern CVECTOR gFreeEventMenuColor;
 
-extern SpriteTexture D_80097A2C;
+extern SpriteTexture gFreeNumberTexture;
 
-extern FreeMarkerTextures D_80097A38;
-extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
+extern FreeMarkerTextures gFreeMarkerTextures;
+extern SPRT_16 *AppendSprite16(unsigned long *ordering_table, SPRT_16 *sprite,
                             int x, int y, Sprite16Texture *texture,
                             unsigned char shade);
 
-extern FreeResultTextures D_80097AA0;
-extern FreeResultPositions D_80097AFC;
+extern FreeResultTextures gFreeResultTextures;
+extern FreeResultPositions gFreeResultPositions;
 
-extern void func_80017074(int track, int mode);
-extern SpriteTexture D_80097C28;
+extern void PlayCdAudioTrack(int track, int mode);
+extern SpriteTexture gFreeTransitionTexture;
 extern DisplayTextureSet3 D_80097C34;
 extern PACKET *func_8008CEF8(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y, int mode, int phase);
-extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
+extern PACKET *DrawSpriteGrid(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y);
 
 extern DR_OFFSET *func_8008E110(u_long *ordering_table, void *cursor,
                                 int value, int mode, unsigned int frame);
 
-extern int D_800A39D8;
-extern int D_800A39DC;
-extern int D_800A39E0;
-extern int D_800A39E4;
+extern int gFreeClipLeft;
+extern int gFreeClipTop;
+extern int gFreeClipRight;
+extern int gFreeClipBottom;
 
-extern int D_800A39A4;
-extern int D_800A3D90;
-extern EVECTOR D_800A36A8[];
+extern int gFreeClipNearLimit;
+extern int gFreeClipDistance;
+extern EVECTOR gFreeClipWorkspace[];
 
-extern SVECTOR D_800A39B0;
-extern SVECTOR D_800A3C50;
-extern MATRIX D_800A3C28;
-extern MATRIX D_800A3D70;
+extern SVECTOR gFreeCachedRotation;
+extern SVECTOR gFreeRotation;
+extern MATRIX gFreeRotationMatrix;
+extern MATRIX gFreeInverseRotationMatrix;
 
 extern void func_80094930(GsDOBJ3 *object);
 
-extern GsF_LIGHT D_800A3968[3];
+extern GsF_LIGHT gFreeSceneLights[3];
 
 extern void *func_8009523C(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
@@ -598,81 +543,72 @@ extern void *func_8009523C(void *command, BpAnimationState *state,
 extern void *func_80095CB8(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
-extern BpModelResources *D_800A2950;
-extern void func_8007550C(void);
-extern int D_8009DE60;
-extern void func_80077BD0(GsOT_TAG *tag, int value, int mode, int first, int second);
-extern void func_800768C0(GsOT *ot, int first, int second);
-extern void func_80076994(GsOT *ot, int offset);
+extern BpModelResources *gFreeSceneResources;
+extern void FreeInitializeCourseTables(void);
+extern int gFreeRunTimer;
+extern void FreeDrawGaugeQuads(GsOT_TAG *tag, int value, int mode, int first, int second);
+extern void FreeDrawGaugeIcons(GsOT *ot, int first, int second);
+extern void FreeDrawOffsetIcon(GsOT *ot, int offset);
 extern int func_80093778(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                          SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
-extern short D_800987EC;
-extern short D_800987EE;
-extern int func_80079104(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+extern short gFreeOverlayPanelEnabled;
+extern short gFreeOverlayPanelPhase;
+extern int FreeAppendQuadGlyphs(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                          int x, int y, int advance_x, int advance_y, int wrap);
-extern void func_80079284(GsOT_TAG *tag, SPRT *sprite);
-extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
-extern int D_8009A454;
-extern int D_8009A458;
-extern short D_8009A45C;
-extern int D_800A2C30;
-extern void func_80015D84(unsigned long voices, int volume);
+extern void FreeAppendSpriteAsQuad(GsOT_TAG *tag, SPRT *sprite);
+extern void PlayPitchedSample(int pitch, unsigned long voices, int sample, int volume);
+extern int gFreeFadeInDuration;
+extern int gFreeFadeOutDuration;
+extern short gFreeFadeTargetVolume;
+extern int gFreeFadeElapsed;
+extern void SetVoiceVolume(unsigned long voices, int volume);
 extern int D_800987F0;
 extern char D_800972B8[9];
-extern void func_80093FA0(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
+extern void FreeDrawTextGrid(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
 
-extern unsigned short D_8009A460[5][6];
-extern unsigned short D_8009DE28;
-extern unsigned short D_8009DE2A;
-extern unsigned short D_8009DE2C;
-extern unsigned short D_8009DE2E;
-extern unsigned short D_8009DE30;
 
-extern BpTurnChances D_80097494;
-extern short D_800A2C7C[8];
-extern short D_800A2C8C[8];
+extern BpTurnChances gFreeTurnChances;
+extern short gFreePathDirections[8];
+extern short gFreePathFlags[8];
 
 extern PACKET *func_8008BF48(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y, int first, int last,
                             int *value, int active, int phase);
 
-extern BpMenuResults D_80097B24;
-extern short D_8005AB3C;
-extern void func_8001728C(void);
-extern void func_80094E64(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
+extern BpMenuResults gFreeCourseMenuResults;
+extern short gMenuBuffer;
+extern void StopCdAudio(void);
+extern void FreeLoadTimSprite(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
 extern GsDOBJ2 D_800A2978;
 extern GsCOORDINATE2 D_800A2988;
 
 #include "ending.h"
 
-extern void func_8001BF08(void);
-extern void func_80012770(int width, int height);
+extern void ResetSerialConnection(void);
+extern void ConfigureDisplay(int width, int height);
 extern int func_800628C4(FileLoadState *state, int mode);
-extern int func_8001EC78(void *data);
-extern void func_8001C67C(unsigned int *state, int mode);
-extern int func_8001C208(ModeAssetLoadState *state, short selection);
-extern int func_8001C130(FileLoadState *state, short mode);
-extern void func_8001827C(void);
-extern EndingSelectionView ending_selection_view;
-extern short D_80047CF8[10];
-extern int D_80047D14;
+extern int UploadTim(void *data);
+extern void InitializeCourseSelection(unsigned int *state, int mode);
+extern int QueueModeAssets(ModeAssetLoadState *state, short selection);
+extern int QueueFileSet(FileLoadState *state, short mode);
+extern void ShowCardMessage(void);
+extern short gCdTrackOrder[10];
+extern int gSavePending;
 extern CardGameSettings *D_800A39D4;
 extern CardAudioSettings *D_800A3C08;
 extern volatile int *D_800A3BCC;
 
-extern unsigned int func_8005BA24(unsigned int value, int mode);
-extern void func_8005BAC4(int value);
-extern void func_80063B38(GsOT *ot, GsOT_TAG *tags, unsigned long length);
-extern void func_8005BC94(int mode);
+extern unsigned int FreeUpdateRunAccumulator(unsigned int value, int mode);
+extern void FreeSetRunMode(int value);
+extern void FreeInitializeOrderingTable(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+extern void FreeConfigureViewports(int mode);
 extern void func_800645C0(FreeObject *base, FreeSurfaceState *camera, int reverse,
                           int entry_count, int side, int active);
-extern void func_8005F684(FreeSpawnPlayerView *player, FreeSpawn *spawn, int reset_motion, int reset_position);
+extern void FreeInitializeRiderState(FreeSpawnPlayerView *player, FreeSpawn *spawn, int reset_motion, int reset_position);
 extern FreeObjectState D_8009DE74[4];
-extern unsigned char D_8009DECF;
 extern FreeSurfaceState *D_8009DE70;
 extern FreePlayerInit *D_800A39CC;
-extern short D_80010CE4[];
 extern FreeMenuEntry D_80097DBC[][10];
 extern FreeMenuEntry *D_800A28E4;
 extern int D_800A28E8;
@@ -688,54 +624,52 @@ extern char D_80096184[7];
 extern SVECTOR D_8009DE48;
 extern int D_800A293C;
 
-extern int func_8005E8E4(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
+extern int FreeTestViewPlane(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
 extern void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch);
-extern void func_8005E66C(GsOT *ot, int shift, int mode, int value);
+extern void FreeDrawCourseEffects(GsOT *ot, int shift, int mode, int value);
 
-extern CardGameRecord card_game_records[10];
-extern int func_8001DA98(unsigned int *records, unsigned int value);
-extern int func_8001DAD4(unsigned int *records, unsigned int value);
-extern int func_8006A9FC(int cue);
+extern int FindAscendingRank(unsigned int *records, unsigned int value);
+extern int FindDescendingRank(unsigned int *records, unsigned int value);
+extern int FreeQueueAvailableVoice(int cue);
 
-extern int func_80075784(FreePlaybackResetView *player);
+extern int FreeSavePlaybackRecord(FreePlaybackResetView *player);
 
-extern int D_80047D58[];
 extern int D_800A29DC;
 extern int func_80063114(FileLoadState *state, short *settings);
-extern int func_80076840(void);
-extern int func_80077580(void);
-extern void func_80080F50(void);
-extern void func_80066604(void);
-extern void func_800762D8(void);
-extern void func_80076EEC(void);
+extern int FreeAllocateHudSprites(void);
+extern int FreeAllocateDigitSprites(void);
+extern void FreeSaveCoursePalette(void);
+extern void FreeLoadCourseSoundBanks(void);
+extern void FreeInitializeHudSprites(void);
+extern void FreeInitializeDigitSprites(void);
 extern void func_80062D7C(short *state, int mode, int active, int special);
-extern void func_800934C4(int near_limit, int distance);
-extern void func_8005B8C4(void);
+extern void FreeInitializeClipping(int near_limit, int distance);
+extern void FreeFreePlayerResources(void);
 extern int func_8005BE88(int mode, int limit);
-extern void func_8007A764(void);
-extern void func_80063850(void);
-extern void func_800775E0(void);
-extern void func_80076888(void);
+extern void FreeFreeRandomPoints(void);
+extern void FreeFreeSceneObjects(void);
+extern void FreeFreeDigitSprites(void);
+extern void FreeFreeHudSprites(void);
 
 extern BpModelHeader *D_800A29D8;
 extern int D_80098374;
-extern void func_800638A8(void);
-extern void func_800638F0(int course);
-extern void func_800950F0(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
-extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
-extern void func_80066A34(void);
-extern void func_8006B564(int mode);
-extern void func_800749E4(void);
-extern void func_80080FC0(short mode);
+extern void FreeSelectRecordPath(void);
+extern void FreeConfigureCourseLighting(int course);
+extern void FreeSetSceneLights(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
+extern int AllocateAndReadDiscFile(char *filename, SelectionRecord **destination, int allocator);
+extern void FreeAnimationNoOp(void);
+extern void FreeInitializeHudPolygon(int mode);
+extern void FreeResetTransitionCounter(void);
+extern void FreeLoadCoursePalette(short mode);
 extern void func_80081138(BpModelHeader *model, int course, short initialized, short reverse);
-extern void func_80080140(short reverse);
-extern void func_800818F8(short mode);
-extern void func_800166A4(void);
+extern void FreeOrientCourseMesh(short reverse);
+extern void FreeInitializeCourseCamera(short mode);
+extern void ResetVoiceQueue(void);
 
-extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
-extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
-extern void func_8006642C(int flip_first, int flip_second);
-extern int func_8006372C(void);
+extern int UploadTimAt(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int UploadPackedTextureAt(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern void FreeFlipRiderTextures(int flip_first, int flip_second);
+extern int FreeAllocateSceneObjects(void);
 extern FreeRelativeTableHeader *D_800A2948;
 extern FreeRelativeTableHeader *D_800A294C;
 extern FreeGeometryHeader *D_800A295C;
@@ -746,7 +680,7 @@ extern unsigned long *D_800A3D6C;
 extern unsigned char D_80098378[101];
 extern int D_800982A8[12];
 extern int D_800982D8[7];
-extern void func_80095024(BpAnimationState *state, GsDOBJ3 *objects,
+extern void FreeInitializeAnimationObjects(BpAnimationState *state, GsDOBJ3 *objects,
                           GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
                           int object_count, unsigned long *pmd);
 
@@ -754,32 +688,32 @@ extern PACKET *func_8007BC48(GsOT_TAG *tag, PACKET *packet, int value, int *stat
 
 extern char D_80096B78[2];
 
-extern PACKET *func_8007D3A4(GsOT_TAG *tag, PACKET *packet, int value, int *state, int paused);
+extern PACKET *FreeAppendAnimatedMessage(GsOT_TAG *tag, PACKET *packet, int value, int *state, int paused);
 
-extern PACKET *func_8007DE08(GsOT_TAG *tag, PACKET *packet, unsigned int flags,
+extern PACKET *FreeAppendFlagBanner(GsOT_TAG *tag, PACKET *packet, unsigned int flags,
                              int *counter, int paused, int value);
 
-extern PACKET *func_8008CC2C(GsOT_TAG *tag, PACKET *packet, int *state, int paused);
+extern PACKET *FreeAppendMenuTransition(GsOT_TAG *tag, PACKET *packet, int *state, int paused);
 
-extern int func_8005F61C(int index, int value, int baseline, int penalty);
-extern void func_800786DC(GsOT *ot, int x, int y, int value, int draw_mode);
+extern int FreeCalculateRunScore(int index, int value, int baseline, int penalty);
+extern void FreeDrawScoreDigits(GsOT *ot, int x, int y, int value, int draw_mode);
 extern void func_80077DEC(GsOT *ot, int x, int y, unsigned int time);
 extern void func_80076A04(GsOT *ot, int x, int y, int mode);
-extern void func_80078AF8(GsOT *ot, int x, int y, unsigned int first_time,
+extern void FreeDrawTimeComparison(GsOT *ot, int x, int y, unsigned int first_time,
                           unsigned int second_time, int score);
-extern void func_80076C9C(GsOT *ot, int mode);
-extern void func_80078BE8(GsOT *ot, int x, int y, int value, int frame);
+extern void FreeDrawModeIcon(GsOT *ot, int mode);
+extern void FreeDrawAnimatedDigits(GsOT *ot, int x, int y, int value, int frame);
 extern char D_80096C70[6];
 
-extern int func_80071144(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
+extern int FreeComputeProjectedHeading(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
 extern int func_80071598(FreeRailPlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_80071AD0(FreeRailPlayer *player, VECTOR *previous, VECTOR *position);
 extern int func_8006DC98(FreeRailPlayer *player, int high_clearance);
-extern int func_80070C9C(FreeObject *player, FreeSurfaceMotionState *previous, FreeSurfaceMotionState *next);
+extern int FreeCheckSurfaceTransition(FreeObject *player, FreeSurfaceMotionState *previous, FreeSurfaceMotionState *next);
 extern short D_800985B8;
 extern short D_800985BA;
 
-extern int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
+extern int FreeMeasureSegmentOffset(FreeObject *player, VECTOR *start, VECTOR *end,
                          VECTOR *position, unsigned int surface);
 
 extern FreeTriggerSounds D_80096FC8;
@@ -791,7 +725,7 @@ extern void func_80066DF0(FreeResultPlayer *player, int mode, int value);
 
 extern char D_800972C4[2];
 
-extern void func_800667FC(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+extern void FreeStartAnimation(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
 
 #include "free_time_digits.h"
 
@@ -801,16 +735,14 @@ extern FreeScoreTextures D_80097318;
 extern FreeScoreTimings D_80097360;
 extern int D_8009A3FC;
 extern int D_8009A400;
-extern POLY_FT4 *func_8007C5AC(unsigned long *ordering_table, POLY_FT4 *packet,
+extern POLY_FT4 *FreeAppendScaledRotatedQuad(unsigned long *ordering_table, POLY_FT4 *packet,
                               int x, int y, SpriteTexture *texture, int scale, int angle);
-extern PACKET *func_8007C984(GsOT_TAG *tag, PACKET *packet, int x, int y, int score, int extra);
-extern PACKET *func_8007CBD8(GsOT_TAG *tag, PACKET *packet, int score, int frame);
+extern PACKET *FreeAppendClippedRatingDigits(GsOT_TAG *tag, PACKET *packet, int x, int y, int score, int extra);
+extern PACKET *FreeAppendRatingPulse(GsOT_TAG *tag, PACKET *packet, int score, int frame);
 extern PACKET *func_8007CF70(GsOT_TAG *tag, PACKET *packet, int score, int frame);
 
 extern int D_8009741C[5];
 extern int D_80097430[5];
-extern unsigned long *volatile D_80058F8C;
-extern volatile unsigned long D_80058F84;
 extern int D_800A2C18;
 extern int D_800A2C1C;
 extern int D_800A2C20;
@@ -821,43 +753,36 @@ extern FreeSoundTable D_80097444;
 extern FreeSoundTable D_80097458;
 extern FreeSoundTable D_8009746C;
 extern FreeSoundTable D_80097480;
-extern unsigned short D_800478D0;
-extern CardAudioSettings card_audio_settings;
-extern SoundTransferBank sound_transfer_banks[];
+extern unsigned short gSoundLock;
 
-extern int func_80072DA0(SVECTOR *first, SVECTOR *second, SVECTOR *start,
+extern int FreeIntersectShortEdges(SVECTOR *first, SVECTOR *second, SVECTOR *start,
                          SVECTOR *end, SVECTOR *intersection);
 
-extern volatile short D_80096154;
-extern short D_80096156;
 extern char *D_800A3D98[];
-extern short D_8009817C[];
-extern short D_8009817E[];
-extern int D_8005AB5C;
+extern int gSerialLinkState;
 extern char D_80096190[7];
 extern char D_80096198[31];
-extern int func_80016860(int sample_index, unsigned char volume);
-extern void func_8001742C(int fade_step);
-extern unsigned char func_8001BCB4(int countdown, unsigned char value);
-extern void func_8001E414(void);
+extern int QueueSample(int sample_index, unsigned char volume);
+extern void FadeCdAudio(int fade_step);
+extern unsigned char ExchangeSerialByte(int countdown, unsigned char value);
+extern void ResetCounters(void);
 extern void func_8005EF44(void);
 extern int func_8007439C(FreeResultPlayer *first, FreeResultPlayer *second);
 extern void func_80075964(FreeSpawnPlayerView *racer, int side);
 extern void func_8007E6D0(int unused, int mode);
-extern void func_8005D4BC(int from, int to, int mode);
-extern void func_8005F548(int mode, unsigned int mask);
-extern int func_8005FAE8(int value, int time);
-extern int func_8005FD7C(FreeResultPlayerView *player);
-extern int func_8005FF98(FreeMenuPlayerView *player);
-extern void func_8005FFF4(void);
-extern void func_8006002C(void);
-extern void func_80076E9C(GsOT *ot);
-extern void func_8007E7FC(int value);
+extern void FreeRenderGameplayFrame(int from, int to, int mode);
+extern void FreeInitializePlayerHud(int mode, unsigned int mask);
+extern int FreeAdjustPlayerTime(int value, int time);
+extern int FreeTotalPlayerScore(FreeResultPlayerView *player);
+extern int FreeOpenPlayerMenu(FreeMenuPlayerView *player);
+extern void FreePauseGameplayAudio(void);
+extern void FreeResumeGameplayAudio(void);
+extern void FreeDrawFinalHudIcon(GsOT *ot);
+extern void FreeStopNoiseVoices(int value);
 
 extern unsigned int func_8006ECBC(BpModelObject *model, SVECTOR *point, FreeSurfaceMotionState *surface);
 
 /* Halfword alias of D_800A3054[0].vy for the initial rotation stores. */
-extern short D_800A3056;
 
 
 extern int D_800A3668;
@@ -870,48 +795,41 @@ extern short D_800A367C;
 extern FreeRecordColors D_8009791C;
 extern BackgroundTextures D_80097924;
 extern unsigned char D_80097938[3];
-extern unsigned char D_80097939;
-extern unsigned int D_80057670[];
-extern unsigned char *func_8001DFCC(u_long *ot, unsigned char *packet, short x, short y,
+extern unsigned char *DrawBeveledPanel(u_long *ot, unsigned char *packet, short x, short y,
     short width, int height, int border, CVECTOR *color, unsigned int shade, unsigned int flags);
 extern unsigned char *func_80089074(u_long *ot, unsigned char *packet, int x, int y,
     int row, void *record, int highlighted);
-extern unsigned char *func_80089680(u_long *ot, unsigned char *packet, int x, int y,
+extern unsigned char *FreeDrawMenuText(u_long *ot, unsigned char *packet, int x, int y,
     unsigned char *text);
 
 extern FreeRecordColors D_8009793C;
 extern BackgroundTextures D_80097944;
-extern unsigned int D_80057694[];
-extern DR_TPAGE *func_80089708(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
+extern DR_TPAGE *FreeDrawHighlightedNumber(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
     unsigned int value, int highlighted, int mode);
 
 extern CVECTOR D_80097958;
 extern SpriteTexture D_8009795C;
-extern unsigned int D_800576B8[];
 
 extern DisplayTextureSet3 D_80097968;
 extern FreeStatusIcons D_80097988;
 extern FreeStatusPages D_800979A4;
 extern FreeRankingTextures D_800979B4;
 
-extern unsigned short card_extra_setting_6;
-extern short D_800570F0;
-extern CardGameSettings card_game_settings;
 extern unsigned int D_800A39C0;
 extern char D_80097A40[18];
 extern char D_80097A54[17];
-extern void func_80015E18(unsigned long voices, int sample);
-extern int func_8008A2E0(unsigned short bits);
-extern int func_80087580(int event, int selection, int value, int mode);
-extern unsigned int func_8008DEEC(int mode, int value);
+extern void PlaySampleOnVoices(unsigned long voices, int sample);
+extern int FreeCountSetBits(unsigned short bits);
+extern int FreeRunEventMenu(int event, int selection, int value, int mode);
+extern unsigned int FreeRunModelPreview(int mode, int value);
 extern int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
                         int course, unsigned int *results);
 extern int func_8008AF58(int kind, SelectionRecord *model, unsigned int value, int course,
                         unsigned int *results);
 
-extern void func_8006AA40(int sample_index, int mode);
-extern int func_8006AABC(FreeTelemetryPlayer *player, FreeTelemetry *state);
-extern int func_8006AF44(FreeInputPlayer *player);
+extern void FreeQueuePlayerVoice(int sample_index, int mode);
+extern int FreeCalculateTrickScore(FreeTelemetryPlayer *player, FreeTelemetry *state);
+extern int FreeDetectMoveInput(FreeInputPlayer *player);
 extern short D_800984D0[3];
 extern int D_80096A18;
 extern int D_80096A1C;
@@ -919,42 +837,40 @@ extern int D_80096A1C;
 extern SpriteTexture D_80097A68;
 extern RECT D_80097A74;
 extern CVECTOR D_80097A7C;
-extern unsigned char D_80047D6C[49];
 /* Both resident routines leave the next packet from func_80012B6C in v0. */
-extern unsigned char *func_8001DB10(u_long *ot, unsigned char *packet, TriangleImage *font,
+extern unsigned char *DrawTriangleImage(u_long *ot, unsigned char *packet, TriangleImage *font,
     int x, int y, int letter, int scale, CVECTOR *color);
-extern unsigned char *func_8001DD60(u_long *ot, TILE_16 *tile, int row,
+extern unsigned char *AppendGridTile(u_long *ot, TILE_16 *tile, int row,
     int column, CVECTOR *color);
 
 extern FreeResultMenuChoices D_80097A80;
-extern short D_800570E8;
 extern void func_80060070(const unsigned char *name);
-extern SPRT *func_8008B62C(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+extern SPRT *FreeDrawResultValues(unsigned long *ordering_table, SPRT *sprite, int x, int y,
                           int selection, int *values, int show_second);
 
 extern DisplayTextureSet4 D_80097C54;
 extern SpriteTexture D_80097C7C;
 
 extern FreeResultBarLimits D_80097C88;
-extern POLY_FT4 *func_8008EE20(u_long *ordering_table, POLY_FT4 *cursor,
+extern POLY_FT4 *FreeDrawPreviewModel(u_long *ordering_table, POLY_FT4 *cursor,
                               u_long *model, SVECTOR *rotation, short variant);
-extern SPRT *func_8008E3D0(u_long *ordering_table, SPRT *cursor);
-extern SPRT *func_8008E4A8(u_long *ordering_table, SPRT *cursor, int selection);
-extern SPRT *func_8008E7CC(u_long *ordering_table, SPRT *cursor);
+extern SPRT *FreeAppendPreviewSprite(u_long *ordering_table, SPRT *cursor);
+extern SPRT *FreeAppendPreviewSelection(u_long *ordering_table, SPRT *cursor, int selection);
+extern SPRT *FreeAppendPreviewIcons(u_long *ordering_table, SPRT *cursor);
 extern void *func_8008E99C(u_long *ordering_table, void *cursor, short x, short y,
                           short width, CVECTOR *colors);
 
 extern FreeBarHeights D_80097C9C;
 
-extern int D_8005803C;
-extern int D_80058040;
-extern int D_8005AB58;
-extern int D_80058038;
-extern int D_80058024;
-extern int D_8005A7A8;
+extern int gModelBlendMode;
+extern int gModelAttributeBit5;
+extern int gTriangleSubdivisionEnabled;
+extern int gModelAttributeBit6;
+extern int gModelAttributeBit8;
+extern int gModelAttributeBit30;
 extern DR_MODE D_800A3698;
-extern int func_80090178(DVECTOR *a, DVECTOR *b, DVECTOR *c);
-extern short func_80090100(short x, short y);
+extern int FreeTestTriangleBounds(DVECTOR *a, DVECTOR *b, DVECTOR *c);
+extern short FreeGetClipCode(short x, short y);
 extern PACKET *func_80092AAC(TMD_P_TF3 *primitive, SVECTOR *vertices, SVECTOR *normals,
                              PACKET *packet, int count, int shift, GsOT *ot, u_long *scratch);
 extern PACKET *func_80091F9C(TMD_P_TG3 *primitive, SVECTOR *vertices, SVECTOR *normals,
@@ -995,11 +911,11 @@ extern PACKET *GsTMDdivTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
 extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                             int n, int shift, GsOT *ot, DIVPOLYGON3 *divp);
 
-extern GsDOBJ3 *func_80095824(BpAnimationState *state, unsigned long id);
-extern void func_80095A94(BpAnimationState *state, const int *indices,
+extern GsDOBJ3 *FreeFindActiveObject(BpAnimationState *state, unsigned long id);
+extern void FreeSwapAnimationObjects(BpAnimationState *state, const int *indices,
                           unsigned long source_id, int target_index);
-extern GsDOBJ3 *func_8009592C(BpAnimationState *state, unsigned long id);
-extern GsDOBJ3 *func_800959F8(BpAnimationState *state, unsigned long id);
+extern GsDOBJ3 *FreeActivateAnimationObject(BpAnimationState *state, unsigned long id);
+extern GsDOBJ3 *FreeRemoveAnimationObject(BpAnimationState *state, unsigned long id);
 
 extern DisplayTextureSet4 D_80097B34;
 extern DisplayTextureSet4 D_80097B5C;
@@ -1007,8 +923,8 @@ extern FreeScoreMenuLabels D_80097B84;
 extern FreeScoreLabelPositions D_80097BC0;
 extern DisplayTextureSet4 D_80097BF0;
 extern FreeScoreHeadingPositions D_80097C18;
-extern int D_80057FE0[2][4];
-extern int D_80058004[2][4];
+extern int gCategoryCounters[2][4];
+extern int gSessionCategoryCounters[2][4];
 extern PACKET *func_8008CA04(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int scale, CVECTOR *color, int value);
 
@@ -1046,13 +962,16 @@ extern char trick_name_96C1C[];
 extern char trick_name_96C28[];
 
 // DATA: FREE.BIN:0x80096150 size=0x4
-// REUSE: BP.BIN:0x800958C8
+// REUSE: BP.BIN:0x800958C8 as gFreePauseOptionCount
 
-// DATA: FREE.BIN:0x80096154 size=0x4
-// REUSE: BP.BIN:0x800958CC
+// DATA: FREE.BIN:0x80096154 size=0x2
+volatile short gFreePauseMenuX = 16;
+
+// DATA: FREE.BIN:0x80096156 size=0x2
+short gFreePauseMenuY = 6;
 
 // DATA: FREE.BIN:0x80096158 size=0x10
-// REUSE: BP.BIN:0x800958D0
+// REUSE: BP.BIN:0x800958D0 as gFreeEffectCourseIds
 
 // DATA: FREE.BIN:0x80096168 size=0x9
 char D_80096168[9] = "Continue";
@@ -1067,7 +986,9 @@ char D_8009617C[8] = "Restart";
 char D_80096184[7] = "Select";
 
 // DATA: FREE.BIN:0x8009618C size=0x4
-CVECTOR D_8009618C = { 112, 112, 116, 0 };
+CVECTOR gFreeTrailColor = {
+112, 112, 116, 0
+};
 
 // DATA: FREE.BIN:0x80096190 size=0x7
 char D_80096190[7] = "pause!";
@@ -1076,28 +997,30 @@ char D_80096190[7] = "pause!";
 char D_80096198[31] = "Press X Button or Start Button";
 
 // DATA: FREE.BIN:0x80096254 size=0x10
-VECTOR D_80096254 = { 1024, 0, 0, 0 };
+VECTOR gFreeDefaultPoseRotation = {
+1024, 0, 0, 0
+};
 
 // DATA: FREE.BIN:0x80096284 size=0x4
-int D_80096284 = 94208;
+int gFreeSurfaceForceY = 94208;
 
 // DATA: FREE.BIN:0x80096288 size=0x4
-int D_80096288 = 94208;
+int gFreeSlowSurfaceForceY = 94208;
 
 // DATA: FREE.BIN:0x8009628C size=0x4
-int D_8009628C = 122880;
+int gFreeAlternateSurfaceForceY = 122880;
 
 // DATA: FREE.BIN:0x80096290 size=0x4
-int D_80096290 = 1474560;
+int gFreeBaseAcceleration = 1474560;
 
 // DATA: FREE.BIN:0x80096294 size=0x4
-int D_80096294 = 614400;
+int gFreeAlternateAcceleration = 614400;
 
 // DATA: FREE.BIN:0x80096308 size=0x1E
-char D_80096308[30] = "d:\\cb2data\\record\\rec_cb2.uep";
+char gFreeRecordPath[30] = "d:\\cb2data\\record\\rec_cb2.uep";
 
 // DATA: FREE.BIN:0x80096328 size=0xC0
-FreeLightingTable D_80096328 = {
+FreeLightingTable gFreeCourseLighting = {
     {
         { { 128, 128, 128, 0 }, { 32, 32, 32, 0 }, { 64, 64, 64, 0 } },
         { { 128, 128, 128, 0 }, { 32, 32, 32, 0 }, { 64, 64, 64, 0 } },
@@ -1119,7 +1042,7 @@ FreeLightingTable D_80096328 = {
 };
 
 // DATA: FREE.BIN:0x80096400 size=0xC0
-FreeStartOffsets D_80096400 = {
+FreeStartOffsets gFreeStartOffsetsX = {
     {
         { 290, 0, -230 },
         { 280, 0, -260 },
@@ -1141,7 +1064,7 @@ FreeStartOffsets D_80096400 = {
 };
 
 // DATA: FREE.BIN:0x800964C0 size=0xC0
-FreeStartOffsets D_800964C0 = {
+FreeStartOffsets gFreeStartOffsetsZ = {
     {
         { 50, 50, 50 },
         { -30, -30, -30 },
@@ -1163,10 +1086,12 @@ FreeStartOffsets D_800964C0 = {
 };
 
 // DATA: FREE.BIN:0x80096580 size=0x20
-FreeObjectCourseValues D_80096580 = { { 145, 130, 134, 155, 83, 176, 207, 157, 217, 185, 0, 0, 0, 0, 0, 0 } };
+FreeObjectCourseValues gFreeRiderCourseValues = {
+{ 145, 130, 134, 155, 83, 176, 207, 157, 217, 185, 0, 0, 0, 0, 0, 0 }
+};
 
 // DATA: FREE.BIN:0x800965A0 size=0x280
-FreeObjectSpeeds D_800965A0 = {
+FreeObjectSpeeds gFreeRiderSpeeds = {
     {
         {
             { 128000, 128000, 124000, 125000, 132000, 134000, 136000, 118000 },
@@ -1196,7 +1121,7 @@ FreeObjectSpeeds D_800965A0 = {
 };
 
 // DATA: FREE.BIN:0x80096820 size=0x140
-FreeObjectLimits D_80096820 = {
+FreeObjectLimits gFreeRiderLimits = {
     {
         {
             { 1, 1, 1, 1, 1, 1, 1, 1 },
@@ -1226,28 +1151,38 @@ FreeObjectLimits D_80096820 = {
 };
 
 // DATA: FREE.BIN:0x80096960 size=0x14
-FreeObjectPercentages D_80096960 = { { 120, 120, 125, 120, 100, 100, 100, 100, 100, 100 } };
+FreeObjectPercentages gFreeRiderPercentages = {
+{ 120, 120, 125, 120, 100, 100, 100, 100, 100, 100 }
+};
 
 // DATA: FREE.BIN:0x800969B8 size=0x8
-RECT D_800969B8 = { 512, 0, 64, 64 };
+RECT gFreeFirstRiderImage = {
+512, 0, 64, 64
+};
 
 // DATA: FREE.BIN:0x800969C0 size=0x8
-RECT D_800969C0 = { 512, 64, 64, 64 };
+RECT gFreeSecondRiderImage = {
+512, 64, 64, 64
+};
 
 // DATA: FREE.BIN:0x800969C8 size=0x8
-RECT D_800969C8 = { 512, 128, 32, 32 };
+RECT gFreeFirstRiderDetail = {
+512, 128, 32, 32
+};
 
 // DATA: FREE.BIN:0x800969D0 size=0x8
-RECT D_800969D0 = { 544, 128, 32, 32 };
+RECT gFreeSecondRiderDetail = {
+544, 128, 32, 32
+};
 
 // DATA: FREE.BIN:0x800969D8 size=0xE
-// REUSE: BP.BIN:0x8009610C
+// REUSE: BP.BIN:0x8009610C as gFreeOddCourseBanks
 
 // DATA: FREE.BIN:0x800969E8 size=0xE
-// REUSE: BP.BIN:0x8009611C
+// REUSE: BP.BIN:0x8009611C as gFreeEvenCourseBanks
 
 // DATA: FREE.BIN:0x800969F8 size=0x20
-// REUSE: BP.BIN:0x8009612C
+// REUSE: BP.BIN:0x8009612C as gFreeModeSoundBanks
 
 // DATA: FREE.BIN:0x80096A18 size=0x4
 int D_80096A18 = 1;
@@ -1256,10 +1191,12 @@ int D_80096A18 = 1;
 int D_80096A1C = 5;
 
 // DATA: FREE.BIN:0x80096A7C size=0x9
-char D_80096A7C[9] = "-'-- ---";
+char gFreeHudTimeTemplate[9] = "-'-- ---";
 
 // DATA: FREE.BIN:0x80096A88 size=0x8
-SVECTOR D_80096A88 = { -96, 0, -96, 0 };
+SVECTOR gFreeMarkerVertex = {
+-96, 0, -96, 0
+};
 
 // DATA: FREE.BIN:0x80096A90 size=0x9
 char text_80096A90[] = "TOTAL   ";
@@ -1304,7 +1241,7 @@ char text_80096B20[] = "ALLEYOOP";
 char text_80096B2C[] = "To Fakie";
 
 // DATA: FREE.BIN:0x80096B38 size=0x38
-FreeScoreLabels D_80096B38 = {
+FreeScoreLabels gFreeScoreLabels = {
     {
         text_80096A90, text_80096A9C, text_80096AA8, text_80096AB4, text_80096AC0, text_80096ACC,
         text_80096AD8, text_80096AE4, text_80096AF0, text_80096AFC, text_80096B08, text_80096B14,
@@ -1313,7 +1250,7 @@ FreeScoreLabels D_80096B38 = {
 };
 
 // DATA: FREE.BIN:0x80096B70 size=0x7
-char D_80096B70[7] = "%s=%4d";
+char gFreeScoreLineFormat[7] = "%s=%4d";
 
 // DATA: FREE.BIN:0x80096B78 size=0x2
 char D_80096B78[2] = " ";
@@ -1370,22 +1307,26 @@ char trick_name_96C1C[] = "BackFlip ";
 char trick_name_96C28[] = "Flip ";
 
 // DATA: FREE.BIN:0x80096C30 size=0xA
-char D_80096C30[10] = "Fakie to ";
+char gFreeFakiePrefix[10] = "Fakie to ";
 
 // DATA: FREE.BIN:0x80096C3C size=0xA
-char D_80096C3C[10] = "BackSide ";
+char gFreeBacksidePrefix[10] = "BackSide ";
 
 // DATA: FREE.BIN:0x80096C48 size=0x4
-char D_80096C48[4] = "%d ";
+char gFreeDegreesFormat[4] = "%d ";
 
 // DATA: FREE.BIN:0x80096C4C size=0x5
-char D_80096C4C[5] = " to ";
+char gFreeTrickConnector[5] = " to ";
 
 // DATA: FREE.BIN:0x80096C70 size=0x6
-char D_80096C70[6] = { 37, 52, 100, 127, 32, 0 };
+char D_80096C70[6] = {
+37, 52, 100, 127, 32, 0
+};
 
 // DATA: FREE.BIN:0x80096FC8 size=0x6
-FreeTriggerSounds D_80096FC8 = { { 31, 32, 33 } };
+FreeTriggerSounds D_80096FC8 = {
+{ 31, 32, 33 }
+};
 
 // DATA: FREE.BIN:0x80097148 size=0x1E
 FreeResponseTable D_80097148 = {
@@ -1416,16 +1357,22 @@ char D_800972B8[9] = "Yes  No ";
 char D_800972C4[2] = ">";
 
 // DATA: FREE.BIN:0x800972E0 size=0x4
-char D_800972E0[4] = "pts";
+char gFreePointsSuffix[4] = "pts";
 
 // DATA: FREE.BIN:0x800972E4 size=0xA
-SpriteTexture D_800972E4 = { 128, 0, 127, 31, 29503, 21 };
+SpriteTexture gFreeBannerTexture = {
+128, 0, 127, 31, 29503, 21
+};
 
 // DATA: FREE.BIN:0x800972F0 size=0x14
-BackgroundTextures D_800972F0 = { { { 176, 48, 48, 16, 29872, 5 }, { 128, 48, 48, 16, 29872, 5 } } };
+BackgroundTextures gFreeBackgroundTextures = {
+{ { 176, 48, 48, 16, 29872, 5 }, { 128, 48, 48, 16, 29872, 5 } }
+};
 
 // DATA: FREE.BIN:0x80097304 size=0x14
-BackgroundTextures D_80097304 = { { { 0, 112, 39, 23, 29881, 5 }, { 192, 72, 39, 23, 29873, 5 } } };
+BackgroundTextures gFreeAlternateBackgroundTextures = {
+{ { 0, 112, 39, 23, 29881, 5 }, { 192, 72, 39, 23, 29873, 5 } }
+};
 
 // DATA: FREE.BIN:0x80097318 size=0x46
 FreeScoreTextures D_80097318 = {
@@ -1454,7 +1401,7 @@ FreeScoreTimings D_80097360 = {
 };
 
 // DATA: FREE.BIN:0x800973A8 size=0x3C
-FreeAnnouncementTextures D_800973A8 = {
+FreeAnnouncementTextures gFreeMessageTextures = {
     {
         { 128, 32, 127, 31, 29553, 21 },
         { 128, 64, 127, 31, 29561, 21 },
@@ -1466,7 +1413,7 @@ FreeAnnouncementTextures D_800973A8 = {
 };
 
 // DATA: FREE.BIN:0x800973E4 size=0x1E
-FreeAnnouncementVariants D_800973E4 = {
+FreeAnnouncementVariants gFreeMessageVariants = {
     {
         { 0, 144, 32, 32, 29751, 23 },
         { 32, 144, 32, 32, 29752, 23 },
@@ -1475,37 +1422,55 @@ FreeAnnouncementVariants D_800973E4 = {
 };
 
 // DATA: FREE.BIN:0x80097404 size=0x8
-FreeBounceTiming D_80097404 = { { 0, 4, 6, 8 } };
+FreeBounceTiming gFreeMessageBounceTiming = {
+{ 0, 4, 6, 8 }
+};
 
 // DATA: FREE.BIN:0x8009740C size=0xA
-SpriteTexture D_8009740C = { 128, 128, 127, 16, 29554, 21 };
+SpriteTexture gFreeFlagBannerTexture = {
+128, 128, 127, 16, 29554, 21
+};
 
 // DATA: FREE.BIN:0x80097418 size=0x4
-char D_80097418[4] = "ces";
+char gFreeBannerSuffix[4] = "ces";
 
 // DATA: FREE.BIN:0x8009741C size=0x14
-int D_8009741C[5] = { 1486, 2000, 1486, 1486, 1486 };
+int D_8009741C[5] = {
+1486, 2000, 1486, 1486, 1486
+};
 
 // DATA: FREE.BIN:0x80097430 size=0x14
-int D_80097430[5] = { 4, 5, 6, 37, 35 };
+int D_80097430[5] = {
+4, 5, 6, 37, 35
+};
 
 // DATA: FREE.BIN:0x80097444 size=0x14
-FreeSoundTable D_80097444 = { { 7, 8, 8, 7, 7 } };
+FreeSoundTable D_80097444 = {
+{ 7, 8, 8, 7, 7 }
+};
 
 // DATA: FREE.BIN:0x80097458 size=0x14
-FreeSoundTable D_80097458 = { { 50, 56, 56, 50, 50 } };
+FreeSoundTable D_80097458 = {
+{ 50, 56, 56, 50, 50 }
+};
 
 // DATA: FREE.BIN:0x8009746C size=0x14
-FreeSoundTable D_8009746C = { { 18, 5, 32, 18, 18 } };
+FreeSoundTable D_8009746C = {
+{ 18, 5, 32, 18, 18 }
+};
 
 // DATA: FREE.BIN:0x80097480 size=0x14
-FreeSoundTable D_80097480 = { { 32, 64, 32, 32, 32 } };
+FreeSoundTable D_80097480 = {
+{ 32, 64, 32, 32, 32 }
+};
 
 // DATA: FREE.BIN:0x80097494 size=0x10
-BpTurnChances D_80097494 = { { 50, 60, 50, 30, 30, 40, 20, 70 } };
+BpTurnChances gFreeTurnChances = {
+{ 50, 60, 50, 30, 30, 40, 20, 70 }
+};
 
 // DATA: FREE.BIN:0x800974A4 size=0x30
-FreeQuadCoordinates D_800974A4 = {
+FreeQuadCoordinates gFreeQuadVertices = {
     {
         {
             { 9953, -10731, -2540 },
@@ -1523,7 +1488,7 @@ FreeQuadCoordinates D_800974A4 = {
 };
 
 // DATA: FREE.BIN:0x800974D4 size=0x30
-FreeQuadCoordinates D_800974D4 = {
+FreeQuadCoordinates gFreeQuadNormals = {
     {
         { { -14, 114, -229 }, { -7, 108, -232 }, { -4, 76, -244 }, { 0, 73, -245 } },
         { { -4, 76, -244 }, { 0, 73, -245 }, { -1, 42, -252 }, { -1, 43, -252 } }
@@ -1531,34 +1496,52 @@ FreeQuadCoordinates D_800974D4 = {
 };
 
 // DATA: FREE.BIN:0x80097904 size=0xA
-SpriteTexture D_80097904 = { 176, 192, 80, 24, 29683, 23 };
+SpriteTexture gFreeEventMenuTexture = {
+176, 192, 80, 24, 29683, 23
+};
 
 // DATA: FREE.BIN:0x80097910 size=0x8
-RECT D_80097910 = { 320, 256, 8, 12 };
+RECT gFreeEventMenuFont = {
+320, 256, 8, 12
+};
 
 // DATA: FREE.BIN:0x80097918 size=0x4
-CVECTOR D_80097918 = { 128, 128, 128, 32 };
+CVECTOR gFreeEventMenuColor = {
+128, 128, 128, 32
+};
 
 // DATA: FREE.BIN:0x8009791C size=0x8
-FreeRecordColors D_8009791C = { { { 0, 64, 128, 0 }, { 64, 64, 64, 0 } } };
+FreeRecordColors D_8009791C = {
+{ { 0, 64, 128, 0 }, { 64, 64, 64, 0 } }
+};
 
 // DATA: FREE.BIN:0x80097924 size=0x14
-BackgroundTextures D_80097924 = { { { 192, 112, 64, 16, 29684, 23 }, { 80, 208, 96, 16, 29685, 23 } } };
+BackgroundTextures D_80097924 = {
+{ { 192, 112, 64, 16, 29684, 23 }, { 80, 208, 96, 16, 29685, 23 } }
+};
 
 // DATA: FREE.BIN:0x80097938 size=0x3
 unsigned char D_80097938[3] = "S1";
 
 // DATA: FREE.BIN:0x8009793C size=0x8
-FreeRecordColors D_8009793C = { { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } } };
+FreeRecordColors D_8009793C = {
+{ { 64, 128, 0, 0 }, { 64, 64, 64, 0 } }
+};
 
 // DATA: FREE.BIN:0x80097944 size=0x14
-BackgroundTextures D_80097944 = { { { 192, 128, 64, 16, 29684, 23 }, { 0, 192, 96, 16, 29685, 23 } } };
+BackgroundTextures D_80097944 = {
+{ { 192, 128, 64, 16, 29684, 23 }, { 0, 192, 96, 16, 29685, 23 } }
+};
 
 // DATA: FREE.BIN:0x80097958 size=0x4
-CVECTOR D_80097958 = { 96, 48, 0, 0 };
+CVECTOR D_80097958 = {
+96, 48, 0, 0
+};
 
 // DATA: FREE.BIN:0x8009795C size=0xA
-SpriteTexture D_8009795C = { 192, 144, 64, 16, 29684, 23 };
+SpriteTexture D_8009795C = {
+192, 144, 64, 16, 29684, 23
+};
 
 // DATA: FREE.BIN:0x80097968 size=0x1E
 DisplayTextureSet3 D_80097968 = {
@@ -1583,7 +1566,9 @@ FreeStatusIcons D_80097988 = {
 };
 
 // DATA: FREE.BIN:0x800979A4 size=0xE
-FreeStatusPages D_800979A4 = { { 23, 23, 23, 23, 23, 23, 23 } };
+FreeStatusPages D_800979A4 = {
+{ 23, 23, 23, 23, 23, 23, 23 }
+};
 
 // DATA: FREE.BIN:0x800979B4 size=0x78
 FreeRankingTextures D_800979B4 = {
@@ -1604,10 +1589,14 @@ FreeRankingTextures D_800979B4 = {
 };
 
 // DATA: FREE.BIN:0x80097A2C size=0xA
-SpriteTexture D_80097A2C = { 216, 96, 24, 16, 29750, 23 };
+SpriteTexture gFreeNumberTexture = {
+216, 96, 24, 16, 29750, 23
+};
 
 // DATA: FREE.BIN:0x80097A38 size=0x8
-FreeMarkerTextures D_80097A38 = { { { 240, 64, 29629 }, { 192, 80, 29630 } } };
+FreeMarkerTextures gFreeMarkerTextures = {
+{ { 240, 64, 29629 }, { 192, 80, 29630 } }
+};
 
 // DATA: FREE.BIN:0x80097A40 size=0x12
 char D_80097A40[18] = "\\ETC\\NENTRY.NEP;1";
@@ -1616,19 +1605,27 @@ char D_80097A40[18] = "\\ETC\\NENTRY.NEP;1";
 char D_80097A54[17] = "\\ETC\\SPBRD.TMD;1";
 
 // DATA: FREE.BIN:0x80097A68 size=0xA
-SpriteTexture D_80097A68 = { 176, 192, 80, 24, 29683, 23 };
+SpriteTexture D_80097A68 = {
+176, 192, 80, 24, 29683, 23
+};
 
 // DATA: FREE.BIN:0x80097A74 size=0x8
-RECT D_80097A74 = { 320, 256, 8, 12 };
+RECT D_80097A74 = {
+320, 256, 8, 12
+};
 
 // DATA: FREE.BIN:0x80097A7C size=0x4
-CVECTOR D_80097A7C = { 128, 128, 128, 32 };
+CVECTOR D_80097A7C = {
+128, 128, 128, 32
+};
 
 // DATA: FREE.BIN:0x80097A80 size=0x20
-FreeResultMenuChoices D_80097A80 = { { { 0 }, { 2, 1 }, { 3, 2 }, { 3, 3 } } };
+FreeResultMenuChoices D_80097A80 = {
+{ { 0 }, { 2, 1 }, { 3, 2 }, { 3, 3 } }
+};
 
 // DATA: FREE.BIN:0x80097AA0 size=0x5A
-FreeResultTextures D_80097AA0 = {
+FreeResultTextures gFreeResultTextures = {
     {
         { 196, 232, 56, 24, 29621, 21 },
         { 64, 212, 56, 40, 29624, 22 },
@@ -1643,10 +1640,14 @@ FreeResultTextures D_80097AA0 = {
 };
 
 // DATA: FREE.BIN:0x80097AFC size=0x28
-FreeResultPositions D_80097AFC = { { { 60, 24 }, { 80, 52 }, { 40, 96 }, { 40, 128 }, { 40, 160 } } };
+FreeResultPositions gFreeResultPositions = {
+{ { 60, 24 }, { 80, 52 }, { 40, 96 }, { 40, 128 }, { 40, 160 } }
+};
 
 // DATA: FREE.BIN:0x80097B24 size=0x10
-BpMenuResults D_80097B24 = { { 0, -1, 1, 2 } };
+BpMenuResults gFreeCourseMenuResults = {
+{ 0, -1, 1, 2 }
+};
 
 // DATA: FREE.BIN:0x80097B34 size=0x28
 DisplayTextureSet4 D_80097B34 = {
@@ -1696,10 +1697,14 @@ DisplayTextureSet4 D_80097BF0 = {
 };
 
 // DATA: FREE.BIN:0x80097C18 size=0x10
-FreeScoreHeadingPositions D_80097C18 = { { { 102, 64 }, { 158, 64 } } };
+FreeScoreHeadingPositions D_80097C18 = {
+{ { 102, 64 }, { 158, 64 } }
+};
 
 // DATA: FREE.BIN:0x80097C28 size=0xA
-SpriteTexture D_80097C28 = { 128, 64, 127, 31, 29561, 21 };
+SpriteTexture gFreeTransitionTexture = {
+128, 64, 127, 31, 29561, 21
+};
 
 // DATA: FREE.BIN:0x80097C34 size=0x1E
 DisplayTextureSet3 D_80097C34 = {
@@ -1721,19 +1726,25 @@ DisplayTextureSet4 D_80097C54 = {
 };
 
 // DATA: FREE.BIN:0x80097C7C size=0xA
-SpriteTexture D_80097C7C = { 0, 224, 104, 24, 29566, 23 };
+SpriteTexture D_80097C7C = {
+0, 224, 104, 24, 29566, 23
+};
 
 // DATA: FREE.BIN:0x80097C88 size=0x12
-FreeResultBarLimits D_80097C88 = { { { 4, 10, 10 }, { 7, 6, 5 }, { 9, 3, 2 } } };
+FreeResultBarLimits D_80097C88 = {
+{ { 4, 10, 10 }, { 7, 6, 5 }, { 9, 3, 2 } }
+};
 
 // DATA: FREE.BIN:0x80097C9C size=0x14
-FreeBarHeights D_80097C9C = { { 15, 16, 17, 18, 20, 22, 26, 30, 36, 42 } };
+FreeBarHeights D_80097C9C = {
+{ 15, 16, 17, 18, 20, 22, 26, 30, 36, 42 }
+};
 
 // DATA: FREE.BIN:0x80097DB4 size=0x4
-int D_80097DB4 = 1;
+int gFreeObjectDepthShift = 1;
 
 // DATA: FREE.BIN:0x80097DB8 size=0x4
-int D_80097DB8 = 0;
+int gFreeScratchOffset = 0;
 
 // DATA: FREE.BIN:0x80097DBC size=0x3C0
 FreeMenuEntry D_80097DBC[16][10] = {
@@ -1932,30 +1943,34 @@ FreeMenuEntry D_80097DBC[16][10] = {
 };
 
 // DATA: FREE.BIN:0x8009817C size=0x40
-// REUSE: BP.BIN:0x80097940
+// REUSE: BP.BIN:0x80097940 as gFreeMenuRanges
 
 // DATA: FREE.BIN:0x800981BC size=0x80
-// REUSE: BP.BIN:0x80097980
+// REUSE: BP.BIN:0x80097980 as gFreeCourseColors
 
 // DATA: FREE.BIN:0x8009823C size=0x40
-// REUSE: BP.BIN:0x80097A00
+// REUSE: BP.BIN:0x80097A00 as gFreeCourseAngles
 
 // DATA: FREE.BIN:0x8009827C size=0x4
-unsigned int D_8009827C = 0;
+unsigned int gFreeRunAccumulator = 0;
 
 // DATA: FREE.BIN:0x80098280 size=0x28
-int D_80098280[10] = {
+int gFreeCourseTargetTimes[10] = {
     115000, 120000, 113000, 134000, 71000, 150000, 128000, 115000, 126000, 65000
 };
 
 // DATA: FREE.BIN:0x800982A8 size=0x30
-int D_800982A8[12] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+int D_800982A8[12] = {
+1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+};
 
 // DATA: FREE.BIN:0x800982D8 size=0x1C
-int D_800982D8[7] = { 1, 2, 3, 4, 5, 6, 7 };
+int D_800982D8[7] = {
+1, 2, 3, 4, 5, 6, 7
+};
 
 // DATA: FREE.BIN:0x800982F4 size=0x80
-// REUSE: BP.BIN:0x80097AB8
+// REUSE: BP.BIN:0x80097AB8 as gFreeRiderProfiles
 
 // DATA: FREE.BIN:0x80098374 size=0x4
 int D_80098374 = 0;
@@ -1969,25 +1984,35 @@ unsigned char D_80098378[101] = {
 };
 
 // DATA: FREE.BIN:0x800983E0 size=0x4
-unsigned int D_800983E0 = 0;
+unsigned int gFreeCourseEffectIndex = 0;
 
 // DATA: FREE.BIN:0x800983E4 size=0x4
-int D_800983E4 = 0;
+int gFreeRiderCourseIndex = 0;
 
 // DATA: FREE.BIN:0x800983E8 size=0x34
-int D_800983E8[13] = { 50, 100, 100, 100, 80, 100, 80, 130, 140, 150, 135, 130, 125 };
+int gFreeTrickScoreTable[13] = {
+50, 100, 100, 100, 80, 100, 80, 130, 140, 150, 135, 130, 125
+};
 
 // DATA: FREE.BIN:0x8009841C size=0x20
-short D_8009841C[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 25 };
+short gFreeSpeedBonuses[16] = {
+0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 25
+};
 
 // DATA: FREE.BIN:0x8009843C size=0x10
-unsigned short move_points[8] = { 150, 100, 80, 40, 30, 20, 10, 0 };
+short gFreeAngleBonuses[8] = {
+150, 100, 80, 40, 30, 20, 10, 0
+};
 
 // DATA: FREE.BIN:0x8009844C size=0x14
-FreeInputAlias D_8009844C[5] = { { 23, 24 }, { 25, 30 }, { 26, 31 }, { 28, 32 }, { 28, 33 } };
+FreeInputAlias gFreeMoveAliases[5] = {
+{ 23, 24 }, { 25, 30 }, { 26, 31 }, { 28, 32 }, { 28, 33 }
+};
 
 // DATA: FREE.BIN:0x80098460 size=0x4
-RaceMovePair move_alias_end = { 0, 0 };
+RaceMovePair move_alias_end = {
+0, 0
+};
 
 // DATA: FREE.BIN:0x80098464 size=0x6C
 RaceMovePair move_values[27] = {
@@ -2021,19 +2046,21 @@ RaceMovePair move_values[27] = {
 };
 
 // DATA: FREE.BIN:0x800984D0 size=0x6
-short D_800984D0[3] = { 29, 30, 31 };
+short D_800984D0[3] = {
+29, 30, 31
+};
 
 // DATA: FREE.BIN:0x800984D8 size=0x8C
-// REUSE: BP.BIN:0x80097C9C
+// REUSE: BP.BIN:0x80097C9C as gFreeRiderTuning
 
 // DATA: FREE.BIN:0x80098564 size=0x4
-int D_80098564 = 0;
+int gFreeHudIconVisible = 0;
 
 // DATA: FREE.BIN:0x80098568 size=0x4
-int D_80098568 = 10;
+int gFreeHudIconTimer = 10;
 
 // DATA: FREE.BIN:0x8009856C size=0x34
-char *grab_names[13] = {
+char * gFreeTrickNames[13] = {
     trick_name_96C00, trick_name_96BF8, trick_name_96BEC, trick_name_96BE0,
     trick_name_96BD4, trick_name_96BC8, trick_name_96BC0, trick_name_96BB8,
     trick_name_96BA8, trick_name_96BA0, trick_name_96B94, trick_name_96B88,
@@ -2041,7 +2068,7 @@ char *grab_names[13] = {
 };
 
 // DATA: FREE.BIN:0x800985A0 size=0x18
-char *flip_names[6] = {
+char * gFreeTrickSuffixes[6] = {
     trick_name_96C28, trick_name_96C1C, trick_name_96C14, trick_name_96C14,
     trick_name_96C08, trick_name_96C08
 };
@@ -2050,10 +2077,12 @@ char *flip_names[6] = {
 short D_800985B8 = 0;
 
 // DATA: FREE.BIN:0x800985BC size=0x28
-BpCoursePoint D_800985BC[2] = { { 54, { 89060, 0, -172740, 0 } }, { 59, { 108806, 0, -154820, 0 } } };
+BpCoursePoint gFreeCoursePointsA[2] = {
+{ 54, { 89060, 0, -172740, 0 } }, { 59, { 108806, 0, -154820, 0 } }
+};
 
 // DATA: FREE.BIN:0x800985E4 size=0x64
-BpCoursePoint D_800985E4[5] = {
+BpCoursePoint gFreeCoursePointsB[5] = {
     { 57, { 5740, 0, -204160, 0 } },
     { 60, { -3680, 0, -211020, 0 } },
     { 61, { -8480, 0, -212460, 0 } },
@@ -2062,7 +2091,7 @@ BpCoursePoint D_800985E4[5] = {
 };
 
 // DATA: FREE.BIN:0x80098648 size=0x78
-BpCoursePoint D_80098648[6] = {
+BpCoursePoint gFreeCoursePointsC[6] = {
     { 123, { -20120, 0, -390820, 0 } },
     { 125, { -14760, 0, -384320, 0 } },
     { 126, { -9300, 0, -382980, 0 } },
@@ -2072,14 +2101,14 @@ BpCoursePoint D_80098648[6] = {
 };
 
 // DATA: FREE.BIN:0x800986C0 size=0x3C
-BpCoursePoint D_800986C0[3] = {
+BpCoursePoint gFreeCoursePointsD[3] = {
     { 102, { 31840, 0, -134260, 0 } },
     { 103, { 33060, 0, -139500, 0 } },
     { 104, { 37980, 0, -141500, 0 } }
 };
 
 // DATA: FREE.BIN:0x800986FC size=0x50
-BpCoursePoint D_800986FC[4] = {
+BpCoursePoint gFreeCoursePointsE[4] = {
     { 51, { -83740, 0, -86300, 0 } },
     { 52, { -88800, 0, -91160, 0 } },
     { 53, { -91020, 0, -94080, 0 } },
@@ -2087,10 +2116,12 @@ BpCoursePoint D_800986FC[4] = {
 };
 
 // DATA: FREE.BIN:0x8009874C size=0x28
-BpCoursePoint D_8009874C[2] = { { 129, { -140660, 0, -223940, 0 } }, { 138, { -140660, 0, -248640, 0 } } };
+BpCoursePoint gFreeCoursePointsF[2] = {
+{ 129, { -140660, 0, -223940, 0 } }, { 138, { -140660, 0, -248640, 0 } }
+};
 
 // DATA: FREE.BIN:0x80098774 size=0x78
-FreeCourseRecord D_80098774[10][2] = {
+FreeCourseRecord gFreeCourseStatusTable[10][2] = {
     { { -1, 12, 0 }, { -1, 12, 0 } },
     { { 50, 12, -1 }, { -1, 12, 0 } },
     { { 50, 12, -1 }, { -1, 12, 0 } },
@@ -2104,16 +2135,16 @@ FreeCourseRecord D_80098774[10][2] = {
 };
 
 // DATA: FREE.BIN:0x800987EC size=0x2
-short D_800987EC = -1;
+short gFreeOverlayPanelEnabled = -1;
 
 // DATA: FREE.BIN:0x800987F0 size=0x4
 int D_800987F0 = 0;
 
 // DATA: FREE.BIN:0x800987F4 size=0x1B30
-// REUSE: BP.BIN:0x80097FC0
+// REUSE: BP.BIN:0x80097FC0 as gFreeCourseStartTables
 
 // DATA: FREE.BIN:0x8009A324 size=0xC0
-int D_8009A324[16][3] = {
+int gFreeCourseValueTables[16][3] = {
     { 65000, 35000, 75000 },
     { 50000, 50000, 85000 },
     { 70000, 61000, 47000 },
@@ -2133,7 +2164,9 @@ int D_8009A324[16][3] = {
 };
 
 // DATA: FREE.BIN:0x8009A3E4 size=0x18
-short banner_offsets[12] = { 1, -6, -2, 2, 4, 2, -1, -2, 0, 1, 0, 0 };
+short gFreeBannerSpacing[12] = {
+1, -6, -2, 2, 4, 2, -1, -2, 0, 1, 0, 0
+};
 
 // DATA: FREE.BIN:0x8009A3FC size=0x4
 int D_8009A3FC = 0;
@@ -2142,94 +2175,155 @@ int D_8009A3FC = 0;
 int D_8009A400 = 0;
 
 // DATA: FREE.BIN:0x8009A404 size=0x50
-// REUSE: BP.BIN:0x80099BD0
+// REUSE: BP.BIN:0x80099BD0 as gFreeCourseProgressLimits
 
 // DATA: FREE.BIN:0x8009A454 size=0x4
-int D_8009A454 = -1;
+int gFreeFadeInDuration = -1;
 
 // DATA: FREE.BIN:0x8009A458 size=0x4
-int D_8009A458 = -1;
+int gFreeFadeOutDuration = -1;
 
 // DATA: FREE.BIN:0x8009A45C size=0x2
-short D_8009A45C = 0;
+short gFreeFadeTargetVolume = 0;
 
 // DATA: FREE.BIN:0x8009A460 size=0x3C
-// REUSE: BP.BIN:0x80099C2C
+// REUSE: BP.BIN:0x80099C2C as gFreePathLayouts
 
 // DATA: FREE.BIN:0x8009A49C size=0x2
-short D_8009A49C = 0;
+short gFreeCourseScrollTimer = 0;
 
 // DATA: FREE.BIN:0x8009A4A0 size=0x2
-short D_8009A4A0 = 0;
+short gFreeLowerScrollTimer = 0;
 
 // DATA: FREE.BIN:0x8009A4A4 size=0x38F4
-// REUSE: BP.BIN:0x80099C70
+// REUSE: BP.BIN:0x80099C70 as gFreeCourseCameraRecords
 
 // DATA: FREE.BIN:0x8009DD98 size=0x80
-// REUSE: BP.BIN:0x8009D564
+// REUSE: BP.BIN:0x8009D564 as gFreeCameraRecordLists
 
-// DATA: FREE.BIN:0x8009DE1C size=0x20
-// REUSE: BP.BIN:0x8009D628
+// DATA: FREE.BIN:0x8009DE1C size=0x2
+unsigned short gFreeUpMask = 0x1000;
+
+// DATA: FREE.BIN:0x8009DE1E size=0x2
+unsigned short gFreeDownMask = 0x4000;
+
+// DATA: FREE.BIN:0x8009DE20 size=0x2
+unsigned short gFreeLeftMask = 0x8000;
+
+// DATA: FREE.BIN:0x8009DE22 size=0x2
+unsigned short gFreeRightMask = 0x2000;
+
+// DATA: FREE.BIN:0x8009DE24 size=0x2
+unsigned short gFreeTriangleMask = 0x0010;
+
+// DATA: FREE.BIN:0x8009DE26 size=0x2
+unsigned short gFreeCrossMask = 0x0040;
+
+// DATA: FREE.BIN:0x8009DE28 size=0x2
+unsigned short gFreeSquareMask = 0x0080;
+
+// DATA: FREE.BIN:0x8009DE2A size=0x2
+unsigned short gFreeCircleMask = 0x0020;
+
+// DATA: FREE.BIN:0x8009DE2C size=0x2
+unsigned short gFreeBit9Mask = 0x0200;
+
+// DATA: FREE.BIN:0x8009DE2E size=0x2
+unsigned short gFreeBit10Mask = 0x0400;
+
+// DATA: FREE.BIN:0x8009DE30 size=0x2
+unsigned short gFreeSelectMask = 0x0100;
+
+// DATA: FREE.BIN:0x8009DE32 size=0x2
+unsigned short gFreeR1Mask = 0x0008;
+
+// DATA: FREE.BIN:0x8009DE34 size=0x2
+unsigned short gFreeR2Mask = 0x0002;
+
+// DATA: FREE.BIN:0x8009DE36 size=0x2
+unsigned short gFreeL1Mask = 0x0004;
+
+// DATA: FREE.BIN:0x8009DE38 size=0x2
+unsigned short gFreeL2Mask = 0x0001;
+
+// DATA: FREE.BIN:0x8009DE3A size=0x2
+unsigned short gFreeStartMask = 0x0800;
 
 // DATA: FREE.BIN:0x8009DE40 size=0x8
-SVECTOR D_8009DE40 = { 0 };
+SVECTOR gFreeScreenScale = {
+0
+};
 
 // DATA: FREE.BIN:0x8009DE48 size=0x8
-SVECTOR D_8009DE48 = { 0 };
+SVECTOR D_8009DE48 = {
+0
+};
 
 // DATA: FREE.BIN:0x8009DE50 size=0x8
-long rider_scale[2] = { 0 };
+long gFreeObjectScales[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x8009DE58 size=0x4
-int D_8009DE58 = 0;
+int gFreeGameplayMode = 0;
 
 // DATA: FREE.BIN:0x8009DE5C size=0x4
-int D_8009DE5C = 0;
+int gFreeRunState = 0;
 
 // DATA: FREE.BIN:0x8009DE60 size=0x4
-int D_8009DE60 = 0;
+int gFreeRunTimer = 0;
 
 // DATA: FREE.BIN:0x8009DE64 size=0x4
-int D_8009DE64 = 0;
+int gFreeRunVSyncInterval = 0;
 
 // DATA: FREE.BIN:0x8009DE68 size=0x8
-void *slots_9DE68[2] = { 0 };
+void * gFreePlayerBuffers[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x8009DE70 size=0x4
 FreeSurfaceState *D_8009DE70 = 0;
 
 // DATA: FREE.BIN:0x8009DE74 size=0x4A20
-FreeObjectState D_8009DE74[4] = { 0 };
+FreeObjectState D_8009DE74[4] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2894 size=0x28
-GsOT D_800A2894[2] = { 0 };
+GsOT gFreeOrderingTables[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A28BC size=0x4
-GsOT_TAG *D_800A28BC = 0;
+GsOT_TAG *gFreeFirstOrderingTableTags = 0;
 
 // DATA: FREE.BIN:0x800A28C0 size=0x4
-GsOT_TAG *D_800A28C0 = 0;
+GsOT_TAG *gFreeSecondOrderingTableTags = 0;
 
 // DATA: FREE.BIN:0x800A28C4 size=0x4
-DVECTOR D_800A28C4 = { 0 };
+DVECTOR gFreeViewCenter = {
+0
+};
 
 // DATA: FREE.BIN:0x800A28C8 size=0x2
-short D_800A28C8 = 0;
+short gFreeFirstClipX = 0;
 
 // DATA: FREE.BIN:0x800A28CC size=0x2
-short D_800A28CC = 0;
+short gFreeViewWidth = 0;
 
 // DATA: FREE.BIN:0x800A28D0 size=0x8
-PACKET *D_800A28D0[2] = { 0 };
+PACKET *gFreePacketBuffers[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A28D8 size=0x4
-int D_800A28D8 = 0;
+int gFreeSceneDrawCount = 0;
 
 // DATA: FREE.BIN:0x800A28DC size=0x4
-int *D_800A28DC = 0;
+int *gFreeRunWorkspace = 0;
 
 // DATA: FREE.BIN:0x800A28E0 size=0x2
-short D_800A28E0 = 0;
+short gFreeViewMode = 0;
 
 // DATA: FREE.BIN:0x800A28E4 size=0x4
 FreeMenuEntry *D_800A28E4 = 0;
@@ -2238,31 +2332,41 @@ FreeMenuEntry *D_800A28E4 = 0;
 int D_800A28E8 = 0;
 
 // DATA: FREE.BIN:0x800A28EC size=0x2
-short D_800A28EC = 0;
+short gFreeCourseColorIndex = 0;
 
 // DATA: FREE.BIN:0x800A28F0 size=0x10
-TILE D_800A28F0 = { 0 };
+TILE gFreeAdditiveFadeTile = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2900 size=0x10
-TILE D_800A2900 = { 0 };
+TILE gFreeSubtractiveFadeTile = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2910 size=0xC
-DR_MODE D_800A2910 = { 0 };
+DR_MODE gFreeAdditiveDrawMode = {
+0
+};
 
 // DATA: FREE.BIN:0x800A291C size=0xC
-DR_MODE D_800A291C = { 0 };
+DR_MODE gFreeSubtractiveDrawMode = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2928 size=0x4
-int D_800A2928 = 0;
+int gFreePlayerViewFlags = 0;
 
 // DATA: FREE.BIN:0x800A292C size=0x10
-int slots_A292C[4] = { 0 };
+int gFreeCheckpointTimes[4] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A293C size=0x4
 int D_800A293C = 0;
 
 // DATA: FREE.BIN:0x800A2940 size=0x4
-int D_800A2940 = 0;
+int gFreeHighlightedSceneIndex = 0;
 
 // DATA: FREE.BIN:0x800A2948 size=0x4
 FreeRelativeTableHeader *D_800A2948 = 0;
@@ -2271,40 +2375,44 @@ FreeRelativeTableHeader *D_800A2948 = 0;
 FreeRelativeTableHeader *D_800A294C = 0;
 
 // DATA: FREE.BIN:0x800A2950 size=0x4
-BpModelResources *D_800A2950 = 0;
+BpModelResources *gFreeSceneResources = 0;
 
 // DATA: FREE.BIN:0x800A2954 size=0x4
-FreeAllocationCounts *D_800A2954 = 0;
+FreeAllocationCounts *gFreeAllocationCounts = 0;
 
 // DATA: FREE.BIN:0x800A2958 size=0x4
-FreeAllocationEntries *D_800A2958 = 0;
+FreeAllocationEntries *gFreeAllocationEntries = 0;
 
 // DATA: FREE.BIN:0x800A295C size=0x4
 FreeGeometryHeader *D_800A295C = 0;
 
 // DATA: FREE.BIN:0x800A2960 size=0x4
-FreeSnapshot *D_800A2960 = 0;
+FreeSnapshot *gFreeFirstSnapshotSource = 0;
 
 // DATA: FREE.BIN:0x800A2964 size=0x4
 FreeRelativeTableHeader *D_800A2964 = 0;
 
 // DATA: FREE.BIN:0x800A2968 size=0x4
-FreeSnapshot *D_800A2968 = 0;
+FreeSnapshot *gFreeSecondSnapshotSource = 0;
 
 // DATA: FREE.BIN:0x800A296C size=0x4
-FreeSnapshot *D_800A296C = 0;
+FreeSnapshot *gFreeFirstSnapshot = 0;
 
 // DATA: FREE.BIN:0x800A2970 size=0x4
-FreeSnapshot *D_800A2970 = 0;
+FreeSnapshot *gFreeSecondSnapshot = 0;
 
 // DATA: FREE.BIN:0x800A2974 size=0x4
 unsigned long *D_800A2974 = 0;
 
 // DATA: FREE.BIN:0x800A2978 size=0x10
-GsDOBJ2 D_800A2978 = { 0 };
+GsDOBJ2 D_800A2978 = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2988 size=0x50
-GsCOORDINATE2 D_800A2988 = { 0 };
+GsCOORDINATE2 D_800A2988 = {
+0
+};
 
 // DATA: FREE.BIN:0x800A29D8 size=0x4
 BpModelHeader *D_800A29D8 = 0;
@@ -2313,100 +2421,116 @@ BpModelHeader *D_800A29D8 = 0;
 int D_800A29DC = 0;
 
 // DATA: FREE.BIN:0x800A29E0 size=0x28
-POLY_FT4 D_800A29E0 = { 0 };
+POLY_FT4 gFreeHudPolygon = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2A08 size=0x9
-char D_800A2A08[9] = { 0 };
+char gFreeHudTimeText[9] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2A18 size=0x4
-int D_800A2A18 = 0;
+int gFreeHudPolygonState = 0;
 
 // DATA: FREE.BIN:0x800A2A20 size=0x4
-int D_800A2A20 = 0;
+int gFreeCoursePointTolerance = 0;
 
 // DATA: FREE.BIN:0x800A2A24 size=0x4
-int D_800A2A24 = 0;
+int gFreeCoursePointListCount = 0;
 
 // DATA: FREE.BIN:0x800A2A28 size=0x8
-BpCoursePoint *D_800A2A28[2] = { 0 };
+BpCoursePoint *gFreeCoursePointLists[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2A30 size=0x8
-int D_800A2A30[2] = { 0 };
+int gFreeCoursePointCounts[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2A38 size=0x4
-FreeBoundaryPoint *D_800A2A38 = 0;
+FreeBoundaryPoint *gFreeCourseVertices = 0;
 
 // DATA: FREE.BIN:0x800A2A3C size=0x4
-FreeBoundaryEdge *D_800A2A3C = 0;
+FreeBoundaryEdge *gFreeCourseEdges = 0;
 
 // DATA: FREE.BIN:0x800A2A40 size=0x2
-unsigned short D_800A2A40 = 0;
+unsigned short gFreeCourseVertexCount = 0;
 
 // DATA: FREE.BIN:0x800A2A44 size=0x2
-unsigned short D_800A2A44 = 0;
+unsigned short gFreeCourseEdgeCount = 0;
 
 // DATA: FREE.BIN:0x800A2A48 size=0x4
-int D_800A2A48 = 0;
+int gFreeCollisionCooldown = 0;
 
 // DATA: FREE.BIN:0x800A2A4C size=0x4
-int D_800A2A4C = 0;
+int gFreeCollisionState = 0;
 
 // DATA: FREE.BIN:0x800A2A50 size=0x4
-int D_800A2A50 = 0;
+int gFreeLastCollisionIndex = 0;
 
 // DATA: FREE.BIN:0x800A2A54 size=0x4
-int D_800A2A54 = 0;
+int gFreeCollisionFlags = 0;
 
 // DATA: FREE.BIN:0x800A2A58 size=0x4
-FreeCourseRecord *D_800A2A58 = 0;
+FreeCourseRecord *gFreeCourseStatus = 0;
 
 // DATA: FREE.BIN:0x800A2A5C size=0x4
-int D_800A2A5C = 0;
+int gFreeCollisionCacheCount = 0;
 
 // DATA: FREE.BIN:0x800A2A60 size=0x100
-int D_800A2A60[64] = { 0 };
+int gFreeCollisionCache[64] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2B60 size=0x4
-int D_800A2B60 = 0;
+int gFreeTransitionCounter = 0;
 
 // DATA: FREE.BIN:0x800A2B68 size=0x8
-BpCourseStartSelection D_800A2B68 = { 0 };
+BpCourseStartSelection gFreeCourseStartSelection = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2B70 size=0x4
-unsigned int D_800A2B70 = 0;
+unsigned int gFreeControllerState = 0;
 
 // DATA: FREE.BIN:0x800A2B74 size=0x48
-RacePadState race_pad_state[2] = { 0 };
+RacePadState gFreeControllerBuffers[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2BC0 size=0x4
-SPRT *D_800A2BC0 = 0;
+SPRT *gFreeHudSprites = 0;
 
 // DATA: FREE.BIN:0x800A2BC4 size=0x4
-DR_MODE *D_800A2BC4 = 0;
+DR_MODE *gFreeHudDrawModes = 0;
 
 // DATA: FREE.BIN:0x800A2BC8 size=0x4
-SPRT *D_800A2BC8 = 0;
+SPRT *gFreeDigitSprites = 0;
 
 // DATA: FREE.BIN:0x800A2BCC size=0x4
-DR_MODE *D_800A2BCC = 0;
+DR_MODE *gFreeDigitDrawModes = 0;
 
 // DATA: FREE.BIN:0x800A2BD0 size=0x4
-DVECTOR *D_800A2BD0 = 0;
+DVECTOR *gFreeDigitSizes = 0;
 
 // DATA: FREE.BIN:0x800A2BD4 size=0x34
-POLY_GT4 D_800A2BD4 = { 0 };
+POLY_GT4 gFreeGaugeQuad = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2C08 size=0x4
-SVECTOR *D_800A2C08 = 0;
+SVECTOR *gFreeSkyVertices = 0;
 
 // DATA: FREE.BIN:0x800A2C0C size=0x1
-unsigned char D_800A2C0C = 0;
+unsigned char gFreeSkyRed = 0;
 
 // DATA: FREE.BIN:0x800A2C10 size=0x2
-short D_800A2C10 = 0;
+short gFreeMessageBounceIndex = 0;
 
 // DATA: FREE.BIN:0x800A2C14 size=0x2
-short D_800A2C14 = 0;
+short gFreeMessageBounceTimer = 0;
 
 // DATA: FREE.BIN:0x800A2C18 size=0x4
 int D_800A2C18 = 0;
@@ -2424,85 +2548,131 @@ int D_800A2C24 = 0;
 int D_800A2C28 = 0;
 
 // DATA: FREE.BIN:0x800A2C30 size=0x4
-int D_800A2C30 = 0;
+int gFreeFadeElapsed = 0;
 
 // DATA: FREE.BIN:0x800A2C38 size=0x4
-BpPathRow *D_800A2C38 = 0;
+BpPathRow *gFreePathRows = 0;
 
 // DATA: FREE.BIN:0x800A2C3C size=0x20
-int D_800A2C3C[8] = { 0 };
+int gFreePreviousPathX[8] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2C5C size=0x20
-int D_800A2C5C[8] = { 0 };
+int gFreePreviousPathZ[8] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2C7C size=0x10
-short D_800A2C7C[8] = { 0 };
+short gFreePathDirections[8] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2C8C size=0x10
-short D_800A2C8C[8] = { 0 };
+short gFreePathFlags[8] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2CA0 size=0x4
-unsigned int D_800A2CA0 = 0;
+unsigned int gFreeTextureCycleTimer = 0;
 
 // DATA: FREE.BIN:0x800A2CA4 size=0x2
-short D_800A2CA4 = 0;
+short gFreeTextureFrame = 0;
 
 // DATA: FREE.BIN:0x800A2CA8 size=0x120
-BpScrollingQuad D_800A2CA8[4] = { 0 };
+BpScrollingQuad gFreeScrollingQuads[4] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2DC8 size=0x18
-DR_TWIN D_800A2DC8[2] = { 0 };
+DR_TWIN gFreeSecondaryTextureWindows[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2DE0 size=0x18
-DR_TWIN D_800A2DE0[2] = { 0 };
+DR_TWIN gFreeTextureWindows[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2DF8 size=0x148
-u_long D_800A2DF8[82] = { 0 };
+u_long gFreeCourseScrollBuffer[82] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2F40 size=0x40
-u_long D_800A2F40[16] = { 0 };
+u_long gFreeSavedCoursePalette[16] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2F80 size=0x40
-u_long D_800A2F80[16] = { 0 };
+u_long gFreeCoursePalette[16] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2FC0 size=0x8
-int D_800A2FC0[2] = { 0 };
+int gFreeCourseRotationX[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2FC8 size=0x8
-int D_800A2FC8[2] = { 0 };
+int gFreeCourseRotationY[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2FD0 size=0x8
-int D_800A2FD0[2] = { 0 };
+int gFreeCourseRotationZ[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2FD8 size=0x8
-int D_800A2FD8[2] = { 0 };
+int gFreeCoursePositionX[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2FE0 size=0x8
-int D_800A2FE0[2] = { 0 };
+int gFreeCoursePositionY[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2FE8 size=0x8
-int D_800A2FE8[2] = { 0 };
+int gFreeCoursePositionZ[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A2FF0 size=0x50
-GsCOORDINATE2 D_800A2FF0 = { 0 };
+GsCOORDINATE2 gFreeCourseModelCoordinate = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3040 size=0x10
-GsDOBJ2 D_800A3040 = { 0 };
+GsDOBJ2 gFreeCourseModelObject = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3050 size=0x4
-short D_800A3050[2] = { 0 };
+short gFreeCourseModelScales[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3054 size=0x10
-SVECTOR D_800A3054[2] = { 0 };
+SVECTOR gFreeEffectRotations[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3064 size=0x4
-short D_800A3064[2] = { 0 };
+short gFreeCourseModelFrames[2] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3068 size=0x300
-u_long D_800A3068[192] = { 0 };
+u_long gFreeUpperScrollBuffer[192] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3368 size=0x300
-u_long D_800A3368[192] = { 0 };
+u_long gFreeLowerScrollBuffer[192] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3668 size=0x4
 int D_800A3668 = 0;
@@ -2523,49 +2693,57 @@ short D_800A3678 = 0;
 short D_800A367C = 0;
 
 // DATA: FREE.BIN:0x800A3680 size=0x4
-int D_800A3680 = 0;
+int gFreeCameraRecordCount = 0;
 
 // DATA: FREE.BIN:0x800A3684 size=0x4
-short *D_800A3684 = 0;
+short *gFreeCameraRecords = 0;
 
 // DATA: FREE.BIN:0x800A3688 size=0x4
-int D_800A3688 = 0;
+int gFreeCameraFrame = 0;
 
 // DATA: FREE.BIN:0x800A368C size=0x4
-int D_800A368C = 0;
+int gFreeCameraRecordIndex = 0;
 
 // DATA: FREE.BIN:0x800A3698 size=0xC
-DR_MODE D_800A3698 = { 0 };
+DR_MODE D_800A3698 = {
+0
+};
 
 // DATA: FREE.BIN:0x800A36A8 size=0x2C0
-EVECTOR D_800A36A8[16] = { 0 };
+EVECTOR gFreeClipWorkspace[16] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3968 size=0x30
-GsF_LIGHT D_800A3968[3] = { 0 };
+GsF_LIGHT gFreeSceneLights[3] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3998 size=0x4
-int *D_800A3998 = 0;
+int *gFreeCourseValues = 0;
 
 // DATA: FREE.BIN:0x800A399C size=0x4
-unsigned int D_800A399C = 0;
+unsigned int gFreeAnimationFlags = 0;
 
 // DATA: FREE.BIN:0x800A39A0 size=0x4
-FreeRenderEntry *D_800A39A0 = 0;
+FreeRenderEntry *gFreeRenderEntries = 0;
 
 // DATA: FREE.BIN:0x800A39A4 size=0x4
-int D_800A39A4 = 0;
+int gFreeClipNearLimit = 0;
 
 // DATA: FREE.BIN:0x800A39A8 size=0x4
-int D_800A39A8 = 0;
+int gFreeRandomPointCount = 0;
 
 // DATA: FREE.BIN:0x800A39B0 size=0x8
-SVECTOR D_800A39B0 = { 0 };
+SVECTOR gFreeCachedRotation = {
+0
+};
 
 // DATA: FREE.BIN:0x800A39B8 size=0x4
-int *D_800A39B8 = 0;
+int *gFreeTargetCheckpointTimes = 0;
 
 // DATA: FREE.BIN:0x800A39BC size=0x4
-GsDOBJ2 *D_800A39BC = 0;
+GsDOBJ2 *gFreeSceneObjects = 0;
 
 // DATA: FREE.BIN:0x800A39C0 size=0x4
 unsigned int D_800A39C0 = 0;
@@ -2574,136 +2752,150 @@ unsigned int D_800A39C0 = 0;
 FreePlayerInit *D_800A39CC = 0;
 
 // DATA: FREE.BIN:0x800A39D0 size=0x2
-short D_800A39D0 = 0;
+short gFreeCoursePaletteIndex = 0;
 
 // DATA: FREE.BIN:0x800A39D4 size=0x4
 CardGameSettings *D_800A39D4 = 0;
 
 // DATA: FREE.BIN:0x800A39D8 size=0x4
-int D_800A39D8 = 0;
+int gFreeClipLeft = 0;
 
 // DATA: FREE.BIN:0x800A39DC size=0x4
-int D_800A39DC = 0;
+int gFreeClipTop = 0;
 
 // DATA: FREE.BIN:0x800A39E0 size=0x4
-int D_800A39E0 = 0;
+int gFreeClipRight = 0;
 
 // DATA: FREE.BIN:0x800A39E4 size=0x4
-int D_800A39E4 = 0;
+int gFreeClipBottom = 0;
 
 // DATA: FREE.BIN:0x800A39E8 size=0x4
-int D_800A39E8 = 0;
+int gFreeFontCount = 0;
 
 // DATA: FREE.BIN:0x800A39F0 size=0x1A0
-FreeHudFontInit D_800A39F0[8] = { 0 };
+FreeHudFontInit gFreeFonts[8] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3B90 size=0x30
-GsF_LIGHT D_800A3B90[3] = { 0 };
+GsF_LIGHT gFreeCourseLights[3] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3BC0 size=0x4
-BpRandomPoint *D_800A3BC0 = 0;
+BpRandomPoint *gFreeRandomPoints = 0;
 
 // DATA: FREE.BIN:0x800A3BC4 size=0x4
-GsOT *D_800A3BC4 = 0;
+GsOT *gFreeActiveOrderingTable = 0;
 
 // DATA: FREE.BIN:0x800A3BC8 size=0x4
-int D_800A3BC8 = 0;
+int gFreePlayerHeading = 0;
 
 // DATA: FREE.BIN:0x800A3BCC size=0x4
 volatile int *D_800A3BCC = 0;
 
 // DATA: FREE.BIN:0x800A3BD0 size=0x4
-GsCOORDINATE2 *D_800A3BD0 = 0;
+GsCOORDINATE2 *gFreeSceneCoordinateArray = 0;
 
 // DATA: FREE.BIN:0x800A3BD4 size=0x4
-char *D_800A3BD4 = 0;
+char *gFreeActiveRecordPath = 0;
 
 // DATA: FREE.BIN:0x800A3BD8 size=0x4
-int D_800A3BD8 = 0;
+int gFreeFirstCourseTrigger = 0;
 
 // DATA: FREE.BIN:0x800A3BDC size=0x4
-int D_800A3BDC = 0;
+int gFreeHudPolygonFrame = 0;
 
 // DATA: FREE.BIN:0x800A3BE0 size=0x4
-int D_800A3BE0 = 0;
+int gFreeDigitFont = 0;
 
 // DATA: FREE.BIN:0x800A3BE4 size=0x4
-void *D_800A3BE4 = 0;
+void *gFreeCourseTextureData = 0;
 
 // DATA: FREE.BIN:0x800A3BE8 size=0x4
-int D_800A3BE8 = 0;
+int gFreeSecondCourseTrigger = 0;
 
 // DATA: FREE.BIN:0x800A3BEC size=0x4
-int D_800A3BEC = 0;
+int gFreeHudFont = 0;
 
 // DATA: FREE.BIN:0x800A3BF0 size=0x4
-unsigned int D_800A3BF0 = 0;
+unsigned int gFreeRecordOffset = 0;
 
 // DATA: FREE.BIN:0x800A3BF4 size=0x4
-unsigned int D_800A3BF4 = 0;
+unsigned int gFreeRunFrameOrTime = 0;
 
 // DATA: FREE.BIN:0x800A3BF8 size=0x4
-unsigned int D_800A3BF8 = 0;
+unsigned int gFreeRecordFrame = 0;
 
 // DATA: FREE.BIN:0x800A3C00 size=0x4
-unsigned int D_800A3C00 = 0;
+unsigned int gFreeRecordIndex = 0;
 
 // DATA: FREE.BIN:0x800A3C04 size=0x4
-FreePlaybackRecord *D_800A3C04 = 0;
+FreePlaybackRecord *gFreeSavedPlayback = 0;
 
 // DATA: FREE.BIN:0x800A3C08 size=0x4
 CardAudioSettings *D_800A3C08 = 0;
 
 // DATA: FREE.BIN:0x800A3C0C size=0x4
-CVECTOR D_800A3C0C = { 0 };
+CVECTOR gFreeTrailDefaultColor = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3C10 size=0x1
-unsigned char D_800A3C10 = 0;
+unsigned char gFreeSubtractiveIntensity = 0;
 
 // DATA: FREE.BIN:0x800A3C14 size=0x4
-short *D_800A3C14 = 0;
+short *gFreeSelection = 0;
 
 // DATA: FREE.BIN:0x800A3C18 size=0x4
-long D_800A3C18 = 0;
+long gFreeGeomOffsetX = 0;
 
 // DATA: FREE.BIN:0x800A3C1C size=0x4
-int D_800A3C1C = 0;
+int gFreeSceneDepthLimit = 0;
 
 // DATA: FREE.BIN:0x800A3C20 size=0x4
-long D_800A3C20 = 0;
+long gFreeGeomOffsetY = 0;
 
 // DATA: FREE.BIN:0x800A3C28 size=0x20
-MATRIX D_800A3C28 = { 0 };
+MATRIX gFreeRotationMatrix = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3C48 size=0x1
 unsigned char D_800A3C48 = 0;
 
 // DATA: FREE.BIN:0x800A3C50 size=0x8
-SVECTOR D_800A3C50 = { 0 };
+SVECTOR gFreeRotation = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3C58 size=0x4
-unsigned int D_800A3C58 = 0;
+unsigned int gFreeRecordCounter = 0;
 
 // DATA: FREE.BIN:0x800A3C60 size=0x100
-DVECTOR D_800A3C60[4][16] = { 0 };
+DVECTOR gFreeBannerParticleOffsets[4][16] = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3D60 size=0x4
-int D_800A3D60 = 0;
+int gFreeMessageVariant = 0;
 
 // DATA: FREE.BIN:0x800A3D64 size=0x4
-int D_800A3D64 = 0;
+int gFreeFirstControllerState = 0;
 
 // DATA: FREE.BIN:0x800A3D68 size=0x4
-int D_800A3D68 = 0;
+int gFreeSecondControllerState = 0;
 
 // DATA: FREE.BIN:0x800A3D6C size=0x4
 unsigned long *D_800A3D6C = 0;
 
 // DATA: FREE.BIN:0x800A3D70 size=0x20
-MATRIX D_800A3D70 = { 0 };
+MATRIX gFreeInverseRotationMatrix = {
+0
+};
 
 // DATA: FREE.BIN:0x800A3D90 size=0x4
-int D_800A3D90 = 0;
+int gFreeClipDistance = 0;
 
 // DATA: FREE.BIN:0x800A3DA0 size=0x4
 char *D_800A3DA0 = 0;
@@ -2718,396 +2910,396 @@ char *D_800A3DA8 = 0;
 char *D_800A3DAC = 0;
 
 // DATA: FREE.BIN:0x800A3DB0 size=0x4
-int D_800A3DB0 = 0;
+int gFreeCameraClipParameter = 0;
 
 // DATA: FREE.BIN:0x800A3DB8 size=0x4
-int D_800A3DB8 = 0;
+int gFreeSpecialAttributesEnabled = 0;
 
 // FUNCTION: FREE.BIN:0x8005AF4C
-void func_8005AF4C(FileLoadState *state)
+void FreeReleaseLoadedFiles(FileLoadState *file_load_state)
 {
     void *allocation;
     void **entry;
-    int index;
+    int file_index;
 
-    if (D_800570E0 < 2 && (index = 2, D_800570E0 >= 0)) {
-        entry = (void **)&state->file_5c;
+    if (gGameState.mode < 2 && (file_index = 2, gGameState.mode >= 0)) {
+        entry = (void **)&file_load_state->file_5c;
         do {
             allocation = *entry;
-            if (allocation != 0 && (unsigned int)allocation < (unsigned int)state->unknown_04) {
-                func_8001F378(allocation);
+            if (allocation != 0 && (unsigned int)allocation < (unsigned int)file_load_state->unknown_04) {
+                FreeHeapBlock(allocation);
             }
-            index++;
+            file_index++;
             entry++;
-        } while (index < 16);
+        } while (file_index < 16);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005B644
-int func_8005B644(void)
+int FreeAllocatePlayerResources(void)
 {
-    int i;
+    int player_index;
     int special;
-    int player;
+    int player_index_2;
     int offset;
     int index8, index4;
     int size;
     int y;
     int selected;
-    int first = D_800A3C14[0];
-    int mode = D_800A3C14[10];
-    CVECTOR color = D_8009618C;
+    int first = gFreeSelection[0];
+    int mode = gFreeSelection[10];
+    CVECTOR color = gFreeTrailColor;
     CVECTOR *color_ptr;
 
-    for (i = 0; i < 2; i++) {
-        D_800A39C8[i] = func_8001F1A0(0x4924);
-        D_8009DE68[i] = func_8001F1A0(0x1b8);
-        if (D_800A39C8[i] == 0) goto fail;
-        if (D_8009DE68[i] == 0) return 0;
+    for (player_index = 0; player_index < 2; player_index++) {
+        gFreePlayers[player_index] = AllocateFromHeapStart(0x4924);
+        gFreePlayerBuffers[player_index] = AllocateFromHeapStart(0x1b8);
+        if (gFreePlayers[player_index] == 0) goto fail;
+        if (gFreePlayerBuffers[player_index] == 0) return 0;
         color_ptr = 0;
-        if (D_800A3C14[10] == 6) color_ptr = &color;
-        D_800A39C8[i]->effects = func_8007A78C(8, color_ptr);
-        func_8007B250(D_800A39C8[i]->effects);
-        D_800A39C8[i]->buffer_1f4 = D_8009DEF4 + i * 0x1288;
-        D_800A39C8[i]->buffer_1f8 = D_8009DEF4 + 0x300 + i * 0x1288;
-        D_800A39C8[i]->buffer_1fc = D_8009DEF4 + 0xd00 + i * 0x1288;
-        player = i != 0;
-        if (i == 0) special = -(first == 6);
-        else { special = D_800A3C14[5]; special = -(special == 6); }
-        func_80064D78((unsigned char *)D_800A39C8[i] + 0x1e4,
-                      (unsigned char *)D_800A39C8[i] + 0xc60, player, special);
+        if (gFreeSelection[10] == 6) color_ptr = &color;
+        gFreePlayers[player_index]->effects = FreeAllocateTrail(8, color_ptr);
+        FreeResetTrail(gFreePlayers[player_index]->effects);
+        gFreePlayers[player_index]->buffer_1f4 = (&D_8009DE74[0].unknown_0080[0]) + player_index * 0x1288;
+        gFreePlayers[player_index]->buffer_1f8 = (&D_8009DE74[0].unknown_0080[0]) + 0x300 + player_index * 0x1288;
+        gFreePlayers[player_index]->buffer_1fc = (&D_8009DE74[0].unknown_0080[0]) + 0xd00 + player_index * 0x1288;
+        player_index_2 = player_index != 0;
+        if (player_index == 0) special = -(first == 6);
+        else { special = gFreeSelection[5]; special = -(special == 6); }
+        func_80064D78((unsigned char *)gFreePlayers[player_index] + 0x1e4,
+                      (unsigned char *)gFreePlayers[player_index] + 0xc60, player_index_2, special);
     }
-    i = 0;
+    player_index = 0;
     size = 0x20c0;
     offset = 0;
-    for (i = 0; i < 1; i++) {
-        *(void **)((unsigned char *)&D_800A28BC + offset) = func_8001F1A0(size);
-        if (*(void **)((unsigned char *)&D_800A28BC + offset) == 0) return 0;
-        *(void **)((unsigned char *)&D_800A28C0 + offset) = func_8001F1A0(size);
-        if (*(void **)((unsigned char *)&D_800A28C0 + offset) == 0) goto fail;
+    for (player_index = 0; player_index < 1; player_index++) {
+        *(void **)((unsigned char *)&gFreeFirstOrderingTableTags + offset) = AllocateFromHeapStart(size);
+        if (*(void **)((unsigned char *)&gFreeFirstOrderingTableTags + offset) == 0) return 0;
+        *(void **)((unsigned char *)&gFreeSecondOrderingTableTags + offset) = AllocateFromHeapStart(size);
+        if (*(void **)((unsigned char *)&gFreeSecondOrderingTableTags + offset) == 0) goto fail;
         offset += 8;
     }
-    D_800A28DC = func_8001F1A0(0x50);
-    if (D_800A28DC == 0) goto fail;
+    gFreeRunWorkspace = AllocateFromHeapStart(0x50);
+    if (gFreeRunWorkspace == 0) goto fail;
     index4 = (short)mode;
     index8 = index4 * 8;
     index4 *= 4;
-    D_800A28EC = mode;
-    y = *(short *)((unsigned char *)D_8009823E + index4);
-    func_80079408(D_800981C0[index8], D_800981C1[index8],
-                  D_800981C2[index8], *(short *)((unsigned char *)D_8009823C + index4), y);
+    gFreeCourseColorIndex = mode;
+    y = *(short *)((unsigned char *)(&gFreeCourseAngles[0].pitch) + index4);
+    FreeCreateSkyRings((&gFreeCourseColors[0].sky.r)[index8], (&gFreeCourseColors[0].sky.g)[index8],
+                  (&gFreeCourseColors[0].sky.b)[index8], *(short *)((unsigned char *)(&gFreeCourseAngles[0].heading) + index4), y);
     return -1;
 fail:
     return 0;
 }
 
 // FUNCTION: FREE.BIN:0x8005B8C4
-void func_8005B8C4(void)
+void FreeFreePlayerResources(void)
 {
-    int i;
+    int player_index;
     int offset;
 
-    for (i = 0; i < 2; i++) {
-        func_8007B2D8(D_800A39C8[i]->effects);
-        func_8001F378(D_8009DE68[i]);
-        func_8001F378(D_800A39C8[i]);
+    for (player_index = 0; player_index < 2; player_index++) {
+        FreeFreeTrail(gFreePlayers[player_index]->effects);
+        FreeHeapBlock(gFreePlayerBuffers[player_index]);
+        FreeHeapBlock(gFreePlayers[player_index]);
     }
     offset = 0;
     do {
-        func_8001F378(*(void **)((unsigned char *)&D_800A28BC + offset));
-        func_8001F378(*(void **)((unsigned char *)&D_800A28C0 + offset));
+        FreeHeapBlock(*(void **)((unsigned char *)&gFreeFirstOrderingTableTags + offset));
+        FreeHeapBlock(*(void **)((unsigned char *)&gFreeSecondOrderingTableTags + offset));
         offset += 8;
     } while (offset < 1);
-    func_8001F378(D_800A28DC);
-    func_8007A218();
+    FreeHeapBlock(gFreeRunWorkspace);
+    FreeFreeSkyRings();
 }
 
 // FUNCTION: FREE.BIN:0x8005B98C
-void func_8005B98C(void)
+void FreeBeginRenderFrame(void)
 {
     int active;
     int offset;
-    GsOT *ot;
-    GsOT **current;
-    int i;
+    GsOT *ordering_table;
+    GsOT **current_ordering_table;
+    int buffer_index;
 
     offset = GsGetActiveBuff();
     active = offset;
     offset *= 4;
-    current = &D_800A3BC4;
-    i = 0;
-    GsSetWorkBase(*(PACKET **)((unsigned char *)D_800A28D0 + offset));
+    current_ordering_table = &gFreeActiveOrderingTable;
+    buffer_index = 0;
+    GsSetWorkBase(*(PACKET **)((unsigned char *)gFreePacketBuffers + offset));
     offset = (offset + active) * 4;
-    ot = (GsOT *)((unsigned char *)D_800A2894 + offset);
-    for (i = 0; i < 1; i++) {
-        current[i] = &ot[i * 2];
-        ClearOTagR((u_long *)ot[i * 2].org, 0x800);
+    ordering_table = (GsOT *)((unsigned char *)gFreeOrderingTables + offset);
+    for (buffer_index = 0; buffer_index < 1; buffer_index++) {
+        current_ordering_table[buffer_index] = &ordering_table[buffer_index * 2];
+        ClearOTagR((u_long *)ordering_table[buffer_index * 2].org, 0x800);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005BA24
-unsigned int func_8005BA24(unsigned int value, int mode)
+unsigned int FreeUpdateRunAccumulator(unsigned int amount, int update_mode)
 {
-    switch (mode) {
+    switch (update_mode) {
     case 0:
-        D_8009827C = value;
+        gFreeRunAccumulator = amount;
         break;
     case 1:
-        if (D_8009827C < ~value)
-            D_8009827C += value;
+        if (gFreeRunAccumulator < ~amount)
+            gFreeRunAccumulator += amount;
         break;
     }
-    return D_8009827C;
+    return gFreeRunAccumulator;
 }
 
 // FUNCTION: FREE.BIN:0x8005BA7C
-void func_8005BA7C(void)
+void FreeStartRunTimer(void)
 {
-    if (D_8009DE60 < 0) {
-        D_8009DE60 = 0;
+    if (gFreeRunTimer < 0) {
+        gFreeRunTimer = 0;
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005BAA0
-void func_8005BAA0(void)
+void FreeAdvanceRunTimer(void)
 {
-    if (D_8009DE60 >= 0) {
-        D_8009DE60++;
+    if (gFreeRunTimer >= 0) {
+        gFreeRunTimer++;
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005BAC4
-void func_8005BAC4(int value)
+void FreeSetRunMode(int vsync_interval)
 {
-    if (value >= 0 && value != 1) {
-        D_8009DE64 = value;
+    if (vsync_interval >= 0 && vsync_interval != 1) {
+        gFreeRunVSyncInterval = vsync_interval;
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005BAE4
-void func_8005BAE4(GsOT *ot, unsigned char intensity)
+void FreeDrawAdditiveFade(GsOT *ordering_table, unsigned char intensity)
 {
     if (intensity != 0) {
-        D_800A28F0.r0 = intensity;
-        D_800A28F0.g0 = intensity;
-        D_800A28F0.b0 = intensity;
-        *(TILE *)D_80058ACC = D_800A28F0;
-        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-        ot->org[3].p = (unsigned long)D_80058ACC;
-        D_80058ACC += sizeof(TILE);
-        func_80094DF4(&ot->org[3], &D_800A2910);
+        gFreeAdditiveFadeTile.r0 = intensity;
+        gFreeAdditiveFadeTile.g0 = intensity;
+        gFreeAdditiveFadeTile.b0 = intensity;
+        *(TILE *)gPacketCursor = gFreeAdditiveFadeTile;
+        ((GsOT_TAG *)gPacketCursor)->p = ordering_table->org[3].p;
+        ordering_table->org[3].p = (unsigned long)gPacketCursor;
+        gPacketCursor += sizeof(TILE);
+        FreeAppendDrawModeCopy(&ordering_table->org[3], &gFreeAdditiveDrawMode);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005BBBC
-void func_8005BBBC(GsOT *ot, unsigned char intensity)
+void FreeDrawSubtractiveFade(GsOT *ordering_table, unsigned char intensity)
 {
     if (intensity != 0) {
-        D_800A2900.r0 = intensity;
-        D_800A2900.g0 = intensity;
-        D_800A2900.b0 = intensity;
-        *(TILE *)D_80058ACC = D_800A2900;
-        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-        ot->org[3].p = (unsigned long)D_80058ACC;
-        D_80058ACC += sizeof(TILE);
-        func_80094DF4(&ot->org[3], &D_800A291C);
+        gFreeSubtractiveFadeTile.r0 = intensity;
+        gFreeSubtractiveFadeTile.g0 = intensity;
+        gFreeSubtractiveFadeTile.b0 = intensity;
+        *(TILE *)gPacketCursor = gFreeSubtractiveFadeTile;
+        ((GsOT_TAG *)gPacketCursor)->p = ordering_table->org[3].p;
+        ordering_table->org[3].p = (unsigned long)gPacketCursor;
+        gPacketCursor += sizeof(TILE);
+        FreeAppendDrawModeCopy(&ordering_table->org[3], &gFreeSubtractiveDrawMode);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005BC94
-void func_8005BC94(int mode)
+void FreeConfigureViewports(int split_mode)
 {
-    switch (mode) {
+    switch (split_mode) {
     case 1:
-        D_800A28C4.vx = D_80058E10 / 4;
-        D_800A28C4.vy = D_80058E18 / 2;
-        D_800A28C8 = D_80058E10 * 3 / 4;
-        D_800A28CA = D_80058E18 / 2;
-        D_800A28C8 = 0;
-        D_800A28CA = 0;
-        D_800A28CC = D_80058E10 / 2;
-        D_800A28CE = D_80058E18;
-        (*(unsigned short *)&D_800A28D0[0]) = D_80058E10 / 2;
-        (*((short *)&D_800A28D0[0] + 1)) = 0;
-        (*(DVECTOR *)&D_800A28D0[1]).vx = D_80058E10 / 2;
-        (*(DVECTOR *)&D_800A28D0[1]).vy = D_80058E18;
+        gFreeViewCenter.vx = gScreenWidth / 4;
+        gFreeViewCenter.vy = gScreenHeight / 2;
+        gFreeFirstClipX = gScreenWidth * 3 / 4;
+        gFreeFirstClipY = gScreenHeight / 2;
+        gFreeFirstClipX = 0;
+        gFreeFirstClipY = 0;
+        gFreeViewWidth = gScreenWidth / 2;
+        gFreeViewHeight = gScreenHeight;
+        (*(unsigned short *)&gFreePacketBuffers[0]) = gScreenWidth / 2;
+        (*((short *)&gFreePacketBuffers[0] + 1)) = 0;
+        (*(DVECTOR *)&gFreePacketBuffers[1]).vx = gScreenWidth / 2;
+        (*(DVECTOR *)&gFreePacketBuffers[1]).vy = gScreenHeight;
         break;
     case 2:
-        D_800A28C4.vx = D_80058E10 / 2;
-        D_800A28C4.vy = D_80058E18 / 4;
-        D_800A28C8 = D_80058E10 / 2;
-        D_800A28CA = D_80058E18 * 3 / 4;
-        D_800A28C8 = 0;
-        D_800A28CA = 0;
-        D_800A28CC = D_80058E10;
-        D_800A28CE = D_80058E18 / 2;
-        (*(unsigned short *)&D_800A28D0[0]) = 0;
-        (*((short *)&D_800A28D0[0] + 1)) = D_80058E18 / 2;
-        (*(DVECTOR *)&D_800A28D0[1]).vx = D_80058E10;
-        (*(DVECTOR *)&D_800A28D0[1]).vy = D_80058E18 / 2;
+        gFreeViewCenter.vx = gScreenWidth / 2;
+        gFreeViewCenter.vy = gScreenHeight / 4;
+        gFreeFirstClipX = gScreenWidth / 2;
+        gFreeFirstClipY = gScreenHeight * 3 / 4;
+        gFreeFirstClipX = 0;
+        gFreeFirstClipY = 0;
+        gFreeViewWidth = gScreenWidth;
+        gFreeViewHeight = gScreenHeight / 2;
+        (*(unsigned short *)&gFreePacketBuffers[0]) = 0;
+        (*((short *)&gFreePacketBuffers[0] + 1)) = gScreenHeight / 2;
+        (*(DVECTOR *)&gFreePacketBuffers[1]).vx = gScreenWidth;
+        (*(DVECTOR *)&gFreePacketBuffers[1]).vy = gScreenHeight / 2;
         break;
     default:
-        D_800A28C8 = 0;
-        D_800A28CA = 0;
-        D_800A28C4.vx = D_80058E10 / 2;
-        D_800A28C4.vy = D_80058E18 / 2;
-        D_800A28CC = D_80058E10;
-        D_800A28CE = D_80058E18;
+        gFreeFirstClipX = 0;
+        gFreeFirstClipY = 0;
+        gFreeViewCenter.vx = gScreenWidth / 2;
+        gFreeViewCenter.vy = gScreenHeight / 2;
+        gFreeViewWidth = gScreenWidth;
+        gFreeViewHeight = gScreenHeight;
         break;
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005D4BC
-void func_8005D4BC(int from, int to, int mode)
+void FreeRenderGameplayFrame(int current_mode, int next_mode, int render_mode)
 {
     int result[2];
-    int player;
+    int player_index;
     int offset;
     int color_offset;
     GsOT **initial;
-    GsOT **current;
+    GsOT **current_ordering_table;
     RECT *clip;
-    GsOT *ot;
+    GsOT *ordering_table;
 
-    initial = &D_800A3BC4;
-    func_8005EE68(*initial, D_800A39C8[0], from, to);
-    result[0] = func_8005D684(*initial, 0, from, to, mode);
-    if (from == to) func_80080E90();
-    if (to == 3 && *(short *)((unsigned char *)D_800A39C8[0] + 0x96) == 0) {
-        D_8009DE64 = 2;
+    initial = &gFreeActiveOrderingTable;
+    FreeDrawPlayerHud(*initial, gFreePlayers[0], current_mode, next_mode);
+    result[0] = FreeRenderPlayerView(*initial, 0, current_mode, next_mode, render_mode);
+    if (current_mode == next_mode) FreeScrollCourseTexture();
+    if (next_mode == 3 && *(short *)((unsigned char *)gFreePlayers[0] + 0x96) == 0) {
+        gFreeRunVSyncInterval = 2;
     }
-    VSync(D_8009DE64);
+    VSync(gFreeRunVSyncInterval);
     ResetGraph(1);
     GsSwapDispBuff();
-    player = 0;
-    current = &D_800A3BC4;
+    player_index = 0;
+    current_ordering_table = &gFreeActiveOrderingTable;
     offset = 0;
     do {
-        GsSetOffset(*(short *)((unsigned char *)&D_800A28C4.vx + offset),
-                    *(short *)((unsigned char *)&D_800A28C4.vy + offset));
-        clip = (RECT *)(&D_800A28C8 + player * 4);
+        GsSetOffset(*(short *)((unsigned char *)&gFreeViewCenter.vx + offset),
+                    *(short *)((unsigned char *)&gFreeViewCenter.vy + offset));
+        clip = (RECT *)(&gFreeFirstClipX + player_index * 4);
         GsSetClip(clip);
         if (*(int *)((unsigned char *)result + offset) == -1) {
-            color_offset = D_800A28EC * 8;
-            GsSortClear(D_800981BC[color_offset], D_800981BD[color_offset],
-                        D_800981BE[color_offset], D_800A3BC4);
+            color_offset = gFreeCourseColorIndex * 8;
+            GsSortClear((&gFreeCourseColors[0].clear.r)[color_offset], (&gFreeCourseColors[0].clear.g)[color_offset],
+                        (&gFreeCourseColors[0].clear.b)[color_offset], gFreeActiveOrderingTable);
         } else {
-            func_8005DAB0(*current, player, clip, 0, 0, 0);
+            FreeAppendViewportTile(*current_ordering_table, player_index, clip, 0, 0, 0);
         }
-        ot = *current;
-        current++;
+        ordering_table = *current_ordering_table;
+        current_ordering_table++;
         offset += 4;
-        player++;
-        DrawOTag((u_long *)(ot->org + 0x7ff));
-    } while (player < 1);
-    func_80016748();
-    func_80016AEC();
+        player_index++;
+        DrawOTag((u_long *)(ordering_table->org + 0x7ff));
+    } while (player_index < 1);
+    ProcessVoiceQueue();
+    FlushSoundQueue();
 }
 
 // FUNCTION: FREE.BIN:0x8005D684
-int func_8005D684(GsOT *ot, int player, int from, int to, int mode)
+int FreeRenderPlayerView(GsOT *ordering_table, int player_index, int current_mode, int next_mode, int render_mode)
 {
-    unsigned char *data;
+    unsigned char *player_data;
     unsigned char *coordinates;
     short *state;
     int current;
     int busy;
     int change;
-    int changing;
-    int result;
+    int mode_changed;
+    int resolved_mode;
     FreeObject **entry;
     unsigned char *other_data;
 
-    data = (unsigned char *)D_800A39C8[player];
-    state = *(short **)(data + 0x6d8);
+    player_data = (unsigned char *)gFreePlayers[player_index];
+    state = *(short **)(player_data + 0x6d8);
     current = state[0];
-    busy = *(int *)(data + 0x738);
-    changing = -(from != to);
-    coordinates = data + 0x28;
-    func_8005EB6C(ot, (FreeObject *)data);
-    if (from == to && from != 3) {
+    busy = *(int *)(player_data + 0x738);
+    mode_changed = -(current_mode != next_mode);
+    coordinates = player_data + 0x28;
+    FreeDrawRunHud(ordering_table, (FreeObject *)player_data);
+    if (current_mode == next_mode && current_mode != 3) {
         change = 0;
-        if (*(short *)(data + 0x4906) == 0) {
-            if (((*(unsigned int *)(data + 0x80) ^ *(unsigned int *)(data + 0xd8)) &
-                 *(unsigned int *)(data + 0x80) & D_8009DE24) != 0) {
-                if (from == 0 && (unsigned int)(current - 3) >= 2)
+        if (*(short *)(player_data + 0x4906) == 0) {
+            if (((*(unsigned int *)(player_data + 0x80) ^ *(unsigned int *)(player_data + 0xd8)) &
+                 *(unsigned int *)(player_data + 0x80) & gFreeTriangleMask) != 0) {
+                if (current_mode == 0 && (unsigned int)(current - 3) >= 2)
                     change = -(busy == 0);
-            } else if (from == 5) {
+            } else if (current_mode == 5) {
                 if (current == 1) change = -1;
-            } else if (*(short *)(data + 0x4908) != 0) {
+            } else if (*(short *)(player_data + 0x4908) != 0) {
                 if (state[2] != current && busy == 0) change = -1;
             } else if (busy != 0) {
-                if (*(int *)(data + 0x73c) == 0) {
+                if (*(int *)(player_data + 0x73c) == 0) {
                     state[2] = current;
                     if (current == 1) change = -1;
                 }
             } else {
-                if (*(int *)(data + 0x73c) != 0 && state[2] != current)
+                if (*(int *)(player_data + 0x73c) != 0 && state[2] != current)
                     change = -1;
             }
-        } else if (*(short *)(data + 0x4908) == 0) {
+        } else if (*(short *)(player_data + 0x4908) == 0) {
             state[2] = current;
             if (current == 1) change = -1;
         }
-        if (change == -1 && *(short *)(*(unsigned char **)(data + 0x4920) + 0x64) < 0) {
-            func_800601D8((FreeObject *)data);
+        if (change == -1 && *(short *)(*(unsigned char **)(player_data + 0x4920) + 0x64) < 0) {
+            func_800601D8((FreeObject *)player_data);
             current = state[0];
-            func_80060244((FreeObject *)data, current);
+            func_80060244((FreeObject *)player_data, current);
         }
     }
-    func_8006174C((FreeObject *)data, changing);
-    func_8005DC14(ot, state, (VECTOR *)(coordinates + 4), 1, *(int *)(state + 0xd2));
-    GsScaleScreen(&D_8009DE40);
-    result = func_8005DB70(D_800A3C14[10], *(short *)(coordinates + 0x14));
-    if (result == -1) {
+    func_8006174C((FreeObject *)player_data, mode_changed);
+    FreeDrawScene(ordering_table, state, (VECTOR *)(coordinates + 4), 1, *(int *)(state + 0xd2));
+    GsScaleScreen(&gFreeScreenScale);
+    resolved_mode = FreeResolvePlayerMode(gFreeSelection[10], *(short *)(coordinates + 0x14));
+    if (resolved_mode == -1) {
         int value = 150;
-        if (to != 3) value = -1;
-        func_80079634(ot, (void *)(D_80097DB8 * 4 + 0x1f800000), value);
+        if (next_mode != 3) value = -1;
+        func_80079634(ordering_table, (void *)(gFreeScratchOffset * 4 + 0x1f800000), value);
     }
-    if (D_800A2928 != 0) {
+    if (gFreePlayerViewFlags != 0) {
         if (current != 3 && current != 5) {
-            func_8007A30C(ot,
+            func_8007A30C(ordering_table,
                 *(int *)(coordinates + 0x5c) - *(int *)(coordinates + 0xb4),
                 *(int *)(coordinates + 0x60) - *(int *)(coordinates + 0xb8),
                 *(int *)(coordinates + 0x64) - *(int *)(coordinates + 0xbc),
-                1, (void *)(D_80097DB8 * 4 + 0x1f800000), from != to);
+                1, (void *)(gFreeScratchOffset * 4 + 0x1f800000), current_mode != next_mode);
         } else {
-            func_8007A30C(ot, 0, 0, 0, 1, (void *)(D_80097DB8 * 4 + 0x1f800000), 0);
+            func_8007A30C(ordering_table, 0, 0, 0, 1, (void *)(gFreeScratchOffset * 4 + 0x1f800000), 0);
         }
     }
     change = 0;
-    entry = D_800A39C8;
+    entry = gFreePlayers;
     for (; change < 2; change++, entry++) {
         other_data = (unsigned char *)*entry;
         if (*(int *)(other_data + 0xcc4) != 0) {
-            if (change == player) {
-                if (current == 1 && state[4] < 0 && busy == 0 && *(short *)(data + 0x4906) != 3)
+            if (change == player_index) {
+                if (current == 1 && state[4] < 0 && busy == 0 && *(short *)(player_data + 0x4906) != 3)
                     continue;
                 *(int *)(other_data + 0x1a0) = 0;
                 *(int *)(other_data + 0x1a4) = 0;
                 *(int *)(other_data + 0x1a8) = 0;
             } else {
-                if (mode == 0) continue;
+                if (render_mode == 0) continue;
                 *(int *)(other_data + 0x1a0) = *(int *)(other_data + 0x2c) - *(int *)(coordinates + 4);
                 *(int *)(other_data + 0x1a4) = *(int *)(other_data + 0x30) - *(int *)(coordinates + 8);
                 *(int *)(other_data + 0x1a8) = *(int *)(other_data + 0x34) - *(int *)(coordinates + 12);
             }
-            if (change == 0) func_8007ACD0(ot, ((FreeObject *)other_data)->effects, other_data + 0x188);
-            func_8005E430(ot, (FreeObject *)other_data, change);
+            if (change == 0) func_8007ACD0(ordering_table, ((FreeObject *)other_data)->effects, other_data + 0x188);
+            FreeDrawPlayerObjects(ordering_table, (FreeObject *)other_data, change);
             *(int *)(other_data + 0x1a0) = 0;
             *(int *)(other_data + 0x1a4) = 0;
             *(int *)(other_data + 0x1a8) = 0;
         }
     }
-    func_8005E7A4(ot, (FreeObject *)data);
-    return result;
+    FreeDrawPlayerEffects(ordering_table, (FreeObject *)player_data);
+    return resolved_mode;
 }
 
 // FUNCTION: FREE.BIN:0x8005DAB0
-void func_8005DAB0(GsOT *ot, int player, RECT *clip,
+void FreeAppendViewportTile(GsOT *ordering_table, int player_index, RECT *clip,
                    unsigned char red, unsigned char green, unsigned char blue)
 {
-    TILE *tile = (TILE *)D_80058ACC;
+    TILE *tile = (TILE *)gPacketCursor;
 
     ((GsOT_TAG *)tile)->num = 3;
     tile->code = 0x60;
@@ -3118,58 +3310,58 @@ void func_8005DAB0(GsOT *ot, int player, RECT *clip,
     tile->y0 = -clip->h / 2;
     tile->w = clip->w;
     tile->h = clip->h;
-    ((GsOT_TAG *)tile)->p = ot->org[0x7FF].p;
-    ot->org[0x7FF].p = (unsigned long)tile;
-    D_80058ACC = (PACKET *)(tile + 1);
+    ((GsOT_TAG *)tile)->p = ordering_table->org[0x7FF].p;
+    ordering_table->org[0x7FF].p = (unsigned long)tile;
+    gPacketCursor = (PACKET *)(tile + 1);
 }
 
 // FUNCTION: FREE.BIN:0x8005DB70
-int func_8005DB70(int mode, int player_mode)
+int FreeResolvePlayerMode(int course_id, int player_mode)
 {
-    int result = -1;
+    int resolved_mode = -1;
 
-    switch (mode) {
+    switch (course_id) {
     case 0:
-        if ((unsigned int)(player_mode - 0x71) < 0x11) result = 0;
+        if ((unsigned int)(player_mode - 0x71) < 0x11) resolved_mode = 0;
         break;
     case 7:
-        if ((unsigned int)(player_mode - 0x30) < 5) result = 0;
+        if ((unsigned int)(player_mode - 0x30) < 5) resolved_mode = 0;
         break;
     case 8:
-        if ((unsigned int)(player_mode - 100) < 6) result = 0;
+        if ((unsigned int)(player_mode - 100) < 6) resolved_mode = 0;
         break;
     case 9:
         if ((unsigned int)(player_mode - 4) < 0x30 ||
             (unsigned int)(player_mode - 0x39) < 0x10 ||
-            (unsigned int)(player_mode - 0x50) < 0x73) result = 0;
+            (unsigned int)(player_mode - 0x50) < 0x73) resolved_mode = 0;
         break;
     }
-    return result;
+    return resolved_mode;
 }
 
 // FUNCTION: FREE.BIN:0x8005DC14
-void func_8005DC14(GsOT *ot, short *state, VECTOR *position, int mode, int data)
+void FreeDrawScene(GsOT *ordering_table, short *view_state, VECTOR *position, int near_depth, int scene_entry_index)
 {
     int related;
-    int index;
+    int run_workspace_index;
     int empty = -1;
 
-    D_800A28D8 = 0;
-    for (index = 19; index >= 0; index--) {
-        D_800A28DC[index] = empty;
+    gFreeSceneDrawCount = 0;
+    for (run_workspace_index = 19; run_workspace_index >= 0; run_workspace_index--) {
+        gFreeRunWorkspace[run_workspace_index] = empty;
     }
-    index = 0;
-    GsSetLightMatrix(&D_80058E20);
-    D_800A2940 = -1;
+    run_workspace_index = 0;
+    GsSetLightMatrix(&gIdentityMatrix);
+    gFreeHighlightedSceneIndex = -1;
     do {
-        related = D_800A39A0[data].related[index];
+        related = gFreeRenderEntries[scene_entry_index].related[run_workspace_index];
         if (related >= 0) {
-            func_8005DD64(ot, state, position, related, -1, 0, 1, 0, 0);
+            func_8005DD64(ordering_table, view_state, position, related, -1, 0, 1, 0, 0);
         }
-        index++;
-    } while (index < 3);
-    D_800A2940 = data;
-    func_8005DD64(ot, state, position, data, -1, 0, D_800A3C1C, mode, 2);
+        run_workspace_index++;
+    } while (run_workspace_index < 3);
+    gFreeHighlightedSceneIndex = scene_entry_index;
+    func_8005DD64(ordering_table, view_state, position, scene_entry_index, -1, 0, gFreeSceneDepthLimit, near_depth, 2);
 }
 
 // FUNCTION: FREE.BIN:0x8005DD64
@@ -3177,7 +3369,7 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
                    int index, int previous, int depth, int limit,
                    int near_depth, int attribute_depth)
 {
-    FreeSceneModelView *entry = (FreeSceneModelView *)D_800A39A0 + index;
+    FreeSceneModelView *entry = (FreeSceneModelView *)gFreeRenderEntries + index;
     int visit;
     int shift = 3;
     int found;
@@ -3185,17 +3377,17 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
     VECTOR direction;
     unsigned int secondary_mode;
     int near_object;
-    int mode = D_800A3C14[10];
+    int mode = gFreeSelection[10];
     unsigned int attributes, special_attributes;
     GsDOBJ2 *object;
     u_long *scratch;
     int related;
 
-    for (found = 0; found < D_800A28D8; found++) {
-        if (D_800A28DC[found] == index) break;
+    for (found = 0; found < gFreeSceneDrawCount; found++) {
+        if (gFreeRunWorkspace[found] == index) break;
     }
 
-    visit = found == D_800A28D8;
+    visit = found == gFreeSceneDrawCount;
     if (visit && depth < limit) {
         entry->objects[0].object->coord2->coord.t[0] -= position->vx;
         entry->objects[0].object->coord2->coord.t[1] -= position->vy;
@@ -3213,24 +3405,24 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
                 ApplyMatrixLV(&camera->camera_coordinate.workm, &direction, &direction);
                 PopMatrix();
             }
-            near_object = func_8005E8E4(0, &entry->objects[0].object->coord2->coord, &direction);
+            near_object = FreeTestViewPlane(0, &entry->objects[0].object->coord2->coord, &direction);
         }
         if (near_object != 0 || depth <= near_depth) {
-            visit = D_800A28D8;
-            D_800A28D8++;
-            D_800A28DC[visit] = index;
+            visit = gFreeSceneDrawCount;
+            gFreeSceneDrawCount++;
+            gFreeRunWorkspace[visit] = index;
             if (depth < 2) {
-                GsScaleScreen(&D_8009DE40);
-                shift += D_80097DB4;
+                GsScaleScreen(&gFreeScreenScale);
+                shift += gFreeObjectDepthShift;
             } else {
                 GsScaleScreen(&D_8009DE48);
             }
             GsGetLs(entry->objects[0].object->coord2, &matrix);
             GsSetLsMatrix(&matrix);
-            special_attributes = (D_800A3DB8 != 0) << 3;
+            special_attributes = (gFreeSpecialAttributesEnabled != 0) << 3;
             attributes = special_attributes;
             if (depth <= attribute_depth) {
-                if (index == D_800A2940) special_attributes |= 0x400;
+                if (index == gFreeHighlightedSceneIndex) special_attributes |= 0x400;
                 else special_attributes |= 0x200;
                 attributes |= 0x200;
             }
@@ -3238,7 +3430,7 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
             near_object = depth < 2;
             secondary_mode = near_object;
 
-            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            scratch = (u_long *)0x1F800000 + gFreeScratchOffset;
             do {
                 object = entry->objects[1].object;
             } while (0);
@@ -3249,7 +3441,7 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
                 ot->org -= 8;
             }
 
-            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            scratch = (u_long *)0x1F800000 + gFreeScratchOffset;
             object = entry->objects[2].object;
             if (object) {
                 object->attribute = attributes;
@@ -3261,7 +3453,7 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
                 ot->org -= 48;
             }
 
-            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            scratch = (u_long *)0x1F800000 + gFreeScratchOffset;
             object = entry->objects[3].object;
             if (object) {
                 object->attribute = attributes;
@@ -3273,7 +3465,7 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
                 ot->org -= 8;
             }
 
-            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            scratch = (u_long *)0x1F800000 + gFreeScratchOffset;
             object = entry->objects[4].object;
             if (object) {
                 object->attribute = special_attributes;
@@ -3285,7 +3477,7 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
                 ot->org -= 32;
             }
 
-            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            scratch = (u_long *)0x1F800000 + gFreeScratchOffset;
             object = entry->objects[5].object;
             if (object) {
                 object->attribute = attributes;
@@ -3297,7 +3489,7 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
                 ot->org -= 8;
             }
 
-            scratch = (u_long *)0x1F800000 + D_80097DB8;
+            scratch = (u_long *)0x1F800000 + gFreeScratchOffset;
             object = entry->objects[0].object;
             if (object) {
                 object->attribute = special_attributes;
@@ -3309,7 +3501,7 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
                 ot->org -= 24;
             }
 
-            func_8005E66C(ot, shift, mode, index);
+            FreeDrawCourseEffects(ot, shift, mode, index);
         }
         entry->objects[0].object->coord2->coord.t[0] += position->vx;
         entry->objects[0].object->coord2->coord.t[1] += position->vy;
@@ -3319,7 +3511,7 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
     if (depth < limit - 1) {
         for (found = 0; found < 3; found++) {
             related = entry->linked_entries[found];
-            if (related != previous && related != -1 && D_800A28D8 < 20) {
+            if (related != previous && related != -1 && gFreeSceneDrawCount < 20) {
                 if (entry->linked_entries[2] == -1)
                     func_8005DD64(ot, state, position, related, index, depth + 1,
                                   limit, near_depth, attribute_depth);
@@ -3332,158 +3524,158 @@ void func_8005DD64(GsOT *ot, short *state, VECTOR *position,
 }
 
 // FUNCTION: FREE.BIN:0x8005E430
-void func_8005E430(GsOT *ot, FreeObject *player, int index)
+void FreeDrawPlayerObjects(GsOT *ordering_table, FreeObject *player, int scale_index)
 {
     MATRIX local_screen;
     MATRIX local_world;
-    MATRIX saved;
+    MATRIX saved_matrix;
     VECTOR scale;
-    VECTOR temporary;
-    int count = ((FreeRenderView *)player)->object_count;
+    VECTOR object_scale;
+    int object_count = ((FreeRenderView *)player)->object_count;
     GsDOBJ3 *objects = ((FreeRenderView *)player)->objects;
     int forward = ((FreeRenderView *)player)->forward_order;
-    int shift;
-    int i;
+    int depth_shift;
+    int object_index;
     int offset;
-    GsDOBJ3 *object;
+    GsDOBJ3 *model_object;
     SVECTOR rotation;
-    int value;
+    int reverse_index;
     int invalid;
 
-    saved = ((FreeRenderView *)player)->coordinate.coord;
-    shift = D_80097DB4 + 3;
-    memset_800449E8((unsigned char *)&temporary, 0, sizeof(temporary));
-    temporary.vx = (&D_8009DE50)[index];
-    temporary.vy = (&D_8009DE50)[index];
-    temporary.vz = (&D_8009DE50)[index];
-    i = 0;
-    scale = temporary;
+    saved_matrix = ((FreeRenderView *)player)->coordinate.coord;
+    depth_shift = gFreeObjectDepthShift + 3;
+    memset_800449E8((unsigned char *)&object_scale, 0, sizeof(object_scale));
+    object_scale.vx = (gFreeObjectScales)[scale_index];
+    object_scale.vy = (gFreeObjectScales)[scale_index];
+    object_scale.vz = (gFreeObjectScales)[scale_index];
+    object_index = 0;
+    scale = object_scale;
     ScaleMatrix(&((FreeRenderView *)player)->coordinate.coord, &scale);
-    func_8005EA10(player);
-    if (count > 0) {
+    FreeUpdateObjectAttributes(player);
+    if (object_count > 0) {
         offset = 0;
         do {
-            object = (GsDOBJ3 *)((unsigned char *)objects + offset);
+            model_object = (GsDOBJ3 *)((unsigned char *)objects + offset);
             if (forward == 0) {
-                value = count - 1;
-                value -= i;
-                invalid = value * 24;
-                object = (GsDOBJ3 *)((unsigned char *)objects + invalid);
+                reverse_index = object_count - 1;
+                reverse_index -= object_index;
+                invalid = reverse_index * 24;
+                model_object = (GsDOBJ3 *)((unsigned char *)objects + invalid);
             }
-            value = object->id;
+            reverse_index = model_object->id;
             invalid = -1;
-            if (value != invalid && object->pmd != 0) {
-                object->attribute = 0;
-                GsGetLws(object->coord2, &local_world, &local_screen);
+            if (reverse_index != invalid && model_object->pmd != 0) {
+                model_object->attribute = 0;
+                GsGetLws(model_object->coord2, &local_world, &local_screen);
                 GsSetLsMatrix(&local_screen);
-                GsSortObject3(object, ot, shift);
+                GsSortObject3(model_object, ordering_table, depth_shift);
             }
-            i++;
+            object_index++;
             offset += sizeof(GsDOBJ3);
-        } while (i < count);
+        } while (object_index < object_count);
     }
     GsGetLs(&((FreeRenderView *)player)->coordinate, &local_screen);
     GsSetLsMatrix(&local_screen);
-    ot->org += 4;
-    func_8006B938(ot, player, shift);
-    ot->org -= 4;
-    ((FreeRenderView *)player)->coordinate.coord = saved;
+    ordering_table->org += 4;
+    FreeDrawSurfaceMarker(ordering_table, player, depth_shift);
+    ordering_table->org -= 4;
+    ((FreeRenderView *)player)->coordinate.coord = saved_matrix;
 }
 
 // FUNCTION: FREE.BIN:0x8005EA10
-void func_8005EA10(FreeObject *player)
+void FreeUpdateObjectAttributes(FreeObject *player)
 {
     int scratch[2];
-    GsDOBJ3 *object = ((FreeResetView *)player)->render.objects;
-    int count = ((FreeResetView *)player)->render.object_count;
-    int i = 0;
+    GsDOBJ3 *model_object = ((FreeResetView *)player)->render.objects;
+    int object_count = ((FreeResetView *)player)->render.object_count;
+    int object_index = 0;
     GsCOORDINATE2 *coordinate;
 
     ((FreeResetView *)player)->render.coordinate.flg = 0;
     ((FreeResetView *)player)->reset_c60 = 0;
-    if (count > 0) {
+    if (object_count > 0) {
         do {
-            coordinate = (object++)->coord2;
+            coordinate = (model_object++)->coord2;
             coordinate->flg = 0;
-        } while (++i < count);
+        } while (++object_index < object_count);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005E66C
-void func_8005E66C(GsOT *ot, int shift, int mode, int value)
+void FreeDrawCourseEffects(GsOT *ordering_table, int depth_shift, int course_id, int effect_variant)
 {
     int offset = 0;
 
     do {
-        if (mode == *(short *)((unsigned char *)&D_80096158 + offset) &&
-            value == *(short *)((unsigned char *)&D_8009615A + offset)) {
-            switch (mode) {
+        if (course_id == *(short *)((unsigned char *)&gFreeEffectCourseIds + offset) &&
+            effect_variant == *(short *)((unsigned char *)&gFreeEffectCourseIds[0].value + offset)) {
+            switch (course_id) {
             case 2:
-                D_80058ACC = func_8007F95C(ot, (short)D_800983E0, D_80058ACC, shift);
+                gPacketCursor = FreeDrawCourseQuad(ordering_table, (short)gFreeCourseEffectIndex, gPacketCursor, depth_shift);
                 break;
             case 7:
-                func_80081660();
+                FreeScrollUpperTexture();
                 break;
             case 9:
-                func_8008174C();
+                FreeScrollLowerTexture();
                 break;
             }
         }
         offset += 4;
     } while (offset < 16);
-    if (mode == 9 && ((unsigned int)(value - 142) < 3 ||
-                      (unsigned int)(value - 180) < 5)) {
-        func_8008180C(D_800A3BE4);
+    if (course_id == 9 && ((unsigned int)(effect_variant - 142) < 3 ||
+                      (unsigned int)(effect_variant - 180) < 5)) {
+        FreeCycleTextureFrames(gFreeCourseTextureData);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005E7A4
-void func_8005E7A4(GsOT *ot, FreeObject *player)
+void FreeDrawPlayerEffects(GsOT *ordering_table, FreeObject *player)
 {
     int offset = 0;
     int kind = -1;
     int flags = 0;
-    int shift = D_80097DB4 + 3;
+    int depth_shift = gFreeObjectDepthShift + 3;
     FreeMotion *motion = (FreeMotion *)((unsigned char *)player + 0x28);
-    int mode = motion->mode;
+    int effect_mode = motion->mode;
     int *position = &motion->x;
 
-    switch (D_800A3C14[10]) {
+    switch (gFreeSelection[10]) {
     case 3:
-        if ((unsigned int)(mode - 99) < 12) {
+        if ((unsigned int)(effect_mode - 99) < 12) {
             kind = 0;
         } else {
             offset = 8;
-            if (mode < 148) break;
+            if (effect_mode < 148) break;
             kind = 1;
         }
         flags = -1;
         offset = 8;
         break;
     case 4:
-        if (mode == 83) {
+        if (effect_mode == 83) {
             kind = 0;
             flags = -1;
             offset = 48;
         }
         break;
     }
-    if ((unsigned int)(*(int *)(D_800A3C14 + 12) - 1) < 2 && kind >= 0) {
-        ot->org += offset;
-        func_80081400(ot, kind, (short)flags >> 15, (short)D_800983E0,
-                      position, shift, (void *)(D_80097DB8 * 4 + 0x1F800000));
-        ot->org -= offset;
+    if ((unsigned int)(*(int *)(gFreeSelection + 12) - 1) < 2 && kind >= 0) {
+        ordering_table->org += offset;
+        FreeDrawEffectObject(ordering_table, kind, (short)flags >> 15, (short)gFreeCourseEffectIndex,
+                      position, depth_shift, (void *)(gFreeScratchOffset * 4 + 0x1F800000));
+        ordering_table->org -= offset;
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005E8E4
-int func_8005E8E4(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
+int FreeTestViewPlane(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
 {
     int x, y, z;
     VECTOR difference;
-    int dx, dy, dz;
-    int nx, ny, nz;
-    int offset, first, second;
+    int delta_x, delta_y, delta_z;
+    int normal_x, normal_y, normal_z;
+    int offset, first_plane_distance, second_plane_distance;
 
     if (origin) {
         x = origin->vx;
@@ -3494,57 +3686,57 @@ int func_8005E8E4(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
         y = 0;
         z = 0;
     }
-    nx = normal->vx;
-    ny = normal->vy;
-    nz = normal->vz;
-    dx = x - nx;
-    dy = y - ny;
-    dz = z - nz;
-    offset = -(dx * nx + dy * ny + dz * nz);
-    first = x * nx + y * ny + z * nz + offset;
-    second = matrix->t[0] * nx + matrix->t[1] * ny + matrix->t[2] * nz + offset;
-    difference.vx = dx;
-    difference.vy = dy;
-    difference.vz = dz;
-    if ((first > 0 && second >= 0) || (first < 0 && second <= 0)) {
+    normal_x = normal->vx;
+    normal_y = normal->vy;
+    normal_z = normal->vz;
+    delta_x = x - normal_x;
+    delta_y = y - normal_y;
+    delta_z = z - normal_z;
+    offset = -(delta_x * normal_x + delta_y * normal_y + delta_z * normal_z);
+    first_plane_distance = x * normal_x + y * normal_y + z * normal_z + offset;
+    second_plane_distance = matrix->t[0] * normal_x + matrix->t[1] * normal_y + matrix->t[2] * normal_z + offset;
+    difference.vx = delta_x;
+    difference.vy = delta_y;
+    difference.vz = delta_z;
+    if ((first_plane_distance > 0 && second_plane_distance >= 0) || (first_plane_distance < 0 && second_plane_distance <= 0)) {
         return -1;
     }
     return 0;
 }
 
 // FUNCTION: FREE.BIN:0x8005EA50
-void func_8005EA50(FreePlayerHeadingView *view, int value)
+void FreeUpdatePlayerSound(FreePlayerHeadingView *player_heading_view, int sound_distance)
 {
-    int mode = view->mode;
-    int extra = view->value_724;
-    int active = -(unsigned int)(view->state_96 == 0);
+    int mode = player_heading_view->mode;
+    int extra = player_heading_view->value_724;
+    int active = -(unsigned int)(player_heading_view->state_96 == 0);
     int angle;
 
-    angle = ratan2(-view->motion_x, -view->motion_z) - view->heading;
+    angle = ratan2(-player_heading_view->motion_x, -player_heading_view->motion_z) - player_heading_view->heading;
     angle = (angle << 20) >> 20;
-    switch (D_800A3C14[10]) {
+    switch (gFreeSelection[10]) {
     case 3:
     case 5:
     case 9:
-        if (view->state_148 == -1 && active == -1) {
+        if (player_heading_view->state_148 == -1 && active == -1) {
             mode = 4;
         }
         break;
     }
-    if ((unsigned int)(*view->surface - 3) < 2) {
+    if ((unsigned int)(*player_heading_view->surface - 3) < 2) {
         active = 0;
     }
-    func_8007E820(value, (short)angle, active, mode, extra);
+    func_8007E820(sound_distance, (short)angle, active, mode, extra);
 }
 
 // FUNCTION: FREE.BIN:0x8005EB6C
-void func_8005EB6C(GsOT *ot, FreeObject *object, int from, int to)
+void FreeDrawRunHud(GsOT *ordering_table, FreeObject *object, int current_mode, int next_mode)
 {
-    unsigned char *data = (unsigned char *)object;
-    unsigned char *hud = data + 0x7c8;
-    unsigned char *motion = data + 0x734;
-    int index = *(short *)(data + 0x88a) - 1;
-    int changing = -(from != to);
+    unsigned char *player_data = (unsigned char *)object;
+    unsigned char *hud = player_data + 0x7c8;
+    unsigned char *motion = player_data + 0x734;
+    int index = *(short *)(player_data + 0x88a) - 1;
+    int mode_changed = -(current_mode != next_mode);
     int state;
     int flags;
     int value;
@@ -3552,67 +3744,67 @@ void func_8005EB6C(GsOT *ot, FreeObject *object, int from, int to)
     unsigned char below;
 
     if (index < 0) index = 0;
-    flags = *(unsigned short *)(data + 0x76c);
-    state = **(short **)(data + 0x6d8);
-    if (state == 1 || *(int *)(D_800A3C14 + 12) == 6) {
-        *(short *)(data + 0x7ba) = func_8006B8D0(ot,
-            *(short *)(data + 0x7c0), *(short *)(data + 0x7ba), 0, 0);
+    flags = *(unsigned short *)(player_data + 0x76c);
+    state = **(short **)(player_data + 0x6d8);
+    if (state == 1 || *(int *)(gFreeSelection + 12) == 6) {
+        *(short *)(player_data + 0x7ba) = FreeSlideHudIcon(ordering_table,
+            *(short *)(player_data + 0x7c0), *(short *)(player_data + 0x7ba), 0, 0);
     } else {
-        *(short *)(data + 0x7ba) = 200;
+        *(short *)(player_data + 0x7ba) = 200;
     }
-    func_8006C870(ot, 2, hud + 0x1c, changing, *(int *)(hud + 0x20));
-    func_8006C818(ot, *(int *)(hud + 8), hud + 4, changing, *(short *)(data + 0x491c));
-    func_8006CE9C(ot, hud + 0x3c, changing, *(short *)(data + 0xcd6));
-    func_8006C8FC(ot, hud + 0xc, changing);
+    func_8006C870(ordering_table, 2, hud + 0x1c, mode_changed, *(int *)(hud + 0x20));
+    func_8006C818(ordering_table, *(int *)(hud + 8), hud + 4, mode_changed, *(short *)(player_data + 0x491c));
+    func_8006CE9C(ordering_table, hud + 0x3c, mode_changed, *(short *)(player_data + 0xcd6));
+    FreeDrawAnimatedBackground(ordering_table, hud + 0xc, mode_changed);
     value = 120;
-    if (D_800A28E0 != 0) {
+    if (gFreeViewMode != 0) {
         offset = index * 0x34;
-        func_8006C1E4(ot, (void *)(*(int *)(data + 0x850) + offset),
-                       hud + 0x4c, changing, value);
+        func_8006C1E4(ordering_table, (void *)(*(int *)(player_data + 0x850) + offset),
+                       hud + 0x4c, mode_changed, value);
     }
-    if (to != 3) {
+    if (next_mode != 3) {
         if (*(int *)(motion + 0x1c) != 0) {
             value = *(int *)(motion + 0x1c) * 180;
             if (value < 0) value = -value;
-            func_8006CF2C(ot, hud + 0x44, changing, value, *(int *)(hud + 0x48));
+            func_8006CF2C(ordering_table, hud + 0x44, mode_changed, value, *(int *)(hud + 0x48));
         }
-        if (to != 4) {
+        if (next_mode != 4) {
             value = 0;
-            if (state != 3 && state != 5 && from != 5 && *(short *)(data + 0x3c) > 4) {
-                below = *(int *)(data + 0x48f8) < *(int *)(data + 0x704);
+            if (state != 3 && state != 5 && current_mode != 5 && *(short *)(player_data + 0x3c) > 4) {
+                below = *(int *)(player_data + 0x48f8) < *(int *)(player_data + 0x704);
                 if (below || *(int *)(hud + 0x54) != 0) {
                     value = -1;
-                    if (!below && changing == 0 && *(int *)(hud + 0x54) != 0) {
+                    if (!below && mode_changed == 0 && *(int *)(hud + 0x54) != 0) {
                         --*(int *)(hud + 0x54);
                     }
                 }
             }
-            *(int *)(hud + 0x58) = func_8006BBA8(ot, hud + 0x50, changing, (FreeObject *)data,
+            *(int *)(hud + 0x58) = func_8006BBA8(ordering_table, hud + 0x50, mode_changed, (FreeObject *)player_data,
                 (void *)*(int *)(hud + 0x5c), *(int *)(hud + 0x58), value, 3);
         }
-        func_8006CB5C(ot, data + 0xe10, *(short *)(data + 0xcb6),
-            *(void **)(data + 0x850), *(short *)(data + 0x88a), 0, 0, 0, flags);
-        func_8006BF8C(ot, (void *)(*(int *)(data + 0x850) + index * 0x34),
-            hud + 0x10, *(int *)(hud + 0x14), changing, 0);
+        func_8006CB5C(ordering_table, player_data + 0xe10, *(short *)(player_data + 0xcb6),
+            *(void **)(player_data + 0x850), *(short *)(player_data + 0x88a), 0, 0, 0, flags);
+        func_8006BF8C(ordering_table, (void *)(*(int *)(player_data + 0x850) + index * 0x34),
+            hud + 0x10, *(int *)(hud + 0x14), mode_changed, 0);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8005EE68
-void func_8005EE68(GsOT *ot, FreeObject *object, int from, int to)
+void FreeDrawPlayerHud(GsOT *ordering_table, FreeObject *object, int current_mode, int next_mode)
 {
-    unsigned char *data = (unsigned char *)object;
-    int changing = -(from != to);
+    unsigned char *player_data = (unsigned char *)object;
+    int mode_changed = -(current_mode != next_mode);
     int mode;
 
-    func_8006C7DC(ot, data + 0x7c8, changing);
-    func_8006C870(ot, 1, data + 0x7e0, changing, 0);
-    func_8006C8C0(ot, data + 0x7ec, changing);
-    if (to != 3) {
-        if (*(int *)(data + 0x808) >= 0) {
-            func_8006B7FC(ot, *(int *)(data + 0x808), 0, 0);
+    FreeDrawAnimatedBanner(ordering_table, player_data + 0x7c8, mode_changed);
+    func_8006C870(ordering_table, 1, player_data + 0x7e0, mode_changed, 0);
+    func_8006C8C0(ordering_table, player_data + 0x7ec, mode_changed);
+    if (next_mode != 3) {
+        if (*(int *)(player_data + 0x808) >= 0) {
+            FreeDrawHudDigits(ordering_table, *(int *)(player_data + 0x808), 0, 0);
         }
-    } else if (D_8009DE58 < 8 && (mode = D_8009DE58, mode > 5)) {
-        func_8006B850(ot, changing);
+    } else if (gFreeGameplayMode < 8 && (mode = gFreeGameplayMode, mode > 5)) {
+        FreeDrawConditionalHudIcon(ordering_table, mode_changed);
     }
 }
 
@@ -3623,13 +3815,13 @@ void func_8005EF44(void)
     int ranks[2];
     int progress[2];
     int i, j;
-    int course = D_800A3C14[10];
+    int course = gFreeSelection[10];
 
     i = 0;
     do {
-        entries[i] = ((FreeSurfacePlayer *)D_800A39C8[i])->start;
+        entries[i] = ((FreeSurfacePlayer *)gFreePlayers[i])->start;
         ranks[i] = i + 1;
-        progress[i] = func_8007E240(course, ((FreeSurfacePlayer *)D_800A39C8[i])->start);
+        progress[i] = FreeScaleCourseProgress(course, ((FreeSurfacePlayer *)gFreePlayers[i])->start);
         i++;
     } while (i < 2);
 
@@ -3651,7 +3843,7 @@ void func_8005EF44(void)
                     int k = 0;
 
                     if (entry == entries[j]) {
-                        FreeSceneModelView *start = (FreeSceneModelView *)D_800A39A0 + entry;
+                        FreeSceneModelView *start = (FreeSceneModelView *)gFreeRenderEntries + entry;
                         FreeSceneModelView *end;
                         long angle;
                         long direction;
@@ -3663,13 +3855,13 @@ void func_8005EF44(void)
                             }
                             k++;
                         } while (k < 3);
-                        end = (FreeSceneModelView *)D_800A39A0 + entry;
+                        end = (FreeSceneModelView *)gFreeRenderEntries + entry;
 
                         angle = ratan2(
-                            ((FreeSurfacePlayer *)D_800A39C8[j])->position.vx -
-                            ((FreeSurfacePlayer *)D_800A39C8[i])->position.vx,
-                            ((FreeSurfacePlayer *)D_800A39C8[j])->position.vz -
-                            ((FreeSurfacePlayer *)D_800A39C8[i])->position.vz);
+                            ((FreeSurfacePlayer *)gFreePlayers[j])->position.vx -
+                            ((FreeSurfacePlayer *)gFreePlayers[i])->position.vx,
+                            ((FreeSurfacePlayer *)gFreePlayers[j])->position.vz -
+                            ((FreeSurfacePlayer *)gFreePlayers[i])->position.vz);
                         direction = ratan2(end->position[0] - start->position[0],
                                            end->position[2] - start->position[2]);
 
@@ -3698,51 +3890,51 @@ void func_8005EF44(void)
 
     i = 0;
     do {
-        ((FreePlayerInit *)D_800A39C8[i])->spawn_index = ranks[i];
+        ((FreePlayerInit *)gFreePlayers[i])->spawn_index = ranks[i];
         i++;
     } while (i < 2);
 }
 
 // FUNCTION: FREE.BIN:0x8005F548
-void func_8005F548(int mode, unsigned int mask)
+void FreeInitializePlayerHud(int hud_mode, unsigned int mask)
 {
-    FreePlayerRenderStateView *player;
+    FreePlayerRenderStateView *player_render_state_view;
     unsigned int active_mask;
-    int index = 0;
+    int player_index = 0;
     int zero = 0;
-    GsOT **current = &D_800A3BC4;
+    GsOT **current_ordering_table = &gFreeActiveOrderingTable;
 
     do {
-        player = (FreePlayerRenderStateView *)D_800A39C8[index];
+        player_render_state_view = (FreePlayerRenderStateView *)gFreePlayers[player_index];
         active_mask = 0;
-        if (index == 0 && mode == 2) {
-            active_mask = mask & -(unsigned int)(*player->surface != 3);
+        if (player_index == 0 && hud_mode == 2) {
+            active_mask = mask & -(unsigned int)(*player_render_state_view->surface != 3);
         }
-        player->result = func_8006B6A8(*current, player, active_mask, zero, zero);
-        index++;
-    } while (index < 2);
+        player_render_state_view->result = FreeDrawDistanceIndicator(*current_ordering_table, player_render_state_view, active_mask, zero, zero);
+        player_index++;
+    } while (player_index < 2);
 }
 
 // FUNCTION: FREE.BIN:0x8005F61C
-int func_8005F61C(int index, int value, int baseline, int penalty)
+int FreeCalculateRunScore(int course_index, int base_score, int baseline, int penalty)
 {
-    int result;
+    int run_score;
 
-    value += 2500;
-    value += (D_80098280[index] - baseline) / 20;
+    base_score += 2500;
+    base_score += (gFreeCourseTargetTimes[course_index] - baseline) / 20;
     if (penalty != 0) {
-        result = value - penalty * 10;
+        run_score = base_score - penalty * 10;
     } else {
-        result = value + 500;
+        run_score = base_score + 500;
     }
-    if (result < 0) {
-        result = 0;
+    if (run_score < 0) {
+        run_score = 0;
     }
-    return result;
+    return run_score;
 }
 
 // FUNCTION: FREE.BIN:0x8005F684
-void func_8005F684(FreeSpawnPlayerView *player, FreeSpawn *spawn, int reset_motion, int reset_position)
+void FreeInitializeRiderState(FreeSpawnPlayerView *spawn_player_view, FreeSpawn *spawn, int reset_motion, int reset_position)
 {
     VECTOR position;
     VECTOR velocity;
@@ -3753,28 +3945,28 @@ void func_8005F684(FreeSpawnPlayerView *player, FreeSpawn *spawn, int reset_moti
     int *track;
     int heading;
     int speed;
-    int i;
+    int related_index;
     int track_value;
 
     entry = spawn->entry;
-    player->spawn = spawn;
-    table = D_800A39A0;
-    surface = player->surface;
-    track = &player->track_position;
-    player->value_c38 = spawn->value_54;
-    player->spawn_index = spawn->index;
-    player->spawn_kind = spawn->kind;
-    heading = (player->forward_order != 0) << 11;
-    player->spawn_flags = spawn->flags;
+    spawn_player_view->spawn = spawn;
+    table = gFreeRenderEntries;
+    surface = spawn_player_view->surface;
+    track = &spawn_player_view->track_position;
+    spawn_player_view->value_c38 = spawn->value_54;
+    spawn_player_view->spawn_index = spawn->index;
+    spawn_player_view->spawn_kind = spawn->kind;
+    heading = (spawn_player_view->forward_order != 0) << 11;
+    spawn_player_view->spawn_flags = spawn->flags;
     render = &table[entry];
     track_value = spawn->track_position;
-    player->value_720 = 0;
-    player->value_724 = 0;
-    player->value_72c = 0;
-    player->track_position = track_value;
-    player->mode = func_80066A3C(track, 0);
-    func_80063B60(player);
-    func_800600B8(surface, 0, 0, 0, 0, 0);
+    spawn_player_view->value_720 = 0;
+    spawn_player_view->value_724 = 0;
+    spawn_player_view->value_72c = 0;
+    spawn_player_view->track_position = track_value;
+    spawn_player_view->mode = FreeApplyRiderTuning(track, 0);
+    FreeInitializePlayerCamera(spawn_player_view);
+    FreeInitializeMotionState(surface, 0, 0, 0, 0, 0);
     surface->value_06 = 0;
     surface->value_08 = -1;
     surface->value_02 = 0;
@@ -3783,20 +3975,20 @@ void func_8005F684(FreeSpawnPlayerView *player, FreeSpawn *spawn, int reset_moti
     surface->value_1a8 = 0;
     surface->value_1ac = 0;
     surface->value_1b0 = 0;
-    func_8005FA9C(player->render_data, spawn, &player->reset_c60);
-    player->active = 1;
+    FreeCopySetupValues(spawn_player_view->render_data, spawn, &spawn_player_view->reset_c60);
+    spawn_player_view->active = 1;
     if (reset_position == -1) {
         int largest = -1;
         long x, z;
         long base_x;
         speed = 0;
-        for (i = 0; i < 3; i++) {
-            int value = render->related[i];
+        for (related_index = 0; related_index < 3; related_index++) {
+            int value = render->related[related_index];
             if (value < largest) value = largest;
             largest = value;
         }
-        i = spawn->variant;
-        heading = (short)func_8007F7BC(i, entry, largest, &position, (short)D_800983E0);
+        related_index = spawn->variant;
+        heading = (short)FreeGetPathPosition(related_index, entry, largest, &position, (short)gFreeCourseEffectIndex);
         x = position.vx;
         base_x = ((VECTOR *)render)->vx;
         z = position.vz;
@@ -3807,8 +3999,8 @@ void func_8005F684(FreeSpawnPlayerView *player, FreeSpawn *spawn, int reset_moti
         velocity.vx = -(speed >> 6) * (rsin(heading) >> 6);
         velocity.vy = 0;
         velocity.vz = -(speed >> 6) * (rcos(heading) >> 6);
-        if (player->motion[0].state == 0) velocity.vy = player->velocity.vy;
-        if (player->forward_order != 0) heading = (heading + 0x800) << 20 >> 20;
+        if (spawn_player_view->motion[0].state == 0) velocity.vy = spawn_player_view->velocity.vy;
+        if (spawn_player_view->forward_order != 0) heading = (heading + 0x800) << 20 >> 20;
     } else {
         speed = 0;
         position.vx = 0;
@@ -3817,77 +4009,77 @@ void func_8005F684(FreeSpawnPlayerView *player, FreeSpawn *spawn, int reset_moti
         velocity = position;
     }
     if (reset_motion == -1) {
-        FreeSpawnPlayerView *cursor;
-        int j;
-        func_8007B250(player->effects);
-        player->motion[3].position.vy = 0x800;
-        player->motion[3].mode = -1;
-        player->motion[3].unknown_00 = 0;
-        player->motion[3].position.vx = 0;
-        player->motion[3].position.vz = 0;
-        player->motion[3].state = 2;
-        player->motion[3].value_4c = 0;
-        player->motion[3].value_18 = 0;
-        player->motion[3].value_54 = 0;
-        player->motion[3].value_50 = 0;
-        j = 0;
+        FreeSpawnPlayerView *spawn_player_view_cursor;
+        int inner_index;
+        FreeResetTrail(spawn_player_view->effects);
+        spawn_player_view->motion[3].position.vy = 0x800;
+        spawn_player_view->motion[3].mode = -1;
+        spawn_player_view->motion[3].unknown_00 = 0;
+        spawn_player_view->motion[3].position.vx = 0;
+        spawn_player_view->motion[3].position.vz = 0;
+        spawn_player_view->motion[3].state = 2;
+        spawn_player_view->motion[3].value_4c = 0;
+        spawn_player_view->motion[3].value_18 = 0;
+        spawn_player_view->motion[3].value_54 = 0;
+        spawn_player_view->motion[3].value_50 = 0;
+        inner_index = 0;
         do {
-            cursor = (FreeSpawnPlayerView *)((unsigned char *)player + j * 0x58);
-            cursor->motion[0].unknown_00 = 0;
-            cursor->motion[0].position.vx = 0;
-            cursor->motion[0].position.vy = 0x800;
-            cursor->motion[0].position.vz = 0;
-            cursor->motion[0].mode = -1;
-            cursor->motion[0].state = 2;
-            cursor->motion[0].value_4c = 0;
-            cursor->motion[0].value_18 = 0;
-            cursor->motion[0].value_54 = 0;
-            cursor->motion[0].value_50 = 0;
-            j++;
-        } while (j < 3);
+            spawn_player_view_cursor = (FreeSpawnPlayerView *)((unsigned char *)spawn_player_view + inner_index * 0x58);
+            spawn_player_view_cursor->motion[0].unknown_00 = 0;
+            spawn_player_view_cursor->motion[0].position.vx = 0;
+            spawn_player_view_cursor->motion[0].position.vy = 0x800;
+            spawn_player_view_cursor->motion[0].position.vz = 0;
+            spawn_player_view_cursor->motion[0].mode = -1;
+            spawn_player_view_cursor->motion[0].state = 2;
+            spawn_player_view_cursor->motion[0].value_4c = 0;
+            spawn_player_view_cursor->motion[0].value_18 = 0;
+            spawn_player_view_cursor->motion[0].value_54 = 0;
+            spawn_player_view_cursor->motion[0].value_50 = 0;
+            inner_index++;
+        } while (inner_index < 3);
         if (spawn->placement < 0) {
-            func_8006A788(player, spawn->entry, (short)position.vx, (short)position.vy, (short)position.vz);
-            player->motion[1] = player->motion[0];
+            FreePlacePlayerOnSurface(spawn_player_view, spawn->entry, (short)position.vx, (short)position.vy, (short)position.vz);
+            spawn_player_view->motion[1] = spawn_player_view->motion[0];
         } else {
             int direction = 1;
-            short remainder = player->spawn->index;
+            short remainder = spawn_player_view->spawn->index;
             remainder %= 2;
             if (remainder != 0) direction = -1;
-            func_80063EE4(player, D_800A3C14[10], direction);
+            FreeSetStartPosition(spawn_player_view, gFreeSelection[10], direction);
         }
     }
-    func_80064484(player, player->forward_order);
-    player->heading = heading;
-    player->saved_speed = speed;
-    player->velocity = velocity;
+    FreeResetPlayerState(spawn_player_view, spawn_player_view->forward_order);
+    spawn_player_view->heading = heading;
+    spawn_player_view->saved_speed = speed;
+    spawn_player_view->velocity = velocity;
 }
 
 // FUNCTION: FREE.BIN:0x8005FA9C
-void func_8005FA9C(void *render, FreeSpawn *spawn, int *progress)
+void FreeCopySetupValues(void *render, FreeSpawn *spawn, int *progress)
 {
-    FreeSetupState *state = render;
-    FreeSetupSource *source = (FreeSetupSource *)spawn;
+    FreeSetupState *setup_state = render;
+    FreeSetupSource *setup_source = (FreeSetupSource *)spawn;
 
-    state->values = source->values;
-    state->word_0c = source->word_0c;
-    state->value = source->value;
-    state->link = source->link;
-    state->link->value = state->value;
-    state->link->progress = progress;
+    setup_state->values = setup_source->values;
+    setup_state->word_0c = setup_source->word_0c;
+    setup_state->value = setup_source->value;
+    setup_state->link = setup_source->link;
+    setup_state->link->value = setup_state->value;
+    setup_state->link->progress = progress;
 }
 
 // FUNCTION: FREE.BIN:0x8005FAE8
-int func_8005FAE8(int value, int time)
+int FreeAdjustPlayerTime(int remaining_time, int time)
 {
     int player_index = 0;
     do {
-        FreeCheckpointView *player = (FreeCheckpointView *)D_800A39C8[player_index];
+        FreeCheckpointView *player = (FreeCheckpointView *)gFreePlayers[player_index];
         int checkpoint = player->checkpoint;
         int previous = player->previous_checkpoint;
 
         if (checkpoint < 4 &&
             (player->checkpoint_times[previous] = time, player->mode == 1)) {
-            D_800A292C[previous] = time;
+            gFreeCheckpointTimes[previous] = time;
         }
         if (checkpoint >= 2 && previous < checkpoint) {
             previous = checkpoint < 4;
@@ -3895,14 +4087,14 @@ int func_8005FAE8(int value, int time)
                 player->timing_active = 0;
                 player->timing_state = 0;
                 player->timing_difference = time - player->checkpoint_times[checkpoint - 2]
-                    - D_800A39B8[checkpoint - 2];
+                    - gFreeTargetCheckpointTimes[checkpoint - 2];
             }
             if (player_index == 0) {
                 if (previous) {
                     player->checkpoint_times[checkpoint] = time;
-                    value += D_800A3998[checkpoint - 1];
+                    remaining_time += gFreeCourseValues[checkpoint - 1];
                 } else {
-                    D_8009DE5C = 5;
+                    gFreeRunState = 5;
                 }
             }
         } else {
@@ -3912,11 +4104,11 @@ int func_8005FAE8(int value, int time)
         }
         player_index++;
     } while (player_index < 2);
-    return value;
+    return remaining_time;
 }
 
 // FUNCTION: FREE.BIN:0x8005FD7C
-int func_8005FD7C(FreeResultPlayerView *player)
+int FreeTotalPlayerScore(FreeResultPlayerView *result_player_view)
 {
     int splits[4];
     char text_a[64];
@@ -3924,12 +4116,12 @@ int func_8005FD7C(FreeResultPlayerView *player)
     int total = 0;
     unsigned int best = 0;
     int best_index = 0;
-    int time = player->checkpoint_times[3];
-    FreeScoreEntry *entry = player->entries;
-    int event = D_800A3C14[10];
-    int first = D_800A3C14[0];
-    int second = D_800A3C14[1];
-    int i;
+    int time = result_player_view->checkpoint_times[3];
+    FreeScoreEntry *score_entry = result_player_view->entries;
+    int event = gFreeSelection[10];
+    int first = gFreeSelection[0];
+    int second = gFreeSelection[1];
+    int checkpoint_time_index;
     int score;
     int result;
     char *text;
@@ -3937,26 +4129,26 @@ int func_8005FD7C(FreeResultPlayerView *player)
     int adjusted_score;
     int entry_offset;
 
-    for (i = 0; i < 6; i++) {
-        unsigned int value = entry[i].score;
+    for (checkpoint_time_index = 0; checkpoint_time_index < 6; checkpoint_time_index++) {
+        unsigned int value = score_entry[checkpoint_time_index].score;
         total += value;
         if (best < value) {
-            best_index = i;
+            best_index = checkpoint_time_index;
             best = value;
         }
     }
-    i = 0;
+    checkpoint_time_index = 0;
     entry_offset = best_index * sizeof(FreeScoreEntry);
     text = text_a;
     do {
-        func_8006C5DC((FreeScoreEntry *)((unsigned char *)player->entries + entry_offset), text, i);
+        FreeFormatTrickName((FreeScoreEntry *)((unsigned char *)result_player_view->entries + entry_offset), text, checkpoint_time_index);
         text += 64;
-        i++;
-    } while (i < 2);
+        checkpoint_time_index++;
+    } while (checkpoint_time_index < 2);
     score = total + 2500;
-    score += (D_80098280[D_800A3C14[10]] - time) / 20;
-    if (player->penalty != 0) {
-        score -= player->penalty * 10;
+    score += (gFreeCourseTargetTimes[gFreeSelection[10]] - time) / 20;
+    if (result_player_view->penalty != 0) {
+        score -= result_player_view->penalty * 10;
     } else {
         score += 500;
     }
@@ -3964,8 +4156,8 @@ int func_8005FD7C(FreeResultPlayerView *player)
         score = 0;
     }
     adjusted_score = score;
-    for (i = 0; i < 3; i++) {
-        splits[i] = player->checkpoint_times[i + 1] - player->checkpoint_times[i];
+    for (checkpoint_time_index = 0; checkpoint_time_index < 3; checkpoint_time_index++) {
+        splits[checkpoint_time_index] = result_player_view->checkpoint_times[checkpoint_time_index + 1] - result_player_view->checkpoint_times[checkpoint_time_index];
     }
     result = func_80089B44(event, first, second, time, total, adjusted_score, splits, best, text_a, text_b);
     if (result < 3) {
@@ -3985,11 +4177,11 @@ int func_8005FD7C(FreeResultPlayerView *player)
 }
 
 // FUNCTION: FREE.BIN:0x8005FF98
-int func_8005FF98(FreeMenuPlayerView *player)
+int FreeOpenPlayerMenu(FreeMenuPlayerView *menu_player_view)
 {
     int result;
 
-    player->saved_value = player->value_cbc;
+    menu_player_view->saved_value = menu_player_view->value_cbc;
     result = func_8008D0F4(0);
     if (result != 1) {
         if (result < 2) {
@@ -4006,118 +4198,118 @@ int func_8005FF98(FreeMenuPlayerView *player)
 }
 
 // FUNCTION: FREE.BIN:0x8005FFF4
-void func_8005FFF4(void)
+void FreePauseGameplayAudio(void)
 {
-    func_80015F68();
-    func_800172B8();
+    AcquireSoundFlag();
+    PauseCdAudio();
     SpuSetKey(0, 0x780FF);
 }
 
 // FUNCTION: FREE.BIN:0x8006002C
-void func_8006002C(void)
+void FreeResumeGameplayAudio(void)
 {
     int selected;
 
-    func_80015F98();
-    selected = D_800A3C14[11];
+    ReleaseSoundFlag();
+    selected = gFreeSelection[11];
     if (selected >= 0) {
-        func_800173C0(selected, 2);
+        ResumeCdAudio(selected, 2);
     }
 }
 
 // FUNCTION: FREE.BIN:0x800600B8
-void func_800600B8(FreeSurfaceState *state, short mode, int value, int x, int y, int z)
+void FreeInitializeMotionState(FreeSurfaceState *surface_state, short motion_mode, int heading, int x, int y, int z)
 {
-    int i;
+    int sample_index;
 
-    for (i = 0; i < 16; i++) {
-        ((FreeSurfaceResetView *)state)->history_a[i] = 0;
-        ((FreeSurfaceResetView *)state)->history_b[i] = 0;
+    for (sample_index = 0; sample_index < 16; sample_index++) {
+        ((FreeSurfaceResetView *)surface_state)->history_a[sample_index] = 0;
+        ((FreeSurfaceResetView *)surface_state)->history_b[sample_index] = 0;
     }
-    ((FreeSurfaceResetView *)state)->angle_buffer = ((FreeSurfaceResetView *)state)->angles;
-    for (i = 3; i >= 0; i--) {
-        ((FreeSurfaceResetView *)state)->angles[i] = 0;
+    ((FreeSurfaceResetView *)surface_state)->angle_buffer = ((FreeSurfaceResetView *)surface_state)->angles;
+    for (sample_index = 3; sample_index >= 0; sample_index--) {
+        ((FreeSurfaceResetView *)surface_state)->angles[sample_index] = 0;
     }
-    ((FreeSurfaceResetView *)state)->mode = mode;
-    ((FreeSurfaceResetView *)state)->value = value;
-    ((FreeSurfaceResetView *)state)->samples[0].x = x;
-    ((FreeSurfaceResetView *)state)->samples[0].y = y;
-    ((FreeSurfaceResetView *)state)->samples[0].z = z;
-    ((FreeSurfaceResetView *)state)->samples[0].rotation.vx = 0;
-    ((FreeSurfaceResetView *)state)->samples[0].rotation.vy = 0;
-    ((FreeSurfaceResetView *)state)->samples[0].rotation.vz = 0;
-    ((FreeSurfaceResetView *)state)->samples[0].active = 1;
-    ((FreeSurfaceResetView *)state)->negative_height = -((FreeSurfaceResetView *)state)->height;
-    for (i = 1; i < 4; i++) {
-        ((FreeSurfaceResetView *)state)->samples[i] = ((FreeSurfaceResetView *)state)->samples[0];
+    ((FreeSurfaceResetView *)surface_state)->mode = motion_mode;
+    ((FreeSurfaceResetView *)surface_state)->value = heading;
+    ((FreeSurfaceResetView *)surface_state)->samples[0].x = x;
+    ((FreeSurfaceResetView *)surface_state)->samples[0].y = y;
+    ((FreeSurfaceResetView *)surface_state)->samples[0].z = z;
+    ((FreeSurfaceResetView *)surface_state)->samples[0].rotation.vx = 0;
+    ((FreeSurfaceResetView *)surface_state)->samples[0].rotation.vy = 0;
+    ((FreeSurfaceResetView *)surface_state)->samples[0].rotation.vz = 0;
+    ((FreeSurfaceResetView *)surface_state)->samples[0].active = 1;
+    ((FreeSurfaceResetView *)surface_state)->negative_height = -((FreeSurfaceResetView *)surface_state)->height;
+    for (sample_index = 1; sample_index < 4; sample_index++) {
+        ((FreeSurfaceResetView *)surface_state)->samples[sample_index] = ((FreeSurfaceResetView *)surface_state)->samples[0];
     }
-    ((FreeSurfaceResetView *)state)->selected = -1;
-    ((FreeSurfaceResetView *)state)->timer = -10;
-    ((FreeSurfaceResetView *)state)->word_124 = 0;
-    ((FreeSurfaceResetView *)state)->word_128 = 0;
-    ((FreeSurfaceResetView *)state)->word_190 = 0;
-    ((FreeSurfaceResetView *)state)->word_194 = 0;
-    ((FreeSurfaceResetView *)state)->word_198 = 0;
-    ((FreeSurfaceResetView *)state)->word_19c = 0;
-    ((FreeSurfaceResetView *)state)->word_1a0 = 0;
-    ReadGeomOffset(&D_800A3C18, &D_800A3C20);
+    ((FreeSurfaceResetView *)surface_state)->selected = -1;
+    ((FreeSurfaceResetView *)surface_state)->timer = -10;
+    ((FreeSurfaceResetView *)surface_state)->word_124 = 0;
+    ((FreeSurfaceResetView *)surface_state)->word_128 = 0;
+    ((FreeSurfaceResetView *)surface_state)->word_190 = 0;
+    ((FreeSurfaceResetView *)surface_state)->word_194 = 0;
+    ((FreeSurfaceResetView *)surface_state)->word_198 = 0;
+    ((FreeSurfaceResetView *)surface_state)->word_19c = 0;
+    ((FreeSurfaceResetView *)surface_state)->word_1a0 = 0;
+    ReadGeomOffset(&gFreeGeomOffsetX, &gFreeGeomOffsetY);
 }
 
 // FUNCTION: FREE.BIN:0x800604DC
-void func_800604DC(FreeSurfaceResetView *state, int *position)
+void FreePushPositionSample(FreeSurfaceResetView *surface_reset_view, int *position)
 {
     unsigned int selected;
 
-    selected = state->selected + 1;
+    selected = surface_reset_view->selected + 1;
     selected &= -(unsigned int)((int)selected < 4);
-    state->selected = selected;
-    state->samples[selected].x = position[0];
-    state->samples[selected].y = position[1];
-    state->samples[selected].z = position[2];
+    surface_reset_view->selected = selected;
+    surface_reset_view->samples[selected].x = position[0];
+    surface_reset_view->samples[selected].y = position[1];
+    surface_reset_view->samples[selected].z = position[2];
 }
 
 // FUNCTION: FREE.BIN:0x80060528
-int func_80060528(FreeSurfaceResetView *state, int sample, int target)
+int FreeSmoothMotionAngle(FreeSurfaceResetView *surface_reset_view, int sample, int target)
 {
-    short *history = state->angles;
-    int i;
+    short *history = surface_reset_view->angles;
+    int sample_index;
     int delta;
-    int j;
+    int sample_delta;
     int difference;
     int adjusted;
 
     delta = history[0] - target;
-    for (i = 1; i < 4; i++) {
-        if (history[i] == target) {
+    for (sample_index = 1; sample_index < 4; sample_index++) {
+        if (history[sample_index] == target) {
             continue;
         }
-        j = history[i] - target;
+        sample_delta = history[sample_index] - target;
         if (delta == 0) {
-            delta = j;
-        } else if (delta * j < 0) {
+            delta = sample_delta;
+        } else if (delta * sample_delta < 0) {
             delta = 0;
             break;
         }
     }
     if (delta != 0) {
-        if (i != 4) {
-            for (j = 3; j >= 0; j--) {
-                history[j] = target;
+        if (sample_index != 4) {
+            for (sample_delta = 3; sample_delta >= 0; sample_delta--) {
+                history[sample_delta] = target;
             }
         } else if (delta > 0) {
-            for (i = 0; i < 4; i++) {
-                if (history[i] > sample) {
-                    for (j = i; j < 4; j++) {
-                        history[j] = sample;
+            for (sample_index = 0; sample_index < 4; sample_index++) {
+                if (history[sample_index] > sample) {
+                    for (sample_delta = sample_index; sample_delta < 4; sample_delta++) {
+                        history[sample_delta] = sample;
                     }
                     break;
                 }
             }
         } else {
-            for (i = 0; i < 4; i++) {
-                if (history[i] < sample) {
-                    for (j = i; j < 4; j++) {
-                        history[j] = sample;
+            for (sample_index = 0; sample_index < 4; sample_index++) {
+                if (history[sample_index] < sample) {
+                    for (sample_delta = sample_index; sample_delta < 4; sample_delta++) {
+                        history[sample_delta] = sample;
                     }
                     break;
                 }
@@ -4125,12 +4317,12 @@ int func_80060528(FreeSurfaceResetView *state, int sample, int target)
         }
     }
     delta = sample;
-    j = history[0];
-    for (i = 0; i < 3; i++) {
-        history[i] = history[i + 1];
+    sample_delta = history[0];
+    for (sample_index = 0; sample_index < 3; sample_index++) {
+        history[sample_index] = history[sample_index + 1];
     }
-    history[i] = delta;
-    delta = j;
+    history[sample_index] = delta;
+    delta = sample_delta;
     if (delta >= target) {
         difference = delta - target;
         if (difference > 5) {
@@ -4156,15 +4348,15 @@ int func_80060528(FreeSurfaceResetView *state, int sample, int target)
 }
 
 // FUNCTION: FREE.BIN:0x80060718
-int func_80060718(FreeObject *camera_player, int active, int frozen)
+int FreeUpdateMotionTransform(FreeObject *camera_player, int active, int frozen)
 {
-    FreePitchMotionPlayer *player = (FreePitchMotionPlayer *)camera_player;
-    FreePitchMotionState *state = &player->motion->motion;
-    unsigned int pitch = (unsigned short)state->mode;
-    int heading = state->value;
-    short *history = state->angle_buffer;
+    FreePitchMotionPlayer *pitch_motion_player = (FreePitchMotionPlayer *)camera_player;
+    FreePitchMotionState *pitch_motion_state = &pitch_motion_player->motion->motion;
+    unsigned int pitch = (unsigned short)pitch_motion_state->mode;
+    int heading = pitch_motion_state->value;
+    short *history = pitch_motion_state->angle_buffer;
     int position[3];
-    int i, j, sample, next_direction;
+    int sample_index, history_index, sample, next_direction;
     int *point;
 
     int selected, denominator, decay;
@@ -4172,16 +4364,16 @@ int func_80060718(FreeObject *camera_player, int active, int frozen)
     MATRIX *matrix;
 
     if (frozen == 0) {
-        selected = state->selected + 1;
-        point = &state->samples[0].x;
+        selected = pitch_motion_state->selected + 1;
+        point = &pitch_motion_state->samples[0].x;
         if (selected < 4) {
             point += selected * 6;
         }
-        position[0] = player->position[0] - point[0];
-        position[1] = player->position[1] - point[1];
-        position[2] = player->position[2] - point[2];
+        position[0] = pitch_motion_player->position[0] - point[0];
+        position[1] = pitch_motion_player->position[1] - point[1];
+        position[2] = pitch_motion_player->position[2] - point[2];
         func_8009431C(position, position);
-        denominator = func_800935AC((short)position[0], (short)position[2]);
+        denominator = FreeGetPlanarLength((short)position[0], (short)position[2]);
         if (position[2] > 0) {
             denominator = -denominator;
         }
@@ -4192,7 +4384,7 @@ int func_80060718(FreeObject *camera_player, int active, int frozen)
         } else {
             angle.value = 0;
         }
-        if (player->reverse != 0) {
+        if (pitch_motion_player->reverse != 0) {
             angle.value = -angle.value;
         }
         sample = (angle.value * 3600) >> 12;
@@ -4203,12 +4395,12 @@ int func_80060718(FreeObject *camera_player, int active, int frozen)
                 angle.value = 1;
             }
         }
-        for (i = 1; i < 4; i++) {
-            if (history[i] == (short)pitch) {
+        for (sample_index = 1; sample_index < 4; sample_index++) {
+            if (history[sample_index] == (short)pitch) {
                 continue;
             }
             next_direction = -1;
-            if ((short)pitch < history[i]) {
+            if ((short)pitch < history[sample_index]) {
                 next_direction = 1;
             }
             if (angle.value == 0) {
@@ -4219,24 +4411,24 @@ int func_80060718(FreeObject *camera_player, int active, int frozen)
             }
         }
         if (angle.value != 0) {
-            if (i != 4) {
-                for (j = 3; j >= 0; j--) {
-                    history[j] = pitch;
+            if (sample_index != 4) {
+                for (history_index = 3; history_index >= 0; history_index--) {
+                    history[history_index] = pitch;
                 }
             } else if (angle.value > 0) {
-                for (i = 0; i < 4; i++) {
-                    if (history[i] > sample) {
-                        for (j = i; j < 4; j++) {
-                            history[j] = sample;
+                for (sample_index = 0; sample_index < 4; sample_index++) {
+                    if (history[sample_index] > sample) {
+                        for (history_index = sample_index; history_index < 4; history_index++) {
+                            history[history_index] = sample;
                         }
                         break;
                     }
                 }
             } else {
-                for (i = 0; i < 4; i++) {
-                    if (history[i] < sample) {
-                        for (j = i; j < 4; j++) {
-                            history[j] = sample;
+                for (sample_index = 0; sample_index < 4; sample_index++) {
+                    if (history[sample_index] < sample) {
+                        for (history_index = sample_index; history_index < 4; history_index++) {
+                            history[history_index] = sample;
                         }
                         break;
                     }
@@ -4244,68 +4436,68 @@ int func_80060718(FreeObject *camera_player, int active, int frozen)
             }
         }
         angle.value = sample;
-        j = history[0];
-        for (i = 0; i < 3; i++) {
-            history[i] = history[i + 1];
+        history_index = history[0];
+        for (sample_index = 0; sample_index < 3; sample_index++) {
+            history[sample_index] = history[sample_index + 1];
         }
-        history[i] = angle.value;
-        angle.value = j;
-        if (state->word_1a0 != 0 && active != 0 && state->word_19c <= 8) {
-            i = 15;
-            j = 5;
+        history[sample_index] = angle.value;
+        angle.value = history_index;
+        if (pitch_motion_state->word_1a0 != 0 && active != 0 && pitch_motion_state->word_19c <= 8) {
+            sample_index = 15;
+            history_index = 5;
             if (active > 0) {
-                j = 15;
+                history_index = 15;
             }
         } else {
-            i = 5;
-            j = 5;
+            sample_index = 5;
+            history_index = 5;
         }
         if (angle.value >= (short)pitch) {
-            if (state->word_1a0 == -2) {
-                state->word_1a0 = 0;
+            if (pitch_motion_state->word_1a0 == -2) {
+                pitch_motion_state->word_1a0 = 0;
             }
-            if (angle.value - (short)pitch > i) {
-                pitch += j;
+            if (angle.value - (short)pitch > sample_index) {
+                pitch += history_index;
             } else {
                 pitch = angle.value;
             }
         } else {
-            if (state->word_1a0 == -1) {
-                state->word_1a0 = -2;
+            if (pitch_motion_state->word_1a0 == -1) {
+                pitch_motion_state->word_1a0 = -2;
             }
-            if ((short)pitch - angle.value > i) {
-                pitch -= j;
+            if ((short)pitch - angle.value > sample_index) {
+                pitch -= history_index;
             } else {
                 pitch = angle.value;
             }
         }
         if (active > 0) {
-            if (state->word_194 == 0) {
-                state->word_198 = 100;
-                state->word_19c = 10;
-                state->word_1a0 = -1;
-                state->word_194 = ~state->word_194;
-            } else if (state->word_19c != 0) {
-                state->word_19c--;
+            if (pitch_motion_state->word_194 == 0) {
+                pitch_motion_state->word_198 = 100;
+                pitch_motion_state->word_19c = 10;
+                pitch_motion_state->word_1a0 = -1;
+                pitch_motion_state->word_194 = ~pitch_motion_state->word_194;
+            } else if (pitch_motion_state->word_19c != 0) {
+                pitch_motion_state->word_19c--;
             } else {
-                decay = state->word_198;
+                decay = pitch_motion_state->word_198;
                 if (decay > 10) {
                     decay = 10;
                 }
-                state->word_198 -= decay;
+                pitch_motion_state->word_198 -= decay;
             }
-            if ((unsigned int)(state->word_19c - 7) < 2) {
+            if ((unsigned int)(pitch_motion_state->word_19c - 7) < 2) {
                 pitch += 60;
             }
-            if (state->word_19c == 0) {
+            if (pitch_motion_state->word_19c == 0) {
                 active--;
             }
         } else {
             active = 0;
-            state->word_194 = 0;
-            state->word_198 = 0;
-            state->word_19c = 0;
-            state->word_1a0 = 0;
+            pitch_motion_state->word_194 = 0;
+            pitch_motion_state->word_198 = 0;
+            pitch_motion_state->word_19c = 0;
+            pitch_motion_state->word_1a0 = 0;
         }
         if ((short)pitch > 800) {
             pitch = 800;
@@ -4313,85 +4505,85 @@ int func_80060718(FreeObject *camera_player, int active, int frozen)
         if ((short)pitch < -800) {
             pitch = -800;
         }
-        if (player->reverse == 0) {
-            angle.value = player->heading;
-            i = angle.value - heading;
+        if (pitch_motion_player->reverse == 0) {
+            angle.value = pitch_motion_player->heading;
+            sample_index = angle.value - heading;
         } else {
-            angle.value = player->heading - 2048;
-            i = angle.value - heading;
+            angle.value = pitch_motion_player->heading - 2048;
+            sample_index = angle.value - heading;
         }
-        i = (i << 20) >> 20;
-        if ((player->airborne != 0 && player->movement != 0) ||
-            (unsigned int)(i + 169) < 339) {
+        sample_index = (sample_index << 20) >> 20;
+        if ((pitch_motion_player->airborne != 0 && pitch_motion_player->movement != 0) ||
+            (unsigned int)(sample_index + 169) < 339) {
             heading = angle.value;
-        } else if (i > 0) {
+        } else if (sample_index > 0) {
             heading += 170;
         } else {
             heading -= 170;
         }
         heading = (heading << 20) >> 20;
     }
-    state->matrix = D_80058E20;
+    pitch_motion_state->matrix = gIdentityMatrix;
     sample = ((short)pitch << 12) / 3600;
-    if (player->reverse == 0) {
-        i = player->rotation_x;
+    if (pitch_motion_player->reverse == 0) {
+        sample_index = pitch_motion_player->rotation_x;
     } else {
-        i = -player->rotation_x;
+        sample_index = -pitch_motion_player->rotation_x;
     }
-    matrix = &state->matrix;
-    state->rotation.vx = sample + i;
-    state->rotation.vy = 0;
-    state->rotation.vz = 0;
+    matrix = &pitch_motion_state->matrix;
+    pitch_motion_state->rotation.vx = sample + sample_index;
+    pitch_motion_state->rotation.vy = 0;
+    pitch_motion_state->rotation.vz = 0;
     RotMatrixX(sample, matrix);
-    RotMatrixY(heading - player->rotation_y, matrix);
-    RotMatrixX(player->rotation_x, matrix);
-    RotMatrixY(player->rotation_y, matrix);
-    state->word_07c = 0;
-    state->word_034 = 0;
-    state->mode = pitch;
-    state->value = heading;
-    state->matrix.t[1] = -state->height - state->translation_y;
-    ((FreeMotionExtended *)state)->saved_height = player->height;
+    RotMatrixY(heading - pitch_motion_player->rotation_y, matrix);
+    RotMatrixX(pitch_motion_player->rotation_x, matrix);
+    RotMatrixY(pitch_motion_player->rotation_y, matrix);
+    pitch_motion_state->word_07c = 0;
+    pitch_motion_state->word_034 = 0;
+    pitch_motion_state->mode = pitch;
+    pitch_motion_state->value = heading;
+    pitch_motion_state->matrix.t[1] = -pitch_motion_state->height - pitch_motion_state->translation_y;
+    ((FreeMotionExtended *)pitch_motion_state)->saved_height = pitch_motion_player->height;
     return active;
 }
 
 // FUNCTION: FREE.BIN:0x80060D44
-void func_80060D44(FreeObject *camera_player, int progress, int frozen)
+void FreeUpdateTrackingPose(FreeObject *camera_player, int progress, int frozen)
 {
-    FreePlayerMotionView *player = (FreePlayerMotionView *)camera_player;
+    FreePlayerMotionView *player_motion_view = (FreePlayerMotionView *)camera_player;
     VECTOR delta;
     short saved_state;
     short airborne;
-    FreeSurfaceResetView *state;
-    FreeSurfaceSample *current;
-    FreeSurfaceSample *next;
+    FreeSurfaceResetView *surface_reset_view;
+    FreeSurfaceSample *current_surface_sample;
+    FreeSurfaceSample *next_surface_sample;
     VECTOR *position;
     long slope;
     int heading;
     int height;
     int angle;
-    int index;
+    int sample_index;
     int bounded;
     int difference;
     int mode;
 
-    state = player->motion;
-    saved_state = player->state;
-    mode = (unsigned short)state->mode;
-    heading = state->value;
-    height = state->negative_height;
-    airborne = player->airborne;
-    position = &player->position;
+    surface_reset_view = player_motion_view->motion;
+    saved_state = player_motion_view->state;
+    mode = (unsigned short)surface_reset_view->mode;
+    heading = surface_reset_view->value;
+    height = surface_reset_view->negative_height;
+    airborne = player_motion_view->airborne;
+    position = &player_motion_view->position;
     if (!frozen) {
-        index = state->selected - 3;
-        if (index < 0) index = state->selected + 1;
-        current = &state->samples[state->selected];
-        next = &state->samples[index];
-        difference = current->x - next->x;
+        sample_index = surface_reset_view->selected - 3;
+        if (sample_index < 0) sample_index = surface_reset_view->selected + 1;
+        current_surface_sample = &surface_reset_view->samples[surface_reset_view->selected];
+        next_surface_sample = &surface_reset_view->samples[sample_index];
+        difference = current_surface_sample->x - next_surface_sample->x;
         angle = difference * difference;
-        difference = current->z - next->z;
+        difference = current_surface_sample->z - next_surface_sample->z;
         angle = SquareRoot0(angle + difference * difference);
-        if (angle >= 11) angle = ratan2(current->y - next->y, angle);
+        if (angle >= 11) angle = ratan2(current_surface_sample->y - next_surface_sample->y, angle);
         else angle = 0;
         slope = angle * 3600 >> 12;
         if (slope > 0) {
@@ -4399,19 +4591,19 @@ void func_80060D44(FreeObject *camera_player, int progress, int frozen)
         } else {
             slope = slope < -800 ? -800 : slope;
         }
-        mode = func_80060528(state, slope, (short)mode);
-        index = state->selected + 1;
-        current = state->samples;
-        if (index < 4) current += index;
-        delta.vx = current->x - position->vx;
-        delta.vy = current->y - position->vy;
-        delta.vz = current->z - position->vz;
-        if (player->progress < progress) {
+        mode = FreeSmoothMotionAngle(surface_reset_view, slope, (short)mode);
+        sample_index = surface_reset_view->selected + 1;
+        current_surface_sample = surface_reset_view->samples;
+        if (sample_index < 4) current_surface_sample += sample_index;
+        delta.vx = current_surface_sample->x - position->vx;
+        delta.vy = current_surface_sample->y - position->vy;
+        delta.vz = current_surface_sample->z - position->vz;
+        if (player_motion_view->progress < progress) {
             slope = ratan2(delta.vx, delta.vz);
-        } else if (player->reverse == 0) {
-            slope = player->heading;
+        } else if (player_motion_view->reverse == 0) {
+            slope = player_motion_view->heading;
         } else {
-            slope = player->heading - 2048;
+            slope = player_motion_view->heading - 2048;
         }
         difference = slope - heading;
         difference = difference << 20 >> 20;
@@ -4420,62 +4612,62 @@ void func_80060D44(FreeObject *camera_player, int progress, int frozen)
             else heading -= 91;
         } else heading = slope;
         heading = heading << 20 >> 20;
-        if (player->vertical_motion < 0 && airborne != 0) {
+        if (player_motion_view->vertical_motion < 0 && airborne != 0) {
             height += 10;
-            difference = -state->unknown_086;
+            difference = -surface_reset_view->unknown_086;
             bounded = difference < height;
         } else {
             height -= 5;
-            difference = -state->height;
+            difference = -surface_reset_view->height;
             bounded = height < difference;
         }
         if (bounded) height = difference;
     }
-    ((FreePitchMotionState *)state)->matrix = D_80058E20;
+    ((FreePitchMotionState *)surface_reset_view)->matrix = gIdentityMatrix;
     slope = ((short)mode << 12) / 3600;
-    RotMatrixX(slope, &((FreePitchMotionState *)state)->matrix);
-    RotMatrixY(heading, &((FreePitchMotionState *)state)->matrix);
-    ((FreePitchMotionState *)state)->matrix.t[1] = height;
-    ((FreePitchMotionState *)state)->word_07c = 0;
-    ((FreePitchMotionState *)state)->word_034 = 0;
-    ((FreePitchMotionState *)state)->rotation.vx = slope;
-    ((FreePitchMotionState *)state)->rotation.vy = heading;
-    ((FreePitchMotionState *)state)->rotation.vz = 0;
-    state->mode = mode;
-    state->value = heading;
-    state->negative_height = height;
-    *(int *)(state + 1) = saved_state;
+    RotMatrixX(slope, &((FreePitchMotionState *)surface_reset_view)->matrix);
+    RotMatrixY(heading, &((FreePitchMotionState *)surface_reset_view)->matrix);
+    ((FreePitchMotionState *)surface_reset_view)->matrix.t[1] = height;
+    ((FreePitchMotionState *)surface_reset_view)->word_07c = 0;
+    ((FreePitchMotionState *)surface_reset_view)->word_034 = 0;
+    ((FreePitchMotionState *)surface_reset_view)->rotation.vx = slope;
+    ((FreePitchMotionState *)surface_reset_view)->rotation.vy = heading;
+    ((FreePitchMotionState *)surface_reset_view)->rotation.vz = 0;
+    surface_reset_view->mode = mode;
+    surface_reset_view->value = heading;
+    surface_reset_view->negative_height = height;
+    *(int *)(surface_reset_view + 1) = saved_state;
 }
 
 // FUNCTION: FREE.BIN:0x800610D0
-void func_800610D0(FreePlayerMotionView *player, int pitch, int progress)
+void FreeUpdatePitchedPose(FreePlayerMotionView *player_motion_view, int pitch, int progress)
 {
     VECTOR delta;
-    FreeSurfaceResetView *state = player->motion;
-    short *saved_state = &player->state;
-    int mode = (unsigned short)state->mode;
-    int heading = state->value;
-    int height = state->negative_height;
-    FreeSurfaceSample *next;
+    FreeSurfaceResetView *surface_reset_view = player_motion_view->motion;
+    short *saved_state = &player_motion_view->state;
+    int mode = (unsigned short)surface_reset_view->mode;
+    int heading = surface_reset_view->value;
+    int height = surface_reset_view->negative_height;
+    FreeSurfaceSample *next_surface_sample;
     int index;
     long target;
     int difference;
     int bounded;
 
-    if (player->reverse) pitch = -pitch;
-    mode = func_80060528(state, pitch * 3600 >> 12, (short)mode);
-    index = state->selected + 1;
-    next = state->samples;
-    if (index < 4) next += index;
-    delta.vx = next->x - player->position.vx;
-    delta.vy = next->y - player->position.vy;
-    delta.vz = next->z - player->position.vz;
-    if (player->progress < progress) {
+    if (player_motion_view->reverse) pitch = -pitch;
+    mode = FreeSmoothMotionAngle(surface_reset_view, pitch * 3600 >> 12, (short)mode);
+    index = surface_reset_view->selected + 1;
+    next_surface_sample = surface_reset_view->samples;
+    if (index < 4) next_surface_sample += index;
+    delta.vx = next_surface_sample->x - player_motion_view->position.vx;
+    delta.vy = next_surface_sample->y - player_motion_view->position.vy;
+    delta.vz = next_surface_sample->z - player_motion_view->position.vz;
+    if (player_motion_view->progress < progress) {
         target = ratan2(delta.vx, delta.vz);
-    } else if (player->reverse == 0) {
-        target = player->heading;
+    } else if (player_motion_view->reverse == 0) {
+        target = player_motion_view->heading;
     } else {
-        target = player->heading - 2048;
+        target = player_motion_view->heading - 2048;
     }
     difference = target - heading;
     difference = difference << 20 >> 20;
@@ -4486,100 +4678,100 @@ void func_800610D0(FreePlayerMotionView *player, int pitch, int progress)
         heading = target;
     }
     heading = heading << 20 >> 20;
-    ((FreeMotionTransform *)state)->coordinate.coord = D_80058E20;
+    ((FreeMotionTransform *)surface_reset_view)->coordinate.coord = gIdentityMatrix;
     target = (short)mode;
     target = (target << 12) / 3600;
-    if (player->vertical_motion < 0 && player->airborne != 0) {
+    if (player_motion_view->vertical_motion < 0 && player_motion_view->airborne != 0) {
         height += 10;
-        difference = -state->unknown_086;
+        difference = -surface_reset_view->unknown_086;
         bounded = difference < height;
     } else {
         height -= 5;
-        difference = -state->height;
+        difference = -surface_reset_view->height;
         bounded = height < difference;
     }
     if (bounded) height = difference;
-    RotMatrixX(target, &((FreeMotionTransform *)state)->coordinate.coord);
-    RotMatrixY(heading, &((FreeMotionTransform *)state)->coordinate.coord);
-    ((FreeMotionTransform *)state)->coordinate.coord.t[1] = height;
-    ((FreeMotionTransform *)state)->coordinate.super = 0;
-    ((FreeMotionTransform *)state)->coordinate.flg = 0;
-    ((FreeMotionTransform *)state)->rotation.vx = target;
-    ((FreeMotionTransform *)state)->rotation.vy = heading;
-    ((FreeMotionTransform *)state)->rotation.vz = 0;
-    state->mode = mode;
-    state->value = heading;
-    state->negative_height = height;
-    ((FreeMotionExtended *)state)->saved_height = *saved_state;
+    RotMatrixX(target, &((FreeMotionTransform *)surface_reset_view)->coordinate.coord);
+    RotMatrixY(heading, &((FreeMotionTransform *)surface_reset_view)->coordinate.coord);
+    ((FreeMotionTransform *)surface_reset_view)->coordinate.coord.t[1] = height;
+    ((FreeMotionTransform *)surface_reset_view)->coordinate.super = 0;
+    ((FreeMotionTransform *)surface_reset_view)->coordinate.flg = 0;
+    ((FreeMotionTransform *)surface_reset_view)->rotation.vx = target;
+    ((FreeMotionTransform *)surface_reset_view)->rotation.vy = heading;
+    ((FreeMotionTransform *)surface_reset_view)->rotation.vz = 0;
+    surface_reset_view->mode = mode;
+    surface_reset_view->value = heading;
+    surface_reset_view->negative_height = height;
+    ((FreeMotionExtended *)surface_reset_view)->saved_height = *saved_state;
 }
 
 // FUNCTION: FREE.BIN:0x80061368
-void func_80061368(FreePitchMotionPlayer *player, int *position)
+void FreeSetPlayerRelativeTranslation(FreePitchMotionPlayer *pitch_motion_player, int *position)
 {
-    FreeMotionTransform *transform = (FreeMotionTransform *)player->motion;
+    FreeMotionTransform *transform = (FreeMotionTransform *)pitch_motion_player->motion;
     int z;
     int player_z;
 
-    transform->coordinate.coord.t[0] = position[0] - player->position[0];
-    transform->coordinate.coord.t[1] = position[1] - player->position[1] - player->motion->motion.height;
+    transform->coordinate.coord.t[0] = position[0] - pitch_motion_player->position[0];
+    transform->coordinate.coord.t[1] = position[1] - pitch_motion_player->position[1] - pitch_motion_player->motion->motion.height;
     z = position[2];
-    player_z = player->position[2];
+    player_z = pitch_motion_player->position[2];
     transform->coordinate.super = 0;
     transform->coordinate.flg = 0;
     transform->coordinate.coord.t[2] = z - player_z;
 }
 
 // FUNCTION: FREE.BIN:0x800613B4
-void func_800613B4(FreePitchMotionPlayer *player, int *position)
+void FreeSetAlternatePlayerRelativeTranslation(FreePitchMotionPlayer *pitch_motion_player, int *position)
 {
-    FreeMotionTransform *transform = (FreeMotionTransform *)player->motion;
+    FreeMotionTransform *transform = (FreeMotionTransform *)pitch_motion_player->motion;
     int z;
     int player_z;
 
-    transform->coordinate.coord.t[0] = position[0] - player->position[0];
-    transform->coordinate.coord.t[1] = position[1] - player->position[1] - player->motion->motion.height;
+    transform->coordinate.coord.t[0] = position[0] - pitch_motion_player->position[0];
+    transform->coordinate.coord.t[1] = position[1] - pitch_motion_player->position[1] - pitch_motion_player->motion->motion.height;
     z = position[2];
-    player_z = player->position[2];
+    player_z = pitch_motion_player->position[2];
     transform->coordinate.super = 0;
     transform->coordinate.flg = 0;
     transform->coordinate.coord.t[2] = z - player_z;
 }
 
 // FUNCTION: FREE.BIN:0x80061400
-void func_80061400(FreePitchMotionPlayer *player, int *position)
+void FreeSetPlayerRelativeView(FreePitchMotionPlayer *pitch_motion_player, int *position)
 {
-    FreeCameraState *camera = (FreeCameraState *)player->motion;
+    FreeCameraState *camera = (FreeCameraState *)pitch_motion_player->motion;
 
-    camera->view.vpx = camera->position[0] - player->position[0];
-    camera->view.vpy = camera->position[1] - player->position[1];
-    camera->view.vpz = camera->position[2] - player->position[2];
-    camera->view.vrx = position[0] - player->position[0];
-    camera->view.vry = position[1] - player->position[1] - 150;
-    camera->view.vrz = position[2] - player->position[2];
+    camera->view.vpx = camera->position[0] - pitch_motion_player->position[0];
+    camera->view.vpy = camera->position[1] - pitch_motion_player->position[1];
+    camera->view.vpz = camera->position[2] - pitch_motion_player->position[2];
+    camera->view.vrx = position[0] - pitch_motion_player->position[0];
+    camera->view.vry = position[1] - pitch_motion_player->position[1] - 150;
+    camera->view.vrz = position[2] - pitch_motion_player->position[2];
 }
 
 // FUNCTION: FREE.BIN:0x80061484
-void func_80061484(FreePitchMotionPlayer *player)
+void FreeApplyPosePitch(FreePitchMotionPlayer *pitch_motion_player)
 {
-    FreePoseState *state = (FreePoseState *)player->motion;
-    GsCOORDINATE2 *coordinate = &state->transform.coordinate;
+    FreePoseState *pose_state = (FreePoseState *)pitch_motion_player->motion;
+    GsCOORDINATE2 *coordinate = &pose_state->transform.coordinate;
 
-    coordinate->coord = D_80058E20;
+    coordinate->coord = gIdentityMatrix;
     RotMatrixX(0x400, &coordinate->coord);
     coordinate->coord.t[1] = -1000;
     coordinate->super = 0;
     coordinate->flg = 0;
-    state->saved_height = player->height;
+    pose_state->saved_height = pitch_motion_player->height;
 }
 
 // FUNCTION: FREE.BIN:0x80061524
-void func_80061524(FreePosePlayer *player)
+void FreeResetPlayerPose(FreePosePlayer *pose_player)
 {
     VECTOR position;
     VECTOR rotation;
-    FreePoseState *state = (FreePoseState *)player->player.motion;
-    int amount = player->pose->amount;
-    short *height = &player->player.height;
+    FreePoseState *pose_state = (FreePoseState *)pose_player->player.motion;
+    int amount = pose_player->pose->amount;
+    short *height = &pose_player->player.height;
     int threshold = 70;
     int delta;
     int angle;
@@ -4588,12 +4780,12 @@ void func_80061524(FreePosePlayer *player)
 
     memset_800449E8((unsigned char *)&rotation, 0, sizeof(rotation));
     rotation.vx = 0;
-    rotation.vy = -state->height;
+    rotation.vy = -pose_state->height;
     rotation.vz = 0;
     position = rotation;
-    rotation = D_80096254;
-    state->transform.coordinate.coord = D_80058E20;
-    coordinate = &state->transform.coordinate;
+    rotation = gFreeDefaultPoseRotation;
+    pose_state->transform.coordinate.coord = gIdentityMatrix;
+    coordinate = &pose_state->transform.coordinate;
     if (amount > threshold) {
         delta = amount - 70;
         angle = 100;
@@ -4615,44 +4807,44 @@ void func_80061524(FreePosePlayer *player)
     coordinate->coord.t[2] = position.vz;
     coordinate->super = 0;
     coordinate->flg = 0;
-    state->transform.rotation.vx = rotation.vx;
-    state->transform.rotation.vy = rotation.vy;
-    state->transform.rotation.vz = rotation.vz;
-    *(int *)((unsigned char *)state + 0x24) = 0;
-    state->saved_height = *height;
+    pose_state->transform.rotation.vx = rotation.vx;
+    pose_state->transform.rotation.vy = rotation.vy;
+    pose_state->transform.rotation.vz = rotation.vz;
+    *(int *)((unsigned char *)pose_state + 0x24) = 0;
+    pose_state->saved_height = *height;
 }
 
 // FUNCTION: FREE.BIN:0x80061BF0
-void func_80061BF0(FreeSurfaceMotionPlayer *player)
+void FreeApplySurfaceDisplacement(FreeSurfaceMotionPlayer *surface_motion_player)
 {
     VECTOR projected;
     FreeSurfaceMotionState original;
     FreeSurfaceMotionState moved;
     VECTOR delta;
-    int slow = player->slow;
-    int mode = player->surface.mode;
-    int alternate = player->alternate_surface.word_18;
+    int slow = surface_motion_player->slow;
+    int surface_mode = surface_motion_player->surface.mode;
+    int alternate = surface_motion_player->alternate_surface.word_18;
 
-    switch (mode) {
+    switch (surface_mode) {
     case 1:
     case 2:
         delta.vx = 0;
-        delta.vy = D_8009628C;
+        delta.vy = gFreeAlternateSurfaceForceY;
         delta.vz = 0;
         break;
     case 0:
     default:
         delta.vx = 0;
-        if (player->vertical_speed > 0xA000)
-            delta.vy = D_80096284;
+        if (surface_motion_player->vertical_speed > 0xA000)
+            delta.vy = gFreeSurfaceForceY;
         else
-            delta.vy = D_80096288;
+            delta.vy = gFreeSlowSurfaceForceY;
         delta.vz = 0;
     }
     delta.vx = ((delta.vx << 4) >> 4) / 900;
     delta.vy = ((delta.vy << 4) >> 4) / 900;
     delta.vz = ((delta.vz << 4) >> 4) / 900;
-    if (mode == 0) {
+    if (surface_mode == 0) {
         original.kind = 0;
         original.x = 0;
         original.y = 0x800;
@@ -4674,15 +4866,15 @@ void func_80061BF0(FreeSurfaceMotionPlayer *player)
         moved.word_54 = 0;
         moved.word_50 = 0;
         if (alternate == 0)
-            original = player->surface;
+            original = surface_motion_player->surface;
         else
-            original = player->alternate_surface;
+            original = surface_motion_player->alternate_surface;
         moved = original;
         moved.x += delta.vx;
         moved.y += delta.vy;
         moved.z += delta.vz;
         if (original.height - moved.y < 0) {
-            func_80070414(&moved, &projected);
+            FreeGetSurfacePosition(&moved, &projected);
             delta.vx = projected.vx - original.x;
             delta.vy = projected.vy - original.y;
             delta.vz = projected.vz - original.z;
@@ -4695,33 +4887,33 @@ void func_80061BF0(FreeSurfaceMotionPlayer *player)
         delta.vx = delta.vx * 3 / 10;
         delta.vz = delta.vz * 3 / 10;
     }
-    player->motion_x += delta.vx;
-    player->motion_y += delta.vy;
-    player->motion_z += delta.vz;
+    surface_motion_player->motion_x += delta.vx;
+    surface_motion_player->motion_y += delta.vy;
+    surface_motion_player->motion_z += delta.vz;
 }
 
 // FUNCTION: FREE.BIN:0x8006221C
-int func_8006221C(FreePlayerHeadingView *player, int turn_step, int divisor)
+int FreeAdjustVelocityHeading(FreePlayerHeadingView *player_heading_view, int turn_step, int divisor)
 {
-    long motion_x = player->motion_x;
+    long motion_x = player_heading_view->motion_x;
     int difference = motion_x >> 6;
     int speed = difference * difference;
-    long motion_z = player->motion_z;
-    short heading = player->heading;
+    long motion_z = player_heading_view->motion_z;
+    short heading = player_heading_view->heading;
     int magnitude;
     int folded;
-    int temporary;
+    int signed_heading;
 
     difference = motion_z >> 6;
     speed += difference * difference;
     speed = SquareRoot12(speed);
     motion_z = ratan2(-motion_x, -motion_z);
-    temporary = (unsigned short)heading;
-    temporary <<= 16;
-    temporary >>= 16;
-    temporary = motion_z - temporary;
-    temporary <<= 20;
-    difference = temporary >> 20;
+    signed_heading = (unsigned short)heading;
+    signed_heading <<= 16;
+    signed_heading >>= 16;
+    signed_heading = motion_z - signed_heading;
+    signed_heading <<= 20;
+    difference = signed_heading >> 20;
     magnitude = __builtin_abs(difference);
     folded = magnitude;
     if (magnitude > 0x400)
@@ -4742,88 +4934,88 @@ int func_8006221C(FreePlayerHeadingView *player, int turn_step, int divisor)
     }
     motion_x = -(speed * rsin(motion_z));
     motion_z = -(speed * rcos(motion_z));
-    player->motion_x = motion_x >> 12;
-    player->motion_z = motion_z >> 12;
+    player_heading_view->motion_x = motion_x >> 12;
+    player_heading_view->motion_z = motion_z >> 12;
     return -(magnitude < 0x400);
 }
 
 // FUNCTION: FREE.BIN:0x800623D0
-unsigned int func_800623D0(FreePlayerSlopeView *player)
+unsigned int FreeGetPlayerSlope(FreePlayerSlopeView *player_slope_view)
 {
-    int index;
+    int history_index;
     FreeSurfaceMotionState *surface;
     int heading;
     int *history_a;
     int *history_b;
-    int first;
-    int second;
-    int i;
+    int first_slope;
+    int second_slope;
+    int sample_index;
     int value_a;
     int value_b;
     int *cursor_a;
     int *cursor_b;
 
-    index = player->history_index % 16;
-    if (player->alternate_surface.word_18 == 0)
-        surface = &player->surface;
+    history_index = player_slope_view->history_index % 16;
+    if (player_slope_view->alternate_surface.word_18 == 0)
+        surface = &player_slope_view->surface;
     else
-        surface = &player->alternate_surface;
-    heading = (player->heading << 20) >> 20;
-    history_a = player->motion->history_a;
-    history_b = player->motion->history_b;
-    first = (short)func_80070A7C(surface, heading);
-    second = (short)func_80070A7C(surface, ((heading - 1024) << 20) >> 20);
+        surface = &player_slope_view->alternate_surface;
+    heading = (player_slope_view->heading << 20) >> 20;
+    history_a = player_slope_view->motion->history_a;
+    history_b = player_slope_view->motion->history_b;
+    first_slope = (short)FreeCalculateSlopeAlongHeading(surface, heading);
+    second_slope = (short)FreeCalculateSlopeAlongHeading(surface, ((heading - 1024) << 20) >> 20);
     if (surface->mode == 0) {
-        history_a[index] = first;
-        history_b[index] = second;
+        history_a[history_index] = first_slope;
+        history_b[history_index] = second_slope;
     } else {
-        history_b[index] = 0;
+        history_b[history_index] = 0;
     }
-    first = 0;
-    second = 0;
-    i = 0;
+    first_slope = 0;
+    second_slope = 0;
+    sample_index = 0;
     cursor_b = history_b;
     cursor_a = history_a;
     do {
         value_b = *cursor_b++;
         value_a = *cursor_a++;
-        i++;
-        first += value_a;
-        second += value_b;
-    } while (i < 16);
-    first /= 16;
-    second /= 16;
-    second = (second << 20) >> 20;
-    first = (first << 20) >> 20;
-    return (first << 16) | (second & 0xFFFF);
+        sample_index++;
+        first_slope += value_a;
+        second_slope += value_b;
+    } while (sample_index < 16);
+    first_slope /= 16;
+    second_slope /= 16;
+    second_slope = (second_slope << 20) >> 20;
+    first_slope = (first_slope << 20) >> 20;
+    return (first_slope << 16) | (second_slope & 0xFFFF);
 }
 
 // FUNCTION: FREE.BIN:0x80062538
-void func_80062538(FreePlayerImpulseView *player, int alternate)
+void FreeApplyAcceleration(FreePlayerImpulseView *player_impulse_view, int alternate)
 {
     int impulse;
 
     if (alternate != 0)
-        impulse = -D_80096294;
+        impulse = -gFreeAlternateAcceleration;
     else
-        impulse = -D_80096290;
-    player->acceleration_y += (impulse * (player->parameters->scale >> 6)) / 64;
+        impulse = -gFreeBaseAcceleration;
+    player_impulse_view->acceleration_y += (impulse * (player_impulse_view->parameters->scale >> 6)) / 64;
 }
 
 // FUNCTION: FREE.BIN:0x8006259C
-void func_8006259C(FreePlayerDirectionalImpulseView *player, int mode)
+void FreeApplyDirectionalForce(FreePlayerDirectionalImpulseView *player_directional_impulse_view, int force_direction)
 {
     int impulse;
     int x;
     int z;
-    SVECTOR offset;
+    SVECTOR vector_offset;
 
     impulse = 0x64000;
-    if (player->direction == 0)
+    if (player_directional_impulse_view->direction == 0)
         impulse = -0x64000;
     x = 0;
     z = 0;
-    switch (mode) {
+    switch (force_direction) {
     case 0:
         z = (impulse >> 4) / 900;
         break;
@@ -4837,29 +5029,29 @@ void func_8006259C(FreePlayerDirectionalImpulseView *player, int mode)
         x = (impulse >> 4) / 900;
         break;
     }
-    offset.vx = x;
-    offset.vy = 0;
-    offset.vz = z;
-    func_800945FC(&offset, &offset);
-    player->acceleration_x += offset.vx * 0x3840;
-    player->acceleration_y += offset.vy * 0x3840;
-    player->acceleration_z += offset.vz * 0x3840;
+    vector_offset.vx = x;
+    vector_offset.vy = 0;
+    vector_offset.vz = z;
+    FreeRotateShortVector(&vector_offset, &vector_offset);
+    player_directional_impulse_view->acceleration_x += vector_offset.vx * 0x3840;
+    player_directional_impulse_view->acceleration_y += vector_offset.vy * 0x3840;
+    player_directional_impulse_view->acceleration_z += vector_offset.vz * 0x3840;
 }
 
 // FUNCTION: FREE.BIN:0x80062730
-void func_80062730(FreePlayerDirectionalImpulseView *player, int mode)
+void FreeApplyAlternateDirectionalForce(FreePlayerDirectionalImpulseView *player_directional_impulse_view, int force_direction)
 {
     int impulse;
     int x;
     int z;
-    SVECTOR offset;
+    SVECTOR vector_offset;
 
     impulse = 0x64000;
-    if (player->direction == 0)
+    if (player_directional_impulse_view->direction == 0)
         impulse = -0x64000;
     x = 0;
     z = 0;
-    switch (mode) {
+    switch (force_direction) {
     case 0:
         z = (impulse >> 4) / 900;
         break;
@@ -4873,94 +5065,94 @@ void func_80062730(FreePlayerDirectionalImpulseView *player, int mode)
         x = (impulse >> 4) / 900;
         break;
     }
-    offset.vx = x;
-    offset.vy = 0;
-    offset.vz = z;
-    func_800945FC(&offset, &offset);
-    player->acceleration_x += offset.vx * 0x3840;
-    player->acceleration_y += offset.vy * 0x3840;
-    player->acceleration_z += offset.vz * 0x3840;
+    vector_offset.vx = x;
+    vector_offset.vy = 0;
+    vector_offset.vz = z;
+    FreeRotateShortVector(&vector_offset, &vector_offset);
+    player_directional_impulse_view->acceleration_x += vector_offset.vx * 0x3840;
+    player_directional_impulse_view->acceleration_y += vector_offset.vy * 0x3840;
+    player_directional_impulse_view->acceleration_z += vector_offset.vz * 0x3840;
 }
 
 // FUNCTION: FREE.BIN:0x8006372C
-int func_8006372C(void)
+int FreeAllocateSceneObjects(void)
 {
-    unsigned short count = D_800A2958->count;
-    D_800A39BC = func_8001F1A0(D_800A2954->count << 4);
-    if (D_800A39BC == 0) return 0;
-    D_800A3BD0 = func_8001F1A0(count * 80);
-    if (D_800A3BD0 == 0) return 0;
-    D_800A296C = func_8001F1A0(44000);
-    D_800A2970 = func_8001F1A0(44000);
-    *D_800A296C = *D_800A2960;
-    *D_800A2970 = *D_800A2968;
+    unsigned short count = gFreeAllocationEntries->count;
+    gFreeSceneObjects = AllocateFromHeapStart(gFreeAllocationCounts->count << 4);
+    if (gFreeSceneObjects == 0) return 0;
+    gFreeSceneCoordinateArray = AllocateFromHeapStart(count * 80);
+    if (gFreeSceneCoordinateArray == 0) return 0;
+    gFreeFirstSnapshot = AllocateFromHeapStart(44000);
+    gFreeSecondSnapshot = AllocateFromHeapStart(44000);
+    *gFreeFirstSnapshot = *gFreeFirstSnapshotSource;
+    *gFreeSecondSnapshot = *gFreeSecondSnapshotSource;
     return -1;
 }
 
 // FUNCTION: FREE.BIN:0x80063850
-void func_80063850(void)
+void FreeFreeSceneObjects(void)
 {
-    func_8001F378(D_800A39BC);
-    func_8001F378(D_800A3BD0);
-    func_8001F378(D_800A296C);
-    func_8001F378(D_800A2970);
+    FreeHeapBlock(gFreeSceneObjects);
+    FreeHeapBlock(gFreeSceneCoordinateArray);
+    FreeHeapBlock(gFreeFirstSnapshot);
+    FreeHeapBlock(gFreeSecondSnapshot);
 }
 
 // FUNCTION: FREE.BIN:0x800638A8
-void func_800638A8(void)
+void FreeSelectRecordPath(void)
 {
-    char *record_path = D_80096308;
+    char *record_path = gFreeRecordPath;
 
-    D_800A399C = 0;
-    D_800A3BF8 = 0;
-    D_800A3C00 = 0;
-    D_800A3C58 = 0;
-    D_800A3BF0 = 0;
-    D_800A3BF4 = 0;
-    D_800A3BD4 = record_path;
+    gFreeAnimationFlags = 0;
+    gFreeRecordFrame = 0;
+    gFreeRecordIndex = 0;
+    gFreeRecordCounter = 0;
+    gFreeRecordOffset = 0;
+    gFreeRunFrameOrTime = 0;
+    gFreeActiveRecordPath = record_path;
 }
 
 // FUNCTION: FREE.BIN:0x800638F0
-void func_800638F0(int course)
+void FreeConfigureCourseLighting(int course)
 {
     GsFOGPARAM fog;
-    FreeLightingTable table;
+    FreeLightingTable lighting_table;
     FreeLightColor *colors;
     int offset;
 
-    table = D_80096328;
+    lighting_table = gFreeCourseLighting;
 
-    D_800A3B90[0].vx = 0;
-    D_800A3B90[0].vy = 1;
-    D_800A3B90[0].vz = -1;
-    offset = course * sizeof(table.colors[0]);
-    colors = (FreeLightColor *)((unsigned char *)&table + offset);
-    D_800A3B90[0].r = colors[0].r;
-    D_800A3B90[0].g = colors[0].g;
-    D_800A3B90[0].b = colors[0].b;
-    GsSetFlatLight(0, &D_800A3B90[0]);
+    gFreeCourseLights[0].vx = 0;
+    gFreeCourseLights[0].vy = 1;
+    gFreeCourseLights[0].vz = -1;
+    offset = course * sizeof(lighting_table.colors[0]);
+    colors = (FreeLightColor *)((unsigned char *)&lighting_table + offset);
+    gFreeCourseLights[0].r = colors[0].r;
+    gFreeCourseLights[0].g = colors[0].g;
+    gFreeCourseLights[0].b = colors[0].b;
+    GsSetFlatLight(0, &gFreeCourseLights[0]);
 
-    D_800A3B90[1].vx = -2;
-    D_800A3B90[1].vy = 1;
-    D_800A3B90[1].vz = 1;
-    D_800A3B90[1].r = colors[1].r;
-    D_800A3B90[1].g = colors[1].g;
-    D_800A3B90[1].b = colors[1].b;
-    GsSetFlatLight(1, &D_800A3B90[1]);
+    gFreeCourseLights[1].vx = -2;
+    gFreeCourseLights[1].vy = 1;
+    gFreeCourseLights[1].vz = 1;
+    gFreeCourseLights[1].r = colors[1].r;
+    gFreeCourseLights[1].g = colors[1].g;
+    gFreeCourseLights[1].b = colors[1].b;
+    GsSetFlatLight(1, &gFreeCourseLights[1]);
 
-    D_800A3B90[2].vx = 1;
-    D_800A3B90[2].vy = 1;
-    D_800A3B90[2].vz = 1;
-    D_800A3B90[2].r = colors[2].r;
-    D_800A3B90[2].g = colors[2].g;
-    D_800A3B90[2].b = colors[2].b;
-    GsSetFlatLight(2, &D_800A3B90[2]);
+    gFreeCourseLights[2].vx = 1;
+    gFreeCourseLights[2].vy = 1;
+    gFreeCourseLights[2].vz = 1;
+    gFreeCourseLights[2].r = colors[2].r;
+    gFreeCourseLights[2].g = colors[2].g;
+    gFreeCourseLights[2].b = colors[2].b;
+    GsSetFlatLight(2, &gFreeCourseLights[2]);
 
     GsSetAmbient(colors[0].ambient | 0x400, colors[1].ambient | 0x400,
                  colors[2].ambient | 0x400);
 
     if (course == 6) {
-        D_800A3DB8 = 1;
+        gFreeSpecialAttributesEnabled = 1;
         GsSetLightMode(1);
         fog.dqa = -0x1C00;
         fog.dqb = 0x147AE14;
@@ -4969,34 +5161,34 @@ void func_800638F0(int course)
         fog.bfc = 0;
         GsSetFogParam(&fog);
     } else {
-        D_800A3DB8 = 0;
+        gFreeSpecialAttributesEnabled = 0;
         GsSetLightMode(0);
     }
 }
 
 // FUNCTION: FREE.BIN:0x80063B38
-void func_80063B38(GsOT *ot, GsOT_TAG *tags, unsigned long length)
+void FreeInitializeOrderingTable(GsOT *ordering_table, GsOT_TAG *tags, unsigned long length)
 {
-    ot->org = tags;
-    ot->length = length;
-    ot->tag = tags + (1UL << length) - 1;
-    ot->offset = 0;
-    ot->point = 0;
+    ordering_table->org = tags;
+    ordering_table->length = length;
+    ordering_table->tag = tags + (1UL << length) - 1;
+    ordering_table->offset = 0;
+    ordering_table->point = 0;
 }
 
 // FUNCTION: FREE.BIN:0x80063B60
-void func_80063B60(FreeSpawnPlayerView *player)
+void FreeInitializePlayerCamera(FreeSpawnPlayerView *spawn_player_view)
 {
-    FreeCameraState *camera = *(FreeCameraState **)((unsigned char *)player + 0x6D8);
+    FreeCameraState *camera = *(FreeCameraState **)((unsigned char *)spawn_player_view + 0x6D8);
 
-    D_800A3DB0 = 0;
+    gFreeCameraClipParameter = 0;
     GsInitCoordinate2(0, &((FreeMotionTransform *)camera)->coordinate);
-    func_80060244((FreeObject *)player, 0);
+    func_80060244((FreeObject *)spawn_player_view, 0);
     GsSetRefView2(&camera->view);
 }
 
 // FUNCTION: FREE.BIN:0x80063EE4
-void func_80063EE4(FreeSpawnPlayerView *player, int course, int side)
+void FreeSetStartPosition(FreeSpawnPlayerView *spawn_player_view, int course, int side)
 {
     FreeStartOffsets x_offsets;
     FreeStartOffsets z_offsets;
@@ -5004,8 +5196,8 @@ void func_80063EE4(FreeSpawnPlayerView *player, int course, int side)
     int x;
     short z;
 
-    x_offsets = D_80096400;
-    z_offsets = D_800964C0;
+    x_offsets = gFreeStartOffsetsX;
+    z_offsets = gFreeStartOffsetsZ;
 
     if (side != 0)
         column = (side != -1) * 2;
@@ -5014,20 +5206,20 @@ void func_80063EE4(FreeSpawnPlayerView *player, int course, int side)
 
     x = x_offsets.course[course][column];
     z = z_offsets.course[course][column];
-    if (D_800983E0 == -1)
+    if (gFreeCourseEffectIndex == -1)
         x = -x;
 
-    func_8006A788(player, 1, x, 0, z);
-    player->motion[1] = player->motion[0];
+    FreePlacePlayerOnSurface(spawn_player_view, 1, x, 0, z);
+    spawn_player_view->motion[1] = spawn_player_view->motion[0];
 }
 
 // FUNCTION: FREE.BIN:0x80064048
-void func_80064048(FreeObjectState *object, unsigned int player, unsigned int index, int kind,
-                   int value, int x, int y, int z)
+void FreeConfigureRider(FreeObjectState *object_state, unsigned int player_index, unsigned int rider_index, int kind,
+                   int rider_option, int x, int y, int z)
 {
     FreeObjectTables tables;
     int course;
-    FreeSetupState *setup;
+    FreeSetupState *setup_state;
     FreeObjectParameters *parameters;
     int reverse;
     int limit;
@@ -5036,155 +5228,155 @@ void func_80064048(FreeObjectState *object, unsigned int player, unsigned int in
     int percent;
     int special;
 
-    tables.course = D_80096580;
-    tables.speeds = D_800965A0;
-    tables.limits = D_80096820;
-    tables.percentages = D_80096960;
-    course = D_800A3C14[10];
-    parameters = &object->parameters;
-    setup = func_8001F1A0(0x4F4);
-    if ((int)index >= 0) {
+    tables.course = gFreeRiderCourseValues;
+    tables.speeds = gFreeRiderSpeeds;
+    tables.limits = gFreeRiderLimits;
+    tables.percentages = gFreeRiderPercentages;
+    course = gFreeSelection[10];
+    parameters = &object_state->parameters;
+    setup_state = AllocateFromHeapStart(0x4F4);
+    if ((int)rider_index >= 0) {
         reverse = 0;
     } else {
-        reverse = -index;
-        index = ~index;
+        reverse = -rider_index;
+        rider_index = ~rider_index;
     }
-    limit = tables.limits.values[D_800983E4][course][index];
-    speed = tables.speeds.values[D_800983E4][course][index];
-    object->value_66 = -1;
-    object->active = 1;
-    object->flag = 0xFF;
-    object->entry = &D_800982F4[index];
-    object->count = reverse + 1;
-    object->index = index;
-    object->reverse = reverse;
-    object->flag_5b = 0;
-    if (index == 5) kind = 12;
-    if (index == 6) kind = 13;
+    limit = tables.limits.values[gFreeRiderCourseIndex][course][rider_index];
+    speed = tables.speeds.values[gFreeRiderCourseIndex][course][rider_index];
+    object_state->value_66 = -1;
+    object_state->active = 1;
+    object_state->flag = 0xFF;
+    object_state->entry = (FreeObjectEntry *)&gFreeRiderProfiles[rider_index];
+    object_state->count = reverse + 1;
+    object_state->index = rider_index;
+    object_state->reverse = reverse;
+    *(unsigned char *)&object_state->flag_5b = 0;
+    if (rider_index == 5) kind = 12;
+    if (rider_index == 6) kind = 13;
     parameters->kind = kind;
     parameters->value_44 = 0;
     parameters->value_48 = 0;
-    func_80066A3C(&parameters->kind, 0);
+    FreeApplyRiderTuning(&parameters->kind, 0);
     course_value = tables.course.course[course];
-    object->limit = limit;
-    object->course_value = course_value;
+    object_state->limit = limit;
+    object_state->course_value = course_value;
     percent = tables.percentages.course[course];
-    object->speed = speed * percent / 100;
-    object->value_6c = 0;
+    object_state->speed = speed * percent / 100;
+    object_state->value_6c = 0;
     special = 30;
-    object->timer = special;
-    object->value_62 = 0;
-    if (value != 0) object->value_64 = value;
-    else object->value_64 = 0xFFFF;
-    special = -(index == 6);
-    *(int *)((char *)setup + 0x10) = x;
-    *(int *)((char *)setup + 0x14) = y;
-    *(int *)((char *)setup + 0x18) = z;
-    if ((int)player >= 4) goto automatic_player;
-    if ((int)player < 2) goto automatic_player;
-    func_80064D78(setup, 0, player, special);
+    object_state->timer = special;
+    object_state->value_62 = 0;
+    if (rider_option != 0) object_state->value_64 = rider_option;
+    else object_state->value_64 = 0xFFFF;
+    special = -(rider_index == 6);
+    *(int *)((char *)setup_state + 0x10) = x;
+    *(int *)((char *)setup_state + 0x14) = y;
+    *(int *)((char *)setup_state + 0x18) = z;
+    if ((int)player_index >= 4) goto automatic_player;
+    if ((int)player_index < 2) goto automatic_player;
+    func_80064D78(setup_state, 0, player_index, special);
     goto copy_setup;
 automatic_player:
-    func_80064D78(setup, 0, reverse != 0, special);
+    func_80064D78(setup_state, 0, reverse != 0, special);
 copy_setup:
-    object->values = setup->values;
-    object->word_0c = setup->word_0c;
-    object->value = setup->value;
-    object->link = setup->link;
-    func_8001F378(setup);
+    object_state->values = setup_state->values;
+    object_state->word_0c = setup_state->word_0c;
+    object_state->value = setup_state->value;
+    object_state->link = setup_state->link;
+    FreeHeapBlock(setup_state);
 }
 
 // FUNCTION: FREE.BIN:0x80064484
-void func_80064484(void *player, int reverse)
+void FreeResetPlayerState(void *player, int reverse)
 {
-    FreePlayerReset *state = player;
+    FreePlayerReset *player_reset = player;
     int row;
     int row_offset;
     short no_entry;
     int initial_angle;
 
-    state->rotation.vx = 0;
+    player_reset->rotation.vx = 0;
     if (reverse != 0) {
-        state->rotation.vy = 0x800;
+        player_reset->rotation.vy = 0x800;
         row = 0;
         row_offset = 0;
         initial_angle = 0x1CC;
         no_entry = -1;
     } else {
-        state->rotation.vy = 0;
+        player_reset->rotation.vy = 0;
         row = 0;
         row_offset = 0;
         initial_angle = 0x1CC;
         no_entry = -1;
     }
 
-    state->word_4900 = initial_angle;
-    state->value_0760 = 15;
-    state->rotation.vz = 0;
-    state->value_0cb0 = 0;
-    state->value_0cb2 = 0;
-    state->value_0cb4 = 0;
-    state->vector_48d8.vx = 0;
-    state->vector_48d8.vy = 0;
-    state->vector_48d8.vz = 0;
-    state->vector_48e8.vx = 0;
-    state->vector_48e8.vy = 0;
-    state->vector_48e8.vz = 0;
-    state->word_48f8 = 0;
-    state->word_48fc = 0;
-    state->distance = 0;
-    state->word_07a4 = 0;
-    state->word_07a8 = 0;
-    state->word_0734 = 0;
-    state->word_0738 = 0;
-    state->word_073c = 0;
-    state->word_0744 = 0;
-    state->word_0748 = 0;
-    state->word_074c = 0;
-    state->word_0750 = 0;
-    state->word_0754 = 0;
-    state->word_0758 = 0;
-    state->value_0740 = 0;
-    state->value_0742 = 0;
-    state->value_075c = state->value_075e = no_entry;
-    state->value_0762 = 0;
-    state->value_0768 = 1;
-    state->value_076a = no_entry;
-    state->value_076c = 0;
-    state->value_076e = 0;
-    state->value_0770 = 0;
-    state->value_0772 = 0;
+    player_reset->word_4900 = initial_angle;
+    player_reset->value_0760 = 15;
+    player_reset->rotation.vz = 0;
+    player_reset->value_0cb0 = 0;
+    player_reset->value_0cb2 = 0;
+    player_reset->value_0cb4 = 0;
+    player_reset->vector_48d8.vx = 0;
+    player_reset->vector_48d8.vy = 0;
+    player_reset->vector_48d8.vz = 0;
+    player_reset->vector_48e8.vx = 0;
+    player_reset->vector_48e8.vy = 0;
+    player_reset->vector_48e8.vz = 0;
+    player_reset->word_48f8 = 0;
+    player_reset->word_48fc = 0;
+    player_reset->distance = 0;
+    player_reset->word_07a4 = 0;
+    player_reset->word_07a8 = 0;
+    player_reset->word_0734 = 0;
+    player_reset->word_0738 = 0;
+    player_reset->word_073c = 0;
+    player_reset->word_0744 = 0;
+    player_reset->word_0748 = 0;
+    player_reset->word_074c = 0;
+    player_reset->word_0750 = 0;
+    player_reset->word_0754 = 0;
+    player_reset->word_0758 = 0;
+    player_reset->value_0740 = 0;
+    player_reset->value_0742 = 0;
+    player_reset->value_075c = player_reset->value_075e = no_entry;
+    player_reset->value_0762 = 0;
+    player_reset->value_0768 = 1;
+    player_reset->value_076a = no_entry;
+    player_reset->value_076c = 0;
+    player_reset->value_076e = 0;
+    player_reset->value_0770 = 0;
+    player_reset->value_0772 = 0;
 
     do {
         int column = 0;
         int entry_offset = row_offset;
 
         do {
-            FreeResetEntry *entry = (FreeResetEntry *)((unsigned char *)state + entry_offset + 0x774);
+            FreeResetEntry *reset_entry = (FreeResetEntry *)((unsigned char *)player_reset + entry_offset + 0x774);
 
-            entry->word_00 = 0;
-            entry->word_04 = 0;
-            entry->value_08 = 0;
-            entry->value_0a = 0;
+            reset_entry->word_00 = 0;
+            reset_entry->word_04 = 0;
+            reset_entry->value_08 = 0;
+            reset_entry->value_0a = 0;
             entry_offset += sizeof(FreeResetEntry);
         } while (++column < 2);
         row++;
-        row_offset += sizeof(state->entries[0]);
+        row_offset += sizeof(player_reset->entries[0]);
     } while (row < 2);
 
-    state->value_001a = 0;
-    state->value_001c = -1;
-    state->word_0020 = 0;
-    state->word_0024 = 0;
-    state->value_4906 = 0;
-    state->value_4908 = 0;
-    state->value_490a = 0;
-    state->value_490c = 0;
-    state->value_490e = 0;
-    state->value_4910 = 0;
-    state->byte_4912 = 0;
-    state->byte_4913 = 0;
-    state->value_4904 = 0;
+    player_reset->value_001a = 0;
+    player_reset->value_001c = -1;
+    player_reset->word_0020 = 0;
+    player_reset->word_0024 = 0;
+    player_reset->value_4906 = 0;
+    player_reset->value_4908 = 0;
+    player_reset->value_490a = 0;
+    player_reset->value_490c = 0;
+    player_reset->value_490e = 0;
+    player_reset->value_4910 = 0;
+    player_reset->byte_4912 = 0;
+    player_reset->byte_4913 = 0;
+    player_reset->value_4904 = 0;
 }
 
 // FUNCTION: FREE.BIN:0x800645C0
@@ -5230,18 +5422,18 @@ void func_800645C0(FreeObject *base, FreeSurfaceState *camera, int reverse,
         player->surfaces[i].word_50 = 0;
     }
 
-    course = D_800A3C14[10];
-    x_offsets = D_80096400;
-    z_offsets = D_800964C0;
+    course = gFreeSelection[10];
+    x_offsets = gFreeStartOffsetsX;
+    z_offsets = gFreeStartOffsetsZ;
     if (side != 0)
         column = (side != -1) * 2;
     else
         column = 1;
     x = x_offsets.course[course][column];
     z = z_offsets.course[course][column];
-    if (D_800983E0 == -1)
+    if (gFreeCourseEffectIndex == -1)
         x = -x;
-    func_8006A788((FreeSpawnPlayerView *)player, 1, x, 0, z);
+    FreePlacePlayerOnSurface((FreeSpawnPlayerView *)player, 1, x, 0, z);
     player->surfaces[1] = player->surfaces[0];
 
     player->coordinate.coord.t[0] = 0;
@@ -5249,11 +5441,11 @@ void func_800645C0(FreeObject *base, FreeSurfaceState *camera, int reverse,
     player->coordinate.coord.t[2] = 0;
     player->coordinate.flg = 0;
     player->motion = camera;
-    D_800A3DB0 = 0;
+    gFreeCameraClipParameter = 0;
     GsInitCoordinate2(0, &((FreeCameraModeView *)camera)->camera_coordinate);
     func_80060244((FreeObject *)player, 0);
     GsSetRefView2(&((FreeCameraModeView *)camera)->view);
-    func_800600B8(camera, 0, 0, 0, 0, 0);
+    FreeInitializeMotionState(camera, 0, 0, 0, 0, 0);
     motion = camera;
     motion->value_06 = 0;
     motion->value_08 = -1;
@@ -5266,12 +5458,12 @@ void func_800645C0(FreeObject *base, FreeSurfaceState *camera, int reverse,
 
     player->value_072c = 0;
     player->mode = 0;
-    player->value_0730 = D_800A3BD8;
-    player->value_0732 = D_800A3BE8;
+    player->value_0730 = gFreeFirstCourseTrigger;
+    player->value_0732 = gFreeSecondCourseTrigger;
     player->parameters.kind = 0;
     player->parameters.value_44 = 0;
     player->parameters.value_48 = 0;
-    player->mode = func_80066A3C(&player->parameters.kind, player->value_072c);
+    player->mode = FreeApplyRiderTuning(&player->parameters.kind, player->value_072c);
 
     player->byte_07ac = 0;
     player->value_07b6 = 0;
@@ -5357,75 +5549,75 @@ void func_800645C0(FreeObject *base, FreeSurfaceState *camera, int reverse,
     player->sequences[0].timeout = 15;
     player->sequences[0].count = 1;
     player->sequences[0].id = 23;
-    player->sequences[0].masks[0] = D_8009DE36;
+    player->sequences[0].masks[0] = gFreeL1Mask;
     player->sequences[1].timeout = 15;
     player->sequences[1].count = 2;
     player->sequences[1].id = 24;
-    player->sequences[1].masks[0] = D_8009DE36;
-    player->sequences[1].masks[1] = D_8009DE38;
+    player->sequences[1].masks[0] = gFreeL1Mask;
+    player->sequences[1].masks[1] = gFreeL2Mask;
     player->sequences[2].timeout = 15;
     player->sequences[2].count = 2;
     player->sequences[2].id = 25;
-    player->sequences[2].masks[0] = D_8009DE1C;
-    player->sequences[2].masks[1] = D_8009DE32;
+    player->sequences[2].masks[0] = gFreeUpMask;
+    player->sequences[2].masks[1] = gFreeR1Mask;
     player->sequences[3].timeout = 15;
     player->sequences[3].count = 2;
     player->sequences[3].id = 26;
-    player->sequences[3].masks[0] = D_8009DE1C;
-    player->sequences[3].masks[1] = D_8009DE34;
+    player->sequences[3].masks[0] = gFreeUpMask;
+    player->sequences[3].masks[1] = gFreeR2Mask;
     player->sequences[4].timeout = 15;
     player->sequences[4].count = 2;
     player->sequences[4].id = 28;
-    player->sequences[4].masks[0] = D_8009DE1E;
-    player->sequences[4].masks[1] = D_8009DE32;
+    player->sequences[4].masks[0] = gFreeDownMask;
+    player->sequences[4].masks[1] = gFreeR1Mask;
     player->sequences[5].timeout = 15;
     player->sequences[5].count = 2;
     player->sequences[5].id = 29;
-    player->sequences[5].masks[0] = D_8009DE1E;
-    player->sequences[5].masks[1] = D_8009DE34;
+    player->sequences[5].masks[0] = gFreeDownMask;
+    player->sequences[5].masks[1] = gFreeR2Mask;
     player->sequences[6].timeout = 15;
     player->sequences[6].count = 2;
     player->sequences[6].id = 27;
-    player->sequences[6].masks[0] = D_8009DE1E;
-    player->sequences[6].masks[1] = D_8009DE38;
+    player->sequences[6].masks[0] = gFreeDownMask;
+    player->sequences[6].masks[1] = gFreeL2Mask;
     player->sequences[7].timeout = 15;
     player->sequences[7].count = 3;
     player->sequences[7].id = 30;
-    player->sequences[7].masks[0] = D_8009DE1C;
-    player->sequences[7].masks[1] = D_8009DE32;
-    player->sequences[7].masks[2] = D_8009DE38;
+    player->sequences[7].masks[0] = gFreeUpMask;
+    player->sequences[7].masks[1] = gFreeR1Mask;
+    player->sequences[7].masks[2] = gFreeL2Mask;
     player->sequences[8].timeout = 15;
     player->sequences[8].count = 3;
     player->sequences[8].id = 31;
-    player->sequences[8].masks[0] = D_8009DE1C;
-    player->sequences[8].masks[1] = D_8009DE34;
-    player->sequences[8].masks[2] = D_8009DE38;
+    player->sequences[8].masks[0] = gFreeUpMask;
+    player->sequences[8].masks[1] = gFreeR2Mask;
+    player->sequences[8].masks[2] = gFreeL2Mask;
     player->sequences[9].timeout = 15;
     player->sequences[9].count = 3;
     player->sequences[9].id = 32;
-    player->sequences[9].masks[0] = D_8009DE1E;
-    player->sequences[9].masks[1] = D_8009DE32;
-    player->sequences[9].masks[2] = D_8009DE36;
+    player->sequences[9].masks[0] = gFreeDownMask;
+    player->sequences[9].masks[1] = gFreeR1Mask;
+    player->sequences[9].masks[2] = gFreeL1Mask;
     player->sequences[10].timeout = 15;
     player->sequences[10].count = 3;
     player->sequences[10].id = 33;
-    player->sequences[10].masks[0] = D_8009DE1E;
-    player->sequences[10].masks[1] = D_8009DE32;
-    player->sequences[10].masks[2] = D_8009DE38;
+    player->sequences[10].masks[0] = gFreeDownMask;
+    player->sequences[10].masks[1] = gFreeR1Mask;
+    player->sequences[10].masks[2] = gFreeL2Mask;
     player->sequences[11].timeout = 15;
     player->sequences[11].count = 3;
     player->sequences[11].id = 34;
-    player->sequences[11].masks[0] = D_8009DE1C;
-    player->sequences[11].masks[1] = D_8009DE1C;
-    player->sequences[11].masks[2] = D_8009DE32;
+    player->sequences[11].masks[0] = gFreeUpMask;
+    player->sequences[11].masks[1] = gFreeUpMask;
+    player->sequences[11].masks[2] = gFreeR1Mask;
     player->sequences[12].timeout = 15;
     player->sequences[12].count = 3;
     player->sequences[12].id = 35;
-    player->sequences[12].masks[0] = D_8009DE1E;
-    player->sequences[12].masks[1] = D_8009DE1E;
-    player->sequences[12].masks[2] = D_8009DE34;
+    player->sequences[12].masks[0] = gFreeDownMask;
+    player->sequences[12].masks[1] = gFreeDownMask;
+    player->sequences[12].masks[2] = gFreeR2Mask;
 
-    player->entry = D_800982F4;
+    player->entry = (FreeObjectEntry *)gFreeRiderProfiles;
     player->value_0c3c = 0;
     player->value_0c3e = 0;
     player->value_0c40 = -1;
@@ -5461,39 +5653,39 @@ void func_800645C0(FreeObject *base, FreeSurfaceState *camera, int reverse,
     player->value_0cb8 = 0;
     player->spawn = 0;
     player->word_0c58 = player->forward_order;
-    func_80064484(player, reverse);
+    FreeResetPlayerState(player, reverse);
 }
 
 // FUNCTION: FREE.BIN:0x80064F70
-void func_80064F70(BpAnimationState *state, void *parent, int animation,
+void FreeInitializeAnimationPose(BpAnimationState *animation_state, void *parent, int animation,
                    int offset, int extent)
 {
-    int i = 0;
-    BpAnimationFrame *frame = *(animation + state->animations)->frames;
-    int count = *(animation + state->frame_counts);
-    unsigned int start = *(animation + state->first_frame_starts);
+    int object_index = 0;
+    BpAnimationFrame *frame = *(animation + animation_state->animations)->frames;
+    int count = *(animation + animation_state->frame_counts);
+    unsigned int start = *(animation + animation_state->first_frame_starts);
     GsCOORDINATE2 *coordinate;
 
-    if (i < count) {
+    if (object_index < count) {
         do {
-            frame = func_80095198(i + start, frame, state, state->coordinate_indices,
-                                  state->pmd, 0);
-            i++;
-        } while (i < count);
+            frame = FreeApplyAnimationFrame(object_index + start, frame, animation_state, animation_state->coordinate_indices,
+                                  animation_state->pmd, 0);
+            object_index++;
+        } while (object_index < count);
     }
 
-    coordinate = func_80065038(state, parent, offset, extent);
-    ((BpAnimationPlayback *)state)->root_coordinate = coordinate;
-    ((BpAnimationPlayback *)state)->saved_y = (short)coordinate->coord.t[1];
+    coordinate = FreeBuildAnimationHierarchy(animation_state, parent, offset, extent);
+    ((BpAnimationPlayback *)animation_state)->root_coordinate = coordinate;
+    ((BpAnimationPlayback *)animation_state)->saved_y = (short)coordinate->coord.t[1];
 }
 
 // FUNCTION: FREE.BIN:0x80065038
-GsCOORDINATE2 *func_80065038(BpAnimationState *state, GsCOORDINATE2 *parent,
+GsCOORDINATE2 *FreeBuildAnimationHierarchy(BpAnimationState *animation_state, GsCOORDINATE2 *parent,
                             int offset, int extent)
 {
-    int count = state->active_count;
-    GsDOBJ3 *objects = state->objects;
-    int i = 0;
+    int object_count = animation_state->active_count;
+    GsDOBJ3 *objects = animation_state->objects;
+    int object_index = 0;
     GsDOBJ3 *entry;
     GsCOORDINATE2 *root;
     int roots;
@@ -5501,35 +5693,35 @@ GsCOORDINATE2 *func_80065038(BpAnimationState *state, GsCOORDINATE2 *parent,
     unsigned int root_bits;
     unsigned int previous_flags;
 
-    if (i < count) {
+    if (object_index < object_count) {
         entry = objects;
         do {
             if (entry->coord2->super == 0) {
                 goto check_index;
             }
-            i++;
+            object_index++;
             entry++;
-        } while (i < count);
+        } while (object_index < object_count);
 
 check_index:
-        if (i < count) {
-            root = (i++ + objects)->coord2;
+        if (object_index < object_count) {
+            root = (object_index++ + objects)->coord2;
             root->super = parent;
             root->flg = 0;
             root->coord.t[1] += offset + extent;
 
             roots = 1;
-            if (i < count) {
-                unsigned long address = i * sizeof(*objects);
+            if (object_index < object_count) {
+                unsigned long address = object_index * sizeof(*objects);
                 address += (unsigned long)objects;
                 objects = (GsDOBJ3 *)address;
                 do {
                     if (objects->coord2->super == 0) {
                         roots++;
                     }
-                    i++;
+                    object_index++;
                     objects++;
-                } while (i < count);
+                } while (object_index < object_count);
             }
 
             if (roots <= 1) {
@@ -5537,142 +5729,142 @@ check_index:
             }
             root = 0;
             root_bits = (unsigned int)roots << 16;
-            previous_flags = D_800A399C;
+            previous_flags = gFreeAnimationFlags;
             previous_flags |= 0x10;
             flags = previous_flags | root_bits;
-            D_800A399C = flags;
+            gFreeAnimationFlags = flags;
             goto done;
         }
     }
 
-    flags = D_800A399C;
+    flags = gFreeAnimationFlags;
     root = 0;
     flags |= 2;
-    D_800A399C = flags;
+    gFreeAnimationFlags = flags;
 done:
     return root;
 }
 
 // FUNCTION: FREE.BIN:0x8006514C
-void func_8006514C(FreeAnimationPlayerView *player, int alternate, int special)
+void FreeResetPlayerAnimations(FreeAnimationPlayerView *animation_player_view, int alternate, int special)
 {
-    int i = 3;
-    BpAnimationState *state = &player->animation;
+    int index = 3;
+    BpAnimationState *animation_state = &animation_player_view->animation;
     register int value = 0x999;
     GsDOBJ3 *entry;
     unsigned long address;
 
     if (alternate == 0) {
-        i = 2;
+        index = 2;
     }
-    func_80064D78(state, &player->reset_c60, i, special);
-    i = 0;
+    func_80064D78(animation_state, &animation_player_view->reset_c60, index, special);
+    index = 0;
     do {
-        address = i * sizeof(*entry);
-        address += (unsigned long)state->object_buffer;
+        address = index * sizeof(*entry);
+        address += (unsigned long)animation_state->object_buffer;
         entry = (GsDOBJ3 *)address;
         if (entry->pmd != 0) {
             func_800651EC(entry, value);
         }
-        i++;
-    } while (i < 32);
+        index++;
+    } while (index < 32);
 }
 
 // FUNCTION: FREE.BIN:0x8006642C
-void func_8006642C(int flip_first, int flip_second)
+void FreeFlipRiderTextures(int flip_first, int flip_second)
 {
-    RECT first_image = D_800969B8;
-    RECT second_image = D_800969C0;
-    RECT first_detail = D_800969C8;
-    RECT second_detail = D_800969D0;
+    RECT first_image = gFreeFirstRiderImage;
+    RECT second_image = gFreeSecondRiderImage;
+    RECT first_detail = gFreeFirstRiderDetail;
+    RECT second_detail = gFreeSecondRiderDetail;
     u_long pixels[2048];
 
     if (flip_first == -1) {
         StoreImage(&first_image, pixels);
         DrawSync(0);
-        func_800139C4((unsigned char *)pixels);
+        ReverseByteBlocks((unsigned char *)pixels);
         LoadImage(&first_image, pixels);
         DrawSync(0);
         StoreImage(&first_detail, pixels);
         DrawSync(0);
-        func_80013A20((unsigned char *)pixels);
+        ReverseNibbleBlocks((unsigned char *)pixels);
         LoadImage(&first_detail, pixels);
         DrawSync(0);
     }
     if (flip_second == -1) {
         StoreImage(&second_image, pixels);
         DrawSync(0);
-        func_800139C4((unsigned char *)pixels);
+        ReverseByteBlocks((unsigned char *)pixels);
         LoadImage(&second_image, pixels);
         DrawSync(0);
         StoreImage(&second_detail, pixels);
         DrawSync(0);
-        func_80013A20((unsigned char *)pixels);
+        ReverseNibbleBlocks((unsigned char *)pixels);
         LoadImage(&second_detail, pixels);
         DrawSync(0);
     }
 }
 
 // FUNCTION: FREE.BIN:0x80066604
-void func_80066604(void)
+void FreeLoadCourseSoundBanks(void)
 {
-    BpCourseSoundBanks odd_banks = D_800969D8;
-    BpCourseSoundBanks even_banks = D_800969E8;
+    BpCourseSoundBanks odd_banks = gFreeOddCourseBanks;
+    BpCourseSoundBanks even_banks = gFreeEvenCourseBanks;
     BpModeSoundBanks mode_banks;
     const short *course_banks;
     int mode;
     int course;
 
     course_banks = (rand() & 1) ? odd_banks.banks : even_banks.banks;
-    mode_banks = D_800969F8;
-    mode = D_800A3C14[10];
-    course = D_800A3C14[0];
-    func_80066790(mode_banks.banks[mode], course_banks[course]);
-    func_80016804();
+    mode_banks = gFreeModeSoundBanks;
+    mode = gFreeSelection[10];
+    course = gFreeSelection[0];
+    FreeLoadSoundBanks(mode_banks.banks[mode], course_banks[course]);
+    ResetSoundQueue();
 }
 
 // FUNCTION: FREE.BIN:0x80066790
-void func_80066790(int first_bank, int second_bank)
+void FreeLoadSoundBanks(int first_bank, int second_bank)
 {
-    func_80015FC8();
+    ResetSoundPlayback();
     VSync(3);
-    func_80016010(first_bank, second_bank, -1);
-    while (func_80016220() != 0) {
+    BeginSoundBankLoad(first_bank, second_bank, -1);
+    while (PollSoundBankLoad() != 0) {
         VSync(0);
     }
 }
 
 // FUNCTION: FREE.BIN:0x800667FC
-void func_800667FC(BpAnimationPlayback *playback, int animation, int mode, int end_frame)
+void FreeStartAnimation(BpAnimationPlayback *playback, int animation, int playback_mode, int end_frame)
 {
     unsigned int start = *(animation + playback->animation.first_frame_starts);
-    int index = playback->animation.word_4e4 - start;
+    int frame_index = playback->animation.word_4e4 - start;
     int count = *(animation + playback->animation.frame_counts);
     BpAnimationFrame **frames = (animation + playback->animation.animations)->frames;
     BpAnimationFrame *frame;
     int limit;
     int status = 0;
 
-    if (animation > 0 && mode != 0) {
+    if (animation > 0 && playback_mode != 0) {
         if (animation != playback->animation.word_4e0) {
-            index = count & -(mode == 3);
+            frame_index = count & -(playback_mode == 3);
         }
-        limit = index + 1;
+        limit = frame_index + 1;
 
-        switch (mode) {
+        switch (playback_mode) {
         case 2:
-            if (index < 0 || index >= count) {
-                index = 0;
+            if (frame_index < 0 || frame_index >= count) {
+                frame_index = 0;
             }
             /* Fall through. */
         case 1:
-            frame = frames[index];
-            if (index < 0) {
+            frame = frames[frame_index];
+            if (frame_index < 0) {
                 goto inactive;
             }
-            if (index < count) {
+            if (frame_index < count) {
                 if (end_frame == 0) {
-                    limit = index + 1;
+                    limit = frame_index + 1;
                 }
                 if (end_frame > 0) {
                     if (limit < end_frame) {
@@ -5681,34 +5873,34 @@ void func_800667FC(BpAnimationPlayback *playback, int animation, int mode, int e
                 } else {
                     limit = limit > count ? count : limit;
                 }
-                if (index < limit) {
+                if (frame_index < limit) {
                     do {
-                        frame = func_80095198(index + start, frame, &playback->animation,
+                        frame = FreeApplyAnimationFrame(frame_index + start, frame, &playback->animation,
                                               playback->animation.coordinate_indices,
                                               playback->animation.pmd, 2);
-                        index++;
-                    } while (index < limit);
+                        frame_index++;
+                    } while (frame_index < limit);
                 }
             }
-            if (index < 0) {
+            if (frame_index < 0) {
                 goto inactive;
             }
-            if (index < count) {
+            if (frame_index < count) {
                 status = -1;
             } else {
                 status = -2;
             }
             break;
         case 3:
-            index--;
-            frame = frames[index];
-            if (index >= 0 && index < count) {
-                func_80095C14(index + start, frame, &playback->animation,
+            frame_index--;
+            frame = frames[frame_index];
+            if (frame_index >= 0 && frame_index < count) {
+                FreeApplyAlternateAnimationFrame(frame_index + start, frame, &playback->animation,
                               playback->animation.coordinate_indices, playback->animation.pmd, 2);
             }
-            if (index < 2) {
+            if (frame_index < 2) {
                 status = -2;
-            } else if (index < count) {
+            } else if (frame_index < count) {
                 status = -1;
             } else {
 inactive:
@@ -5716,12 +5908,12 @@ inactive:
             }
             break;
         }
-        playback->animation.word_4e4 = index + start;
+        playback->animation.word_4e4 = frame_index + start;
     }
 
     playback->root_coordinate->coord.t[1] = playback->saved_y;
-    playback->animation.word_4e8 = mode;
-    if (mode == 0) {
+    playback->animation.word_4e8 = playback_mode;
+    if (playback_mode == 0) {
         playback->animation.word_4e8 = 1;
     }
     if (status == -1) {
@@ -5732,13 +5924,13 @@ inactive:
 }
 
 // FUNCTION: FREE.BIN:0x80066A34
-void func_80066A34(void)
+void FreeAnimationNoOp(void)
 {
     return;
 }
 
 // FUNCTION: FREE.BIN:0x80066A3C
-int func_80066A3C(int *parameters, int mode)
+int FreeApplyRiderTuning(int *parameters, int tuning_mode)
 {
     int kind;
     int speed;
@@ -5748,23 +5940,23 @@ int func_80066A3C(int *parameters, int mode)
     int fixed_b = 0x7308;
 
     kind = parameters[0];
-    if (mode == 1) {
-        handling = D_800984DD[kind * 10];
-        parameters[15] = D_800984E0[kind * 10] * 4096 / 360;
-        speed = (D_800984DA[kind * 10] * 40960 / 36) * 11 / 17;
+    if (tuning_mode == 1) {
+        handling = gFreeRiderTuning[kind].scale[2];
+        parameters[15] = gFreeRiderTuning[kind].angle[2] * 4096 / 360;
+        speed = (gFreeRiderTuning[kind].speed[2] * 40960 / 36) * 11 / 17;
         selected = 1;
     } else {
-        if (mode < 2) goto standard;
-        if (mode < 4) {
-            handling = D_800984DC[kind * 10];
-            parameters[15] = D_800984DF[kind * 10] * 4096 / 360;
-            speed = (D_800984D9[kind * 10] * 40960 / 36) * 11 / 17;
+        if (tuning_mode < 2) goto standard;
+        if (tuning_mode < 4) {
+            handling = gFreeRiderTuning[kind].scale[1];
+            parameters[15] = gFreeRiderTuning[kind].angle[1] * 4096 / 360;
+            speed = (gFreeRiderTuning[kind].speed[1] * 40960 / 36) * 11 / 17;
             selected = 2;
         } else {
 standard:
-            handling = D_800984DB[kind * 10];
-            parameters[15] = D_800984DE[kind * 10] * 4096 / 360;
-            speed = (D_800984D8[kind * 10] * 40960 / 36) * 11 / 17;
+            handling = gFreeRiderTuning[kind].scale[0];
+            parameters[15] = gFreeRiderTuning[kind].angle[0] * 4096 / 360;
+            speed = (gFreeRiderTuning[kind].speed[0] * 40960 / 36) * 11 / 17;
             selected = 0;
         }
     }
@@ -5783,92 +5975,92 @@ standard:
     parameters[5] = speed * 2 / 3;
     parameters[6] = speed * 5 / 6;
     parameters[7] = speed * 11 / 12;
-    parameters[16] = D_800984E1[kind * 10];
+    parameters[16] = gFreeRiderTuning[kind].adjustment;
     parameters[19] = selected;
-    return mode;
+    return tuning_mode;
 }
 
 // FUNCTION: FREE.BIN:0x8006A4D0
-void func_8006A4D0(FreeAnimationResetPlayer *player, BpPlayerSample *sample)
+void FreeCapturePlayerSample(FreeAnimationResetPlayer *animation_reset_player, BpPlayerSample *sample)
 {
-    sample->dx = player->history[0].x - player->history[1].x;
-    sample->dy = player->history[0].y - player->history[1].y;
-    sample->dz = player->history[0].z - player->history[1].z;
-    sample->pitch = player->rotation.vx;
-    sample->heading = player->rotation.vy;
-    sample->secondary_pitch = player->alternate_rotation.vx;
-    sample->animation = player->playback.animation.word_4e0;
-    sample->mode = player->history[0].mode;
+    sample->dx = animation_reset_player->history[0].x - animation_reset_player->history[1].x;
+    sample->dy = animation_reset_player->history[0].y - animation_reset_player->history[1].y;
+    sample->dz = animation_reset_player->history[0].z - animation_reset_player->history[1].z;
+    sample->pitch = animation_reset_player->rotation.vx;
+    sample->heading = animation_reset_player->rotation.vy;
+    sample->secondary_pitch = animation_reset_player->alternate_rotation.vx;
+    sample->animation = animation_reset_player->playback.animation.word_4e0;
+    sample->mode = animation_reset_player->history[0].mode;
 }
 
 // FUNCTION: FREE.BIN:0x8006A548
-int func_8006A548(FreeAnimationResetPlayer *player, BpPlayerSample *sample)
+int FreeApplyPlayerSample(FreeAnimationResetPlayer *animation_reset_player, BpPlayerSample *sample)
 {
     if ((unsigned short)sample->animation < 2) {
         return 0;
     }
 
     if (sample->mode != 0x80) {
-        player->history[0].x += sample->dx;
-        player->history[0].y += sample->dy;
-        player->history[0].z += sample->dz;
-        player->rotation.vx = sample->pitch;
-        player->rotation.vy = sample->heading;
-        player->rotation.vz = 0;
-        player->alternate_rotation.vx = sample->secondary_pitch;
-        player->playback.animation.word_4e0 = sample->animation;
-        player->history[0].mode = sample->mode;
+        animation_reset_player->history[0].x += sample->dx;
+        animation_reset_player->history[0].y += sample->dy;
+        animation_reset_player->history[0].z += sample->dz;
+        animation_reset_player->rotation.vx = sample->pitch;
+        animation_reset_player->rotation.vy = sample->heading;
+        animation_reset_player->rotation.vz = 0;
+        animation_reset_player->alternate_rotation.vx = sample->secondary_pitch;
+        animation_reset_player->playback.animation.word_4e0 = sample->animation;
+        animation_reset_player->history[0].mode = sample->mode;
     } else {
-        func_8006A788((FreeSpawnPlayerView *)player, sample->secondary_pitch, sample->dx, 0, sample->dz);
-        player->rotation.vx = sample->pitch;
-        player->rotation.vy = sample->heading;
-        player->rotation.vz = 0;
-        player->alternate_rotation.vx = 0;
-        player->playback.animation.word_4e0 = sample->animation;
-        player->history[0].mode = 0;
+        FreePlacePlayerOnSurface((FreeSpawnPlayerView *)animation_reset_player, sample->secondary_pitch, sample->dx, 0, sample->dz);
+        animation_reset_player->rotation.vx = sample->pitch;
+        animation_reset_player->rotation.vy = sample->heading;
+        animation_reset_player->rotation.vz = 0;
+        animation_reset_player->alternate_rotation.vx = 0;
+        animation_reset_player->playback.animation.word_4e0 = sample->animation;
+        animation_reset_player->history[0].mode = 0;
     }
     return -1;
 }
 
 // FUNCTION: FREE.BIN:0x8006A65C
-void func_8006A65C(FreePlayerCoordinates *player)
+void FreeUpdatePlayerCoordinates(FreePlayerCoordinates *player_coordinates)
 {
-    long saved_y = player->secondary_coordinate.coord.t[1];
+    long saved_y = player_coordinates->secondary_coordinate.coord.t[1];
     MATRIX *matrix;
 
-    player->secondary_coordinate.coord = D_80058E20;
-    player->body_coordinate.coord = D_80058E20;
-    matrix = &player->body_coordinate.coord;
-    RotMatrixX(player->body_rotation.vx, matrix);
-    RotMatrixZ(player->body_rotation.vz, matrix);
-    RotMatrixY(player->body_rotation.vy, matrix);
-    matrix = &player->secondary_coordinate.coord;
-    RotMatrixY(player->body_rotation.vy - player->secondary_heading, matrix);
-    RotMatrixX(player->secondary_pitch, matrix);
-    RotMatrixY(player->secondary_heading - player->body_rotation.vy, matrix);
-    player->secondary_coordinate.coord.t[1] = saved_y;
-    player->secondary_coordinate.flg = 0;
-    player->body_coordinate.flg = 0;
+    player_coordinates->secondary_coordinate.coord = gIdentityMatrix;
+    player_coordinates->body_coordinate.coord = gIdentityMatrix;
+    matrix = &player_coordinates->body_coordinate.coord;
+    RotMatrixX(player_coordinates->body_rotation.vx, matrix);
+    RotMatrixZ(player_coordinates->body_rotation.vz, matrix);
+    RotMatrixY(player_coordinates->body_rotation.vy, matrix);
+    matrix = &player_coordinates->secondary_coordinate.coord;
+    RotMatrixY(player_coordinates->body_rotation.vy - player_coordinates->secondary_heading, matrix);
+    RotMatrixX(player_coordinates->secondary_pitch, matrix);
+    RotMatrixY(player_coordinates->secondary_heading - player_coordinates->body_rotation.vy, matrix);
+    player_coordinates->secondary_coordinate.coord.t[1] = saved_y;
+    player_coordinates->secondary_coordinate.flg = 0;
+    player_coordinates->body_coordinate.flg = 0;
 }
 
 // FUNCTION: FREE.BIN:0x8006A788
-int func_8006A788(FreeSpawnPlayerView *player, int start, short x, short y, short z)
+int FreePlacePlayerOnSurface(FreeSpawnPlayerView *spawn_player_view, int start, short x, short y, short z)
 {
     FreeSurfaceMotionState query;
     VECTOR position;
     VECTOR offset_position;
     FreeSurfaceMotionState *surface;
     FreeStartLocation *location;
-    FreeRenderEntry *entry;
-    int result;
+    FreeRenderEntry *render_entry;
+    int surface_status;
     int height;
 
-    entry = &D_800A39A0[start];
+    render_entry = &gFreeRenderEntries[start];
     memset_800449E8((unsigned char *)&offset_position, 0, sizeof(offset_position));
-    result = 0;
-    offset_position.vx = ((int *)entry->unknown_00)[0] + x;
-    offset_position.vy = ((int *)entry->unknown_00)[1] + y;
-    offset_position.vz = ((int *)entry->unknown_00)[2] + z;
+    surface_status = 0;
+    offset_position.vx = ((int *)render_entry->unknown_00)[0] + x;
+    offset_position.vy = ((int *)render_entry->unknown_00)[1] + y;
+    offset_position.vz = ((int *)render_entry->unknown_00)[2] + z;
     position = offset_position;
     query.y = 0x800;
     query.surface = -1;
@@ -5880,28 +6072,28 @@ int func_8006A788(FreeSpawnPlayerView *player, int start, short x, short y, shor
     query.word_18 = 0;
     query.word_54 = 0;
     query.word_50 = 0;
-    surface = &((FreeStartPlayer *)player)->surface;
-    height = func_80070320(&position, start, &query, 0);
+    surface = &((FreeStartPlayer *)spawn_player_view)->surface;
+    height = FreeFindConnectedSurface(&position, start, &query, 0);
     if (query.surface >= 0) {
         *surface = query;
-        ((FreeStartPlayer *)player)->surface.surface = surface->surface;
-        location = (FreeStartLocation *)player->unknown_000;
-        location->entry = &D_800A39A0[surface->surface];
+        ((FreeStartPlayer *)spawn_player_view)->surface.surface = surface->surface;
+        location = (FreeStartLocation *)spawn_player_view->unknown_000;
+        location->entry = &gFreeRenderEntries[surface->surface];
         location->related[0] = location->entry->related[0];
         location->related[1] = location->entry->related[1];
         location->related[2] = location->entry->related[2];
         location->x = ((int *)location->entry->unknown_00)[0];
         location->y = ((int *)location->entry->unknown_00)[1];
-        result = -1;
+        surface_status = -1;
         location->z = ((int *)location->entry->unknown_00)[2];
         surface->y = height;
         surface->mode = 0;
     }
-    return result;
+    return surface_status;
 }
 
 // FUNCTION: FREE.BIN:0x8006A99C
-int func_8006A99C(unsigned long voice_bit)
+int FreeIsVoiceActive(unsigned long voice_bit)
 {
     switch (SpuGetKeyStatus(voice_bit)) {
     case 0:
@@ -5915,7 +6107,7 @@ int func_8006A99C(unsigned long voice_bit)
 }
 
 // FUNCTION: FREE.BIN:0x8006A9FC
-int func_8006A9FC(int sample_index)
+int FreeQueueAvailableVoice(int sample_index)
 {
     int result = -1;
     int voice;
@@ -5924,18 +6116,18 @@ int func_8006A9FC(int sample_index)
         result = voice;
     }
     if (result == -1 && sample_index >= 0) {
-        func_80016A24(0x20000, sample_index);
+        QueueVoiceSample(0x20000, sample_index);
     }
     return result;
 }
 
 // FUNCTION: FREE.BIN:0x8006AA40
-void func_8006AA40(int sample_index, int mode)
+void FreeQueuePlayerVoice(int sample_index, int voice_mode)
 {
     if (sample_index < 0) {
         return;
     }
-    if (mode == 5) {
+    if (voice_mode == 5) {
         if (sample_index < 34) {
             if (sample_index < 29) {
                 sample_index = 27;
@@ -5945,7 +6137,7 @@ void func_8006AA40(int sample_index, int mode)
         } else {
             sample_index = 27;
         }
-    } else if (mode == 6) {
+    } else if (voice_mode == 6) {
         if (sample_index < 34) {
             if (sample_index >= 29) {
                 sample_index = 26;
@@ -5956,85 +6148,85 @@ void func_8006AA40(int sample_index, int mode)
             sample_index = 27;
         }
     }
-    func_80016A24(0x10000UL, sample_index);
+    QueueVoiceSample(0x10000UL, sample_index);
 }
 
 // FUNCTION: FREE.BIN:0x8006AABC
-int func_8006AABC(FreeTelemetryPlayer *player, FreeTelemetry *state)
+int FreeCalculateTrickScore(FreeTelemetryPlayer *telemetry_player, FreeTelemetry *telemetry)
 {
-    FreeTelemetryMotion *motion = &player->motion;
-    FreeTelemetryControls *controls = &player->controls;
-    VECTOR *position = &player->position;
-    int value, amount, i, j, dx, dz;
+    FreeTelemetryMotion *motion = &telemetry_player->motion;
+    FreeTelemetryControls *controls = &telemetry_player->controls;
+    VECTOR *position = &telemetry_player->position;
+    int value, amount, contact_index, trick_score_table_index, delta_x, delta_z;
     short contact_id;
     unsigned char turn;
     FreeTelemetryPlayer *scan;
 
     if (controls->turning) {
-        value = ratan2(player->velocity.vx, player->velocity.vz);
-        value = (player->heading - value) << 20 >> 20;
+        value = ratan2(telemetry_player->velocity.vx, telemetry_player->velocity.vz);
+        value = (telemetry_player->heading - value) << 20 >> 20;
         value = value < 0 ? -value : value;
         value = value > 0x400 ? 0x800 - value : value;
         value >>= 7;
-        state->angle = D_8009843C[value];
+        telemetry->angle = gFreeAngleBonuses[value];
     } else {
-        state->angle = 0;
+        telemetry->angle = 0;
     }
-    for (i = 0; i < 2; i++) {
-        contact_id = player->contacts[i].current;
-        value = contact_id != 0 ? contact_id : player->contacts[i].fallback;
-        state->contact_index[i] = -1;
+    for (contact_index = 0; contact_index < 2; contact_index++) {
+        contact_id = telemetry_player->contacts[contact_index].current;
+        value = contact_id != 0 ? contact_id : telemetry_player->contacts[contact_index].fallback;
+        telemetry->contact_index[contact_index] = -1;
         if (value >= 0) {
-            for (j = 0, scan = player; j < 13; scan = (FreeTelemetryPlayer *)((unsigned char *)scan + 0x48), j++) {
+            for (trick_score_table_index = 0, scan = telemetry_player; trick_score_table_index < 13; scan = (FreeTelemetryPlayer *)((unsigned char *)scan + 0x48), trick_score_table_index++) {
                 if (value == scan->entries[0].id) {
-                    state->contact_index[i] = j;
+                    telemetry->contact_index[contact_index] = trick_score_table_index;
                     break;
                 }
             }
-            value = D_800983E8[j];
-            if (i != 0) state->contact[i] = value + value / 2;
-            else state->contact[0] = value;
+            value = gFreeTrickScoreTable[trick_score_table_index];
+            if (contact_index != 0) telemetry->contact[contact_index] = value + value / 2;
+            else telemetry->contact[0] = value;
         }
     }
-    if (state->contact[0]) state->duration = controls->duration + 20;
-    else state->duration = 0;
-    dx = position->vx - state->previous_x;
-    dz = position->vz - state->previous_z;
-    state->distance = (unsigned int)SquareRoot0(dx * dx + dz * dz) >> 8;
-    value = state->progress * 100 / motion->speed;
+    if (telemetry->contact[0]) telemetry->duration = controls->duration + 20;
+    else telemetry->duration = 0;
+    delta_x = position->vx - telemetry->previous_x;
+    delta_z = position->vz - telemetry->previous_z;
+    telemetry->distance = (unsigned int)SquareRoot0(delta_x * delta_x + delta_z * delta_z) >> 8;
+    value = telemetry->progress * 100 / motion->speed;
     if (value < 50) value /= 10;
     else {
         if (value > 98) value = 100;
         value = (value - 50) / 5 + 5;
     }
-    state->speed = D_8009841C[value];
+    telemetry->speed = gFreeSpeedBonuses[value];
     value = controls->longitudinal;
-    state->longitudinal_value = value;
+    telemetry->longitudinal_value = value;
     amount = value >= 0 ? value * 25 : -value * 25;
     amount <<= 1;
-    state->longitudinal = amount;
-    amount = state->direction;
+    telemetry->longitudinal = amount;
+    amount = telemetry->direction;
     if (amount == 0) turn = -(value > 0);
     else turn = value >> 31;
-    j = turn & 30;
-    state->turn = j;
-    state->byte_07 = 0;
+    trick_score_table_index = turn & 30;
+    telemetry->turn = trick_score_table_index;
+    telemetry->byte_07 = 0;
     value = controls->lateral;
-    state->lateral_value = value;
+    telemetry->lateral_value = value;
     amount = value >= 0 ? value * 25 : -value * 25;
     amount <<= 3;
-    state->lateral = amount;
+    telemetry->lateral = amount;
     if (controls->longitudinal && controls->lateral) {
         short combined = 50;
-        if (state->mode) combined = 100;
-        state->combined = combined;
+        if (telemetry->mode) combined = 100;
+        telemetry->combined = combined;
     }
-    if (controls->disabled) func_8006AE5C(state);
-    return func_8006AEEC(state);
+    if (controls->disabled) FreeCombineTrickBonuses(telemetry);
+    return FreeSumTrickBonuses(telemetry);
 }
 
 // FUNCTION: FREE.BIN:0x8006AE5C
-void func_8006AE5C(FreeTelemetry *score)
+void FreeCombineTrickBonuses(FreeTelemetry *score)
 {
     int move;
 
@@ -6057,7 +6249,7 @@ void func_8006AE5C(FreeTelemetry *score)
 }
 
 // FUNCTION: FREE.BIN:0x8006AEEC
-int func_8006AEEC(FreeTelemetry *score)
+int FreeSumTrickBonuses(FreeTelemetry *score)
 {
     return score->speed + score->direction + score->turn
          + score->contact[0] + score->contact[1]
@@ -6067,27 +6259,27 @@ int func_8006AEEC(FreeTelemetry *score)
 }
 
 // FUNCTION: FREE.BIN:0x8006AF44
-int func_8006AF44(FreeInputPlayer *player)
+int FreeDetectMoveInput(FreeInputPlayer *input_player)
 {
-    int result = 0;
-    int reset = -(player->airborne == 0);
-    unsigned int buttons = player->buttons;
-    unsigned int previous = player->previous_buttons;
+    int detected_move_id = 0;
+    int reset = -(input_player->airborne == 0);
+    unsigned int buttons = input_player->buttons;
+    unsigned int previous = input_player->previous_buttons;
     int keep[4];
-    int i, j, k, offset, clear_offset, count;
+    int move_index, inner_index, sub_index, offset, clear_offset, count;
     int *cursor, *fill_cursor, *clear_cursor;
     int empty = -1;
     FreeInputSequence *sequence;
     unsigned int mask, special;
 
-    for (i = 3; i >= 0; i--) keep[i] = empty;
-    i = 0;
+    for (move_index = 3; move_index >= 0; move_index--) keep[move_index] = empty;
+    move_index = 0;
     if (!reset) {
         unsigned int pressed = (buttons ^ previous) & buttons;
         int matched = -1;
         offset = 0x890;
         do {
-            sequence = (FreeInputSequence *)((char *)player + offset);
+            sequence = (FreeInputSequence *)((char *)input_player + offset);
 retry:
             mask = sequence->masks[sequence->index];
             if (sequence->index < sequence->count && (pressed & mask)) {
@@ -6095,15 +6287,15 @@ retry:
                 if (sequence->index == sequence->count - 1) {
                     reset = -1;
                     count = 1;
-                    j = 0;
-                    result = sequence->id;
+                    inner_index = 0;
+                    detected_move_id = sequence->id;
                     cursor = keep + 1;
                     sequence->matched = matched;
-                    keep[0] = result;
-                    for (; j < 0x14; j += 4) {
-                        if (result == ((FreeInputAlias *)((char *)D_8009844C + j))->id) {
+                    keep[0] = detected_move_id;
+                    for (; inner_index < 0x14; inner_index += 4) {
+                        if (detected_move_id == ((FreeInputAlias *)((char *)gFreeMoveAliases + inner_index))->id) {
                             count++;
-                            *cursor++ = *(short *)((char *)D_8009844E + j);
+                            *cursor++ = *(short *)((char *)(&gFreeMoveAliases[0].related) + inner_index);
                         }
                     }
                     if (count < 4) {
@@ -6115,12 +6307,12 @@ retry:
                     }
                 } else {
                     sequence->index++;
-                    special = D_8009DE36 | D_8009DE38 | D_8009DE32 | D_8009DE34;
+                    special = gFreeL1Mask | gFreeL2Mask | gFreeR1Mask | gFreeR2Mask;
                     if (!(mask & special) && (sequence->masks[sequence->index] & special)) goto retry;
                 }
             } else if (sequence->matched == matched) {
                 if ((mask & buttons) == mask) {
-                    result = sequence->id;
+                    detected_move_id = sequence->id;
                     sequence->timer = 0;
                 } else {
                     sequence->timer = sequence->timeout + 1;
@@ -6133,62 +6325,62 @@ retry:
                 sequence->index = 0;
                 sequence->matched = 0;
             }
-            i++;
+            move_index++;
             offset += 0x48;
-        } while (i < 13);
-        if (!reset) return result;
-        i = 0;
+        } while (move_index < 13);
+        if (!reset) return detected_move_id;
+        move_index = 0;
     }
     {
         clear_offset = 0x890;
         do {
-            sequence = (FreeInputSequence *)((char *)player + clear_offset);
+            sequence = (FreeInputSequence *)((char *)input_player + clear_offset);
             count = sequence->id;
-            k = 0;
+            sub_index = 0;
             clear_cursor = keep;
-            for (; k < 4; k++, clear_cursor++) {
+            for (; sub_index < 4; sub_index++, clear_cursor++) {
                 if (count == *clear_cursor) break;
             }
-            if (k >= 4) {
+            if (sub_index >= 4) {
                 sequence->timer = 0;
                 sequence->index = 0;
                 sequence->matched = 0;
             }
-            i++;
+            move_index++;
             clear_offset += 0x48;
-        } while (i < 13);
+        } while (move_index < 13);
     }
-    return result;
+    return detected_move_id;
 }
 
 // FUNCTION: FREE.BIN:0x8006B1B4
-void func_8006B1B4(FreeAxisInputPlayer *player, unsigned int side)
+void FreeUpdateInputOffsets(FreeAxisInputPlayer *axis_input_player, unsigned int side)
 {
-    FreeResetEntry *first_y = &player->entries[0][0];
-    FreeResetEntry *second_y = &player->entries[0][1];
-    FreeResetEntry *first_x = &player->entries[1][0];
-    FreeResetEntry *second_x = &player->entries[1][1];
-    FreeAxisInputMotion *motion = &player->motion;
-    unsigned int buttons = player->buttons;
+    FreeResetEntry *first_y = &axis_input_player->entries[0][0];
+    FreeResetEntry *second_y = &axis_input_player->entries[0][1];
+    FreeResetEntry *first_x = &axis_input_player->entries[1][0];
+    FreeResetEntry *second_x = &axis_input_player->entries[1][1];
+    FreeAxisInputMotion *motion = &axis_input_player->motion;
+    unsigned int buttons = axis_input_player->buttons;
     unsigned int held;
     int x, y;
     int first, second;
     int original_first, original_second;
 
-    if (player->airborne == 0) {
-        held = buttons & ((unsigned int)D_8009DE26 << (side << 4));
+    if (axis_input_player->airborne == 0) {
+        held = buttons & ((unsigned int)gFreeCrossMask << (side << 4));
     } else {
         held = 0;
     }
     {
         FreeAxisInputResults result_y = {0, 0};
         FreeAxisInputResults result_x = {0, 0};
-        result_y.first = func_8006B3FC(first_y, motion->y,
-            buttons & ((unsigned int)D_8009DE22 << (side << 4)),
-            buttons & ((unsigned int)D_8009DE20 << (side << 4)), held);
-        result_x.first = func_8006B3FC(first_x, motion->x,
-            buttons & ((unsigned int)D_8009DE1C << (side << 4)),
-            buttons & ((unsigned int)D_8009DE1E << (side << 4)), held);
+        result_y.first = FreeAdjustInputOffset(first_y, motion->y,
+            buttons & ((unsigned int)gFreeRightMask << (side << 4)),
+            buttons & ((unsigned int)gFreeLeftMask << (side << 4)), held);
+        result_x.first = FreeAdjustInputOffset(first_x, motion->x,
+            buttons & ((unsigned int)gFreeUpMask << (side << 4)),
+            buttons & ((unsigned int)gFreeDownMask << (side << 4)), held);
         if (held == 0) {
             y = motion->y;
             x = motion->x;
@@ -6198,12 +6390,12 @@ void func_8006B1B4(FreeAxisInputPlayer *player, unsigned int side)
             first = first_x->word_04 * motion->x;
             x = motion->x & (first >> 31);
         }
-        result_y.second = func_8006B3FC(second_y, y,
-            buttons & ((unsigned int)D_8009DE22 << (side << 4)),
-            buttons & ((unsigned int)D_8009DE20 << (side << 4)), held);
-        result_x.second = func_8006B3FC(second_x, x,
-            buttons & ((unsigned int)D_8009DE1C << (side << 4)),
-            buttons & ((unsigned int)D_8009DE1E << (side << 4)), held);
+        result_y.second = FreeAdjustInputOffset(second_y, y,
+            buttons & ((unsigned int)gFreeRightMask << (side << 4)),
+            buttons & ((unsigned int)gFreeLeftMask << (side << 4)), held);
+        result_x.second = FreeAdjustInputOffset(second_x, x,
+            buttons & ((unsigned int)gFreeUpMask << (side << 4)),
+            buttons & ((unsigned int)gFreeDownMask << (side << 4)), held);
         first = result_y.first < 0 ? -result_y.first : result_y.first;
         second = result_y.second < 0 ? -result_y.second : result_y.second;
         if (first >= second) {
@@ -6226,66 +6418,66 @@ void func_8006B1B4(FreeAxisInputPlayer *player, unsigned int side)
 }
 
 // FUNCTION: FREE.BIN:0x8006B3FC
-int func_8006B3FC(FreeResetEntry *entry, int amount, unsigned int positive_input,
+int FreeAdjustInputOffset(FreeResetEntry *reset_entry, int amount, unsigned int positive_input,
                   unsigned int negative_input, unsigned int held)
 {
-    int result = amount;
+    int adjusted_amount = amount;
     int saved_amount;
     int timer;
 
     if (held) {
-        if (entry->value_08 == 0) {
-            if (result != 0 && ((result > 0 && !positive_input) ||
-                                (result < 0 && !negative_input))) {
-                entry->word_00 = 30;
-                entry->word_04 = amount;
+        if (reset_entry->value_08 == 0) {
+            if (adjusted_amount != 0 && ((adjusted_amount > 0 && !positive_input) ||
+                                (adjusted_amount < 0 && !negative_input))) {
+                reset_entry->word_00 = 30;
+                reset_entry->word_04 = amount;
             }
 
-            saved_amount = entry->word_04;
+            saved_amount = reset_entry->word_04;
             if (saved_amount != 0 && ((saved_amount > 0 && negative_input) ||
                                       (saved_amount < 0 && positive_input))) {
-                entry->value_08 = -1;
+                reset_entry->value_08 = -1;
             }
         }
 
-        saved_amount = entry->word_04;
-        if (entry->value_08 != 0) {
-            entry->value_08 = ((saved_amount > 0 && positive_input) ||
+        saved_amount = reset_entry->word_04;
+        if (reset_entry->value_08 != 0) {
+            reset_entry->value_08 = ((saved_amount > 0 && positive_input) ||
                                (saved_amount < 0 && negative_input)) ? -2 : -1;
         }
     }
 
     if (!held) {
-        if (entry->word_00 <= 0) {
+        if (reset_entry->word_00 <= 0) {
             goto expired;
         }
-        if (entry->value_08 == -2) {
-            entry->value_0a = -1;
-            saved_amount = entry->word_04;
-            result = saved_amount + saved_amount / 2;
+        if (reset_entry->value_08 == -2) {
+            reset_entry->value_0a = -1;
+            saved_amount = reset_entry->word_04;
+            adjusted_amount = saved_amount + saved_amount / 2;
         }
     }
 
-    if (entry->word_00 > 0) {
-        timer = entry->word_00 - 1;
+    if (reset_entry->word_00 > 0) {
+        timer = reset_entry->word_00 - 1;
     } else {
     expired:
         timer = 0;
     }
-    entry->word_00 = timer;
+    reset_entry->word_00 = timer;
     if (!held || timer == 0) {
-        entry->word_00 = 0;
-        entry->value_08 = 0;
-        entry->word_04 = 0;
+        reset_entry->word_00 = 0;
+        reset_entry->value_08 = 0;
+        reset_entry->word_04 = 0;
     }
-    return result;
+    return adjusted_amount;
 }
 
 // FUNCTION: FREE.BIN:0x8006B530
-void func_8006B530(FreePlayerMotionView *player)
+void FreeResetMotionHistory(FreePlayerMotionView *player_motion_view)
 {
-    int i = 0;
-    FreeSurfaceResetView *motion = player->motion;
+    int sample_index = 0;
+    FreeSurfaceResetView *motion = player_motion_view->motion;
     int *history_b = motion->history_b;
     int *history_a = motion->history_a;
 
@@ -6293,96 +6485,96 @@ void func_8006B530(FreePlayerMotionView *player)
         *history_a = 0;
         *history_b = 0;
         history_b++;
-        i++;
+        sample_index++;
         history_a++;
-    } while (i < 16);
+    } while (sample_index < 16);
 }
 
 // FUNCTION: FREE.BIN:0x8006B564
-void func_8006B564(int mode)
+void FreeInitializeHudPolygon(int hud_mode)
 {
     int texture_index = 4;
     int texture_stride;
-    int u;
+    int texture_u;
 
-    if (mode != 0) {
-        D_800A2A18 = -1;
+    if (hud_mode != 0) {
+        gFreeHudPolygonState = -1;
     } else {
-        D_800A2A18 = 0;
+        gFreeHudPolygonState = 0;
     }
 
-    __builtin_memcpy(D_800A2A08, D_80096A7C, sizeof(D_80096A7C));
-    D_800A3BDC = 0;
-    D_800A2A08[4] = '"';
+    __builtin_memcpy(gFreeHudTimeText, gFreeHudTimeTemplate, sizeof(gFreeHudTimeTemplate));
+    gFreeHudPolygonFrame = 0;
+    gFreeHudTimeText[4] = '"';
 
-    SetPolyFT4(&D_800A29E0);
-    D_800A29E0.r0 = 128;
-    D_800A29E0.g0 = 128;
-    D_800A29E0.b0 = 128;
-    D_800A29E0.clut = GetClut(816, 464);
-    D_800A29E0.tpage = GetTPage(0, 2, 384, 256);
+    SetPolyFT4(&gFreeHudPolygon);
+    gFreeHudPolygon.r0 = 128;
+    gFreeHudPolygon.g0 = 128;
+    gFreeHudPolygon.b0 = 128;
+    gFreeHudPolygon.clut = GetClut(816, 464);
+    gFreeHudPolygon.tpage = GetTPage(0, 2, 384, 256);
 
     texture_stride = 24;
-    D_800A29E0.v0 = 0;
-    D_800A29E0.v1 = 0;
-    D_800A29E0.v2 = 47;
-    D_800A29E0.v3 = 47;
-    u = texture_index * texture_stride;
-    D_800A29E0.u0 = u;
-    D_800A29E0.u1 = u + 47;
-    D_800A29E0.u2 = u;
-    D_800A29E0.u3 = u + 47;
+    gFreeHudPolygon.v0 = 0;
+    gFreeHudPolygon.v1 = 0;
+    gFreeHudPolygon.v2 = 47;
+    gFreeHudPolygon.v3 = 47;
+    texture_u = texture_index * texture_stride;
+    gFreeHudPolygon.u0 = texture_u;
+    gFreeHudPolygon.u1 = texture_u + 47;
+    gFreeHudPolygon.u2 = texture_u;
+    gFreeHudPolygon.u3 = texture_u + 47;
 }
 
 // FUNCTION: FREE.BIN:0x8006B6A8
-int func_8006B6A8(GsOT *ot, FreePlayerRenderStateView *state, unsigned int draw, int x, int y)
+int FreeDrawDistanceIndicator(GsOT *ordering_table, FreePlayerRenderStateView *player_render_state_view, unsigned int draw, int screen_x, int screen_y)
 {
-    FreeDistancePlayer *player = (FreeDistancePlayer *)state;
-    GsOT_TAG *tag = &ot->org[4];
+    FreeDistancePlayer *distance_player = (FreeDistancePlayer *)player_render_state_view;
+    GsOT_TAG *ordering_tag = &ordering_table->org[4];
     int distance;
-    int value;
-    int number_x = x + 88;
-    int number_y = y + 80;
+    int display_distance;
+    int number_x = screen_x + 88;
+    int number_y = screen_y + 80;
 
-    distance = func_80093604((short)(player->x - player->previous_x),
-                             (short)(player->z - player->previous_z));
-    value = (distance * 108000) / 170500;
-    value = (value * 100) / 110;
-    value = (value * 100) / 160;
+    distance = FreeGetFixedPlanarLength((short)(distance_player->x - distance_player->previous_x),
+                             (short)(distance_player->z - distance_player->previous_z));
+    display_distance = (distance * 108000) / 170500;
+    display_distance = (display_distance * 100) / 110;
+    display_distance = (display_distance * 100) / 160;
     if (draw != 0) {
-        func_800777E4(tag, value, number_x, number_y);
-        func_80076948(tag, x + 112, number_y);
+        FreeDrawDistanceDigits(ordering_tag, display_distance, number_x, number_y);
+        FreeDrawDistanceIcon(ordering_tag, screen_x + 112, number_y);
     }
     return distance;
 }
 
 // FUNCTION: FREE.BIN:0x8006B7FC
-void func_8006B7FC(GsOT *ot, unsigned int value, int first, int second)
+void FreeDrawHudDigits(GsOT *ordering_table, unsigned int number, int x_offset, int y_offset)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    value /= 1000;
-    second -= 104;
-    if (value > 99) {
-        value = 99;
+    number /= 1000;
+    y_offset -= 104;
+    if (number > 99) {
+        number = 99;
     }
-    func_80077628(tag, value, first, second, 2);
+    FreeDrawFixedDigits(ordering_tag, number, x_offset, y_offset, 2);
 }
 
 // FUNCTION: FREE.BIN:0x8006B850
-void func_8006B850(GsOT *ot, int different)
+void FreeDrawConditionalHudIcon(GsOT *ordering_table, int mode_changed)
 {
-    if (D_80098564 != 0) {
-        func_80076E4C(ot);
+    if (gFreeHudIconVisible != 0) {
+        FreeDrawStatusIcon(ordering_table);
     }
-    if (different == 0 && --D_80098568 == 0) {
-        D_80098568 = 10;
-        D_80098564 = -(D_80098564 == 0);
+    if (mode_changed == 0 && --gFreeHudIconTimer == 0) {
+        gFreeHudIconTimer = 10;
+        gFreeHudIconVisible = -(gFreeHudIconVisible == 0);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8006B8D0
-int func_8006B8D0(GsOT *ot, int move_left, int position, int x, int y)
+int FreeSlideHudIcon(GsOT *ordering_table, int move_left, int position, int x, int y)
 {
     if (move_left != 0) {
         position -= 4;
@@ -6396,15 +6588,15 @@ int func_8006B8D0(GsOT *ot, int move_left, int position, int x, int y)
     if (position > 160) {
         position = 160;
     }
-    func_80076DF4(ot, position + x, y - 52);
+    FreeDrawPositionedIcon(ordering_table, position + x, y - 52);
     return position;
 }
 
 // FUNCTION: FREE.BIN:0x8006B938
-void func_8006B938(GsOT *ot, FreeObject *player, unsigned int shift)
+void FreeDrawSurfaceMarker(GsOT *ordering_table, FreeObject *player, unsigned int depth_shift)
 {
-    SVECTOR v0, v1, v2, v3;
-    long p, flag;
+    SVECTOR vertex_0, vertex_1, vertex_2, vertex_3;
+    long depth_cue, gte_flags;
     FreeSurfaceMotionState *surface = &((FreeSurfaceMotionPlayer *)player)->surface;
     int *position = &surface->x;
     int selected = ((FreeSurfaceMotionPlayer *)player)->alternate_surface.word_18;
@@ -6412,23 +6604,23 @@ void func_8006B938(GsOT *ot, FreeObject *player, unsigned int shift)
     long depth;
     int height;
 
-    memset_800449E8((unsigned char *)&v0, 0, sizeof(v0));
-    v0.vx = 96;
-    v0.vy = 0;
-    v0.vz = 96;
-    memset_800449E8((unsigned char *)&v1, 0, sizeof(v1));
-    v1.vx = 96;
-    v1.vy = 0;
-    v1.vz = -96;
-    memset_800449E8((unsigned char *)&v2, 0, sizeof(v2));
-    v2.vx = -96;
-    v2.vy = 0;
-    v2.vz = 96;
-    v3 = D_80096A88;
+    memset_800449E8((unsigned char *)&vertex_0, 0, sizeof(vertex_0));
+    vertex_0.vx = 96;
+    vertex_0.vy = 0;
+    vertex_0.vz = 96;
+    memset_800449E8((unsigned char *)&vertex_1, 0, sizeof(vertex_1));
+    vertex_1.vx = 96;
+    vertex_1.vy = 0;
+    vertex_1.vz = -96;
+    memset_800449E8((unsigned char *)&vertex_2, 0, sizeof(vertex_2));
+    vertex_2.vx = -96;
+    vertex_2.vy = 0;
+    vertex_2.vz = 96;
+    vertex_3 = gFreeMarkerVertex;
     PushMatrix();
-    SetRotMatrix(&D_80058EE0);
-    quad = (POLY_FT4 *)D_80058ACC;
-    *quad = D_800A29E0;
+    SetRotMatrix(&gViewMatrix);
+    quad = (POLY_FT4 *)gPacketCursor;
+    *quad = gFreeHudPolygon;
     if (surface->mode == 0) {
         height = position[1];
     } else if (selected == -1) {
@@ -6437,21 +6629,21 @@ void func_8006B938(GsOT *ot, FreeObject *player, unsigned int shift)
         height = surface->height;
     }
     height -= position[1];
-    v0.vy = height;
-    v1.vy = height;
-    v2.vy = height;
-    v3.vy = height;
-    depth = RotTransPers4(&v0, &v1, &v2, &v3,
+    vertex_0.vy = height;
+    vertex_1.vy = height;
+    vertex_2.vy = height;
+    vertex_3.vy = height;
+    depth = RotTransPers4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,
                          (long *)&quad->x0, (long *)&quad->x1,
-                         (long *)&quad->x2, (long *)&quad->x3, &p, &flag);
-    if (flag >= 0) {
-        depth >>= shift;
+                         (long *)&quad->x2, (long *)&quad->x3, &depth_cue, &gte_flags);
+    if (gte_flags >= 0) {
+        depth >>= depth_shift;
         quad->code |= 2;
-        ((GsOT_TAG *)quad)->p = ot->org[depth].p;
-        ot->org[depth].p = (unsigned long)quad;
+        ((GsOT_TAG *)quad)->p = ordering_table->org[depth].p;
+        ordering_table->org[depth].p = (unsigned long)quad;
         quad++;
     }
-    D_80058ACC = (PACKET *)quad;
+    gPacketCursor = (PACKET *)quad;
     PopMatrix();
 }
 
@@ -6468,25 +6660,25 @@ void func_8006BF8C(GsOT *ot, FreeTelemetry *entry, void *state,
         value = 0;
     }
     if (*(int *)state >= 0) {
-        D_80058ACC = func_8007BC48(tag, D_80058ACC, value, state, changing);
+        gPacketCursor = func_8007BC48(tag, gPacketCursor, value, state, changing);
     }
-    if (D_800A3BDC != 0) {
-        func_8006C02C(ot, entry);
+    if (gFreeHudPolygonFrame != 0) {
+        FreeDrawScoreDetails(ot, entry);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8006C02C
-void func_8006C02C(GsOT *ot, FreeTelemetry *entry)
+void FreeDrawScoreDetails(GsOT *ordering_table, FreeTelemetry *entry)
 {
     FreeScoreLabels labels;
     char lines[14][32];
     int values[14];
     FreeTelemetry *score = entry;
-    int i;
-    int x;
-    int y;
+    int line_index;
+    int screen_x;
+    int screen_y;
 
-    labels = D_80096B38;
+    labels = gFreeScoreLabels;
     values[0] = score->total;
     values[1] = score->speed;
     values[2] = score->direction;
@@ -6501,59 +6693,59 @@ void func_8006C02C(GsOT *ot, FreeTelemetry *entry)
     values[11] = score->distance;
     values[12] = score->byte_07;
     values[13] = score->byte_08;
-    x = -152;
-    y = -16;
-    for (i = 0; i < 14; i++) {
-        sprintf(lines[i], D_80096B70, labels.text[i], values[i]);
+    screen_x = -152;
+    screen_y = -16;
+    for (line_index = 0; line_index < 14; line_index++) {
+        sprintf(lines[line_index], gFreeScoreLineFormat, labels.text[line_index], values[line_index]);
     }
-    for (i = 0; i < 12; i++) {
-        func_80093F0C(ot->org + 3, D_800A3BE0, lines[i], x, y, 0);
-        y += 8;
+    for (line_index = 0; line_index < 12; line_index++) {
+        FreeDrawTextAt(ordering_table->org + 3, gFreeDigitFont, lines[line_index], screen_x, screen_y, 0);
+        screen_y += 8;
     }
 }
 
 // FUNCTION: FREE.BIN:0x8006C5DC
-int func_8006C5DC(FreeScoreEntry *entry, char *text, int mode)
+int FreeFormatTrickName(FreeScoreEntry *score_entry, char *text, int line_mode)
 {
     int value;
     char number[16];
 
     text[0] = 0;
-    if (mode == 0) {
-        if (((FreeTelemetry *)entry)->direction != 0 &&
-            (*(int *)&((FreeTelemetry *)entry)->longitudinal_value != 0 || ((FreeTelemetry *)entry)->contact_index[0] >= 0)) {
-            *(FreeTrickPrefix *)text = *(FreeTrickPrefix *)D_80096C30;
+    if (line_mode == 0) {
+        if (((FreeTelemetry *)score_entry)->direction != 0 &&
+            (*(int *)&((FreeTelemetry *)score_entry)->longitudinal_value != 0 || ((FreeTelemetry *)score_entry)->contact_index[0] >= 0)) {
+            *(FreeTrickPrefix *)text = *(FreeTrickPrefix *)gFreeFakiePrefix;
         }
-        if (((FreeTelemetry *)entry)->turn != 0) {
-            strcat(text, D_80096C3C);
+        if (((FreeTelemetry *)score_entry)->turn != 0) {
+            strcat(text, gFreeBacksidePrefix);
         }
-        if (((FreeTelemetry *)entry)->lateral_value != 0) {
-            value = ((FreeTelemetry *)entry)->lateral_value < 0;
-            if (((FreeTelemetry *)entry)->longitudinal_value != 0) {
+        if (((FreeTelemetry *)score_entry)->lateral_value != 0) {
+            value = ((FreeTelemetry *)score_entry)->lateral_value < 0;
+            if (((FreeTelemetry *)score_entry)->longitudinal_value != 0) {
                 value += 2;
-                if (((FreeTelemetry *)entry)->mode != 0) {
+                if (((FreeTelemetry *)score_entry)->mode != 0) {
                     value += 2;
                 }
             }
-            strcat(text, D_800985A0[value]);
+            strcat(text, gFreeTrickSuffixes[value]);
         }
-        value = ((FreeTelemetry *)entry)->longitudinal_value;
+        value = ((FreeTelemetry *)score_entry)->longitudinal_value;
         if (value != 0) {
             if (value < 0) {
                 value = -value;
             }
-            sprintf(number, D_80096C48, value * 180);
+            sprintf(number, gFreeDegreesFormat, value * 180);
             strcat(text, number);
         }
     } else {
-        value = ((FreeTelemetry *)entry)->contact_index[0];
+        value = ((FreeTelemetry *)score_entry)->contact_index[0];
         if (value >= 0) {
-            strcpy(text, D_8009856C[value]);
+            strcpy(text, gFreeTrickNames[value]);
         }
-        value = ((FreeTelemetry *)entry)->contact_index[1];
+        value = ((FreeTelemetry *)score_entry)->contact_index[1];
         if (value >= 0) {
-            strcat(text, D_80096C4C);
-            strcat(text, D_8009856C[value]);
+            strcat(text, gFreeTrickConnector);
+            strcat(text, gFreeTrickNames[value]);
         }
     }
     value = strlen(text);
@@ -6565,38 +6757,38 @@ int func_8006C5DC(FreeScoreEntry *entry, char *text, int mode)
 }
 
 // FUNCTION: FREE.BIN:0x8006C7DC
-void func_8006C7DC(GsOT *ot, void *data, int different)
+void FreeDrawAnimatedBanner(GsOT *ordering_table, void *animation_counter, int mode_changed)
 {
-    D_80058ACC = func_8007B2F8(&ot->org[3], D_80058ACC, data, different);
+    gPacketCursor = FreeAppendAnimatedBanner(&ordering_table->org[3], gPacketCursor, animation_counter, mode_changed);
 }
 
 // FUNCTION: FREE.BIN:0x8006C818
 void func_8006C818(GsOT *ot, int value, void *state, int changing, int variant)
 {
-    D_800A3D60 = variant - 1;
-    D_80058ACC = func_8007D3A4(&ot->org[3], D_80058ACC, value, state, changing);
+    gFreeMessageVariant = variant - 1;
+    gPacketCursor = FreeAppendAnimatedMessage(&ot->org[3], gPacketCursor, value, state, changing);
 }
 
 // FUNCTION: FREE.BIN:0x8006C870
 void func_8006C870(GsOT *ot, int flags, void *counter, int paused, int value)
 {
-    D_80058ACC = func_8007DE08(&ot->org[3], D_80058ACC, flags, counter, paused, value);
+    gPacketCursor = FreeAppendFlagBanner(&ot->org[3], gPacketCursor, flags, counter, paused, value);
 }
 
 // FUNCTION: FREE.BIN:0x8006C8C0
 void func_8006C8C0(GsOT *ot, void *state, int changing)
 {
-    D_80058ACC = func_8008CC2C(ot->org, D_80058ACC, state, changing);
+    gPacketCursor = FreeAppendMenuTransition(ot->org, gPacketCursor, state, changing);
 }
 
 // FUNCTION: FREE.BIN:0x8006C8FC
-void func_8006C8FC(GsOT *ot, void *data, int different)
+void FreeDrawAnimatedBackground(GsOT *ordering_table, void *animation_counter, int mode_changed)
 {
-    D_80058ACC = func_8007BA30(&ot->org[3], D_80058ACC, data, different);
+    gPacketCursor = FreeAppendAnimatedBackground(&ordering_table->org[3], gPacketCursor, animation_counter, mode_changed);
 }
 
 // FUNCTION: FREE.BIN:0x8006D080
-void func_8006D080(int course, int direction)
+void FreeOrientCourseVectors(int course, int direction)
 {
     int limit;
     int list;
@@ -6612,47 +6804,47 @@ void func_8006D080(int course, int direction)
         limit = 0x200;
         break;
     }
-    D_800A2A20 = limit;
+    gFreeCoursePointTolerance = limit;
 
     switch (course) {
     case 3:
-        D_800A2A28[0] = D_800985BC;
-        D_800A2A30[0] = 2;
-        D_800A2A30[1] = 0;
-        D_800A2A24 = 1;
+        gFreeCoursePointLists[0] = gFreeCoursePointsA;
+        gFreeCoursePointCounts[0] = 2;
+        gFreeCoursePointCounts[1] = 0;
+        gFreeCoursePointListCount = 1;
         break;
     case 5:
-        D_800A2A28[0] = D_800985E4;
-        D_800A2A28[1] = D_80098648;
-        D_800A2A30[1] = 6;
-        D_800A2A30[0] = course;
-        D_800A2A24 = 2;
+        gFreeCoursePointLists[0] = gFreeCoursePointsB;
+        gFreeCoursePointLists[1] = gFreeCoursePointsC;
+        gFreeCoursePointCounts[1] = 6;
+        gFreeCoursePointCounts[0] = course;
+        gFreeCoursePointListCount = 2;
         break;
     case 9:
-        D_800A2A28[0] = D_800986C0;
-        D_800A2A30[0] = 3;
-        D_800A2A30[1] = 0;
-        D_800A2A24 = 1;
+        gFreeCoursePointLists[0] = gFreeCoursePointsD;
+        gFreeCoursePointCounts[0] = 3;
+        gFreeCoursePointCounts[1] = 0;
+        gFreeCoursePointListCount = 1;
         break;
     case 15:
-        D_800A2A28[0] = D_800986FC;
-        D_800A2A28[1] = D_8009874C;
-        D_800A2A30[0] = 4;
-        D_800A2A30[1] = 2;
-        D_800A2A24 = 2;
+        gFreeCoursePointLists[0] = gFreeCoursePointsE;
+        gFreeCoursePointLists[1] = gFreeCoursePointsF;
+        gFreeCoursePointCounts[0] = 4;
+        gFreeCoursePointCounts[1] = 2;
+        gFreeCoursePointListCount = 2;
         break;
     default:
-        D_800A2A30[0] = 0;
-        D_800A2A30[1] = 0;
-        D_800A2A24 = 0;
+        gFreeCoursePointCounts[0] = 0;
+        gFreeCoursePointCounts[1] = 0;
+        gFreeCoursePointListCount = 0;
         break;
     }
 
     if (direction == -1) {
-        for (list = 0; list < D_800A2A24; list++) {
-            for (point = 0; point < D_800A2A30[list]; point++) {
+        for (list = 0; list < gFreeCoursePointListCount; list++) {
+            for (point = 0; point < gFreeCoursePointCounts[list]; point++) {
                 BpCoursePoint *entry = (BpCoursePoint *)(
-                    (unsigned int)(point * sizeof(BpCoursePoint)) + (unsigned int)D_800A2A28[list]);
+                    (unsigned int)(point * sizeof(BpCoursePoint)) + (unsigned int)gFreeCoursePointLists[list]);
                 long *x = &entry->position.vx;
                 *x = -*x;
             }
@@ -6661,17 +6853,17 @@ void func_8006D080(int course, int direction)
 }
 
 // FUNCTION: FREE.BIN:0x8006DB88
-int func_8006DB88(FreeObject *player, BpCoursePoint *points, VECTOR *position,
-                  int list, int index)
+int FreeFindCourseSegment(FreeObject *player, BpCoursePoint *points, VECTOR *position,
+                  int list, int course_index)
 {
-    int unused[2]; /* Preserves the reference stack frame. */
+    int unused_storage[2]; /* Preserves the reference stack frame. */
     int matched = -1;
     int segment = 0;
 
-    if (D_800A2A30[list] - 1 > 0) {
+    if (gFreeCoursePointCounts[list] - 1 > 0) {
         do {
-            if (points[segment].index <= index && index <= points[segment + 1].index) {
-                matched = func_80070EE8(&points[segment].position,
+            if (points[segment].index <= course_index && course_index <= points[segment + 1].index) {
+                matched = FreeProjectOntoSegment(&points[segment].position,
                                       &points[segment + 1].position, position, 0);
                 if (matched != 0) {
                     break;
@@ -6680,7 +6872,7 @@ int func_8006DB88(FreeObject *player, BpCoursePoint *points, VECTOR *position,
                 matched = 0;
             }
             segment++;
-        } while (segment < D_800A2A30[list] - 1);
+        } while (segment < gFreeCoursePointCounts[list] - 1);
     }
     if (matched == 0) {
         segment = -1;
@@ -6689,11 +6881,11 @@ int func_8006DB88(FreeObject *player, BpCoursePoint *points, VECTOR *position,
 }
 
 // FUNCTION: FREE.BIN:0x8006F8C4
-int func_8006F8C4(FreeObject *player, VECTOR *start, VECTOR *end, int entry_index, int mode)
+int FreeCheckEntryCollision(FreeObject *player, VECTOR *start_vector, VECTOR *end_vector, int entry_index, int collision_mode)
 {
-    FreeRenderEntry *entry = &D_800A39A0[entry_index];
-    FreeCollisionEntries entries = {entry_index, entry->related[0], entry->related[1],
-                                 entry->related[2]};
+    FreeRenderEntry *render_entry = &gFreeRenderEntries[entry_index];
+    FreeCollisionEntries entries = {entry_index, render_entry->related[0], render_entry->related[1],
+                                 render_entry->related[2]};
     SVECTOR local_start;
     SVECTOR local_end;
     SVECTOR hit_starts[4];
@@ -6703,7 +6895,7 @@ int func_8006F8C4(FreeObject *player, VECTOR *start, VECTOR *end, int entry_inde
     int surface;
     int best;
     int selected;
-    int i;
+    int candidate_slot;
     int distance;
     FreeCollisionModel *model;
     FreeCollisionGeometry *geometry;
@@ -6711,56 +6903,56 @@ int func_8006F8C4(FreeObject *player, VECTOR *start, VECTOR *end, int entry_inde
     best = -1;
     selected = -1;
     surface = 0;
-    i = 0;
+    candidate_slot = 0;
     do {
-        int candidate_index = *(int *)((char *)&entries + i * sizeof(int));
+        int candidate_index = *(int *)((char *)&entries + candidate_slot * sizeof(int));
 
         if (candidate_index >= 0) {
-            entry = &D_800A39A0[candidate_index];
-            local_start.vx = start->vx - ((int *)entry->unknown_00)[0];
-            local_start.vy = start->vy - ((int *)entry->unknown_00)[1];
-            local_start.vz = start->vz - ((int *)entry->unknown_00)[2];
-            local_end.vx = end->vx - ((int *)entry->unknown_00)[0];
-            local_end.vy = end->vy - ((int *)entry->unknown_00)[1];
-            local_end.vz = end->vz - ((int *)entry->unknown_00)[2];
-            switch (mode) {
+            render_entry = &gFreeRenderEntries[candidate_index];
+            local_start.vx = start_vector->vx - ((int *)render_entry->unknown_00)[0];
+            local_start.vy = start_vector->vy - ((int *)render_entry->unknown_00)[1];
+            local_start.vz = start_vector->vz - ((int *)render_entry->unknown_00)[2];
+            local_end.vx = end_vector->vx - ((int *)render_entry->unknown_00)[0];
+            local_end.vy = end_vector->vy - ((int *)render_entry->unknown_00)[1];
+            local_end.vz = end_vector->vz - ((int *)render_entry->unknown_00)[2];
+            switch (collision_mode) {
             case 0: {
                 SVECTOR *segment_start = &local_start;
 
-                geometry = (*(FreeCollisionModel **)(entry->unknown_12 + 0xE))->geometry;
+                geometry = (*(FreeCollisionModel **)(render_entry->unknown_12 + 0xE))->geometry;
                 distance = func_8006FC1C(geometry, segment_start, &local_end,
-                                         &hit_starts[i], &hit_ends[i], 1);
+                                         &hit_starts[candidate_slot], &hit_ends[candidate_slot], 1);
                 if (distance >= 0 && best < distance) {
                     best = distance;
-                    selected = i;
+                    selected = candidate_slot;
                 }
                 surface = *(short *)((char *)player + 0x730);
                 break;
             }
             case 1:
                 geometry = 0;
-                model = *(FreeCollisionModel **)(entry->unknown_12 + 0x1A);
+                model = *(FreeCollisionModel **)(render_entry->unknown_12 + 0x1A);
                 if (model != 0) {
                     geometry = model->geometry;
                 }
                 if (geometry != 0) {
                     distance = func_8006FC1C(geometry, &local_start, &local_end,
-                                             &hit_starts[i], &hit_ends[i], 0);
+                                             &hit_starts[candidate_slot], &hit_ends[candidate_slot], 0);
                     if (distance >= 0 && (best < 0 || distance < best)) {
                         best = distance;
-                        selected = i;
+                        selected = candidate_slot;
                     }
                     surface = *(short *)((char *)player + 0x732);
                 }
                 break;
             }
         }
-        i++;
-    } while (i < 4);
+        candidate_slot++;
+    } while (candidate_slot < 4);
     if (selected >= 0) {
-        movement.vx = end->vx - start->vx;
-        movement.vy = end->vy - start->vy;
-        movement.vz = end->vz - start->vz;
+        movement.vx = end_vector->vx - start_vector->vx;
+        movement.vy = end_vector->vy - start_vector->vy;
+        movement.vz = end_vector->vz - start_vector->vz;
         edge.vx = hit_ends[selected].vx - hit_starts[selected].vx;
         edge.vy = hit_ends[selected].vy - hit_starts[selected].vy;
         edge.vz = hit_ends[selected].vz - hit_starts[selected].vz;
@@ -6768,7 +6960,7 @@ int func_8006F8C4(FreeObject *player, VECTOR *start, VECTOR *end, int entry_inde
         case 6:
         case 30:
         case 76:
-            func_80073A08(player, &movement, &edge, surface);
+            FreeDeflectPlayerVelocity(player, &movement, &edge, surface);
             break;
         default:
             func_800730A0(player, &movement, &edge, surface);
@@ -6781,10 +6973,10 @@ int func_8006F8C4(FreeObject *player, VECTOR *start, VECTOR *end, int entry_inde
 }
 
 // FUNCTION: FREE.BIN:0x80070234
-int func_80070234(FreeSurfacePlayer *player)
+int FreeRefreshPlayerSurface(FreeSurfacePlayer *surface_player)
 {
     FreeSurfaceMotionState query;
-    int result;
+    int surface_status;
     int surface;
 
     query.y = 0x800;
@@ -6797,69 +6989,69 @@ int func_80070234(FreeSurfacePlayer *player)
     query.word_18 = 0;
     query.word_54 = 0;
     query.word_50 = 0;
-    func_80070320(&player->position, player->start, &query, 0);
+    FreeFindConnectedSurface(&surface_player->position, surface_player->start, &query, 0);
     surface = query.surface;
     if (surface >= 0) {
-        player->surface = surface;
-        player->location.entry = &D_800A39A0[surface];
-        player->location.related[0] = player->location.entry->related[0];
-        player->location.related[1] = player->location.entry->related[1];
-        player->location.related[2] = player->location.entry->related[2];
-        player->location.x = ((int *)player->location.entry->unknown_00)[0];
-        player->location.y = ((int *)player->location.entry->unknown_00)[1];
-        result = -1;
-        player->location.z = ((int *)player->location.entry->unknown_00)[2];
+        surface_player->surface = surface;
+        surface_player->location.entry = &gFreeRenderEntries[surface];
+        surface_player->location.related[0] = surface_player->location.entry->related[0];
+        surface_player->location.related[1] = surface_player->location.entry->related[1];
+        surface_player->location.related[2] = surface_player->location.entry->related[2];
+        surface_player->location.x = ((int *)surface_player->location.entry->unknown_00)[0];
+        surface_player->location.y = ((int *)surface_player->location.entry->unknown_00)[1];
+        surface_status = -1;
+        surface_player->location.z = ((int *)surface_player->location.entry->unknown_00)[2];
     } else {
-        result = 0;
+        surface_status = 0;
     }
-    return result;
+    return surface_status;
 }
 
 // FUNCTION: FREE.BIN:0x80070320
-int func_80070320(VECTOR *position, int start, FreeSurfaceMotionState *surface, int mode)
+int FreeFindConnectedSurface(VECTOR *position, int start, FreeSurfaceMotionState *surface, int collision_mode)
 {
     VECTOR local_position;
-    FreeRenderEntry *entry;
-    int result;
-    int i;
+    FreeRenderEntry *render_entry;
+    int surface_result;
+    int neighbor_index;
 
-    entry = &D_800A39A0[start];
+    render_entry = &gFreeRenderEntries[start];
     local_position = *position;
-    result = func_8006E9B8(&local_position, start, surface, mode);
+    surface_result = func_8006E9B8(&local_position, start, surface, collision_mode);
     if (surface->surface < 0) {
-        for (i = 0; i < 3; i++) {
-            if (entry->related[2 - i] >= 0) {
-                result = func_8006E9B8(&local_position, entry->related[2 - i], surface, mode);
+        for (neighbor_index = 0; neighbor_index < 3; neighbor_index++) {
+            if (render_entry->related[2 - neighbor_index] >= 0) {
+                surface_result = func_8006E9B8(&local_position, render_entry->related[2 - neighbor_index], surface, collision_mode);
                 if (surface->surface >= 0) {
                     break;
                 }
             }
         }
     }
-    return result;
+    return surface_result;
 }
 
 // FUNCTION: FREE.BIN:0x80070414
-void func_80070414(FreeSurfaceMotionState *surface, VECTOR *position)
+void FreeGetSurfacePosition(FreeSurfaceMotionState *surface, VECTOR *position)
 {
-    FreeRenderEntry *entry;
-    int nx, ny, nz;
+    FreeRenderEntry *render_entry;
+    int normal_x, normal_y, normal_z;
     VECTOR squared;
     unsigned int length;
-    int magnitude, shift;
+    int magnitude, scale_shift;
     int square_z;
     int dot;
-    int dx, dy, dz;
+    int delta_x, delta_y, delta_z;
     int denominator;
 
-    entry = &D_800A39A0[surface->surface];
-    nx = surface->normal[0];
-    ny = surface->normal[1];
-    nz = surface->normal[2];
+    render_entry = &gFreeRenderEntries[surface->surface];
+    normal_x = surface->normal[0];
+    normal_y = surface->normal[1];
+    normal_z = surface->normal[2];
     memset_800449E8((unsigned char *)&squared, 0, sizeof(squared));
-    squared.vx = nx;
-    squared.vy = ny;
-    squared.vz = nz;
+    squared.vx = normal_x;
+    squared.vy = normal_y;
+    squared.vz = normal_z;
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
         "lwc2 $10, 4(%0)\n\t"
@@ -6872,9 +7064,9 @@ void func_80070414(FreeSurfaceMotionState *surface, VECTOR *position)
         "swc2 $27, 8(%0)"
         : : "r" (&squared) : "memory");
     square_z = squared.vz;
-    dot = nx * (surface->offset.vx - (surface->x - ((int *)entry->unknown_00)[0]))
-        + ny * (surface->offset.vy - (surface->y - ((int *)entry->unknown_00)[1]))
-        + nz * (surface->offset.vz - (surface->z - ((int *)entry->unknown_00)[2]));
+    dot = normal_x * (surface->offset.vx - (surface->x - ((int *)render_entry->unknown_00)[0]))
+        + normal_y * (surface->offset.vy - (surface->y - ((int *)render_entry->unknown_00)[1]))
+        + normal_z * (surface->offset.vz - (surface->z - ((int *)render_entry->unknown_00)[2]));
     /* Preserve the arithmetic scheduling across this scope. */
     do {
         length = squared.vx + squared.vy + square_z;
@@ -6884,40 +7076,40 @@ void func_80070414(FreeSurfaceMotionState *surface, VECTOR *position)
     } while (0);
 
     if (length >= 16) {
-        shift = 4;
+        scale_shift = 4;
         if (magnitude > 4096 && length > 4096)
-            shift = 8;
+            scale_shift = 8;
     } else {
-        shift = 0;
+        scale_shift = 0;
     }
-    dot >>= shift;
-    denominator = length >> shift;
-    dx = nx * dot / denominator;
-    dy = ny * dot / denominator;
-    dz = nz * dot / denominator;
-    position->vx = surface->x + dx;
-    position->vy = surface->y + dy;
-    position->vz = surface->z + dz;
+    dot >>= scale_shift;
+    denominator = length >> scale_shift;
+    delta_x = normal_x * dot / denominator;
+    delta_y = normal_y * dot / denominator;
+    delta_z = normal_z * dot / denominator;
+    position->vx = surface->x + delta_x;
+    position->vy = surface->y + delta_y;
+    position->vz = surface->z + delta_z;
 }
 
 // FUNCTION: FREE.BIN:0x80070670
-void func_80070670(FreeSurfaceMotionState *surface, SVECTOR *delta, SVECTOR *result)
+void FreeTransformSurfaceDelta(FreeSurfaceMotionState *surface, SVECTOR *delta, SVECTOR *transformed_delta)
 {
     FreeSurfaceMotionState moved;
     VECTOR origin;
     VECTOR projected;
     SVECTOR displacement;
     SVECTOR correction;
-    FreeRenderEntry *entry = &D_800A39A0[surface->surface];
+    FreeRenderEntry *render_entry = &gFreeRenderEntries[surface->surface];
 
     moved = *surface;
-    origin.vx = surface->offset.vx + ((int *)entry->unknown_00)[0];
-    origin.vy = surface->offset.vy + ((int *)entry->unknown_00)[1];
-    origin.vz = surface->offset.vz + ((int *)entry->unknown_00)[2];
+    origin.vx = surface->offset.vx + ((int *)render_entry->unknown_00)[0];
+    origin.vy = surface->offset.vy + ((int *)render_entry->unknown_00)[1];
+    origin.vz = surface->offset.vz + ((int *)render_entry->unknown_00)[2];
     moved.x = origin.vx + delta->vx;
     moved.y = origin.vy + delta->vy;
     moved.z = origin.vz + delta->vz;
-    func_80070414(&moved, &projected);
+    FreeGetSurfacePosition(&moved, &projected);
 
     displacement.vx = projected.vx - origin.vx;
     displacement.vy = projected.vy - origin.vy;
@@ -6925,45 +7117,45 @@ void func_80070670(FreeSurfaceMotionState *surface, SVECTOR *delta, SVECTOR *res
     correction.vx = displacement.vx - delta->vx;
     correction.vy = displacement.vy - delta->vy;
     correction.vz = displacement.vz - delta->vz;
-    result->vx = displacement.vx + correction.vx;
-    result->vy = displacement.vy + correction.vy;
-    result->vz = displacement.vz + correction.vz;
+    transformed_delta->vx = displacement.vx + correction.vx;
+    transformed_delta->vy = displacement.vy + correction.vy;
+    transformed_delta->vz = displacement.vz + correction.vz;
 }
 
 // FUNCTION: FREE.BIN:0x80070804
-unsigned int func_80070804(FreeSurfaceMotionState *surface)
+unsigned int FreeCalculateSurfaceAngles(FreeSurfaceMotionState *surface)
 {
     SVECTOR sample;
     SVECTOR origin;
-    int nx, ny, nz;
-    FreeRenderEntry *entry = &D_800A39A0[surface->surface];
+    int normal_x, normal_y, normal_z;
+    FreeRenderEntry *render_entry = &gFreeRenderEntries[surface->surface];
     int height, height_x, height_z;
     int angle_x, angle_z;
 
-    nx = surface->normal[0];
-    ny = surface->normal[1];
-    nz = surface->normal[2];
+    normal_x = surface->normal[0];
+    normal_y = surface->normal[1];
+    normal_z = surface->normal[2];
     memset_800449E8((unsigned char *)&origin, 0, sizeof(origin));
-    origin.vx = surface->x - ((int *)entry->unknown_00)[0];
+    origin.vx = surface->x - ((int *)render_entry->unknown_00)[0];
     origin.vy = 0;
-    origin.vz = surface->z - ((int *)entry->unknown_00)[2];
+    origin.vz = surface->z - ((int *)render_entry->unknown_00)[2];
     sample = origin;
-    ny = ny ? ny : 1;
+    normal_y = normal_y ? normal_y : 1;
 
-    height = (nx * (surface->offset.vx - sample.vx) +
-              ny * surface->offset.vy +
-              nz * (surface->offset.vz - sample.vz)) / ny;
+    height = (normal_x * (surface->offset.vx - sample.vx) +
+              normal_y * surface->offset.vy +
+              normal_z * (surface->offset.vz - sample.vz)) / normal_y;
 
     sample.vx += 64;
-    height_x = (nx * (surface->offset.vx - sample.vx) +
-                ny * surface->offset.vy +
-                nz * (surface->offset.vz - sample.vz)) / ny;
+    height_x = (normal_x * (surface->offset.vx - sample.vx) +
+                normal_y * surface->offset.vy +
+                normal_z * (surface->offset.vz - sample.vz)) / normal_y;
 
     sample.vx -= 64;
     sample.vz += 64;
-    height_z = (nx * (surface->offset.vx - sample.vx) +
-                ny * surface->offset.vy +
-                nz * (surface->offset.vz - sample.vz)) / ny;
+    height_z = (normal_x * (surface->offset.vx - sample.vx) +
+                normal_y * surface->offset.vy +
+                normal_z * (surface->offset.vz - sample.vz)) / normal_y;
 
     angle_x = (ratan2(height_x - height, 64) << 20) >> 20;
     angle_z = ratan2(height_z - height, 64) << 20;
@@ -6971,14 +7163,14 @@ unsigned int func_80070804(FreeSurfaceMotionState *surface)
 }
 
 // FUNCTION: FREE.BIN:0x80070A7C
-int func_80070A7C(FreeSurfaceMotionState *surface, int heading)
+int FreeCalculateSlopeAlongHeading(FreeSurfaceMotionState *surface, int heading)
 {
     SVECTOR sample;
     SVECTOR relative;
     int normal_y;
     int normal_x;
     int normal_z;
-    FreeRenderEntry *entry;
+    FreeRenderEntry *render_entry;
     int first_height;
     int second_height;
     int angle;
@@ -6986,11 +7178,11 @@ int func_80070A7C(FreeSurfaceMotionState *surface, int heading)
     normal_y = surface->normal[1];
     normal_x = surface->normal[0];
     normal_z = surface->normal[2];
-    entry = &D_800A39A0[surface->surface];
+    render_entry = &gFreeRenderEntries[surface->surface];
     memset_800449E8((unsigned char *)&relative, 0, sizeof(relative));
-    relative.vx = surface->x - ((int *)entry->unknown_00)[0];
+    relative.vx = surface->x - ((int *)render_entry->unknown_00)[0];
     relative.vy = 0;
-    relative.vz = surface->z - ((int *)entry->unknown_00)[2];
+    relative.vz = surface->z - ((int *)render_entry->unknown_00)[2];
     sample = relative;
     normal_y = normal_y ? normal_y : 1;
     first_height = (normal_x * (surface->offset.vx - sample.vx) +
@@ -7006,26 +7198,26 @@ int func_80070A7C(FreeSurfaceMotionState *surface, int heading)
 }
 
 // FUNCTION: FREE.BIN:0x80070C9C
-int func_80070C9C(FreeObject *player, FreeSurfaceMotionState *previous, FreeSurfaceMotionState *next)
+int FreeCheckSurfaceTransition(FreeObject *player, FreeSurfaceMotionState *previous_surface_motion_state, FreeSurfaceMotionState *next_surface_motion_state)
 {
-    int result = 0;
-    VECTOR *end = (VECTOR *)&next->x;
+    int surface_result = 0;
+    VECTOR *end_vector = (VECTOR *)&next_surface_motion_state->x;
     FreeSurfaceMotionState *surface = &((FreeSurfaceMotionPlayer *)player)->alternate_surface;
-    int entry_index = previous->surface;
-    VECTOR *start;
-    int previous_state = previous->word_50;
-    FreeRenderEntry *entry = &D_800A39A0[entry_index];
+    int entry_index = previous_surface_motion_state->surface;
+    VECTOR *start_vector;
+    int previous_state = previous_surface_motion_state->word_50;
+    FreeRenderEntry *render_entry = &gFreeRenderEntries[entry_index];
     int clearance = ((FreePlayerReset *)player)->word_4900;
     int tolerance;
     int height;
-    int i;
+    int neighbor_index;
     int low;
 
-    next->word_50 = 0;
+    next_surface_motion_state->word_50 = 0;
     surface->y = 0x800;
     surface->surface = -1;
     surface->mode = 2;
-    tolerance = D_800A2A20;
+    tolerance = gFreeCoursePointTolerance;
     surface->kind = 0;
     surface->x = 0;
     surface->z = 0;
@@ -7033,75 +7225,75 @@ int func_80070C9C(FreeObject *player, FreeSurfaceMotionState *previous, FreeSurf
     surface->word_18 = 0;
     surface->word_54 = 0;
     surface->word_50 = 0;
-    height = func_8006E9B8(end, entry_index, surface, 1);
-    start = (VECTOR *)&previous->x;
+    height = func_8006E9B8(end_vector, entry_index, surface, 1);
+    start_vector = (VECTOR *)&previous_surface_motion_state->x;
     if (surface->surface < 0) {
-        for (i = 0; i < 3; i++) {
-            if (entry->related[i] >= 0) {
-                height = func_8006E9B8(end, entry->related[i], surface, 1);
+        for (neighbor_index = 0; neighbor_index < 3; neighbor_index++) {
+            if (render_entry->related[neighbor_index] >= 0) {
+                height = func_8006E9B8(end_vector, render_entry->related[neighbor_index], surface, 1);
                 if (surface->surface >= 0) {
                     break;
                 }
             }
         }
         if (surface->surface < 0) {
-            return result;
+            return surface_result;
         }
     }
-    if (surface->height < next->height) {
-        low = end->vy;
-        if (next->height < low) {
-            low = next->height;
+    if (surface->height < next_surface_motion_state->height) {
+        low = end_vector->vy;
+        if (next_surface_motion_state->height < low) {
+            low = next_surface_motion_state->height;
         }
-        if (previous_state == -2 || start->vy < height) {
+        if (previous_state == -2 || start_vector->vy < height) {
             surface->word_18 = -1;
-            next->word_50 = -2;
+            next_surface_motion_state->word_50 = -2;
         } else if (low - clearance > height + tolerance) {
-            next->word_50 = -1;
-        } else if (previous->word_50 == 0) {
-            result = func_8006F8C4(player, start, end, entry_index, 1);
+            next_surface_motion_state->word_50 = -1;
+        } else if (previous_surface_motion_state->word_50 == 0) {
+            surface_result = FreeCheckEntryCollision(player, start_vector, end_vector, entry_index, 1);
         } else {
-            if (height + tolerance < start->vy - clearance) {
-                result = -1;
+            if (height + tolerance < start_vector->vy - clearance) {
+                surface_result = -1;
                 ((FreePlayerReset *)player)->vector_48e8.vx = 0;
                 ((FreePlayerReset *)player)->vector_48e8.vy = 0;
                 ((FreePlayerReset *)player)->vector_48e8.vz = 0;
             }
-            next->word_50 = -1;
+            next_surface_motion_state->word_50 = -1;
         }
     } else {
-        next->word_50 = -2;
+        next_surface_motion_state->word_50 = -2;
     }
-    return result;
+    return surface_result;
 }
 
 // FUNCTION: FREE.BIN:0x80070EE8
-int func_80070EE8(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection)
+int FreeProjectOntoSegment(VECTOR *start_vector, VECTOR *end_vector, VECTOR *position, VECTOR *projection)
 {
     VECTOR segment;
-    VECTOR offset;
+    VECTOR vector_offset;
     VECTOR squares;
     long heading;
     long point_heading;
     long length;
     long distance;
-    int result;
+    int projection_status;
     int x;
     int z;
 
-    memset_800449E8((unsigned char *)&offset, 0, sizeof(VECTOR));
-    offset.vx = end->vx - start->vx;
-    offset.vy = end->vy - start->vy;
-    offset.vz = end->vz - start->vz;
-    segment = offset;
+    memset_800449E8((unsigned char *)&vector_offset, 0, sizeof(VECTOR));
+    vector_offset.vx = end_vector->vx - start_vector->vx;
+    vector_offset.vy = end_vector->vy - start_vector->vy;
+    vector_offset.vz = end_vector->vz - start_vector->vz;
+    segment = vector_offset;
     memset_800449E8((unsigned char *)&squares, 0, sizeof(VECTOR));
-    squares.vx = position->vx - start->vx;
-    squares.vy = position->vy - start->vy;
-    squares.vz = position->vz - start->vz;
-    offset = squares;
-    result = 0;
+    squares.vx = position->vx - start_vector->vx;
+    squares.vy = position->vy - start_vector->vy;
+    squares.vz = position->vz - start_vector->vz;
+    vector_offset = squares;
+    projection_status = 0;
     heading = ratan2(segment.vx, segment.vz);
-    point_heading = ratan2(offset.vx, offset.vz);
+    point_heading = ratan2(vector_offset.vx, vector_offset.vz);
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
         "lwc2 $10, 4(%0)\n\t"
@@ -7125,7 +7317,7 @@ int func_80070EE8(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         "swc2 $25, 0(%1)\n\t"
         "swc2 $26, 4(%1)\n\t"
         "swc2 $27, 8(%1)"
-        : : "r" (&offset), "r" (&squares) : "memory");
+        : : "r" (&vector_offset), "r" (&squares) : "memory");
     distance = SquareRoot0(squares.vx + squares.vz);
     distance = distance * (rcos(point_heading - heading) >> 6) >> 6;
     if (distance > 0 && distance < length) {
@@ -7133,22 +7325,22 @@ int func_80070EE8(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
             if (projection != 0) {
                 x = distance * rsin(heading) >> 12;
                 z = distance * rcos(heading) >> 12;
-                projection->vx = start->vx + x;
-                projection->vz = start->vz + z;
+                projection->vx = start_vector->vx + x;
+                projection->vz = start_vector->vz + z;
             }
         } while (0);
-        result = 3;
+        projection_status = 3;
     }
-    return result;
+    return projection_status;
 }
 
 // FUNCTION: FREE.BIN:0x80071144
-int func_80071144(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed)
+int FreeComputeProjectedHeading(VECTOR *start_vector, VECTOR *end_vector, VECTOR *position, VECTOR *projection, int speed)
 {
     VECTOR segment;
-    VECTOR offset;
+    VECTOR vector_offset;
     VECTOR squares;
-    VECTOR *offset_ptr = &offset;
+    VECTOR *offset_ptr = &vector_offset;
     long heading;
     long point_heading;
     long length;
@@ -7158,17 +7350,17 @@ int func_80071144(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
     int z;
 
     memset_800449E8((unsigned char *)offset_ptr, 0, sizeof(VECTOR));
-    offset.vx = end->vx - start->vx;
-    offset.vy = end->vy - start->vy;
-    offset.vz = end->vz - start->vz;
-    segment = offset;
+    vector_offset.vx = end_vector->vx - start_vector->vx;
+    vector_offset.vy = end_vector->vy - start_vector->vy;
+    vector_offset.vz = end_vector->vz - start_vector->vz;
+    segment = vector_offset;
     memset_800449E8((unsigned char *)&squares, 0, sizeof(VECTOR));
-    squares.vx = position->vx - start->vx;
-    squares.vy = position->vy - start->vy;
-    squares.vz = position->vz - start->vz;
-    offset = squares;
+    squares.vx = position->vx - start_vector->vx;
+    squares.vy = position->vy - start_vector->vy;
+    squares.vz = position->vz - start_vector->vz;
+    vector_offset = squares;
     heading = ratan2(segment.vx, segment.vz);
-    point_heading = ratan2(offset.vx, offset.vz);
+    point_heading = ratan2(vector_offset.vx, vector_offset.vz);
     advance = (speed >> 4) / 30;
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
@@ -7195,8 +7387,8 @@ int func_80071144(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
     distance = distance * (rcos(point_heading - heading) >> 6) >> 6;
     distance += advance;
     if (distance <= 0) {
-        projection->vx = start->vx;
-        projection->vz = start->vz;
+        projection->vx = start_vector->vx;
+        projection->vz = start_vector->vz;
     } else {
         if (distance < length) {
             x = advance * rsin(heading) >> 12;
@@ -7204,69 +7396,69 @@ int func_80071144(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
             projection->vx = position->vx + x;
             projection->vz = position->vz + z;
         } else {
-            projection->vx = end->vx;
-            projection->vz = end->vz;
+            projection->vx = end_vector->vx;
+            projection->vz = end_vector->vz;
         }
     }
     return heading;
 }
 
 // FUNCTION: FREE.BIN:0x80071400
-void func_80071400(unsigned char *scene, FreeGeometryHeader *geometry)
+void FreeBindCourseGeometry(unsigned char *scene, FreeGeometryHeader *geometry)
 {
-    D_800A39A0 = (FreeRenderEntry *)(scene + 8);
-    D_800A2A38 = (unsigned char *)geometry + geometry->offset_08;
-    D_800A2A3C = (unsigned char *)geometry + geometry->offset_0c;
-    D_800A2A40 = geometry->count_04;
-    D_800A2A44 = geometry->count_06;
+    gFreeRenderEntries = (FreeRenderEntry *)(scene + 8);
+    gFreeCourseVertices = (FreeBoundaryPoint *)((unsigned char *)geometry + geometry->offset_08);
+    gFreeCourseEdges = (FreeBoundaryEdge *)((unsigned char *)geometry + geometry->offset_0c);
+    gFreeCourseVertexCount = geometry->count_04;
+    gFreeCourseEdgeCount = geometry->count_06;
 }
 
 // FUNCTION: FREE.BIN:0x8007144C
-void func_8007144C(void)
+void FreeResetCourseCollision(void)
 {
-    int i;
-    FreeCourseRecord *record;
+    int side_index;
+    FreeCourseRecord *course_record;
 
-    i = 0;
-    D_800A2A48 = 0;
-    D_800A2A58 = D_80098774[D_800A3C14[10]];
-    record = D_800A2A58;
+    side_index = 0;
+    gFreeCollisionCooldown = 0;
+    gFreeCourseStatus = gFreeCourseStatusTable[gFreeSelection[10]];
+    course_record = gFreeCourseStatus;
     do {
-        i++;
-        record->active = ~record->value >> 31;
-        record++;
-    } while (i < 2);
-    D_800A2A4C = 0;
-    D_800A2A50 = -1;
-    D_800A2A54 = 0;
-    D_800A3BC8 = 0;
-    switch (D_800A3C14[10]) {
+        side_index++;
+        course_record->active = ~course_record->value >> 31;
+        course_record++;
+    } while (side_index < 2);
+    gFreeCollisionState = 0;
+    gFreeLastCollisionIndex = -1;
+    gFreeCollisionFlags = 0;
+    gFreePlayerHeading = 0;
+    switch (gFreeSelection[10]) {
     case 0:
-        D_800A3BD8 = 1;
-        D_800A3BE8 = 1;
+        gFreeFirstCourseTrigger = 1;
+        gFreeSecondCourseTrigger = 1;
         break;
     case 1:
-        D_800A3BD8 = 1;
-        D_800A3BE8 = 4;
+        gFreeFirstCourseTrigger = 1;
+        gFreeSecondCourseTrigger = 4;
         break;
     case 10:
-        D_800A3BD8 = 3;
-        D_800A3BE8 = 3;
+        gFreeFirstCourseTrigger = 3;
+        gFreeSecondCourseTrigger = 3;
         break;
     case 14:
-        D_800A3BD8 = 76;
-        D_800A3BE8 = 76;
+        gFreeFirstCourseTrigger = 76;
+        gFreeSecondCourseTrigger = 76;
         break;
     default:
-        D_800A3BD8 = 1;
-        D_800A3BE8 = 4;
+        gFreeFirstCourseTrigger = 1;
+        gFreeSecondCourseTrigger = 4;
         break;
     }
-    func_80072918();
+    FreeClearCollisionCache();
 }
 
 // FUNCTION: FREE.BIN:0x800721EC
-int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
+int FreeMeasureSegmentOffset(FreeObject *player, VECTOR *start_vector, VECTOR *end_vector,
                    VECTOR *position, unsigned int surface)
 {
     VECTOR from_start;
@@ -7291,9 +7483,9 @@ int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
     int angle_scale;
 
     memset_800449E8((unsigned char *)&response, 0, sizeof(response));
-    response.vx = end->vx - start->vx;
+    response.vx = end_vector->vx - start_vector->vx;
     response.vy = 0;
-    response.vz = end->vz - start->vz;
+    response.vz = end_vector->vz - start_vector->vz;
     segment = response;
     memset_800449E8((unsigned char *)&normal, 0, sizeof(normal));
     sign = -1;
@@ -7308,7 +7500,7 @@ int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
     switch (surface) {
     case 0x39:
         limit = 0x300;
-        if (D_800A3C14[10] == 9) {
+        if (gFreeSelection[10] == 9) {
             limit = 0x200;
             radius = 0x200;
             surface = 1;
@@ -7321,13 +7513,13 @@ int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
         limit = 0x100;
         radius = 0x100;
         height -= 0xd00;
-        if (D_800A3C14[10] == 9) surface = 1;
+        if (gFreeSelection[10] == 9) surface = 1;
         break;
     case 0x3b:
         limit = 0x600;
         radius = 0x300;
         height -= 0x2800;
-        if (D_800A3C14[10] == 9) surface = 1;
+        if (gFreeSelection[10] == 9) surface = 1;
         break;
     case 0x3c:
         limit = 0x80;
@@ -7337,14 +7529,14 @@ int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
     default:
         goto done;
     }
-    max_height = start->vy;
-    if (max_height < end->vy) max_height = end->vy;
+    max_height = start_vector->vy;
+    if (max_height < end_vector->vy) max_height = end_vector->vy;
     length = 0;
     if (max_height < height) {
         distance = limit + 1;
     } else {
-        distance = squares.vx * (position->vx - start->vx) +
-                   squares.vz * (position->vz - start->vz);
+        distance = squares.vx * (position->vx - start_vector->vx) +
+                   squares.vz * (position->vz - start_vector->vz);
         if (distance < 0) {
             sign = 1;
             distance = -distance;
@@ -7363,21 +7555,21 @@ int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
         if (length != 0) distance /= length;
     }
     if (distance > limit || length == 0) goto done;
-    from_start.vx = position->vx - start->vx;
+    from_start.vx = position->vx - start_vector->vx;
     from_start.vy = 0;
-    from_start.vz = position->vz - start->vz;
-    from_end.vx = position->vx - end->vx;
+    from_start.vz = position->vz - start_vector->vz;
+    from_end.vx = position->vx - end_vector->vx;
     from_end.vy = 0;
-    from_end.vz = position->vz - end->vz;
+    from_end.vz = position->vz - end_vector->vz;
     length = segment.vx * from_start.vx + segment.vz * from_start.vz;
     second_dot = segment.vx * from_end.vx + segment.vz * from_end.vz;
     initial_distance = distance;
     if ((length > 0 && second_dot > 0) ||
         (length < 0 && second_dot < 0)) {
-        squares.vx = position->vx - end->vx;
-        squares.vz = position->vz - end->vz;
-        distance = squares.vx * (position->vx - end->vx) +
-                   squares.vz * (position->vz - end->vz);
+        squares.vx = position->vx - end_vector->vx;
+        squares.vz = position->vz - end_vector->vz;
+        distance = squares.vx * (position->vx - end_vector->vx) +
+                   squares.vz * (position->vz - end_vector->vz);
         distance = distance < 0 ? -distance : distance;
         __asm__ volatile (
             "lwc2 $9, 0(%0)\n\t"
@@ -7393,10 +7585,10 @@ int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
         if (length != 0) distance /= length;
     }
     if (distance > limit) goto done;
-    squares.vx = position->vx - start->vx;
-    squares.vz = position->vz - start->vz;
-    start_distance = squares.vx * (position->vx - start->vx) +
-                squares.vz * (position->vz - start->vz);
+    squares.vx = position->vx - start_vector->vx;
+    squares.vz = position->vz - start_vector->vz;
+    start_distance = squares.vx * (position->vx - start_vector->vx) +
+                squares.vz * (position->vz - start_vector->vz);
     start_distance = start_distance < 0 ? -start_distance : start_distance;
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
@@ -7434,44 +7626,44 @@ int func_800721EC(FreeObject *player, VECTOR *start, VECTOR *end,
             length = angle_scale / 1024 + 15;
         }
         if (surface != 0x3c) {
-            D_800A3BC8 = length;
+            gFreePlayerHeading = length;
             func_800730A0(player, &segment, &response, surface);
-            D_800A3BC8 = 0;
+            gFreePlayerHeading = 0;
         }
-    } else if (start_distance > limit && D_800A3C14[10] != 8) {
+    } else if (start_distance > limit && gFreeSelection[10] != 8) {
         sample = 31;
     }
     if (sample >= 0 && muted == 0) {
-        func_80016860(sample, player->unknown_4918[7]);
+        QueueSample(sample, player->unknown_4918[7]);
     }
 done:
     return result;
 }
 
 // FUNCTION: FREE.BIN:0x80072918
-void func_80072918(void)
+void FreeClearCollisionCache(void)
 {
     int *entry;
-    int i;
+    int cache_index;
     int empty;
 
-    D_800A2A5C = 0;
+    gFreeCollisionCacheCount = 0;
     empty = -1;
-    i = 63;
-    entry = &D_800A2A60[63];
+    cache_index = 63;
+    entry = &gFreeCollisionCache[63];
     do {
         *entry = empty;
-        i--;
+        cache_index--;
         entry--;
-    } while (i >= 0);
+    } while (cache_index >= 0);
 }
 
 // FUNCTION: FREE.BIN:0x80072948
-int func_80072948(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+int FreeIntersectBoundedEdges(SVECTOR *start_vector, SVECTOR *end_vector, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection)
 {
     SVECTOR maximum, minimum;
-    int dz, negative_dx, offset;
+    int delta_z, negative_dx, offset;
     int side_start, side_end;
 
     maximum.vx = edge_end->vx;
@@ -7490,71 +7682,71 @@ int func_80072948(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
     if (minimum.vz > edge_start->vz)
         minimum.vz = edge_start->vz;
 
-    dz = edge_end->vz - edge_start->vz;
+    delta_z = edge_end->vz - edge_start->vz;
     negative_dx = edge_start->vx - edge_end->vx;
-    offset = -(dz * edge_start->vx + negative_dx * edge_start->vz);
-    side_start = dz * start->vx + negative_dx * start->vz + offset;
-    side_end = dz * end->vx + negative_dx * end->vz + offset;
-    return func_80093778(start, end, side_start, side_end, &maximum, &minimum, intersection);
+    offset = -(delta_z * edge_start->vx + negative_dx * edge_start->vz);
+    side_start = delta_z * start_vector->vx + negative_dx * start_vector->vz + offset;
+    side_end = delta_z * end_vector->vx + negative_dx * end_vector->vz + offset;
+    return func_80093778(start_vector, end_vector, side_start, side_end, &maximum, &minimum, intersection);
 }
 
 // FUNCTION: FREE.BIN:0x80072AAC
-int func_80072AAC(VECTOR *start, VECTOR *end, VECTOR *edge_start,
+int FreeIntersectWorldEdges(VECTOR *start_vector, VECTOR *end_vector, VECTOR *edge_start,
                   VECTOR *edge_end, VECTOR *intersection)
 {
     long min_x, max_x, min_z, max_z;
     long edge_min_x, edge_max_x, edge_min_z, edge_max_z;
-    long first, second;
-    long dz, negative_dx, numerator, denominator, side_end;
+    long first_coordinate, second_coordinate;
+    long delta_z, negative_dx, numerator, denominator, side_end;
     long x, z;
     long base_x, edge_dz, side_start;
-    int result = 0;
+    int intersection_status = 0;
 
-    first = start->vx;
-    second = end->vx;
-    if (second < first) {
-        min_x = second;
-        max_x = first;
+    first_coordinate = start_vector->vx;
+    second_coordinate = end_vector->vx;
+    if (second_coordinate < first_coordinate) {
+        min_x = second_coordinate;
+        max_x = first_coordinate;
     } else {
-        min_x = first;
-        max_x = second;
+        min_x = first_coordinate;
+        max_x = second_coordinate;
     }
-    first = start->vz;
-    second = end->vz;
-    if (second < first) {
-        min_z = second;
-        max_z = first;
+    first_coordinate = start_vector->vz;
+    second_coordinate = end_vector->vz;
+    if (second_coordinate < first_coordinate) {
+        min_z = second_coordinate;
+        max_z = first_coordinate;
     } else {
-        min_z = first;
-        max_z = second;
+        min_z = first_coordinate;
+        max_z = second_coordinate;
     }
-    first = edge_start->vx;
-    second = edge_end->vx;
-    if (second < first) {
-        edge_min_x = second;
-        edge_max_x = first;
+    first_coordinate = edge_start->vx;
+    second_coordinate = edge_end->vx;
+    if (second_coordinate < first_coordinate) {
+        edge_min_x = second_coordinate;
+        edge_max_x = first_coordinate;
     } else {
-        edge_min_x = first;
-        edge_max_x = second;
+        edge_min_x = first_coordinate;
+        edge_max_x = second_coordinate;
     }
-    first = edge_start->vz;
-    second = edge_end->vz;
-    if (second < first) {
-        edge_min_z = second;
-        edge_max_z = first;
+    first_coordinate = edge_start->vz;
+    second_coordinate = edge_end->vz;
+    if (second_coordinate < first_coordinate) {
+        edge_min_z = second_coordinate;
+        edge_max_z = first_coordinate;
     } else {
-        edge_min_z = first;
-        edge_max_z = second;
+        edge_min_z = first_coordinate;
+        edge_max_z = second_coordinate;
     }
     if (min_x <= edge_max_x && edge_min_x <= max_x &&
         min_z <= edge_max_z && edge_min_z <= max_z) {
-        negative_dx = start->vx - end->vx;
-        dz = end->vz - start->vz;
+        negative_dx = start_vector->vx - end_vector->vx;
+        delta_z = end_vector->vz - start_vector->vz;
         base_x = edge_start->vx;
-        numerator = dz * (start->vx - base_x) +
-                    negative_dx * (start->vz - edge_start->vz);
+        numerator = delta_z * (start_vector->vx - base_x) +
+                    negative_dx * (start_vector->vz - edge_start->vz);
         edge_dz = edge_end->vz - edge_start->vz;
-        denominator = dz * (edge_end->vx - base_x) + negative_dx * edge_dz;
+        denominator = delta_z * (edge_end->vx - base_x) + negative_dx * edge_dz;
         if (denominator != 0) {
             x = (edge_end->vx - base_x) * numerator / denominator;
             z = edge_dz * numerator / denominator;
@@ -7567,78 +7759,78 @@ int func_80072AAC(VECTOR *start, VECTOR *end, VECTOR *edge_start,
             if (min_x <= numerator && numerator <= max_x && min_z <= z && z <= max_z &&
                 edge_min_x <= numerator && numerator <= edge_max_x &&
                 edge_min_z <= z && z <= edge_max_z) {
-                side_end = dz * (edge_end->vx - start->vx) +
-                           negative_dx * (edge_end->vz - start->vz);
+                side_end = delta_z * (edge_end->vx - start_vector->vx) +
+                           negative_dx * (edge_end->vz - start_vector->vz);
                 if ((side_start > 0 && side_end <= 0) ||
                     (side_start >= 0 && side_end < 0)) {
-                    result = -1;
+                    intersection_status = -1;
                 } else {
-                    result = -2;
+                    intersection_status = -2;
                 }
             }
         }
     }
-    return result;
+    return intersection_status;
 }
 
 // FUNCTION: FREE.BIN:0x80072DA0
-int func_80072DA0(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+int FreeIntersectShortEdges(SVECTOR *start_vector, SVECTOR *end_vector, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection)
 {
     int min_x, max_x, min_z, max_z;
     int edge_min_x, edge_max_x, edge_min_z, edge_max_z;
-    int first, second;
-    int dz, negative_dx, numerator, denominator, side_end;
+    int first_coordinate, second_coordinate;
+    int delta_z, negative_dx, numerator, denominator, side_end;
     int x, z;
     short base_x;
     int edge_dz, side_start;
-    int result = 0;
+    int intersection_status = 0;
 
-    first = start->vx;
-    second = end->vx;
-    if (second < first) {
-        min_x = second;
-        max_x = first;
+    first_coordinate = start_vector->vx;
+    second_coordinate = end_vector->vx;
+    if (second_coordinate < first_coordinate) {
+        min_x = second_coordinate;
+        max_x = first_coordinate;
     } else {
-        min_x = first;
-        max_x = second;
+        min_x = first_coordinate;
+        max_x = second_coordinate;
     }
-    first = start->vz;
-    second = end->vz;
-    if (second < first) {
-        min_z = second;
-        max_z = first;
+    first_coordinate = start_vector->vz;
+    second_coordinate = end_vector->vz;
+    if (second_coordinate < first_coordinate) {
+        min_z = second_coordinate;
+        max_z = first_coordinate;
     } else {
-        min_z = first;
-        max_z = second;
+        min_z = first_coordinate;
+        max_z = second_coordinate;
     }
-    first = edge_start->vx;
-    second = edge_end->vx;
-    if (second < first) {
-        edge_min_x = second;
-        edge_max_x = first;
+    first_coordinate = edge_start->vx;
+    second_coordinate = edge_end->vx;
+    if (second_coordinate < first_coordinate) {
+        edge_min_x = second_coordinate;
+        edge_max_x = first_coordinate;
     } else {
-        edge_min_x = first;
-        edge_max_x = second;
+        edge_min_x = first_coordinate;
+        edge_max_x = second_coordinate;
     }
-    first = edge_start->vz;
-    second = edge_end->vz;
-    if (second < first) {
-        edge_min_z = second;
-        edge_max_z = first;
+    first_coordinate = edge_start->vz;
+    second_coordinate = edge_end->vz;
+    if (second_coordinate < first_coordinate) {
+        edge_min_z = second_coordinate;
+        edge_max_z = first_coordinate;
     } else {
-        edge_min_z = first;
-        edge_max_z = second;
+        edge_min_z = first_coordinate;
+        edge_max_z = second_coordinate;
     }
     if (min_x <= edge_max_x && edge_min_x <= max_x &&
         min_z <= edge_max_z && edge_min_z <= max_z) {
-        negative_dx = start->vx - end->vx;
-        dz = end->vz - start->vz;
+        negative_dx = start_vector->vx - end_vector->vx;
+        delta_z = end_vector->vz - start_vector->vz;
         base_x = edge_start->vx;
-        numerator = dz * (start->vx - base_x) +
-                    negative_dx * (start->vz - edge_start->vz);
+        numerator = delta_z * (start_vector->vx - base_x) +
+                    negative_dx * (start_vector->vz - edge_start->vz);
         edge_dz = edge_end->vz - edge_start->vz;
-        denominator = dz * (edge_end->vx - base_x) + negative_dx * edge_dz;
+        denominator = delta_z * (edge_end->vx - base_x) + negative_dx * edge_dz;
         if (denominator != 0) {
             x = (edge_end->vx - base_x) * numerator / denominator;
             z = edge_dz * numerator / denominator;
@@ -7652,22 +7844,22 @@ int func_80072DA0(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
             if (min_x <= numerator && numerator <= max_x && min_z <= denominator && denominator <= max_z &&
                 edge_min_x <= numerator && numerator <= edge_max_x &&
                 edge_min_z <= denominator && denominator <= edge_max_z) {
-                side_end = dz * (edge_end->vx - start->vx) +
-                           negative_dx * (edge_end->vz - start->vz);
+                side_end = delta_z * (edge_end->vx - start_vector->vx) +
+                           negative_dx * (edge_end->vz - start_vector->vz);
                 if ((side_start > 0 && side_end <= 0) ||
                     (side_start >= 0 && side_end < 0)) {
-                    result = -1;
+                    intersection_status = -1;
                 } else {
-                    result = -2;
+                    intersection_status = -2;
                 }
             }
         }
     }
-    return result;
+    return intersection_status;
 }
 
 // FUNCTION: FREE.BIN:0x80073A08
-void func_80073A08(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface)
+void FreeDeflectPlayerVelocity(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int surface)
 {
     short secondary_view;
     int edge_heading;
@@ -7710,12 +7902,12 @@ void func_80073A08(FreeObject *player, SVECTOR *movement, SVECTOR *edge, int sur
     }
     ((FreeEdgeMotionView *)player)->collision = -1;
     if (secondary_view <= 0) {
-        D_800A2A50 = 0;
+        gFreeLastCollisionIndex = 0;
     }
 }
 
 // FUNCTION: FREE.BIN:0x80073B68
-void func_80073B68(FreeTransitionPlayer *first, FreeTransitionPlayer *second, int mode)
+void FreeRunPlayerSequence(FreeTransitionPlayer *first_player, FreeTransitionPlayer *second_player, int sequence_mode)
 {
     unsigned int held = 0;
     unsigned int other = 0;
@@ -7725,115 +7917,115 @@ void func_80073B68(FreeTransitionPlayer *first, FreeTransitionPlayer *second, in
     int x, z;
     long speed;
 
-    func_8007B250(first->effects);
-    if (second != 0) func_8007B250(second->effects);
-    if (mode == 4) {
+    FreeResetTrail(first_player->effects);
+    if (second_player != 0) FreeResetTrail(second_player->effects);
+    if (sequence_mode == 4) {
         animation = 0x60;
         frame = 0;
         do {
             previous = held;
             previous_other = other;
-            func_8005B98C();
-            held = func_8007621C();
-            other = func_800762D0(held);
-            first->buttons = held;
-            if (((held ^ previous) & held & D_8009DE3A) != 0 ||
-                ((other ^ previous_other) & other & D_8009DE3A) != 0) break;
-            if (((held ^ previous) & held & ((unsigned int)D_8009DE32 << 16)) != 0)
-                D_800A3BF4 = ~D_800A3BF4;
-            func_8007403C(first, animation, 1, 0);
-            if (second != 0) func_8007403C(second, animation, 1, 0);
-            func_8005D4BC(mode, mode, 0);
+            FreeBeginRenderFrame();
+            held = FreeReadBothControllers();
+            other = FreeIgnoreButtons(held);
+            first_player->buttons = held;
+            if (((held ^ previous) & held & gFreeStartMask) != 0 ||
+                ((other ^ previous_other) & other & gFreeStartMask) != 0) break;
+            if (((held ^ previous) & held & ((unsigned int)gFreeR1Mask << 16)) != 0)
+                gFreeRunFrameOrTime = ~gFreeRunFrameOrTime;
+            FreeStepPlayerSequence(first_player, animation, 1, 0);
+            if (second_player != 0) FreeStepPlayerSequence(second_player, animation, 1, 0);
+            FreeRenderGameplayFrame(sequence_mode, sequence_mode, 0);
             frame++;
         } while (frame < 60);
-        func_80016860(16, 128);
-        func_8006A9FC(1);
-        first->reset_7c8 = 0;
+        QueueSample(16, 128);
+        FreeQueueAvailableVoice(1);
+        first_player->reset_7c8 = 0;
         frame = 0;
         do {
             previous = held;
-            func_8005B98C();
-            held = func_8007621C();
-            func_800762D0(held);
-            first->buttons = held;
-            if (((held ^ previous) & held & ((unsigned int)D_8009DE32 << 16)) != 0)
-                D_800A3BF4 = ~D_800A3BF4;
+            FreeBeginRenderFrame();
+            held = FreeReadBothControllers();
+            FreeIgnoreButtons(held);
+            first_player->buttons = held;
+            if (((held ^ previous) & held & ((unsigned int)gFreeR1Mask << 16)) != 0)
+                gFreeRunFrameOrTime = ~gFreeRunFrameOrTime;
             animation = 99;
-            if (first->alternate == 0) animation = 97;
-            if (*(int *)(D_800A3C14 + 12) != 3) animation = 97;
-            func_8007403C(first, animation, 1, 0);
-            if (second != 0) {
+            if (first_player->alternate == 0) animation = 97;
+            if (*(int *)(gFreeSelection + 12) != 3) animation = 97;
+            FreeStepPlayerSequence(first_player, animation, 1, 0);
+            if (second_player != 0) {
                 animation = 99;
-                if (second->alternate == 0) animation = 97;
-                if (*(int *)(D_800A3C14 + 12) != 3) animation = 97;
-                func_8007403C(second, animation, 1, 0);
+                if (second_player->alternate == 0) animation = 97;
+                if (*(int *)(gFreeSelection + 12) != 3) animation = 97;
+                FreeStepPlayerSequence(second_player, animation, 1, 0);
             }
-            func_8005D4BC(mode, mode, 0);
+            FreeRenderGameplayFrame(sequence_mode, sequence_mode, 0);
             frame++;
         } while (frame < 30);
         frame = 0;
         do {
             frame++;
-            func_8005B98C();
-            func_8005D4BC(mode, mode, 0);
+            FreeBeginRenderFrame();
+            FreeRenderGameplayFrame(sequence_mode, sequence_mode, 0);
         } while (frame < 8);
-        func_80016860(25, 128);
-        func_8006A9FC(2);
+        QueueSample(25, 128);
+        FreeQueueAvailableVoice(2);
     }
-    func_8008107C(D_800A39D0);
-    func_80094724(&first->rotation);
-    func_8006259C((FreePlayerDirectionalImpulseView *)first, 0);
-    if (second != 0) func_8006259C((FreePlayerDirectionalImpulseView *)second, 0);
+    FreeUpdateCoursePalette(gFreeCoursePaletteIndex);
+    FreeSetRotationAngles(&first_player->rotation);
+    FreeApplyDirectionalForce((FreePlayerDirectionalImpulseView *)first_player, 0);
+    if (second_player != 0) FreeApplyDirectionalForce((FreePlayerDirectionalImpulseView *)second_player, 0);
     frame = 0;
     do {
         previous = held;
-        func_8005B98C();
-        held = func_8007621C();
-        func_800762D0(held);
-        first->buttons = held;
-        if (((held ^ previous) & held & ((unsigned int)D_8009DE32 << 16)) != 0)
-            D_800A3BF4 = ~D_800A3BF4;
+        FreeBeginRenderFrame();
+        held = FreeReadBothControllers();
+        FreeIgnoreButtons(held);
+        first_player->buttons = held;
+        if (((held ^ previous) & held & ((unsigned int)gFreeR1Mask << 16)) != 0)
+            gFreeRunFrameOrTime = ~gFreeRunFrameOrTime;
         if (frame < 20) {
             animation = 100;
-            if (first->alternate == 0) animation = 98;
-            if (*(int *)(D_800A3C14 + 12) != 3) animation = 98;
-            func_8007403C(first, animation, 1, -1);
-            if (second != 0) {
+            if (first_player->alternate == 0) animation = 98;
+            if (*(int *)(gFreeSelection + 12) != 3) animation = 98;
+            FreeStepPlayerSequence(first_player, animation, 1, -1);
+            if (second_player != 0) {
                 animation = 100;
-                if (second->alternate == 0) animation = 98;
-                if (*(int *)(D_800A3C14 + 12) != 3) animation = 98;
-                func_8007403C(second, animation, 1, -1);
+                if (second_player->alternate == 0) animation = 98;
+                if (*(int *)(gFreeSelection + 12) != 3) animation = 98;
+                FreeStepPlayerSequence(second_player, animation, 1, -1);
             }
         } else {
-            func_8007403C(first, first->direction + 36, 1, -1);
-            if (second != 0) func_8007403C(second, second->direction + 36, 1, -1);
+            FreeStepPlayerSequence(first_player, first_player->direction + 36, 1, -1);
+            if (second_player != 0) FreeStepPlayerSequence(second_player, second_player->direction + 36, 1, -1);
         }
-        x = (int)((first->velocity.vx >> 4) / 30) >> 6;
+        x = (int)((first_player->velocity.vx >> 4) / 30) >> 6;
         z = x * x;
-        x = (first->velocity.vz >> 4) / 30 >> 6;
+        x = (first_player->velocity.vz >> 4) / 30 >> 6;
         frame++;
         x = x * x;
         speed = SquareRoot12(z + x);
-        func_8005EA50((FreePlayerHeadingView *)first, speed >> 12);
-        func_8005D4BC(mode, mode, 0);
+        FreeUpdatePlayerSound((FreePlayerHeadingView *)first_player, speed >> 12);
+        FreeRenderGameplayFrame(sequence_mode, sequence_mode, 0);
     } while (frame < 30);
-    func_800761FC();
+    FreeResetInputState();
 }
 
 // FUNCTION: FREE.BIN:0x8007403C
-void func_8007403C(FreeTransitionPlayer *player, int animation, int mode, int extent)
+void FreeStepPlayerSequence(FreeTransitionPlayer *transition_player, int animation, int sequence_mode, int extent)
 {
     FreeSurfaceMotionState query;
-    FreeSurfaceResetView *motion = ((FreeAnimationResetPlayer *)player)->motion;
+    FreeSurfaceResetView *motion = ((FreeAnimationResetPlayer *)transition_player)->motion;
     VECTOR *position;
     int *surface_position;
     int alternate_height;
     int z;
     int value;
 
-    ((FreeAnimationResetPlayer *)player)->motion_x = 0;
-    ((FreeAnimationResetPlayer *)player)->motion_y = 0;
-    ((FreeAnimationResetPlayer *)player)->motion_z = 0;
+    ((FreeAnimationResetPlayer *)transition_player)->motion_x = 0;
+    ((FreeAnimationResetPlayer *)transition_player)->motion_y = 0;
+    ((FreeAnimationResetPlayer *)transition_player)->motion_z = 0;
     query.x = 0;
     query.y = 0x800;
     query.z = 0;
@@ -7843,20 +8035,20 @@ void func_8007403C(FreeTransitionPlayer *player, int animation, int mode, int ex
     query.word_18 = 0;
     query.word_54 = 0;
     query.word_50 = 0;
-    func_80094724(&((FreeAnimationResetPlayer *)player)->rotation);
-    func_80070234((FreeSurfacePlayer *)player);
-    position = (VECTOR *)&((FreeAnimationResetPlayer *)player)->history[0].x;
-    surface_position = &((FreeAnimationResetPlayer *)player)->history[1].x;
+    FreeSetRotationAngles(&((FreeAnimationResetPlayer *)transition_player)->rotation);
+    FreeRefreshPlayerSurface((FreeSurfacePlayer *)transition_player);
+    position = (VECTOR *)&((FreeAnimationResetPlayer *)transition_player)->history[0].x;
+    surface_position = &((FreeAnimationResetPlayer *)transition_player)->history[1].x;
     if (extent == -1) {
-        alternate_height = (((FreeAnimationResetPlayer *)player)->velocity.vx >> 4) / 30 >> 6;
-        z = (((FreeAnimationResetPlayer *)player)->velocity.vz >> 4) / 30 >> 6;
+        alternate_height = (((FreeAnimationResetPlayer *)transition_player)->velocity.vx >> 4) / 30 >> 6;
+        z = (((FreeAnimationResetPlayer *)transition_player)->velocity.vz >> 4) / 30 >> 6;
         value = alternate_height * alternate_height;
         alternate_height = z;
-        ((FreeAnimationResetPlayer *)player)->speed = SquareRoot12(value + alternate_height * alternate_height);
-        func_80061BF0((FreeSurfaceMotionPlayer *)player);
-        func_8006D294((FreeSurfaceMotionPlayer *)player);
+        ((FreeAnimationResetPlayer *)transition_player)->speed = SquareRoot12(value + alternate_height * alternate_height);
+        FreeApplySurfaceDisplacement((FreeSurfaceMotionPlayer *)transition_player);
+        func_8006D294((FreeSurfaceMotionPlayer *)transition_player);
     } else {
-        value = func_8006E9B8(position, ((FreeAnimationResetPlayer *)player)->history[0].surface, &query, 0);
+        value = func_8006E9B8(position, ((FreeAnimationResetPlayer *)transition_player)->history[0].surface, &query, 0);
         query.x = 0;
         query.y = 0x800;
         query.z = 0;
@@ -7866,141 +8058,141 @@ void func_8007403C(FreeTransitionPlayer *player, int animation, int mode, int ex
         query.word_18 = 0;
         query.word_54 = 0;
         query.word_50 = 0;
-        alternate_height = func_8006E9B8(position, ((FreeAnimationResetPlayer *)player)->history[0].surface, &query, 1);
+        alternate_height = func_8006E9B8(position, ((FreeAnimationResetPlayer *)transition_player)->history[0].surface, &query, 1);
         if (query.surface >= 0 && alternate_height < value && position->vy <= alternate_height)
             value = alternate_height;
         position->vy = value;
     }
-    func_800604DC(motion, (int *)position);
-    func_800667FC(&((FreeAnimationResetPlayer *)player)->playback, animation, mode, 0);
-    value = ((FreeAnimationResetPlayer *)player)->alternate_transform.t[1];
-    ((FreeAnimationResetPlayer *)player)->playback.animation.word_4e0 = animation;
-    ((FreeAnimationResetPlayer *)player)->transform = D_80058E20;
-    ((FreeAnimationResetPlayer *)player)->alternate_transform = D_80058E20;
-    RotMatrixY(((FreeAnimationResetPlayer *)player)->rotation.vy, &((FreeAnimationResetPlayer *)player)->transform);
-    RotMatrixX(((FreeAnimationResetPlayer *)player)->alternate_rotation.vx, &((FreeAnimationResetPlayer *)player)->alternate_transform);
-    ((FreeAnimationResetPlayer *)player)->alternate_transform.t[1] = value;
-    ((FreeAnimationResetPlayer *)player)->transform_dirty = 0;
-    ((FreeAnimationResetPlayer *)player)->alternate_dirty = 0;
-    if (((FreeAnimationResetPlayer *)player)->history[0].mode == 0) {
+    FreePushPositionSample(motion, (int *)position);
+    FreeStartAnimation(&((FreeAnimationResetPlayer *)transition_player)->playback, animation, sequence_mode, 0);
+    value = ((FreeAnimationResetPlayer *)transition_player)->alternate_transform.t[1];
+    ((FreeAnimationResetPlayer *)transition_player)->playback.animation.word_4e0 = animation;
+    ((FreeAnimationResetPlayer *)transition_player)->transform = gIdentityMatrix;
+    ((FreeAnimationResetPlayer *)transition_player)->alternate_transform = gIdentityMatrix;
+    RotMatrixY(((FreeAnimationResetPlayer *)transition_player)->rotation.vy, &((FreeAnimationResetPlayer *)transition_player)->transform);
+    RotMatrixX(((FreeAnimationResetPlayer *)transition_player)->alternate_rotation.vx, &((FreeAnimationResetPlayer *)transition_player)->alternate_transform);
+    ((FreeAnimationResetPlayer *)transition_player)->alternate_transform.t[1] = value;
+    ((FreeAnimationResetPlayer *)transition_player)->transform_dirty = 0;
+    ((FreeAnimationResetPlayer *)transition_player)->alternate_dirty = 0;
+    if (((FreeAnimationResetPlayer *)transition_player)->history[0].mode == 0) {
         value = 1;
     } else {
         value = 1;
-        if (((FreeAnimationResetPlayer *)player)->history[0].mode >= 0)
-            value = ((FreeAnimationResetPlayer *)player)->history[0].mode > 2;
+        if (((FreeAnimationResetPlayer *)transition_player)->history[0].mode >= 0)
+            value = ((FreeAnimationResetPlayer *)transition_player)->history[0].mode > 2;
     }
-    func_8007A8A0(((FreeAnimationResetPlayer *)player)->effects, position->vx - surface_position[0],
+    FreeUpdateTrail(((FreeAnimationResetPlayer *)transition_player)->effects, position->vx - surface_position[0],
                   position->vy - surface_position[1], position->vz - surface_position[2], value);
     for (value = 2; value != 0; value--)
-        ((FreeAnimationResetPlayer *)player)->history[value] = ((FreeAnimationResetPlayer *)player)->history[value - 1];
+        ((FreeAnimationResetPlayer *)transition_player)->history[value] = ((FreeAnimationResetPlayer *)transition_player)->history[value - 1];
 }
 
 // FUNCTION: FREE.BIN:0x8007483C
-void func_8007483C(FreeCompletionPlayer *first, FreeCompletionPlayer *second)
+void FreeRunPlayerTransition(FreeCompletionPlayer *first_player, FreeCompletionPlayer *second_player)
 {
     int states[2][5];
-    int i;
-    int j;
+    int state_index;
+    int player_index;
     int *state;
-    FreeCompletionPlayer *player;
+    FreeCompletionPlayer *completion_player;
     unsigned int held, other;
 
-    first->rotation = 0;
-    first->state = 0;
-    if (second != 0) {
-        second->rotation = 0;
-        second->state = 0;
+    first_player->rotation = 0;
+    first_player->state = 0;
+    if (second_player != 0) {
+        second_player->rotation = 0;
+        second_player->state = 0;
     }
-    for (i = 0; i < 2; i++) {
-        states[i][0] = 94;
-        states[i][1] = 95;
-        states[i][4] = 0;
-        states[i][2] = 0;
-        states[i][3] = 1;
+    for (state_index = 0; state_index < 2; state_index++) {
+        states[state_index][0] = 94;
+        states[state_index][1] = 95;
+        states[state_index][4] = 0;
+        states[state_index][2] = 0;
+        states[state_index][3] = 1;
     }
-    first->completion = 0;
-    D_800A3C10 = 0;
-    func_8006A9FC(20);
+    first_player->completion = 0;
+    gFreeSubtractiveIntensity = 0;
+    FreeQueueAvailableVoice(20);
     do {
-        func_8005B98C();
-        held = func_8007621C();
-        other = func_800762D0(held);
-        first->buttons = held;
-        if (second != 0) second->buttons = other;
-        func_8005BBBC(D_800A3BC4, D_800A3C10);
-        for (j = 0; j < 2; j++) {
-            state = states[j];
-            player = (FreeCompletionPlayer *)D_800A39C8[j];
-            if (player->playback.word_4e0 == state[0] + state[4] && player->playback.word_4dc == -1) {
+        FreeBeginRenderFrame();
+        held = FreeReadBothControllers();
+        other = FreeIgnoreButtons(held);
+        first_player->buttons = held;
+        if (second_player != 0) second_player->buttons = other;
+        FreeDrawSubtractiveFade(gFreeActiveOrderingTable, gFreeSubtractiveIntensity);
+        for (player_index = 0; player_index < 2; player_index++) {
+            state = states[player_index];
+            completion_player = (FreeCompletionPlayer *)gFreePlayers[player_index];
+            if (completion_player->playback.word_4e0 == state[0] + state[4] && completion_player->playback.word_4dc == -1) {
                 state[2] = 1;
                 state[3] = 2;
             }
-            player = (FreeCompletionPlayer *)D_800A39C8[j];
-            func_8007403C((FreeTransitionPlayer *)player, state[state[2]] + states[0][4], state[3], 0);
+            completion_player = (FreeCompletionPlayer *)gFreePlayers[player_index];
+            FreeStepPlayerSequence((FreeTransitionPlayer *)completion_player, state[state[2]] + states[0][4], state[3], 0);
         }
-        func_8005F548(2, -1);
-        func_8005EA50((FreePlayerHeadingView *)first, first->view_value);
-        func_8005D4BC(5, 5, -1);
-    } while (first->completion != -2);
+        FreeInitializePlayerHud(2, -1);
+        FreeUpdatePlayerSound((FreePlayerHeadingView *)first_player, first_player->view_value);
+        FreeRenderGameplayFrame(5, 5, -1);
+    } while (first_player->completion != -2);
 }
 
 // FUNCTION: FREE.BIN:0x800749E4
-void func_800749E4(void)
+void FreeResetTransitionCounter(void)
 {
-    D_800A2B60 = 0;
+    gFreeTransitionCounter = 0;
 }
 
 // FUNCTION: FREE.BIN:0x800749F4
-void func_800749F4(GsOT *ot, short x, short y, short width, short height)
+void FreeDrawOverlayPanel(GsOT *ordering_table, short screen_x, short screen_y, short width, short height)
 {
     TILE tile;
-    DR_MODE mode;
+    DR_MODE draw_mode;
 
-    if (D_800987EC) {
-        D_800987EE += 10;
-        if (D_800987EE > 255) {
-            D_800987EE = 255;
-            D_800987EC = 0;
+    if (gFreeOverlayPanelEnabled) {
+        gFreeOverlayPanelPhase += 10;
+        if (gFreeOverlayPanelPhase > 255) {
+            gFreeOverlayPanelPhase = 255;
+            gFreeOverlayPanelEnabled = 0;
         }
     } else {
-        D_800987EE -= 10;
-        if (D_800987EE < 0) {
-            D_800987EE = 0;
-            D_800987EC = -1;
+        gFreeOverlayPanelPhase -= 10;
+        if (gFreeOverlayPanelPhase < 0) {
+            gFreeOverlayPanelPhase = 0;
+            gFreeOverlayPanelEnabled = -1;
         }
     }
 
     ((GsOT_TAG *)&tile)->num = 3;
     tile.code = 0x60;
-    tile.x0 = x;
-    tile.y0 = y;
+    tile.x0 = screen_x;
+    tile.y0 = screen_y;
     tile.w = width;
     tile.h = height;
     tile.code |= 2;
-    tile.r0 = D_800987EE;
-    tile.g0 = D_800987EE;
-    tile.b0 = D_800987EE;
-    *(TILE *)D_80058ACC = tile;
-    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
-    ot->org->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(TILE);
+    tile.r0 = gFreeOverlayPanelPhase;
+    tile.g0 = gFreeOverlayPanelPhase;
+    tile.b0 = gFreeOverlayPanelPhase;
+    *(TILE *)gPacketCursor = tile;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_table->org->p;
+    ordering_table->org->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(TILE);
 
-    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    func_80094DF4(ot->org, &mode);
+    SetDrawMode(&draw_mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    FreeAppendDrawModeCopy(ordering_table->org, &draw_mode);
 }
 
 // FUNCTION: FREE.BIN:0x800754C0
-void func_800754C0(int course)
+void FreeSelectCourseTables(int course)
 {
-    D_800A2B68.entries = D_800987F4[course];
-    D_800A3998 = D_8009A324[course];
+    gFreeCourseStartSelection.entries = (short *)gFreeCourseStartTables[course];
+    gFreeCourseValues = gFreeCourseValueTables[course];
 }
 
 // FUNCTION: FREE.BIN:0x8007550C
-void func_8007550C(void)
+void FreeInitializeCourseTables(void)
 {
     int course = 0;
-    short *base = D_800987F4[0];
+    short *base = (short *)gFreeCourseStartTables[0];
     int offset = 0;
     short *entry;
     short *current;
@@ -8020,23 +8212,23 @@ void func_8007550C(void)
 }
 
 // FUNCTION: FREE.BIN:0x80075568
-void func_80075568(FreeObject *player, short *settings, FreePlaybackRecord *saved)
+void FreeInitializeRunRecord(FreeObject *player, short *settings, FreePlaybackRecord *saved_playback_record)
 {
-    FreePlaybackRecord *record = &((FreePlaybackResetView *)player)->record;
-    int course = D_800A3C14[10];
+    FreePlaybackRecord *playback_record = &((FreePlaybackResetView *)player)->record;
+    int course = gFreeSelection[10];
     short workspace[2];
-    int i;
+    int record_index;
     int offset;
-    int j;
+    int previous_index;
     int *bonuses;
     int *cursor;
     FreePlaybackRecord *row;
 
     ((FreePlaybackResetView *)player)->frame_count = 0;
     ((FreePlaybackResetView *)player)->history_count = 0;
-    bzero((unsigned char *)record, sizeof(*record));
+    bzero((unsigned char *)playback_record, sizeof(*playback_record));
     *(int *)((unsigned char *)player + 0xCC4) = 0;
-    ((FreePlaybackResetView *)player)->record.mode = (int)D_800983E0;
+    ((FreePlaybackResetView *)player)->record.mode = (int)gFreeCourseEffectIndex;
     ((FreePlaybackResetView *)player)->record.course = course;
     ((FreePlaybackResetView *)player)->record.character = settings[0];
     ((FreePlaybackResetView *)player)->record.option = settings[1];
@@ -8044,41 +8236,41 @@ void func_80075568(FreeObject *player, short *settings, FreePlaybackRecord *save
     ((FreePlaybackResetView *)player)->record.value_10 = 0;
     ((FreePlaybackResetView *)player)->record.penalty = 0;
     ((FreePlaybackResetView *)player)->record.word_04 = 0;
-    i = 0;
+    record_index = 0;
     offset = 0x14;
     do {
-        func_80075720((FreeScoreEntry *)((unsigned char *)record + offset));
-        i++;
+        FreeResetRunScore((FreeScoreEntry *)((unsigned char *)playback_record + offset));
+        record_index++;
         offset += 0x34;
-    } while (i < 6);
-    func_80075720(&((FreePlaybackResetView *)player)->current_entry);
-    bonuses = D_800A3998;
-    ((FreePlaybackResetView *)player)->entries = &record->entries[0];
-    i = 0;
+    } while (record_index < 6);
+    FreeResetRunScore(&((FreePlaybackResetView *)player)->current_entry);
+    bonuses = gFreeCourseValues;
+    ((FreePlaybackResetView *)player)->entries = &playback_record->entries[0];
+    record_index = 0;
     do {
-        record->cumulative[i] = 0;
-        j = 0;
-        if (i > 0) {
-            row = (FreePlaybackRecord *)((unsigned char *)record + i * 4);
+        playback_record->cumulative[record_index] = 0;
+        previous_index = 0;
+        if (record_index > 0) {
+            row = (FreePlaybackRecord *)((unsigned char *)playback_record + record_index * 4);
             cursor = bonuses;
             do {
                 row->cumulative[0] += *cursor++;
-                j++;
-            } while (j < i);
+                previous_index++;
+            } while (previous_index < record_index);
         }
-        i++;
-    } while (i < 4);
-    if (saved != 0 && saved->valid != 0 &&
-        saved->course == D_800A3C14[10] &&
-        saved->mode == (int)D_800983E0) {
-        *record = *saved;
+        record_index++;
+    } while (record_index < 4);
+    if (saved_playback_record != 0 && saved_playback_record->valid != 0 &&
+        saved_playback_record->course == gFreeSelection[10] &&
+        saved_playback_record->mode == (int)gFreeCourseEffectIndex) {
+        *playback_record = *saved_playback_record;
     }
 }
 
 // FUNCTION: FREE.BIN:0x80075720
-void func_80075720(FreeScoreEntry *entry)
+void FreeResetRunScore(FreeScoreEntry *score_entry)
 {
-    BpRunScore *run = (BpRunScore *)entry;
+    BpRunScore *run = (BpRunScore *)score_entry;
     BpScore *score = &run->score;
 
     score->move_bonus[0] = 0;
@@ -8107,204 +8299,204 @@ void func_80075720(FreeScoreEntry *entry)
 }
 
 // FUNCTION: FREE.BIN:0x80075784
-int func_80075784(FreePlaybackResetView *player)
+int FreeSavePlaybackRecord(FreePlaybackResetView *player)
 {
-    *D_800A3C04 = player->record;
+    *gFreeSavedPlayback = player->record;
     return sizeof(FreePlaybackRecord);
 }
 
 // FUNCTION: FREE.BIN:0x800757D4
-int func_800757D4(FreePlaybackResetView *player)
+int FreeRestorePlaybackRecord(FreePlaybackResetView *player)
 {
-    player->record = *D_800A3C04;
+    player->record = *gFreeSavedPlayback;
     return sizeof(FreePlaybackRecord);
 }
 
 // FUNCTION: FREE.BIN:0x80075824
-void func_80075824(FreeCameraTransitionPlayer *player, int value, VECTOR *saved)
+void FreeUpdateTimedView(FreeCameraTransitionPlayer *camera_transition_player, int view_timer, VECTOR *saved_vector)
 {
-    FreeCameraModeView *camera = player->camera;
-    unsigned char sound_enabled = player->sound_enabled;
-    int secondary = player->secondary_view;
-    unsigned char sound_mode = player->settings->sound_mode;
-    short *surface = &player->surface;
+    FreeCameraModeView *camera = camera_transition_player->camera;
+    unsigned char sound_enabled = camera_transition_player->sound_enabled;
+    int secondary = camera_transition_player->secondary_view;
+    unsigned char sound_mode = camera_transition_player->settings->sound_mode;
+    short *surface = &camera_transition_player->surface;
 
     if (camera->camera_mode != 3) {
         if (*(short *)camera->unknown_002 == 1 ||
             *(short *)camera->unknown_002 == 5) {
             camera->camera_mode = 3;
         } else {
-            func_80060244((FreeObject *)player, 3);
-            *(int *)((unsigned char *)camera + 0x1A4) = player->surface;
+            func_80060244((FreeObject *)camera_transition_player, 3);
+            *(int *)((unsigned char *)camera + 0x1A4) = camera_transition_player->surface;
         }
-        player->saved_surface = *surface;
-        player->saved_value = *saved;
-        player->motion.vx >>= 1;
-        player->reset_cb0 = 0;
-        player->value_48bc = value;
-        player->reset_7c2 = 0;
-        player->motion.vz >>= 1;
-        if (player->active_4918 != 0) {
-            player->count_cd6++;
+        camera_transition_player->saved_surface = *surface;
+        camera_transition_player->saved_value = *saved_vector;
+        camera_transition_player->motion.vx >>= 1;
+        camera_transition_player->reset_cb0 = 0;
+        camera_transition_player->value_48bc = view_timer;
+        camera_transition_player->reset_7c2 = 0;
+        camera_transition_player->motion.vz >>= 1;
+        if (camera_transition_player->active_4918 != 0) {
+            camera_transition_player->count_cd6++;
         }
         if (secondary == 0 && sound_enabled != 0) {
-            func_8006AA40(28, sound_mode);
+            FreeQueuePlayerVoice(28, sound_mode);
         }
     }
 }
 
 // FUNCTION: FREE.BIN:0x80075E90
-void func_80075E90(FreeFramePlayer *player, int value, int entry)
+void FreeUpdateRespawnState(FreeFramePlayer *frame_player, int recovery_side, int entry)
 {
-    short secondary = player->secondary_view;
-    unsigned char sound_enabled = player->sound_enabled;
+    short secondary = frame_player->secondary_view;
+    unsigned char sound_enabled = frame_player->sound_enabled;
     int frame;
-    int i;
+    int history_index;
 
-    if (entry >= 0 && D_800A2B68.entries[entry * 6] >= 0) {
-        func_80060244((FreeObject *)player, 0);
-        player->rotation.vx = 0;
-        player->rotation.vz = 0;
-        func_80094724(&player->rotation);
-        if (*((signed char *)D_800A2B68.entries + entry * 12 + 5) != 0) {
-            func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
-            func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
-            func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
-            func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+    if (entry >= 0 && gFreeCourseStartSelection.entries[entry * 6] >= 0) {
+        func_80060244((FreeObject *)frame_player, 0);
+        frame_player->rotation.vx = 0;
+        frame_player->rotation.vz = 0;
+        FreeSetRotationAngles(&frame_player->rotation);
+        if (*((signed char *)gFreeCourseStartSelection.entries + entry * 12 + 5) != 0) {
+            FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)frame_player, 0);
+            FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)frame_player, 0);
+            FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)frame_player, 0);
+            FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)frame_player, 0);
         }
         if (secondary == 0 && sound_enabled != 0) {
-            func_8006A9FC(15);
+            FreeQueueAvailableVoice(15);
         }
     } else {
-        func_80076048(player, value);
+        FreeUpdateRecoveryPose(frame_player, recovery_side);
     }
-    player->reset_48b8 = 0;
+    frame_player->reset_48b8 = 0;
     if (secondary <= 0) {
-        player->reset_7ac = 0;
+        frame_player->reset_7ac = 0;
     }
-    func_8007A8A0(player->effects, 0, 0, 0, 1);
-    frame = player->frame_count;
+    FreeUpdateTrail(frame_player->effects, 0, 0, 0, 1);
+    frame = frame_player->frame_count;
     if (frame < 7500) {
-        player->frame_count = frame + 1;
-        player->inputs[frame] = player->history[0].kind;
+        frame_player->frame_count = frame + 1;
+        frame_player->inputs[frame] = frame_player->history[0].kind;
     }
-    i = 2;
+    history_index = 2;
     do {
-        player->history[i] = player->history[i - 1];
-        i--;
-    } while (i != 0);
+        frame_player->history[history_index] = frame_player->history[history_index - 1];
+        history_index--;
+    } while (history_index != 0);
 }
 
 // FUNCTION: FREE.BIN:0x80076048
-void func_80076048(FreeFramePlayer *frame_player, int side)
+void FreeUpdateRecoveryPose(FreeFramePlayer *frame_player, int side)
 {
-    FreeManualControlPlayer *player = (FreeManualControlPlayer *)frame_player;
-    FreeManualControlMotion *motion = player->motion;
-    unsigned int buttons = player->buttons;
-    unsigned int previous_buttons = player->previous_buttons;
-    int shift;
+    FreeManualControlPlayer *manual_control_player = (FreeManualControlPlayer *)frame_player;
+    FreeManualControlMotion *motion = manual_control_player->motion;
+    unsigned int buttons = manual_control_player->buttons;
+    unsigned int previous_buttons = manual_control_player->previous_buttons;
+    int button_shift;
     int animation;
 
-    player->rotation.vx = 0;
-    player->rotation.vz = 0;
-    func_80094724(&player->rotation);
-    shift = side << 4;
-    if (buttons & ((unsigned int)D_8009DE22 << shift)) {
-        player->rotation.vy += 40;
+    manual_control_player->rotation.vx = 0;
+    manual_control_player->rotation.vz = 0;
+    FreeSetRotationAngles(&manual_control_player->rotation);
+    button_shift = side << 4;
+    if (buttons & ((unsigned int)gFreeRightMask << button_shift)) {
+        manual_control_player->rotation.vy += 40;
     }
-    if (buttons & ((unsigned int)D_8009DE20 << shift)) {
-        player->rotation.vy -= 40;
+    if (buttons & ((unsigned int)gFreeLeftMask << button_shift)) {
+        manual_control_player->rotation.vy -= 40;
     }
-    player->matrix = D_80058E20;
-    RotMatrixY(player->rotation.vy, &player->matrix);
-    animation = player->direction + 7;
-    player->reset_188 = 0;
-    player->playback.animation.word_4e0 = animation;
-    func_800623D0((FreePlayerSlopeView *)player);
-    func_800667FC(&player->playback, animation, 2, 0);
-    func_80060D44((FreeObject *)player, 0, 0);
+    manual_control_player->matrix = gIdentityMatrix;
+    RotMatrixY(manual_control_player->rotation.vy, &manual_control_player->matrix);
+    animation = manual_control_player->direction + 7;
+    manual_control_player->reset_188 = 0;
+    manual_control_player->playback.animation.word_4e0 = animation;
+    FreeGetPlayerSlope((FreePlayerSlopeView *)manual_control_player);
+    FreeStartAnimation(&manual_control_player->playback, animation, 2, 0);
+    FreeUpdateTrackingPose((FreeObject *)manual_control_player, 0, 0);
     *motion->reset_value = 0;
-    if ((buttons ^ previous_buttons) & buttons & ((unsigned int)D_8009DE26 << shift)) {
-        func_80060244((FreeObject *)player, 0);
-        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
-        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
-        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
-        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+    if ((buttons ^ previous_buttons) & buttons & ((unsigned int)gFreeCrossMask << button_shift)) {
+        func_80060244((FreeObject *)manual_control_player, 0);
+        FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)manual_control_player, 0);
+        FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)manual_control_player, 0);
+        FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)manual_control_player, 0);
+        FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)manual_control_player, 0);
     }
 }
 
 // FUNCTION: FREE.BIN:0x800761FC
-void func_800761FC(void)
+void FreeResetInputState(void)
 {
-    D_800A2B70 = 0;
-    D_800A3D64 = 0;
-    D_800A3D68 = 0;
+    gFreeControllerState = 0;
+    gFreeFirstControllerState = 0;
+    gFreeSecondControllerState = 0;
 }
 
 // FUNCTION: FREE.BIN:0x8007621C
-unsigned int func_8007621C(void)
+unsigned int FreeReadBothControllers(void)
 {
-    BpControllerResult first;
-    unsigned int second;
+    BpControllerResult first_controller;
+    unsigned int second_controller;
 
-    first.value = func_8001B320(0, D_800A2B74);
-    second = func_8001B320(1, D_800A2B74 + 0x24);
-    if (first.value & 0xFFFF0000) {
-        D_800A3D64 = -1;
+    first_controller.value = ReadController(0, ((unsigned char *)gFreeControllerBuffers));
+    second_controller = ReadController(1, ((unsigned char *)gFreeControllerBuffers) + 0x24);
+    if (first_controller.value & 0xFFFF0000) {
+        gFreeFirstControllerState = -1;
     } else {
-        D_800A3D64 = 0;
+        gFreeFirstControllerState = 0;
     }
-    if (second & 0xFFFF0000) {
-        D_800A3D68 = -1;
+    if (second_controller & 0xFFFF0000) {
+        gFreeSecondControllerState = -1;
     } else {
-        D_800A3D68 = 0;
+        gFreeSecondControllerState = 0;
     }
-    second <<= 16;
-    first.value = first.buttons;
-    return D_800A2B70 = first.buttons | second;
+    second_controller <<= 16;
+    first_controller.value = first_controller.buttons;
+    return gFreeControllerState = first_controller.buttons | second_controller;
 }
 
 // FUNCTION: FREE.BIN:0x800762D0
-unsigned int func_800762D0(unsigned int buttons)
+unsigned int FreeIgnoreButtons(unsigned int buttons)
 {
     return 0;
 }
 
 // FUNCTION: FREE.BIN:0x800762D8
-void func_800762D8(void)
+void FreeInitializeHudSprites(void)
 
 {
-  func_8007670C(0,0x16a,400,0x310,0x1cc,0x18,0x10,0x70,0x50,0);
-  D_800A2BC0->r0 = 0x2c;
-  D_800A2BC0->g0 = 100;
-  D_800A2BC0->b0 = 0x3c;
-  func_8007670C(1,0x174,400,0x370,0x1cc,0x10,0x10,-120,0x40,0);
-  func_8007670C(2,0x1ac,400,0x3d0,0x1cc,0x10,0x10,-132,0x58,0);
-  func_8007670C(3,0x1a4,0x100,0x3b0,0x1cc,0x30,0xc,0x4c,-96,0);
-  func_8007670C(4,0x1aa,0x124,0x3c0,0x1cc,0x18,8,0x34,-83,0);
-  func_8007670C(5,0x1aa,300,0x3c0,0x1cc,0x18,8,-152,-71,0);
-  func_8007670C(6,0x1aa,0x134,0x3c0,0x1cc,0x18,8,-152,-62,0);
-  func_8007670C(7,0x19c,0x134,0x3c0,0x1cc,0x18,8,-152,-53,0);
-  func_8007670C(8,0x1a4,0x124,0x3c0,0x1cc,0x18,8,0x34,-65,0);
-  func_8007670C(9,0x194,0x130,0x350,0x1cc,0x20,0xc,-152,-84,0);
-  func_8007670C(10,400,0x184,0x390,0x1cc,0x40,0xc,-144,-44,0);
-  func_8007670C(0xb,0x140,0xb0,0x350,0x1d3,0x40,0xc,-152,-84,0);
-  func_8007670C(0xc,0x140,0xe4,0x390,0x1d3,0x40,0xc,-152,-84,0);
-  func_8007670C(0xd,0x160,400,0x340,0x1d0,0x28,0xc,0,0,0);
-  func_8007670C(0xe,0x140,0,0x300,0x1d2,0x28,0xc,-152,-71,0);
-  func_8007670C(0xf,0x14a,0,0x310,0x1d2,0x40,0xc,-152,-58,0);
-  func_8007670C(0x10,0x14a,0x70,0x3b0,0x1d2,0x58,0x18,0x38,-104,0);
-  func_8007670C(0x11,0x150,0xe4,0x3a0,0x1d3,0x6c,0x14,-54,0x18,0);
+  FreeConfigureHudSprite(0,0x16a,400,0x310,0x1cc,0x18,0x10,0x70,0x50,0);
+  gFreeHudSprites->r0 = 0x2c;
+  gFreeHudSprites->g0 = 100;
+  gFreeHudSprites->b0 = 0x3c;
+  FreeConfigureHudSprite(1,0x174,400,0x370,0x1cc,0x10,0x10,-120,0x40,0);
+  FreeConfigureHudSprite(2,0x1ac,400,0x3d0,0x1cc,0x10,0x10,-132,0x58,0);
+  FreeConfigureHudSprite(3,0x1a4,0x100,0x3b0,0x1cc,0x30,0xc,0x4c,-96,0);
+  FreeConfigureHudSprite(4,0x1aa,0x124,0x3c0,0x1cc,0x18,8,0x34,-83,0);
+  FreeConfigureHudSprite(5,0x1aa,300,0x3c0,0x1cc,0x18,8,-152,-71,0);
+  FreeConfigureHudSprite(6,0x1aa,0x134,0x3c0,0x1cc,0x18,8,-152,-62,0);
+  FreeConfigureHudSprite(7,0x19c,0x134,0x3c0,0x1cc,0x18,8,-152,-53,0);
+  FreeConfigureHudSprite(8,0x1a4,0x124,0x3c0,0x1cc,0x18,8,0x34,-65,0);
+  FreeConfigureHudSprite(9,0x194,0x130,0x350,0x1cc,0x20,0xc,-152,-84,0);
+  FreeConfigureHudSprite(10,400,0x184,0x390,0x1cc,0x40,0xc,-144,-44,0);
+  FreeConfigureHudSprite(0xb,0x140,0xb0,0x350,0x1d3,0x40,0xc,-152,-84,0);
+  FreeConfigureHudSprite(0xc,0x140,0xe4,0x390,0x1d3,0x40,0xc,-152,-84,0);
+  FreeConfigureHudSprite(0xd,0x160,400,0x340,0x1d0,0x28,0xc,0,0,0);
+  FreeConfigureHudSprite(0xe,0x140,0,0x300,0x1d2,0x28,0xc,-152,-71,0);
+  FreeConfigureHudSprite(0xf,0x14a,0,0x310,0x1d2,0x40,0xc,-152,-58,0);
+  FreeConfigureHudSprite(0x10,0x14a,0x70,0x3b0,0x1d2,0x58,0x18,0x38,-104,0);
+  FreeConfigureHudSprite(0x11,0x150,0xe4,0x3a0,0x1d3,0x6c,0x14,-54,0x18,0);
   return;
 }
 
 // FUNCTION: FREE.BIN:0x8007670C
-void func_8007670C(int index, int texture_x, int texture_y,
+void FreeConfigureHudSprite(int sprite_index, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int x, int y, int blend)
 {
-    SPRT *sprite = D_800A2BC0 + index;
-    DR_MODE *mode = D_800A2BC4 + index;
+    SPRT *sprite = gFreeHudSprites + sprite_index;
+    DR_MODE *draw_mode = gFreeHudDrawModes + sprite_index;
     int page_x;
     int page_y;
 
@@ -8319,80 +8511,80 @@ void func_8007670C(int index, int texture_x, int texture_y,
     sprite->v0 = texture_y;
     sprite->w = width;
     sprite->h = height;
-    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    SetDrawMode(draw_mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
     sprite->x0 = (short)x;
     sprite->y0 = (short)y;
 }
 
 // FUNCTION: FREE.BIN:0x80076840
-int func_80076840(void)
+int FreeAllocateHudSprites(void)
 {
-    D_800A2BC0 = func_8001F1A0(18 * sizeof(SPRT));
-    if (D_800A2BC0 == 0) {
+    gFreeHudSprites = AllocateFromHeapStart(18 * sizeof(SPRT));
+    if (gFreeHudSprites == 0) {
         return 0;
     }
-    D_800A2BC4 = func_8001F1A0(18 * sizeof(DR_MODE));
-    return -(D_800A2BC4 != 0);
+    gFreeHudDrawModes = AllocateFromHeapStart(18 * sizeof(DR_MODE));
+    return -(gFreeHudDrawModes != 0);
 }
 
 // FUNCTION: FREE.BIN:0x80076888
-void func_80076888(void)
+void FreeFreeHudSprites(void)
 {
-    func_8001F378(D_800A2BC0);
-    func_8001F378(D_800A2BC4);
+    FreeHeapBlock(gFreeHudSprites);
+    FreeHeapBlock(gFreeHudDrawModes);
 }
 
 // FUNCTION: FREE.BIN:0x800768C0
-void func_800768C0(GsOT *ot, int first, int second)
+void FreeDrawGaugeIcons(GsOT *ordering_table, int x_offset, int y_offset)
 {
-    GsOT_TAG *tag = &ot->org[3];
-    SPRT *sprites = D_800A2BC0;
-    int x = sprites[1].x0;
-    int y = sprites[1].y0;
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
+    SPRT *sprites = gFreeHudSprites;
+    int screen_x = sprites[1].x0;
+    int screen_y = sprites[1].y0;
 
-    sprites[1].x0 = x + first;
-    sprites[1].y0 = y + second;
-    func_80094D70(tag, &sprites[1]);
-    func_80094DF4(tag, &D_800A2BC4[1]);
-    sprites[1].x0 = x;
-    sprites[1].y0 = y;
+    sprites[1].x0 = screen_x + x_offset;
+    sprites[1].y0 = screen_y + y_offset;
+    FreeAppendSpriteCopy(ordering_tag, &sprites[1]);
+    FreeAppendDrawModeCopy(ordering_tag, &gFreeHudDrawModes[1]);
+    sprites[1].x0 = screen_x;
+    sprites[1].y0 = screen_y;
 }
 
 // FUNCTION: FREE.BIN:0x80076948
-void func_80076948(GsOT_TAG *tag, int x, int y)
+void FreeDrawDistanceIcon(GsOT_TAG *ordering_tag, int screen_x, int screen_y)
 {
-    SPRT *sprite = D_800A2BC0;
+    SPRT *sprite = gFreeHudSprites;
 
-    sprite->x0 = x;
-    sprite->y0 = y;
-    func_80094D70(tag, sprite);
-    func_80094DF4(tag, D_800A2BC4);
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    FreeAppendSpriteCopy(ordering_tag, sprite);
+    FreeAppendDrawModeCopy(ordering_tag, gFreeHudDrawModes);
 }
 
 // FUNCTION: FREE.BIN:0x80076994
-void func_80076994(GsOT *ot, int offset)
+void FreeDrawOffsetIcon(GsOT *ordering_table, int offset)
 {
-    GsOT_TAG *tag = &ot->org[3];
-    SPRT *sprites = D_800A2BC0;
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
+    SPRT *sprites = gFreeHudSprites;
 
     sprites[2].x0 = offset - sprites[2].w / 2;
-    func_80094D70(tag, &sprites[2]);
-    func_80094DF4(tag, &D_800A2BC4[2]);
+    FreeAppendSpriteCopy(ordering_tag, &sprites[2]);
+    FreeAppendDrawModeCopy(ordering_tag, &gFreeHudDrawModes[2]);
 }
 
 // FUNCTION: FREE.BIN:0x80076C9C
-void func_80076C9C(GsOT *ot, int mode)
+void FreeDrawModeIcon(GsOT *ordering_table, int icon_mode)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
     int index;
     SPRT *sprite;
-    int x, y;
+    int screen_x, screen_y;
 
-    func_80094D70(tag, D_800A2BC0 + 3);
-    func_80094DF4(tag, D_800A2BC4 + 3);
-    func_80094D70(tag, D_800A2BC0 + 4);
-    func_80094DF4(tag, D_800A2BC4 + 4);
-    switch (mode) {
+    FreeAppendSpriteCopy(ordering_tag, gFreeHudSprites + 3);
+    FreeAppendDrawModeCopy(ordering_tag, gFreeHudDrawModes + 3);
+    FreeAppendSpriteCopy(ordering_tag, gFreeHudSprites + 4);
+    FreeAppendDrawModeCopy(ordering_tag, gFreeHudDrawModes + 4);
+    switch (icon_mode) {
     case 0:
     case 1:
         index = 5;
@@ -8405,76 +8597,76 @@ void func_80076C9C(GsOT *ot, int mode)
         index = 7;
         break;
     }
-    sprite = D_800A2BC0 + index;
-    x = sprite->x0;
-    y = sprite->y0;
+    sprite = gFreeHudSprites + index;
+    screen_x = sprite->x0;
+    screen_y = sprite->y0;
     sprite->x0 = 0x34;
     sprite->y0 = -0x4A;
-    func_80094D70(tag, sprite);
-    func_80094DF4(tag, D_800A2BC4 + index);
-    sprite->x0 = x;
-    sprite->y0 = y;
-    func_80094D70(tag, D_800A2BC0 + 8);
-    func_80094DF4(tag, D_800A2BC4 + 8);
+    FreeAppendSpriteCopy(ordering_tag, sprite);
+    FreeAppendDrawModeCopy(ordering_tag, gFreeHudDrawModes + index);
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    FreeAppendSpriteCopy(ordering_tag, gFreeHudSprites + 8);
+    FreeAppendDrawModeCopy(ordering_tag, gFreeHudDrawModes + 8);
 }
 
 // FUNCTION: FREE.BIN:0x80076DF4
-void func_80076DF4(GsOT *ot, int x, int y)
+void FreeDrawPositionedIcon(GsOT *ordering_table, int screen_x, int screen_y)
 {
-    GsOT_TAG *tag = ot->org + 3;
-    SPRT *sprites = D_800A2BC0;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    SPRT *sprites = gFreeHudSprites;
 
-    sprites[13].x0 = x;
-    sprites[13].y0 = y;
-    func_80094D70(tag, sprites + 13);
-    func_80094DF4(tag, D_800A2BC4 + 13);
+    sprites[13].x0 = screen_x;
+    sprites[13].y0 = screen_y;
+    FreeAppendSpriteCopy(ordering_tag, sprites + 13);
+    FreeAppendDrawModeCopy(ordering_tag, gFreeHudDrawModes + 13);
 }
 
 // FUNCTION: FREE.BIN:0x80076E4C
-void func_80076E4C(GsOT *ot)
+void FreeDrawStatusIcon(GsOT *ordering_table)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    func_80094D70(tag, D_800A2BC0 + 16);
-    func_80094DF4(tag, D_800A2BC4 + 16);
+    FreeAppendSpriteCopy(ordering_tag, gFreeHudSprites + 16);
+    FreeAppendDrawModeCopy(ordering_tag, gFreeHudDrawModes + 16);
 }
 
 // FUNCTION: FREE.BIN:0x80076E9C
-void func_80076E9C(GsOT *ot)
+void FreeDrawFinalHudIcon(GsOT *ordering_table)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    func_80094D70(tag, D_800A2BC0 + 17);
-    func_80094DF4(tag, D_800A2BC4 + 17);
+    FreeAppendSpriteCopy(ordering_tag, gFreeHudSprites + 17);
+    FreeAppendDrawModeCopy(ordering_tag, gFreeHudDrawModes + 17);
 }
 
 // FUNCTION: FREE.BIN:0x80076EEC
-void func_80076EEC(void)
+void FreeInitializeDigitSprites(void)
 {
-    func_8001EB94(0x140, 0x150, 0x300, 0x1CC);
-    func_8001EC68(0x20);
-    D_800A3BE0 = func_800773F0(0x140, 0x150, 0x300, 0x1CC, 8, 8, 8, 8, 0);
-    D_800A3BEC = func_800773F0(0x140, 0x100, 0x3E0, 0x1CC, 8, 12, 8, 12, 1);
-    func_800942C8(D_800A3BEC, 0, 128, 128, 128);
-    func_80077174(0, 0x194, 0x13C, 0x360, 0x1CD, 8, 16, 8, 16, 0);
-    func_80077174(1, 0x140, 0x1D0, 0x330, 0x1CC, 24, 24, 20, 24, 0);
-    func_80077174(3, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24, 0);
-    func_800772B4(&D_800A2BD4, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24);
-    func_80077174(4, 0x194, 0x14C, 0x340, 0x1CC, 8, 12, 8, 12, 0);
-    func_80077174(5, 0x180, 0x150, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
-    func_80077174(6, 0x1AC, 0x14C, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
-    func_80077174(7, 0x140, 0x190, 0x3B0, 0x1D0, 16, 16, 16, 16, 0);
-    func_80077174(8, 0x168, 0x1A0, 0x3A0, 0x1D0, 8, 8, 8, 8, 0);
+    InitializeTextureState(0x140, 0x150, 0x300, 0x1CC);
+    SetTextureMode(0x20);
+    gFreeDigitFont = FreeRegisterSpriteFont(0x140, 0x150, 0x300, 0x1CC, 8, 8, 8, 8, 0);
+    gFreeHudFont = FreeRegisterSpriteFont(0x140, 0x100, 0x3E0, 0x1CC, 8, 12, 8, 12, 1);
+    FreeSetFontStyle(gFreeHudFont, 0, 128, 128, 128);
+    FreeConfigureDigitSprite(0, 0x194, 0x13C, 0x360, 0x1CD, 8, 16, 8, 16, 0);
+    FreeConfigureDigitSprite(1, 0x140, 0x1D0, 0x330, 0x1CC, 24, 24, 20, 24, 0);
+    FreeConfigureDigitSprite(3, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24, 0);
+    FreeConfigureTexturedQuad(&gFreeGaugeQuad, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24);
+    FreeConfigureDigitSprite(4, 0x194, 0x14C, 0x340, 0x1CC, 8, 12, 8, 12, 0);
+    FreeConfigureDigitSprite(5, 0x180, 0x150, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
+    FreeConfigureDigitSprite(6, 0x1AC, 0x14C, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
+    FreeConfigureDigitSprite(7, 0x140, 0x190, 0x3B0, 0x1D0, 16, 16, 16, 16, 0);
+    FreeConfigureDigitSprite(8, 0x168, 0x1A0, 0x3A0, 0x1D0, 8, 8, 8, 8, 0);
 }
 
 // FUNCTION: FREE.BIN:0x80077174
-void func_80077174(int index, int texture_x, int texture_y, int clut_x,
+void FreeConfigureDigitSprite(int sprite_index, int texture_x, int texture_y, int clut_x,
                    int clut_y, int width, int height,
                    int display_width, int display_height, int blend)
 {
-    SPRT *sprite = D_800A2BC8 + index;
-    DR_MODE *mode = D_800A2BCC + index;
-    DVECTOR *size = D_800A2BD0 + index;
+    SPRT *sprite = gFreeDigitSprites + sprite_index;
+    DR_MODE *draw_mode = gFreeDigitDrawModes + sprite_index;
+    DVECTOR *size = gFreeDigitSizes + sprite_index;
     int page_x;
     int page_y;
 
@@ -8489,13 +8681,13 @@ void func_80077174(int index, int texture_x, int texture_y, int clut_x,
     sprite->v0 = texture_y;
     sprite->w = width;
     sprite->h = height;
-    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    SetDrawMode(draw_mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
     size->vx = display_width;
     size->vy = display_height;
 }
 
 // FUNCTION: FREE.BIN:0x800772B4
-void func_800772B4(POLY_GT4 *polygon, int texture_x, int texture_y,
+void FreeConfigureTexturedQuad(POLY_GT4 *polygon, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int display_width, int display_height)
 {
@@ -8537,17 +8729,17 @@ void func_800772B4(POLY_GT4 *polygon, int texture_x, int texture_y,
 }
 
 // FUNCTION: FREE.BIN:0x800773F0
-int func_800773F0(short texture_x, short texture_y, short clut_x, short clut_y,
+int FreeRegisterSpriteFont(short texture_x, short texture_y, short clut_x, short clut_y,
                   unsigned short width, unsigned short height,
                   unsigned short display_width, unsigned short display_height, int blend)
 {
-    FreeHudFontInit *font = (FreeHudFontInit *)&D_800A39F0[D_800A39E8];
-    DR_MODE *mode = &font->mode;
+    FreeHudFontInit *font = (FreeHudFontInit *)&gFreeFonts[gFreeFontCount];
+    DR_MODE *draw_mode = &font->mode;
     int page_x;
     int page_y;
-    int index;
+    int font_index;
 
-    if (D_800A39E8 < 8) {
+    if (gFreeFontCount < 8) {
         SetSprt(&font->sprite);
         font->sprite.r0 = 0x80;
         font->sprite.g0 = 0x80;
@@ -8559,8 +8751,8 @@ int func_800773F0(short texture_x, short texture_y, short clut_x, short clut_y,
         font->sprite.v0 = texture_y;
         font->sprite.w = width;
         font->sprite.h = height;
-        SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
-        index = D_800A39E8++;
+        SetDrawMode(draw_mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+        font_index = gFreeFontCount++;
         font->clut_x = clut_x;
         font->clut_y = clut_y;
         font->texture_x = texture_x;
@@ -8568,54 +8760,54 @@ int func_800773F0(short texture_x, short texture_y, short clut_x, short clut_y,
         font->width = display_width;
         font->height = display_height;
     } else {
-        index = -1;
+        font_index = -1;
     }
-    return index;
+    return font_index;
 }
 
 // FUNCTION: FREE.BIN:0x80077580
-int func_80077580(void)
+int FreeAllocateDigitSprites(void)
 {
-    D_800A2BC8 = func_8001F1A0(0xB4);
-    if (D_800A2BC8 == 0) {
+    gFreeDigitSprites = AllocateFromHeapStart(0xB4);
+    if (gFreeDigitSprites == 0) {
         return 0;
     }
-    D_800A2BCC = func_8001F1A0(0x6C);
-    if (D_800A2BCC == 0) {
+    gFreeDigitDrawModes = AllocateFromHeapStart(0x6C);
+    if (gFreeDigitDrawModes == 0) {
         return 0;
     }
-    D_800A2BD0 = func_8001F1A0(0x24);
-    return -(D_800A2BD0 != 0);
+    gFreeDigitSizes = AllocateFromHeapStart(0x24);
+    return -(gFreeDigitSizes != 0);
 }
 
 // FUNCTION: FREE.BIN:0x800775E0
-void func_800775E0(void)
+void FreeFreeDigitSprites(void)
 {
-    func_8001F378(D_800A2BC8);
-    func_8001F378(D_800A2BCC);
-    func_8001F378(D_800A2BD0);
+    FreeHeapBlock(gFreeDigitSprites);
+    FreeHeapBlock(gFreeDigitDrawModes);
+    FreeHeapBlock(gFreeDigitSizes);
 }
 
 // FUNCTION: FREE.BIN:0x80077628
-int func_80077628(GsOT_TAG *ot, int value, int x, int y, int digits)
+int FreeDrawFixedDigits(GsOT_TAG *ordering_tag, int number, int screen_x, int screen_y, int digits)
 {
     short buffer[16];
-    SPRT *base;
+    SPRT *base_sprite;
     SPRT *sprite;
     int spacing;
     int padding;
     int fixed;
-    int i;
-    int count;
+    int digit_index;
+    int digit_count;
     unsigned char saved_u;
 
     padding = -1;
-    base = D_800A2BC8;
-    spacing = D_800A2BD0[1].vx;
-    x -= 24;
-    sprite = base + 1;
-    if (value < 0) {
-        value = -value;
+    base_sprite = gFreeDigitSprites;
+    spacing = gFreeDigitSizes[1].vx;
+    screen_x -= 24;
+    sprite = base_sprite + 1;
+    if (number < 0) {
+        number = -number;
     }
     if (digits < 0) {
         fixed = -1;
@@ -8624,102 +8816,102 @@ int func_80077628(GsOT_TAG *ot, int value, int x, int y, int digits)
     } else {
         fixed = digits;
     }
-    i = 0;
-    while (value > 0) {
-        if (i >= digits) {
+    digit_index = 0;
+    while (number > 0) {
+        if (digit_index >= digits) {
             break;
         }
-        buffer[i++] = value % 10;
-        value /= 10;
+        buffer[digit_index++] = number % 10;
+        number /= 10;
     }
-    if (i == 0) {
-        i = 1;
+    if (digit_index == 0) {
+        digit_index = 1;
         buffer[0] = 0;
     }
-    while (i < digits) {
-        buffer[i++] = padding;
+    while (digit_index < digits) {
+        buffer[digit_index++] = padding;
     }
-    count = 0;
-    sprite->x0 = x;
-    sprite->y0 = y;
-    for (i = digits - 1; i >= 0; i--) {
-        if (buffer[i] >= 0) {
+    digit_count = 0;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    for (digit_index = digits - 1; digit_index >= 0; digit_index--) {
+        if (buffer[digit_index] >= 0) {
             saved_u = sprite->u0;
-            sprite->u0 = saved_u + sprite->w * buffer[i];
-            func_80094D70(ot, sprite);
+            sprite->u0 = saved_u + sprite->w * buffer[digit_index];
+            FreeAppendSpriteCopy(ordering_tag, sprite);
             sprite->u0 = saved_u;
-            count++;
+            digit_count++;
             sprite->x0 += spacing;
         } else if (fixed >= 0) {
-            count++;
+            digit_count++;
             sprite->x0 += spacing;
         }
     }
-    func_80094DF4(ot, D_800A2BCC + 1);
-    return count;
+    FreeAppendDrawModeCopy(ordering_tag, gFreeDigitDrawModes + 1);
+    return digit_count;
 }
 
 // FUNCTION: FREE.BIN:0x800777E4
-int func_800777E4(GsOT_TAG *tag, int value, int x, int y)
+int FreeDrawDistanceDigits(GsOT_TAG *ordering_tag, int display_distance, int screen_x, int screen_y)
 {
     short digits[16];
     int places = 3;
     int empty = -1;
     int padding;
-    int i;
-    int width = D_800A2BD0->vx;
+    int digit_index;
+    int width = gFreeDigitSizes->vx;
     SPRT *sprite;
-    int count;
+    int digit_count;
     unsigned char saved_u;
 
-    D_800A2BC8->r0 = 0x80;
-    D_800A2BC8->g0 = 0x40;
-    D_800A2BC8->b0 = 0x40;
-    sprite = D_800A2BC8;
-    if (value < 0) {
-        value = -value;
+    gFreeDigitSprites->r0 = 0x80;
+    gFreeDigitSprites->g0 = 0x40;
+    gFreeDigitSprites->b0 = 0x40;
+    sprite = gFreeDigitSprites;
+    if (display_distance < 0) {
+        display_distance = -display_distance;
     }
-    i = 0;
+    digit_index = 0;
     padding = 3;
-    while (value > 0) {
-        if (i >= places) {
+    while (display_distance > 0) {
+        if (digit_index >= places) {
             break;
         }
-        digits[i++] = value % 10;
-        value /= 10;
+        digits[digit_index++] = display_distance % 10;
+        display_distance /= 10;
     }
-    if (i == 0) {
-        i = 1;
+    if (digit_index == 0) {
+        digit_index = 1;
         digits[0] = 0;
     }
-    while (i < places) {
-        digits[i++] = empty;
+    while (digit_index < places) {
+        digits[digit_index++] = empty;
     }
-    count = 0;
-    sprite->x0 = x;
-    sprite->y0 = y;
-    for (i = places - 1; i >= 0; i--) {
-        if (digits[i] >= 0) {
+    digit_count = 0;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    for (digit_index = places - 1; digit_index >= 0; digit_index--) {
+        if (digits[digit_index] >= 0) {
             saved_u = sprite->u0;
-            sprite->u0 += sprite->w * digits[i];
-            func_80094D70(tag, sprite);
+            sprite->u0 += sprite->w * digits[digit_index];
+            FreeAppendSpriteCopy(ordering_tag, sprite);
             sprite->u0 = saved_u;
-            count++;
+            digit_count++;
             sprite->x0 += width;
         } else if (padding >= 0) {
-            count++;
+            digit_count++;
             sprite->x0 += width;
         }
     }
-    func_80094DF4(tag, D_800A2BCC);
-    D_800A2BC8->r0 = 0x80;
-    D_800A2BC8->g0 = 0x80;
-    D_800A2BC8->b0 = 0x80;
-    return count;
+    FreeAppendDrawModeCopy(ordering_tag, gFreeDigitDrawModes);
+    gFreeDigitSprites->r0 = 0x80;
+    gFreeDigitSprites->g0 = 0x80;
+    gFreeDigitSprites->b0 = 0x80;
+    return digit_count;
 }
 
 // FUNCTION: FREE.BIN:0x800779E4
-int func_800779E4(GsOT_TAG *tag, int value, int x, int y, int digits_arg, int padding_arg)
+int FreeDrawPaddedDigits(GsOT_TAG *ordering_tag, int number, int screen_x, int screen_y, int field_width, int pad_value)
 {
     short buffer[16];
     SPRT *sprite;
@@ -8727,19 +8919,19 @@ int func_800779E4(GsOT_TAG *tag, int value, int x, int y, int digits_arg, int pa
     int digits;
     int padding;
     int fixed;
-    int i;
-    int count;
+    int digit_index;
+    int digit_count;
     unsigned char saved_u;
     unsigned char saved_v;
 
-    sprite = (SPRT *)&D_800A39F0[D_800A3BE0];
+    sprite = (SPRT *)&gFreeFonts[gFreeDigitFont];
     saved_v = sprite->v0;
-    spacing = D_800A39F0[D_800A3BE0].width;
+    spacing = gFreeFonts[gFreeDigitFont].width;
     sprite->v0 = saved_v + sprite->h;
-    digits = digits_arg;
-    padding = padding_arg;
-    if (value < 0) {
-        value = -value;
+    digits = field_width;
+    padding = pad_value;
+    if (number < 0) {
+        number = -number;
     }
     if (digits < 0) {
         fixed = -1;
@@ -8748,40 +8940,40 @@ int func_800779E4(GsOT_TAG *tag, int value, int x, int y, int digits_arg, int pa
     } else {
         fixed = digits;
     }
-    i = 0;
-    while (value > 0) {
-        if (i >= digits) {
+    digit_index = 0;
+    while (number > 0) {
+        if (digit_index >= digits) {
             break;
         }
-        buffer[i++] = value % 10;
-        value /= 10;
+        buffer[digit_index++] = number % 10;
+        number /= 10;
     }
-    if (i == 0) {
-        i = 1;
+    if (digit_index == 0) {
+        digit_index = 1;
         buffer[0] = 0;
     }
-    while (i < digits) {
-        buffer[i++] = padding;
+    while (digit_index < digits) {
+        buffer[digit_index++] = padding;
     }
-    count = 0;
-    sprite->x0 = x;
-    sprite->y0 = y;
-    for (i = digits - 1; i >= 0; i--) {
-        if (buffer[i] >= 0) {
+    digit_count = 0;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    for (digit_index = digits - 1; digit_index >= 0; digit_index--) {
+        if (buffer[digit_index] >= 0) {
             saved_u = sprite->u0;
-            sprite->u0 = saved_u + sprite->w * buffer[i];
-            func_80094D70(tag, sprite);
+            sprite->u0 = saved_u + sprite->w * buffer[digit_index];
+            FreeAppendSpriteCopy(ordering_tag, sprite);
             sprite->u0 = saved_u;
-            count++;
+            digit_count++;
             sprite->x0 += spacing;
         } else if (fixed >= 0) {
-            count++;
+            digit_count++;
             sprite->x0 += spacing;
         }
     }
-    func_80093D00(tag, D_800A3BE0);
+    FreeAppendFontDrawMode(ordering_tag, gFreeDigitFont);
     sprite->v0 = saved_v;
-    return count;
+    return digit_count;
 }
 
 // FUNCTION: FREE.BIN:0x8007856C
@@ -8805,135 +8997,135 @@ void func_8007856C(GsOT *ot, int x, int y, unsigned int time)
     text[5] = remainder / 100 + '0';
     text[6] = remainder / 10 - remainder / 100 * 10 + '0';
     text[7] = remainder - remainder / 10 * 10 + '0';
-    func_80093F0C(ot->org + 3, D_800A3BE0, text, x, y, 0);
+    FreeDrawTextAt(ot->org + 3, gFreeDigitFont, text, x, y, 0);
 }
 
 // FUNCTION: FREE.BIN:0x800786DC
-void func_800786DC(GsOT *ot, int x, int y, int value, int draw_mode)
+void FreeDrawScoreDigits(GsOT *ordering_table, int screen_x, int screen_y, int score_value, int draw_mode)
 {
     int suffix_zero = 0;
     int suffix_one = 1;
-    GsOT_TAG *tag = ot->org + 3;
-    SPRT *sprite = D_800A2BC8 + 5;
-    int width = D_800A2BD0[5].vx;
-    SPRT *suffix = D_800A2BC8 + 6;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    SPRT *sprite = gFreeDigitSprites + 5;
+    int width = gFreeDigitSizes[5].vx;
+    SPRT *suffix = gFreeDigitSprites + 6;
 
-    FreeDrawDigits(tag, sprite, x, y, value, width, 6, 6, 1);
-    x += width * 6;
-    FreeDrawDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0);
-    FreeDrawDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0);
+    FreeDrawDigits(ordering_tag, sprite, screen_x, screen_y, score_value, width, 6, 6, 1);
+    screen_x += width * 6;
+    FreeDrawDigits(ordering_tag, suffix, screen_x, screen_y, suffix_zero, width, 1, 1, 0);
+    FreeDrawDigits(ordering_tag, suffix, screen_x + width, screen_y, suffix_one, width, 1, 1, 0);
     if (draw_mode) {
-        func_80094DF4(tag, D_800A2BCC + 5);
+        FreeAppendDrawModeCopy(ordering_tag, gFreeDigitDrawModes + 5);
     }
 }
 
 // FUNCTION: FREE.BIN:0x80078AF8
-void func_80078AF8(GsOT *ot, int x, int y, unsigned int first_time,
+void FreeDrawTimeComparison(GsOT *ordering_table, int screen_x, int screen_y, unsigned int first_time,
                    unsigned int second_time, int score)
 {
     char suffix[4];
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    *(FreePointsSuffix *)suffix = *(FreePointsSuffix *)D_800972E0;
-    func_8007856C(ot, x, y, first_time);
-    y += 9;
-    func_8007856C(ot, x, y, second_time);
-    y += 9;
-    func_800779E4(tag, score, x, y, 5, -1);
-    x += 40;
-    func_80093F0C(ot->org + 3, D_800A3BE0, suffix, x, y, 0);
+    *(FreePointsSuffix *)suffix = *(FreePointsSuffix *)gFreePointsSuffix;
+    func_8007856C(ordering_table, screen_x, screen_y, first_time);
+    screen_y += 9;
+    func_8007856C(ordering_table, screen_x, screen_y, second_time);
+    screen_y += 9;
+    FreeDrawPaddedDigits(ordering_tag, score, screen_x, screen_y, 5, -1);
+    screen_x += 40;
+    FreeDrawTextAt(ordering_table->org + 3, gFreeDigitFont, suffix, screen_x, screen_y, 0);
 }
 
 // FUNCTION: FREE.BIN:0x80078BE8
-void func_80078BE8(GsOT *ot, int x, int y, int value, int frame)
+void FreeDrawAnimatedDigits(GsOT *ordering_table, int screen_x, int screen_y, int number, int frame)
 {
-    int first_length = value / 10;
-    GsOT_TAG *tag = ot->org + 3;
-    int first_width = D_800A2BD0[7].vx;
-    int first_height = D_800A2BD0[7].vy;
-    SPRT *first = D_800A2BC8 + 7;
-    int second_width = D_800A2BD0[8].vx;
-    SPRT *second = D_800A2BC8 + 8;
-    int second_height = D_800A2BD0[8].vy;
+    int first_length = number / 10;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    int first_width = gFreeDigitSizes[7].vx;
+    int first_height = gFreeDigitSizes[7].vy;
+    SPRT *first_sprite = gFreeDigitSprites + 7;
+    int second_width = gFreeDigitSizes[8].vx;
+    SPRT *second_sprite = gFreeDigitSprites + 8;
+    int second_height = gFreeDigitSizes[8].vy;
 
-    FreeDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
-    x += first_length * first_width;
-    y += first_height - second_height;
-    first_length = value % 10;
-    FreeDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
-    func_80094DF4(tag, D_800A2BCC + 8);
+    FreeDrawVariableDigits(ordering_tag, first_sprite, screen_x, screen_y, frame, first_width, first_length);
+    screen_x += first_length * first_width;
+    screen_y += first_height - second_height;
+    first_length = number % 10;
+    FreeDrawVariableDigits(ordering_tag, second_sprite, screen_x, screen_y, frame, second_width, first_length);
+    FreeAppendDrawModeCopy(ordering_tag, gFreeDigitDrawModes + 8);
 }
 
 // FUNCTION: FREE.BIN:0x80078FA4
-void func_80078FA4(void)
+void FreeHudNoOp(void)
 {
     return;
 }
 
 // FUNCTION: FREE.BIN:0x80078FAC
-void func_80078FAC(GsOT *ot, char *text, int x, int y, int wrap)
+void FreeDrawQuadText(GsOT *ordering_table, char *text, int column, int row, int wrap)
 {
-    GsOT_TAG *tag = &ot->org[3];
-    SPRT *sprite = &D_800A39F0[D_800A3BEC].sprite;
-    DR_MODE *mode = &D_800A39F0[D_800A3BEC].mode;
-    int width = D_800A39F0[D_800A3BEC].width;
-    int height = D_800A39F0[D_800A3BEC].height;
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
+    SPRT *sprite = &gFreeFonts[gFreeHudFont].sprite;
+    DR_MODE *draw_mode = &gFreeFonts[gFreeHudFont].mode;
+    int width = gFreeFonts[gFreeHudFont].width;
+    int height = gFreeFonts[gFreeHudFont].height;
     int screen_x;
     int screen_y;
 
-    if (x < 0) {
+    if (column < 0) {
         screen_x = -strlen(text) * sprite->w;
     } else {
-        screen_x = x * sprite->w - (D_80058E10 >> 1);
+        screen_x = column * sprite->w - (gScreenWidth >> 1);
     }
     screen_y = 0;
-    if (y >= 0) {
-        screen_y = y * sprite->h - (D_80058E18 >> 1);
+    if (row >= 0) {
+        screen_y = row * sprite->h - (gScreenHeight >> 1);
     }
-    func_80079104(tag, sprite, (unsigned char *)text,
+    FreeAppendQuadGlyphs(ordering_tag, sprite, (unsigned char *)text,
                   screen_x, screen_y, width, height, wrap);
-    func_80094DF4(tag, mode);
+    FreeAppendDrawModeCopy(ordering_tag, draw_mode);
 }
 
 // FUNCTION: FREE.BIN:0x80079104
-int func_80079104(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
-                  int x, int y, int advance_x, int advance_y, int wrap)
+int FreeAppendQuadGlyphs(GsOT_TAG *ordering_tag, SPRT *sprite, unsigned char *text,
+                  int screen_x, int screen_y, int advance_x, int advance_y, int wrap)
 {
-    int count = 0;
+    int glyph_count = 0;
 
-    sprite->x0 = x;
-    sprite->y0 = y;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
     advance_x *= 2;
     advance_y *= 2;
-    while (text[count]) {
-        short column = text[count] & 0xF;
-        short row = (text[count] >> 4) - 2;
-        unsigned char u = sprite->u0;
-        unsigned char v = sprite->v0;
+    while (text[glyph_count]) {
+        short column = text[glyph_count] & 0xF;
+        short row = (text[glyph_count] >> 4) - 2;
+        unsigned char texture_u = sprite->u0;
+        unsigned char texture_v = sprite->v0;
 
         sprite->u0 += sprite->w * column;
         sprite->v0 += sprite->h * row;
-        func_80079284(tag, sprite);
+        FreeAppendSpriteAsQuad(ordering_tag, sprite);
         sprite->x0 += advance_x;
-        sprite->u0 = u;
-        sprite->v0 = v;
+        sprite->u0 = texture_u;
+        sprite->v0 = texture_v;
 
         if (wrap) {
-            if (sprite->x0 >= (D_80058E10 >> 1)) {
-                sprite->x0 = x;
+            if (sprite->x0 >= (gScreenWidth >> 1)) {
+                sprite->x0 = screen_x;
                 sprite->y0 += advance_y;
-                if (sprite->y0 >= (D_80058E18 >> 1)) {
-                    sprite->y0 = -(D_80058E18 >> 1);
+                if (sprite->y0 >= (gScreenHeight >> 1)) {
+                    sprite->y0 = -(gScreenHeight >> 1);
                 }
             }
         }
-        count++;
+        glyph_count++;
     }
-    return count;
+    return glyph_count;
 }
 
 // FUNCTION: FREE.BIN:0x80079408
-void func_80079408(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
+void FreeCreateSkyRings(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
 {
     int ring;
     int angle;
@@ -8944,11 +9136,11 @@ void func_80079408(unsigned char red, unsigned char green, unsigned char blue, i
     int accumulated;
     int outer_latitude;
 
-    D_800A2C08 = func_8001F1A0(0x500);
+    gFreeSkyVertices = AllocateFromHeapStart(0x500);
     ring = 0;
-    D_800A2C0C = red;
-    D_800A2C0D = green;
-    D_800A2C0E = blue;
+    gFreeSkyRed = red;
+    gFreeSkyGreen = green;
+    gFreeSkyBlue = blue;
     outer_latitude = pitch + 0xE80;
     step = pitch + 0x280;
     accumulated = step;
@@ -8957,9 +9149,9 @@ void func_80079408(unsigned char red, unsigned char green, unsigned char blue, i
         column = 0;
         do {
             angle = heading + column * 0x100;
-            D_800A2C08[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
-            D_800A2C08[ring * 16 + column].vy = rsin(latitude);
-            D_800A2C08[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
+            gFreeSkyVertices[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
+            gFreeSkyVertices[ring * 16 + column].vy = rsin(latitude);
+            gFreeSkyVertices[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
             column++;
         } while (column < 16);
         ring++;
@@ -8971,9 +9163,9 @@ void func_80079408(unsigned char red, unsigned char green, unsigned char blue, i
         column = 0;
         do {
             angle = heading + column * 0x100;
-            D_800A2C08[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
-            D_800A2C08[ring * 16 + column + 48].vy = rsin(second_latitude);
-            D_800A2C08[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
+            gFreeSkyVertices[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
+            gFreeSkyVertices[ring * 16 + column + 48].vy = rsin(second_latitude);
+            gFreeSkyVertices[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
             column++;
         } while (column < 16);
         ring++;
@@ -9014,7 +9206,7 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
 
     /* Keep the camera rotation and remove its translation for the dome. */
     do {
-        matrix = D_80058EE0;
+        matrix = gViewMatrix;
         matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
         matrix_address = (unsigned long)&matrix;
     } while (0);
@@ -9056,7 +9248,7 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
         state = &scratch->state;
         state->center = INVALID_SXY;
         state->tag = tag;
-        state->next = D_80058ACC;
+        state->next = gPacketCursor;
         pole_flag = &state->flag;
     } while (0);
     __asm__ volatile ("cfc2 %0, $31\n\tnop"
@@ -9077,7 +9269,7 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
     state->vertex = 0;
     state->column = 0;
     do {
-        vertex = D_800A2C08 + state->vertex;
+        vertex = gFreeSkyVertices + state->vertex;
         __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                           : "=r" (transfer) : "0" (vertex), "m" (*vertex)
                           : "$2", "$14", "$15", "memory");
@@ -9101,7 +9293,7 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
             state->next += sizeof(POLY_F3);
             state->triangle = packet;
             /* Copy the packed RGB word, then replace its last byte with the opcode. */
-            *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&D_800A2C0C;
+            *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&gFreeSkyRed;
             ((GsOT_TAG *)state->triangle)->num = 4;
             state->triangle->code = 0x20;
             *(long *)&state->triangle->x0 = state->center;
@@ -9121,7 +9313,7 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
         *(long *)&state->triangle->x0 = state->center;
         *(long *)&state->triangle->x1 = screen[0];
         *(long *)&state->triangle->x2 = screen[COLUMNS - 1];
-        *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&D_800A2C0C;
+        *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&gFreeSkyRed;
         ((GsOT_TAG *)state->triangle)->num = 4;
         state->triangle->code = 0x20;
         ((GsOT_TAG *)state->triangle)->p = state->tag->p;
@@ -9134,14 +9326,14 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
     do {
         state->column = 0;
         do {
-            vertex = D_800A2C08 + state->vertex;
+            vertex = gFreeSkyVertices + state->vertex;
             __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                               : "=r" (transfer) : "0" (vertex), "m" (*vertex)
                               : "$2", "$14", "$15", "memory");
             state->current = INVALID_SXY;
             __asm__ volatile ("nop\n\tcop2 0x180001" : : "r" (transfer) : "memory");
             state->quad = (POLY_F4 *)state->next;
-            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&D_800A2C0C;
+            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&gFreeSkyRed;
             ((GsOT_TAG *)state->quad)->num = 5;
             state->quad->code = 0x28;
             __asm__ volatile ("cfc2 %0, $31\n\tnop"
@@ -9182,7 +9374,7 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
             *(long *)&state->quad->x1 = state->first;
             *(long *)&state->quad->x2 = state->previous;
             *(long *)&state->quad->x3 = screen[0];
-            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&D_800A2C0C;
+            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&gFreeSkyRed;
             ((GsOT_TAG *)state->quad)->num = 5;
             state->quad->code = 0x28;
             ((GsOT_TAG *)state->quad)->p = state->tag->p;
@@ -9199,7 +9391,7 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
         state->column = 0;
         state->v_end = ((state->row + 1) * 255) / 7;
         do {
-            vertex = D_800A2C08 + state->vertex;
+            vertex = gFreeSkyVertices + state->vertex;
             __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                               : "=r" (transfer) : "0" (vertex), "m" (*vertex)
                               : "$2", "$14", "$15", "memory");
@@ -9278,7 +9470,7 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
         state->row++;
     } while (state->row < 7);
 
-    D_80058ACC = state->next;
+    gPacketCursor = state->next;
     if (projection > 0) {
         GsSetProjection(projection);
     }
@@ -9286,23 +9478,23 @@ void func_80079634(GsOT *ot, void *buffer, int distance)
 }
 
 // FUNCTION: FREE.BIN:0x8007A218
-void func_8007A218(void)
+void FreeFreeSkyRings(void)
 {
-    func_8001F378(D_800A2C08);
+    FreeHeapBlock(gFreeSkyVertices);
 }
 
 // FUNCTION: FREE.BIN:0x8007A240
-void func_8007A240(int count)
+void FreeInitializeRandomPoints(int point_count)
 {
-    int i;
+    int point_index;
 
-    D_800A39A8 = count;
-    D_800A3BC0 = func_8001F1A0(count * sizeof(BpRandomPoint));
-    for (i = 0; i < count; i++) {
-        D_800A3BC0[i].position.vx = rand() << 1;
-        D_800A3BC0[i].position.vy = rand() << 1;
-        D_800A3BC0[i].position.vz = rand() << 1;
-        D_800A3BC0[i].previous_screen.packed = 0x7FFF7FFF;
+    gFreeRandomPointCount = point_count;
+    gFreeRandomPoints = AllocateFromHeapStart(point_count * sizeof(BpRandomPoint));
+    for (point_index = 0; point_index < point_count; point_index++) {
+        gFreeRandomPoints[point_index].position.vx = rand() << 1;
+        gFreeRandomPoints[point_index].position.vy = rand() << 1;
+        gFreeRandomPoints[point_index].position.vz = rand() << 1;
+        gFreeRandomPoints[point_index].previous_screen.packed = 0x7FFF7FFF;
     }
 }
 
@@ -9323,7 +9515,7 @@ void func_8007A30C(GsOT *ot, int x, int y, int z, int one, void *scratch, int di
     unsigned long shift;
 
     PushMatrix();
-    matrix = D_80058EE0;
+    matrix = gViewMatrix;
     do {
         matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
         matrix_address = (unsigned long)&matrix;
@@ -9347,7 +9539,7 @@ void func_8007A30C(GsOT *ot, int x, int y, int z, int one, void *scratch, int di
     work = scratch;
     do {
         length = ot->length;
-        cursor = D_80058ACC;
+        cursor = gPacketCursor;
     } while (0);
     shift = 12;
     work->delta.vx = x;
@@ -9361,8 +9553,8 @@ void func_8007A30C(GsOT *ot, int x, int y, int z, int one, void *scratch, int di
     work->draw_mode.code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
         0xE1000820 : 0xE1000220;
 
-    point = D_800A3BC0;
-    for (work->index = 0; work->index < D_800A39A8; work->index++, point++) {
+    point = gFreeRandomPoints;
+    for (work->index = 0; work->index < gFreeRandomPointCount; work->index++, point++) {
         DR_TPAGE *page;
 
         point->position.vx -= work->delta.vx * 8;
@@ -9453,69 +9645,69 @@ void func_8007A30C(GsOT *ot, int x, int y, int z, int one, void *scratch, int di
             point->position.vz += work->delta.vz * 8;
         }
     }
-    D_80058ACC = work->packets;
+    gPacketCursor = work->packets;
     PopMatrix();
 }
 
 // FUNCTION: FREE.BIN:0x8007A764
-void func_8007A764(void)
+void FreeFreeRandomPoints(void)
 {
-    func_8001F378(D_800A3BC0);
+    FreeHeapBlock(gFreeRandomPoints);
 }
 
 // FUNCTION: FREE.BIN:0x8007A78C
-FreeEffects *func_8007A78C(int count, CVECTOR *color)
+FreeEffects *FreeAllocateTrail(int trail_length, CVECTOR *color)
 {
     FreeEffects *effects;
-    int i;
+    int trail_index;
 
-    effects = func_8001F1A0(count * sizeof(FreeEffectEntry) + sizeof(FreeEffects));
+    effects = AllocateFromHeapStart(trail_length * sizeof(FreeEffectEntry) + sizeof(FreeEffects));
     effects->entries = (FreeEffectEntry *)(effects + 1);
-    effects->count = count;
+    effects->count = trail_length;
     effects->value_08 = 0;
     effects->value_10 = 0;
     effects->value_0e = 0;
     effects->value_12 = 1;
     if (color == 0) {
-        D_800A3C0C.b = 0x7F;
-        D_800A3C0C.g = 0x7F;
-        D_800A3C0C.r = 0x7F;
+        gFreeTrailDefaultColor.b = 0x7F;
+        gFreeTrailDefaultColor.g = 0x7F;
+        gFreeTrailDefaultColor.r = 0x7F;
     } else {
-        D_800A3C0C = *color;
+        gFreeTrailDefaultColor = *color;
     }
-    for (i = 0; i < effects->count; i++) {
-        effects->entries[i].position.vx = effects->entries[i].position.vy =
-            effects->entries[i].position.vz = 0;
-        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
-        effects->entries[i].value_10 = 0;
+    for (trail_index = 0; trail_index < effects->count; trail_index++) {
+        effects->entries[trail_index].position.vx = effects->entries[trail_index].position.vy =
+            effects->entries[trail_index].position.vz = 0;
+        effects->entries[trail_index].value_08 = effects->entries[trail_index].value_0c = 0;
+        effects->entries[trail_index].value_10 = 0;
     }
     return effects;
 }
 
 // FUNCTION: FREE.BIN:0x8007A8A0
-void func_8007A8A0(FreeEffects *state, int x, int y, int z, int active)
+void FreeUpdateTrail(FreeEffects *trail_state, int x, int y, int z, int active)
 {
-    FreeEffects *effects = state;
-    int dx, dz;
+    FreeEffects *effects = trail_state;
+    int delta_x, delta_z;
     int previous;
-    int i;
+    int trail_index;
     int strength;
     long length;
 
     if (effects->value_12 == 0 && active != 0) {
-        dx = x;
-        dz = z;
+        delta_x = x;
+        delta_z = z;
     } else {
-        dx = x - effects->value_0e;
-        dz = z - effects->value_10;
+        delta_x = x - effects->value_0e;
+        delta_z = z - effects->value_10;
     }
     previous = effects->value_08;
     effects->value_08 = (previous + 1) % effects->count;
-    for (i = 0; i < effects->count; i++) {
-        if ((effects->value_08 + i) % effects->count == 0) {
-            effects->entries[effects->value_08].position.vx = dx;
+    for (trail_index = 0; trail_index < effects->count; trail_index++) {
+        if ((effects->value_08 + trail_index) % effects->count == 0) {
+            effects->entries[effects->value_08].position.vx = delta_x;
             effects->entries[effects->value_08].position.vy = 0;
-            effects->entries[effects->value_08].position.vz = dz;
+            effects->entries[effects->value_08].position.vz = delta_z;
             switch (active) {
             case 0:
                 effects->entries[effects->value_08].value_08 = 0;
@@ -9523,16 +9715,16 @@ void func_8007A8A0(FreeEffects *state, int x, int y, int z, int active)
                 strength = effects->entries[previous].value_10 >> 1;
                 break;
             case 1:
-                effects->entries[effects->value_08].value_08 = dx;
-                effects->entries[effects->value_08].value_0c = dz;
+                effects->entries[effects->value_08].value_08 = delta_x;
+                effects->entries[effects->value_08].value_0c = delta_z;
                 strength = SquareRoot0(x * x + y * y + z * z);
-                strength += SquareRoot0(dx * dx + dz * dz) * 8;
+                strength += SquareRoot0(delta_x * delta_x + delta_z * delta_z) * 8;
                 break;
             case 2:
-                effects->entries[effects->value_08].value_08 = dx;
-                effects->entries[effects->value_08].value_0c = dz;
+                effects->entries[effects->value_08].value_08 = delta_x;
+                effects->entries[effects->value_08].value_0c = delta_z;
                 length = SquareRoot0(x * x + y * y + z * z);
-                strength = length * 2 + SquareRoot0(dx * dx + dz * dz) * 8;
+                strength = length * 2 + SquareRoot0(delta_x * delta_x + delta_z * delta_z) * 8;
                 break;
             default:
                 strength = 0;
@@ -9547,9 +9739,9 @@ void func_8007A8A0(FreeEffects *state, int x, int y, int z, int active)
             effects->unknown_0c = strength;
             effects->entries[effects->value_08].value_10 = (short)strength;
         } else {
-            effects->entries[i].position.vx -= x + effects->entries[i].value_08 * 8;
-            effects->entries[i].position.vy -= y;
-            effects->entries[i].position.vz -= z + effects->entries[i].value_0c * 8;
+            effects->entries[trail_index].position.vx -= x + effects->entries[trail_index].value_08 * 8;
+            effects->entries[trail_index].position.vy -= y;
+            effects->entries[trail_index].position.vz -= z + effects->entries[trail_index].value_0c * 8;
         }
     }
     effects->value_0e = x;
@@ -9581,10 +9773,10 @@ void func_8007ACD0(GsOT *ot, void *effects, void *transform)
 
     PushMatrix();
     GsGetLs(coordinate, &matrix);
-    SetRotMatrix(&D_80058EE0);
+    SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&matrix);
     cutoff = (trail->count * 2) / 3;
-    polygon = (POLY_FT4 *)D_80058ACC;
+    polygon = (POLY_FT4 *)gPacketCursor;
 
     for (i = 0; i < trail->count - 1; i++) {
         cursor = trail->value_08;
@@ -9685,61 +9877,61 @@ void func_8007ACD0(GsOT *ot, void *effects, void *transform)
         }
     }
 
-    D_80058ACC = (PACKET *)polygon;
+    gPacketCursor = (PACKET *)polygon;
     PopMatrix();
 }
 
 // FUNCTION: FREE.BIN:0x8007B250
-void func_8007B250(FreeEffects *effects)
+void FreeResetTrail(FreeEffects *effects)
 {
-    int i;
+    int trail_index;
 
     effects->value_08 = 0;
     effects->unknown_0c = 0;
     effects->value_10 = 0;
     effects->value_0e = 0;
     effects->value_12 = 1;
-    for (i = 0; i < effects->count; i++) {
-        effects->entries[i].position.vx = effects->entries[i].position.vy =
-            effects->entries[i].position.vz = 0;
-        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
-        effects->entries[i].value_10 = 0;
+    for (trail_index = 0; trail_index < effects->count; trail_index++) {
+        effects->entries[trail_index].position.vx = effects->entries[trail_index].position.vy =
+            effects->entries[trail_index].position.vz = 0;
+        effects->entries[trail_index].value_08 = effects->entries[trail_index].value_0c = 0;
+        effects->entries[trail_index].value_10 = 0;
     }
 }
 
 // FUNCTION: FREE.BIN:0x8007B2D8
-void func_8007B2D8(void *effects)
+void FreeFreeTrail(void *effects)
 {
-    func_8001F378(effects);
+    FreeHeapBlock(effects);
 }
 // FUNCTION: FREE.BIN:0x8007B2F8
-PACKET *func_8007B2F8(GsOT_TAG *tag, PACKET *packet, int *counter, int paused)
+PACKET *FreeAppendAnimatedBanner(GsOT_TAG *ordering_tag, PACKET *packet, int *counter, int paused)
 {
-    SpriteTexture texture = D_800972E4;
+    SpriteTexture texture = gFreeBannerTexture;
     int frame = *counter;
 
     if (frame >= 0) {
         if (frame < 5) {
-            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+            packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 6,
                                    (5 - frame) * 223 / 5 - 63, -47, &texture);
         } else if ((frame -= 5) < 11) {
-            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, D_8009A3E4[frame], -63, -47, &texture);
+            packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, gFreeBannerSpacing[frame], -63, -47, &texture);
         } else if ((frame -= 11) < 20) {
-            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0, -63, -47, &texture);
+            packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0, -63, -47, &texture);
         } else if ((frame -= 20) < 10) {
-            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0, -63, -47, &texture);
-            packet = (PACKET *)func_8007B5A8((unsigned long *)tag, (POLY_FT4 *)packet, (frame - 10) * 768, frame * 1024);
+            packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0, -63, -47, &texture);
+            packet = (PACKET *)FreeAppendSpinningQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, (frame - 10) * 768, frame * 1024);
         } else if ((frame -= 10) < 4) {
-            packet = (PACKET *)func_8007B784((unsigned long *)tag, (POLY_FT4 *)packet, frame);
-            packet = (PACKET *)func_8007B5A8((unsigned long *)tag, (POLY_FT4 *)packet, 0, (4 - frame) * 1024 + 6144);
+            packet = (PACKET *)FreeAppendBannerParticles((unsigned long *)ordering_tag, (POLY_FT4 *)packet, frame);
+            packet = (PACKET *)FreeAppendSpinningQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0, (4 - frame) * 1024 + 6144);
         } else if ((frame -= 4) < 20) {
-            packet = (PACKET *)func_8007B784((unsigned long *)tag, (POLY_FT4 *)packet, frame + 4);
-            packet = (PACKET *)func_8007B5A8((unsigned long *)tag, (POLY_FT4 *)packet, 0, 6144);
+            packet = (PACKET *)FreeAppendBannerParticles((unsigned long *)ordering_tag, (POLY_FT4 *)packet, frame + 4);
+            packet = (PACKET *)FreeAppendSpinningQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0, 6144);
         } else if ((frame -= 20) < 10) {
-            packet = (PACKET *)func_8007B784((unsigned long *)tag, (POLY_FT4 *)packet, frame + 24);
-            packet = (PACKET *)func_8007B5A8((unsigned long *)tag, (POLY_FT4 *)packet, -frame * 768, (10 - frame) * 6144 / 10);
+            packet = (PACKET *)FreeAppendBannerParticles((unsigned long *)ordering_tag, (POLY_FT4 *)packet, frame + 24);
+            packet = (PACKET *)FreeAppendSpinningQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, -frame * 768, (10 - frame) * 6144 / 10);
         } else if (frame < 5) {
-            packet = (PACKET *)func_8007B784((unsigned long *)tag, (POLY_FT4 *)packet, frame + 24);
+            packet = (PACKET *)FreeAppendBannerParticles((unsigned long *)ordering_tag, (POLY_FT4 *)packet, frame + 24);
         } else {
             *counter = -1;
         }
@@ -9751,7 +9943,7 @@ PACKET *func_8007B2F8(GsOT_TAG *tag, PACKET *packet, int *counter, int paused)
 }
 
 // FUNCTION: FREE.BIN:0x8007B5A8
-POLY_FT4 *func_8007B5A8(unsigned long *tag, POLY_FT4 *packet, int angle, int scale)
+POLY_FT4 *FreeAppendSpinningQuad(unsigned long *tag, POLY_FT4 *packet, int angle, int scale)
 {
     int sine, cosine;
     int left, top, right, bottom;
@@ -9795,23 +9987,23 @@ POLY_FT4 *func_8007B5A8(unsigned long *tag, POLY_FT4 *packet, int angle, int sca
 }
 
 // FUNCTION: FREE.BIN:0x8007B784
-POLY_FT4 *func_8007B784(unsigned long *tag, POLY_FT4 *base, int frame)
+POLY_FT4 *FreeAppendBannerParticles(unsigned long *tag, POLY_FT4 *base_textured_quad, int frame)
 {
-    unsigned char *packet = (unsigned char *)base;
+    unsigned char *packet = (unsigned char *)base_textured_quad;
     SPRT_8 *sprite;
     int row, column;
-    int x, y, u, v;
+    int screen_x, screen_y, texture_u, texture_v;
     int length, code, color;
     int index;
     int fall;
     int clut;
-    DR_TPAGE *mode;
+    DR_TPAGE *texture_page;
 
     if (frame == 0) {
         for (row = 0; row < 4; row++) {
             for (column = 0; column < 16; column++) {
-                D_800A3C60[row][column].vx = rand() % 48 - 24;
-                D_800A3C60[row][column].vy = rand() % 48 - 32;
+                gFreeBannerParticleOffsets[row][column].vx = rand() % 48 - 24;
+                gFreeBannerParticleOffsets[row][column].vy = rand() % 48 - 32;
             }
         }
     }
@@ -9822,95 +10014,95 @@ POLY_FT4 *func_8007B784(unsigned long *tag, POLY_FT4 *base, int frame)
     code = 0x74;
     color = 128;
     do {
-        y = row * 8 - 47;
-        v = (row * 24) / 3;
-        for (column = 0, u = -128, index = row << 6, x = -63; column < 16; column++) {
+        screen_y = row * 8 - 47;
+        texture_v = (row * 24) / 3;
+        for (column = 0, texture_u = -128, index = row << 6, screen_x = -63; column < 16; column++) {
             sprite = (SPRT_8 *)packet;
             packet += sizeof(SPRT_8);
             ((PrimitiveTag *)sprite)->length = length;
             sprite->code = code;
-            sprite->x0 = x;
-            sprite->x0 = x + *(short *)((unsigned char *)D_800A3C60 + index) * frame;
-            sprite->y0 = y;
-            sprite->y0 = y + (*(short *)((unsigned char *)D_800A3C60 + index + 2) * frame + fall);
-            sprite->u0 = u;
-            sprite->sdk_unnamed_2 = v;
+            sprite->x0 = screen_x;
+            sprite->x0 = screen_x + *(short *)((unsigned char *)gFreeBannerParticleOffsets + index) * frame;
+            sprite->y0 = screen_y;
+            sprite->y0 = screen_y + (*(short *)((unsigned char *)gFreeBannerParticleOffsets + index + 2) * frame + fall);
+            sprite->u0 = texture_u;
+            sprite->sdk_unnamed_2 = texture_v;
             sprite->clut = clut;
             sprite->b0 = color;
             sprite->g0 = color;
             sprite->r0 = color;
-            u += 8;
+            texture_u += 8;
             index += 4;
             ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
             ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
-            x += 8;
+            screen_x += 8;
         }
         row++;
     } while (row < 4);
-    mode = (DR_TPAGE *)packet;
+    texture_page = (DR_TPAGE *)packet;
     packet += sizeof(DR_TPAGE);
-    ((PrimitiveTag *)mode)->length = 1;
-    mode->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ? 0xe1000815 : 0xe1000215;
-    ((PrimitiveTag *)mode)->address = ((PrimitiveTag *)tag)->address;
-    ((PrimitiveTag *)tag)->address = (unsigned long)mode;
+    ((PrimitiveTag *)texture_page)->length = 1;
+    texture_page->code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ? 0xe1000815 : 0xe1000215;
+    ((PrimitiveTag *)texture_page)->address = ((PrimitiveTag *)tag)->address;
+    ((PrimitiveTag *)tag)->address = (unsigned long)texture_page;
     return (POLY_FT4 *)packet;
 }
 
 // FUNCTION: FREE.BIN:0x8007BA30
-PACKET *func_8007BA30(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+PACKET *FreeAppendAnimatedBackground(GsOT_TAG *ordering_tag, PACKET *packet, int *animation_counter, int paused)
 {
-    BackgroundTextures textures = D_800972F0;
-    BackgroundTextures other_textures = D_80097304;
-    int frame = *state;
-    int x;
-    int i;
+    BackgroundTextures textures = gFreeBackgroundTextures;
+    BackgroundTextures other_textures = gFreeAlternateBackgroundTextures;
+    int frame = *animation_counter;
+    int screen_x;
+    int index;
     SpriteTexture *texture;
 
     if (frame >= 0) {
-        x = -50;
+        screen_x = -50;
         if (frame < 10) {
-            x = (10 - frame) * (10 - frame) * 2 - 50;
+            screen_x = (10 - frame) * (10 - frame) * 2 - 50;
         } else if (frame > 30) {
             if (frame < 40) {
-                x -= (frame - 30) * (frame - 30) * 2;
+                screen_x -= (frame - 30) * (frame - 30) * 2;
             } else {
-                *state = -1;
+                *animation_counter = -1;
             }
         }
         if (frame < 40) {
             int draw_x;
             int offset;
-            i = 0;
+            index = 0;
             offset = 0;
-            draw_x = x;
+            draw_x = screen_x;
             do {
                 texture = (SpriteTexture *)((char *)&textures + offset);
                 packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                           func_80012950)((unsigned long *)tag, (SPRT *)packet,
+                           AppendShadedSprite)((unsigned long *)ordering_tag, (SPRT *)packet,
                            draw_x, -32 - texture->h / 2, texture, 128);
-                packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                packet = (PACKET *)AppendTexturePage((unsigned long *)ordering_tag, (DR_TPAGE *)packet,
                            texture->tpage);
                 offset += 10;
                 draw_x += 52;
-            } while (++i < 2);
+            } while (++index < 2);
         }
-        if (*state >= 0 && paused == 0) {
-            ++*state;
+        if (*animation_counter >= 0 && paused == 0) {
+            ++*animation_counter;
         }
     }
     return packet;
 }
 
 // FUNCTION: FREE.BIN:0x8007C5AC
-POLY_FT4 *func_8007C5AC(unsigned long *ordering_table, POLY_FT4 *packet,
-                       int x, int y, SpriteTexture *texture, int scale, int angle)
+POLY_FT4 *FreeAppendScaledRotatedQuad(unsigned long *ordering_table, POLY_FT4 *packet,
+                       int screen_x, int screen_y, SpriteTexture *texture, int scale, int angle)
 {
     POLY_FT4 *primitive = packet++;
     int sine, cosine;
     int left, top, right, bottom;
     int width, height;
     int x0, y0, x1, y1, x2, y2, x3, y3;
-    unsigned char u, v;
+    unsigned char texture_u, texture_v;
     int cos_left, sin_top, sin_left, cos_top;
     int cos_right, sin_right, sin_bottom, cos_bottom;
 
@@ -9927,20 +10119,20 @@ POLY_FT4 *func_8007C5AC(unsigned long *ordering_table, POLY_FT4 *packet,
         sin_top = sine * top;
         sin_left = sine * left;
         cos_top = cosine * top;
-        x0 = (((cos_left - sin_top) >> 12) * scale >> 12) + x;
-        y0 = (((sin_left + cos_top) >> 12) * scale >> 12) + y;
+        x0 = (((cos_left - sin_top) >> 12) * scale >> 12) + screen_x;
+        y0 = (((sin_left + cos_top) >> 12) * scale >> 12) + screen_y;
         right = (width + 1) / 2;
         cos_right = cosine * right;
         sin_right = sine * right;
-        x1 = (((cos_right - sin_top) >> 12) * scale >> 12) + x;
-        y1 = (((sin_right + cos_top) >> 12) * scale >> 12) + y;
+        x1 = (((cos_right - sin_top) >> 12) * scale >> 12) + screen_x;
+        y1 = (((sin_right + cos_top) >> 12) * scale >> 12) + screen_y;
         bottom = (height + 1) / 2;
         sin_bottom = sine * bottom;
         cos_bottom = cosine * bottom;
-        x2 = (((cos_left - sin_bottom) >> 12) * scale >> 12) + x;
-        y2 = (((sin_left + cos_bottom) >> 12) * scale >> 12) + y;
-        x3 = (((cos_right - sin_bottom) >> 12) * scale >> 12) + x;
-        y3 = (((sin_right + cos_bottom) >> 12) * scale >> 12) + y;
+        x2 = (((cos_left - sin_bottom) >> 12) * scale >> 12) + screen_x;
+        y2 = (((sin_left + cos_bottom) >> 12) * scale >> 12) + screen_y;
+        x3 = (((cos_right - sin_bottom) >> 12) * scale >> 12) + screen_x;
+        y3 = (((sin_right + cos_bottom) >> 12) * scale >> 12) + screen_y;
         primitive->x0 = x0;
         primitive->y0 = y0;
         primitive->x1 = x1;
@@ -9950,17 +10142,17 @@ POLY_FT4 *func_8007C5AC(unsigned long *ordering_table, POLY_FT4 *packet,
         primitive->x3 = x3;
         primitive->y3 = y3;
     } else {
-        primitive->x0 = primitive->x2 = ((-texture->w / 2) * scale >> 12) + x;
-        primitive->x1 = primitive->x3 = (((texture->w + 1) / 2) * scale >> 12) + x;
-        primitive->y0 = primitive->y1 = ((-texture->h / 2) * scale >> 12) + y;
-        primitive->y2 = primitive->y3 = (((texture->h + 1) / 2) * scale >> 12) + y;
+        primitive->x0 = primitive->x2 = ((-texture->w / 2) * scale >> 12) + screen_x;
+        primitive->x1 = primitive->x3 = (((texture->w + 1) / 2) * scale >> 12) + screen_x;
+        primitive->y0 = primitive->y1 = ((-texture->h / 2) * scale >> 12) + screen_y;
+        primitive->y2 = primitive->y3 = (((texture->h + 1) / 2) * scale >> 12) + screen_y;
     }
-    u = texture->u;
-    primitive->u0 = primitive->u2 = u;
-    primitive->u1 = primitive->u3 = u + (unsigned char)texture->w;
-    v = texture->v;
-    primitive->v0 = primitive->v1 = v;
-    primitive->v2 = primitive->v3 = v + (unsigned char)texture->h;
+    texture_u = texture->u;
+    primitive->u0 = primitive->u2 = texture_u;
+    primitive->u1 = primitive->u3 = texture_u + (unsigned char)texture->w;
+    texture_v = texture->v;
+    primitive->v0 = primitive->v1 = texture_v;
+    primitive->v2 = primitive->v3 = texture_v + (unsigned char)texture->h;
     if (scale > 0x1000) {
         primitive->u1--;
         primitive->u3--;
@@ -9976,39 +10168,39 @@ POLY_FT4 *func_8007C5AC(unsigned long *ordering_table, POLY_FT4 *packet,
 }
 
 // FUNCTION: FREE.BIN:0x8007C984
-PACKET *func_8007C984(GsOT_TAG *tag, PACKET *packet, int x, int y, int value, int left)
+PACKET *FreeAppendClippedRatingDigits(GsOT_TAG *ordering_tag, PACKET *packet, int screen_x, int screen_y, int number, int left)
 {
     int position;
     int quotient;
     SPRT *sprite;
     DR_TPAGE *page;
 
-    if (x >= left) {
-        for (position = 0; x - position >= left;) {
+    if (screen_x >= left) {
+        for (position = 0; screen_x - position >= left;) {
             sprite = (SPRT *)packet;
             packet += sizeof(SPRT);
             ((PrimitiveTag *)sprite)->length = 4;
             sprite->code = 0x64;
-            quotient = value / 10;
-            sprite->x0 = x - position;
+            quotient = number / 10;
+            sprite->x0 = screen_x - position;
             position += 12;
             sprite->w = 12;
             sprite->h = 16;
             sprite->v0 = 0xb0;
             sprite->clut = 0x7332;
-            sprite->y0 = y;
+            sprite->y0 = screen_y;
             sprite->b0 = 128;
             sprite->g0 = 128;
             sprite->r0 = 128;
-            sprite->u0 = (value - quotient * 10) * 12 + 128;
-            value = quotient;
-            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
-            ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
-            if (value <= 0) break;
+            sprite->u0 = (number - quotient * 10) * 12 + 128;
+            number = quotient;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_tag)->address;
+            ((PrimitiveTag *)ordering_tag)->address = (unsigned long)sprite;
+            if (number <= 0) break;
         }
     }
-    x += 12;
-    if (x >= left) {
+    screen_x += 12;
+    if (screen_x >= left) {
         sprite = (SPRT *)packet;
         packet += sizeof(SPRT);
         ((PrimitiveTag *)sprite)->length = 4;
@@ -10018,31 +10210,31 @@ PACKET *func_8007C984(GsOT_TAG *tag, PACKET *packet, int x, int y, int value, in
         sprite->u0 = 0x90;
         sprite->v0 = 0x2c;
         sprite->clut = 0x7332;
-        sprite->x0 = x;
-        sprite->y0 = y;
+        sprite->x0 = screen_x;
+        sprite->y0 = screen_y;
         sprite->b0 = 128;
         sprite->g0 = 128;
         sprite->r0 = 128;
-        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
-        ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_tag)->address;
+        ((PrimitiveTag *)ordering_tag)->address = (unsigned long)sprite;
         page = (DR_TPAGE *)packet;
         packet += sizeof(DR_TPAGE);
         ((PrimitiveTag *)page)->length = 1;
         page->code[0] = 0xe1000000 |
             ((GetGraphType() == 1 || GetGraphType() == 2) ? 0x816 : 0x216);
-        ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
-        ((PrimitiveTag *)tag)->address = (unsigned long)page;
+        ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_tag)->address;
+        ((PrimitiveTag *)ordering_tag)->address = (unsigned long)page;
     }
     return packet;
 }
 
 // FUNCTION: FREE.BIN:0x8007CBD8
-PACKET *func_8007CBD8(GsOT_TAG *tag, PACKET *packet, int value, int frame)
+PACKET *FreeAppendRatingPulse(GsOT_TAG *ordering_tag, PACKET *packet, int number, int frame)
 {
     int delay = 8;
     int scale;
     int width, height;
-    int x;
+    int screen_x;
     POLY_FT4 *polygon;
 
     scale = frame - delay;
@@ -10071,10 +10263,10 @@ PACKET *func_8007CBD8(GsOT_TAG *tag, PACKET *packet, int value, int frame)
         polygon->clut = 0x7332;
         polygon->tpage = 0x16;
         polygon->r0 = polygon->g0 = polygon->b0 = 128;
-        ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
-        ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+        ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)ordering_tag)->address;
+        ((PrimitiveTag *)ordering_tag)->address = (unsigned long)polygon;
     }
-    x = 6;
+    screen_x = 6;
     do {
         delay -= 2;
         scale = frame - delay;
@@ -10086,12 +10278,12 @@ PACKET *func_8007CBD8(GsOT_TAG *tag, PACKET *packet, int value, int frame)
             packet += sizeof(POLY_FT4);
             ((PrimitiveTag *)polygon)->length = 9;
             polygon->code = 0x2c;
-            polygon->x0 = polygon->x2 = x - width / 2;
-            polygon->x1 = polygon->x3 = x + (width + 1) / 2;
+            polygon->x0 = polygon->x2 = screen_x - width / 2;
+            polygon->x1 = polygon->x3 = screen_x + (width + 1) / 2;
             polygon->y0 = polygon->y1 = -24 - height / 2;
             polygon->y2 = polygon->y3 = -24 + (height + 1) / 2;
-            polygon->u0 = polygon->u2 = (value % 10) * 12 + 128;
-            polygon->u1 = polygon->u3 = (value % 10) * 12 + 140;
+            polygon->u0 = polygon->u2 = (number % 10) * 12 + 128;
+            polygon->u1 = polygon->u3 = (number % 10) * 12 + 140;
             polygon->v0 = polygon->v1 = 0xb0;
             polygon->v2 = polygon->v3 = 0xc0;
             if (scale > 0x1000) {
@@ -10103,22 +10295,22 @@ PACKET *func_8007CBD8(GsOT_TAG *tag, PACKET *packet, int value, int frame)
             polygon->clut = 0x7332;
             polygon->tpage = 0x16;
             polygon->r0 = polygon->g0 = polygon->b0 = 128;
-            ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
-            ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+            ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)ordering_tag)->address;
+            ((PrimitiveTag *)ordering_tag)->address = (unsigned long)polygon;
         }
-        value /= 10;
-        x -= 12;
-    } while (value > 0);
+        number /= 10;
+        screen_x -= 12;
+    } while (number > 0);
     return packet;
 }
 
 // FUNCTION: FREE.BIN:0x8007D3A4
-PACKET *func_8007D3A4(GsOT_TAG *tag, PACKET *packet, int value, int *state, int paused)
+PACKET *FreeAppendAnimatedMessage(GsOT_TAG *ordering_tag, PACKET *packet, int message_id, int *animation_counter, int paused)
 {
-    FreeAnnouncementTextures textures = D_800973A8;
-    FreeAnnouncementVariants variants = D_800973E4;
-    FreeBounceTiming timing = D_80097404;
-    int frame = *state;
+    FreeAnnouncementTextures textures = gFreeMessageTextures;
+    FreeAnnouncementVariants variants = gFreeMessageVariants;
+    FreeBounceTiming timing = gFreeMessageBounceTiming;
+    int frame = *animation_counter;
     int group;
     int mode;
     int alternate;
@@ -10127,167 +10319,167 @@ PACKET *func_8007D3A4(GsOT_TAG *tag, PACKET *packet, int value, int *state, int 
 
     if (frame < 0) return packet;
     if (frame == 0) {
-        D_800A2C10 = 3;
-        D_800A2C14 = timing.values[3];
+        gFreeMessageBounceIndex = 3;
+        gFreeMessageBounceTimer = timing.values[3];
     }
-    mode = value % 4;
-    group = value / 4;
+    mode = message_id % 4;
+    group = message_id / 4;
     alternate = group == 1;
     if (frame == 0 && group == 2) {
         frame = 36;
-        *state = frame;
+        *animation_counter = frame;
     }
     if (frame < 5) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                 6, (5 - frame) * 223 / 5 - 63, -47, &textures.entries[alternate]);
     } else if ((frame -= 5) < 11) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
-                D_8009A3E4[frame], -63, -47, &textures.entries[alternate]);
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
+                gFreeBannerSpacing[frame], -63, -47, &textures.entries[alternate]);
     } else if ((frame -= 11) < 20) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                 0, -63, -47, &textures.entries[alternate]);
     } else {
         frame -= 20;
         switch (mode) {
         case 0:
             if (frame < 5) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         6, -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
-            } else *state = -1;
+            } else *animation_counter = -1;
             break;
         case 1:
             if (frame < 17) {
                 if (frame < 5 && group != 2) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                             6, -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
                 }
                 work = 12 - frame;
                 height = -work * work * 3 / 4;
-                if (value != 13) {
-                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, height - 5,
+                if (message_id != 13) {
+                    packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0, height - 5,
                             &textures.entries[2], frame * 4096 / 17, 0);
                 } else {
-                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, height - 5,
-                            &variants.entries[D_800A3D60], frame * 4096 / 17, 0);
+                    packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0, height - 5,
+                            &variants.entries[gFreeMessageVariant], frame * 4096 / 17, 0);
                 }
             } else if ((frame -= 17) < 193) {
-                if (value != 13) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                if (message_id != 13) {
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                             0, -63, -44, &textures.entries[2]);
                 } else {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
-                            0, -variants.entries[D_800A3D60].w / 2, -44,
-                            &variants.entries[D_800A3D60]);
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
+                            0, -variants.entries[gFreeMessageVariant].w / 2, -44,
+                            &variants.entries[gFreeMessageVariant]);
                 }
-            } else *state = -1;
+            } else *animation_counter = -1;
             break;
         case 2:
             if (frame < 11) {
                 work = frame * frame - 100;
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         0, -63, frame * frame - 144, &textures.entries[3]);
                 if (group != 2) {
-                    packet = func_8007DCE4(tag, packet, -32,
+                    packet = FreeAppendStretchedQuad(ordering_tag, packet, -32,
                             &textures.entries[alternate], work < -31 ? -31 : work);
                 }
             } else if ((frame -= 11) < 34) {
-                work = (frame - D_800A2C14 + 1) * (frame - D_800A2C14 + 1) -
-                       timing.values[D_800A2C10] * timing.values[D_800A2C10];
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                work = (frame - gFreeMessageBounceTimer + 1) * (frame - gFreeMessageBounceTimer + 1) -
+                       timing.values[gFreeMessageBounceIndex] * timing.values[gFreeMessageBounceIndex];
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         0, -63, work - 44, &textures.entries[3]);
                 if (group < 2) {
-                    packet = func_8007DCE4(tag, packet, -32,
+                    packet = FreeAppendStretchedQuad(ordering_tag, packet, -32,
                             &textures.entries[alternate], work < -31 ? -31 : work);
                 }
                 if (work >= 0) {
-                    D_800A2C10--;
-                    D_800A2C14 = timing.values[D_800A2C10] + frame;
+                    gFreeMessageBounceIndex--;
+                    gFreeMessageBounceTimer = timing.values[gFreeMessageBounceIndex] + frame;
                 }
             } else if ((frame -= 34) < 165) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         0, -63, -44, &textures.entries[3]);
-            } else *state = -1;
+            } else *animation_counter = -1;
             break;
         case 3:
             if (frame < 5) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         6, (5 - frame) * 223 / 5 - 63, -44, &textures.entries[4]);
                 if (group != 2) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                             6, -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
                 }
             } else if ((frame -= 5) < 11) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
-                        D_8009A3E4[frame], -63, -44, &textures.entries[4]);
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
+                        gFreeBannerSpacing[frame], -63, -44, &textures.entries[4]);
                 if (group != 2) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                             6, -(frame + 5) * 223 / 5 - 63, -47, &textures.entries[alternate]);
                 }
             } else if ((frame -= 11) < 194) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         0, -63, -44, &textures.entries[4]);
-            } else *state = -1;
+            } else *animation_counter = -1;
             break;
         default:
-            *state = -1;
+            *animation_counter = -1;
             break;
         }
     }
-    if (*state >= 0 && paused == 0) ++*state;
+    if (*animation_counter >= 0 && paused == 0) ++*animation_counter;
     return packet;
 }
 
 // FUNCTION: FREE.BIN:0x8007DCE4
-PACKET *func_8007DCE4(GsOT_TAG *tag, PACKET *packet, int y,
+PACKET *FreeAppendStretchedQuad(GsOT_TAG *ordering_tag, PACKET *packet, int screen_y,
                       SpriteTexture *texture, int height)
 {
     POLY_FT4 *polygon = (POLY_FT4 *)packet;
-    unsigned char u, v;
+    unsigned char texture_u, texture_v;
     int bottom;
 
     ((PrimitiveTag *)polygon)->length = 9;
     polygon->code = 0x2C;
     polygon->x0 = polygon->x2 = -texture->w / 2;
     polygon->x1 = polygon->x3 = (texture->w + 1) / 2;
-    bottom = (texture->h + 1) / 2 + y;
+    bottom = (texture->h + 1) / 2 + screen_y;
     polygon->y2 = polygon->y3 = bottom;
     polygon->y0 = polygon->y1 = bottom + height;
-    u = texture->u;
-    polygon->u0 = polygon->u2 = u;
-    u += (unsigned char)texture->w;
-    polygon->u1 = polygon->u3 = u;
-    v = texture->v;
-    polygon->v0 = polygon->v1 = v;
-    v += (unsigned char)texture->h;
-    polygon->v2 = polygon->v3 = v;
+    texture_u = texture->u;
+    polygon->u0 = polygon->u2 = texture_u;
+    texture_u += (unsigned char)texture->w;
+    polygon->u1 = polygon->u3 = texture_u;
+    texture_v = texture->v;
+    polygon->v0 = polygon->v1 = texture_v;
+    texture_v += (unsigned char)texture->h;
+    polygon->v2 = polygon->v3 = texture_v;
     polygon->clut = texture->clut;
     polygon->tpage = texture->tpage;
     polygon->r0 = polygon->g0 = polygon->b0 = 0x80;
-    ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
-    ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+    ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)ordering_tag)->address;
+    ((PrimitiveTag *)ordering_tag)->address = (unsigned long)polygon;
     return (PACKET *)(polygon + 1);
 }
 
 // FUNCTION: FREE.BIN:0x8007DE08
-PACKET *func_8007DE08(GsOT_TAG *tag, PACKET *packet, unsigned int flags,
-                      int *counter, int paused, int value)
+PACKET *FreeAppendFlagBanner(GsOT_TAG *ordering_tag, PACKET *packet, unsigned int flags,
+                      int *counter, int paused, int banner_number)
 {
-    SpriteTexture texture = D_8009740C;
+    SpriteTexture texture = gFreeFlagBannerTexture;
     int frame = *counter;
 
     if (frame >= 0) {
         if (flags & 1) {
             if (frame < 5) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         6, (5 - frame) * 223 / 5 - 63, -64, &texture);
             } else if ((frame -= 5) < 11) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
-                        D_8009A3E4[frame], -63, -64, &texture);
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
+                        gFreeBannerSpacing[frame], -63, -64, &texture);
             } else if ((frame -= 11) < 20) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         0, -63, -64, &texture);
             } else if ((frame -= 20) < 5) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         6, -frame * 223 / 5 - 63, -64, &texture);
             } else {
                 *counter = -1;
@@ -10297,7 +10489,7 @@ PACKET *func_8007DE08(GsOT_TAG *tag, PACKET *packet, unsigned int flags,
         }
         if (flags & 2) {
             if (*counter < 0) return packet;
-            packet = func_8007DFF4(tag, packet, 0, -76, value);
+            packet = FreeAppendBannerNumber(ordering_tag, packet, 0, -76, banner_number);
         }
         if (*counter >= 0 && paused == 0) {
             ++*counter;
@@ -10307,18 +10499,18 @@ PACKET *func_8007DE08(GsOT_TAG *tag, PACKET *packet, unsigned int flags,
 }
 
 // FUNCTION: FREE.BIN:0x8007DFF4
-PACKET *func_8007DFF4(GsOT_TAG *tag, PACKET *packet, int x, int y, int value)
+PACKET *FreeAppendBannerNumber(GsOT_TAG *ordering_tag, PACKET *packet, int screen_x, int screen_y, int number)
 {
     unsigned char suffix[4];
     int state = 0;
     int sign;
     unsigned char red, blue;
-    int i, glyph;
+    int suffix_index, glyph;
     SPRT *sprite;
     DR_TPAGE *page;
 
-    __builtin_memcpy(suffix, D_80097418, 4);
-    if (value >= 0) {
+    __builtin_memcpy(suffix, gFreeBannerSuffix, 4);
+    if (number >= 0) {
         sign = 11;
         red = 128;
         blue = 64;
@@ -10326,21 +10518,21 @@ PACKET *func_8007DFF4(GsOT_TAG *tag, PACKET *packet, int x, int y, int value)
         sign = 63;
         red = 64;
         blue = 128;
-        value = -value;
+        number = -number;
     }
-    x += 32;
-    for (i = 0; state < 2; i++) {
+    screen_x += 32;
+    for (suffix_index = 0; state < 2; suffix_index++) {
         if (state == 1) {
             glyph = (unsigned char)sign;
             state = 2;
-        } else if (i < 3) {
-            glyph = suffix[i] - 32;
-        } else if (i == 6) {
+        } else if (suffix_index < 3) {
+            glyph = suffix[suffix_index] - 32;
+        } else if (suffix_index == 6) {
             glyph = 14;
         } else {
-            glyph = value % 10 + 16;
-            value /= 10;
-            if (i > 6 && value == 0) state = 1;
+            glyph = number % 10 + 16;
+            number /= 10;
+            if (suffix_index > 6 && number == 0) state = 1;
         }
         sprite = (SPRT *)packet;
         packet += sizeof(SPRT);
@@ -10348,302 +10540,302 @@ PACKET *func_8007DFF4(GsOT_TAG *tag, PACKET *packet, int x, int y, int value)
         sprite->code = 0x64;
         sprite->w = 8;
         sprite->h = 12;
-        sprite->x0 = x;
-        sprite->y0 = y;
+        sprite->x0 = screen_x;
+        sprite->y0 = screen_y;
         sprite->u0 = (glyph % 16) * 8;
-        x -= 8;
+        screen_x -= 8;
         sprite->v0 = (glyph / 16) * 12;
         sprite->g0 = 64;
         sprite->r0 = red;
         sprite->b0 = blue;
         sprite->clut = 0x733e;
-        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
-        ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_tag)->address;
+        ((PrimitiveTag *)ordering_tag)->address = (unsigned long)sprite;
     }
     page = (DR_TPAGE *)packet;
     packet += sizeof(DR_TPAGE);
     ((PrimitiveTag *)page)->length = 1;
     page->code[0] = 0xe1000000 |
         ((GetGraphType() == 1 || GetGraphType() == 2) ? 0x15 : 0x15);
-    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
-    ((PrimitiveTag *)tag)->address = (unsigned long)page;
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_tag)->address;
+    ((PrimitiveTag *)ordering_tag)->address = (unsigned long)page;
     return packet;
 }
 
 // FUNCTION: FREE.BIN:0x8007E240
-int func_8007E240(int course, int value)
+int FreeScaleCourseProgress(int course, int course_node)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 0) {
-        result = 0;
+    if (course_node < 0) {
+        scaled_progress = 0;
         goto done;
     }
-    if (value > D_8009A404[course].limit) {
-        result = 255;
+    if (course_node > ((struct FreeProgressRange *)&gFreeCourseProgressLimits[0][0])[course].limit) {
+        scaled_progress = 255;
         goto done;
     }
     switch (course) {
     case 5:
-        result = func_8007E368(value, D_8009A430);
+        scaled_progress = FreeScaleCourseFiveProgress(course_node, gFreeCourseProgressLimits[5][1]);
         break;
     case 6:
-        result = func_8007E3F4(value, D_8009A438);
+        scaled_progress = FreeScaleCourseSixProgress(course_node, gFreeCourseProgressLimits[6][1]);
         break;
     case 8:
-        result = func_8007E48C(value, D_8009A448);
+        scaled_progress = FreeScaleCourseEightProgress(course_node, gFreeCourseProgressLimits[8][1]);
         break;
     case 9:
-        result = func_8007E520(value, D_8009A450);
+        scaled_progress = FreeScaleCourseNineProgress(course_node, gFreeCourseProgressLimits[9][1]);
         break;
     default:
-        result = (value * 255) / D_8009A404[course].scale;
+        scaled_progress = (course_node * 255) / ((struct FreeProgressRange *)&gFreeCourseProgressLimits[0][0])[course].scale;
         break;
     }
 done:
-    return result;
+    return scaled_progress;
 }
 
 // FUNCTION: FREE.BIN:0x8007E368
-int func_8007E368(int value, int divisor)
+int FreeScaleCourseFiveProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 62) {
-        result = value;
-    } else if (value < 72) {
-        result = (value - 61) * 12 / 10 + 61;
+    if (course_node < 62) {
+        scaled_progress = course_node;
+    } else if (course_node < 72) {
+        scaled_progress = (course_node - 61) * 12 / 10 + 61;
     } else {
-        result = value - 10;
+        scaled_progress = course_node - 10;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: FREE.BIN:0x8007E3F4
-int func_8007E3F4(int value, int divisor)
+int FreeScaleCourseSixProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 75) {
-        result = value;
-    } else if (value < 87) {
-        result = (value - 74) * 12 / 10 + 74;
-    } else if (value < 97) {
-        result = value - 12;
+    if (course_node < 75) {
+        scaled_progress = course_node;
+    } else if (course_node < 87) {
+        scaled_progress = (course_node - 74) * 12 / 10 + 74;
+    } else if (course_node < 97) {
+        scaled_progress = course_node - 12;
     } else {
-        result = value - 10;
+        scaled_progress = course_node - 10;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: FREE.BIN:0x8007E48C
-int func_8007E48C(int value, int divisor)
+int FreeScaleCourseEightProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 83) {
-        result = value;
-    } else if (value < 129) {
-        result = (value - 82) * 59 / 46 + 82;
+    if (course_node < 83) {
+        scaled_progress = course_node;
+    } else if (course_node < 129) {
+        scaled_progress = (course_node - 82) * 59 / 46 + 82;
     } else {
-        result = value - 46;
+        scaled_progress = course_node - 46;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: FREE.BIN:0x8007E520
-int func_8007E520(int value, int divisor)
+int FreeScaleCourseNineProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 4) {
-        result = value;
-    } else if (value < 24) {
-        result = (value - 3) * 21 / 20 + 3;
-    } else if (value < 45) {
-        result = value - 20;
-    } else if (value < 58) {
-        result = value - 20;
-    } else if (value < 64) {
-        result = value - 20;
-    } else if (value < 99) {
-        result = value - 20;
-    } else if (value < 105) {
-        result = value - 61;
-    } else if (value < 131) {
-        result = (value - 104) * 31 / 26 + 43;
-    } else if (value < 134) {
-        result = (value - 130) * 4 / 3 + 74;
-    } else if (value < 137) {
-        result = value * 2 - 223;
-    } else if (value < 142) {
-        result = (value - 136) * 6 / 5 + 43;
-    } else if (value < 165) {
-        result = (value - 141) * 25 / 21 + 49;
+    if (course_node < 4) {
+        scaled_progress = course_node;
+    } else if (course_node < 24) {
+        scaled_progress = (course_node - 3) * 21 / 20 + 3;
+    } else if (course_node < 45) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 58) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 64) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 99) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 105) {
+        scaled_progress = course_node - 61;
+    } else if (course_node < 131) {
+        scaled_progress = (course_node - 104) * 31 / 26 + 43;
+    } else if (course_node < 134) {
+        scaled_progress = (course_node - 130) * 4 / 3 + 74;
+    } else if (course_node < 137) {
+        scaled_progress = course_node * 2 - 223;
+    } else if (course_node < 142) {
+        scaled_progress = (course_node - 136) * 6 / 5 + 43;
+    } else if (course_node < 165) {
+        scaled_progress = (course_node - 141) * 25 / 21 + 49;
     } else {
-        result = value - 86;
+        scaled_progress = course_node - 86;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: FREE.BIN:0x8007E7FC
-void func_8007E7FC(int value)
+void FreeStopNoiseVoices(int unused_value)
 {
     SpuSetKey(0, 0x600000);
 }
 
 // FUNCTION: FREE.BIN:0x8007ED5C
-void func_8007ED5C(int sample, int fadeInDuration, short volume)
+void FreeStartSampleFade(int sample, int fade_in_duration, short volume)
 {
-    D_8009A454 = fadeInDuration;
-    D_8009A458 = -1;
-    D_8009A45C = volume;
-    D_800A2C30 = 0;
-    func_80015C8C(0x5CE, 0x100000, sample, 0);
+    gFreeFadeInDuration = fade_in_duration;
+    gFreeFadeOutDuration = -1;
+    gFreeFadeTargetVolume = volume;
+    gFreeFadeElapsed = 0;
+    PlayPitchedSample(0x5CE, 0x100000, sample, 0);
 }
 
 // FUNCTION: FREE.BIN:0x8007EDB0
-int func_8007EDB0(int fadeOutDuration, int singleStep)
+int FreeUpdateSampleFade(int fade_out_duration, int single_step)
 {
     int volume;
 
-    if (fadeOutDuration > 0) {
-        D_8009A458 = fadeOutDuration;
-        D_8009A454 = -1;
-        D_800A2C30 = 0;
+    if (fade_out_duration > 0) {
+        gFreeFadeOutDuration = fade_out_duration;
+        gFreeFadeInDuration = -1;
+        gFreeFadeElapsed = 0;
     }
 
-    if ((D_8009A454 > 0 && D_800A2C30 < D_8009A454) ||
-        (D_8009A458 > 0 && D_800A2C30 < D_8009A458)) {
-        D_800A2C30++;
+    if ((gFreeFadeInDuration > 0 && gFreeFadeElapsed < gFreeFadeInDuration) ||
+        (gFreeFadeOutDuration > 0 && gFreeFadeElapsed < gFreeFadeOutDuration)) {
+        gFreeFadeElapsed++;
     } else {
-        D_800A2C30 = 0;
+        gFreeFadeElapsed = 0;
     }
 
-    if (D_8009A454 > 0) {
-        if (D_800A2C30 < D_8009A454) {
-            if (!singleStep) {
-                D_800A2C30++;
+    if (gFreeFadeInDuration > 0) {
+        if (gFreeFadeElapsed < gFreeFadeInDuration) {
+            if (!single_step) {
+                gFreeFadeElapsed++;
             }
-            volume = D_8009A45C * D_800A2C30 / D_8009A454;
+            volume = gFreeFadeTargetVolume * gFreeFadeElapsed / gFreeFadeInDuration;
         } else {
-            volume = D_8009A45C;
-            D_8009A454 = -1;
+            volume = gFreeFadeTargetVolume;
+            gFreeFadeInDuration = -1;
         }
-    } else if (fadeOutDuration > 0) {
-        if (D_800A2C30 < D_8009A458) {
-            if (!singleStep) {
-                D_800A2C30++;
+    } else if (fade_out_duration > 0) {
+        if (gFreeFadeElapsed < gFreeFadeOutDuration) {
+            if (!single_step) {
+                gFreeFadeElapsed++;
             }
-            volume = D_8009A45C * (D_8009A458 - D_800A2C30) / D_8009A458;
+            volume = gFreeFadeTargetVolume * (gFreeFadeOutDuration - gFreeFadeElapsed) / gFreeFadeOutDuration;
         } else {
-            D_8009A458 = -1;
+            gFreeFadeOutDuration = -1;
             volume = 0;
         }
     } else {
-        volume = D_8009A45C;
+        volume = gFreeFadeTargetVolume;
     }
 
-    func_80015D84(0x100000, volume);
+    SetVoiceVolume(0x100000, volume);
     return volume;
 }
 
 // FUNCTION: FREE.BIN:0x8007EFA0
-void func_8007EFA0(void)
+void FreeStopFadingSample(void)
 {
-    D_8009A454 = -1;
-    D_8009A458 = -1;
-    D_8009A45C = 0;
-    D_800A2C30 = 0;
+    gFreeFadeInDuration = -1;
+    gFreeFadeOutDuration = -1;
+    gFreeFadeTargetVolume = 0;
+    gFreeFadeElapsed = 0;
     SpuSetKey(0, 0x100000);
 }
 
 // FUNCTION: FREE.BIN:0x8007EFE8
-void func_8007EFE8(unsigned int layout)
+void FreeSelectPathLayout(unsigned int layout)
 {
     if (layout >= 5) {
         layout = 0;
     }
 
-    D_8009DE1C = 0x1000;
-    D_8009DE1E = 0x4000;
-    D_8009DE20 = 0x8000;
-    D_8009DE22 = 0x2000;
-    D_8009DE2C = 0x200;
-    D_8009DE2E = 0x400;
-    D_8009DE30 = 0x100;
-    D_8009DE36 = 4;
-    D_8009DE38 = 1;
-    D_8009DE3A = 0x800;
+    gFreeUpMask = 0x1000;
+    gFreeDownMask = 0x4000;
+    gFreeLeftMask = 0x8000;
+    gFreeRightMask = 0x2000;
+    gFreeBit9Mask = 0x200;
+    gFreeBit10Mask = 0x400;
+    gFreeSelectMask = 0x100;
+    gFreeL1Mask = 4;
+    gFreeL2Mask = 1;
+    gFreeStartMask = 0x800;
 
-    D_8009DE2A = D_8009A460[layout][0];
-    D_8009DE26 = D_8009A460[layout][1];
-    D_8009DE24 = D_8009A460[layout][2];
-    D_8009DE28 = D_8009A460[layout][3];
-    D_8009DE32 = D_8009A460[layout][4];
-    D_8009DE34 = D_8009A460[layout][5];
+    gFreeCircleMask = gFreePathLayouts[layout][0];
+    gFreeCrossMask = gFreePathLayouts[layout][1];
+    gFreeTriangleMask = gFreePathLayouts[layout][2];
+    gFreeSquareMask = gFreePathLayouts[layout][3];
+    gFreeR1Mask = gFreePathLayouts[layout][4];
+    gFreeR2Mask = gFreePathLayouts[layout][5];
 }
 
 // FUNCTION: FREE.BIN:0x8007F0F8
-void func_8007F0F8(BpPathRow *rows)
+void FreeInitializePathRows(BpPathRow *rows)
 {
-    short i;
+    short path_index;
 
-    for (i = 0; i < 8; i++) {
-        D_800A2C3C[i] = 0;
-        D_800A2C5C[i] = 0;
+    for (path_index = 0; path_index < 8; path_index++) {
+        gFreePreviousPathX[path_index] = 0;
+        gFreePreviousPathZ[path_index] = 0;
     }
-    D_800A2C38 = rows;
+    gFreePathRows = rows;
 }
 
 // FUNCTION: FREE.BIN:0x8007F150
-int func_8007F150(int side, short row, int x, int z, int unused_5, short heading,
+int FreeComputePathControls(int side, short row, int x, int z, int unused_5, short heading,
                   int speed, int max_speed, short disabled, int unused_10,
                   int direction, short reverse)
 {
     short angles[2];
     short movement;
     short error;
-    BpTurnChances chances = D_80097494;
+    BpTurnChances chances = gFreeTurnChances;
     int buttons = 0;
     int turn;
-    int dx, dz, distance;
+    int delta_x, delta_z, distance;
     short next;
 
     if (reverse) {
-        movement = func_8007F908(D_800A2C3C[side], D_800A2C5C[side], x, z);
+        movement = FreeCalculateHeading(gFreePreviousPathX[side], gFreePreviousPathZ[side], x, z);
     } else {
-        movement = func_8007F908(D_800A2C3C[side], D_800A2C5C[side], x, z);
+        movement = FreeCalculateHeading(gFreePreviousPathX[side], gFreePreviousPathZ[side], x, z);
     }
-    D_800A2C3C[side] = x;
-    D_800A2C5C[side] = z;
+    gFreePreviousPathX[side] = x;
+    gFreePreviousPathZ[side] = z;
     if (disabled)
         return 0;
 
-    if (D_800A2C7C[side] == direction) {
-        if (D_800A2C8C[side]) {
+    if (gFreePathDirections[side] == direction) {
+        if (gFreePathFlags[side]) {
             if (direction < 0)
                 return 0x2000;
             if (direction > 0)
                 return 0x8000;
         }
     } else {
-        D_800A2C7C[side] = direction;
+        gFreePathDirections[side] = direction;
         if (rand() % 100 < chances.percent[side])
-            D_800A2C8C[side] = 1;
+            gFreePathFlags[side] = 1;
         else
-            D_800A2C8C[side] = 0;
+            gFreePathFlags[side] = 0;
     }
 
     if (FREE_PATH_CONTROLS(row)->offset_x[side] || FREE_PATH_CONTROLS(row)->offset_z[side]) {
         if (reverse)
-            dx = x - (-D_800A2C38[row].x[side] - FREE_PATH_CONTROLS(row)->offset_x[side]);
+            delta_x = x - (-gFreePathRows[row].x[side] - FREE_PATH_CONTROLS(row)->offset_x[side]);
         else
-            dx = x - (D_800A2C38[row].x[side] + FREE_PATH_CONTROLS(row)->offset_x[side]);
-        dz = z - (D_800A2C38[row].z[side] + FREE_PATH_CONTROLS(row)->offset_z[side]);
-        dx *= dx;
-        dz *= dz;
-        distance = dx + dz;
+            delta_x = x - (gFreePathRows[row].x[side] + FREE_PATH_CONTROLS(row)->offset_x[side]);
+        delta_z = z - (gFreePathRows[row].z[side] + FREE_PATH_CONTROLS(row)->offset_z[side]);
+        delta_x *= delta_x;
+        delta_z *= delta_z;
+        distance = delta_x + delta_z;
         if (distance < 12000000) {
             buttons |= 0x40;
             if (distance < 800000)
@@ -10660,13 +10852,13 @@ int func_8007F150(int side, short row, int x, int z, int unused_5, short heading
         buttons |= 0x80;
 
     if (reverse) {
-        angles[0] = func_8007F908(x, z, -D_800A2C38[row].x[side], D_800A2C38[row].z[side]);
+        angles[0] = FreeCalculateHeading(x, z, -gFreePathRows[row].x[side], gFreePathRows[row].z[side]);
         next = FREE_PATH_CONTROLS(row)->next[side];
-        angles[1] = func_8007F908(x, z, -D_800A2C38[next].x[side], D_800A2C38[next].z[side]);
+        angles[1] = FreeCalculateHeading(x, z, -gFreePathRows[next].x[side], gFreePathRows[next].z[side]);
     } else {
-        angles[0] = func_8007F908(x, z, D_800A2C38[row].x[side], D_800A2C38[row].z[side]);
+        angles[0] = FreeCalculateHeading(x, z, gFreePathRows[row].x[side], gFreePathRows[row].z[side]);
         next = FREE_PATH_CONTROLS(row)->next[side];
-        angles[1] = func_8007F908(x, z, D_800A2C38[next].x[side], D_800A2C38[next].z[side]);
+        angles[1] = FreeCalculateHeading(x, z, gFreePathRows[next].x[side], gFreePathRows[next].z[side]);
     }
     error = __builtin_abs(angles[0] - heading);
     if (error > 0x600)
@@ -10703,32 +10895,32 @@ int func_8007F150(int side, short row, int x, int z, int unused_5, short heading
 }
 
 // FUNCTION: FREE.BIN:0x8007F7BC
-int func_8007F7BC(short side, short first, short second, VECTOR *position, short reverse)
+int FreeGetPathPosition(short side, short start_row, short end_row, VECTOR *position, short reverse)
 {
-    int result;
+    int path_heading;
 
     if (reverse) {
-        position->vx = -D_800A2C38[first].x[side];
+        position->vx = -gFreePathRows[start_row].x[side];
     } else {
-        position->vx = D_800A2C38[first].x[side];
+        position->vx = gFreePathRows[start_row].x[side];
     }
-    position->vz = D_800A2C38[first].z[side];
+    position->vz = gFreePathRows[start_row].z[side];
     if (reverse) {
-        result = func_8007F908(-D_800A2C38[first].x[side],
-                                  D_800A2C38[first].z[side],
-                                  -D_800A2C38[second].x[side],
-                                  D_800A2C38[second].z[side]);
+        path_heading = FreeCalculateHeading(-gFreePathRows[start_row].x[side],
+                                  gFreePathRows[start_row].z[side],
+                                  -gFreePathRows[end_row].x[side],
+                                  gFreePathRows[end_row].z[side]);
     } else {
-        result = func_8007F908(D_800A2C38[first].x[side],
-                                  D_800A2C38[first].z[side],
-                                  D_800A2C38[second].x[side],
-                                  D_800A2C38[second].z[side]);
+        path_heading = FreeCalculateHeading(gFreePathRows[start_row].x[side],
+                                  gFreePathRows[start_row].z[side],
+                                  gFreePathRows[end_row].x[side],
+                                  gFreePathRows[end_row].z[side]);
     }
-    return (short)result;
+    return (short)path_heading;
 }
 
 // FUNCTION: FREE.BIN:0x8007F908
-int func_8007F908(int x1, int z1, int x2, int z2)
+int FreeCalculateHeading(int x1, int z1, int x2, int z2)
 {
     short angle;
 
@@ -10747,793 +10939,793 @@ int func_8007F908(int x1, int z1, int x2, int z2)
 }
 
 // FUNCTION: FREE.BIN:0x8007F95C
-PACKET *func_8007F95C(GsOT *ot, int index, PACKET *packets, int shift)
+PACKET *FreeDrawCourseQuad(GsOT *ordering_table, int unused_index, PACKET *packets, int depth_shift)
 {
     RECT window;
     CVECTOR colors[4];
-    long p, flag;
-    short i, j;
+    long depth_cue, gte_flags;
+    short quad_index, vertex_index;
     int depth = 0;
-    int buffer;
-    DR_TWIN *twin;
-    DR_TWIN *twin2;
+    int buffer_index;
+    DR_TWIN *texture_window;
+    DR_TWIN *second_texture_window;
 
-    buffer = GsGetActiveBuff();
-    for (i = 0; i < 4; i++) {
-        D_800A2CA8[i].texture_v -= D_800A2CA8[i].scroll_step;
-        if (D_800A2CA8[i].texture_v == 0) {
-            D_800A2CA8[i].texture_v = 128;
+    buffer_index = GsGetActiveBuff();
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gFreeScrollingQuads[quad_index].texture_v -= gFreeScrollingQuads[quad_index].scroll_step;
+        if (gFreeScrollingQuads[quad_index].texture_v == 0) {
+            gFreeScrollingQuads[quad_index].texture_v = 128;
         }
     }
-    for (i = 0; i < 4; i++) {
-        D_800A2CA8[i].packet = (POLY_GT4 *)packets;
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gFreeScrollingQuads[quad_index].packet = (POLY_GT4 *)packets;
         packets += sizeof(POLY_GT4);
-        ((PrimitiveTag *)D_800A2CA8[i].packet)->length = 12;
-        D_800A2CA8[i].packet->code = 0x3C;
-        D_800A2CA8[i].packet->code |= 2;
-        D_800A2CA8[i].packet->tpage = GetTPage(0, 1, 0x2C0, 0x100);
-        D_800A2CA8[i].packet->clut = GetClut(0x330, 0x1C2);
+        ((PrimitiveTag *)gFreeScrollingQuads[quad_index].packet)->length = 12;
+        gFreeScrollingQuads[quad_index].packet->code = 0x3C;
+        gFreeScrollingQuads[quad_index].packet->code |= 2;
+        gFreeScrollingQuads[quad_index].packet->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        gFreeScrollingQuads[quad_index].packet->clut = GetClut(0x330, 0x1C2);
     }
-    for (i = 0; i < 4; i++) {
-        D_800A2CA8[i].packet->u0 = 0;
-        D_800A2CA8[i].packet->sdk_unnamed_2 = D_800A2CA8[i].texture_v;
-        D_800A2CA8[i].packet->u1 = 95;
-        D_800A2CA8[i].packet->sdk_unnamed_3 = D_800A2CA8[i].texture_v;
-        D_800A2CA8[i].packet->u2 = 0;
-        D_800A2CA8[i].packet->v2 = (unsigned char)D_800A2CA8[i].texture_v + 127;
-        D_800A2CA8[i].packet->u3 = 95;
-        D_800A2CA8[i].packet->v3 = (unsigned char)D_800A2CA8[i].texture_v + 127;
-        depth += RotAverage4(&D_800A2CA8[i].vertices[0], &D_800A2CA8[i].vertices[1],
-                             &D_800A2CA8[i].vertices[2], &D_800A2CA8[i].vertices[3],
-                             (long *)&D_800A2CA8[i].packet->x0,
-                             (long *)&D_800A2CA8[i].packet->x1,
-                             (long *)&D_800A2CA8[i].packet->x2,
-                             (long *)&D_800A2CA8[i].packet->x3, &p, &flag);
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gFreeScrollingQuads[quad_index].packet->u0 = 0;
+        gFreeScrollingQuads[quad_index].packet->sdk_unnamed_2 = gFreeScrollingQuads[quad_index].texture_v;
+        gFreeScrollingQuads[quad_index].packet->u1 = 95;
+        gFreeScrollingQuads[quad_index].packet->sdk_unnamed_3 = gFreeScrollingQuads[quad_index].texture_v;
+        gFreeScrollingQuads[quad_index].packet->u2 = 0;
+        gFreeScrollingQuads[quad_index].packet->v2 = (unsigned char)gFreeScrollingQuads[quad_index].texture_v + 127;
+        gFreeScrollingQuads[quad_index].packet->u3 = 95;
+        gFreeScrollingQuads[quad_index].packet->v3 = (unsigned char)gFreeScrollingQuads[quad_index].texture_v + 127;
+        depth += RotAverage4(&gFreeScrollingQuads[quad_index].vertices[0], &gFreeScrollingQuads[quad_index].vertices[1],
+                             &gFreeScrollingQuads[quad_index].vertices[2], &gFreeScrollingQuads[quad_index].vertices[3],
+                             (long *)&gFreeScrollingQuads[quad_index].packet->x0,
+                             (long *)&gFreeScrollingQuads[quad_index].packet->x1,
+                             (long *)&gFreeScrollingQuads[quad_index].packet->x2,
+                             (long *)&gFreeScrollingQuads[quad_index].packet->x3, &depth_cue, &gte_flags);
     }
     depth /= 4;
     if (depth > 0) {
-        for (i = 0; i < 4; i++) {
-            for (j = 0; j < 4; j++) {
-                NormalColor(&D_800A2CA8[i].normals[j], &colors[j]);
+        for (quad_index = 0; quad_index < 4; quad_index++) {
+            for (vertex_index = 0; vertex_index < 4; vertex_index++) {
+                NormalColor(&gFreeScrollingQuads[quad_index].normals[vertex_index], &colors[vertex_index]);
             }
-            D_800A2CA8[i].packet->r0 = colors[0].r * 80 / 100;
-            D_800A2CA8[i].packet->g0 = colors[0].g * 80 / 100;
-            D_800A2CA8[i].packet->b0 = colors[0].b * 80 / 100;
-            D_800A2CA8[i].packet->r1 = colors[1].r * 80 / 100;
-            D_800A2CA8[i].packet->g1 = colors[1].g * 80 / 100;
-            D_800A2CA8[i].packet->b1 = colors[1].b * 80 / 100;
-            D_800A2CA8[i].packet->r2 = colors[2].r * 80 / 100;
-            D_800A2CA8[i].packet->g2 = colors[2].g * 80 / 100;
-            D_800A2CA8[i].packet->b2 = colors[2].b * 80 / 100;
-            D_800A2CA8[i].packet->r3 = colors[3].r * 80 / 100;
-            D_800A2CA8[i].packet->g3 = colors[3].g * 80 / 100;
-            D_800A2CA8[i].packet->b3 = colors[3].b * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->r0 = colors[0].r * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->g0 = colors[0].g * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->b0 = colors[0].b * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->r1 = colors[1].r * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->g1 = colors[1].g * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->b1 = colors[1].b * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->r2 = colors[2].r * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->g2 = colors[2].g * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->b2 = colors[2].b * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->r3 = colors[3].r * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->g3 = colors[3].g * 80 / 100;
+            gFreeScrollingQuads[quad_index].packet->b3 = colors[3].b * 80 / 100;
         }
-        twin = &D_800A2DE0[(short)buffer];
+        texture_window = &gFreeTextureWindows[(short)buffer_index];
         window.w = 256;
         window.x = 0;
         window.h = 256;
         window.y = 0;
-        SetTexWindow(twin, &window);
-        ((PrimitiveTag *)twin)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
-        ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin;
-        for (i = 0; i < 4; i++) {
-            ((PrimitiveTag *)D_800A2CA8[i].packet)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
-            ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)D_800A2CA8[i].packet;
+        SetTexWindow(texture_window, &window);
+        ((PrimitiveTag *)texture_window)->address = ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address;
+        ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address = (unsigned long)texture_window;
+        for (quad_index = 0; quad_index < 4; quad_index++) {
+            ((PrimitiveTag *)gFreeScrollingQuads[quad_index].packet)->address = ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address;
+            ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address = (unsigned long)gFreeScrollingQuads[quad_index].packet;
         }
-        twin2 = &D_800A2DC8[(short)buffer];
+        second_texture_window = &gFreeSecondaryTextureWindows[(short)buffer_index];
         window.w = 32;
         window.x = 0;
         window.h = 128;
         window.y = 128;
-        SetTexWindow(twin2, &window);
-        ((PrimitiveTag *)twin2)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
-        ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin2;
+        SetTexWindow(second_texture_window, &window);
+        ((PrimitiveTag *)second_texture_window)->address = ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address;
+        ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address = (unsigned long)second_texture_window;
     }
     return packets;
 }
 
 // FUNCTION: FREE.BIN:0x80080140
-void func_80080140(short reverse)
+void FreeOrientCourseMesh(short reverse)
 {
     FreeQuadCoordinates vertices;
     FreeQuadCoordinates normals;
-    short temp[3];
-    short i, j, variant;
+    short saved_vertex[3];
+    short quad_index, vertex_index, variant;
 
-    vertices = D_800974A4;
-    normals = D_800974D4;
-    D_800A2CA8[0].scroll_step = 4;
-    D_800A2CA8[1].scroll_step = 4;
-    D_800A2CA8[2].scroll_step = 2;
-    D_800A2CA8[3].scroll_step = 2;
-    for (i = 0; i < 4; i++) {
-        D_800A2CA8[i].texture_v = 128;
-        variant = i % 2;
-        for (j = 0; j < 4; j++) {
-            D_800A2CA8[i].vertices[j].vx = vertices.values[variant][j][0];
-            D_800A2CA8[i].vertices[j].vy = vertices.values[variant][j][1];
-            D_800A2CA8[i].vertices[j].vz = vertices.values[variant][j][2];
-            D_800A2CA8[i].normals[j].vx = normals.values[variant][j][0];
-            D_800A2CA8[i].normals[j].vy = normals.values[variant][j][1];
-            D_800A2CA8[i].normals[j].vz = normals.values[variant][j][2];
+    vertices = gFreeQuadVertices;
+    normals = gFreeQuadNormals;
+    gFreeScrollingQuads[0].scroll_step = 4;
+    gFreeScrollingQuads[1].scroll_step = 4;
+    gFreeScrollingQuads[2].scroll_step = 2;
+    gFreeScrollingQuads[3].scroll_step = 2;
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gFreeScrollingQuads[quad_index].texture_v = 128;
+        variant = quad_index % 2;
+        for (vertex_index = 0; vertex_index < 4; vertex_index++) {
+            gFreeScrollingQuads[quad_index].vertices[vertex_index].vx = vertices.values[variant][vertex_index][0];
+            gFreeScrollingQuads[quad_index].vertices[vertex_index].vy = vertices.values[variant][vertex_index][1];
+            gFreeScrollingQuads[quad_index].vertices[vertex_index].vz = vertices.values[variant][vertex_index][2];
+            gFreeScrollingQuads[quad_index].normals[vertex_index].vx = normals.values[variant][vertex_index][0];
+            gFreeScrollingQuads[quad_index].normals[vertex_index].vy = normals.values[variant][vertex_index][1];
+            gFreeScrollingQuads[quad_index].normals[vertex_index].vz = normals.values[variant][vertex_index][2];
         }
     }
     if (reverse) {
-        for (i = 0; i < 4; i++) {
-            temp[0] = -D_800A2CA8[i].vertices[0].vx;
-            temp[1] = D_800A2CA8[i].vertices[0].vy;
-            temp[2] = D_800A2CA8[i].vertices[0].vz;
-            D_800A2CA8[i].vertices[0].vx = -D_800A2CA8[i].vertices[1].vx;
-            D_800A2CA8[i].vertices[0].vy = D_800A2CA8[i].vertices[1].vy;
-            D_800A2CA8[i].vertices[0].vz = D_800A2CA8[i].vertices[1].vz;
-            D_800A2CA8[i].vertices[1].vx = temp[0];
-            D_800A2CA8[i].vertices[1].vy = temp[1];
-            D_800A2CA8[i].vertices[1].vz = temp[2];
-            temp[0] = -D_800A2CA8[i].vertices[2].vx;
-            temp[1] = D_800A2CA8[i].vertices[2].vy;
-            temp[2] = D_800A2CA8[i].vertices[2].vz;
-            D_800A2CA8[i].vertices[2].vx = -D_800A2CA8[i].vertices[3].vx;
-            D_800A2CA8[i].vertices[2].vy = D_800A2CA8[i].vertices[3].vy;
-            D_800A2CA8[i].vertices[2].vz = D_800A2CA8[i].vertices[3].vz;
-            D_800A2CA8[i].vertices[3].vx = temp[0];
-            D_800A2CA8[i].vertices[3].vy = temp[1];
-            D_800A2CA8[i].vertices[3].vz = temp[2];
-            temp[0] = -D_800A2CA8[i].normals[0].vx;
-            temp[1] = D_800A2CA8[i].normals[0].vy;
-            temp[2] = D_800A2CA8[i].normals[0].vz;
-            D_800A2CA8[i].normals[0].vx = -D_800A2CA8[i].normals[1].vx;
-            D_800A2CA8[i].normals[0].vy = D_800A2CA8[i].normals[1].vy;
-            D_800A2CA8[i].normals[0].vz = D_800A2CA8[i].normals[1].vz;
-            D_800A2CA8[i].normals[1].vx = temp[0];
-            D_800A2CA8[i].normals[1].vy = temp[1];
-            D_800A2CA8[i].normals[1].vz = temp[2];
-            temp[0] = -D_800A2CA8[i].normals[2].vx;
-            temp[1] = D_800A2CA8[i].normals[2].vy;
-            temp[2] = D_800A2CA8[i].normals[2].vz;
-            D_800A2CA8[i].normals[2].vx = -D_800A2CA8[i].normals[3].vx;
-            D_800A2CA8[i].normals[2].vy = D_800A2CA8[i].normals[3].vy;
-            D_800A2CA8[i].normals[2].vz = D_800A2CA8[i].normals[3].vz;
-            D_800A2CA8[i].normals[3].vx = temp[0];
-            D_800A2CA8[i].normals[3].vy = temp[1];
-            D_800A2CA8[i].normals[3].vz = temp[2];
+        for (quad_index = 0; quad_index < 4; quad_index++) {
+            saved_vertex[0] = -gFreeScrollingQuads[quad_index].vertices[0].vx;
+            saved_vertex[1] = gFreeScrollingQuads[quad_index].vertices[0].vy;
+            saved_vertex[2] = gFreeScrollingQuads[quad_index].vertices[0].vz;
+            gFreeScrollingQuads[quad_index].vertices[0].vx = -gFreeScrollingQuads[quad_index].vertices[1].vx;
+            gFreeScrollingQuads[quad_index].vertices[0].vy = gFreeScrollingQuads[quad_index].vertices[1].vy;
+            gFreeScrollingQuads[quad_index].vertices[0].vz = gFreeScrollingQuads[quad_index].vertices[1].vz;
+            gFreeScrollingQuads[quad_index].vertices[1].vx = saved_vertex[0];
+            gFreeScrollingQuads[quad_index].vertices[1].vy = saved_vertex[1];
+            gFreeScrollingQuads[quad_index].vertices[1].vz = saved_vertex[2];
+            saved_vertex[0] = -gFreeScrollingQuads[quad_index].vertices[2].vx;
+            saved_vertex[1] = gFreeScrollingQuads[quad_index].vertices[2].vy;
+            saved_vertex[2] = gFreeScrollingQuads[quad_index].vertices[2].vz;
+            gFreeScrollingQuads[quad_index].vertices[2].vx = -gFreeScrollingQuads[quad_index].vertices[3].vx;
+            gFreeScrollingQuads[quad_index].vertices[2].vy = gFreeScrollingQuads[quad_index].vertices[3].vy;
+            gFreeScrollingQuads[quad_index].vertices[2].vz = gFreeScrollingQuads[quad_index].vertices[3].vz;
+            gFreeScrollingQuads[quad_index].vertices[3].vx = saved_vertex[0];
+            gFreeScrollingQuads[quad_index].vertices[3].vy = saved_vertex[1];
+            gFreeScrollingQuads[quad_index].vertices[3].vz = saved_vertex[2];
+            saved_vertex[0] = -gFreeScrollingQuads[quad_index].normals[0].vx;
+            saved_vertex[1] = gFreeScrollingQuads[quad_index].normals[0].vy;
+            saved_vertex[2] = gFreeScrollingQuads[quad_index].normals[0].vz;
+            gFreeScrollingQuads[quad_index].normals[0].vx = -gFreeScrollingQuads[quad_index].normals[1].vx;
+            gFreeScrollingQuads[quad_index].normals[0].vy = gFreeScrollingQuads[quad_index].normals[1].vy;
+            gFreeScrollingQuads[quad_index].normals[0].vz = gFreeScrollingQuads[quad_index].normals[1].vz;
+            gFreeScrollingQuads[quad_index].normals[1].vx = saved_vertex[0];
+            gFreeScrollingQuads[quad_index].normals[1].vy = saved_vertex[1];
+            gFreeScrollingQuads[quad_index].normals[1].vz = saved_vertex[2];
+            saved_vertex[0] = -gFreeScrollingQuads[quad_index].normals[2].vx;
+            saved_vertex[1] = gFreeScrollingQuads[quad_index].normals[2].vy;
+            saved_vertex[2] = gFreeScrollingQuads[quad_index].normals[2].vz;
+            gFreeScrollingQuads[quad_index].normals[2].vx = -gFreeScrollingQuads[quad_index].normals[3].vx;
+            gFreeScrollingQuads[quad_index].normals[2].vy = gFreeScrollingQuads[quad_index].normals[3].vy;
+            gFreeScrollingQuads[quad_index].normals[2].vz = gFreeScrollingQuads[quad_index].normals[3].vz;
+            gFreeScrollingQuads[quad_index].normals[3].vx = saved_vertex[0];
+            gFreeScrollingQuads[quad_index].normals[3].vy = saved_vertex[1];
+            gFreeScrollingQuads[quad_index].normals[3].vz = saved_vertex[2];
         }
     }
 }
 
 // FUNCTION: FREE.BIN:0x800806F0
-void func_800806F0(BpModelResources *resources)
+void FreePrepareModelResources(BpModelResources *resources)
 {
     BpCoordinateHeader *coordinates = resources->coordinates;
-    void *data = resources->data;
+    void *relative_vector_data = resources->data;
 
-    func_80080740(resources->model);
-    func_80080DF8(coordinates);
-    func_80080E3C(data);
+    FreePrepareModelObjects(resources->model);
+    FreePrepareModelCoordinates(coordinates);
+    FreePrepareRelativeVectors(relative_vector_data);
 }
 
 // FUNCTION: FREE.BIN:0x80080740
-void func_80080740(BpModelHeader *model)
+void FreePrepareModelObjects(BpModelHeader *model)
 {
-    BpModelObject *object;
+    BpModelObject *model_object;
     unsigned int object_count = model->object_count;
-    short i, j;
+    short object_index, vertex_index;
     SVECTOR *vertices, *normals;
     unsigned int vertex_count, normal_count, primitive_count;
     unsigned int *primitive;
-    short *data;
+    short *primitive_words;
     int saved;
-    int value;
+    int vertex_x;
 
     model++;
-    for (i = 0; (unsigned int)(short)i < object_count; model = (BpModelHeader *)((BpModelObject *)model + 1), i++) {
-        object = (BpModelObject *)model;
-        vertices = object->vertices;
-        normals = object->normals;
-        vertex_count = object->vertex_count;
-        primitive = object->primitives;
-        normal_count = object->normal_count;
-        primitive_count = object->primitive_count;
-        for (j = 0; (unsigned int)(short)j < vertex_count; j++, vertices++) {
-            value = vertices->vx;
-            vertices->vx = -value;
+    for (object_index = 0; (unsigned int)(short)object_index < object_count; model = (BpModelHeader *)((BpModelObject *)model + 1), object_index++) {
+        model_object = (BpModelObject *)model;
+        vertices = model_object->vertices;
+        normals = model_object->normals;
+        vertex_count = model_object->vertex_count;
+        primitive = model_object->primitives;
+        normal_count = model_object->normal_count;
+        primitive_count = model_object->primitive_count;
+        for (vertex_index = 0; (unsigned int)(short)vertex_index < vertex_count; vertex_index++, vertices++) {
+            vertex_x = vertices->vx;
+            vertices->vx = -vertex_x;
         }
-        for (j = 0; (unsigned int)(short)j < normal_count; j++, normals++) {
-            value = normals->vx;
-            normals->vx = -value;
+        for (vertex_index = 0; (unsigned int)(short)vertex_index < normal_count; vertex_index++, normals++) {
+            vertex_x = normals->vx;
+            normals->vx = -vertex_x;
         }
-        j = 0;
-        if ((unsigned int)j < primitive_count) {
-            data = (short *)primitive;
+        vertex_index = 0;
+        if ((unsigned int)vertex_index < primitive_count) {
+            primitive_words = (short *)primitive;
             do {
-                data += 2;
-                value = *primitive++ & 0xFD050000;
-                switch ((unsigned int)value) {
+                primitive_words += 2;
+                vertex_x = *primitive++ & 0xFD050000;
+                switch ((unsigned int)vertex_x) {
                 case 0x20000000:
-                    saved = data[4];
-                    data[4] = data[5];
-                    data[5] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[5];
+                    primitive_words[5] = saved;
                     primitive += 3;
-                    data += 6;
+                    primitive_words += 6;
                     break;
                 case 0x30000000:
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
                     primitive += 4;
-                    data += 8;
+                    primitive_words += 8;
                     break;
                 case 0x20040000:
-                    saved = data[8];
-                    data[8] = data[9];
-                    data[9] = saved;
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
+                    saved = primitive_words[8];
+                    primitive_words[8] = primitive_words[9];
+                    primitive_words[9] = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x30040000:
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x24000000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = data[8];
-                    data[8] = data[9];
-                    data[9] = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[8];
+                    primitive_words[8] = primitive_words[9];
+                    primitive_words[9] = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x34000000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x21010000:
-                    saved = data[3];
-                    data[3] = data[4];
-                    data[4] = saved;
+                    saved = primitive_words[3];
+                    primitive_words[3] = primitive_words[4];
+                    primitive_words[4] = saved;
                     primitive += 3;
-                    data += 6;
+                    primitive_words += 6;
                     break;
                 case 0x31010000:
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
-                    saved = data[7];
-                    data[7] = data[8];
-                    data[8] = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
+                    saved = primitive_words[7];
+                    primitive_words[7] = primitive_words[8];
+                    primitive_words[8] = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x25010000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = data[9];
-                    data[9] = data[10];
-                    data[10] = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[9];
+                    primitive_words[9] = primitive_words[10];
+                    primitive_words[10] = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x35010000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = data[13];
-                    data[13] = data[14];
-                    data[14] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[13];
+                    primitive_words[13] = primitive_words[14];
+                    primitive_words[14] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
                     primitive += 8;
-                    data += 16;
+                    primitive_words += 16;
                     break;
                 case 0x28000000:
-                    saved = data[3];
-                    data[3] = data[4];
-                    data[4] = saved;
-                    saved = data[5];
-                    data[5] = data[6];
-                    data[6] = saved;
+                    saved = primitive_words[3];
+                    primitive_words[3] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[5];
+                    primitive_words[5] = primitive_words[6];
+                    primitive_words[6] = saved;
                     primitive += 4;
-                    data += 8;
+                    primitive_words += 8;
                     break;
                 case 0x38000000:
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
-                    saved = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
+                    saved = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x28040000:
                     saved = *primitive;
-                    *primitive = *(unsigned int *)(data + 2) | 0x28000000;
-                    *(unsigned int *)(data + 2) = saved & 0xFFFFFF;
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
-                    saved = data[9];
-                    data[9] = data[10];
-                    data[10] = saved;
-                    saved = data[11];
-                    data[11] = data[12];
-                    data[12] = saved;
+                    *primitive = *(unsigned int *)(primitive_words + 2) | 0x28000000;
+                    *(unsigned int *)(primitive_words + 2) = saved & 0xFFFFFF;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
+                    saved = primitive_words[9];
+                    primitive_words[9] = primitive_words[10];
+                    primitive_words[10] = saved;
+                    saved = primitive_words[11];
+                    primitive_words[11] = primitive_words[12];
+                    primitive_words[12] = saved;
                     primitive += 7;
-                    data += 14;
+                    primitive_words += 14;
                     break;
                 case 0x38040000:
                     saved = *primitive;
-                    *primitive = *(unsigned int *)(data + 2) | 0x38000000;
-                    *(unsigned int *)(data + 2) = saved & 0xFFFFFF;
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
-                    saved = *(unsigned int *)(data + 12);
-                    *(unsigned int *)(data + 12) = *(unsigned int *)(data + 14);
-                    *(unsigned int *)(data + 14) = saved;
+                    *primitive = *(unsigned int *)(primitive_words + 2) | 0x38000000;
+                    *(unsigned int *)(primitive_words + 2) = saved & 0xFFFFFF;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 12);
+                    *(unsigned int *)(primitive_words + 12) = *(unsigned int *)(primitive_words + 14);
+                    *(unsigned int *)(primitive_words + 14) = saved;
                     primitive += 8;
-                    data += 16;
+                    primitive_words += 16;
                     break;
                 case 0x2C000000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = data[9];
-                    data[9] = data[10];
-                    data[10] = saved;
-                    saved = data[11];
-                    data[11] = data[12];
-                    data[12] = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = primitive_words[9];
+                    primitive_words[9] = primitive_words[10];
+                    primitive_words[10] = saved;
+                    saved = primitive_words[11];
+                    primitive_words[11] = primitive_words[12];
+                    primitive_words[12] = saved;
                     primitive += 7;
-                    data += 14;
+                    primitive_words += 14;
                     break;
                 case 0x3C000000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
-                    saved = *(unsigned int *)(data + 12);
-                    *(unsigned int *)(data + 12) = *(unsigned int *)(data + 14);
-                    *(unsigned int *)(data + 14) = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 12);
+                    *(unsigned int *)(primitive_words + 12) = *(unsigned int *)(primitive_words + 14);
+                    *(unsigned int *)(primitive_words + 14) = saved;
                     primitive += 8;
-                    data += 16;
+                    primitive_words += 16;
                     break;
                 case 0x29010000:
-                    saved = data[2];
-                    data[2] = data[3];
-                    data[3] = saved;
-                    saved = data[4];
-                    data[4] = data[5];
-                    data[5] = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[3];
+                    primitive_words[3] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[5];
+                    primitive_words[5] = saved;
                     primitive += 3;
-                    data += 6;
+                    primitive_words += 6;
                     break;
                 case 0x39010000:
                     saved = *primitive;
-                    *primitive = *(unsigned int *)(data + 2) | 0x39000000;
-                    *(unsigned int *)(data + 2) = saved & 0xFFFFFF;
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
-                    saved = data[8];
-                    data[8] = data[9];
-                    data[9] = saved;
-                    saved = data[10];
-                    data[10] = data[11];
-                    data[11] = saved;
+                    *primitive = *(unsigned int *)(primitive_words + 2) | 0x39000000;
+                    *(unsigned int *)(primitive_words + 2) = saved & 0xFFFFFF;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
+                    saved = primitive_words[8];
+                    primitive_words[8] = primitive_words[9];
+                    primitive_words[9] = saved;
+                    saved = primitive_words[10];
+                    primitive_words[10] = primitive_words[11];
+                    primitive_words[11] = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x2D010000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = data[10];
-                    data[10] = data[11];
-                    data[11] = saved;
-                    saved = data[12];
-                    data[12] = data[13];
-                    data[13] = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = primitive_words[10];
+                    primitive_words[10] = primitive_words[11];
+                    primitive_words[11] = saved;
+                    saved = primitive_words[12];
+                    primitive_words[12] = primitive_words[13];
+                    primitive_words[13] = saved;
                     primitive += 7;
-                    data += 14;
+                    primitive_words += 14;
                     break;
                 case 0x3D010000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
-                    saved = *(unsigned int *)(data + 12);
-                    *(unsigned int *)(data + 12) = *(unsigned int *)(data + 14);
-                    *(unsigned int *)(data + 14) = saved;
-                    saved = data[16];
-                    data[16] = data[17];
-                    data[17] = saved;
-                    saved = data[18];
-                    data[18] = data[19];
-                    data[19] = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 12);
+                    *(unsigned int *)(primitive_words + 12) = *(unsigned int *)(primitive_words + 14);
+                    *(unsigned int *)(primitive_words + 14) = saved;
+                    saved = primitive_words[16];
+                    primitive_words[16] = primitive_words[17];
+                    primitive_words[17] = saved;
+                    saved = primitive_words[18];
+                    primitive_words[18] = primitive_words[19];
+                    primitive_words[19] = saved;
                     primitive += 10;
-                    data += 20;
+                    primitive_words += 20;
                     break;
                 }
-                j++;
-            } while ((unsigned int)j < primitive_count);
+                vertex_index++;
+            } while ((unsigned int)vertex_index < primitive_count);
         }
     }
 }
 
 // FUNCTION: FREE.BIN:0x80080DF8
-void func_80080DF8(BpCoordinateHeader *coordinates)
+void FreePrepareModelCoordinates(BpCoordinateHeader *coordinates)
 {
-    unsigned short count = coordinates->coordinate_count;
-    short i;
+    unsigned short coordinate_count = coordinates->coordinate_count;
+    short coordinate_index;
 
     coordinates++;
-    for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
+    for (coordinate_index = 0; coordinate_index < coordinate_count; coordinate_index++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
         ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
     }
 }
 
 // FUNCTION: FREE.BIN:0x80080E3C
-void func_80080E3C(CombRelativeVectorHeader *data)
+void FreePrepareRelativeVectors(CombRelativeVectorHeader *relative_vector_data)
 {
-    short i = 0;
-    unsigned int offset = data->offset >> 2;
-    short count = data->count;
+    short vector_index = 0;
+    unsigned int offset = relative_vector_data->offset >> 2;
+    short vector_count = relative_vector_data->count;
     int *cursor;
     int limit;
 
-    if (count > 0) {
-        limit = count;
-        cursor = (int *)((offset << 2) + (unsigned int)data);
+    if (vector_count > 0) {
+        limit = vector_count;
+        cursor = (int *)((offset << 2) + (unsigned int)relative_vector_data);
         do {
-            i++;
+            vector_index++;
             *cursor = -*cursor;
             cursor += 2;
-        } while ((short)i < limit);
+        } while ((short)vector_index < limit);
     }
 }
 
 // FUNCTION: FREE.BIN:0x80080E90
-void func_80080E90(void)
+void FreeScrollCourseTexture(void)
 {
-    RECT rect;
+    RECT rectangle;
 
-    D_8009A49C++;
-    if (D_8009A49C > 1) {
-        rect.x = 0x3F2;
-        rect.y = 0x10B;
-        rect.w = 2;
-        rect.h = 0x29;
-        StoreImage(&rect, D_800A2DF8);
-        rect.x = 0x3F4;
-        rect.w = 10;
-        MoveImage(&rect, 0x3F2, 0x10B);
-        rect.x = 0x3FC;
-        rect.w = 2;
-        LoadImage(&rect, D_800A2DF8);
-        D_8009A49C = 0;
+    gFreeCourseScrollTimer++;
+    if (gFreeCourseScrollTimer > 1) {
+        rectangle.x = 0x3F2;
+        rectangle.y = 0x10B;
+        rectangle.w = 2;
+        rectangle.h = 0x29;
+        StoreImage(&rectangle, gFreeCourseScrollBuffer);
+        rectangle.x = 0x3F4;
+        rectangle.w = 10;
+        MoveImage(&rectangle, 0x3F2, 0x10B);
+        rectangle.x = 0x3FC;
+        rectangle.w = 2;
+        LoadImage(&rectangle, gFreeCourseScrollBuffer);
+        gFreeCourseScrollTimer = 0;
     }
 }
 
 // FUNCTION: FREE.BIN:0x80080F50
-void func_80080F50(void)
+void FreeSaveCoursePalette(void)
 {
-    RECT rect;
+    RECT rectangle;
 
-    rect.x = 0x300;
-    rect.y = 0x1C7;
-    rect.w = 0x10;
-    rect.h = 1;
-    StoreImage(&rect, D_800A2F40);
-    rect.x = 0x310;
-    StoreImage(&rect, D_800A2F40 + 16);
+    rectangle.x = 0x300;
+    rectangle.y = 0x1C7;
+    rectangle.w = 0x10;
+    rectangle.h = 1;
+    StoreImage(&rectangle, gFreeSavedCoursePalette);
+    rectangle.x = 0x310;
+    StoreImage(&rectangle, gFreeSavedCoursePalette + 16);
     DrawSync(0);
 }
 
 // FUNCTION: FREE.BIN:0x80080FC0
-void func_80080FC0(short mode)
+void FreeLoadCoursePalette(short palette_mode)
 {
-    RECT rect;
+    RECT rectangle;
     u_long *pixels;
 
-    rect.x = 0x300;
-    rect.y = 0x1C7;
-    rect.w = 0x10;
-    rect.h = 1;
-    if (mode == 1) {
-        pixels = D_800A2F80;
-    } else if (mode == 2) {
-        pixels = D_800A2F40;
-        LoadImage(&rect, pixels);
-        rect.x = 0x310;
-        LoadImage(&rect, pixels + 16);
+    rectangle.x = 0x300;
+    rectangle.y = 0x1C7;
+    rectangle.w = 0x10;
+    rectangle.h = 1;
+    if (palette_mode == 1) {
+        pixels = gFreeCoursePalette;
+    } else if (palette_mode == 2) {
+        pixels = gFreeSavedCoursePalette;
+        LoadImage(&rectangle, pixels);
+        rectangle.x = 0x310;
+        LoadImage(&rectangle, pixels + 16);
         return;
     } else {
-        pixels = D_800A2F40;
+        pixels = gFreeSavedCoursePalette;
     }
-    LoadImage(&rect, pixels);
-    rect.x = 0x310;
-    LoadImage(&rect, D_800A2F40);
+    LoadImage(&rectangle, pixels);
+    rectangle.x = 0x310;
+    LoadImage(&rectangle, gFreeSavedCoursePalette);
 }
 
 // FUNCTION: FREE.BIN:0x8008107C
-void func_8008107C(short mode)
+void FreeUpdateCoursePalette(short palette_mode)
 {
-    RECT rect;
+    RECT rectangle;
     u_long *pixels;
 
-    rect.x = 0x300;
-    rect.y = 0x1C7;
-    rect.w = 0x10;
-    rect.h = 1;
-    if (mode == 1) {
-        pixels = D_800A2F40;
-    } else if (mode == 2) {
-        pixels = D_800A2F40 + 16;
-        LoadImage(&rect, pixels);
-        rect.x = 0x310;
-        LoadImage(&rect, pixels - 16);
+    rectangle.x = 0x300;
+    rectangle.y = 0x1C7;
+    rectangle.w = 0x10;
+    rectangle.h = 1;
+    if (palette_mode == 1) {
+        pixels = gFreeSavedCoursePalette;
+    } else if (palette_mode == 2) {
+        pixels = gFreeSavedCoursePalette + 16;
+        LoadImage(&rectangle, pixels);
+        rectangle.x = 0x310;
+        LoadImage(&rectangle, pixels - 16);
         return;
     } else {
-        pixels = D_800A2F40 + 16;
+        pixels = gFreeSavedCoursePalette + 16;
     }
-    LoadImage(&rect, pixels);
-    rect.x = 0x310;
-    LoadImage(&rect, D_800A2F40 + 16);
+    LoadImage(&rectangle, pixels);
+    rectangle.x = 0x310;
+    LoadImage(&rectangle, gFreeSavedCoursePalette + 16);
 }
 
 // FUNCTION: FREE.BIN:0x80081400
-void func_80081400(GsOT *ot, int kind, int active, int index,
-                   int *position, int shift, u_long *scratch)
+void FreeDrawEffectObject(GsOT *ordering_table, int kind, int active, int unused_index,
+                   int *position, int depth_shift, u_long *scratch)
 {
     MATRIX local_screen;
-    MATRIX transform = D_80058E20;
+    MATRIX transform = gIdentityMatrix;
     VECTOR translation;
     unsigned short entry = kind;
 
     if ((short)active != 0) {
-        D_800A3064[(short)entry]++;
-        if (D_800A3064[(short)entry] > D_800A3050[(short)entry]) {
-            D_800A3064[(short)entry] = D_800A3050[(short)entry];
+        gFreeCourseModelFrames[(short)entry]++;
+        if (gFreeCourseModelFrames[(short)entry] > gFreeCourseModelScales[(short)entry]) {
+            gFreeCourseModelFrames[(short)entry] = gFreeCourseModelScales[(short)entry];
         }
     } else {
-        D_800A3064[(short)entry] = 0;
+        gFreeCourseModelFrames[(short)entry] = 0;
     }
-    RotMatrix(&D_800A3054[(short)entry], &transform);
-    translation.vx = D_800A2FD8[(short)entry] +
-                     D_800A2FC0[(short)entry] * D_800A3064[(short)entry] - position[0];
-    translation.vy = D_800A2FE0[(short)entry] +
-                     D_800A2FC8[(short)entry] * D_800A3064[(short)entry] - position[1];
-    translation.vz = D_800A2FE8[(short)entry] +
-                     D_800A2FD0[(short)entry] * D_800A3064[(short)entry] - position[2];
+    RotMatrix(&gFreeEffectRotations[(short)entry], &transform);
+    translation.vx = gFreeCoursePositionX[(short)entry] +
+                     gFreeCourseRotationX[(short)entry] * gFreeCourseModelFrames[(short)entry] - position[0];
+    translation.vy = gFreeCoursePositionY[(short)entry] +
+                     gFreeCourseRotationY[(short)entry] * gFreeCourseModelFrames[(short)entry] - position[1];
+    translation.vz = gFreeCoursePositionZ[(short)entry] +
+                     gFreeCourseRotationZ[(short)entry] * gFreeCourseModelFrames[(short)entry] - position[2];
     TransMatrix(&transform, &translation);
-    D_800A2FF0.coord = transform;
-    D_800A2FF0.flg = 0;
-    GsGetLs(&D_800A2FF0, &local_screen);
+    gFreeCourseModelCoordinate.coord = transform;
+    gFreeCourseModelCoordinate.flg = 0;
+    GsGetLs(&gFreeCourseModelCoordinate, &local_screen);
     GsSetLsMatrix(&local_screen);
-    GsSortObject4(&D_800A3040, ot, shift, scratch);
+    GsSortObject4(&gFreeCourseModelObject, ordering_table, depth_shift, scratch);
 }
 
 // FUNCTION: FREE.BIN:0x80081660
-void func_80081660(void)
+void FreeScrollUpperTexture(void)
 {
-    RECT rect;
-    short i;
+    RECT rectangle;
+    short index;
     int row;
     int count;
 
-    D_8009A49E++;
-    if (D_8009A49E > 1) {
-        rect.x = 0x2E8;
-        rect.y = 0x178;
-        rect.w = 0x18;
-        rect.h = 8;
-        StoreImage(&rect, D_800A3068);
-        i = 0;
+    gFreeUpperScrollTimer++;
+    if (gFreeUpperScrollTimer > 1) {
+        rectangle.x = 0x2E8;
+        rectangle.y = 0x178;
+        rectangle.w = 0x18;
+        rectangle.h = 8;
+        StoreImage(&rectangle, gFreeUpperScrollBuffer);
+        index = 0;
         count = 15;
         do {
-            row = count - i;
-            rect.y = row * 8 + 0xF8;
-            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
-            i++;
-        } while (i < count);
-        rect.y = 0x100;
-        LoadImage(&rect, D_800A3068);
-        D_8009A49E = 0;
+            row = count - index;
+            rectangle.y = row * 8 + 0xF8;
+            MoveImage(&rectangle, 0x2E8, (row *= 2) * 4 + 0x100);
+            index++;
+        } while (index < count);
+        rectangle.y = 0x100;
+        LoadImage(&rectangle, gFreeUpperScrollBuffer);
+        gFreeUpperScrollTimer = 0;
     }
 }
 
 // FUNCTION: FREE.BIN:0x8008174C
-void func_8008174C(void)
+void FreeScrollLowerTexture(void)
 {
-    RECT rect;
+    RECT rectangle;
 
-    D_8009A4A0++;
-    if (D_8009A4A0 > 1) {
-        rect.x = 0x360;
-        rect.y = 0x100;
-        rect.w = 2;
-        rect.h = 0x60;
-        StoreImage(&rect, D_800A3368);
-        rect.x = 0x362;
-        rect.w = 0x1E;
-        MoveImage(&rect, 0x360, 0x100);
-        rect.x = 0x37E;
-        rect.w = 2;
-        LoadImage(&rect, D_800A3368);
-        D_8009A4A0 = 0;
+    gFreeLowerScrollTimer++;
+    if (gFreeLowerScrollTimer > 1) {
+        rectangle.x = 0x360;
+        rectangle.y = 0x100;
+        rectangle.w = 2;
+        rectangle.h = 0x60;
+        StoreImage(&rectangle, gFreeLowerScrollBuffer);
+        rectangle.x = 0x362;
+        rectangle.w = 0x1E;
+        MoveImage(&rectangle, 0x360, 0x100);
+        rectangle.x = 0x37E;
+        rectangle.w = 2;
+        LoadImage(&rectangle, gFreeLowerScrollBuffer);
+        gFreeLowerScrollTimer = 0;
     }
 }
 
 // FUNCTION: FREE.BIN:0x8008180C
-void func_8008180C(void *data)
+void FreeCycleTextureFrames(void *texture_frames)
 {
-    RECT rect;
+    RECT rectangle;
     u_long *frame;
-    u_long *words = data;
+    u_long *words = texture_frames;
 
-    D_800A2CA0++;
-    if (D_800A2CA0 > 3) {
-        D_800A2CA0 = 0;
-        frame = words + words[D_800A2CA4 + 1];
-        rect.x = 800;
-        rect.y = 0x1C3;
-        rect.w = 0x10;
-        rect.h = 1;
-        LoadImage(&rect, frame + 5);
-        rect.x = 0x2F0;
-        rect.y = 0x100;
-        rect.w = 0x10;
-        rect.h = 0x40;
-        LoadImage(&rect, frame + 16);
-        D_800A2CA4 = (D_800A2CA4 + 1) % 2;
+    gFreeTextureCycleTimer++;
+    if (gFreeTextureCycleTimer > 3) {
+        gFreeTextureCycleTimer = 0;
+        frame = words + words[gFreeTextureFrame + 1];
+        rectangle.x = 800;
+        rectangle.y = 0x1C3;
+        rectangle.w = 0x10;
+        rectangle.h = 1;
+        LoadImage(&rectangle, frame + 5);
+        rectangle.x = 0x2F0;
+        rectangle.y = 0x100;
+        rectangle.w = 0x10;
+        rectangle.h = 0x40;
+        LoadImage(&rectangle, frame + 16);
+        gFreeTextureFrame = (gFreeTextureFrame + 1) % 2;
     }
 }
 
 // FUNCTION: FREE.BIN:0x800818F8
-void func_800818F8(short mode)
+void FreeInitializeCourseCamera(short camera_mode)
 {
-    D_800A3688 = 0;
-    D_800A368C = 0;
-    D_800A3690 = mode;
-    D_800A3684 = D_8009DD9C[D_800A3C14[10] * 2];
-    D_800A3680 = (&D_8009DD98)[D_800A3C14[10] * 2];
-    D_8009DE18++;
+    gFreeCameraFrame = 0;
+    gFreeCameraRecordIndex = 0;
+    gFreeCameraMode = camera_mode;
+    gFreeCameraRecords = gFreeCameraRecordLists[gFreeSelection[10]].records;
+    gFreeCameraRecordCount = gFreeCameraRecordLists[gFreeSelection[10]].count;
+    gFreeCameraInitCount++;
 }
 
 // FUNCTION: FREE.BIN:0x80087580
-int func_80087580(int event, int selection, int value, int mode)
+int FreeRunEventMenu(int event, int selection, int menu_value, int menu_mode)
 {
-    RenderBuffer buffers[2];
+    RenderBuffer render_buffers[2];
     u_long ordering_tables[2][3];
-    FreeMenuState state;
-    int index;
+    FreeMenuState menu_state;
+    int buffer_index;
     unsigned int buttons;
-    unsigned int pressed;
+    unsigned int pressed_buttons;
     unsigned int current;
-    RenderBuffer *buffer;
+    RenderBuffer *render_buffer;
 
-    func_80012868(buffers, 0x4000);
-    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
-    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    InitializeRenderBuffers(render_buffers, 0x4000);
+    *(u_long **)render_buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)render_buffers[1].unknown_70 = ordering_tables[1];
     if (event == 1) {
-        func_80015B70(0x12, 0x80);
-        state.active = 1;
-        state.delay = 20;
+        PlaySample(0x12, 0x80);
+        menu_state.active = 1;
+        menu_state.delay = 20;
     } else {
-        state.active = 0;
-        state.delay = 0;
+        menu_state.active = 0;
+        menu_state.delay = 0;
     }
-    index = D_8004534C;
-    state.value = value;
-    state.selection = selection;
-    state.initial_selection = selection;
-    state.mode = mode;
-    state.timer = 0;
+    buffer_index = gDisplayBuffer;
+    menu_state.value = menu_value;
+    menu_state.selection = selection;
+    menu_state.initial_selection = selection;
+    menu_state.mode = menu_mode;
+    menu_state.timer = 0;
     buttons = -1;
-    while (state.active >= 0) {
-        current = func_8001B320(0, 0);
-        pressed = buttons;
+    while (menu_state.active >= 0) {
+        current = ReadController(0, 0);
+        pressed_buttons = buttons;
         buttons = current;
-        buffer = &buffers[index];
-        pressed = free_menu_prepare_buffer(buffer, pressed, buttons);
-        ClearOTag(*(u_long **)buffer->unknown_70, 3);
-        *(void **)buffer->unknown_78 = func_8008773C(
-            *(u_long **)buffer->unknown_70, *(void **)buffer->unknown_78,
-            pressed, &state, 0, 0);
+        render_buffer = &render_buffers[buffer_index];
+        pressed_buttons = free_menu_prepare_buffer(render_buffer, pressed_buttons, buttons);
+        ClearOTag(*(u_long **)render_buffer->unknown_70, 3);
+        *(void **)render_buffer->unknown_78 = FreeDrawEventMenu(
+            *(u_long **)render_buffer->unknown_70, *(void **)render_buffer->unknown_78,
+            pressed_buttons, &menu_state, 0, 0);
         DrawSync(0);
         VSync(0);
-        PutDispEnv(&buffer->disp);
-        PutDrawEnv(&buffer->draw);
-        DrawOTag(*(u_long **)buffer->unknown_70);
-        index = (index + 1) % 2;
-        D_80047DC0++;
+        PutDispEnv(&render_buffer->disp);
+        PutDrawEnv(&render_buffer->draw);
+        DrawOTag(*(u_long **)render_buffer->unknown_70);
+        buffer_index = (buffer_index + 1) % 2;
+        gMenuPulsePhase++;
     }
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = index;
-    return state.selection;
+    FreeHeapBlock(render_buffers[0].allocation);
+    FreeHeapBlock(render_buffers[1].allocation);
+    gDisplayBuffer = buffer_index;
+    return menu_state.selection;
 }
 
 // FUNCTION: FREE.BIN:0x8008773C
-void *func_8008773C(u_long *ot, void *cursor, unsigned int pressed,
-                    FreeMenuState *state, int x, int y)
+void *FreeDrawEventMenu(u_long *ordering_table, void *cursor, unsigned int pressed_buttons,
+                    FreeMenuState *menu_state, int screen_x, int screen_y)
 {
-    SpriteTexture texture = D_80097904;
-    RECT font = D_80097910;
-    CVECTOR color = D_80097918;
+    SpriteTexture texture = gFreeEventMenuTexture;
+    RECT font = gFreeEventMenuFont;
+    CVECTOR color = gFreeEventMenuColor;
     int next_timer = -1;
-    int active = state->active;
+    int active = menu_state->active;
     int next_delay = -1;
     int selection = -1;
 
     switch (active) {
     case 0:
-        if (pressed != -1) {
-            if (pressed & 0x830) {
+        if (pressed_buttons != -1) {
+            if (pressed_buttons & 0x830) {
                 active = -1;
-            } else if (pressed & 0x40) {
-                func_80015B70(0x12, 0x80);
+            } else if (pressed_buttons & 0x40) {
+                PlaySample(0x12, 0x80);
                 active = 2;
                 next_delay = 20;
-            } else if ((pressed & 0x1000) && state->value > 0) {
-                func_80015B70(0x11, 0x80);
-                state->timer = 0;
-                state->value--;
-            } else if ((pressed & 0x4000) && state->value < 2) {
-                func_80015B70(0x11, 0x80);
-                state->timer = 0;
-                state->value++;
+            } else if ((pressed_buttons & 0x1000) && menu_state->value > 0) {
+                PlaySample(0x11, 0x80);
+                menu_state->timer = 0;
+                menu_state->value--;
+            } else if ((pressed_buttons & 0x4000) && menu_state->value < 2) {
+                PlaySample(0x11, 0x80);
+                menu_state->timer = 0;
+                menu_state->value++;
             }
         }
         break;
     case 1:
-        if (state->delay == 0) active = 0;
+        if (menu_state->delay == 0) active = 0;
         break;
     case 2:
-        if (state->delay == 0) active = 3;
+        if (menu_state->delay == 0) active = 3;
         break;
     case 3:
-        if (pressed & 0x70) {
-            func_80015B70(0x12, 0x80);
+        if (pressed_buttons & 0x70) {
+            PlaySample(0x12, 0x80);
             active = 1;
             next_delay = 20;
             next_timer = 0;
@@ -11541,65 +11733,65 @@ void *func_8008773C(u_long *ot, void *cursor, unsigned int pressed,
         break;
     }
     cursor = ((SPRT *(*)(u_long *, SPRT *, int, int, SpriteTexture *, unsigned char))
-              func_80012950)(ot, cursor, x + 16, y + 16, &texture, 0x80);
-    cursor = func_80012B6C(ot, cursor, texture.tpage);
+              AppendShadedSprite)(ordering_table, cursor, screen_x + 16, screen_y + 16, &texture, 0x80);
+    cursor = AppendTexturePage(ordering_table, cursor, texture.tpage);
     color.r = color.g = color.b = 0x80;
-    cursor = func_80012C30(ot, cursor, &font, 0x733e, x + 128, y + 24,
-                          D_80047DC4[state->selection], &color, 0x81);
-    switch (state->active) {
+    cursor = DrawString(ordering_table, cursor, &font, 0x733e, screen_x + 128, screen_y + 24,
+                          (*(unsigned char * (*)[1])&gEventMenuLabels)[menu_state->selection], &color, 0x81);
+    switch (menu_state->active) {
     case 0:
-        cursor = func_80087F2C(ot, cursor, state->selection, x, y, 0, state->mode, 0);
-        cursor = func_80088588(ot, cursor, state->selection, x, y + 48, 0, state->mode, 0);
-        cursor = func_80088C14(ot, cursor, state->selection, x, y + 96, 0, state->mode, 0);
-        if (pressed != -1 && state->timer == 0) {
-            cursor = func_80089A58(ot, cursor, x + 56,
-                                  free_menu_cursor_y(state->value * 48, y + 60),
-                                  100 - ((D_80047DC0 & 15) >> 1));
+        cursor = func_80087F2C(ordering_table, cursor, menu_state->selection, screen_x, screen_y, 0, menu_state->mode, 0);
+        cursor = func_80088588(ordering_table, cursor, menu_state->selection, screen_x, screen_y + 48, 0, menu_state->mode, 0);
+        cursor = func_80088C14(ordering_table, cursor, menu_state->selection, screen_x, screen_y + 96, 0, menu_state->mode, 0);
+        if (pressed_buttons != -1 && menu_state->timer == 0) {
+            cursor = FreeDrawSpacedIcons(ordering_table, cursor, screen_x + 56,
+                                  free_menu_cursor_y(menu_state->value * 48, screen_y + 60),
+                                  100 - ((gMenuPulsePhase & 15) >> 1));
         }
         break;
     case 1:
-        cursor = func_80087CBC(ot, cursor, state->value, state->selection,
-                              state->delay, state->mode, x, y);
+        cursor = FreeDrawMenuValue(ordering_table, cursor, menu_state->value, menu_state->selection,
+                              menu_state->delay, menu_state->mode, screen_x, screen_y);
         break;
     case 2:
-        cursor = func_80087CBC(ot, cursor, state->value, state->selection,
-                              20 - state->delay, state->mode, x, y);
+        cursor = FreeDrawMenuValue(ordering_table, cursor, menu_state->value, menu_state->selection,
+                              20 - menu_state->delay, menu_state->mode, screen_x, screen_y);
         break;
     case 3:
-        switch (state->value) {
+        switch (menu_state->value) {
         case 0:
-            cursor = func_80087F2C(ot, cursor, state->selection, x, y, 256, state->mode, 0);
+            cursor = func_80087F2C(ordering_table, cursor, menu_state->selection, screen_x, screen_y, 256, menu_state->mode, 0);
             break;
         case 1:
-            cursor = func_80088588(ot, cursor, state->selection, x, y, 256, state->mode, 0);
+            cursor = func_80088588(ordering_table, cursor, menu_state->selection, screen_x, screen_y, 256, menu_state->mode, 0);
             break;
         case 2:
-            cursor = func_80088C14(ot, cursor, state->selection, x, y, 256, state->mode, 0);
+            cursor = func_80088C14(ordering_table, cursor, menu_state->selection, screen_x, screen_y, 256, menu_state->mode, 0);
             break;
         }
         break;
     }
     if (selection >= 0) {
-        state->initial_selection = state->selection;
-        state->selection = selection;
+        menu_state->initial_selection = menu_state->selection;
+        menu_state->selection = selection;
     }
-    if (next_delay >= 0) state->delay = next_delay;
-    if (next_timer >= 0) state->timer = next_timer;
-    if (state->delay > 0) state->delay--;
-    if (state->timer > 0) state->timer--;
-    state->active = active;
+    if (next_delay >= 0) menu_state->delay = next_delay;
+    if (next_timer >= 0) menu_state->timer = next_timer;
+    if (menu_state->delay > 0) menu_state->delay--;
+    if (menu_state->timer > 0) menu_state->timer--;
+    menu_state->active = active;
     return cursor;
 }
 
 // FUNCTION: FREE.BIN:0x80087CBC
-unsigned char *func_80087CBC(u_long *ot, unsigned char *packet, int value, int selection,
-                             int time, int mode, int x, int y)
+unsigned char *FreeDrawMenuValue(u_long *ordering_table, unsigned char *packet, int menu_value, int selection,
+                             int time, int menu_mode, int screen_x, int screen_y)
 {
     int offset_x;
     int offset_y;
     int progress;
 
-    if (value != 0) {
+    if (menu_value != 0) {
         offset_x = (time * 320) * time / 400;
         offset_y = 0;
         progress = 0;
@@ -11608,9 +11800,9 @@ unsigned char *func_80087CBC(u_long *ot, unsigned char *packet, int value, int s
         offset_y = 0;
         progress = (time << 8) / 20;
     }
-    packet = func_80087F2C(ot + 1, packet, selection, offset_x + x,
-                           offset_y + y, progress, mode, 0);
-    if (value != 1) {
+    packet = func_80087F2C(ordering_table + 1, packet, selection, offset_x + screen_x,
+                           offset_y + screen_y, progress, menu_mode, 0);
+    if (menu_value != 1) {
         offset_x = (time * 320) * time / 400;
         offset_y = 48;
         progress = 0;
@@ -11619,9 +11811,9 @@ unsigned char *func_80087CBC(u_long *ot, unsigned char *packet, int value, int s
         offset_y = (20 - time) * 48 / 20;
         progress = (time << 8) / 20;
     }
-    packet = func_80088588(ot + 1, packet, selection, offset_x + x,
-                           offset_y + y, progress, mode, 0);
-    if (value != 2) {
+    packet = func_80088588(ordering_table + 1, packet, selection, offset_x + screen_x,
+                           offset_y + screen_y, progress, menu_mode, 0);
+    if (menu_value != 2) {
         offset_x = (time * 320) * time / 400;
         offset_y = 96;
         progress = 0;
@@ -11630,21 +11822,21 @@ unsigned char *func_80087CBC(u_long *ot, unsigned char *packet, int value, int s
         offset_y = (20 - time) * 96 / 20;
         progress = (time << 8) / 20;
     }
-    return func_80088C14(ot + 1, packet, selection, offset_x + x,
-                         offset_y + y, progress, mode, 0);
+    return func_80088C14(ordering_table + 1, packet, selection, offset_x + screen_x,
+                         offset_y + screen_y, progress, menu_mode, 0);
 }
 
 // FUNCTION: FREE.BIN:0x80089494
-DR_TPAGE *func_80089494(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+DR_TPAGE *FreeDrawHighlightedTime(unsigned long *ordering_table, SPRT *sprite, int screen_x, int screen_y,
                    int time, int highlighted)
 {
-    int phase = (D_80047DC0 + 18) % 32;
-    int i;
+    int phase = (gMenuPulsePhase + 18) % 32;
+    int digit_index;
     int digit;
     SPRT *packet;
 
-    for (i = 7; i >= 0; i--) {
-        switch (i) {
+    for (digit_index = 7; digit_index >= 0; digit_index--) {
+        switch (digit_index) {
         case 4:
             digit = 11;
             break;
@@ -11667,8 +11859,8 @@ DR_TPAGE *func_80089494(unsigned long *ordering_table, SPRT *sprite, int x, int 
         packet->u0 = digit * 8 + 80;
         packet->v0 = 60;
         ((PrimitiveTag *)packet)->length = 4;
-        packet->x0 = x + i * 8;
-        packet->y0 = y;
+        packet->x0 = screen_x + digit_index * 8;
+        packet->y0 = screen_y;
         packet->clut = 0x7376;
         if (highlighted) {
             packet->r0 = 192;
@@ -11680,44 +11872,44 @@ DR_TPAGE *func_80089494(unsigned long *ordering_table, SPRT *sprite, int x, int 
         ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
     }
-    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+    return AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x16);
 }
 
 // FUNCTION: FREE.BIN:0x80089680
-unsigned char *func_80089680(unsigned long *ordering_table, unsigned char *packet,
-                             int x, int y, unsigned char *text)
+unsigned char *FreeDrawMenuText(unsigned long *ordering_table, unsigned char *packet,
+                             int screen_x, int screen_y, unsigned char *text)
 {
-    RECT texture = D_80097910;
-    CVECTOR color = D_80097918;
+    RECT texture = gFreeEventMenuFont;
+    CVECTOR color = gFreeEventMenuColor;
 
-    return func_80012C30(ordering_table, packet, &texture, 0x733e,
-                         x, y + 2, text, &color, 0);
+    return DrawString(ordering_table, packet, &texture, 0x733e,
+                         screen_x, screen_y + 2, text, &color, 0);
 }
 
 // FUNCTION: FREE.BIN:0x80089708
-DR_TPAGE *func_80089708(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
-                        unsigned int value, int highlighted, int mode)
+DR_TPAGE *FreeDrawHighlightedNumber(unsigned long *ordering_table, SPRT *sprite, int start_x, int screen_y,
+                        unsigned int number, int highlighted, int number_format)
 {
-    SpriteTexture texture = D_80097A2C;
-    int phase = (D_80047DC0 + 20) % 32;
-    int x = start_x + 56;
-    int i;
+    SpriteTexture texture = gFreeNumberTexture;
+    int phase = (gMenuPulsePhase + 20) % 32;
+    int screen_x = start_x + 56;
+    int digit_index;
     unsigned char digit;
     SPRT *packet;
 
-    for (i = 2; i >= 0; i--) {
-        x -= 8;
+    for (digit_index = 2; digit_index >= 0; digit_index--) {
+        screen_x -= 8;
         packet = sprite++;
         ((PrimitiveTag *)packet)->length = 4;
         packet->code = 0x64;
         packet->w = 8;
         packet->h = 16;
-        packet->x0 = x;
-        packet->y0 = y;
-        packet->u0 = texture.u + i * 8;
+        packet->x0 = screen_x;
+        packet->y0 = screen_y;
+        packet->u0 = texture.u + digit_index * 8;
         packet->v0 = texture.v;
         if (highlighted) {
-            if (mode == 1) {
+            if (number_format == 1) {
                 packet->g0 = 192;
                 packet->r0 = packet->b0 = 192 - phase * 5;
             } else {
@@ -11732,23 +11924,23 @@ DR_TPAGE *func_80089708(unsigned long *ordering_table, SPRT *sprite, int start_x
         ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
     }
-    sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
-    x -= 2;
+    sprite = (SPRT *)AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x17);
+    screen_x -= 2;
     do {
-        x -= 8;
-        digit = value % 10;
+        screen_x -= 8;
+        digit = number % 10;
         packet = sprite++;
         ((PrimitiveTag *)packet)->length = 4;
         packet->code = 0x64;
         packet->w = 8;
         packet->h = 16;
-        packet->x0 = x;
-        packet->y0 = y;
+        packet->x0 = screen_x;
+        packet->y0 = screen_y;
         packet->v0 = 60;
         packet->u0 = digit * 8 + 80;
-        value /= 10;
+        number /= 10;
         if (highlighted) {
-            if (mode == 1) {
+            if (number_format == 1) {
                 packet->g0 = 192;
                 packet->r0 = packet->b0 = 192 - phase * 5;
             } else {
@@ -11762,32 +11954,32 @@ DR_TPAGE *func_80089708(unsigned long *ordering_table, SPRT *sprite, int start_x
         packet->clut = 0x733e;
         ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
-    } while (value != 0);
-    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+    } while (number != 0);
+    return AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x16);
 }
 
 // FUNCTION: FREE.BIN:0x80089A58
-DR_TPAGE *func_80089A58(unsigned long *ordering_table, SPRT_16 *sprite,
-                        int x, int y, int spacing)
+DR_TPAGE *FreeDrawSpacedIcons(unsigned long *ordering_table, SPRT_16 *sprite,
+                        int screen_x, int screen_y, int spacing)
 {
     FreeMarkerTextures textures;
-    int i;
+    int index;
     int shade;
 
-    textures = D_80097A38;
-    i = 0;
+    textures = gFreeMarkerTextures;
+    index = 0;
     shade = 0x80;
-    x = x - spacing / 2 - 8;
+    screen_x = screen_x - spacing / 2 - 8;
     do {
-        sprite = func_80012AE8(ordering_table, sprite, x, y, &textures.entries[i], shade);
-        x += spacing;
-        i++;
-    } while (i < 2);
-    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
+        sprite = AppendSprite16(ordering_table, sprite, screen_x, screen_y, &textures.entries[index], shade);
+        screen_x += spacing;
+        index++;
+    } while (index < 2);
+    return AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
 
 // FUNCTION: FREE.BIN:0x8008A2E0
-int func_8008A2E0(unsigned short bits)
+int FreeCountSetBits(unsigned short bits)
 {
     int count = 0;
     int bit = 0;
@@ -11802,108 +11994,108 @@ int func_8008A2E0(unsigned short bits)
 }
 
 // FUNCTION: FREE.BIN:0x8008B62C
-SPRT *func_8008B62C(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+SPRT *FreeDrawResultValues(unsigned long *ordering_table, SPRT *sprite, int screen_x, int screen_y,
                     int selection, int *values, int show_second)
 {
-    FreeResultTextures textures = D_80097AA0;
-    FreeResultPositions positions = D_80097AFC;
-    int i;
+    FreeResultTextures textures = gFreeResultTextures;
+    FreeResultPositions positions = gFreeResultPositions;
+    int index;
     int row_y;
     int phase;
 
-    for (i = 0; i < 5; i++) {
+    for (index = 0; index < 5; index++) {
         sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
-                  func_80012950)(ordering_table, sprite, positions.entries[i][0] + x,
-                                  positions.entries[i][1], &textures.entries[i + 4], 0x80);
-        sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite,
+                  AppendShadedSprite)(ordering_table, sprite, positions.entries[index][0] + screen_x,
+                                  positions.entries[index][1], &textures.entries[index + 4], 0x80);
+        sprite = (SPRT *)AppendTexturePage(ordering_table, (DR_TPAGE *)sprite,
                                      textures.entries[5].tpage);
     }
-    sprite = (SPRT *)func_80089494(ordering_table, sprite, x + 0x80, 0x60,
+    sprite = (SPRT *)FreeDrawHighlightedTime(ordering_table, sprite, screen_x + 0x80, 0x60,
                                   values[0], values[3] == 0);
-    sprite = (SPRT *)func_80089708(ordering_table, sprite, x + 0x88, 0x80,
+    sprite = (SPRT *)FreeDrawHighlightedNumber(ordering_table, sprite, screen_x + 0x88, 0x80,
                                   values[1], values[4] == 0, 2);
-    sprite = (SPRT *)func_80089708(ordering_table, sprite, x + 0x88, 0xa0,
+    sprite = (SPRT *)FreeDrawHighlightedNumber(ordering_table, sprite, screen_x + 0x88, 0xa0,
                                   values[2], values[5] == 0, 1);
     row_y = 0x30;
-    i = 0;
+    index = 0;
     do {
-        if (i != 1 || show_second != 0) {
+        if (index != 1 || show_second != 0) {
             sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
-                      func_80012950)(ordering_table, sprite, 0xf0, y + row_y,
-                                      &textures.entries[i], 0x80);
-            sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite,
-                                         textures.entries[i].tpage);
-            if (i == selection) {
-                phase = ((D_80047DC0 & 0xf) >> 1) - 0x16;
-                sprite = (SPRT *)func_80089A58(ordering_table, (SPRT_16 *)sprite,
-                    textures.entries[i].w / 2 + 0xf0,
-                    row_y + textures.entries[i].h / 2 - 8,
-                    textures.entries[i].w - phase);
+                      AppendShadedSprite)(ordering_table, sprite, 0xf0, screen_y + row_y,
+                                      &textures.entries[index], 0x80);
+            sprite = (SPRT *)AppendTexturePage(ordering_table, (DR_TPAGE *)sprite,
+                                         textures.entries[index].tpage);
+            if (index == selection) {
+                phase = ((gMenuPulsePhase & 0xf) >> 1) - 0x16;
+                sprite = (SPRT *)FreeDrawSpacedIcons(ordering_table, (SPRT_16 *)sprite,
+                    textures.entries[index].w / 2 + 0xf0,
+                    row_y + textures.entries[index].h / 2 - 8,
+                    textures.entries[index].w - phase);
             }
-            row_y += 0x10 + textures.entries[i].h;
+            row_y += 0x10 + textures.entries[index].h;
         }
-        i++;
-    } while (i < 4);
+        index++;
+    } while (index < 4);
     return sprite;
 }
 
 // FUNCTION: FREE.BIN:0x8008CC2C
-PACKET *func_8008CC2C(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+PACKET *FreeAppendMenuTransition(GsOT_TAG *ordering_tag, PACKET *packet, int *animation_counter, int paused)
 {
-    int x = 0;
-    int y = 0;
-    SpriteTexture texture = D_80097C28;
-    int frame = *state;
+    int screen_x = 0;
+    int screen_y = 0;
+    SpriteTexture texture = gFreeTransitionTexture;
+    int frame = *animation_counter;
     int finished = 0;
 
     if (frame == 0) {
-        func_80017074(17, 1);
+        PlayCdAudioTrack(17, 1);
     }
     if (frame < 0) {
         return packet;
     }
     frame -= 210;
     if (frame == 0) {
-        func_80015B70(15, 200);
+        PlaySample(15, 200);
     }
     if (frame >= 0) {
         if (frame < 9) {
-            x = (9 - frame) * -256 / 10;
-            y = (9 - frame) * -240 / 10;
+            screen_x = (9 - frame) * -256 / 10;
+            screen_y = (9 - frame) * -240 / 10;
         } else {
             frame -= 9;
             if (frame < 3) {
-                y = ((1 - frame) * (1 - frame) - 4) * 2;
-                x = y;
+                screen_y = ((1 - frame) * (1 - frame) - 4) * 2;
+                screen_x = screen_y;
             } else {
                 frame -= 3;
                 if (frame <= 0) {
-                    y = ((-frame) * (-frame) - 1) * 2;
-                    x = y;
+                    screen_y = ((-frame) * (-frame) - 1) * 2;
+                    screen_x = screen_y;
                 } else {
                     finished = 1;
                     paused = 1;
                 }
             }
         }
-        if (frame >= 0 && *state >= 0) {
-            packet = func_8008CEF8(tag, packet, x, y, -160, -120, -1, D_80047DC0);
-            packet = func_8001DE20(tag, packet, x, y, -160, -120);
+        if (frame >= 0 && *animation_counter >= 0) {
+            packet = func_8008CEF8(ordering_tag, packet, screen_x, screen_y, -160, -120, -1, gMenuPulsePhase);
+            packet = DrawSpriteGrid(ordering_tag, packet, screen_x, screen_y, -160, -120);
         }
     }
-    if (*state < 15) {
+    if (*animation_counter < 15) {
         int bounce;
-        packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0,
-                              (bounce = 13 - *state, -bounce * bounce - 28),
-                              &texture, (15 - *state) * 368 + 4096, 0);
+        packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0,
+                              (bounce = 13 - *animation_counter, -bounce * bounce - 28),
+                              &texture, (15 - *animation_counter) * 368 + 4096, 0);
     } else {
-        packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -32, &texture, 4096, 0);
+        packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0, -32, &texture, 4096, 0);
     }
     if (finished) {
-        *state = -2;
+        *animation_counter = -2;
     } else if (paused == 0) {
-        ++*state;
-        D_80047DC0 += 2;
+        ++*animation_counter;
+        gMenuPulsePhase += 2;
     }
     return packet;
 }
@@ -11924,14 +12116,14 @@ PACKET *func_8008CEF8(GsOT_TAG *tag, PACKET *packet, int x, int y,
 
 draw_texture:
     {
-        packet = (PACKET *)((FreeRecordDrawSprite)func_80012950)(
+        packet = (PACKET *)((FreeRecordDrawSprite)AppendShadedSprite)(
             (unsigned long *)tag, (SPRT *)packet, draw_x, y + draw_y + vertical_offset, texture, 128);
-        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+        packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet,
                                        texture->tpage);
         if ((int)texture == selection * 10 + (int)start) {
             int pulse;
             int y_offset;
-            packet = (PACKET *)func_80089A58((unsigned long *)tag, (SPRT_16 *)packet,
+            packet = (PACKET *)FreeDrawSpacedIcons((unsigned long *)tag, (SPRT_16 *)packet,
                                              texture->w / 2 + draw_x,
                                              draw_y + texture->h / 2 + (y_offset = vertical_offset - 8),
                                              texture->w - (pulse = (animation_phase % 16) / 2 - 22));
@@ -11984,7 +12176,7 @@ int func_8008D0F4(int mode)
     offsets[0] = -32;
     offsets[1] = 0;
     offset = *(mode ? &offsets[1] : &offsets[0]);
-    func_80012868(buffers, 0x8000);
+    InitializeRenderBuffers(buffers, 0x8000);
     *(unsigned long **)buffers[0].unknown_70 = tables[0];
     *(unsigned long **)buffers[1].unknown_70 = tables[1];
 
@@ -12009,12 +12201,12 @@ int func_8008D0F4(int mode)
 
     frame = 0;
     input = -1;
-    current_buffer = (D_8005AB3C + 1) % 2;
+    current_buffer = (gMenuBuffer + 1) % 2;
     while (result < 0) {
         next_state = state;
         previous_input = input;
-        input = func_8007621C();
-        input |= func_800762D0(input);
+        input = FreeReadBothControllers();
+        input |= FreeIgnoreButtons(input);
         pressed = input ^ (previous_input & input);
         switch (state) {
         case 0: {
@@ -12022,17 +12214,17 @@ int func_8008D0F4(int mode)
             if (elapsed >= 0) {
                 shadow = 1;
                 if (elapsed == 0) {
-                    func_80015B70(0x17, 0x80);
+                    PlaySample(0x17, 0x80);
                     shake = 10;
                 }
                 if (elapsed < 0x1E) {
                     scale = 4096 - ((frame - 30) * (frame - 30) - 225) * 48;
                 }
                 if (frame > 0x2C) {
-                    func_80015B70(0x18, 0x80);
+                    PlaySample(0x18, 0x80);
                     next_state = 1;
                     shake = 0xE;
-                    func_80017074(0x12, 2);
+                    PlayCdAudioTrack(0x12, 2);
                 }
             } else {
                 scale = -1;
@@ -12044,13 +12236,13 @@ int func_8008D0F4(int mode)
         }
         case 1:
             if ((pressed & 0x40) != 0) {
-                func_80015B70(0x12, 0x80);
+                PlaySample(0x12, 0x80);
                 result = selection;
             } else if ((pressed & 0x1000) != 0 && selection > 0) {
-                func_80015B70(0x11, 0x80);
+                PlaySample(0x11, 0x80);
                 selection--;
             } else if ((pressed & 0x4000) != 0 && selection < 2) {
-                func_80015B70(0x11, 0x80);
+                PlaySample(0x11, 0x80);
                 selection++;
             }
             y = 0;
@@ -12121,7 +12313,7 @@ int func_8008D0F4(int mode)
         }
         if (scale > 0) {
             int draw_y;
-            *(POLY_FT4 **)current->unknown_78 = func_8007C5AC(
+            *(POLY_FT4 **)current->unknown_78 = FreeAppendScaledRotatedQuad(
                 *(unsigned long **)current->unknown_70 + 2, *(POLY_FT4 **)current->unknown_78,
                 112, offset + (draw_y = logo_y + 120), &logos.entries[mode], scale, 0);
         }
@@ -12154,17 +12346,17 @@ int func_8008D0F4(int mode)
         }
         if (mode) {
             *(SPRT **)current->unknown_78 =
-                ((FreeRecordDrawSprite)func_80012950)(
+                ((FreeRecordDrawSprite)AppendShadedSprite)(
                 *(unsigned long **)current->unknown_70 + 2, *(SPRT **)current->unknown_78,
                 60, y + 48, &border, 128);
-            *(DR_TPAGE **)current->unknown_78 = func_80012B6C(
+            *(DR_TPAGE **)current->unknown_78 = AppendTexturePage(
                 *(unsigned long **)current->unknown_70 + 2, *(DR_TPAGE **)current->unknown_78,
                 border.tpage);
         }
         {
             SPRT *sprite = *(SPRT **)current->unknown_78;
             unsigned long *ot = *(unsigned long **)current->unknown_70 + 2;
-            int phase = D_80047DC0;
+            int phase = gMenuPulsePhase;
             DisplayTextureSet3 panels;
             SpriteTexture *start = panels.entries;
             SpriteTexture *texture;
@@ -12176,13 +12368,13 @@ int func_8008D0F4(int mode)
 
 draw_panel:
             {
-                sprite = ((FreeRecordDrawSprite)func_80012950)(
+                sprite = ((FreeRecordDrawSprite)AppendShadedSprite)(
                     ot, sprite, 240, row_y + y, texture, 128);
-                sprite = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)sprite, texture->tpage);
+                sprite = (SPRT *)AppendTexturePage(ot, (DR_TPAGE *)sprite, texture->tpage);
                 if ((int)texture == highlight * 10 + (int)start) {
                     int pulse;
                     int y_offset;
-                    sprite = (SPRT *)func_80089A58(ot, (SPRT_16 *)sprite,
+                    sprite = (SPRT *)FreeDrawSpacedIcons(ot, (SPRT_16 *)sprite,
                         (dx = texture->w / 2 + 240),
                         row_y + texture->h / 2 + (y_offset = y - 8),
                         texture->w - (pulse = (phase % 16) / 2 - 22));
@@ -12199,7 +12391,7 @@ draw_panel:
             }
             *(SPRT **)current->unknown_78 = sprite;
         }
-        *(PACKET **)current->unknown_78 = func_8001DE20(
+        *(PACKET **)current->unknown_78 = DrawSpriteGrid(
             (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 1),
             *(PACKET **)current->unknown_78, 0, 0, 0, y);
         DrawSync(0);
@@ -12208,94 +12400,94 @@ draw_panel:
         PutDrawEnv(&current->draw);
         DrawOTag(*(unsigned long **)current->unknown_70);
         current_buffer = (current_buffer + 1) % 2;
-        D_80047DC0++;
+        gMenuPulsePhase++;
         state = next_state;
         frame++;
         age++;
     }
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = current_buffer;
-    func_8001728C();
+    FreeHeapBlock(buffers[0].allocation);
+    FreeHeapBlock(buffers[1].allocation);
+    gDisplayBuffer = current_buffer;
+    StopCdAudio();
     return result;
 }
 
 // FUNCTION: FREE.BIN:0x8008DEEC
-unsigned int func_8008DEEC(int mode, int value)
+unsigned int FreeRunModelPreview(int preview_mode, int preview_selection)
 {
-    RenderBuffer buffers[2];
+    RenderBuffer render_buffers[2];
     u_long ordering_tables[2][3];
     unsigned short offset[2];
-    int saved_value = value;
+    int saved_value = preview_selection;
     int finished = 0;
     unsigned int frame;
     unsigned int buttons;
     unsigned int previous;
-    unsigned int pressed;
+    unsigned int pressed_buttons;
     unsigned int address_mask;
     unsigned int length_mask;
-    int index;
-    RenderBuffer *buffer;
+    int buffer_index;
+    RenderBuffer *render_buffer;
     DR_OFFSET *packet;
-    void *cursor;
+    void *packet_cursor;
 
-    func_80015B70(0x12, 0x80);
-    func_80012868(buffers, 0x2000);
-    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
-    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    PlaySample(0x12, 0x80);
+    InitializeRenderBuffers(render_buffers, 0x2000);
+    *(u_long **)render_buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)render_buffers[1].unknown_70 = ordering_tables[1];
     GsSetProjection(0x200);
     frame = 0;
-    index = D_8004534C;
+    buffer_index = gDisplayBuffer;
     buttons = -1;
     address_mask = 0xffffff;
     length_mask = 0xff000000;
     do {
         previous = buttons;
-        buttons = func_8001B320(0, 0);
-        pressed = buttons ^ (previous & buttons);
-        if ((pressed & 0x70) != 0 || frame > 300) {
+        buttons = ReadController(0, 0);
+        pressed_buttons = buttons ^ (previous & buttons);
+        if ((pressed_buttons & 0x70) != 0 || frame > 300) {
             finished = -1;
         }
-        buffer = &buffers[index];
-        *(void **)buffer->unknown_78 = buffer->allocation;
-        ClearOTag(*(u_long **)buffer->unknown_70, 3);
-        cursor = func_8008E110(*(u_long **)buffer->unknown_70 + 2,
-                               *(void **)buffer->unknown_78, saved_value, mode, frame);
-        *(void **)buffer->unknown_78 = (unsigned char *)cursor + sizeof(DR_OFFSET);
-        packet = cursor;
+        render_buffer = &render_buffers[buffer_index];
+        *(void **)render_buffer->unknown_78 = render_buffer->allocation;
+        ClearOTag(*(u_long **)render_buffer->unknown_70, 3);
+        packet_cursor = func_8008E110(*(u_long **)render_buffer->unknown_70 + 2,
+                               *(void **)render_buffer->unknown_78, saved_value, preview_mode, frame);
+        *(void **)render_buffer->unknown_78 = (unsigned char *)packet_cursor + sizeof(DR_OFFSET);
+        packet = packet_cursor;
         offset[0] = 160;
-        if (index != 0) {
+        if (buffer_index != 0) {
             offset[1] = 120;
         } else {
             offset[1] = 376;
         }
         SetDrawOffset(packet, offset);
         packet->tag = (packet->tag & length_mask) |
-            (**(u_long **)buffer->unknown_70 & address_mask);
-        **(u_long **)buffer->unknown_70 =
-            (**(u_long **)buffer->unknown_70 & length_mask) |
+            (**(u_long **)render_buffer->unknown_70 & address_mask);
+        **(u_long **)render_buffer->unknown_70 =
+            (**(u_long **)render_buffer->unknown_70 & length_mask) |
             ((unsigned int)packet & address_mask);
         DrawSync(0);
         VSync(0);
-        PutDispEnv(&buffer->disp);
-        PutDrawEnv(&buffer->draw);
+        PutDispEnv(&render_buffer->disp);
+        PutDrawEnv(&render_buffer->draw);
         frame++;
-        DrawOTag(*(u_long **)buffer->unknown_70);
-        D_80047DC0++;
-        index = (index + 1) % 2;
+        DrawOTag(*(u_long **)render_buffer->unknown_70);
+        gMenuPulsePhase++;
+        buffer_index = (buffer_index + 1) % 2;
     } while (finished >= 0);
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = index;
+    FreeHeapBlock(render_buffers[0].allocation);
+    FreeHeapBlock(render_buffers[1].allocation);
+    gDisplayBuffer = buffer_index;
     return frame;
 }
 
 // FUNCTION: FREE.BIN:0x8008E3D0
-SPRT *func_8008E3D0(u_long *ordering_table, SPRT *cursor)
+SPRT *FreeAppendPreviewSprite(u_long *ordering_table, SPRT *sprite_cursor)
 {
-    SPRT *sprite = cursor++;
+    SPRT *sprite = sprite_cursor++;
 
     ((u_char *)&sprite->tag)[3] = 4;
     sprite->code = 0x64;
@@ -12312,11 +12504,11 @@ SPRT *func_8008E3D0(u_long *ordering_table, SPRT *cursor)
     sprite->tag = (sprite->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
     *ordering_table = (*ordering_table & 0xFF000000) |
                       ((u_long)sprite & 0xFFFFFF);
-    return cursor;
+    return sprite_cursor;
 }
 
 // FUNCTION: FREE.BIN:0x8008E4A8
-SPRT *func_8008E4A8(u_long *ordering_table, SPRT *cursor, int selection)
+SPRT *FreeAppendPreviewSelection(u_long *ordering_table, SPRT *sprite_cursor, int selection)
 {
     short clut_x[8];
     short clut_y[8];
@@ -12326,7 +12518,7 @@ SPRT *func_8008E4A8(u_long *ordering_table, SPRT *cursor, int selection)
     short y[8];
     short width[8];
     short height[8];
-    short i;
+    short texture_index;
     SPRT *sprite;
 
     texture_u[0] = 0;
@@ -12370,25 +12562,25 @@ SPRT *func_8008E4A8(u_long *ordering_table, SPRT *cursor, int selection)
     width[4] = 104;
     height[4] = 16;
 
-    for (i = 0; i < 2;) {
-        sprite = cursor++;
+    for (texture_index = 0; texture_index < 2;) {
+        sprite = sprite_cursor++;
         ((u_char *)&sprite->tag)[3] = 4;
         sprite->code = 0x64;
         sprite->r0 = 0x80;
         sprite->g0 = 0x80;
         sprite->b0 = 0x80;
-        sprite->clut = GetClut(clut_x[i], clut_y[i]);
-        sprite->u0 = texture_u[i];
-        sprite->v0 = texture_v[i];
-        sprite->x0 = x[i];
-        sprite->y0 = y[i];
-        sprite->w = width[i];
-        sprite->h = height[i];
+        sprite->clut = GetClut(clut_x[texture_index], clut_y[texture_index]);
+        sprite->u0 = texture_u[texture_index];
+        sprite->v0 = texture_v[texture_index];
+        sprite->x0 = x[texture_index];
+        sprite->y0 = y[texture_index];
+        sprite->w = width[texture_index];
+        sprite->h = height[texture_index];
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (u_long)sprite;
-        i++;
+        texture_index++;
     }
-    sprite = cursor++;
+    sprite = sprite_cursor++;
     ((u_char *)&sprite->tag)[3] = 4;
     sprite->code = 0x64;
     sprite->r0 = 0x80;
@@ -12404,11 +12596,11 @@ SPRT *func_8008E4A8(u_long *ordering_table, SPRT *cursor, int selection)
     sprite->tag = (sprite->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
     *ordering_table = (*ordering_table & 0xFF000000) |
                       ((u_long)sprite & 0xFFFFFF);
-    return cursor;
+    return sprite_cursor;
 }
 
 // FUNCTION: FREE.BIN:0x8008E7CC
-SPRT *func_8008E7CC(u_long *ordering_table, SPRT *cursor)
+SPRT *FreeAppendPreviewIcons(u_long *ordering_table, SPRT *sprite_cursor)
 {
     short clut_x[4];
     short clut_y[4];
@@ -12418,7 +12610,7 @@ SPRT *func_8008E7CC(u_long *ordering_table, SPRT *cursor)
     short y[4];
     short width[4];
     short height[4];
-    short i;
+    short texture_index;
     SPRT *sprite;
 
     texture_u[0] = 0;
@@ -12446,40 +12638,40 @@ SPRT *func_8008E7CC(u_long *ordering_table, SPRT *cursor)
     width[2] = 80;
     height[2] = 12;
 
-    for (i = 0; i < 3;) {
-        sprite = cursor++;
+    for (texture_index = 0; texture_index < 3;) {
+        sprite = sprite_cursor++;
         ((u_char *)&sprite->tag)[3] = 4;
         sprite->code = 0x64;
         sprite->r0 = 0x80;
         sprite->g0 = 0x80;
         sprite->b0 = 0x80;
-        sprite->clut = GetClut(clut_x[i], clut_y[i]);
-        sprite->u0 = texture_u[i];
-        sprite->v0 = texture_v[i];
-        sprite->x0 = x[i];
-        sprite->y0 = y[i];
-        sprite->w = width[i];
-        sprite->h = height[i];
+        sprite->clut = GetClut(clut_x[texture_index], clut_y[texture_index]);
+        sprite->u0 = texture_u[texture_index];
+        sprite->v0 = texture_v[texture_index];
+        sprite->x0 = x[texture_index];
+        sprite->y0 = y[texture_index];
+        sprite->w = width[texture_index];
+        sprite->h = height[texture_index];
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (u_long)sprite;
-        i++;
+        texture_index++;
     }
-    return cursor;
+    return sprite_cursor;
 }
 
 // FUNCTION: FREE.BIN:0x8008EE20
-POLY_FT4 *func_8008EE20(u_long *ordering_table, POLY_FT4 *cursor,
+POLY_FT4 *FreeDrawPreviewModel(u_long *ordering_table, POLY_FT4 *textured_quad_cursor,
                        u_long *model, SVECTOR *rotation, short variant)
 {
     TMD_PRIM primitive;
     MATRIX matrix;
     VECTOR translation;
     SVECTOR view_rotation;
-    SVECTOR v0, v1, v2, v3;
-    long flag;
-    long p;
+    SVECTOR vertex_0, vertex_1, vertex_2, vertex_3;
+    long gte_flags;
+    long depth_cue;
     long depth;
-    short i;
+    short index;
     short count;
     POLY_FT4 *packet;
 
@@ -12488,9 +12680,9 @@ POLY_FT4 *func_8008EE20(u_long *ordering_table, POLY_FT4 *cursor,
     view_rotation.vz = 0x100;
     count = OpenTMD(model, 0);
     if (count > 20) count = 20;
-    for (i = 0; i < count; i++) {
+    for (index = 0; index < count; index++) {
         if (ReadTMD(&primitive) == 0) break;
-        packet = cursor++;
+        packet = textured_quad_cursor++;
         ((u_char *)&packet->tag)[3] = 9;
         packet->code = 0x2c;
         packet->r0 = 0x80;
@@ -12513,10 +12705,10 @@ POLY_FT4 *func_8008EE20(u_long *ordering_table, POLY_FT4 *cursor,
         TransMatrix(&matrix, &translation);
         GsSetLsMatrix(&matrix);
         GsSetLightMatrix(&matrix);
-        RotTransSV(&primitive.x0, &v0, &flag);
-        RotTransSV(&primitive.x1, &v1, &flag);
-        RotTransSV(&primitive.x2, &v2, &flag);
-        RotTransSV(&primitive.x3, &v3, &flag);
+        RotTransSV(&primitive.x0, &vertex_0, &gte_flags);
+        RotTransSV(&primitive.x1, &vertex_1, &gte_flags);
+        RotTransSV(&primitive.x2, &vertex_2, &gte_flags);
+        RotTransSV(&primitive.x3, &vertex_3, &gte_flags);
         translation.vx = -0x280;
         translation.vy = 0x1e0;
         translation.vz = 0x1e00;
@@ -12524,29 +12716,29 @@ POLY_FT4 *func_8008EE20(u_long *ordering_table, POLY_FT4 *cursor,
         TransMatrix(&matrix, &translation);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        if (RotAverageNclip4(&v0, &v1, &v2, &v3,
+        if (RotAverageNclip4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,
                             (long *)&packet->x0, (long *)&packet->x1,
                             (long *)&packet->x2, (long *)&packet->x3,
-                            &p, &depth, &flag) > 0 && depth > 0) {
+                            &depth_cue, &depth, &gte_flags) > 0 && depth > 0) {
             packet->tag = (packet->tag & 0xff000000) | (*ordering_table & 0xffffff);
             *ordering_table = (*ordering_table & 0xff000000) | ((u_long)packet & 0xffffff);
         }
     }
-    return cursor;
+    return textured_quad_cursor;
 }
 
 // FUNCTION: FREE.BIN:0x8008F15C
-void func_8008F15C(int radius, SVECTOR *rotation, SVECTOR *result)
+void FreeSphericalToVector(int radius, SVECTOR *rotation, SVECTOR *result_vector)
 {
     int horizontal = radius * rcos(rotation->vx) >> 12;
 
-    result->vx = horizontal * rsin(rotation->vy) >> 12;
-    result->vy = radius * rsin(rotation->vx) >> 12;
-    result->vz = horizontal * rcos(rotation->vy) >> 12;
+    result_vector->vx = horizontal * rsin(rotation->vy) >> 12;
+    result_vector->vy = radius * rsin(rotation->vx) >> 12;
+    result_vector->vz = horizontal * rcos(rotation->vy) >> 12;
 }
 
 // FUNCTION: FREE.BIN:0x8008F204
-long func_8008F204(long x, long y, long z, short *angles)
+long FreeVectorToAngles(long x, long y, long z, short *angles)
 {
     long horizontal = SquareRoot0(x * x + z * z);
 
@@ -12556,109 +12748,109 @@ long func_8008F204(long x, long y, long z, short *angles)
 }
 
 // FUNCTION: FREE.BIN:0x8008F29C
-void func_8008F29C(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
-                   unsigned int capacity, unsigned char blockSize)
+void FreeEncodeKidBlocks(unsigned char *source, BpKidHeader *destination, unsigned int source_size,
+                   unsigned int capacity, unsigned char block_size)
 {
     unsigned char previous[256];
     unsigned char *input = source;
-    unsigned char *output = (unsigned char *)(dest + 1);
+    unsigned char *output = (unsigned char *)(destination + 1);
     unsigned char *mask = output;
-    unsigned char *end = (unsigned char *)dest + capacity;
-    int maskSize = blockSize / 8 + (blockSize % 8 != 0);
-    int i;
-    int index;
+    unsigned char *end = (unsigned char *)destination + capacity;
+    int mask_size = block_size / 8 + (block_size % 8 != 0);
+    int previous_index;
+    int byte_index;
 
-    dest->magic[0] = 'K';
-    dest->magic[1] = 'i';
-    dest->magic[2] = 'd';
-    dest->blockSize = blockSize;
+    destination->magic[0] = 'K';
+    destination->magic[1] = 'i';
+    destination->magic[2] = 'd';
+    destination->blockSize = block_size;
 
-    for (i = 0; i < maskSize; i++)
-        mask[i] = 0;
-    output += maskSize;
-    for (i = 0; i < blockSize; i++) {
-        output[i] = previous[i] = input[i];
-        index = i / 8;
-        mask[index] |= 1 << (i % 8);
+    for (previous_index = 0; previous_index < mask_size; previous_index++)
+        mask[previous_index] = 0;
+    output += mask_size;
+    for (previous_index = 0; previous_index < block_size; previous_index++) {
+        output[previous_index] = previous[previous_index] = input[previous_index];
+        byte_index = previous_index / 8;
+        mask[byte_index] |= 1 << (previous_index % 8);
     }
-    input += blockSize;
-    output += blockSize;
+    input += block_size;
+    output += block_size;
 
-    while (input - source < sourceSize && output < end) {
+    while (input - source < source_size && output < end) {
         mask = output;
-        for (i = 0; i < maskSize; i++)
-            mask[i] = 0;
-        output += maskSize;
-        for (i = 0; i < blockSize && output < end; i++) {
-            if (input - source + i < sourceSize && input[i] != previous[i]) {
-                *output++ = previous[i] = input[i];
-                index = i / 8;
-                mask[index] |= 1 << (i % 8);
+        for (previous_index = 0; previous_index < mask_size; previous_index++)
+            mask[previous_index] = 0;
+        output += mask_size;
+        for (previous_index = 0; previous_index < block_size && output < end; previous_index++) {
+            if (input - source + previous_index < source_size && input[previous_index] != previous[previous_index]) {
+                *output++ = previous[previous_index] = input[previous_index];
+                byte_index = previous_index / 8;
+                mask[byte_index] |= 1 << (previous_index % 8);
             }
         }
-        input += blockSize;
+        input += block_size;
     }
-    dest->encodedSize = output - (unsigned char *)dest;
+    destination->encodedSize = output - (unsigned char *)destination;
 }
 
 // FUNCTION: FREE.BIN:0x8008F4A0
-unsigned int func_8008F4A0(FreeRelativeTableHeader *table)
+unsigned int FreeRelocateRelativeTable(FreeRelativeTableHeader *relative_table_header)
 {
-    unsigned int *base = (unsigned int *)table;
-    unsigned int count = table->count;
+    unsigned int *base = (unsigned int *)relative_table_header;
+    unsigned int count = relative_table_header->count;
     unsigned int offset;
     unsigned int *source;
     unsigned int **destination;
-    int i;
+    int pointer_index;
 
-    if (table->relocation != 0 && table->relocation < 255) {
-        i = 1;
+    if (relative_table_header->relocation != 0 && relative_table_header->relocation < 255) {
+        pointer_index = 1;
         if (count != 0) {
-            source = (unsigned int *)(table + 1);
-            destination = (unsigned int **)table;
+            source = (unsigned int *)(relative_table_header + 1);
+            destination = (unsigned int **)relative_table_header;
             do {
                 offset = *source++;
-                destination[i] = base + offset;
-                i++;
-            } while (i <= (int)count);
+                destination[pointer_index] = base + offset;
+                pointer_index++;
+            } while (pointer_index <= (int)count);
         }
-        table->relocation = 0;
+        relative_table_header->relocation = 0;
     }
     return count;
 }
 
 // FUNCTION: FREE.BIN:0x8008F4FC
-int func_8008F4FC(BpKidHeader *source, unsigned char *output)
+int FreeDecodeKidBlocks(BpKidHeader *source_kid_header, unsigned char *output)
 {
     unsigned char previous[256];
-    unsigned char *input = (unsigned char *)(source + 1);
+    unsigned char *input = (unsigned char *)(source_kid_header + 1);
     unsigned char *mask = input;
-    unsigned char blockSize = source->blockSize;
-    unsigned int encodedSize = source->encodedSize;
-    int maskSize = blockSize / 8 + (blockSize % 8 != 0);
-    int i;
-    int index;
+    unsigned char block_size = source_kid_header->blockSize;
+    unsigned int encoded_size = source_kid_header->encodedSize;
+    int mask_size = block_size / 8 + (block_size % 8 != 0);
+    int previous_index;
+    int byte_index;
 
     /* The first block must provide every byte used by later blocks. */
-    for (i = 0; i < blockSize; i++) {
-        index = i / 8;
-        if (!((mask[index] >> (i % 8)) & 1))
+    for (previous_index = 0; previous_index < block_size; previous_index++) {
+        byte_index = previous_index / 8;
+        if (!((mask[byte_index] >> (previous_index % 8)) & 1))
             break;
     }
-    if (i < blockSize)
+    if (previous_index < block_size)
         return 0;
 
-    while (input - (unsigned char *)source < encodedSize) {
+    while (input - (unsigned char *)source_kid_header < encoded_size) {
         mask = input;
-        input += maskSize;
-        for (i = 0; i < blockSize; i++) {
-            index = i / 8;
-            if ((mask[index] >> (i % 8)) & 1)
-                output[i] = previous[i] = *input++;
+        input += mask_size;
+        for (previous_index = 0; previous_index < block_size; previous_index++) {
+            byte_index = previous_index / 8;
+            if ((mask[byte_index] >> (previous_index % 8)) & 1)
+                output[previous_index] = previous[previous_index] = *input++;
             else
-                output[i] = previous[i];
+                output[previous_index] = previous[previous_index];
         }
-        output += blockSize;
+        output += block_size;
     }
     return -1;
 }
@@ -12690,12 +12882,12 @@ void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
     remaining = model->primitive_count;
     vertices = model->vertices;
     normals = model->normals;
-    D_8005803C = (object->attribute >> 3) & 3;
-    D_80058040 = (object->attribute >> 5) & 1;
-    D_80058038 = (object->attribute >> 6) & 1;
-    D_80058024 = (object->attribute >> 8) & 1;
-    D_8005AB58 = (object->attribute >> 9) & 7;
-    D_8005A7A8 = (object->attribute >> 30) & 1;
+    gModelBlendMode = (object->attribute >> 3) & 3;
+    gModelAttributeBit5 = (object->attribute >> 5) & 1;
+    gModelAttributeBit6 = (object->attribute >> 6) & 1;
+    gModelAttributeBit8 = (object->attribute >> 8) & 1;
+    gTriangleSubdivisionEnabled = (object->attribute >> 9) & 7;
+    gModelAttributeBit30 = (object->attribute >> 30) & 1;
 
     while (remaining) {
         code = primitive->mode;
@@ -12740,7 +12932,7 @@ void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
             }
             __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002d" : : : "memory");
             __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
-            if (depth < D_800A39A4) goto triangle_done;
+            if (depth < gFreeClipNearLimit) goto triangle_done;
             if (semitrans) {
                 result = rand() % 60;
                 SetDrawMode(&D_800A3698, 0, 0, GetTPage(0, result == 0, 0, 0), 0);
@@ -12749,7 +12941,7 @@ void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
             {
                 DVECTOR *screen = (DVECTOR *)scratch;
 
-                result = func_80090178(screen, screen + 1, screen + 2);
+                result = FreeTestTriangleBounds(screen, screen + 1, screen + 2);
             }
             if (flag < 0) goto clipping;
             if (result != -1) goto needs_clip;
@@ -12758,7 +12950,7 @@ void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
                               : : "r"(scratch[0]), "r"(scratch[1]), "r"(scratch[2]) : "memory");
             __asm__ volatile ("swc2 $24, 0(%1)" : "=r"(gte_scratch) : "r"(&area) : "memory");
             if (area <= 0) goto triangle_done;
-            packet = (POLY_F3 *)D_80058ACC;
+            packet = (POLY_F3 *)gPacketCursor;
             SetPolyF3(packet);
             __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)" : : "r"(normal) : "memory");
             __asm__ volatile ("lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x108041b"
@@ -12773,17 +12965,17 @@ void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
             if (semitrans) packet->code |= 2;
             ((GsOT_TAG *)packet)->p = ot->org[depth].p;
             ot->org[depth].p = (u_long)packet;
-            D_80058ACC += sizeof(POLY_F3);
-            if (semitrans) func_80094DF4(&ot->org[depth], &D_800A3698);
+            gPacketCursor += sizeof(POLY_F3);
+            if (semitrans) FreeAppendDrawModeCopy(&ot->org[depth], &D_800A3698);
             goto triangle_done;
 
         clipping:
             {
                 DVECTOR *screen = (DVECTOR *)scratch;
 
-                c0 = func_80090100(screen[0].vx, screen[0].vy);
-                c1 = func_80090100(screen[1].vx, screen[1].vy);
-                c2 = func_80090100(screen[2].vx, screen[2].vy);
+                c0 = FreeGetClipCode(screen[0].vx, screen[0].vy);
+                c1 = FreeGetClipCode(screen[1].vx, screen[1].vy);
+                c2 = FreeGetClipCode(screen[2].vx, screen[2].vy);
             }
             /* Clip if a vertex is inside or an edge differs in both outcode fields. */
             if (!c0 || !c1 || !c2 ||
@@ -12813,18 +13005,18 @@ void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
 
             /* Triangulate the clipped polygon around vertex zero. */
             for (i = 1; i < count - 1; i++) {
-                packet = (POLY_F3 *)D_80058ACC;
+                packet = (POLY_F3 *)gPacketCursor;
                 SetPolyF3(packet);
                 *(u_long *)&packet->x0 = *(u_long *)&clipped[i]->sxy;
                 *(u_long *)&packet->x1 = *(u_long *)&clipped[i + 1]->sxy;
                 *(u_long *)&packet->x2 = *(u_long *)&clipped[0]->sxy;
                 *(u_long *)&packet->r0 = *(u_long *)&color;
                 packet->code = 0x20;
-                D_80058ACC += sizeof(POLY_F3);
+                gPacketCursor += sizeof(POLY_F3);
                 if (semitrans) packet->code |= 2;
                 ((GsOT_TAG *)packet)->p = ot->org[depth].p;
                 ot->org[depth].p = (u_long)packet;
-                if (semitrans) func_80094DF4(&ot->org[depth], &D_800A3698);
+                if (semitrans) FreeAppendDrawModeCopy(&ot->org[depth], &D_800A3698);
             }
 
         triangle_done:
@@ -12835,106 +13027,106 @@ void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
         /* Read the leading halfword again after each handler returns.
          * The stride includes the header and is measured in words. */
         case 0x24:
-            D_80058ACC = func_80092AAC((TMD_P_TF3 *)primitive, vertices, normals,
-                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            gPacketCursor = func_80092AAC((TMD_P_TF3 *)primitive, vertices, normals,
+                                       gPacketCursor, primitive->count, shift, ot, scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 6;
             break;
         case 0x34:
-            D_80058ACC = func_80091F9C((TMD_P_TG3 *)primitive, vertices, normals,
-                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            gPacketCursor = func_80091F9C((TMD_P_TG3 *)primitive, vertices, normals,
+                                       gPacketCursor, primitive->count, shift, ot, scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 7;
             break;
         case 0x30:
-            D_80058ACC = func_80091910((TMD_P_G3 *)primitive, vertices, normals,
-                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            gPacketCursor = func_80091910((TMD_P_G3 *)primitive, vertices, normals,
+                                       gPacketCursor, primitive->count, shift, ot, scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 5;
             break;
         case 0x28:
-            D_80058ACC = GsTMDfastF4L((TMD_P_F4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastF4L((TMD_P_F4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 5;
             break;
         case 0x2c:
-            D_80058ACC = GsTMDfastTF4L((TMD_P_TF4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                       D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastTF4L((TMD_P_TF4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                       gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 8;
             break;
         case 0x38:
-            D_80058ACC = GsTMDfastG4L((TMD_P_G4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastG4L((TMD_P_G4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 6;
             break;
         case 0x3c:
-            D_80058ACC = GsTMDfastTG4L((TMD_P_TG4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                       D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastTG4L((TMD_P_TG4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                       gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 9;
             break;
         case 0x21:
-            D_80058ACC = GsTMDfastNF3((TMD_P_NF3 *)primitive, (VERT *)vertices,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastNF3((TMD_P_NF3 *)primitive, (VERT *)vertices,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 4;
             break;
         case 0x25:
-            D_80058ACC = func_80090324((TMD_P_TNF3 *)primitive, vertices,
-                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            gPacketCursor = func_80090324((TMD_P_TNF3 *)primitive, vertices,
+                                       gPacketCursor, primitive->count, shift, ot, scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 7;
             break;
         case 0x31:
-            D_80058ACC = GsTMDfastNG3((TMD_P_NG3 *)primitive, (VERT *)vertices,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastNG3((TMD_P_NG3 *)primitive, (VERT *)vertices,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 6;
             break;
         case 0x35:
-            D_80058ACC = func_80090E48((TMD_P_TNG3 *)primitive, vertices,
-                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            gPacketCursor = func_80090E48((TMD_P_TNG3 *)primitive, vertices,
+                                       gPacketCursor, primitive->count, shift, ot, scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 9;
             break;
         case 0x29:
-            D_80058ACC = GsTMDfastNF4((TMD_P_NF4 *)primitive, (VERT *)vertices,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastNF4((TMD_P_NF4 *)primitive, (VERT *)vertices,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 4;
             break;
         case 0x2d:
-            D_80058ACC = GsTMDfastTNF4((TMD_P_TNF4 *)primitive, (VERT *)vertices,
-                                       D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastTNF4((TMD_P_TNF4 *)primitive, (VERT *)vertices,
+                                       gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 8;
             break;
         case 0x39:
-            D_80058ACC = GsTMDfastNG4((TMD_P_NG4 *)primitive, (VERT *)vertices,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastNG4((TMD_P_NG4 *)primitive, (VERT *)vertices,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 7;
             break;
         case 0x3d:
-            D_80058ACC = GsTMDfastTNG4((TMD_P_TNG4 *)primitive, (VERT *)vertices,
-                                       D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastTNG4((TMD_P_TNG4 *)primitive, (VERT *)vertices,
+                                       gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 11;
@@ -12948,38 +13140,38 @@ void func_8008F62C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
 }
 
 // FUNCTION: FREE.BIN:0x80090100
-short func_80090100(short x, short y)
+short FreeGetClipCode(short x, short y)
 {
-    short result = x < D_800A39D8;
+    short clip_code = x < gFreeClipLeft;
 
-    if (D_800A39E0 < x) {
-        result |= 2;
+    if (gFreeClipRight < x) {
+        clip_code |= 2;
     }
-    if (y < D_800A39DC) {
-        result |= 4;
+    if (y < gFreeClipTop) {
+        clip_code |= 4;
     }
-    if (D_800A39E4 < y) {
-        result |= 8;
+    if (gFreeClipBottom < y) {
+        clip_code |= 8;
     }
-    return result;
+    return clip_code;
 }
 
 // FUNCTION: FREE.BIN:0x80090178
-int func_80090178(DVECTOR *first, DVECTOR *second, DVECTOR *third)
+int FreeTestTriangleBounds(DVECTOR *first_vertex, DVECTOR *second_vertex, DVECTOR *third_vertex)
 {
     short max_y, max_x, difference;
 
-    max_y = first->vy > second->vy ? first->vy - second->vy : second->vy - first->vy;
-    difference = second->vy > third->vy ? second->vy - third->vy : third->vy - second->vy;
+    max_y = first_vertex->vy > second_vertex->vy ? first_vertex->vy - second_vertex->vy : second_vertex->vy - first_vertex->vy;
+    difference = second_vertex->vy > third_vertex->vy ? second_vertex->vy - third_vertex->vy : third_vertex->vy - second_vertex->vy;
     if (max_y < difference) max_y = difference;
-    difference = third->vy > first->vy ? third->vy - first->vy : first->vy - third->vy;
+    difference = third_vertex->vy > first_vertex->vy ? third_vertex->vy - first_vertex->vy : first_vertex->vy - third_vertex->vy;
     if (max_y < difference) max_y = difference;
     if (max_y < 512) {
 
-        max_x = first->vx > second->vx ? first->vx - second->vx : second->vx - first->vx;
-        difference = second->vx > third->vx ? second->vx - third->vx : third->vx - second->vx;
+        max_x = first_vertex->vx > second_vertex->vx ? first_vertex->vx - second_vertex->vx : second_vertex->vx - first_vertex->vx;
+        difference = second_vertex->vx > third_vertex->vx ? second_vertex->vx - third_vertex->vx : third_vertex->vx - second_vertex->vx;
         if (max_x < difference) max_x = difference;
-        difference = third->vx > first->vx ? third->vx - first->vx : first->vx - third->vx;
+        difference = third_vertex->vx > first_vertex->vx ? third_vertex->vx - first_vertex->vx : first_vertex->vx - third_vertex->vx;
         if (max_x < difference) max_x = difference;
         if (max_x < 1024) return -1;
     }
@@ -13050,11 +13242,11 @@ PACKET *func_80090324(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
             "swc2 $19, 0(%2)"
             : : "r" (&z0), "r" (&z1), "r" (&z2) : "memory");
 
-        if (depth < D_800A39A4)
+        if (depth < gFreeClipNearLimit)
             continue;
 
         if (flag >= 0)
-            result = func_80090178(&((BpGT3Scratch *)scratch)->screen[0],
+            result = FreeTestTriangleBounds(&((BpGT3Scratch *)scratch)->screen[0],
                                     &((BpGT3Scratch *)scratch)->screen[1],
                                     &((BpGT3Scratch *)scratch)->screen[2]);
         if (flag >= 0 && result == -1) {
@@ -13072,7 +13264,7 @@ PACKET *func_80090324(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
 
             depth >>= shift;
             tag = &ot->org[depth];
-            if (D_8005AB58) {
+            if (gTriangleSubdivisionEnabled) {
                 /* Save the projections before reusing the workspace. */
                 p0 = ((BpGT3Scratch *)scratch)->screen[0];
                 p1 = ((BpGT3Scratch *)scratch)->screen[1];
@@ -13140,7 +13332,7 @@ PACKET *func_80090324(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
 
         depth >>= shift;
         tag = &ot->org[depth];
-        if (D_8005AB58) {
+        if (gTriangleSubdivisionEnabled) {
             for (i = 1; i < n - 1; i++) {
                 BpSetupTNF3Division(&((BpGT3Scratch *)scratch)->division, face, &color, tag);
                 BP_TNF3_VERTEX(scratch, 0).v = clipped[i]->v;
@@ -13273,9 +13465,9 @@ PACKET *func_80090E48(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
             "swc2 $19, 0(%2)"
             : : "r" (&sz0), "r" (&sz1), "r" (&sz2) : "memory");
 
-        if (otz < D_800A39A4) continue;
+        if (otz < gFreeClipNearLimit) continue;
         if (flags >= 0) {
-            result = func_80090178(&scratch->screen[0], &scratch->screen[1], &scratch->screen[2]);
+            result = FreeTestTriangleBounds(&scratch->screen[0], &scratch->screen[1], &scratch->screen[2]);
         }
         if (flags >= 0) {
             if (result == -1) {
@@ -13293,14 +13485,14 @@ PACKET *func_80090E48(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
 
                 otz >>= shift;
                 bucket = ot->org + otz;
-                if (D_8005AB58) {
+                if (gTriangleSubdivisionEnabled) {
                     /* Division reuses the space holding the projected coordinates. */
                     sxy0 = scratch->screen[0];
                     sxy1 = scratch->screen[1];
                     sxy2 = scratch->screen[2];
-                    scratch->division.level = D_8005AB58;
-                    scratch->division.width = D_80058E10;
-                    scratch->division.height = D_80058E18;
+                    scratch->division.level = gTriangleSubdivisionEnabled;
+                    scratch->division.width = gScreenWidth;
+                    scratch->division.height = gScreenHeight;
                     scratch->division.clut = triangle->clut;
                     scratch->division.tpage = triangle->tpage;
                     scratch->division.color = color;
@@ -13377,11 +13569,11 @@ PACKET *func_80090E48(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
 
         otz >>= shift;
         bucket = ot->org + otz;
-        if (D_8005AB58) {
+        if (gTriangleSubdivisionEnabled) {
             for (i = 1; i < n - 1; i++) {
-                scratch->division.level = D_8005AB58;
-                scratch->division.width = D_80058E10;
-                scratch->division.height = D_80058E18;
+                scratch->division.level = gTriangleSubdivisionEnabled;
+                scratch->division.width = gScreenWidth;
+                scratch->division.height = gScreenHeight;
                 scratch->division.clut = triangle->clut;
                 scratch->division.tpage = triangle->tpage;
                 scratch->division.color = color;
@@ -13487,9 +13679,9 @@ PACKET *func_80091910(TMD_P_G3 *primitive, SVECTOR *vertices, SVECTOR *normals,
             "swc2 $17, 0(%0)\n\tswc2 $18, 0(%1)\n\tswc2 $19, 0(%2)"
             : : "r"(&z0), "r"(&z1), "r"(&z2) : "memory");
 
-        if (depth >= D_800A39A4) {
+        if (depth >= gFreeClipNearLimit) {
             if (flag >= 0) {
-                visible = func_80090178(&((BpG3Scratch *)workspace)->screen[0], &((BpG3Scratch *)workspace)->screen[1],
+                visible = FreeTestTriangleBounds(&((BpG3Scratch *)workspace)->screen[0], &((BpG3Scratch *)workspace)->screen[1],
                                         &((BpG3Scratch *)workspace)->screen[2]);
             }
             if (flag >= 0 && visible == -1) {
@@ -13667,9 +13859,9 @@ PACKET *func_80091F9C(TMD_P_TG3 *primitive, SVECTOR *vertices, SVECTOR *normals,
         __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
         __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
 
-        if (depth >= D_800A39A4) {
+        if (depth >= gFreeClipNearLimit) {
             if (flag >= 0) {
-                visible = func_80090178(&screen[0], &screen[1], &screen[2]);
+                visible = FreeTestTriangleBounds(&screen[0], &screen[1], &screen[2]);
             }
             if (flag >= 0 && visible == -1) {
                 __asm__ volatile (
@@ -13679,10 +13871,10 @@ PACKET *func_80091F9C(TMD_P_TG3 *primitive, SVECTOR *vertices, SVECTOR *normals,
                         "r"(*(long *)&screen[2]));
                 __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
                 if (area > 0) {
-                    if (D_8005AB58) {
-                        div->level = D_8005AB58;
-                        div->width = D_80058E10;
-                        div->height = D_80058E18;
+                    if (gTriangleSubdivisionEnabled) {
+                        div->level = gTriangleSubdivisionEnabled;
+                        div->width = gScreenWidth;
+                        div->height = gScreenHeight;
                         packet = GsTMDdivTG3L(primitive, (VERT *)vertices,
                                               (VERT *)normals, packet, 1, shift, ot,
                                               (DIVPOLYGON3 *)div);
@@ -13761,11 +13953,11 @@ PACKET *func_80091F9C(TMD_P_TG3 *primitive, SVECTOR *vertices, SVECTOR *normals,
                         if (area > 0) {
                             depth >>= shift;
                             tag = &ot->org[depth];
-                            if (D_8005AB58) {
+                            if (gTriangleSubdivisionEnabled) {
                                 for (i = 1; i < points - 1; i++) {
-                                    div->level = D_8005AB58;
-                                    div->width = D_80058E10;
-                                    div->height = D_80058E18;
+                                    div->level = gTriangleSubdivisionEnabled;
+                                    div->width = gScreenWidth;
+                                    div->height = gScreenHeight;
                                     div->clut = primitive->clut;
                                     div->tpage = primitive->tpage;
                                     div->color = color;
@@ -13915,9 +14107,9 @@ PACKET *func_80092AAC(TMD_P_TF3 *primitive, SVECTOR *vertices, SVECTOR *normals,
         __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
         __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
 
-        if (depth >= D_800A39A4) {
+        if (depth >= gFreeClipNearLimit) {
             if (flag >= 0) {
-                result = func_80090178(screen, &screen[1], third);
+                result = FreeTestTriangleBounds(screen, &screen[1], third);
             }
             if (flag >= 0 && result == -1) {
                 __asm__ volatile (
@@ -13927,10 +14119,10 @@ PACKET *func_80092AAC(TMD_P_TF3 *primitive, SVECTOR *vertices, SVECTOR *normals,
                         "r"(*(long *)&screen[2]));
                 __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&facing) : "memory");
                 if (facing > 0) {
-                    if (D_8005AB58) {
-                        div->level = D_8005AB58;
-                        div->width = D_80058E10;
-                        div->height = D_80058E18;
+                    if (gTriangleSubdivisionEnabled) {
+                        div->level = gTriangleSubdivisionEnabled;
+                        div->width = gScreenWidth;
+                        div->height = gScreenHeight;
                         packet = GsTMDdivTF3L(primitive, (VERT *)vertices,
                                               (VERT *)normals, packet, 1, shift, ot,
                                               (DIVPOLYGON3 *)div);
@@ -13993,11 +14185,11 @@ PACKET *func_80092AAC(TMD_P_TF3 *primitive, SVECTOR *vertices, SVECTOR *normals,
                             __asm__ volatile ("swc2 $22, 0(%0)" : : "r"(&color) : "memory");
                             depth >>= shift;
                             bucket = &ot->org[depth];
-                            if (D_8005AB58) {
+                            if (gTriangleSubdivisionEnabled) {
                                 for (i = 1; i < n - 1; i++) {
-                                    div->level = D_8005AB58;
-                                    div->width = D_80058E10;
-                                    div->height = D_80058E18;
+                                    div->level = gTriangleSubdivisionEnabled;
+                                    div->width = gScreenWidth;
+                                    div->height = gScreenHeight;
                                     div->clut = primitive->clut;
                                     div->tpage = primitive->tpage;
                                     div->color = color;
@@ -14080,45 +14272,45 @@ PACKET *func_80092AAC(TMD_P_TF3 *primitive, SVECTOR *vertices, SVECTOR *normals,
 }
 
 // FUNCTION: FREE.BIN:0x800934C4
-void func_800934C4(int near_limit, int distance)
+void FreeInitializeClipping(int near_limit, int distance)
 {
     long offset_x;
     long offset_y;
     long projection;
 
-    D_800A39A4 = near_limit;
-    D_800A3D90 = distance;
+    gFreeClipNearLimit = near_limit;
+    gFreeClipDistance = distance;
     ReadGeomOffset(&offset_x, &offset_y);
-    D_800A39D8 = offset_x - D_80058E10 / 2;
-    D_800A39E0 = offset_x + D_80058E10 / 2;
-    D_800A39DC = offset_y - D_80058E18 / 2;
-    D_800A39E4 = offset_y + D_80058E18 / 2;
+    gFreeClipLeft = offset_x - gScreenWidth / 2;
+    gFreeClipRight = offset_x + gScreenWidth / 2;
+    gFreeClipTop = offset_y - gScreenHeight / 2;
+    gFreeClipBottom = offset_y + gScreenHeight / 2;
     projection = ReadGeomScreen();
-    InitClip(D_800A36A8, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
+    InitClip(gFreeClipWorkspace, gScreenWidth, gScreenHeight, projection, 0, 0x7FFF);
 }
 
 // FUNCTION: FREE.BIN:0x8009358C
-void func_8009358C(int near_limit)
+void FreeSetNearLimit(int near_limit)
 {
-    D_800A39A4 = near_limit;
+    gFreeClipNearLimit = near_limit;
 }
 
 // FUNCTION: FREE.BIN:0x8009359C
-void func_8009359C(int distance)
+void FreeSetClipDistance(int distance)
 {
-    D_800A3D90 = distance;
+    gFreeClipDistance = distance;
 }
 
 // FUNCTION: FREE.BIN:0x800935AC
-long func_800935AC(short x, short z)
+long FreeGetPlanarLength(short delta_x, short delta_z)
 {
-    int absolute_x = x;
+    int absolute_x = delta_x;
     int absolute_z;
 
     if (absolute_x < 0) {
         absolute_x = -absolute_x;
     }
-    absolute_z = z;
+    absolute_z = delta_z;
     if (absolute_z < 0) {
         absolute_z = -absolute_z;
     }
@@ -14126,9 +14318,9 @@ long func_800935AC(short x, short z)
 }
 
 // FUNCTION: FREE.BIN:0x80093604
-int func_80093604(short x, short z)
+int FreeGetFixedPlanarLength(short delta_x, short delta_z)
 {
-    int absolute_x = x;
+    int absolute_x = delta_x;
     int absolute_z;
     int x_squared;
     int z_squared;
@@ -14137,7 +14329,7 @@ int func_80093604(short x, short z)
     if (absolute_x < 0) {
         absolute_x = -absolute_x;
     }
-    absolute_z = z;
+    absolute_z = delta_z;
     if (absolute_z < 0) {
         absolute_z = -absolute_z;
     }
@@ -14149,14 +14341,14 @@ int func_80093604(short x, short z)
 }
 
 // FUNCTION: FREE.BIN:0x8009366C
-void func_8009366C(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+void FreeInterpolateVector(VECTOR *start_vector, VECTOR *end_vector, int distance_start, int distance_end,
                    VECTOR *out)
 {
     int total = distance_start + distance_end;
 
-    out->vx = start->vx + (end->vx - start->vx) * distance_start / total;
-    out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
-    out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
+    out->vx = start_vector->vx + (end_vector->vx - start_vector->vx) * distance_start / total;
+    out->vy = start_vector->vy + (end_vector->vy - start_vector->vy) * distance_start / total;
+    out->vz = start_vector->vz + (end_vector->vz - start_vector->vz) * distance_start / total;
 }
 
 // FUNCTION: FREE.BIN:0x80093778
@@ -14283,211 +14475,211 @@ int func_80093778(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
 }
 
 // FUNCTION: FREE.BIN:0x80093B68
-int func_80093B68(int value, char *buffer, int width, char pad)
+int FreeFormatPaddedInteger(int number, char *buffer, int width, char pad)
 {
-    int i;
-    int j;
+    int digit_index;
+    int write_index;
     int nonnegative;
-    char temp;
+    char saved_character;
 
-    if (value < 0) {
+    if (number < 0) {
         nonnegative = 0;
-        value = -value;
+        number = -number;
     } else {
         nonnegative = -1;
     }
 
-    for (i = 0; value > 0 && (width <= 0 || i < width); i++) {
-        buffer[i] = value % 10 + '0';
-        value /= 10;
+    for (digit_index = 0; number > 0 && (width <= 0 || digit_index < width); digit_index++) {
+        buffer[digit_index] = number % 10 + '0';
+        number /= 10;
     }
     if (width <= 0)
-        width = i;
-    if (i == 0)
-        buffer[i++] = '0';
-    for (; i < width; i++)
-        buffer[i] = pad;
+        width = digit_index;
+    if (digit_index == 0)
+        buffer[digit_index++] = '0';
+    for (; digit_index < width; digit_index++)
+        buffer[digit_index] = pad;
 
-    for (i = 0; i < width / 2; i++) {
-        temp = buffer[i];
-        buffer[i] = buffer[width - i - 1];
-        buffer[width - i - 1] = temp;
+    for (digit_index = 0; digit_index < width / 2; digit_index++) {
+        saved_character = buffer[digit_index];
+        buffer[digit_index] = buffer[width - digit_index - 1];
+        buffer[width - digit_index - 1] = saved_character;
     }
     buffer[width] = '\0';
 
     if (pad == '\0') {
-        i = 0;
-        while (buffer[i] == '\0')
-            i++;
-        j = 0;
-        while (buffer[i] != '\0')
-            buffer[j++] = buffer[i++];
-        buffer[j] = buffer[i];
+        digit_index = 0;
+        while (buffer[digit_index] == '\0')
+            digit_index++;
+        write_index = 0;
+        while (buffer[digit_index] != '\0')
+            buffer[write_index++] = buffer[digit_index++];
+        buffer[write_index] = buffer[digit_index];
     }
     return nonnegative;
 }
 
 // FUNCTION: FREE.BIN:0x80093D00
-void func_80093D00(GsOT_TAG *tag, int font)
+void FreeAppendFontDrawMode(GsOT_TAG *ordering_tag, int font)
 {
-    *(DR_MODE *)D_80058ACC = D_800A39F0[font].mode;
-    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-    tag->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(DR_MODE);
+    *(DR_MODE *)gPacketCursor = gFreeFonts[font].mode;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_tag->p;
+    ordering_tag->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(DR_MODE);
 }
 
 // FUNCTION: FREE.BIN:0x80093D9C
-int func_80093D9C(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
-                  int x, int y, int advance_x, int advance_y, int wrap)
+int FreeAppendSpriteGlyphs(GsOT_TAG *ordering_tag, SPRT *sprite, unsigned char *text,
+                  int screen_x, int screen_y, int advance_x, int advance_y, int wrap)
 {
-    int count = 0;
+    int glyph_count = 0;
     unsigned char saved_u;
     unsigned char saved_v;
     short column;
     short row;
-    unsigned char *cursor;
+    unsigned char *packet_cursor;
 
-    sprite->x0 = x;
-    sprite->y0 = y;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
     if (*text != 0) {
-        cursor = text;
+        packet_cursor = text;
         do {
-            column = *cursor & 15;
-            row = ((unsigned int)*cursor >> 4) - 2;
+            column = *packet_cursor & 15;
+            row = ((unsigned int)*packet_cursor >> 4) - 2;
             saved_u = sprite->u0;
             saved_v = sprite->v0;
             sprite->u0 = saved_u + sprite->w * column;
             sprite->v0 = sprite->v0 + sprite->h * row;
-            func_80094D70(tag, sprite);
+            FreeAppendSpriteCopy(ordering_tag, sprite);
             sprite->x0 += advance_x;
             sprite->u0 = saved_u;
             sprite->v0 = saved_v;
-            if (wrap && (D_80058E10 >> 1) <= sprite->x0) {
-                sprite->x0 = x;
+            if (wrap && (gScreenWidth >> 1) <= sprite->x0) {
+                sprite->x0 = screen_x;
                 sprite->y0 += advance_y;
-                if (sprite->y0 >= (D_80058E18 >> 1)) {
-                    sprite->y0 = -(D_80058E18 >> 1);
+                if (sprite->y0 >= (gScreenHeight >> 1)) {
+                    sprite->y0 = -(gScreenHeight >> 1);
                 }
             }
-            cursor++;
-            count++;
-        } while (*cursor != 0);
+            packet_cursor++;
+            glyph_count++;
+        } while (*packet_cursor != 0);
     }
-    return count;
+    return glyph_count;
 }
 
 // FUNCTION: FREE.BIN:0x80093F0C
-void func_80093F0C(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+void FreeDrawTextAt(GsOT_TAG *ordering_tag, int font, char *text, int screen_x, int screen_y, int wrap)
 {
-    SPRT *sprite = &D_800A39F0[font].sprite;
-    DR_MODE *mode = &D_800A39F0[font].mode;
-    int width = D_800A39F0[font].width;
-    int height = D_800A39F0[font].height;
+    SPRT *sprite = &gFreeFonts[font].sprite;
+    DR_MODE *draw_mode = &gFreeFonts[font].mode;
+    int width = gFreeFonts[font].width;
+    int height = gFreeFonts[font].height;
 
-    func_80093D9C(tag, sprite, (unsigned char *)text,
-                  x, y, width, height, wrap);
-    func_80094DF4(tag, mode);
+    FreeAppendSpriteGlyphs(ordering_tag, sprite, (unsigned char *)text,
+                  screen_x, screen_y, width, height, wrap);
+    FreeAppendDrawModeCopy(ordering_tag, draw_mode);
 }
 
 // FUNCTION: FREE.BIN:0x80093FA0
-void func_80093FA0(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+void FreeDrawTextGrid(GsOT_TAG *ordering_tag, int font, char *text, int column, int row, int wrap)
 {
     SPRT *sprite;
-    DR_MODE *mode;
+    DR_MODE *draw_mode;
     int width;
     int height;
     int screen_y;
 
-    sprite = &D_800A39F0[font].sprite;
-    mode = &D_800A39F0[font].mode;
-    width = D_800A39F0[font].width;
-    height = D_800A39F0[font].height;
+    sprite = &gFreeFonts[font].sprite;
+    draw_mode = &gFreeFonts[font].mode;
+    width = gFreeFonts[font].width;
+    height = gFreeFonts[font].height;
 
-    if (x < 0) {
-        x = -(strlen(text) >> 1) * sprite->w;
+    if (column < 0) {
+        column = -(strlen(text) >> 1) * sprite->w;
     } else {
-        x = x * sprite->w - (D_80058E10 >> 1);
+        column = column * sprite->w - (gScreenWidth >> 1);
     }
     screen_y = 0;
-    if (y >= 0) {
-        screen_y = y * sprite->h - (D_80058E18 >> 1);
+    if (row >= 0) {
+        screen_y = row * sprite->h - (gScreenHeight >> 1);
     }
-    y = screen_y;
-    func_80093D9C(tag, sprite, (unsigned char *)text,
-                  x, y, width, height, wrap);
-    func_80094DF4(tag, mode);
+    row = screen_y;
+    FreeAppendSpriteGlyphs(ordering_tag, sprite, (unsigned char *)text,
+                  column, row, width, height, wrap);
+    FreeAppendDrawModeCopy(ordering_tag, draw_mode);
 }
 
 // FUNCTION: FREE.BIN:0x800940EC
-void func_800940EC(void)
+void FreeResetFonts(void)
 {
-    int i;
+    int font_index;
 
-    D_800A39E8 = 0;
-    for (i = 0; i < 8; i++) {
-        D_800A39F0[i].width = 0;
-        D_800A39F0[i].height = 0;
-        D_800A39F0[i].texture_x = -1;
-        D_800A39F0[i].texture_y = -1;
-        D_800A39F0[i].clut_x = -1;
-        D_800A39F0[i].clut_y = -1;
+    gFreeFontCount = 0;
+    for (font_index = 0; font_index < 8; font_index++) {
+        gFreeFonts[font_index].width = 0;
+        gFreeFonts[font_index].height = 0;
+        gFreeFonts[font_index].texture_x = -1;
+        gFreeFonts[font_index].texture_y = -1;
+        gFreeFonts[font_index].clut_x = -1;
+        gFreeFonts[font_index].clut_y = -1;
     }
 }
 
 // FUNCTION: FREE.BIN:0x80094160
-int func_80094160(u_long *tim, short width, short height, short advance_x,
-                  short advance_y, int abr)
+int FreeRegisterTimFont(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int blend_mode)
 {
     FreeHudFontInit *font;
     int *texture_x;
-    int index;
+    int font_index;
     int y;
 
-    if (D_800A39E8 < 8) {
-        font = &D_800A39F0[D_800A39E8];
-        func_80094E64(tim, &font->sprite, &font->mode, abr);
+    if (gFreeFontCount < 8) {
+        font = &gFreeFonts[gFreeFontCount];
+        FreeLoadTimSprite(tim, &font->sprite, &font->mode, blend_mode);
         font->sprite.w = width;
         font->sprite.h = height;
 
         tim++;
         if ((*tim >> 3) & 1) {
             tim++;
-            font->clut_x = ((unsigned short *)tim)[2];
-            font->clut_y = ((unsigned short *)tim)[3];
+            (*(long *)&font->clut_x) = ((unsigned short *)tim)[2];
+            (*(long *)&font->clut_y) = ((unsigned short *)tim)[3];
             tim += *tim / 4;
         } else {
             tim++;
         }
-        texture_x = &font->texture_x;
+        texture_x = (int *)&(*(long *)&font->texture_x);
         *texture_x = ((unsigned short *)tim)[2];
-        index = D_800A39E8++;
+        font_index = gFreeFontCount++;
         y = ((unsigned short *)tim)[3];
         font->width = advance_x;
         font->height = advance_y;
-        font->texture_y = y;
+        (*(long *)&font->texture_y) = y;
     } else {
-        index = -1;
+        font_index = -1;
     }
-    return index;
+    return font_index;
 }
 
 // FUNCTION: FREE.BIN:0x80094298
-void func_80094298(int font, unsigned char red, unsigned char green, unsigned char blue)
+void FreeSetFontColor(int font, unsigned char red, unsigned char green, unsigned char blue)
 {
-    FreeHudFontInit *base = D_800A39F0;
+    FreeHudFontInit *base_hud_font_init = gFreeFonts;
     FreeHudFontInit *entry;
 
-    entry = &base[font];
+    entry = &base_hud_font_init[font];
     entry->sprite.r0 = red;
     entry->sprite.g0 = green;
     entry->sprite.b0 = blue;
 }
 
 // FUNCTION: FREE.BIN:0x800942C8
-void func_800942C8(int font, int translucent, unsigned char red,
+void FreeSetFontStyle(int font, int translucent, unsigned char red,
                    unsigned char green, unsigned char blue)
 {
-    FreeHudFontInit *fonts = D_800A39F0;
+    FreeHudFontInit *fonts = gFreeFonts;
     SPRT *sprite;
     unsigned char code;
 
@@ -14506,92 +14698,92 @@ void func_800942C8(int font, int translucent, unsigned char red,
 // FUNCTION: FREE.BIN:0x8009431C
 void func_8009431C(int *input, int *output)
 {
-    if (D_800A39B0.vx != D_800A3C50.vx ||
-        D_800A39B0.vy != D_800A3C50.vy ||
-        D_800A39B0.vz != D_800A3C50.vz) {
-        D_800A3D70 = D_80058E20;
-        D_800A39B0.vx = -D_800A3C50.vx;
-        D_800A39B0.vy = -D_800A3C50.vy;
-        D_800A39B0.vz = -D_800A3C50.vz;
-        RotMatrix(&D_800A39B0, &D_800A3D70);
-        D_800A39B0 = D_800A3C50;
+    if (gFreeCachedRotation.vx != gFreeRotation.vx ||
+        gFreeCachedRotation.vy != gFreeRotation.vy ||
+        gFreeCachedRotation.vz != gFreeRotation.vz) {
+        gFreeInverseRotationMatrix = gIdentityMatrix;
+        gFreeCachedRotation.vx = -gFreeRotation.vx;
+        gFreeCachedRotation.vy = -gFreeRotation.vy;
+        gFreeCachedRotation.vz = -gFreeRotation.vz;
+        RotMatrix(&gFreeCachedRotation, &gFreeInverseRotationMatrix);
+        gFreeCachedRotation = gFreeRotation;
     }
     PushMatrix();
-    ApplyMatrixLV(&D_800A3D70, (VECTOR *)input, (VECTOR *)output);
+    ApplyMatrixLV(&gFreeInverseRotationMatrix, (VECTOR *)input, (VECTOR *)output);
     PopMatrix();
 }
 
 // FUNCTION: FREE.BIN:0x8009448C
-void func_8009448C(SVECTOR *input, SVECTOR *output)
+void FreeInverseRotateShortVector(SVECTOR *input_vector, SVECTOR *output_vector)
 {
-    if (D_800A39B0.vx != D_800A3C50.vx ||
-        D_800A39B0.vy != D_800A3C50.vy ||
-        D_800A39B0.vz != D_800A3C50.vz) {
-        D_800A3D70 = D_80058E20;
-        D_800A39B0.vx = -D_800A3C50.vx;
-        D_800A39B0.vy = -D_800A3C50.vy;
-        D_800A39B0.vz = -D_800A3C50.vz;
-        RotMatrix(&D_800A39B0, &D_800A3D70);
-        D_800A39B0 = D_800A3C50;
+    if (gFreeCachedRotation.vx != gFreeRotation.vx ||
+        gFreeCachedRotation.vy != gFreeRotation.vy ||
+        gFreeCachedRotation.vz != gFreeRotation.vz) {
+        gFreeInverseRotationMatrix = gIdentityMatrix;
+        gFreeCachedRotation.vx = -gFreeRotation.vx;
+        gFreeCachedRotation.vy = -gFreeRotation.vy;
+        gFreeCachedRotation.vz = -gFreeRotation.vz;
+        RotMatrix(&gFreeCachedRotation, &gFreeInverseRotationMatrix);
+        gFreeCachedRotation = gFreeRotation;
     }
     PushMatrix();
-    ApplyMatrixSV(&D_800A3D70, input, output);
+    ApplyMatrixSV(&gFreeInverseRotationMatrix, input_vector, output_vector);
     PopMatrix();
 }
 
 // FUNCTION: FREE.BIN:0x800945FC
-void func_800945FC(SVECTOR *input, SVECTOR *output)
+void FreeRotateShortVector(SVECTOR *input_vector, SVECTOR *output_vector)
 {
-    if (D_800A39B0.vx != D_800A3C50.vx ||
-        D_800A39B0.vy != D_800A3C50.vy ||
-        D_800A39B0.vz != D_800A3C50.vz) {
-        D_800A39B0 = D_800A3C50;
-        D_800A3C28 = D_80058E20;
-        RotMatrix(&D_800A3C50, &D_800A3C28);
+    if (gFreeCachedRotation.vx != gFreeRotation.vx ||
+        gFreeCachedRotation.vy != gFreeRotation.vy ||
+        gFreeCachedRotation.vz != gFreeRotation.vz) {
+        gFreeCachedRotation = gFreeRotation;
+        gFreeRotationMatrix = gIdentityMatrix;
+        RotMatrix(&gFreeRotation, &gFreeRotationMatrix);
     }
     PushMatrix();
-    ApplyMatrixSV(&D_800A3C28, input, output);
+    ApplyMatrixSV(&gFreeRotationMatrix, input_vector, output_vector);
     PopMatrix();
 }
 
 // FUNCTION: FREE.BIN:0x80094724
-void func_80094724(SVECTOR *rotation)
+void FreeSetRotationAngles(SVECTOR *rotation)
 {
-    D_800A3C50.vx = 0;
-    D_800A3C50.vy = 0;
-    D_800A3C50.vz = 0;
-    D_800A39B0 = D_800A3C50;
-    D_800A3C28 = D_80058E20;
-    D_800A3D70 = D_80058E20;
-    D_800A3C50 = *rotation;
-    D_800A3C50.vx = (D_800A3C50.vx << 20) >> 20;
-    D_800A3C50.vy = (D_800A3C50.vy << 20) >> 20;
-    D_800A3C50.vz = (D_800A3C50.vz << 20) >> 20;
+    gFreeRotation.vx = 0;
+    gFreeRotation.vy = 0;
+    gFreeRotation.vz = 0;
+    gFreeCachedRotation = gFreeRotation;
+    gFreeRotationMatrix = gIdentityMatrix;
+    gFreeInverseRotationMatrix = gIdentityMatrix;
+    gFreeRotation = *rotation;
+    gFreeRotation.vx = (gFreeRotation.vx << 20) >> 20;
+    gFreeRotation.vy = (gFreeRotation.vy << 20) >> 20;
+    gFreeRotation.vz = (gFreeRotation.vz << 20) >> 20;
 }
 
 // FUNCTION: FREE.BIN:0x80094D70
-void func_80094D70(GsOT_TAG *tag, SPRT *sprite)
+void FreeAppendSpriteCopy(GsOT_TAG *ordering_tag, SPRT *sprite)
 {
-    *(SPRT *)D_80058ACC = *sprite;
-    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-    tag->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(SPRT);
+    *(SPRT *)gPacketCursor = *sprite;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_tag->p;
+    ordering_tag->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(SPRT);
 }
 
 // FUNCTION: FREE.BIN:0x80094DF4
-void func_80094DF4(GsOT_TAG *tag, DR_MODE *mode)
+void FreeAppendDrawModeCopy(GsOT_TAG *ordering_tag, DR_MODE *draw_mode)
 {
-    *(DR_MODE *)D_80058ACC = *mode;
-    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-    tag->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(DR_MODE);
+    *(DR_MODE *)gPacketCursor = *draw_mode;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_tag->p;
+    ordering_tag->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(DR_MODE);
 }
 
 // FUNCTION: FREE.BIN:0x80094E64
-void func_80094E64(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
+void FreeLoadTimSprite(u_long *tim, SPRT *sprite, DR_MODE *draw_mode, int blend_mode)
 {
-    RECT rect;
-    int tp;
+    RECT rectangle;
+    int texture_depth;
     int pixels_per_word;
 
     SetSprt(sprite);
@@ -14600,21 +14792,21 @@ void func_80094E64(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
     sprite->b0 = 0x80;
 
     tim++;
-    tp = *tim & 3;
+    texture_depth = *tim & 3;
     if ((*tim >> 3) & 1) {
         tim++;
-        rect.x = tim[1];
-        rect.y = tim[1] >> 16;
-        rect.w = tim[2];
-        rect.h = tim[2] >> 16;
-        sprite->clut = GetClut(rect.x, rect.y);
-        LoadImage(&rect, tim + 3);
+        rectangle.x = tim[1];
+        rectangle.y = tim[1] >> 16;
+        rectangle.w = tim[2];
+        rectangle.h = tim[2] >> 16;
+        sprite->clut = GetClut(rectangle.x, rectangle.y);
+        LoadImage(&rectangle, tim + 3);
         tim += *tim / 4;
     } else {
         tim++;
     }
 
-    switch (tp) {
+    switch (texture_depth) {
     case 0:
         pixels_per_word = 4;
         break;
@@ -14626,256 +14818,256 @@ void func_80094E64(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
         break;
     }
 
-    rect.x = tim[1];
-    rect.y = tim[1] >> 16;
-    rect.w = tim[2];
-    rect.h = tim[2] >> 16;
-    sprite->w = rect.w * pixels_per_word;
-    sprite->h = rect.h;
-    sprite->u0 = (rect.x - (rect.x & 0xFFC0)) * pixels_per_word;
-    sprite->v0 = rect.y;
-    SetDrawMode(mode, 0, 0, GetTPage(tp, abr, rect.x & 0xFFC0, rect.y & 0xFF00), 0);
-    LoadImage(&rect, tim + 3);
+    rectangle.x = tim[1];
+    rectangle.y = tim[1] >> 16;
+    rectangle.w = tim[2];
+    rectangle.h = tim[2] >> 16;
+    sprite->w = rectangle.w * pixels_per_word;
+    sprite->h = rectangle.h;
+    sprite->u0 = (rectangle.x - (rectangle.x & 0xFFC0)) * pixels_per_word;
+    sprite->v0 = rectangle.y;
+    SetDrawMode(draw_mode, 0, 0, GetTPage(texture_depth, blend_mode, rectangle.x & 0xFFC0, rectangle.y & 0xFF00), 0);
+    LoadImage(&rectangle, tim + 3);
 }
 
 // FUNCTION: FREE.BIN:0x80095024
-void func_80095024(BpAnimationState *state, GsDOBJ3 *objects,
+void FreeInitializeAnimationObjects(BpAnimationState *animation_state, GsDOBJ3 *objects,
                    GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
                    int object_count, unsigned long *pmd)
 {
-    GsDOBJ3 *object;
-    int i;
+    GsDOBJ3 *model_object;
+    int object_index;
 
-    i = 0;
-    state->active_count = 0;
-    state->objects = objects;
-    state->object_count = object_count;
-    object = objects;
-    for (; i < object_count; i++) {
-        object->attribute = 0x80000000;
-        object->coord2 = coordinates;
+    object_index = 0;
+    animation_state->active_count = 0;
+    animation_state->objects = objects;
+    animation_state->object_count = object_count;
+    model_object = objects;
+    for (; object_index < object_count; object_index++) {
+        model_object->attribute = 0x80000000;
+        model_object->coord2 = coordinates;
         coordinates->param = parameters;
-        object->pmd = 0;
-        object->base = 0;
-        object->sv = 0;
-        object->id = -1;
-        object++;
+        model_object->pmd = 0;
+        model_object->base = 0;
+        model_object->sv = 0;
+        model_object->id = -1;
+        model_object++;
         coordinates++;
         parameters++;
     }
     GsLinkObject3((unsigned long)pmd, objects);
-    for (i = 0; i < object_count; i++) {
-        if (objects[i].pmd != 0) {
-            func_80094930(&objects[i]);
+    for (object_index = 0; object_index < object_count; object_index++) {
+        if (objects[object_index].pmd != 0) {
+            func_80094930(&objects[object_index]);
         }
     }
 }
 
 // FUNCTION: FREE.BIN:0x800950F0
-void func_800950F0(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
+void FreeSetSceneLights(GsF_LIGHT *first_light, GsF_LIGHT *second_light, GsF_LIGHT *third_light)
 {
-    if (first != 0) {
-        D_800A3968[0] = *first;
+    if (first_light != 0) {
+        gFreeSceneLights[0] = *first_light;
     }
-    if (second != 0) {
-        D_800A3968[1] = *second;
+    if (second_light != 0) {
+        gFreeSceneLights[1] = *second_light;
     }
-    if (third != 0) {
-        D_800A3968[2] = *third;
+    if (third_light != 0) {
+        gFreeSceneLights[2] = *third_light;
     }
 }
 
 // FUNCTION: FREE.BIN:0x80095198
-BpAnimationFrame *func_80095198(unsigned int frame_index, BpAnimationFrame *frame,
-                                BpAnimationState *state, const int *coordinate_indices,
-                                unsigned long *pmd, int mode)
+BpAnimationFrame *FreeApplyAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *animation_state, const int *coordinate_indices,
+                                unsigned long *pmd, int animation_mode)
 {
-    unsigned int count = frame->command_count;
-    unsigned int i;
+    unsigned int command_count = frame->command_count;
+    unsigned int command_index;
 
     if (frame->start <= frame_index) {
         frame++;
-        for (i = 0; i < count; i++) {
-            frame = func_8009523C(frame, state, coordinate_indices, pmd, mode);
+        for (command_index = 0; command_index < command_count; command_index++) {
+            frame = func_8009523C(frame, animation_state, coordinate_indices, pmd, animation_mode);
         }
     }
     return frame;
 }
 
 // FUNCTION: FREE.BIN:0x80095824
-GsDOBJ3 *func_80095824(BpAnimationState *state, unsigned long id)
+GsDOBJ3 *FreeFindActiveObject(BpAnimationState *animation_state, unsigned long object_id)
 {
-    GsDOBJ3 *object = state->objects;
-    int index;
+    GsDOBJ3 *model_object = animation_state->objects;
+    int object_index;
 
-    for (index = 0; index < state->active_count; index++, object++) {
-        if (id == object->id) {
+    for (object_index = 0; object_index < animation_state->active_count; object_index++, model_object++) {
+        if (object_id == model_object->id) {
             break;
         }
     }
-    if (index == state->active_count) {
-        object = 0;
+    if (object_index == animation_state->active_count) {
+        model_object = 0;
     }
-    return object;
+    return model_object;
 }
 
 // FUNCTION: FREE.BIN:0x8009587C
-GsDOBJ3 *func_8009587C(BpAnimationState *state, unsigned long id, const unsigned long *ids)
+GsDOBJ3 *FreeLinkAnimationObject(BpAnimationState *animation_state, unsigned long object_id, const unsigned long *ids)
 {
-    int count = (int)state->objects->pmd[3];
-    int index;
-    GsDOBJ3 *object;
+    int count = (int)animation_state->objects->pmd[3];
+    int object_index;
+    GsDOBJ3 *model_object;
 
-    for (index = 0; index < count; index++, ids++) {
-        if (id == *ids) {
+    for (object_index = 0; object_index < count; object_index++, ids++) {
+        if (object_id == *ids) {
             break;
         }
     }
-    if (index < count) {
-        object = &state->objects[index];
-        if (object->id == -1) {
-            object->id = id;
-            object->attribute = 0;
-            GsInitCoordinate2(0, object->coord2);
+    if (object_index < count) {
+        model_object = &animation_state->objects[object_index];
+        if (model_object->id == -1) {
+            model_object->id = object_id;
+            model_object->attribute = 0;
+            GsInitCoordinate2(0, model_object->coord2);
         }
     } else {
-        object = 0;
+        model_object = 0;
     }
-    return object;
+    return model_object;
 }
 
 // FUNCTION: FREE.BIN:0x8009592C
-GsDOBJ3 *func_8009592C(BpAnimationState *state, unsigned long id)
+GsDOBJ3 *FreeActivateAnimationObject(BpAnimationState *animation_state, unsigned long object_id)
 {
-    GsDOBJ3 *object = state->objects;
-    int index;
-    int count;
+    GsDOBJ3 *model_object = animation_state->objects;
+    int object_index;
+    int object_count;
 
-    for (index = 0; index < state->active_count; index++, object++) {
-        if (object->id == -1 || object->id == id) {
+    for (object_index = 0; object_index < animation_state->active_count; object_index++, model_object++) {
+        if (model_object->id == -1 || model_object->id == object_id) {
             break;
         }
     }
-    if (index >= state->object_count) {
-        object = 0;
+    if (object_index >= animation_state->object_count) {
+        model_object = 0;
         goto done;
     }
-    if (object->id == -1) {
-        count = state->active_count;
-        if (index >= count) {
-            state->active_count = count + 1;
-            object = &state->objects[count];
+    if (model_object->id == -1) {
+        object_count = animation_state->active_count;
+        if (object_index >= object_count) {
+            animation_state->active_count = object_count + 1;
+            model_object = &animation_state->objects[object_count];
         }
-        object->id = id;
-        object->attribute = 0;
-        GsInitCoordinate2(0, object->coord2);
+        model_object->id = object_id;
+        model_object->attribute = 0;
+        GsInitCoordinate2(0, model_object->coord2);
     }
 done:
-    return object;
+    return model_object;
 }
 
 // FUNCTION: FREE.BIN:0x800959F8
-GsDOBJ3 *func_800959F8(BpAnimationState *state, unsigned long id)
+GsDOBJ3 *FreeRemoveAnimationObject(BpAnimationState *animation_state, unsigned long object_id)
 {
-    GsDOBJ3 *object = state->objects;
-    int index;
+    GsDOBJ3 *model_object = animation_state->objects;
+    int object_index;
 
-    for (index = 0; index < state->active_count; index++, object++) {
-        if (object->id == id) {
+    for (object_index = 0; object_index < animation_state->active_count; object_index++, model_object++) {
+        if (model_object->id == object_id) {
             break;
         }
     }
-    if (index < state->active_count) {
-        object->id = -1;
-        if (index == state->active_count - 1) {
+    if (object_index < animation_state->active_count) {
+        model_object->id = -1;
+        if (object_index == animation_state->active_count - 1) {
             do {
-                state->active_count--;
-                object--;
-            } while (object->id == -1);
+                animation_state->active_count--;
+                model_object--;
+            } while (model_object->id == -1);
         }
-        return object;
+        return model_object;
     }
     return 0;
 }
 
 // FUNCTION: FREE.BIN:0x80095A94
-void func_80095A94(BpAnimationState *state, const int *indices,
+void FreeSwapAnimationObjects(BpAnimationState *animation_state, const int *indices,
                    unsigned long source_id, int target_index)
 {
-    int count = (int)state->objects->pmd[3];
-    int index;
+    int object_count = (int)animation_state->objects->pmd[3];
+    int object_index;
     int source_index;
-    GsDOBJ3 *source;
-    GsDOBJ3 *target;
-    GsDOBJ3 saved;
+    GsDOBJ3 *source_model_object;
+    GsDOBJ3 *target_model_object;
+    GsDOBJ3 saved_model_object;
 
-    for (index = 0; index < count; index++, indices++) {
+    for (object_index = 0; object_index < object_count; object_index++, indices++) {
         if (target_index == *indices) {
             break;
         }
     }
-    if (index < count) {
-        target = &state->objects[index];
-        source = state->objects;
-        for (source_index = 0; source_index < state->active_count;
-             source_index++, source++) {
-            if (source_id == source->id) {
+    if (object_index < object_count) {
+        target_model_object = &animation_state->objects[object_index];
+        source_model_object = animation_state->objects;
+        for (source_index = 0; source_index < animation_state->active_count;
+             source_index++, source_model_object++) {
+            if (source_id == source_model_object->id) {
                 break;
             }
         }
-        if (source_index == state->active_count) {
-            source = 0;
+        if (source_index == animation_state->active_count) {
+            source_model_object = 0;
         }
-        saved = *target;
-        target->attribute = source->attribute;
-        target->coord2 = source->coord2;
-        target->id = source->id;
-        source->attribute = saved.attribute;
-        source->coord2 = saved.coord2;
-        source->id = saved.id;
+        saved_model_object = *target_model_object;
+        target_model_object->attribute = source_model_object->attribute;
+        target_model_object->coord2 = source_model_object->coord2;
+        target_model_object->id = source_model_object->id;
+        source_model_object->attribute = saved_model_object.attribute;
+        source_model_object->coord2 = saved_model_object.coord2;
+        source_model_object->id = saved_model_object.id;
     }
 }
 
 // FUNCTION: FREE.BIN:0x80095BC0
-int func_80095BC0(unsigned int *entry)
+int FreeRelocatePointerTable(unsigned int *entry)
 {
-    int result = 0;
+    int relocation_status = 0;
     unsigned int base = (unsigned int)entry;
-    BpRelocationHeader *header = (BpRelocationHeader *)entry;
-    int count = header->count;
+    BpRelocationHeader *relocation_header = (BpRelocationHeader *)entry;
+    int pointer_count = relocation_header->count;
 
-    if (header->type == 2) {
+    if (relocation_header->type == 2) {
         entry += 2;
-        for (; count != 0; count--, entry++) {
+        for (; pointer_count != 0; pointer_count--, entry++) {
             *entry = base + *entry;
         }
-        result = -1;
-        header->type = -header->type;
+        relocation_status = -1;
+        relocation_header->type = -relocation_header->type;
     }
-    return result;
+    return relocation_status;
 }
 
 // FUNCTION: FREE.BIN:0x80095C14
-BpAnimationFrame *func_80095C14(unsigned int frame_index, BpAnimationFrame *frame,
-                                BpAnimationState *state, const int *coordinate_indices,
-                                unsigned long *pmd, int mode)
+BpAnimationFrame *FreeApplyAlternateAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *animation_state, const int *coordinate_indices,
+                                unsigned long *pmd, int animation_mode)
 {
-    unsigned int count = frame->command_count;
-    unsigned int i;
+    unsigned int command_count = frame->command_count;
+    unsigned int command_index;
 
     if (frame->start <= frame_index) {
         frame++;
-        for (i = 0; i < count; i++) {
-            frame = func_80095CB8(frame, state, coordinate_indices, pmd, mode);
+        for (command_index = 0; command_index < command_count; command_index++) {
+            frame = func_80095CB8(frame, animation_state, coordinate_indices, pmd, animation_mode);
         }
     }
     return frame;
 }
 
 // FUNCTION: FREE.BIN:0x80063BB8
-void func_80063BB8(void *data, FreeRenderEntry *entries, int count)
+void FreeLinkSceneObjects(void *model_data, FreeRenderEntry *entries, int count)
 {
-    GsDOBJ2 *object = 0;
+    GsDOBJ2 *model_object = 0;
     FreeSceneModelScratch scratch = {0};
     FreeSceneModelView *entry = (FreeSceneModelView *)entries;
     unsigned int model_count;
@@ -14883,12 +15075,12 @@ void func_80063BB8(void *data, FreeRenderEntry *entries, int count)
     unsigned long *tmd;
     unsigned long *mapping;
     GsCOORDINATE2 *coordinate;
-    int i;
+    int scene_coordinate_array_index;
 
-    for (i = 0; i < count; entry++, i++) {
-        GsInitCoordinate2(0, &D_800A3BD0[i]);
+    for (scene_coordinate_array_index = 0; scene_coordinate_array_index < count; entry++, scene_coordinate_array_index++) {
+        GsInitCoordinate2(0, &gFreeSceneCoordinateArray[scene_coordinate_array_index]);
         scratch.entry = entry;
-        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)D_800A3BD0);
+        coordinate = (GsCOORDINATE2 *)(scene_coordinate_array_index * 80 + (int)gFreeSceneCoordinateArray);
         coordinate->coord.t[0] = scratch.entry->position[0];
         coordinate->coord.t[1] = entry->position[1];
         coordinate->coord.t[2] = entry->position[2];
@@ -14896,78 +15088,78 @@ void func_80063BB8(void *data, FreeRenderEntry *entries, int count)
         entry->data_18 += (unsigned int)entry;
         entry->data_1c += (unsigned int)entry;
     }
-    do { mapping = (unsigned long *)data + 1; } while (0);
+    do { mapping = (unsigned long *)model_data + 1; } while (0);
     GsMapModelingData(mapping);
     model = 0;
-    model_count = ((unsigned int *)data)[2];
-    tmd = (unsigned long *)data + 3;
+    model_count = ((unsigned int *)model_data)[2];
+    tmd = (unsigned long *)model_data + 3;
     for (; model < model_count; model++) {
-        GsLinkObject4((unsigned long)(tmd + model * 7), &D_800A39BC[model], 0);
+        GsLinkObject4((unsigned long)(tmd + model * 7), &gFreeSceneObjects[model], 0);
     }
     entry = (FreeSceneModelView *)entries;
     for (model = 0; (int)model < count; entry++, model++) {
-        for (i = 0; i < 6; i++) {
-            switch (i) {
+        for (scene_coordinate_array_index = 0; scene_coordinate_array_index < 6; scene_coordinate_array_index++) {
+            switch (scene_coordinate_array_index) {
             case 0:
                 scratch.index = entry->objects[0].index;
-                object = &D_800A39BC[scratch.index - 1];
-                entry->objects[0].object = object;
+                model_object = &gFreeSceneObjects[scratch.index - 1];
+                entry->objects[0].object = model_object;
                 break;
             case 1:
                 scratch.index = entry->objects[1].index;
-                object = &D_800A39BC[scratch.index - 1];
-                if (scratch.index) entry->objects[1].object = object;
+                model_object = &gFreeSceneObjects[scratch.index - 1];
+                if (scratch.index) entry->objects[1].object = model_object;
                 break;
             case 2:
                 scratch.index = entry->objects[2].index;
-                object = &D_800A39BC[scratch.index - 1];
-                if (scratch.index) entry->objects[2].object = object;
+                model_object = &gFreeSceneObjects[scratch.index - 1];
+                if (scratch.index) entry->objects[2].object = model_object;
                 break;
             case 3:
                 scratch.index = entry->objects[3].index;
-                object = &D_800A39BC[scratch.index - 1];
-                if (scratch.index) entry->objects[3].object = object;
+                model_object = &gFreeSceneObjects[scratch.index - 1];
+                if (scratch.index) entry->objects[3].object = model_object;
                 break;
             case 4:
                 scratch.index = entry->objects[4].index;
-                object = &D_800A39BC[scratch.index - 1];
-                if (scratch.index) entry->objects[4].object = object;
+                model_object = &gFreeSceneObjects[scratch.index - 1];
+                if (scratch.index) entry->objects[4].object = model_object;
                 break;
             case 5:
                 scratch.index = entry->objects[5].index;
-                object = &D_800A39BC[scratch.index - 1];
-                if (scratch.index) entry->objects[5].object = object;
+                model_object = &gFreeSceneObjects[scratch.index - 1];
+                if (scratch.index) entry->objects[5].object = model_object;
                 break;
             }
             if (scratch.index) {
-                object->coord2 = &D_800A3BD0[model];
-                object->attribute = 0;
+                model_object->coord2 = &gFreeSceneCoordinateArray[model];
+                model_object->attribute = 0;
             }
         }
     }
-    if ((int)D_800983E0 == -1) {
-        func_8006D080(D_800A3C14[10], -1);
+    if ((int)gFreeCourseEffectIndex == -1) {
+        FreeOrientCourseVectors(gFreeSelection[10], -1);
         entry = (FreeSceneModelView *)entries;
-        i = 0;
-        func_8007550C();
-        func_800806F0(D_800A2950);
-        for (; i < count; entry++, i++) {
-            coordinate = &D_800A3BD0[i];
+        scene_coordinate_array_index = 0;
+        FreeInitializeCourseTables();
+        FreePrepareModelResources(gFreeSceneResources);
+        for (; scene_coordinate_array_index < count; entry++, scene_coordinate_array_index++) {
+            coordinate = &gFreeSceneCoordinateArray[scene_coordinate_array_index];
             coordinate->coord.t[0] = entry->position[0];
             coordinate->coord.t[1] = entry->position[1];
             coordinate->coord.t[2] = entry->position[2];
             coordinate->flg = 0;
         }
     } else {
-        func_8006D080(D_800A3C14[10], 0);
+        FreeOrientCourseVectors(gFreeSelection[10], 0);
     }
 }
 
 // FUNCTION: FREE.BIN:0x8006C938
-void func_8006C938(GsOT *ot, int value, int mode, int first, int second)
+void FreeDrawHudGauge(GsOT *ordering_table, int gauge_value, int gauge_mode, int x_offset, int y_offset)
 {
-    func_80077BD0(&ot->org[3], value, mode, first - 0x84, second + 0x50);
-    func_800768C0(ot, first, second);
+    FreeDrawGaugeQuads(&ordering_table->org[3], gauge_value, gauge_mode, x_offset - 0x84, y_offset + 0x50);
+    FreeDrawGaugeIcons(ordering_table, x_offset, y_offset);
 }
 
 // FUNCTION: FREE.BIN:0x8006C99C
@@ -14986,7 +15178,7 @@ int func_8006C99C(GsOT *ot, FreeObject *player, int shift, int limit)
     vertex = projected;
     visible = 0;
     PushMatrix();
-    SetRotMatrix(&D_80058EE0);
+    SetRotMatrix(&gViewMatrix);
     depth = RotTransPers(&vertex, (long *)&projected, &p, &flag);
     depth >>= shift;
     if (flag >= 0) {
@@ -15005,12 +15197,12 @@ int func_8006C99C(GsOT *ot, FreeObject *player, int shift, int limit)
 
 
 // FUNCTION: FREE.BIN:0x8006CAA0
-void func_8006CAA0(GsOT *ot, int *state, int frozen, int duration, int angle)
+void FreeDrawAngleIndicator(GsOT *ordering_table, int *animation_counter, int frozen, int duration, int angle)
 {
     int scale;
 
-    if (*state >= 0) {
-        if (*state < duration) {
+    if (*animation_counter >= 0) {
+        if (*animation_counter < duration) {
             scale = -150;
             if (angle >= 0) {
                 scale = 150;
@@ -15021,38 +15213,38 @@ void func_8006CAA0(GsOT *ot, int *state, int frozen, int duration, int angle)
                 angle = 1024;
             }
             scale = scale * angle;
-            func_80076994(ot, scale / 1024);
+            FreeDrawOffsetIcon(ordering_table, scale / 1024);
         }
         if (frozen == 0) {
-            ++*state;
-            if (*state >= (duration << 1)) {
-                *state = 0;
+            ++*animation_counter;
+            if (*animation_counter >= (duration << 1)) {
+                *animation_counter = 0;
             }
         }
     }
 }
 
 // FUNCTION: FREE.BIN:0x80077BD0
-void func_80077BD0(GsOT_TAG *tag, int value, int mode, int x, int y)
+void FreeDrawGaugeQuads(GsOT_TAG *ordering_tag, int gauge_value, int gauge_mode, int screen_x, int screen_y)
 {
-    POLY_GT4 *polygon = (POLY_GT4 *)D_80058ACC;
-    int du = D_800A2BD4.u1 - D_800A2BD4.u0;
-    int dv = D_800A2BD4.v2 - D_800A2BD4.sdk_unnamed_2;
-    unsigned char u = D_800A2BD4.u0;
-    unsigned char v = D_800A2BD4.sdk_unnamed_2;
-    int width = D_800A2BD0[3].vx;
-    int height = D_800A2BD0[3].vy;
+    POLY_GT4 *polygon = (POLY_GT4 *)gPacketCursor;
+    int texture_delta_u = gFreeGaugeQuad.u1 - gFreeGaugeQuad.u0;
+    int texture_delta_v = gFreeGaugeQuad.v2 - gFreeGaugeQuad.sdk_unnamed_2;
+    unsigned char texture_u = gFreeGaugeQuad.u0;
+    unsigned char texture_v = gFreeGaugeQuad.sdk_unnamed_2;
+    int width = gFreeDigitSizes[3].vx;
+    int height = gFreeDigitSizes[3].vy;
     int right, bottom;
     unsigned char left_u, right_u;
     unsigned int address;
     unsigned long ot_word;
 
-    *polygon = D_800A2BD4;
-    x -= width / 2;
-    y -= height;
-    if (value < 1) value = 1;
-    if (value > 8) value = 8;
-    if (mode < 1 || mode >= value) {
+    *polygon = gFreeGaugeQuad;
+    screen_x -= width / 2;
+    screen_y -= height;
+    if (gauge_value < 1) gauge_value = 1;
+    if (gauge_value > 8) gauge_value = 8;
+    if (gauge_mode < 1 || gauge_mode >= gauge_value) {
         polygon->r0 = 0;
         polygon->g0 = 0x30;
         polygon->b0 = 0x80;
@@ -15079,45 +15271,45 @@ void func_80077BD0(GsOT_TAG *tag, int value, int mode, int x, int y)
         polygon->g3 = 0;
         polygon->b3 = 0;
     }
-    value--;
-    right = x + width;
-    bottom = y + height;
-    polygon->v2 = v + dv;
-    polygon->v3 = v + dv;
-    polygon->sdk_unnamed_2 = v;
-    polygon->sdk_unnamed_3 = v;
-    polygon->x0 = x;
-    polygon->y0 = y;
+    gauge_value--;
+    right = screen_x + width;
+    bottom = screen_y + height;
+    polygon->v2 = texture_v + texture_delta_v;
+    polygon->v3 = texture_v + texture_delta_v;
+    polygon->sdk_unnamed_2 = texture_v;
+    polygon->sdk_unnamed_3 = texture_v;
+    polygon->x0 = screen_x;
+    polygon->y0 = screen_y;
     polygon->x1 = right;
-    polygon->y1 = y;
-    polygon->x2 = x;
+    polygon->y1 = screen_y;
+    polygon->x2 = screen_x;
     polygon->y2 = bottom;
     polygon->x3 = right;
     polygon->y3 = bottom;
-    left_u = u + value * du;
-    right_u = left_u + du;
+    left_u = texture_u + gauge_value * texture_delta_u;
+    right_u = left_u + texture_delta_u;
     polygon->u1 = right_u;
     polygon->u3 = right_u;
     polygon->u0 = left_u;
     polygon->u2 = left_u;
     address = (unsigned int)polygon & 0xFFFFFF;
-    ((PrimitiveTag *)polygon)->address = tag->p;
-    ot_word = *(unsigned long *)tag;
+    ((PrimitiveTag *)polygon)->address = ordering_tag->p;
+    ot_word = *(unsigned long *)ordering_tag;
     polygon++;
-    D_80058ACC = (PACKET *)polygon;
-    *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
+    gPacketCursor = (PACKET *)polygon;
+    *(unsigned long *)ordering_tag = (ot_word & 0xFF000000) | address;
 }
 
 // FUNCTION: FREE.BIN:0x80079284
-void func_80079284(GsOT_TAG *tag, SPRT *sprite)
+void FreeAppendSpriteAsQuad(GsOT_TAG *ordering_tag, SPRT *sprite)
 {
-    POLY_FT4 *primitive = (POLY_FT4 *)D_80058ACC;
-    int x = sprite->x0;
-    int y = sprite->y0;
-    int u = sprite->u0;
-    int v = sprite->v0;
-    int w = sprite->w;
-    int h = sprite->h;
+    POLY_FT4 *primitive = (POLY_FT4 *)gPacketCursor;
+    int screen_x = sprite->x0;
+    int screen_y = sprite->y0;
+    int texture_u = sprite->u0;
+    int texture_v = sprite->v0;
+    int width = sprite->w;
+    int height = sprite->h;
 
     ((PrimitiveTag *)primitive)->length = 9;
     primitive->code = 0x2C;
@@ -15127,191 +15319,191 @@ void func_80079284(GsOT_TAG *tag, SPRT *sprite)
     primitive->g0 = sprite->g0;
     primitive->b0 = sprite->b0;
 
-    primitive->u0 = u;
-    primitive->v0 = v;
-    primitive->u1 = u + (w - 1);
-    primitive->v1 = v;
-    primitive->u2 = u;
-    primitive->v2 = v + (h - 1);
-    primitive->u3 = u + (w - 1);
-    primitive->v3 = v + (h - 1);
+    primitive->u0 = texture_u;
+    primitive->v0 = texture_v;
+    primitive->u1 = texture_u + (width - 1);
+    primitive->v1 = texture_v;
+    primitive->u2 = texture_u;
+    primitive->v2 = texture_v + (height - 1);
+    primitive->u3 = texture_u + (width - 1);
+    primitive->v3 = texture_v + (height - 1);
 
-    primitive->x0 = x;
-    primitive->y0 = y;
-    primitive->x1 = x + w * 2;
-    primitive->y1 = y;
-    primitive->x2 = x;
-    primitive->y2 = y + h * 2;
-    primitive->x3 = x + w * 2;
-    primitive->y3 = y + h * 2;
+    primitive->x0 = screen_x;
+    primitive->y0 = screen_y;
+    primitive->x1 = screen_x + width * 2;
+    primitive->y1 = screen_y;
+    primitive->x2 = screen_x;
+    primitive->y2 = screen_y + height * 2;
+    primitive->x3 = screen_x + width * 2;
+    primitive->y3 = screen_y + height * 2;
 
-    ((PrimitiveTag *)primitive)->address = tag->p;
-    tag->p = (unsigned long)primitive;
-    D_80058ACC += sizeof(*primitive);
+    ((PrimitiveTag *)primitive)->address = ordering_tag->p;
+    ordering_tag->p = (unsigned long)primitive;
+    gPacketCursor += sizeof(*primitive);
 }
 
 // FUNCTION: FREE.BIN:0x8008B998
-PACKET *func_8008B998(GsOT_TAG *tag, PACKET *packet, int *value,
-                      int *state, int paused, int active)
+PACKET *FreeAppendValueTransition(GsOT_TAG *ordering_tag, PACKET *packet, int *announcement_value,
+                      int *animation_counter, int paused, int active)
 {
     int frame;
     int bounce;
-    int x = 0;
-    int y = 0;
+    int screen_x = 0;
+    int screen_y = 0;
 
-    frame = *state;
+    frame = *animation_counter;
     if (frame == 0) {
-        func_80015B70(15, 200);
+        PlaySample(15, 200);
     }
     if (frame < 0) {
         return packet;
     }
     if (frame < 9) {
-        x = ((9 - frame) * -256) / 10;
-        y = ((9 - frame) * -240) / 10;
+        screen_x = ((9 - frame) * -256) / 10;
+        screen_y = ((9 - frame) * -240) / 10;
     } else {
         frame -= 9;
         if (frame < 3) {
             bounce = 1 - frame;
             bounce = bounce * bounce - 4;
-            y = bounce << 1;
-            x = y;
+            screen_y = bounce << 1;
+            screen_x = screen_y;
         } else {
             frame -= 3;
             if (frame <= 0) {
                 bounce = -frame;
                 bounce = bounce * bounce - 1;
-                y = bounce << 1;
-                x = y;
+                screen_y = bounce << 1;
+                screen_x = screen_y;
             } else {
-                *state = -2;
+                *animation_counter = -2;
                 paused = 1;
             }
         }
     }
-    if (*state >= 0) {
-        packet = func_8008BF48(tag, packet, x, y, -160, -120, 0, -1,
-                               value, active, D_80047DC0);
-        packet = func_8001DE20(tag, packet, x, y, -160, -120);
+    if (*animation_counter >= 0) {
+        packet = func_8008BF48(ordering_tag, packet, screen_x, screen_y, -160, -120, 0, -1,
+                               announcement_value, active, gMenuPulsePhase);
+        packet = DrawSpriteGrid(ordering_tag, packet, screen_x, screen_y, -160, -120);
     }
     if (paused == 0) {
-        *state += 1;
-        D_80047DC0 += 2;
+        *animation_counter += 1;
+        gMenuPulsePhase += 2;
     }
     return packet;
 }
 
 // FUNCTION: FREE.BIN:0x8008BB84
-int func_8008BB84(int course, int *option, int active)
+int FreeRunCourseMenu(int course, int *option, int active)
 {
-    RenderBuffer buffers[2];
+    RenderBuffer render_buffers[2];
     unsigned long tables[2][3];
-    unsigned int pressed[2];
+    unsigned int pressed_buttons[2];
     unsigned int buttons[2];
     unsigned int previous[2];
     BpMenuResults results;
     int selection = 0;
     int submenu = 0;
-    int result = -1;
-    int value;
-    int buffer;
-    RenderBuffer *current;
+    int menu_result = -1;
+    int selected_option;
+    int buffer_index;
+    RenderBuffer *current_render_buffer;
 
-    results = D_80097B24;
-    func_80017074(18, 2);
-    func_80012868(buffers, 0x2000);
-    *(unsigned long **)buffers[0].unknown_70 = tables[0];
-    *(unsigned long **)buffers[1].unknown_70 = tables[1];
+    results = gFreeCourseMenuResults;
+    PlayCdAudioTrack(18, 2);
+    InitializeRenderBuffers(render_buffers, 0x2000);
+    *(unsigned long **)render_buffers[0].unknown_70 = tables[0];
+    *(unsigned long **)render_buffers[1].unknown_70 = tables[1];
     previous[0] = 0;
-    pressed[0] = 0;
+    pressed_buttons[0] = 0;
     buttons[0] = -1;
     previous[1] = 0;
-    pressed[1] = 0;
+    pressed_buttons[1] = 0;
     buttons[1] = -1;
-    value = *option;
-    buffer = (D_8005AB3C + 1) % 2;
+    selected_option = *option;
+    buffer_index = (gMenuBuffer + 1) % 2;
     do {
         previous[0] = buttons[0];
         previous[1] = buttons[1];
-        buttons[0] = func_8007621C();
-        buttons[1] = func_800762D0(buttons[0]);
-        pressed[0] = buttons[0] ^ (previous[0] & buttons[0]);
-        pressed[1] = buttons[1] ^ (previous[1] & buttons[1]);
+        buttons[0] = FreeReadBothControllers();
+        buttons[1] = FreeIgnoreButtons(buttons[0]);
+        pressed_buttons[0] = buttons[0] ^ (previous[0] & buttons[0]);
+        pressed_buttons[1] = buttons[1] ^ (previous[1] & buttons[1]);
         if (submenu == 0) {
-            if ((pressed[0] & 0x40) || (pressed[1] & 0x40)) {
-                func_80015B70(18, 128);
+            if ((pressed_buttons[0] & 0x40) || (pressed_buttons[1] & 0x40)) {
+                PlaySample(18, 128);
                 if (selection != 1) {
-                    result = selection;
+                    menu_result = selection;
                 } else {
                     submenu = 1;
                 }
-            } else if (((pressed[0] & 0x1000) || (pressed[1] & 0x1000)) && selection > 0) {
-                func_80015B70(17, 128);
+            } else if (((pressed_buttons[0] & 0x1000) || (pressed_buttons[1] & 0x1000)) && selection > 0) {
+                PlaySample(17, 128);
                 selection--;
-            } else if (((pressed[0] & 0x4000) || (pressed[1] & 0x4000)) && selection < 3) {
-                func_80015B70(17, 128);
+            } else if (((pressed_buttons[0] & 0x4000) || (pressed_buttons[1] & 0x4000)) && selection < 3) {
+                PlaySample(17, 128);
                 selection++;
             }
         } else {
-            if ((pressed[0] & 0x40) || (pressed[1] & 0x40)) {
-                func_80015B70(18, 128);
+            if ((pressed_buttons[0] & 0x40) || (pressed_buttons[1] & 0x40)) {
+                PlaySample(18, 128);
                 submenu = 0;
-            } else if (((pressed[0] & 0x1000) || (pressed[1] & 0x1000)) && value > 0) {
-                func_80015B70(17, 128);
-                value--;
-            } else if (((pressed[0] & 0x4000) || (pressed[1] & 0x4000)) && value < 3) {
-                func_80015B70(17, 128);
-                value++;
+            } else if (((pressed_buttons[0] & 0x1000) || (pressed_buttons[1] & 0x1000)) && selected_option > 0) {
+                PlaySample(17, 128);
+                selected_option--;
+            } else if (((pressed_buttons[0] & 0x4000) || (pressed_buttons[1] & 0x4000)) && selected_option < 3) {
+                PlaySample(17, 128);
+                selected_option++;
             }
         }
-        current = &buffers[buffer];
-        *(PACKET **)current->unknown_78 = current->allocation;
-        ClearOTag(*(unsigned long **)current->unknown_70, 3);
-        *(PACKET **)current->unknown_78 = func_8008BF48(
-            (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 2),
-            *(PACKET **)current->unknown_78, 0, 0, 0, 0, submenu,
-            submenu ? value : selection, option, active, D_80047DC0);
-        *(PACKET **)current->unknown_78 = func_8001DE20(
-            (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 1),
-            *(PACKET **)current->unknown_78, 0, 0, 0, 0);
+        current_render_buffer = &render_buffers[buffer_index];
+        *(PACKET **)current_render_buffer->unknown_78 = current_render_buffer->allocation;
+        ClearOTag(*(unsigned long **)current_render_buffer->unknown_70, 3);
+        *(PACKET **)current_render_buffer->unknown_78 = func_8008BF48(
+            (GsOT_TAG *)(*(unsigned long **)current_render_buffer->unknown_70 + 2),
+            *(PACKET **)current_render_buffer->unknown_78, 0, 0, 0, 0, submenu,
+            submenu ? selected_option : selection, option, active, gMenuPulsePhase);
+        *(PACKET **)current_render_buffer->unknown_78 = DrawSpriteGrid(
+            (GsOT_TAG *)(*(unsigned long **)current_render_buffer->unknown_70 + 1),
+            *(PACKET **)current_render_buffer->unknown_78, 0, 0, 0, 0);
         DrawSync(0);
         VSync(0);
-        PutDispEnv(&current->disp);
-        PutDrawEnv(&current->draw);
-        DrawOTag(*(unsigned long **)current->unknown_70);
-        D_80047DC0++;
-        buffer = (buffer + 1) % 2;
-    } while (result < 0);
+        PutDispEnv(&current_render_buffer->disp);
+        PutDrawEnv(&current_render_buffer->draw);
+        DrawOTag(*(unsigned long **)current_render_buffer->unknown_70);
+        gMenuPulsePhase++;
+        buffer_index = (buffer_index + 1) % 2;
+    } while (menu_result < 0);
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = buffer;
-    func_8001728C();
-    if (*option != value) {
-        *option = value;
+    FreeHeapBlock(render_buffers[0].allocation);
+    FreeHeapBlock(render_buffers[1].allocation);
+    gDisplayBuffer = buffer_index;
+    StopCdAudio();
+    if (*option != selected_option) {
+        *option = selected_option;
     }
-    return results.values[result];
+    return results.values[menu_result];
 }
 
 // FUNCTION: FREE.BIN:0x80094868
-void func_80094868(void)
+void FreeResetLightParameters(void)
 {
-    D_8009DE1C = 0x1000;
-    D_8009DE1E = 0x4000;
-    D_8009DE20 = 0x8000;
-    D_8009DE22 = 0x2000;
-    D_8009DE24 = 0x10;
-    D_8009DE26 = 0x40;
-    D_8009DE28 = 0x80;
-    D_8009DE2A = 0x20;
-    D_8009DE2C = 0x200;
-    D_8009DE2E = 0x400;
-    D_8009DE30 = 0x100;
-    D_8009DE32 = 8;
-    D_8009DE34 = 2;
-    D_8009DE36 = 4;
-    D_8009DE38 = 1;
-    D_8009DE3A = 0x800;
+    gFreeUpMask = 0x1000;
+    gFreeDownMask = 0x4000;
+    gFreeLeftMask = 0x8000;
+    gFreeRightMask = 0x2000;
+    gFreeTriangleMask = 0x10;
+    gFreeCrossMask = 0x40;
+    gFreeSquareMask = 0x80;
+    gFreeCircleMask = 0x20;
+    gFreeBit9Mask = 0x200;
+    gFreeBit10Mask = 0x400;
+    gFreeSelectMask = 0x100;
+    gFreeR1Mask = 8;
+    gFreeR2Mask = 2;
+    gFreeL1Mask = 4;
+    gFreeL2Mask = 1;
+    gFreeStartMask = 0x800;
 }
 
 // FUNCTION: FREE.BIN:0x80074BA4
@@ -15321,17 +15513,17 @@ static __inline__ void free_draw_choice_highlight(GsOT *ot, short x, short y,
     TILE tile;
     DR_MODE mode;
 
-    if (D_800987EC) {
-        D_800987EE += 10;
-        if (D_800987EE > 255) {
-            D_800987EE = 255;
-            D_800987EC = 0;
+    if (gFreeOverlayPanelEnabled) {
+        gFreeOverlayPanelPhase += 10;
+        if (gFreeOverlayPanelPhase > 255) {
+            gFreeOverlayPanelPhase = 255;
+            gFreeOverlayPanelEnabled = 0;
         }
     } else {
-        D_800987EE -= 10;
-        if (D_800987EE < 0) {
-            D_800987EE = 0;
-            D_800987EC = -1;
+        gFreeOverlayPanelPhase -= 10;
+        if (gFreeOverlayPanelPhase < 0) {
+            gFreeOverlayPanelPhase = 0;
+            gFreeOverlayPanelEnabled = -1;
         }
     }
 
@@ -15342,16 +15534,16 @@ static __inline__ void free_draw_choice_highlight(GsOT *ot, short x, short y,
     tile.w = width;
     tile.h = height;
     tile.code |= 2;
-    tile.r0 = D_800987EE;
-    tile.g0 = D_800987EE;
-    tile.b0 = D_800987EE;
-    *(TILE *)D_80058ACC = tile;
-    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
-    ot->org->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(TILE);
+    tile.r0 = gFreeOverlayPanelPhase;
+    tile.g0 = gFreeOverlayPanelPhase;
+    tile.b0 = gFreeOverlayPanelPhase;
+    *(TILE *)gPacketCursor = tile;
+    ((GsOT_TAG *)gPacketCursor)->p = ot->org->p;
+    ot->org->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(TILE);
 
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    func_80094DF4(ot->org, &mode);
+    FreeAppendDrawModeCopy(ot->org, &mode);
 }
 
 int func_80074BA4(GsOT *ot, char *prompt, int column, int row,
@@ -15363,16 +15555,16 @@ int func_80074BA4(GsOT *ot, char *prompt, int column, int row,
     int result;
     unsigned int pressed;
 
-    func_800942C8(D_800A3BEC, 0, 0x54, 0x54, 0x70);
+    FreeSetFontStyle(gFreeHudFont, 0, 0x54, 0x54, 0x70);
     choices = D_800972B8;
     if (!*prompt) {
         D_800987F0 = 0;
     }
-    func_80093FA0(&ot->org[3], D_800A3BEC, prompt, column, row, 0);
-    halfWidth = strlen(choices) * D_800A39F0[D_800A3BEC].sprite.w / 2;
+    FreeDrawTextGrid(&ot->org[3], gFreeHudFont, prompt, column, row, 0);
+    halfWidth = strlen(choices) * gFreeFonts[gFreeHudFont].sprite.w / 2;
     row++;
     result = 1;
-    func_80093FA0(&ot->org[3], D_800A3BEC, choices, -1, row, 0);
+    FreeDrawTextGrid(&ot->org[3], gFreeHudFont, choices, -1, row, 0);
 
     pressed = (buttons ^ previous) & buttons;
     if (pressed & 0x840) {
@@ -15388,9 +15580,9 @@ int func_80074BA4(GsOT *ot, char *prompt, int column, int row,
     }
 
     x = D_800987F0;
-    y = row * D_800A39F0[D_800A3BEC].sprite.h - (D_80058E18 >> 1);
+    y = row * gFreeFonts[gFreeHudFont].sprite.h - (gScreenHeight >> 1);
     width = halfWidth;
-    height = D_800A39F0[D_800A3BEC].sprite.h;
+    height = gFreeFonts[gFreeHudFont].sprite.h;
 
     free_draw_choice_highlight(ot, x, y, width, height);
     return result;
@@ -15406,65 +15598,65 @@ int func_8005AB6C(FileLoadState *state)
     FileLoadState *assets = 0;
     int result;
 
-    func_8001BF08();
-    D_800A3C14 = (short *)&ending_selection_view;
-    D_800A39D4 = &((FreeSelectionState *)&ending_selection_view)->game;
-    D_800A3C08 = &((FreeSelectionState *)&ending_selection_view)->audio;
-    D_800A3BCC = &((FreeSelectionState *)&ending_selection_view)->selected_record;
-    D_80047D14 = 0;
-    D_800A39B8 = (int *)(((CardGameRecord *)(&ending_selection_view + 1)) +
-                         ((FreeSelectionState *)&ending_selection_view)->record_index);
+    ResetSerialConnection();
+    gFreeSelection = (short *)&gGameState;
+    D_800A39D4 = &((FreeSelectionState *)&gGameState)->game;
+    D_800A3C08 = &((FreeSelectionState *)&gGameState)->audio;
+    D_800A3BCC = &((FreeSelectionState *)&gGameState)->selected_record;
+    gSavePending = 0;
+    gFreeTargetCheckpointTimes = (int *)(((CardGameRecord *)gGameState.records) +
+                         ((FreeSelectionState *)&gGameState)->record_index);
     SpuSetKey(0, 0x800000);
-    if (((FreeSelectionState *)D_800A3C14)->mode == 0)
+    if (((FreeSelectionState *)gFreeSelection)->mode == 0)
         state->file_5c = 0;
-    func_80012770(320, 240);
-    D_800A3C04 = (FreePlaybackRecord *)state->unknown_04;
+    ConfigureDisplay(320, 240);
+    gFreeSavedPlayback = (FreePlaybackRecord *)state->unknown_04;
     if (original_mode == 1)
         mode = 1;
     else if (original_mode < 0)
         mode = original_mode;
-    variant = ((FreeSelectionState *)D_800A3C14)->variant;
-    switch (((FreeSelectionState *)D_800A3C14)->mode) {
+    variant = ((FreeSelectionState *)gFreeSelection)->variant;
+    switch (((FreeSelectionState *)gFreeSelection)->mode) {
     case 0:
     case 5:
-        ((FreeSelectionState *)D_800A3C14)->variant = 14;
+        ((FreeSelectionState *)gFreeSelection)->variant = 14;
         break;
     case 1:
-        ((FreeSelectionState *)D_800A3C14)->variant =
-            D_80047CF8[((FreeSelectionState *)D_800A3C14)->record_index];
+        ((FreeSelectionState *)gFreeSelection)->variant =
+            gCdTrackOrder[((FreeSelectionState *)gFreeSelection)->record_index];
         break;
     case 2:
     case 3:
     case 4: {
-        FreeSelectionState *selection = (FreeSelectionState *)D_800A3C14;
+        FreeSelectionState *selection = (FreeSelectionState *)gFreeSelection;
         if (variant != 10)
-            selection->variant = D_80047CF8[variant];
+            selection->variant = gCdTrackOrder[variant];
         else
             selection->variant = 0;
         break;
     }
     case 7:
-        ((FreeSelectionState *)D_800A3C14)->variant = 15;
+        ((FreeSelectionState *)gFreeSelection)->variant = 15;
         break;
     case 8:
-        ((FreeSelectionState *)D_800A3C14)->variant = 20;
+        ((FreeSelectionState *)gFreeSelection)->variant = 20;
         break;
     default:
-        ((FreeSelectionState *)D_800A3C14)->variant = 0;
+        ((FreeSelectionState *)gFreeSelection)->variant = 0;
         break;
     }
     if (original_mode < 0) {
-        ((FreeSelectionState *)D_800A3C14)->variant =
-            D_80047CF8[((FreeSelectionState *)D_800A3C14)->record_index];
+        ((FreeSelectionState *)gFreeSelection)->variant =
+            gCdTrackOrder[((FreeSelectionState *)gFreeSelection)->record_index];
     }
 
     result = func_800628C4(state, mode);
-    ((FreeSelectionState *)D_800A3C14)->variant = variant;
+    ((FreeSelectionState *)gFreeSelection)->variant = variant;
     if (mode == 1 || mode < 0) {
-        ((FreeSelectionState *)D_800A3C14)->active.values[0] = 0;
-        ((FreeSelectionState *)D_800A3C14)->active.values[1] = 0;
-        ((FreeSelectionState *)D_800A3C14)->active.values[4] = 0;
-        ((FreeSelectionState *)D_800A3C14)->record_index = 0;
+        ((FreeSelectionState *)gFreeSelection)->active.values[0] = 0;
+        ((FreeSelectionState *)gFreeSelection)->active.values[1] = 0;
+        ((FreeSelectionState *)gFreeSelection)->active.values[4] = 0;
+        ((FreeSelectionState *)gFreeSelection)->record_index = 0;
     }
 
     if (result < 5) {
@@ -15478,33 +15670,33 @@ int func_8005AB6C(FileLoadState *state)
     }
 
 select_mode:
-    switch (((FreeSelectionState *)D_800A3C14)->mode) {
+    switch (((FreeSelectionState *)gFreeSelection)->mode) {
     case 0:
-        ((FreeSelectionState *)D_800A3C14)->mode = 1;
-        func_80015C8C(0xdc9, 0x800000, 12, 192);
-        func_8001EC78(assets->file_13);
+        ((FreeSelectionState *)gFreeSelection)->mode = 1;
+        PlayPitchedSample(0xdc9, 0x800000, 12, 192);
+        UploadTim(assets->file_13);
         DrawSync(0);
-        func_8001EC78(assets->file_14);
+        UploadTim(assets->file_14);
         DrawSync(0);
-        func_8005AF4C(state);
+        FreeReleaseLoadedFiles(state);
         /* Neither transition through func_8001C67C sets a return value here. */
-        func_8001C67C((unsigned int *)state, 2);
+        InitializeCourseSelection((unsigned int *)state, 2);
         return;
     case 1:
-        func_80015C8C(0xdc9, 0x800000, 12, 192);
-        ((FreeSelectionState *)D_800A3C14)->mode = 0;
+        PlayPitchedSample(0xdc9, 0x800000, 12, 192);
+        ((FreeSelectionState *)gFreeSelection)->mode = 0;
         *D_800A3BCC += 1;
         if (result == 2) {
-            func_8005AF4C(state);
-            func_8001C67C((unsigned int *)state, 1);
+            FreeReleaseLoadedFiles(state);
+            InitializeCourseSelection((unsigned int *)state, 1);
             state->file_5c = 0;
             return;
         }
-        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        QueueModeAssets((ModeAssetLoadState *)state, result == 4);
         return 6;
     /* Distinct arms preserve the nine-entry dispatch table. */
     case 2:
-        func_8001C208((ModeAssetLoadState *)state, 0);
+        QueueModeAssets((ModeAssetLoadState *)state, 0);
         break;
     case 3:
     case 4:
@@ -15512,20 +15704,20 @@ select_mode:
     case 6:
     case 7:
     case 8:
-        func_8001C208((ModeAssetLoadState *)state, 0);
+        QueueModeAssets((ModeAssetLoadState *)state, 0);
         break;
     default:
-        func_8001C208((ModeAssetLoadState *)state, 0);
+        QueueModeAssets((ModeAssetLoadState *)state, 0);
         break;
     }
     goto finish;
 
 reset:
-    func_8001BF08();
-    func_8001C130(state, 1);
+    ResetSerialConnection();
+    QueueFileSet(state, 1);
 
 finish:
-    func_8001827C();
+    ShowCardMessage();
     return 3;
 }
 
@@ -15545,66 +15737,66 @@ void func_8005AFD8(int mode, int reverse, int value, int state, int active)
     FreeMenuEntry *entry, *menu;
     char **label;
 
-    D_8009DE5C = 0;
-    func_8005BA24(0, 0);
-    D_8009DE60 = 0;
-    func_8005BAC4(2);
+    gFreeRunState = 0;
+    FreeUpdateRunAccumulator(0, 0);
+    gFreeRunTimer = 0;
+    FreeSetRunMode(2);
     i = 0;
-    ot_base = D_800A2894;
+    ot_base = gFreeOrderingTables;
     other_ot = ot_base + 1;
     table_offset = 0;
     ot = ot_base;
-    D_80097DB8 = 0;
+    gFreeScratchOffset = 0;
     do {
-        func_80063B38(ot, *(GsOT_TAG **)((char *)&D_800A28BC + table_offset), 11);
+        FreeInitializeOrderingTable(ot, *(GsOT_TAG **)((char *)&gFreeFirstOrderingTableTags + table_offset), 11);
         ot += 2;
         i++;
-        func_80063B38(other_ot, *(GsOT_TAG **)((char *)&D_800A28C0 + table_offset), 11);
+        FreeInitializeOrderingTable(other_ot, *(GsOT_TAG **)((char *)&gFreeSecondOrderingTableTags + table_offset), 11);
         other_ot += 2;
         table_offset += 8;
     } while (i < 1);
-    func_8005BC94(0);
+    FreeConfigureViewports(0);
 
     i = 0;
     do {
         selection = 0;
         if (i != 0) selection = i != 2;
-        settings = (SelectionSettings *)D_800A3C14 + selection;
+        settings = (SelectionSettings *)gFreeSelection + selection;
         character = settings->values[0];
         tuning = settings->values[1];
         option = -1;
         if (i != 0) character = ~character;
-        func_80064048(&D_8009DE74[i], i, character, tuning, option,
+        FreeConfigureRider(&D_8009DE74[i], i, character, tuning, option,
                       (int)((char *)&D_8009DE74[i] + 0x80),
                       (int)((char *)&D_8009DE74[i] + 0x380),
                       (int)((char *)&D_8009DE74[i] + 0xD80));
-        if (i == 0) D_8009DECF = 0x80;  /* First object's flag_5b. */
+        if (i == 0) D_8009DE74[0].flag_5b = 0x80;  /* First object's flag_5b. */
         i++;
     } while (i < 4);
 
     i = 0;
-    D_8009DE70 = D_8009DE68[0];
+    D_8009DE70 = gFreePlayerBuffers[0];
     do {
         player_option = reverse;
         if (i == 1) {
             player_mode = D_800A39CC->record.word_04;
             if (player_mode == 1)
-                player_option = -(D_80010CE4[D_800A3C14[5]] != 0);
+                player_option = -(gCourseFileVariants[gFreeSelection[5]] != 0);
             else
-                player_option = -(D_80010CE4[D_800A3C14[0]] != 0);
+                player_option = -(gCourseFileVariants[gFreeSelection[0]] != 0);
         }
-        func_800645C0(D_800A39C8[i], D_8009DE68[i], player_option, 6, 1, active);
-        func_8005F684((FreeSpawnPlayerView *)D_800A39C8[i], (FreeSpawn *)&D_8009DE74[i], 0, 0);
+        func_800645C0(gFreePlayers[i], gFreePlayerBuffers[i], player_option, 6, 1, active);
+        FreeInitializeRiderState((FreeSpawnPlayerView *)gFreePlayers[i], (FreeSpawn *)&D_8009DE74[i], 0, 0);
         i++;
     } while (i < 2);
     player_mode = D_800A39CC->record.word_04;
     if (player_mode == 1) {
-        func_8005F684((FreeSpawnPlayerView *)D_800A39C8[1], (FreeSpawn *)&D_8009DE74[3], 0, 0);
+        FreeInitializeRiderState((FreeSpawnPlayerView *)gFreePlayers[1], (FreeSpawn *)&D_8009DE74[3], 0, 0);
     } else {
-        func_8005F684((FreeSpawnPlayerView *)D_800A39C8[1], (FreeSpawn *)&D_8009DE74[2], 0, 0);
+        FreeInitializeRiderState((FreeSpawnPlayerView *)gFreePlayers[1], (FreeSpawn *)&D_8009DE74[2], 0, 0);
         i = 0;
-        source_player = (FreeAnimationPlayerView *)D_800A39C8[0];
-        dest_player = (FreeAnimationPlayerView *)D_800A39C8[1];
+        source_player = (FreeAnimationPlayerView *)gFreePlayers[0];
+        dest_player = (FreeAnimationPlayerView *)gFreePlayers[1];
         source = &source_player->animation;
         dest = &dest_player->animation;
         dest_player->animation.coordinate_indices = source_player->animation.coordinate_indices;
@@ -15628,30 +15820,30 @@ void func_8005AFD8(int mode, int reverse, int value, int state, int active)
 
     D_800A28E8 = -1;
     D_800A3C48 = 0;
-    ((unsigned char *)&D_800A28F0.tag)[3] = 3;
-    D_800A28F0.code = 0x60;
-    D_800A28F0.r0 = 0;
-    D_800A28F0.g0 = 0;
-    D_800A28F0.b0 = 0;
-    D_800A28F0.code = 0x62;
-    D_800A28F0.x0 = -D_80058E10 / 2;
-    D_800A28F0.y0 = -D_80058E18 / 2;
-    D_800A28F0.w = D_80058E10;
-    D_800A28F0.h = D_80058E18;
-    SetDrawMode(&D_800A2910, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    ((unsigned char *)&gFreeAdditiveFadeTile.tag)[3] = 3;
+    gFreeAdditiveFadeTile.code = 0x60;
+    gFreeAdditiveFadeTile.r0 = 0;
+    gFreeAdditiveFadeTile.g0 = 0;
+    gFreeAdditiveFadeTile.b0 = 0;
+    gFreeAdditiveFadeTile.code = 0x62;
+    gFreeAdditiveFadeTile.x0 = -gScreenWidth / 2;
+    gFreeAdditiveFadeTile.y0 = -gScreenHeight / 2;
+    gFreeAdditiveFadeTile.w = gScreenWidth;
+    gFreeAdditiveFadeTile.h = gScreenHeight;
+    SetDrawMode(&gFreeAdditiveDrawMode, 0, 0, GetTPage(0, 1, 0, 0), 0);
 
-    D_800A3C10 = 0;
-    ((unsigned char *)&D_800A2900.tag)[3] = 3;
-    D_800A2900.code = 0x60;
-    D_800A2900.r0 = 0;
-    D_800A2900.g0 = 0;
-    D_800A2900.b0 = 0;
-    D_800A2900.code = 0x62;
-    D_800A2900.x0 = -D_80058E10 / 2;
-    D_800A2900.y0 = -D_80058E18 / 2;
-    D_800A2900.w = D_80058E10;
-    D_800A2900.h = D_80058E18;
-    SetDrawMode(&D_800A291C, 0, 0, GetTPage(0, 2, 0, 0), 0);
+    gFreeSubtractiveIntensity = 0;
+    ((unsigned char *)&gFreeSubtractiveFadeTile.tag)[3] = 3;
+    gFreeSubtractiveFadeTile.code = 0x60;
+    gFreeSubtractiveFadeTile.r0 = 0;
+    gFreeSubtractiveFadeTile.g0 = 0;
+    gFreeSubtractiveFadeTile.b0 = 0;
+    gFreeSubtractiveFadeTile.code = 0x62;
+    gFreeSubtractiveFadeTile.x0 = -gScreenWidth / 2;
+    gFreeSubtractiveFadeTile.y0 = -gScreenHeight / 2;
+    gFreeSubtractiveFadeTile.w = gScreenWidth;
+    gFreeSubtractiveFadeTile.h = gScreenHeight;
+    SetDrawMode(&gFreeSubtractiveDrawMode, 0, 0, GetTPage(0, 2, 0, 0), 0);
 
     i = 5;
     label = &D_800A3DAC;
@@ -15662,27 +15854,27 @@ void func_8005AFD8(int mode, int reverse, int value, int state, int active)
     D_800A3DAC = D_80096174;
     D_800A3DA4 = D_8009617C;
     D_800A3DA8 = D_80096184;
-    D_800A28E0 = value;
-    D_800A2928 = state;
+    gFreeViewMode = value;
+    gFreePlayerViewFlags = state;
     i = 6;
     switch (mode) {
-    case 2: D_800A3C1C = i; break;
-    case 8: D_800A3C1C = 10; break;
-    default: D_800A3C1C = 12; break;
+    case 2: gFreeSceneDepthLimit = i; break;
+    case 8: gFreeSceneDepthLimit = 10; break;
+    default: gFreeSceneDepthLimit = 12; break;
     }
 
     i = 0;
-    D_8009DE40.vx = 0x1000;
-    D_8009DE40.vy = 0x1000;
-    D_8009DE40.vz = 0x1000;
-    D_8009DE48.vx = 0x1000 >> D_80097DB4;
+    gFreeScreenScale.vx = 0x1000;
+    gFreeScreenScale.vy = 0x1000;
+    gFreeScreenScale.vz = 0x1000;
+    D_8009DE48.vx = 0x1000 >> gFreeObjectDepthShift;
     D_8009DE48.vy = D_8009DE48.vx;
     D_8009DE48.vz = D_8009DE48.vx;
     do {
-        if (((FreePlayerInit *)D_800A39C8[i])->spawn->variant == 5)
-            (&D_8009DE50)[i] = 0xC00;
+        if (((FreePlayerInit *)gFreePlayers[i])->spawn->variant == 5)
+            (gFreeObjectScales)[i] = 0xC00;
         else
-            (&D_8009DE50)[i] = 0x1000;
+            (gFreeObjectScales)[i] = 0x1000;
         i++;
     } while (i < 2);
     i = 4;
@@ -15699,7 +15891,7 @@ void func_8005FBF0(FreeResultPlayerView *player)
     unsigned int maximum = 0;
     int index = 0;
     unsigned int time = player->checkpoint_times[3];
-    CardGameRecord *record = &card_game_records[D_800A3C14[10]];
+    CardGameRecord *record = &((struct CardGameRecord *)gGameState.records)[gFreeSelection[10]];
     FreeScoreEntry *entries = player->entries;
     int subtotal;
     int base;
@@ -15717,7 +15909,7 @@ void func_8005FBF0(FreeResultPlayerView *player)
     } while (index < 6);
 
     subtotal = total + 2500;
-    base = subtotal + (int)(D_80098280[D_800A3C14[10]] - time) / 20;
+    base = subtotal + (int)(gFreeCourseTargetTimes[gFreeSelection[10]] - time) / 20;
     if (player->penalty != 0) {
         adjusted = base - player->penalty * 10;
     } else {
@@ -15730,25 +15922,25 @@ void func_8005FBF0(FreeResultPlayerView *player)
         differences[index] = player->checkpoint_times[index + 1] - player->checkpoint_times[index];
     }
 
-    time_rank = func_8001DA98(record->words + 3, time);
-    total_rank = func_8001DAD4(record->words + 12, total);
-    score_rank = func_8001DAD4(record->words + 21, score);
+    time_rank = FindAscendingRank(record->words + 3, time);
+    total_rank = FindDescendingRank(record->words + 12, total);
+    score_rank = FindDescendingRank(record->words + 21, score);
     cue = 22;
     if (time_rank < 0 && total_rank < 0 && score_rank < 0) cue = 21;
-    func_8006A9FC(cue);
+    FreeQueueAvailableVoice(cue);
 }
 
 // FUNCTION: FREE.BIN:0x80060070
 void func_80060070(const unsigned char *name)
 {
     int i = 0;
-    FreePlaybackResetView *player = (FreePlaybackResetView *)D_800A39C8[0];
+    FreePlaybackResetView *player = (FreePlaybackResetView *)gFreePlayers[0];
 
     do {
         ((FreePlayerNameView *)player)->name[i] = name[i];
         i++;
     } while (i < 4);
-    func_80075784(player);
+    FreeSavePlaybackRecord(player);
 }
 
 // FUNCTION: FREE.BIN:0x800601D8
@@ -16014,13 +16206,13 @@ int func_800628C4(FileLoadState *state, int mode)
 
     SetDispMask(1);
     if (mode < 0) {
-        D_800A29DC = D_80047D58[-mode];
+        D_800A29DC = ((int *)&gCourseScoreLimits[28])[-mode];
     }
-    settings = D_800A3C14;
-    D_800983E4 = settings[18] != 0;
-    D_800983E0 = -(settings[19] != 0);
+    settings = gFreeSelection;
+    gFreeRiderCourseIndex = settings[18] != 0;
+    gFreeCourseEffectIndex = -(settings[19] != 0);
     if (mode == 1) {
-        D_800983E0 = -(D_800A3C04->mode != 0);
+        gFreeCourseEffectIndex = -(gFreeSavedPlayback->mode != 0);
     }
 
     game = D_800A39D4;
@@ -16029,22 +16221,22 @@ int func_800628C4(FileLoadState *state, int mode)
     audio->effect_volume = game->values[2];
 
     success = func_80063114(state, settings);
-    success &= func_8005B644();
-    success &= func_80076840();
-    success &= func_80077580();
-    func_80080F50();
-    func_80066604();
-    func_800762D8();
-    func_80076EEC();
+    success &= FreeAllocatePlayerResources();
+    success &= FreeAllocateHudSprites();
+    success &= FreeAllocateDigitSprites();
+    FreeSaveCoursePalette();
+    FreeLoadCourseSoundBanks();
+    FreeInitializeHudSprites();
+    FreeInitializeDigitSprites();
 
     for (value = 0; value < 2; value++) {
         offset = value * sizeof(SelectionSettings);
-        func_8006514C((FreeAnimationPlayerView *)D_800A39C8[value], value,
-                      -(*(short *)((unsigned char *)D_800A3C14 + offset) == 6));
+        FreeResetPlayerAnimations((FreeAnimationPlayerView *)gFreePlayers[value], value,
+                      -(*(short *)((unsigned char *)gFreeSelection + offset) == 6));
     }
 
     if (success) {
-        func_80063BB8(D_800A2954, D_800A39A0, D_800A2958->count);
+        FreeLinkSceneObjects(gFreeAllocationCounts, gFreeRenderEntries, gFreeAllocationEntries->count);
         if (mode == 0) mode = 4;
         else if (mode > 0) {
             if (mode == 2) mode = 9;
@@ -16057,37 +16249,37 @@ int func_800628C4(FileLoadState *state, int mode)
     initial_mode = mode;
     if ((unsigned int)mode < 2) goto done;
     if ((unsigned int)(mode - 10) < 2) goto done;
-    player_base = D_800A39C8;
+    player_base = gFreePlayers;
     for (;;) {
         if ((unsigned int)(mode - 12) < 2) goto done;
 
-        record_index = ((FreeSelectionState *)D_800A3C14)->record_index;
+        record_index = ((FreeSelectionState *)gFreeSelection)->record_index;
         special = -(record_index == 1);
         if (record_index == 6) special = -1;
         if (record_index == 15) special = -1;
-        func_80062D7C(D_800A3C14, mode, 0, special);
-        func_800934C4(D_800A3DB0, 400);
-        func_8007A240(300);
+        func_80062D7C(gFreeSelection, mode, 0, special);
+        FreeInitializeClipping(gFreeCameraClipParameter, 400);
+        FreeInitializeRandomPoints(300);
 
         if (mode < 6) {
             if (mode >= 2) mode = func_8005BE88(2, 0);
         }
         if (mode >= 6 && (mode < 9 || (special = -1, mode == 9))) {
-            func_80062D7C(D_800A3C14, mode, -1, special);
-            saved_variant = ((FreeSelectionState *)D_800A3C14)->variant;
+            func_80062D7C(gFreeSelection, mode, -1, special);
+            saved_variant = ((FreeSelectionState *)gFreeSelection)->variant;
             switch (mode) {
             case 6:
             case 7:
-                value = ((FreePlayerInit *)D_800A39C8[0])->record.value_10;
-                ((FreeSelectionState *)D_800A3C14)->variant = 16;
+                value = ((FreePlayerInit *)gFreePlayers[0])->record.value_10;
+                ((FreeSelectionState *)gFreeSelection)->variant = 16;
                 break;
             case 8:
                 value = 1800;
                 index = rand();
-                func_80060244(D_800A39C8[0], -((index & 1) == 0) & 5);
+                func_80060244(gFreePlayers[0], -((index & 1) == 0) & 5);
                 break;
             case 9:
-                value = ((FreePlayerInit *)D_800A39C8[0])->record.value_10;
+                value = ((FreePlayerInit *)gFreePlayers[0])->record.value_10;
                 break;
             }
 
@@ -16097,7 +16289,7 @@ int func_800628C4(FileLoadState *state, int mode)
                 ((FreeFramePlayer *)players[index])->frame_count = 0;
                 index++;
             } while (index < 2);
-            ((FreeFramePlayer *)D_800A39C8[0])->secondary_view = -1;
+            ((FreeFramePlayer *)gFreePlayers[0])->secondary_view = -1;
 
             mode = func_8005BE88(mode, value);
             switch (initial_mode) {
@@ -16106,13 +16298,13 @@ int func_800628C4(FileLoadState *state, int mode)
                 break;
             case 8:
             case 9:
-                mode = -(((FreeFramePlayer *)D_800A39C8[0])->frame_count < value) & 13;
+                mode = -(((FreeFramePlayer *)gFreePlayers[0])->frame_count < value) & 13;
                 break;
             }
-            ((FreeSelectionState *)D_800A3C14)->variant = saved_variant;
+            ((FreeSelectionState *)gFreeSelection)->variant = saved_variant;
         }
 
-        func_8007A764();
+        FreeFreeRandomPoints();
         if ((unsigned int)mode < 2) goto done;
         if ((unsigned int)(mode - 10) < 2) break;
     }
@@ -16120,10 +16312,10 @@ int func_800628C4(FileLoadState *state, int mode)
 done:
     VSync(0);
     SpuSetKey(0, 0x7f80ff);
-    func_8005B8C4();
-    func_80063850();
-    func_800775E0();
-    func_80076888();
+    FreeFreePlayerResources();
+    FreeFreeSceneObjects();
+    FreeFreeDigitSprites();
+    FreeFreeHudSprites();
 
     switch (mode) {
     case 1: value = 2; break;
@@ -16153,24 +16345,24 @@ void func_80062D7C(short *settings, int mode, int active, int special)
     int character;
 
     saved_special = special;
-    reverse = -(D_80010CE4[settings[0]] != 0);
+    reverse = -(gCourseFileVariants[settings[0]] != 0);
     course = ((FreeSelectionState *)settings)->record_index;
     live_input = -1;
     cd_enabled = active == 0 ? -(D_800A3C08->cd_volume != 0) : -1;
     effects_enabled = -(D_800A3C08->effect_volume != 0);
     /* The caller passes the course even though this reset ignores it. */
-    ((void (*)())func_800638A8)(course);
-    func_800638F0(course);
-    func_800950F0(&D_800A3B90[0], &D_800A3B90[1], &D_800A3B90[2]);
+    ((void (*)())FreeSelectRecordPath)(course);
+    FreeConfigureCourseLighting(course);
+    FreeSetSceneLights(&gFreeCourseLights[0], &gFreeCourseLights[1], &gFreeCourseLights[2]);
     switch (mode) {
     case 2: case 3: case 4: case 5: case 7: case 8: case 9:
         i = 0;
-        player = D_800A39C8;
+        player = gFreePlayers;
         first_player = player;
         do {
             switch (i) {
             case 0:
-                func_80075568(*first_player, settings, 0);
+                FreeInitializeRunRecord(*first_player, settings, 0);
                 destination = (FreePlayerNameView *)*first_player;
                 character = 'U';
                 destination->name[0] = character;
@@ -16185,7 +16377,7 @@ void func_80062D7C(short *settings, int mode, int active, int special)
                 destination->name[3] = character;
                 break;
             default:
-                func_80075568(*player, settings + 5, D_800A3C04);
+                FreeInitializeRunRecord(*player, settings + 5, gFreeSavedPlayback);
                 break;
             }
             i++;
@@ -16198,51 +16390,51 @@ void func_80062D7C(short *settings, int mode, int active, int special)
     }
     switch (mode) {
     case 7:
-        ((FreePlayerInit *)D_800A39C8[0])->record = D_800A39CC->record;
+        ((FreePlayerInit *)gFreePlayers[0])->record = D_800A39CC->record;
         live_input = 0;
         break;
     case 8:
-        func_8001E968((char *)D_800A29DC, &loaded, 0);
-        ((FreePlayerInit *)D_800A39C8[0])->record = *(FreePlaybackRecord *)loaded;
+        AllocateAndReadDiscFile((char *)D_800A29DC, &loaded, 0);
+        ((FreePlayerInit *)gFreePlayers[0])->record = *(FreePlaybackRecord *)loaded;
         live_input = 0;
-        func_8001F378(loaded);
+        FreeHeapBlock(loaded);
         break;
     }
     /* Keep setup values together through the initial scene setup. */
     do {
-        func_8007144C();
+        FreeResetCourseCollision();
         func_8005AFD8(course, reverse, cd_enabled, saved_special, live_input);
         /* This stub still receives the active flag. */
-        ((void (*)())func_80066A34)(active);
+        ((void (*)())FreeAnimationNoOp)(active);
     } while (0);
-    func_8006B564(effects_enabled);
-    func_800749E4();
-    func_800754C0(course);
-    func_800761FC();
-    D_800A39D0 = 0;
-    func_80080FC0(0);
+    FreeInitializeHudPolygon(effects_enabled);
+    FreeResetTransitionCounter();
+    FreeSelectCourseTables(course);
+    FreeResetInputState();
+    gFreeCoursePaletteIndex = 0;
+    FreeLoadCoursePalette(0);
     if (course < 5 && (short)course > 2 && D_800A29D8 != 0) {
-        func_80081138(D_800A29D8, course, (short)D_80098374, (short)D_800983E0);
+        func_80081138(D_800A29D8, course, (short)D_80098374, (short)gFreeCourseEffectIndex);
         D_80098374 = 1;
     }
-    func_80080140((short)D_800983E0);
+    FreeOrientCourseMesh((short)gFreeCourseEffectIndex);
     /* These scopes retain the active flag's register lifetime. */
     do {
         do {
             if (active != 0) {
                 i = 1;
-                if (D_800983E0 == -1) {
+                if (gFreeCourseEffectIndex == -1) {
                     i = -1;
                 }
             } else {
                 i = 0;
             }
             /* The caller passes the full mode word (-1, 0 or 1). */
-            ((void (*)())func_800818F8)(i);
+            ((void (*)())FreeInitializeCourseCamera)(i);
         } while (0);
     } while (0);
-    func_800166A4();
-    func_80016804();
+    ResetVoiceQueue();
+    ResetSoundQueue();
 }
 
 // FUNCTION: FREE.BIN:0x80063114
@@ -16279,49 +16471,49 @@ int func_80063114(FileLoadState *files, short *settings)
         int first_variation_index = variation + 1;
         DVECTOR second_variation_clut = {0x300, 0x1F7};
         RECT rect;
-        int first_flag = -(D_80010CE4[first.character] != 0);
-        int second_flag = -(D_80010CE4[choices->second_character] != 0);
+        int first_flag = -(gCourseFileVariants[first.character] != 0);
+        int second_flag = -(gCourseFileVariants[choices->second_character] != 0);
         int second_variation_index = variation2 + 1;
         FreeAssetScratch asset;
 
         asset.image = (void *)files->unknown_20[1];
         do {
-            func_8001EFE4(asset.image, first_clut.vx, first_clut.vy, first_image.vx, first_image.vy);
+            UploadPackedTextureAt(asset.image, first_clut.vx, first_clut.vy, first_image.vx, first_image.vy);
             DrawSync(0);
             asset.image = (void *)files->unknown_20[2];
-            func_8001EFE4(asset.image, second_clut.vx, second_clut.vy, second_image.vx, second_image.vy);
+            UploadPackedTextureAt(asset.image, second_clut.vx, second_clut.vy, second_image.vx, second_image.vy);
             DrawSync(0);
-            func_8001F378((void *)files->unknown_20[1]);
-            func_8001F378((void *)files->unknown_20[2]);
+            FreeHeapBlock((void *)files->unknown_20[1]);
+            FreeHeapBlock((void *)files->unknown_20[2]);
             asset.archive = (void **)files->unknown_20[0];
             files->unknown_20[1] = 0;
             files->unknown_20[2] = 0;
-            func_8008F4A0((FreeRelativeTableHeader *)asset.archive);
+            FreeRelocateRelativeTable((FreeRelativeTableHeader *)asset.archive);
         } while (0);
 
         if (first.character != 5) {
-            func_8001ED74(asset.archive[first_texture_index], first_texture_clut.vx,
+            UploadTimAt(asset.archive[first_texture_index], first_texture_clut.vx,
                          first_texture_clut.vy, first_texture.vx, first_texture.vy);
             DrawSync(0);
             if (first_variation_index < 4) {
-                func_8001ED74(asset.archive[first_variation_index], first_variation_clut.vx,
+                UploadTimAt(asset.archive[first_variation_index], first_variation_clut.vx,
                              first_variation_clut.vy, first_variation.vx, first_variation.vy);
                 DrawSync(0);
             }
         }
 
         if (second.character != 5) {
-            func_8001ED74(asset.archive[second_texture_index], second_texture_clut.vx,
+            UploadTimAt(asset.archive[second_texture_index], second_texture_clut.vx,
                          second_texture_clut.vy, second_texture.vx, second_texture.vy);
             DrawSync(0);
             if (second_variation_index < 4) {
-                func_8001ED74(asset.archive[second_variation_index], second_variation_clut.vx,
+                UploadTimAt(asset.archive[second_variation_index], second_variation_clut.vx,
                              second_variation_clut.vy, second_variation.vx, second_variation.vy);
                 DrawSync(0);
             }
         }
 
-        func_8001F378((void *)files->unknown_20[0]);
+        FreeHeapBlock((void *)files->unknown_20[0]);
         files->unknown_20[0] = 0;
         if (choices->texture == 0x17) {
             rect.w = 0x100;
@@ -16335,69 +16527,69 @@ int func_80063114(FileLoadState *files, short *settings)
             rect.y = first_texture.vy;
             LoadImage(&rect, (unsigned long *)0x801F2000);
         }
-        func_8006642C(first_flag, second_flag);
+        FreeFlipRiderTextures(first_flag, second_flag);
     }
 
-    D_800A2960 = (FreeSnapshot *)files->file_14;
-    D_800A2968 = (FreeSnapshot *)files->mode;
+    gFreeFirstSnapshotSource = (FreeSnapshot *)files->file_14;
+    gFreeSecondSnapshotSource = (FreeSnapshot *)files->mode;
     D_800A2964 = (FreeRelativeTableHeader *)files->file_17;
-    func_8008F4A0(D_800A2964);
+    FreeRelocateRelativeTable(D_800A2964);
     D_800A294C = (FreeRelativeTableHeader *)files->file_18;
-    func_8008F4A0(D_800A294C);
+    FreeRelocateRelativeTable(D_800A294C);
 
     /* Archive word zero is the header. The relocated pointers start at word one. */
     D_800A2948 = D_800A2964;
     if (D_800A2948 != 0) {
         count = D_800A2948->count;
         for (i = 1; i <= count; i++)
-            func_80095BC0(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A2948));
+            FreeRelocatePointerTable(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A2948));
     }
     if (D_800A294C != 0) {
         count = D_800A294C->count;
         for (i = 1; i <= count; i++)
-            func_80095BC0(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A294C));
+            FreeRelocatePointerTable(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A294C));
     }
 
-    D_800A2950 = (BpModelResources *)files->file_13;
-    func_8008F4A0((FreeRelativeTableHeader *)D_800A2950);
-    D_800A2954 = (FreeAllocationCounts *)D_800A2950->model;
-    D_800A2958 = (FreeAllocationEntries *)D_800A2950->coordinates;
-    D_800A295C = D_800A2950->data;
-    func_80071400((unsigned char *)D_800A2958, D_800A295C);
+    gFreeSceneResources = (BpModelResources *)files->file_13;
+    FreeRelocateRelativeTable((FreeRelativeTableHeader *)gFreeSceneResources);
+    gFreeAllocationCounts = (FreeAllocationCounts *)gFreeSceneResources->model;
+    gFreeAllocationEntries = (FreeAllocationEntries *)gFreeSceneResources->coordinates;
+    D_800A295C = gFreeSceneResources->data;
+    FreeBindCourseGeometry((unsigned char *)gFreeAllocationEntries, D_800A295C);
 
     /* Later archive entries follow the common BpModelResources prefix. */
-    D_800A2974 = ((FreeResourceArchive *)D_800A2950)->entries[5];
+    D_800A2974 = ((FreeResourceArchive *)gFreeSceneResources)->entries[5];
     GsMapModelingData(D_800A2974 + 1);
     GsLinkObject4((unsigned long)(D_800A2974 + 3), &D_800A2978, 0);
     D_800A2978.coord2 = &D_800A2988;
     D_800A2978.attribute = 0;
-    D_800A3D6C = ((FreeResourceArchive *)D_800A2950)->entries[4];
+    D_800A3D6C = ((FreeResourceArchive *)gFreeSceneResources)->entries[4];
     GsMapModelingData(D_800A3D6C + 1);
 
     switch (course) {
     case 3:
     case 4:
-        D_800A29D8 = ((FreeResourceArchive *)D_800A2950)->entries[3];
-        D_800A3BE4 = 0;
+        D_800A29D8 = ((FreeResourceArchive *)gFreeSceneResources)->entries[3];
+        gFreeCourseTextureData = 0;
         break;
     case 9:
-        D_800A3BE4 = ((FreeResourceArchive *)D_800A2950)->entries[3];
+        gFreeCourseTextureData = ((FreeResourceArchive *)gFreeSceneResources)->entries[3];
         D_800A29D8 = 0;
         break;
     case 13:
-        D_800A3BE4 = ((FreeResourceArchive *)D_800A2950)->entries[26];
+        gFreeCourseTextureData = ((FreeResourceArchive *)gFreeSceneResources)->entries[26];
         D_800A29D8 = 0;
         break;
     default:
         D_800A29D8 = 0;
-        D_800A3BE4 = 0;
+        gFreeCourseTextureData = 0;
         break;
     }
 
     if (D_800A29D8 != 0)
         GsMapModelingData((unsigned long *)D_800A29D8 + 1);
 
-    return func_8006372C();
+    return FreeAllocateSceneObjects();
 }
 
 // FUNCTION: FREE.BIN:0x80064D78
@@ -16410,10 +16602,10 @@ void func_80064D78(void *allocation, void *parent, int player, int special)
     int i;
 
     switch (player) {
-    case 0: snapshot = D_800A2960; break;
-    case 1: snapshot = D_800A2968; break;
-    case 2: snapshot = D_800A296C; break;
-    case 3: snapshot = D_800A2970; break;
+    case 0: snapshot = gFreeFirstSnapshotSource; break;
+    case 1: snapshot = gFreeSecondSnapshotSource; break;
+    case 2: snapshot = gFreeFirstSnapshot; break;
+    case 3: snapshot = gFreeSecondSnapshot; break;
     }
 
     /* Both archives keep a relocation header in word zero. */
@@ -16440,7 +16632,7 @@ void func_80064D78(void *allocation, void *parent, int player, int special)
     ((BpAnimationState *)allocation)->pmd = (unsigned long *)snapshot;
     ((BpAnimationState *)allocation)->coordinate_indices = coordinate_indices;
     ((BpAnimationState *)allocation)->word_4e4 = 0;
-    func_80095024(allocation,
+    FreeInitializeAnimationObjects(allocation,
                   ((BpAnimationState *)allocation)->object_buffer,
                   ((BpAnimationState *)allocation)->coordinates,
                   ((BpAnimationState *)allocation)->parameters,
@@ -16454,7 +16646,7 @@ void func_80064D78(void *allocation, void *parent, int player, int special)
         ((BpAnimationState *)allocation)->animations[i].frames =
             &((BpAnimationState *)allocation)->animations[i].header->first_frame;
     }
-    func_80064F70(allocation, parent, 1, offset, extent);
+    FreeInitializeAnimationPose(allocation, parent, 1, offset, extent);
 }
 
 // FUNCTION: FREE.BIN:0x800651EC
@@ -16932,9 +17124,9 @@ void func_8006C1E4(GsOT *ot, void *entry, void *state, int changing, int duratio
     int *timer = state;
     int paused = changing;
     GsOT_TAG *tag = ot->org + 3;
-    int index = D_800A3BEC;
-    SPRT *sprite = &D_800A39F0[index].sprite;
-    int height = D_800A39F0[index].height;
+    int index = gFreeHudFont;
+    SPRT *sprite = &gFreeFonts[index].sprite;
+    int height = gFreeFonts[index].height;
     unsigned char saved_r = sprite->r0;
     unsigned char saved_g = sprite->g0;
     unsigned char saved_b = sprite->b0;
@@ -16948,9 +17140,9 @@ void func_8006C1E4(GsOT *ot, void *entry, void *state, int changing, int duratio
         else intensity = (duration - *timer) * 10;
         if ((short)intensity > 128) intensity = 128;
         if ((short)intensity < 0) intensity = 0;
-        func_800942C8(D_800A3BEC, -1, 128, 128, 128);
+        FreeSetFontStyle(gFreeHudFont, -1, 128, 128, 128);
         for (i = 0; i < 2; i++) {
-            widths[i] = func_8006C5DC(score, lines[i], i);
+            widths[i] = FreeFormatTrickName(score, lines[i], i);
         }
         if (widths[0] + widths[1] >= 34) {
             count = 2;
@@ -16973,7 +17165,7 @@ void func_8006C1E4(GsOT *ot, void *entry, void *state, int changing, int duratio
             sprite->r0 = intensity;
             sprite->g0 = intensity;
             sprite->b0 = intensity;
-            func_80093F0C(ot->org + 3, D_800A3BEC, lines[i], x, y, 0);
+            FreeDrawTextAt(ot->org + 3, gFreeHudFont, lines[i], x, y, 0);
             SetTile(&tile);
             tile.code |= 2;
             SetDrawMode(&mode, 0, 0, GetTPage(0, 2, 0, 0), 0);
@@ -16984,13 +17176,13 @@ void func_8006C1E4(GsOT *ot, void *entry, void *state, int changing, int duratio
             tile.r0 = intensity;
             tile.g0 = intensity;
             tile.b0 = intensity;
-            *(TILE *)D_80058ACC = tile;
-            ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-            tag->p = (unsigned long)D_80058ACC;
-            D_80058ACC += sizeof(TILE);
-            func_80094DF4(tag, &mode);
+            *(TILE *)gPacketCursor = tile;
+            ((GsOT_TAG *)gPacketCursor)->p = tag->p;
+            tag->p = (unsigned long)gPacketCursor;
+            gPacketCursor += sizeof(TILE);
+            FreeAppendDrawModeCopy(tag, &mode);
         }
-        func_800942C8(D_800A3BEC, 0, saved_r, saved_g, saved_b);
+        FreeSetFontStyle(gFreeHudFont, 0, saved_r, saved_g, saved_b);
         if (!paused) {
             if (*timer < duration) (*timer)++;
             else *timer = -1;
@@ -17038,10 +17230,10 @@ void func_8006CB5C(GsOT *incoming_ot, void *incoming_times, int count, FreeScore
             for (i = 0; i < entry_count; i++) {
                 total += entries[i].score;
             }
-            total = func_8005F61C(D_800A3C14[10], total, times[checkpoint] - times[0], penalty);
+            total = FreeCalculateRunScore(gFreeSelection[10], total, times[checkpoint] - times[0], penalty);
             break;
         }
-        func_800786DC(ot, base + x - 8, y - 31, total, -1);
+        FreeDrawScoreDigits(ot, base + x - 8, y - 31, total, -1);
         func_80076A04(ot, base + x, y - 44, mode);
         break;
     default:
@@ -17055,7 +17247,7 @@ void func_8006CB5C(GsOT *incoming_ot, void *incoming_times, int count, FreeScore
             } else if (i < checkpoint) {
                 func_8007856C(ot, column, row, times[i + 1] - times[i]);
             } else {
-                func_80093F0C(ot->org + 3, D_800A3BE0, D_800A2A08, column, row, 0);
+                FreeDrawTextAt(ot->org + 3, gFreeDigitFont, gFreeHudTimeText, column, row, 0);
             }
             row += 9;
             i++;
@@ -17063,7 +17255,7 @@ void func_8006CB5C(GsOT *incoming_ot, void *incoming_times, int count, FreeScore
         for (i = 0; i < entry_count; i++) {
             total += entries[i].score;
         }
-        func_800786DC(ot, base, -31, total, 0);
+        FreeDrawScoreDigits(ot, base, -31, total, 0);
         func_80076A04(ot, base, -31, mode);
         break;
     }
@@ -17073,8 +17265,8 @@ void func_8006CB5C(GsOT *incoming_ot, void *incoming_times, int count, FreeScore
         if (checkpoint < 0) {
             checkpoint = 0;
         }
-        func_80078AF8(ot, 76, -83, D_800A39B8[3], D_800A39B8[checkpoint], D_800A39B8[12]);
-        func_80076C9C(ot, count);
+        FreeDrawTimeComparison(ot, 76, -83, gFreeTargetCheckpointTimes[3], gFreeTargetCheckpointTimes[checkpoint], gFreeTargetCheckpointTimes[12]);
+        FreeDrawModeIcon(ot, count);
     }
 }
 
@@ -17088,7 +17280,7 @@ void func_8006CE9C(GsOT *ot, void *state_data, int frozen, int value)
         ++frame;
     }
     frame %= 48;
-    func_80078BE8(ot, -152, 88, value, frame / 6);
+    FreeDrawAnimatedDigits(ot, -152, 88, value, frame / 6);
     *state = frame;
 }
 
@@ -17107,9 +17299,9 @@ void func_8006CF2C(GsOT *ot, void *state, int different, int value, int directio
             clamped = -1;
         }
         sprintf(text, D_80096C70, value);
-        func_800942C8(D_800A3BEC, 0, 96, 96, 0);
-        func_80093F0C(&ot->org[3], D_800A3BEC, text, x, y, 0);
-        func_800942C8(D_800A3BEC, 0, 128, 128, 128);
+        FreeSetFontStyle(gFreeHudFont, 0, 96, 96, 0);
+        FreeDrawTextAt(&ot->org[3], gFreeHudFont, text, x, y, 0);
+        FreeSetFontStyle(gFreeHudFont, 0, 128, 128, 128);
     } else {
         *(int *)state = 0;
     }
@@ -17157,7 +17349,7 @@ void func_8006D294(FreeSurfaceMotionPlayer *motion)
     velocity_heading = ratan2(player->velocity.vx, player->velocity.vz);
     buttons = player->surface.kind;
     previous_buttons = player->previous.kind;
-    func_80072918();
+    FreeClearCollisionCache();
     start = 0;
     end = 0;
     previous = &player->previous;
@@ -17170,11 +17362,11 @@ void func_8006D294(FreeSurfaceMotionPlayer *motion)
             goto update;
         difference = previous->surface;
         direction = 0;
-        if (direction < D_800A2A24) {
+        if (direction < gFreeCoursePointListCount) {
             do {
-                if (D_800A2A28[direction]->index <= difference &&
-                    difference <= D_800A2A28[direction][D_800A2A30[direction] - 1].index) {
-                    result = func_8006DB88((FreeObject *)player, D_800A2A28[direction],
+                if (gFreeCoursePointLists[direction]->index <= difference &&
+                    difference <= gFreeCoursePointLists[direction][gFreeCoursePointCounts[direction] - 1].index) {
+                    result = FreeFindCourseSegment((FreeObject *)player, gFreeCoursePointLists[direction],
                                            (VECTOR *)&previous->x, direction, difference);
                     if (result >= 0) {
                         player->rail_list = direction;
@@ -17183,13 +17375,13 @@ void func_8006D294(FreeSurfaceMotionPlayer *motion)
                     }
                 }
                 direction++;
-            } while (direction < D_800A2A24);
+            } while (direction < gFreeCoursePointListCount);
         }
-        if (direction >= D_800A2A24)
+        if (direction >= gFreeCoursePointListCount)
             goto update;
 
-        start = &D_800A2A28[player->rail_list][player->rail_point].position;
-        end = &D_800A2A28[player->rail_list][player->rail_point + 1].position;
+        start = &gFreeCoursePointLists[player->rail_list][player->rail_point].position;
+        end = &gFreeCoursePointLists[player->rail_list][player->rail_point + 1].position;
         angle = ratan2(end->vx - start->vx, end->vz - start->vz);
         difference = (angle - velocity_heading) << 20 >> 20;
         direction = 1;
@@ -17202,14 +17394,14 @@ void func_8006D294(FreeSurfaceMotionPlayer *motion)
         difference = difference < 0 ? -difference : difference;
         magnitude = difference > 0x400 ? 0x800 - difference : difference;
         if (magnitude >= 0x155) {
-            state = func_80070EE8(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+            state = FreeProjectOntoSegment(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
         } else if (player->rail_button == 0) {
             pressed = (buttons ^ previous_buttons) & buttons;
-            if ((pressed & D_8009DE36) || (pressed & D_8009DE32)) {
-                state = func_80070EE8(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+            if ((pressed & gFreeL1Mask) || (pressed & gFreeR1Mask)) {
+                state = FreeProjectOntoSegment(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
                 if (state == 3) {
                     state = 1;
-                    if (pressed & D_8009DE36) {
+                    if (pressed & gFreeL1Mask) {
                         player->rail_button = 1;
                     } else {
                         state = 2;
@@ -17223,8 +17415,8 @@ void func_8006D294(FreeSurfaceMotionPlayer *motion)
         player->rail_timer = 0;
         player->rail_balance = direction;
     } else {
-        start = &D_800A2A28[player->rail_list][player->rail_point].position;
-        end = &D_800A2A28[player->rail_list][player->rail_point + 1].position;
+        start = &gFreeCoursePointLists[player->rail_list][player->rail_point].position;
+        end = &gFreeCoursePointLists[player->rail_list][player->rail_point + 1].position;
         angle = ratan2(end->vx - start->vx, end->vz - start->vz);
     }
 
@@ -17249,23 +17441,23 @@ update:
                 if (direction < 0) difference -= 2;
                 else difference += 2;
             }
-            if (buttons & D_8009DE20) {
+            if (buttons & gFreeLeftMask) {
                 difference--;
                 if (direction >= 0) goto balance_left;
                 direction += difference;
                 goto balance_done;
             }
-            if (buttons & D_8009DE22) {
+            if (buttons & gFreeRightMask) {
                 difference++;
                 if (direction <= 0) goto balance_right;
                 direction += difference;
                 goto balance_done;
             }
             if (difference == 0) {
-                if (previous_buttons & D_8009DE20) {
+                if (previous_buttons & gFreeLeftMask) {
 balance_left:
                     difference = -1;
-                } else if (previous_buttons & D_8009DE22) {
+                } else if (previous_buttons & gFreeRightMask) {
 balance_right:
                     difference = 1;
                 }
@@ -17277,14 +17469,14 @@ balance_done:
 
         position = (VECTOR *)&surface->x;
         player->rail_heading = angle;
-        difference = func_80071144(start, end, position, position, speed);
+        difference = FreeComputeProjectedHeading(start, end, position, position, speed);
         player->speed = speed;
         player->velocity.vx = (speed >> 6) * (rsin(difference) >> 6);
         player->velocity.vz = (speed >> 6) * (rcos(difference) >> 6);
 
-        func_80070320(position, surface->surface, surface, 0);
+        FreeFindConnectedSurface(position, surface->surface, surface, 0);
         if (surface->surface >= 0) {
-            difference = func_80070320(position, surface->surface, alternate, 1);
+            difference = FreeFindConnectedSurface(position, surface->surface, alternate, 1);
             if (alternate->surface >= 0) {
                 if (surface->mode != 0) {
                     direction = player->acceleration.vy;
@@ -17323,7 +17515,7 @@ balance_done:
         }
 
         if (surface->x == end->vx && surface->z == end->vz) {
-            if (surface->mode == 0 && player->rail_point < D_800A2A30[player->rail_list] - 2) {
+            if (surface->mode == 0 && player->rail_point < gFreeCoursePointCounts[player->rail_list] - 2) {
                 player->rail_point++;
             } else {
                 state = 0;
@@ -17355,7 +17547,7 @@ normal:
 
     player->previous_contact = player->contact;
     player->surface.surface = surface->surface;
-    player->entry = D_800A39A0 + surface->surface;
+    player->entry = gFreeRenderEntries + surface->surface;
     player->related[0] = player->entry->related[0];
     player->related[1] = player->entry->related[1];
     player->related[2] = player->entry->related[2];
@@ -17436,10 +17628,10 @@ int func_8006DC98(FreeRailPlayer *player, int high_clearance)
     new_position.vx = old_position.vx + original.vx;
     new_position.vy = old_position.vy + original.vy;
     new_position.vz = old_position.vz + original.vz;
-    height = func_80070320(&new_position, player->previous.surface, current, 0);
+    height = FreeFindConnectedSurface(&new_position, player->previous.surface, current, 0);
     value = -1;
     if (player->surface.surface < 0) {
-        func_8006F8C4((FreeObject *)player, &old_position, &new_position, player->previous.surface, 0);
+        FreeCheckEntryCollision((FreeObject *)player, &old_position, &new_position, player->previous.surface, 0);
         *current = player->previous;
         value = 0;
     }
@@ -17450,8 +17642,8 @@ int func_8006DC98(FreeRailPlayer *player, int high_clearance)
     if (height < new_position.vy) {
         contact = -1;
         current->y += (height - new_position.vy) / 4;
-        func_80070414(current, &new_position);
-        height = func_80070320(&new_position, current->surface, current, 0);
+        FreeGetSurfacePosition(current, &new_position);
+        height = FreeFindConnectedSurface(&new_position, current->surface, current, 0);
         if (current->surface < 0) {
             height = previous_height;
             if (new_position.vy <= height) {
@@ -17496,7 +17688,7 @@ int func_8006DC98(FreeRailPlayer *player, int high_clearance)
         }
     }
     if (contact != -2) {
-        value = func_80070C9C((FreeObject *)player, previous, current);
+        value = FreeCheckSurfaceTransition((FreeObject *)player, previous, current);
     } else {
         value = 0;
     }
@@ -17523,7 +17715,7 @@ int func_8006DC98(FreeRailPlayer *player, int high_clearance)
             short *x = (short *)((unsigned long)z - sizeof(short));
             FreeRenderEntry *saved = player->entry;
 
-            player->entry = &D_800A39A0[entry_index];
+            player->entry = &gFreeRenderEntries[entry_index];
             do {
                 from = *source;
                 from.vx += *x;
@@ -17556,7 +17748,7 @@ int func_8006DC98(FreeRailPlayer *player, int high_clearance)
             short *x = (short *)((unsigned long)z - sizeof(short));
             FreeRenderEntry *saved = player->entry;
 
-            player->entry = &D_800A39A0[entry_index];
+            player->entry = &gFreeRenderEntries[entry_index];
             do {
                 from = *source;
                 from.vx += *x;
@@ -17670,7 +17862,7 @@ int func_8006DC98(FreeRailPlayer *player, int high_clearance)
     func_80071AD0(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
     if (previous->surface != current->surface) {
         player->surface.surface = current->surface;
-        player->entry = &D_800A39A0[current->surface];
+        player->entry = &gFreeRenderEntries[current->surface];
         player->related[0] = player->entry->related[0];
         player->related[1] = player->entry->related[1];
         player->related[2] = player->entry->related[2];
@@ -17705,7 +17897,7 @@ int func_8006E9B8(VECTOR *position, int surface_index, FreeSurfaceMotionState *s
     int hit;
 
     world = *position;
-    entry = (FreeSceneModelView *)D_800A39A0 + surface_index;
+    entry = (FreeSceneModelView *)gFreeRenderEntries + surface_index;
     normal = surface->normal;
     vertices = &surface->offset;
     if (alternate == 0) {
@@ -18170,30 +18362,30 @@ int func_80071598(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height)
     } else {
         ratan2((short)dx, (short)dz);
     }
-    distance = func_80093604(movement.vx, movement.vz) * 108000 / 170500;
-    if (distance < D_800A2A4C && kind <= 0) D_800A2A4C = distance;
+    distance = FreeGetFixedPlanarLength(movement.vx, movement.vz) * 108000 / 170500;
+    if (distance < gFreeCollisionState && kind <= 0) gFreeCollisionState = distance;
     for (i = 0; i < count; i++) {
-        edge = &D_800A2A3C[indices[i]];
-        if (D_800983E0 != -1) {
-            a = &D_800A2A38[edge->first];
-            b = &D_800A2A38[edge->second];
+        edge = &gFreeCourseEdges[indices[i]];
+        if (gFreeCourseEffectIndex != -1) {
+            a = &gFreeCourseVertices[edge->first];
+            b = &gFreeCourseVertices[edge->second];
         } else {
-            a = &D_800A2A38[edge->second];
-            b = &D_800A2A38[edge->first];
+            a = &gFreeCourseVertices[edge->second];
+            b = &gFreeCourseVertices[edge->first];
         }
         surface = edge->surface;
         if (result == 0 && edge->first == edge->second) {
             if (control->cooldown == 0 || control->last_edge != indices[i]) {
                 hit = edge->first;
-                for (j = 0; j < D_800A2A5C; j++) {
-                    if (hit == D_800A2A60[j]) break;
+                for (j = 0; j < gFreeCollisionCacheCount; j++) {
+                    if (hit == gFreeCollisionCache[j]) break;
                 }
-                if (j < D_800A2A5C) continue;
+                if (j < gFreeCollisionCacheCount) continue;
                 first.vx = a->x;
                 first.vy = height;
                 first.vz = a->z;
-                hit = func_800721EC((FreeObject *)player, start, end, &first, surface);
-                D_800A2A60[D_800A2A5C++] = edge->first;
+                hit = FreeMeasureSegmentOffset((FreeObject *)player, start, end, &first, surface);
+                gFreeCollisionCache[gFreeCollisionCacheCount++] = edge->first;
                 if (hit != 0) {
                     control->cooldown = 300;
                     control->last_edge = indices[i];
@@ -18213,7 +18405,7 @@ int func_80071598(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height)
             second.vx = b->x;
             second.vy = 0;
             second.vz = b->z;
-            hit = func_80072AAC(&first, &second, start, end, &intersection);
+            hit = FreeIntersectWorldEdges(&first, &second, start, end, &intersection);
             if (hit != -1 && (hit != -2 || surface != 17)) break;
             limit = 0;
             switch (surface) {
@@ -18247,7 +18439,7 @@ int func_80071598(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height)
                 first.vz = second.vz - first.vz;
                 edge_vector.vx = first.vx;
                 edge_vector.vz = first.vz;
-                func_80073A08((FreeObject *)player, &movement, &edge_vector, surface);
+                FreeDeflectPlayerVelocity((FreeObject *)player, &movement, &edge_vector, surface);
                 result = surface;
                 break;
             case 18: saved_mode = -1; break;
@@ -18258,7 +18450,7 @@ int func_80071598(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height)
     if (result == 0) {
         player->crossing = crossing;
         player->saved_mode = saved_mode;
-        if (D_800A2A48 != 0 && kind <= 0) D_800A2A48--;
+        if (gFreeCollisionCooldown != 0 && kind <= 0) gFreeCollisionCooldown--;
     }
     return result;
 }
@@ -18292,13 +18484,13 @@ void func_80071AD0(FreeRailPlayer *rail, VECTOR *previous, VECTOR *position)
     controls = &player->controls;
 
     for (edge_index = 0; edge_index < count; edge_index++) {
-        edge = D_800A2A3C + entries[edge_index];
-        if (D_800983E0 != -1) {
-            first = D_800A2A38 + edge->first;
-            second = D_800A2A38 + edge->second;
+        edge = gFreeCourseEdges + entries[edge_index];
+        if (gFreeCourseEffectIndex != -1) {
+            first = gFreeCourseVertices + edge->first;
+            second = gFreeCourseVertices + edge->second;
         } else {
-            first = D_800A2A38 + edge->second;
-            second = D_800A2A38 + edge->first;
+            first = gFreeCourseVertices + edge->second;
+            second = gFreeCourseVertices + edge->first;
         }
 
         kind = edge->surface;
@@ -18314,7 +18506,7 @@ void func_80071AD0(FreeRailPlayer *rail, VECTOR *previous, VECTOR *position)
             b.vy = 0;
             b.vz = second->z;
 
-            hit = func_80072AAC(&a, &b, previous, position, &result);
+            hit = FreeIntersectWorldEdges(&a, &b, previous, position, &result);
             if (hit == -1) {
                 switch (kind) {
                 case 0x31:
@@ -18340,14 +18532,14 @@ void func_80071AD0(FreeRailPlayer *rail, VECTOR *previous, VECTOR *position)
                             player->blocked = -1;
                         } else {
                             slot = player->used++;
-                            func_80075720(&player->entries[slot]);
+                            FreeResetRunScore(&player->entries[slot]);
                             ((BpRunScore *)player->entries)[slot].score.origin_x = previous->vx;
                             ((BpRunScore *)player->entries)[slot].score.origin_z = previous->vz;
                             ((BpRunScore *)player->entries)[slot].score.unknown_26 = 0;
                             player->timer_a = 0;
                             player->timer_b = 0;
                             if (secondary_view == 0 && volume != 0 && controls->disabled == 0)
-                                func_8006A9FC(10);
+                                FreeQueueAvailableVoice(10);
                         }
                     }
 
@@ -18366,7 +18558,7 @@ void func_80071AD0(FreeRailPlayer *rail, VECTOR *previous, VECTOR *position)
                     break;
                 case 0x37:
                     if (secondary_view > 0) break;
-                    switch (D_800A3C14[10]) {
+                    switch (gFreeSelection[10]) {
                     case 2:
                         /* Count distinct edges and signal completion on the fifth. */
                         if (history->collected_count < 5) {
@@ -18380,10 +18572,10 @@ void func_80071AD0(FreeRailPlayer *rail, VECTOR *previous, VECTOR *position)
                             }
                             if (secondary_view == 0 && volume != 0) {
                                 if (history->collected_count == 5) {
-                                    D_80047D14 = one;
+                                    gSavePending = one;
                                     D_800A39D4->values[2] = -1;
                                     D_800A39D4->values[3] = -1;
-                                    func_8006A9FC(0x1a);
+                                    FreeQueueAvailableVoice(0x1a);
                                 }
                                 index = 0x20;
                                 break;
@@ -18402,24 +18594,24 @@ void func_80071AD0(FreeRailPlayer *rail, VECTOR *previous, VECTOR *position)
                         break;
                     }
                     if (index >= 0) {
-                        func_80016860(index, player->spawn_flags);
+                        QueueSample(index, player->spawn_flags);
                         continue;
                     }
                     break;
                 case 0x35:
                     if (secondary_view > 0) break;
-                    D_800A2A50 = -1;
-                    D_800A2A4C = 0x1000;
+                    gFreeLastCollisionIndex = -1;
+                    gFreeCollisionState = 0x1000;
                     continue;
                 case 0x36:
                     if (secondary_view == 0 && volume != 0) {
-                        if (D_800A2A58[D_800A2A54].value < D_800A2A4C &&
-                            D_800A2A50 != 0 && D_800A2A58[D_800A2A54].active != 0)
-                            func_8006A9FC(D_800A2A58[D_800A2A54].unknown_02);
-                        D_800A2A58[D_800A2A54].active = 0;
-                        D_800A2A54++;
-                        if (D_800A2A54 > 1) {
-                            D_800A2A54 = one;
+                        if (gFreeCourseStatus[gFreeCollisionFlags].value < gFreeCollisionState &&
+                            gFreeLastCollisionIndex != 0 && gFreeCourseStatus[gFreeCollisionFlags].active != 0)
+                            FreeQueueAvailableVoice(gFreeCourseStatus[gFreeCollisionFlags].unknown_02);
+                        gFreeCourseStatus[gFreeCollisionFlags].active = 0;
+                        gFreeCollisionFlags++;
+                        if (gFreeCollisionFlags > 1) {
+                            gFreeCollisionFlags = one;
                             continue;
                         }
                     }
@@ -18438,18 +18630,18 @@ void func_80071AD0(FreeRailPlayer *rail, VECTOR *previous, VECTOR *position)
                     break;
                 case 0x36:
                     if (secondary_view <= 0) {
-                        D_800A2A54--;
-                        if (D_800A2A54 < 0) {
-                            D_800A2A54 = 0;
+                        gFreeCollisionFlags--;
+                        if (gFreeCollisionFlags < 0) {
+                            gFreeCollisionFlags = 0;
                             continue;
                         }
                     }
                     break;
                 case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
-                    player->contact_a = D_800A3BD8;
+                    player->contact_a = gFreeFirstCourseTrigger;
                     break;
                 case 0x21: case 0x22: case 0x23: case 0x24:
-                    player->contact_b = D_800A3BE8;
+                    player->contact_b = gFreeSecondCourseTrigger;
                     break;
                 }
             }
@@ -18458,10 +18650,10 @@ void func_80071AD0(FreeRailPlayer *rail, VECTOR *previous, VECTOR *position)
     }
 
     if (player->motion.mode == 0) {
-        player->surface_result = func_80066A3C(&player->parameters.kind, player->surface);
+        player->surface_result = FreeApplyRiderTuning(&player->parameters.kind, player->surface);
     }
-    if (D_800A2A48 != 0 && secondary_view <= 0)
-        D_800A2A48--;
+    if (gFreeCollisionCooldown != 0 && secondary_view <= 0)
+        gFreeCollisionCooldown--;
 }
 
 // FUNCTION: FREE.BIN:0x800730A0
@@ -18539,7 +18731,7 @@ void func_800730A0(FreeObject *object, SVECTOR *movement, SVECTOR *edge, int sur
     switch (surface) {
     case 5: case 7: case 29: case 34: case 35:
         group = 1;
-        if (D_800A3C14[10] == 5) {
+        if (gFreeSelection[10] == 5) {
             sample = 30;
             break;
         }
@@ -18569,17 +18761,17 @@ normal_impact:
         break;
     }
 
-    if (sample >= 0 && D_800A2A48 == 0) {
+    if (sample >= 0 && gFreeCollisionCooldown == 0) {
         if (secondary == 0 && surface_mode != 3) {
-            func_80016860(sample, player->flags);
-            D_800A2A48 = 15;
+            QueueSample(sample, player->flags);
+            gFreeCollisionCooldown = 15;
         }
         sample = -1;
     }
 
     impact_speed = (magnitude * 36 / 10) * 17 / 0xB000;
     degrees = scratch * 90 / 1024;
-    effective_angle = D_800A3BC8;
+    effective_angle = gFreePlayerHeading;
     if (effective_angle == 0) {
         effective_angle = degrees;
     }
@@ -18690,7 +18882,7 @@ normal_impact:
             }
         }
         if (player->flags != 0) {
-            func_80016860(7, player->flags);
+            QueueSample(7, player->flags);
         }
         scratch = 35;
         break;
@@ -18704,7 +18896,7 @@ normal_impact:
             }
         }
         if (player->flags != 0) {
-            func_80016860(8, player->flags);
+            QueueSample(8, player->flags);
         }
         break;
     case 5:
@@ -18717,7 +18909,7 @@ normal_impact:
             }
         }
         if (player->flags != 0) {
-            func_80016860(8, player->flags);
+            QueueSample(8, player->flags);
         }
         break;
     case 0:
@@ -18725,7 +18917,7 @@ normal_impact:
         break;
     }
     if (secondary == 0 && volume != 0 && surface_mode != 3 && scratch >= 0) {
-        func_8006AA40(scratch, variant);
+        FreeQueuePlayerVoice(scratch, variant);
     }
 
     response->turning = 0;
@@ -18751,12 +18943,12 @@ normal_impact:
         player->speed = magnitude;
     } while (0);
 
-    if (sample >= 0 && D_800A2A48 == 0 && secondary == 0 && surface_mode != 3) {
-        func_80016860(sample, player->flags);
-        D_800A2A48 = 15;
+    if (sample >= 0 && gFreeCollisionCooldown == 0 && secondary == 0 && surface_mode != 3) {
+        QueueSample(sample, player->flags);
+        gFreeCollisionCooldown = 15;
     }
     if (secondary <= 0) {
-        D_800A2A50 = 0;
+        gFreeLastCollisionIndex = 0;
     }
     response->state = -1;
 }
@@ -18781,7 +18973,7 @@ int func_8007439C(FreeResultPlayer *first, FreeResultPlayer *second)
     int value;
 
     airborne = &first->airborne;
-    switch (D_800A3C14[10]) {
+    switch (gFreeSelection[10]) {
     case 10:
     case 11:
         if (first->turning != 0) extent = -1;
@@ -18792,8 +18984,8 @@ int func_8007439C(FreeResultPlayer *first, FreeResultPlayer *second)
     }
     for (i = 0; i < 2; i++) {
         FreeResultPlayer *player;
-        value = ((FreeResultPlayer *)D_800A39C8[i])->spawn->index;
-        player = (FreeResultPlayer *)D_800A39C8[i];
+        value = ((FreeResultPlayer *)gFreePlayers[i])->spawn->index;
+        player = (FreeResultPlayer *)gFreePlayers[i];
         player->flag = 0;
         player->reset_7cc = 0;
         switch (value) {
@@ -18837,19 +19029,19 @@ int func_8007439C(FreeResultPlayer *first, FreeResultPlayer *second)
         }
     }
     first->timer = 0;
-    func_80015C8C(1486, 0x100000, sound, volume);
-    func_8006A9FC(19);
+    PlayPitchedSample(1486, 0x100000, sound, volume);
+    FreeQueueAvailableVoice(19);
     frames = 0;
     first->duration = 0;
     first->state = 0;
     D_800A3C48 = 0;
     held = 0;
     for (;;) {
-        func_8005B98C();
+        FreeBeginRenderFrame();
         previous = held;
-        held = func_8007621C();
-        other = func_800762D0(held);
-        func_8005BAE4(D_800A3BC4, D_800A3C48);
+        held = FreeReadBothControllers();
+        other = FreeIgnoreButtons(held);
+        FreeDrawAdditiveFade(gFreeActiveOrderingTable, D_800A3C48);
         if (countdown != 0) {
             if (wait != 0) {
                 wait--;
@@ -18858,8 +19050,8 @@ int func_8007439C(FreeResultPlayer *first, FreeResultPlayer *second)
             } else {
                 if (*airborne == 0) {
                     countdown--;
-                    held = D_8009DE20 | D_8009DE28;
-                } else held = D_8009DE28;
+                    held = gFreeLeftMask | gFreeSquareMask;
+                } else held = gFreeSquareMask;
                 other = held;
             }
             first->buttons = held;
@@ -18867,24 +19059,24 @@ int func_8007439C(FreeResultPlayer *first, FreeResultPlayer *second)
             func_80066DF0(first, 0, 0);
             if (second != 0) func_80066DF0(second, 0, 0);
             do {
-                if (countdown == 0) func_8006AA40(sample, D_800A3C14[0]);
+                if (countdown == 0) FreeQueuePlayerVoice(sample, gFreeSelection[0]);
             } while (0);
         } else {
             for (i = 0; i < 2; i++) {
                 FreeResultAnimation *anim = &animations[i];
-                FreeResultPlayer *player = (FreeResultPlayer *)D_800A39C8[i];
+                FreeResultPlayer *player = (FreeResultPlayer *)gFreePlayers[i];
                 if (player->animation == anim->ids[0] && player->animation_frame == -1) {
                     anim->index = 1;
                     anim->mode = 2;
                 }
-                func_8007403C((FreeTransitionPlayer *)D_800A39C8[i],
+                FreeStepPlayerSequence((FreeTransitionPlayer *)gFreePlayers[i],
                               anim->ids[anim->index], anim->mode, 0);
             }
         }
-        func_8005F548(2, -1);
-        func_8005EA50((FreePlayerHeadingView *)first, first->render_value);
-        func_8005D4BC(5, 5, -1);
-        if (((held ^ previous) & held & D_8009DE3A) != 0)
+        FreeInitializePlayerHud(2, -1);
+        FreeUpdatePlayerSound((FreePlayerHeadingView *)first, first->render_value);
+        FreeRenderGameplayFrame(5, 5, -1);
+        if (((held ^ previous) & held & gFreeStartMask) != 0)
             frames = frames < 180 ? 180 : frames;
         if (D_800A3C48 == 255) break;
         if (frames >= 180) {
@@ -18893,7 +19085,7 @@ int func_8007439C(FreeResultPlayer *first, FreeResultPlayer *second)
             D_800A3C48 = value;
         }
         if (D_800A3C48 != 0 && volume != 0) {
-            func_80015D84(0x100000, volume);
+            SetVoiceVolume(0x100000, volume);
             volume -= 3;
             if (volume < 0) volume = 0;
         }
@@ -18910,17 +19102,17 @@ static __inline__ void free_draw_menu_highlight(GsOT *ot, short x, short y,
     TILE tile;
     DR_MODE mode;
 
-    if (D_800987EC) {
-        D_800987EE += 10;
-        if (D_800987EE > 255) {
-            D_800987EE = 255;
-            D_800987EC = 0;
+    if (gFreeOverlayPanelEnabled) {
+        gFreeOverlayPanelPhase += 10;
+        if (gFreeOverlayPanelPhase > 255) {
+            gFreeOverlayPanelPhase = 255;
+            gFreeOverlayPanelEnabled = 0;
         }
     } else {
-        D_800987EE -= 10;
-        if (D_800987EE < 0) {
-            D_800987EE = 0;
-            D_800987EC = -1;
+        gFreeOverlayPanelPhase -= 10;
+        if (gFreeOverlayPanelPhase < 0) {
+            gFreeOverlayPanelPhase = 0;
+            gFreeOverlayPanelEnabled = -1;
         }
     }
 
@@ -18931,16 +19123,16 @@ static __inline__ void free_draw_menu_highlight(GsOT *ot, short x, short y,
     tile.w = width;
     tile.h = height;
     tile.code |= 2;
-    tile.r0 = D_800987EE;
-    tile.g0 = D_800987EE;
-    tile.b0 = D_800987EE;
-    *(TILE *)D_80058ACC = tile;
-    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
-    ot->org->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(TILE);
+    tile.r0 = gFreeOverlayPanelPhase;
+    tile.g0 = gFreeOverlayPanelPhase;
+    tile.b0 = gFreeOverlayPanelPhase;
+    *(TILE *)gPacketCursor = tile;
+    ((GsOT_TAG *)gPacketCursor)->p = ot->org->p;
+    ot->org->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(TILE);
 
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    func_80094DF4(ot->org, &mode);
+    FreeAppendDrawModeCopy(ot->org, &mode);
 }
 
 int func_80074F04(GsOT *ot, char **items, unsigned short count, short x,
@@ -18954,69 +19146,69 @@ int func_80074F04(GsOT *ot, char **items, unsigned short count, short x,
     int row_offset;
     unsigned int pressed;
 
-    width = D_800A39F0[D_800A3BEC].sprite.w * 32;
+    width = gFreeFonts[gFreeHudFont].sprite.w * 32;
     first_y = y;
-    height = D_800A39F0[D_800A3BEC].sprite.h;
+    height = gFreeFonts[gFreeHudFont].sprite.h;
 
-    if (items[D_800A2B60] == 0) {
+    if (items[gFreeTransitionCounter] == 0) {
         for (i = 0; i < (short)count; i++) {
             if (items[i] != 0) break;
         }
-        D_800A2B60 = i;
+        gFreeTransitionCounter = i;
     }
 
     pressed = (buttons ^ previous) & buttons;
     if (pressed & 0x40) {
-        result = D_800A2B60;
-        if (ot) func_80016860(0x12, 0x80);
+        result = gFreeTransitionCounter;
+        if (ot) QueueSample(0x12, 0x80);
     } else if (pressed & 0x8b0) {
         result = -2;
     } else {
         result = -1;
         if (pressed & 0x1000) {
-            if (ot) func_80016860(0x11, 0x80);
+            if (ot) QueueSample(0x11, 0x80);
             do {
-                D_800A2B60--;
-                if (D_800A2B60 < 0) D_800A2B60 = (short)count - 1;
-            } while (items[D_800A2B60] == 0);
+                gFreeTransitionCounter--;
+                if (gFreeTransitionCounter < 0) gFreeTransitionCounter = (short)count - 1;
+            } while (items[gFreeTransitionCounter] == 0);
         }
         if (((buttons ^ previous) & buttons) & 0x4000) {
-            if (ot) func_80016860(0x11, 0x80);
+            if (ot) QueueSample(0x11, 0x80);
             do {
-                D_800A2B60++;
-                if (D_800A2B60 == (short)count) D_800A2B60 = 0;
-            } while (items[D_800A2B60] == 0);
+                gFreeTransitionCounter++;
+                if (gFreeTransitionCounter == (short)count) gFreeTransitionCounter = 0;
+            } while (items[gFreeTransitionCounter] == 0);
         }
     }
 
-    if (items[D_800A2B60] == 0) {
+    if (items[gFreeTransitionCounter] == 0) {
         for (i = 0; i < (short)count; i++) {
             if (items[i] != 0) break;
         }
-        D_800A2B60 = i;
+        gFreeTransitionCounter = i;
     }
 
     if (ot) {
-        func_800942C8(D_800A3BEC, 0, 0x80, 0x80, 0x80);
+        FreeSetFontStyle(gFreeHudFont, 0, 0x80, 0x80, 0x80);
         row_offset = 0;
         for (i = 0; i < (short)count; i++) {
             if (items[i]) {
-                if (i == D_800A2B60) {
-                    func_800942C8(D_800A3BEC, 0, 0, 255, 0);
-                    func_80093FA0(ot->org + 3, D_800A3BEC, items[i],
+                if (i == gFreeTransitionCounter) {
+                    FreeSetFontStyle(gFreeHudFont, 0, 0, 255, 0);
+                    FreeDrawTextGrid(ot->org + 3, gFreeHudFont, items[i],
                                   x, first_y + row_offset, 0);
                     if (x < 0) {
                         short tile_x = -width / 2;
-                        int tile_y = (first_y + row_offset) * height - (D_80058E18 >> 1);
+                        int tile_y = (first_y + row_offset) * height - (gScreenHeight >> 1);
 
                         free_draw_menu_highlight(ot, tile_x, tile_y, width, height);
                     } else {
-                        func_80093FA0(ot->org + 3, D_800A3BEC, D_800972C4,
+                        FreeDrawTextGrid(ot->org + 3, gFreeHudFont, D_800972C4,
                                       x - 2, first_y + row_offset, 0);
                     }
-                    func_800942C8(D_800A3BEC, 0, 0x80, 0x80, 0x80);
+                    FreeSetFontStyle(gFreeHudFont, 0, 0x80, 0x80, 0x80);
                 } else {
-                    func_80093FA0(ot->org + 3, D_800A3BEC, items[i],
+                    FreeDrawTextGrid(ot->org + 3, gFreeHudFont, items[i],
                                   x, first_y + row_offset, 0);
                 }
                 row_offset++;
@@ -19051,28 +19243,28 @@ void func_80075964(FreeSpawnPlayerView *racer, int side)
 
     value = x * x;
     player->speed = SquareRoot12(value + z * z);
-    func_80061BF0((FreeSurfaceMotionPlayer *)player);
+    FreeApplySurfaceDisplacement((FreeSurfaceMotionPlayer *)player);
     /* The caller supplies two extra zero arguments after the braking mask. */
     ((void (*)(FreeSpeedPlayer *, int, int, int, int, int))func_80061FAC)(
         (FreeSpeedPlayer *)player, player->surfaces[1].mode, -1,
-        changed & ((unsigned int)D_8009DE26 << (side << 4)), 0, 0);
+        changed & ((unsigned int)gFreeCrossMask << (side << 4)), 0, 0);
     func_8006D294((FreeSurfaceMotionPlayer *)player);
     value = player->direction + 7;
     player->playback.animation.word_4e0 = value;
-    func_800667FC(&player->playback, value, 2, 0);
+    FreeStartAnimation(&player->playback, value, 2, 0);
 
     braking = &player->surfaces[1].mode;
     position = &player->surfaces[0].x;
     previous_position = &player->surfaces[1].x;
     switch (motion->value_02) {
     case 1:
-        func_800613B4((FreePitchMotionPlayer *)player, (int *)&player->saved_position);
+        FreeSetAlternatePlayerRelativeTranslation((FreePitchMotionPlayer *)player, (int *)&player->saved_position);
         break;
     case 5:
-        func_80061400((FreePitchMotionPlayer *)player, (int *)&player->saved_position);
+        FreeSetPlayerRelativeView((FreePitchMotionPlayer *)player, (int *)&player->saved_position);
         break;
     default:
-        func_80061368((FreePitchMotionPlayer *)player, (int *)&player->saved_position);
+        FreeSetPlayerRelativeTranslation((FreePitchMotionPlayer *)player, (int *)&player->saved_position);
         break;
     }
     ((FreeCameraModeView *)motion)->view.super->flg = 0;
@@ -19085,31 +19277,31 @@ void func_80075964(FreeSpawnPlayerView *racer, int side)
     }
 
     if (player->countdown == 0) {
-        func_80064484(player, player->direction);
+        FreeResetPlayerState(player, player->direction);
         func_80060244((FreeObject *)player, 4);
 
         /* Each course start occupies six halfwords, with a negative surface as sentinel. */
-        for (value = 0; D_800A2B68.entries[value * 6] >= 0; value++) {
-            if (player->saved_surface == D_800A2B68.entries[value * 6]) {
+        for (value = 0; gFreeCourseStartSelection.entries[value * 6] >= 0; value++) {
+            if (player->saved_surface == gFreeCourseStartSelection.entries[value * 6]) {
                 break;
             }
         }
-        entry = (short *)(value * 12 + (int)D_800A2B68.entries);
+        entry = (short *)(value * 12 + (int)gFreeCourseStartSelection.entries);
         selected = value;
         if (entry[0] >= 0) {
             start = entry[1];
             if (start < 0) start = player->saved_surface;
-            func_8006A788((FreeSpawnPlayerView *)player, start, entry[4], 0, entry[5]);
-            heading = *(short *)(value * 12 + (int)D_800A2B68.entries + 6);
+            FreePlacePlayerOnSurface((FreeSpawnPlayerView *)player, start, entry[4], 0, entry[5]);
+            heading = *(short *)(value * 12 + (int)gFreeCourseStartSelection.entries + 6);
             if (player->direction != 0) {
                 player->rotation.vy = heading + 0x800;
             } else {
                 player->rotation.vy = heading;
             }
-            player->start_mode = *(signed char *)(value * 12 + (int)D_800A2B68.entries + 4);
+            player->start_mode = *(signed char *)(value * 12 + (int)gFreeCourseStartSelection.entries + 4);
         } else {
             start = player->saved_surface;
-            func_8006A788((FreeSpawnPlayerView *)player, start, 0, 0, 0);
+            FreePlacePlayerOnSurface((FreeSpawnPlayerView *)player, start, 0, 0, 0);
         }
 
         player->playback.animation.word_4e4 = -1;
@@ -19118,10 +19310,10 @@ void func_80075964(FreeSpawnPlayerView *racer, int side)
         active = player->rotation.vy;
         if (player->direction != 0) active += 0x800;
         /* This call passes the full angle word. The callee stores its low half. */
-        ((void (*)(FreeSurfaceState *, int, int, int, int, int))func_800600B8)(
+        ((void (*)(FreeSurfaceState *, int, int, int, int, int))FreeInitializeMotionState)(
             motion, angle, active, position[0], position[1], position[2]);
         for (value = 0; value < 4; value++) {
-            func_80060D44((FreeObject *)player, 0, 0);
+            FreeUpdateTrackingPose((FreeObject *)player, 0, 0);
         }
 
         *braking = 0;
@@ -19133,8 +19325,8 @@ void func_80075964(FreeSpawnPlayerView *racer, int side)
                 player->entry_index++;
             }
         }
-        func_80075E90((FreeFramePlayer *)player, side, selected);
-        func_8007B250(player->effects);
+        FreeUpdateRespawnState((FreeFramePlayer *)player, side, selected);
+        FreeResetTrail(player->effects);
     } else {
         if (player->surfaces[0].mode == 0) {
             value = 1;
@@ -19142,7 +19334,7 @@ void func_80075964(FreeSpawnPlayerView *racer, int side)
             value = 1;
             if (player->surfaces[0].mode >= 0) value = player->surfaces[0].mode > 2;
         }
-        func_8007A8A0(player->effects, position[0] - previous_position[0],
+        FreeUpdateTrail(player->effects, position[0] - previous_position[0],
                      position[1] - previous_position[1], position[2] - previous_position[2], value);
         history = player->history_count;
         if (history < 7500) {
@@ -19161,59 +19353,59 @@ void func_80076A04(GsOT *ot, int x, int y, int selection)
     GsOT_TAG *tag = &ot->org[3];
 
     if (selection == 0) {
-        func_80094D70(tag, D_800A2BC0 + 9);
-        func_80094DF4(tag, D_800A2BC4 + 9);
-        func_80094D70(tag, D_800A2BC0 + 5);
-        func_80094DF4(tag, D_800A2BC4 + 5);
-        func_80094D70(tag, D_800A2BC0 + 6);
-        func_80094DF4(tag, D_800A2BC4 + 6);
-        func_80094D70(tag, D_800A2BC0 + 7);
-        func_80094DF4(tag, D_800A2BC4 + 7);
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 9);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 9);
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 5);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 5);
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 6);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 6);
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 7);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 7);
     }
     switch (selection) {
     case 0:
-        func_80094D70(tag, D_800A2BC0 + 10);
-        func_80094DF4(tag, D_800A2BC4 + 10);
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 10);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 10);
         break;
     case 5:
-        D_800A2BC0[9].x0 = x;
-        D_800A2BC0[9].y0 = y;
-        func_80094D70(tag, D_800A2BC0 + 9);
-        func_80094DF4(tag, D_800A2BC4 + 9);
+        gFreeHudSprites[9].x0 = x;
+        gFreeHudSprites[9].y0 = y;
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 9);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 9);
         y += 16;
-        D_800A2BC0[14].x0 = x;
-        D_800A2BC0[14].y0 = y;
-        func_80094D70(tag, D_800A2BC0 + 14);
-        func_80094DF4(tag, D_800A2BC4 + 14);
+        gFreeHudSprites[14].x0 = x;
+        gFreeHudSprites[14].y0 = y;
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 14);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 14);
         y += 16;
-        D_800A2BC0[15].x0 = x;
-        D_800A2BC0[15].y0 = y;
-        func_80094D70(tag, D_800A2BC0 + 15);
-        func_80094DF4(tag, D_800A2BC4 + 15);
+        gFreeHudSprites[15].x0 = x;
+        gFreeHudSprites[15].y0 = y;
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 15);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 15);
         break;
     case 3:
-        D_800A2BC0[10].x0 = x;
-        D_800A2BC0[10].y0 = y;
-        func_80094D70(tag, D_800A2BC0 + 10);
-        func_80094DF4(tag, D_800A2BC4 + 10);
+        gFreeHudSprites[10].x0 = x;
+        gFreeHudSprites[10].y0 = y;
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 10);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 10);
         break;
     case 4:
-        D_800A2BC0[12].x0 = x;
-        D_800A2BC0[12].y0 = y;
-        func_80094D70(tag, D_800A2BC0 + 12);
-        func_80094DF4(tag, D_800A2BC4 + 12);
+        gFreeHudSprites[12].x0 = x;
+        gFreeHudSprites[12].y0 = y;
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 12);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 12);
         break;
     case 2:
-        D_800A2BC0[11].x0 = x;
-        D_800A2BC0[11].y0 = y;
-        func_80094D70(tag, D_800A2BC0 + 11);
-        func_80094DF4(tag, D_800A2BC4 + 11);
+        gFreeHudSprites[11].x0 = x;
+        gFreeHudSprites[11].y0 = y;
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 11);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 11);
         break;
     default:
-        D_800A2BC0[9].x0 = x;
-        D_800A2BC0[9].y0 = y;
-        func_80094D70(tag, D_800A2BC0 + 9);
-        func_80094DF4(tag, D_800A2BC4 + 9);
+        gFreeHudSprites[9].x0 = x;
+        gFreeHudSprites[9].y0 = y;
+        FreeAppendSpriteCopy(tag, gFreeHudSprites + 9);
+        FreeAppendDrawModeCopy(tag, gFreeHudDrawModes + 9);
         break;
     }
 }
@@ -19233,14 +19425,14 @@ void func_80077DEC(GsOT *ot, int x, int y, unsigned int time)
 
     y -= 4;
     tag = ot->org + 3;
-    size = D_800A2BD0;
-    sprite = D_800A2BC8;
+    size = gFreeDigitSizes;
+    sprite = gFreeDigitSprites;
     width = size->vx;
     digit_u = sprite->u0;
     separator_u = digit_u + sprite->w * 10;
-    D_800A2BC8->r0 = 0x60;
-    D_800A2BC8->g0 = 0x80;
-    D_800A2BC8->b0 = 0x60;
+    gFreeDigitSprites->r0 = 0x60;
+    gFreeDigitSprites->g0 = 0x80;
+    gFreeDigitSprites->b0 = 0x60;
     value = (time / 60000) % 10;
     FreeDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
     x += width;
@@ -19257,10 +19449,10 @@ void func_80077DEC(GsOT *ot, int x, int y, unsigned int time)
     sprite->u0 = digit_u;
     value = time % 1000;
     FreeDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
-    func_80094DF4(tag, D_800A2BCC);
-    D_800A2BC8->r0 = 0x80;
-    D_800A2BC8->g0 = 0x80;
-    D_800A2BC8->b0 = 0x80;
+    FreeAppendDrawModeCopy(tag, gFreeDigitDrawModes);
+    gFreeDigitSprites->r0 = 0x80;
+    gFreeDigitSprites->g0 = 0x80;
+    gFreeDigitSprites->b0 = 0x80;
 }
 
 // FUNCTION: FREE.BIN:0x8007BC48
@@ -19286,42 +19478,42 @@ PACKET *func_8007BC48(GsOT_TAG *tag, PACKET *packet, int score, int *state, int 
         switch (D_8009A3FC) {
         case 0:
             if (frame < 5) {
-                packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
+                packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
                     &textures.entries[D_8009A3FC], frame << 11, 0);
             } else {
-                packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
+                packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
                     &textures.entries[D_8009A3FC], ((8-frame)*8192)/3+4096, 0);
             }
             break;
         case 1:
         case 2:
             t = times.entries[D_8009A3FC].enter - frame;
-            packet = func_8007C984(tag, packet, t*t, -32, D_8009A400, -104);
+            packet = FreeAppendClippedRatingDigits(tag, packet, t*t, -32, D_8009A400, -104);
             t = times.entries[D_8009A3FC].enter - frame - 4;
-            packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -t*t-24,
+            packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, -t*t-24,
                 &textures.entries[D_8009A3FC], (frame<<12)/times.entries[D_8009A3FC].enter, 0);
             break;
         case 3:
         case 4:
-            packet = func_8007CBD8(tag, packet, D_8009A400, frame);
-            packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
+            packet = FreeAppendRatingPulse(tag, packet, D_8009A400, frame);
+            packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
                 &textures.entries[D_8009A3FC], (frame<<12)/times.entries[D_8009A3FC].enter,
                 (times.entries[D_8009A3FC].enter-frame)*386);
             break;
         case 5:
             packet = func_8007CF70(tag, packet, D_8009A400, frame);
             t = times.entries[D_8009A3FC].enter-frame-2;
-            packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -t*t-36,
+            packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, -t*t-36,
                 &textures.entries[D_8009A3FC], (times.entries[D_8009A3FC].enter-frame)*368+4096, 0);
             break;
         case 6:
             t = times.entries[D_8009A3FC].enter-frame;
-            packet = func_8007C984(tag, packet, t*t, -32, -D_8009A400, -104);
+            packet = FreeAppendClippedRatingDigits(tag, packet, t*t, -32, -D_8009A400, -104);
             {
                 int end = times.entries[D_8009A3FC].enter-1;
                 t = frame*frame-end*end;
             }
-            packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, t-40,
+            packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, t-40,
                 &textures.entries[D_8009A3FC], 4096, 0);
             break;
         }
@@ -19334,46 +19526,46 @@ PACKET *func_8007BC48(GsOT_TAG *tag, PACKET *packet, int score, int *state, int 
         case 4:
         case 5:
             if (frame < times.entries[D_8009A3FC].hold) {
-                packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
+                packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40,
                     &textures.entries[D_8009A3FC], 4096, 0);
-                packet = func_8007C984(tag, packet, 0, -32, D_8009A400, -104);
+                packet = FreeAppendClippedRatingDigits(tag, packet, 0, -32, D_8009A400, -104);
             } else {
                 frame -= times.entries[D_8009A3FC].hold;
                 if (frame < times.entries[D_8009A3FC].exit) {
                     t = frame*frame;
-                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, t, -40,
+                    packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, t, -40,
                         &textures.entries[D_8009A3FC], 4096, 0);
-                    packet = func_8007C984(tag, packet, -t, -32, D_8009A400, -104);
+                    packet = FreeAppendClippedRatingDigits(tag, packet, -t, -32, D_8009A400, -104);
                 } else *state = -1;
             }
             break;
         case 0:
             if (frame < times.entries[0].hold) {
-                packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40, &textures.entries[0], 4096, 0);
+                packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40, &textures.entries[0], 4096, 0);
             } else {
                 frame -= times.entries[0].hold;
                 if (frame < times.entries[0].exit) {
-                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, frame*frame, -40, &textures.entries[0], 4096, 0);
+                    packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, frame*frame, -40, &textures.entries[0], 4096, 0);
                 } else *state = -1;
             }
             break;
         case 6:
             if (frame < times.entries[6].hold) {
                 if (frame < 8) {
-                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, (frame-3)*(frame-3)-56,
+                    packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, (frame-3)*(frame-3)-56,
                         &textures.entries[6], 4096, 0);
                 } else {
-                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40, &textures.entries[6], 4096, 0);
+                    packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, -40, &textures.entries[6], 4096, 0);
                 }
-                packet = func_8007C984(tag, packet, 0, -32, -D_8009A400, -104);
+                packet = FreeAppendClippedRatingDigits(tag, packet, 0, -32, -D_8009A400, -104);
             } else {
                 frame -= times.entries[6].hold;
                 if (frame < times.entries[6].exit) {
-                    packet = func_8007C984(tag, packet, -frame*frame, -32, -D_8009A400, -104);
+                    packet = FreeAppendClippedRatingDigits(tag, packet, -frame*frame, -32, -D_8009A400, -104);
                 }
                 if (frame < 30) {
                     t = frame*frame;
-                    packet = (PACKET *)func_8007C5AC((unsigned long *)tag, (POLY_FT4 *)packet, 0, t-40,
+                    packet = (PACKET *)FreeAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet, 0, t-40,
                         &textures.entries[D_8009A3FC], 4096, 0);
                 } else *state = -1;
             }
@@ -19518,7 +19710,7 @@ void func_8007E6D0(int unused, int mode)
             voice.rr = 0;
             do { voice.pitch = pitch; } while (0);
         } while (0);
-        voice.addr = D_80058F84 + D_80058F8C[value];
+        voice.addr = gSoundTransferBanks[0].transfer_start + gSoundTransferBanks[0].offsets[value];
         SpuSetKeyOnWithAttr(&voice);
     }
     voice.mask = 0xFF0F;
@@ -19551,7 +19743,7 @@ int func_8007E820(int value, short angle, int active, int mode, int extra)
     if (value > 224) value = 224;
     absolute = __builtin_abs(angle);
     working = absolute;
-    level = (unsigned char)card_audio_settings.music_volume;
+    level = (unsigned char)gCardAudioSettings.music_volume;
     amplitude = 0;
     if (active) {
         base = (rsin((short)absolute) >> 5) + 32;
@@ -19578,7 +19770,7 @@ int func_8007E820(int value, short angle, int active, int mode, int extra)
     }
     attr.pitch = D_8009741C[mode];
     attr.voice = 0x200000;
-    if (D_800478D0 == 0) {
+    if (gSoundLock == 0) {
         volume = (int)(level * (D_800A2C1C * sample_scale.values[mode])) >> 12;
     } else volume = 0;
     if (volume > 0x3fff) volume = 0x3fff;
@@ -19590,8 +19782,8 @@ int func_8007E820(int value, short angle, int active, int mode, int extra)
         if (mode != 2) {
             SpuSetKey(0, 0x200000);
             attr.mask = 0x93;
-            attr.addr = sound_transfer_banks[0].transfer_start +
-                sound_transfer_banks[0].offsets[D_80097430[mode]];
+            attr.addr = (*(SoundTransferBank (*)[1])&gSoundTransferBanks)[0].transfer_start +
+                (*(SoundTransferBank (*)[1])&gSoundTransferBanks)[0].offsets[D_80097430[mode]];
             SpuSetKeyOnWithAttr(&attr);
         } else {
             SpuSetKey(0, 0x200000);
@@ -19610,7 +19802,7 @@ int func_8007E820(int value, short angle, int active, int mode, int extra)
     attr.mask = 3;
     attr.voice = 0x400000;
     D_800A2C24 = (D_800A2C24 + volume) / 2;
-    if (D_800478D0 == 0) {
+    if (gSoundLock == 0) {
         volume = (int)(level * (D_800A2C28 * noise_scale.values[mode])) >> 13;
     } else volume = 0;
     if (volume > 0x3fff) volume = 0x3fff;
@@ -19765,7 +19957,7 @@ int func_8006FC1C(FreeCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
         vertices[3] = vertices[0];
         if (mode == 1) {
             for (i = 0; i < 3; i++) {
-                if (func_80072DA0(vertices[i], vertices[i + 1], start, end,
+                if (FreeIntersectShortEdges(vertices[i], vertices[i + 1], start, end,
                                   &intersection) == -1) {
                     dx = vertices[i]->vx - vertices[i + 1]->vx;
                     dz = vertices[i]->vz - vertices[i + 1]->vz;
@@ -19779,7 +19971,7 @@ int func_8006FC1C(FreeCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
             }
         } else {
             for (i = 0; i < 3; i++) {
-                if (func_80072DA0(vertices[i + 1], vertices[i], start, end,
+                if (FreeIntersectShortEdges(vertices[i + 1], vertices[i], start, end,
                                   &intersection) == -1) {
                     dx = vertices[i]->vx - vertices[i + 1]->vx;
                     dz = vertices[i]->vz - vertices[i + 1]->vz;
@@ -19856,33 +20048,33 @@ int func_8005BE88(int mode, int endFrame)
         volume = 0;
         fadeStart = endFrame - 255 / fadeStep;
         fadeEnd = endFrame;
-        table = D_800A39C8;
+        table = gFreePlayers;
         primary = (FreePlayerInit *)*(FreeObject **)table;
         secondary = D_800A39CC;
-        displayEnabled = -(D_800A3C14[0x10] != 0);
+        displayEnabled = -(gFreeSelection[0x10] != 0);
         if (fadeStart == endFrame) {
             fadeStart = endFrame - 1;
         }
-        D_8009DE58 = mode;
-        func_80015C8C(0x5ce, 0x100000, 0x21, 0);
+        gFreeGameplayMode = mode;
+        PlayPitchedSample(0x5ce, 0x100000, 0x21, 0);
         func_8007E6D0(4, 0);
-        table = D_800A3998;
-        D_8009827C = primary->record.cumulative[0] + *(int *)table;
-        D_800A28D0[0] = (PACKET *)func_8001F1A0(72000);
-        if (D_800A28D0[0] != 0) {
-            D_800A28D0[1] = (PACKET *)func_8001F1A0(72000);
+        table = gFreeCourseValues;
+        gFreeRunAccumulator = primary->record.cumulative[0] + *(int *)table;
+        gFreePacketBuffers[0] = (PACKET *)AllocateFromHeapStart(72000);
+        if (gFreePacketBuffers[0] != 0) {
+            gFreePacketBuffers[1] = (PACKET *)AllocateFromHeapStart(72000);
         }
-        func_8001BCB4(-1, 2);
+        ExchangeSerialByte(-1, 2);
         if (endFrame == 0) {
-            D_8009DE58 = 2;
+            gFreeGameplayMode = 2;
         }
-        switch (D_8009DE58) {
+        switch (gFreeGameplayMode) {
         case 2:
             state = 0;
-            func_80073B68((FreeTransitionPlayer *)primary, (FreeTransitionPlayer *)secondary, 4);
+            FreeRunPlayerSequence((FreeTransitionPlayer *)primary, (FreeTransitionPlayer *)secondary, 4);
             index = 0;
             do {
-                object = (FreePlayerInit *)D_800A39C8[index];
+                object = (FreePlayerInit *)gFreePlayers[index];
                 checkpoint = object->lap + 1;
                 object->lap = checkpoint;
                 object->record.cumulative[(short)checkpoint] = 0;
@@ -19897,13 +20089,13 @@ int func_8005BE88(int mode, int endFrame)
             /* Fall through to replay setup. */
         default:
             state = 3;
-            if (D_8009DE58 != 8) {
+            if (gFreeGameplayMode != 8) {
                 func_80060244((FreeObject *)primary, 5);
             }
-            func_80073B68((FreeTransitionPlayer *)primary, (FreeTransitionPlayer *)secondary, 3);
+            FreeRunPlayerSequence((FreeTransitionPlayer *)primary, (FreeTransitionPlayer *)secondary, 3);
             index = 0;
             do {
-                object = (FreePlayerInit *)D_800A39C8[index];
+                object = (FreePlayerInit *)gFreePlayers[index];
                 for (work = 0; work < 3; ++work) {
                     object->surfaces[work].kind = 0;
                 }
@@ -19914,39 +20106,39 @@ int func_8005BE88(int mode, int endFrame)
         D_8009DE70->value_02 = D_8009DE70->unknown_00;
         allowPause = -(unsigned int)(state != 3);
         runningState = state;
-        if (D_800A3C14[0xb] >= 0) {
-            func_80017074((int)D_800A3C14[0xb], 2);
+        if (gFreeSelection[0xb] >= 0) {
+            PlayCdAudioTrack((int)gFreeSelection[0xb], 2);
         }
 
         /* Render and advance frames until an exit is requested. */
-        while (D_8009DE5C == 0) {
+        while (gFreeRunState == 0) {
             {
                 GsOT *base;
                 int buffer;
                 inputWork = 0;
                 buffer = GsGetActiveBuff();
-                GsSetWorkBase(D_800A28D0[buffer]);
-                base = &D_800A2894[buffer];
+                GsSetWorkBase(gFreePacketBuffers[buffer]);
+                base = &gFreeOrderingTables[buffer];
                 do {
-                    (&D_800A3BC4)[inputWork] = &base[inputWork * 2];
+                    (&gFreeActiveOrderingTable)[inputWork] = &base[inputWork * 2];
                     ClearOTagR((u_long *)base[inputWork * 2].org, 0x800);
                     ++inputWork;
                 } while ((int)inputWork < 1);
             }
-            sample = func_8007621C();
+            sample = FreeReadBothControllers();
             previousButtons = buttons;
             buttons = sample;
-            inputWork = func_800762D0(buttons);
+            inputWork = FreeIgnoreButtons(buttons);
             previousSecondaryButtons = secondaryButtons;
             secondaryButtons = inputWork;
 
             /* Modes 6 through 8 play back both recorded input streams. */
-            if (D_8009DE58 < 9) {
+            if (gFreeGameplayMode < 9) {
                 index = 0;
-                if (D_8009DE58 <= 5)
+                if (gFreeGameplayMode <= 5)
                     goto use_controller;
                 do {
-                    object = (FreePlayerInit *)D_800A39C8[index];
+                    object = (FreePlayerInit *)gFreePlayers[index];
                     work = ((FreeFramePlayer *)object)->frame_count;
                     ++index;
                     object->surfaces[0].kind = object->record.inputs[work];
@@ -19954,7 +20146,7 @@ int func_8005BE88(int mode, int endFrame)
             } else {
                 index = 0;
     use_controller:
-                objects = D_800A39C8;
+                objects = gFreePlayers;
                 do {
                     object = (FreePlayerInit *)*objects;
                     if (index == 0 || !object->record.valid) {
@@ -19967,42 +20159,42 @@ int func_8005BE88(int mode, int endFrame)
                     ++index;
                 } while (index < 2);
             }
-            ot = D_800A3BC4;
+            ot = gFreeActiveOrderingTable;
             if (D_800A3C48 != 0) {
-                D_800A28F0.r0 = D_800A3C48;
-                D_800A28F0.g0 = D_800A3C48;
-                D_800A28F0.b0 = D_800A3C48;
-                *(TILE *)D_80058ACC = D_800A28F0;
-                ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-                ot->org[3].p = (unsigned long)D_80058ACC;
-                D_80058ACC += sizeof(TILE);
-                func_80094DF4(&ot->org[3], &D_800A2910);
+                gFreeAdditiveFadeTile.r0 = D_800A3C48;
+                gFreeAdditiveFadeTile.g0 = D_800A3C48;
+                gFreeAdditiveFadeTile.b0 = D_800A3C48;
+                *(TILE *)gPacketCursor = gFreeAdditiveFadeTile;
+                ((GsOT_TAG *)gPacketCursor)->p = ot->org[3].p;
+                ot->org[3].p = (unsigned long)gPacketCursor;
+                gPacketCursor += sizeof(TILE);
+                FreeAppendDrawModeCopy(&ot->org[3], &gFreeAdditiveDrawMode);
             }
-            ot = D_800A3BC4;
+            ot = gFreeActiveOrderingTable;
             intensity = primary->byte_07ac;
             if (intensity != 0) {
-                D_800A28F0.r0 = intensity;
-                D_800A28F0.g0 = intensity;
-                D_800A28F0.b0 = intensity;
-                *(TILE *)D_80058ACC = D_800A28F0;
-                ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-                ot->org[3].p = (unsigned long)D_80058ACC;
-                D_80058ACC += sizeof(TILE);
-                func_80094DF4(&ot->org[3], &D_800A2910);
+                gFreeAdditiveFadeTile.r0 = intensity;
+                gFreeAdditiveFadeTile.g0 = intensity;
+                gFreeAdditiveFadeTile.b0 = intensity;
+                *(TILE *)gPacketCursor = gFreeAdditiveFadeTile;
+                ((GsOT_TAG *)gPacketCursor)->p = ot->org[3].p;
+                ot->org[3].p = (unsigned long)gPacketCursor;
+                gPacketCursor += sizeof(TILE);
+                FreeAppendDrawModeCopy(&ot->org[3], &gFreeAdditiveDrawMode);
             }
-            if (D_8009DE58 == 2) {
+            if (gFreeGameplayMode == 2) {
                 if ((buttons & 0x20) != 0) {
                     if ((D_800A3C08->effect_volume != 0) && (((buttons ^ previousButtons) & buttons & 1) != 0)) {
-                        D_800A3BDC = -(unsigned int)(D_800A3BDC == 0);
+                        gFreeHudPolygonFrame = -(unsigned int)(gFreeHudPolygonFrame == 0);
                     }
                     if ((D_800A3C08->cd_volume != 0) && (((buttons ^ previousButtons) & buttons & 2) != 0)) {
-                        D_800A28E0 = -(unsigned short)(D_800A28E0 != -1);
+                        gFreeViewMode = -(unsigned short)(gFreeViewMode != -1);
                     }
                 }
             } else {
                 index = 0;
                 if (D_800A3C48 == 0) {
-                    if (D_8009DE58 == 8) {
+                    if (gFreeGameplayMode == 8) {
                         index = -(unsigned int)(((buttons ^ previousButtons) & buttons & 0x8f0) != 0);
                     } else if ((((buttons ^ previousButtons) & buttons & 0x800) != 0) ||
                            (((secondaryButtons ^ previousSecondaryButtons) & secondaryButtons & 0x800) != 0)) {
@@ -20018,25 +20210,25 @@ int func_8005BE88(int mode, int endFrame)
                 }
                 if (fadeStart <= ((FreeFramePlayer *)primary)->frame_count) {
                     if (((FreeFramePlayer *)primary)->frame_count == fadeStart) {
-                        func_8001742C(4);
+                        FadeCdAudio(4);
                     }
                     limit = D_800A3C48 + fadeStep;
                     limit = limit > 255 ? 255 : limit;
                     D_800A3C48 = (unsigned char)limit;
                     if (limit == 255) {
-                        D_8009DE5C = 3;
+                        gFreeRunState = 3;
                     }
                 }
             }
-            if (((D_800A3D64 != 0) && (state == 0)) && (D_8009DE70->unknown_00 != 3)) {
+            if (((gFreeFirstControllerState != 0) && (state == 0)) && (D_8009DE70->unknown_00 != 3)) {
                 state = 2;
                 runningState = 0;
                 menuResult = -1;
                 pauseController = -1;
-                func_8005FFF4();
+                FreePauseGameplayAudio();
             }
             scratch = (buttons ^ previousButtons) & buttons;
-            if ((scratch & D_8009DE30) != 0) {
+            if ((scratch & gFreeSelectMask) != 0) {
                 displayEnabled = -(displayEnabled == 0);
             }
             switch (state) {
@@ -20050,17 +20242,17 @@ int func_8005BE88(int mode, int endFrame)
                         pauseController = -(((buttons ^ previousButtons) & buttons & 0x800) != 0);
                     }
                     if (state - 1U < 2) {
-                        func_80016860(0x16, 0x80);
-                        func_8005FFF4();
+                        QueueSample(0x16, 0x80);
+                        FreePauseGameplayAudio();
                     }
                 }
                 /* Preserve the control flags across the second player's update. */
                 for (index = 0; index < 2; ++index) {
-                    object = (FreePlayerInit *)D_800A39C8[index];
+                    object = (FreePlayerInit *)gFreePlayers[index];
                     view = object->motion;
                     if (index != 0) {
-                        work = D_800A3BF4;
-                        D_800A3BF4 = 0;
+                        work = gFreeRunFrameOrTime;
+                        gFreeRunFrameOrTime = 0;
                     }
                     inputWork = (unsigned short)object->active_4918;
                     switch (view->unknown_00) {
@@ -20073,7 +20265,7 @@ int func_8005BE88(int mode, int endFrame)
                         if (object->secondary_view > 0)
                             goto normal_motion;
                         object->active_4918 = 0;
-                        func_80075E90((FreeFramePlayer *)object, 0, -1);
+                        FreeUpdateRespawnState((FreeFramePlayer *)object, 0, -1);
                         break;
                     default:
     normal_motion:
@@ -20084,12 +20276,12 @@ int func_8005BE88(int mode, int endFrame)
                         view->value_02 = view->unknown_00;
                         func_80066DF0((FreeResultPlayer *)object, 0, 0);
                         if (object->value_48c0 != 0) {
-                            func_80075824((FreeCameraTransitionPlayer *)object, 60,
+                            FreeUpdateTimedView((FreeCameraTransitionPlayer *)object, 60,
                                           (VECTOR *)&object->surfaces[0].x);
                         }
                     }
                     if (index != 0) {
-                        D_800A3BF4 = work;
+                        gFreeRunFrameOrTime = work;
                     }
                     object->active_4918 = inputWork;
                     /* Sign-extend each 12-bit rotation. */
@@ -20098,14 +20290,14 @@ int func_8005BE88(int mode, int endFrame)
                     ((FreeCameraTransitionPlayer *)object)->reset_cb0 =
                             (int)((unsigned int)((FreeCameraTransitionPlayer *)object)->reset_cb0 << 20) >> 20;
                 }
-                if (D_8009DE60 >= 0)
-                    ++D_8009DE60;
+                if (gFreeRunTimer >= 0)
+                    ++gFreeRunTimer;
                 break;
             case 1:
                 if ((scratch & 0x800) != 0 ||
                         ((secondaryButtons ^ previousSecondaryButtons) & secondaryButtons & 0x800) != 0) {
                     state = runningState;
-                    func_8006002C();
+                    FreeResumeGameplayAudio();
                     pauseController = -1;
                 }
                 pressedButtons = (buttons ^ previousButtons) & buttons & 0x100;
@@ -20117,37 +20309,37 @@ int func_8005BE88(int mode, int endFrame)
                 break;
             case 2:
                 /* Draw the pause menu for the controller that opened it. */
-                func_800942C8(D_800A3BEC, 0, 128, 128, 128);
-                func_80093FA0(D_800A3BC4->org + 3, D_800A3BEC, D_80096190, -1, 13, 0);
+                FreeSetFontStyle(gFreeHudFont, 0, 128, 128, 128);
+                FreeDrawTextGrid(gFreeActiveOrderingTable->org + 3, gFreeHudFont, D_80096190, -1, 13, 0);
                 if (pauseController == -1) {
-                    scratch = (unsigned short)D_80096154;
-                    menuResult = func_80074F04(*(GsOT *const *)&D_800A3BC4, D_800A3D98,
-                                               6, (short)scratch, D_80096156, buttons, previousButtons);
+                    scratch = (unsigned short)gFreePauseMenuX;
+                    menuResult = func_80074F04(*(GsOT *const *)&gFreeActiveOrderingTable, D_800A3D98,
+                                               6, (short)scratch, gFreePauseMenuY, buttons, previousButtons);
                 } else if (pauseController == 0) {
-                    scratch = (unsigned short)D_80096154;
-                    menuResult = func_80074F04(0, D_800A3D98, 6, (short)scratch, D_80096156,
+                    scratch = (unsigned short)gFreePauseMenuX;
+                    menuResult = func_80074F04(0, D_800A3D98, 6, (short)scratch, gFreePauseMenuY,
                                                secondaryButtons, previousSecondaryButtons);
                 }
                 switch (menuResult) {
                 case 3:
-                    D_8009DE5C = 1;
+                    gFreeRunState = 1;
                     break;
                 case 5:
-                    D_8009DE5C = 3;
+                    gFreeRunState = 3;
                     break;
                 case 4:
-                    D_8009DE5C = 2;
+                    gFreeRunState = 2;
                     break;
                 case -2:
                 case 0:
                 case 1:
                 case 2:
                 default:
-                    func_800749E4();
+                    FreeResetTransitionCounter();
                     state = runningState;
                     menuResult = -1;
                     pauseController = -1;
-                    func_8006002C();
+                    FreeResumeGameplayAudio();
                     break;
                 case -1:
                     break;
@@ -20155,14 +20347,14 @@ int func_8005BE88(int mode, int endFrame)
                 break;
             }
 
-            func_8005F548(D_8009DE58, -1);
+            FreeInitializePlayerHud(gFreeGameplayMode, -1);
             index = 0;
-            func_8005EA50((FreePlayerHeadingView *)primary, ((FreeCompletionPlayer *)primary)->view_value);
+            FreeUpdatePlayerSound((FreePlayerHeadingView *)primary, ((FreeCompletionPlayer *)primary)->view_value);
             func_8005EF44();
 
             /* The list of other players omits its owner. */
             do {
-                object = (FreePlayerInit *)D_800A39C8[index];
+                object = (FreePlayerInit *)gFreePlayers[index];
                 work = 0;
                 do {
                     limit = 30;
@@ -20170,10 +20362,10 @@ int func_8005BE88(int mode, int endFrame)
                         inputWork = index < work ? work - 1 : work;
                         opponent = &object->slots[(short)inputWork];
                         sector = object->surfaces[1].surface;
-                        if (sector == ((FreePlayerInit *)D_800A39C8[work])->surfaces[1].surface) {
+                        if (sector == ((FreePlayerInit *)gFreePlayers[work])->surfaces[1].surface) {
                             limit = 3;
                             opponent->timer = work;
-                        } else if (sector == ((FreePlayerInit *)D_800A39C8[work])->surfaces[1].surface + 1) {
+                        } else if (sector == ((FreePlayerInit *)gFreePlayers[work])->surfaces[1].surface + 1) {
                             limit = 7;
                             opponent->timer = work;
                         }
@@ -20189,7 +20381,7 @@ int func_8005BE88(int mode, int endFrame)
                 } while (work < 2);
                 ++index;
             } while (index < 2);
-            switch (D_8009DE58) {
+            switch (gFreeGameplayMode) {
             case 2:
                 limit = ((((FreePlayerReset *)primary)->word_48f8 * 36) / 10 * 17) / 11;
                 if (limit < *(int *)(primary->parameters.unknown_04 + 0x1c) >> 1) {
@@ -20200,27 +20392,27 @@ int func_8005BE88(int mode, int endFrame)
                     warningDelay = 150;
                 }
                 if (!warningDelay) {
-                    func_8006A9FC(16);
+                    FreeQueueAvailableVoice(16);
                     warningDelay = 150;
                 }
-                if (D_8009DE60 >= 0) {
-                    D_8009827C = func_8005FAE8(D_8009827C, D_8009DE60 * 33);
+                if (gFreeRunTimer >= 0) {
+                    gFreeRunAccumulator = FreeAdjustPlayerTime(gFreeRunAccumulator, gFreeRunTimer * 33);
                 }
                 /* Only the primary player counts down in this mode. */
                 limit = 1;
                 for (index = 0; index < limit; ++index) {
-                    object = (FreePlayerInit *)D_800A39C8[index];
+                    object = (FreePlayerInit *)gFreePlayers[index];
                     lapCount = object->lap;
                     if (lapCount > 0) {
                         lap = lapCount;
-                        scratch = D_8009827C;
+                        scratch = gFreeRunAccumulator;
                         if (lapCount > 3)
                             lap = 3;
                         work = scratch - object->record.cumulative[lap];
                         if (work >= 0) {
                             object->word_0808 = work;
                             if (work / 1000 == 10 && previousTime / 1000 != 10) {
-                                func_8006A9FC(17);
+                                FreeQueueAvailableVoice(17);
                             }
                             (&delays.primary)[index] = 30;
                         } else {
@@ -20231,7 +20423,7 @@ int func_8005BE88(int mode, int endFrame)
                                         ((FreeCameraTransitionPlayer *)object)->motion.vx /= 2;
                                         ((FreeCameraTransitionPlayer *)object)->motion.vz /= 2;
                                     } else {
-                                        D_8009DE5C = 4;
+                                        gFreeRunState = 4;
                                     }
                                 }
                                 --(&delays.primary)[index];
@@ -20252,15 +20444,15 @@ int func_8005BE88(int mode, int endFrame)
                             event->enabled = 0;
                             if ((short)previousButtons == 4 || (short)previousButtons == 13)
                                 primary->word_07d4 = 0;
-                            func_8006A9FC((short)previousButtons);
+                            FreeQueueAvailableVoice((short)previousButtons);
                         }
                     }
                     ++index;
                 } while (index < 10);
-                scratch = D_800A3C14[10];
+                scratch = gFreeSelection[10];
                 index = primary->surfaces[0].surface;
                 if (scratch == 2 || scratch == 9) {
-                    if (index >= D_8009817C[scratch * 2] && index <= D_8009817E[scratch * 2]) {
+                    if (index >= gFreeMenuRanges[scratch].first && index <= gFreeMenuRanges[scratch].last) {
                         ++volume;
                     } else {
                         volume -= 5;
@@ -20273,60 +20465,60 @@ int func_8005BE88(int mode, int endFrame)
                     volume = 0;
                 }
                 if (state == runningState) {
-                    func_80015D84(0x100000, (int)(short)volume);
+                    SetVoiceVolume(0x100000, (int)(short)volume);
                 } else {
-                    func_80015D84(0x100000, 0);
+                    SetVoiceVolume(0x100000, 0);
                 }
                 break;
             case 6:
             case 7:
             case 9:
                 if (endFrame <= ((FreeFramePlayer *)primary)->frame_count) {
-                    D_8009DE5C = 3;
+                    gFreeRunState = 3;
                     goto mode_done;
                 }
                 break;
             case 8:
                 if (endFrame <= ((FreeFramePlayer *)primary)->frame_count) {
-                    D_8009DE5C = 3;
+                    gFreeRunState = 3;
                 }
-                func_800942C8(D_800A3BEC, 0, 0x40, 0x40, 0x80);
-                func_800942C8(D_800A3BEC, 0, 0x80, 0x80, 0x80);
+                FreeSetFontStyle(gFreeHudFont, 0, 0x40, 0x40, 0x80);
+                FreeSetFontStyle(gFreeHudFont, 0, 0x80, 0x80, 0x80);
                 if ((((FreeFramePlayer *)primary)->frame_count & 0x30) != 0) {
-                    func_800942C8(D_800A3BEC, 0, 0x40, 0x40, 0x80);
-                    func_80076E9C(D_800A3BC4);
-                    func_80093FA0(D_800A3BC4->org + 3, D_800A3BEC, D_80096198, -1, 14, 0);
-                    func_800942C8(D_800A3BEC, 0, 0x80, 0x80, 0x80);
+                    FreeSetFontStyle(gFreeHudFont, 0, 0x40, 0x40, 0x80);
+                    FreeDrawFinalHudIcon(gFreeActiveOrderingTable);
+                    FreeDrawTextGrid(gFreeActiveOrderingTable->org + 3, gFreeHudFont, D_80096198, -1, 14, 0);
+                    FreeSetFontStyle(gFreeHudFont, 0, 0x80, 0x80, 0x80);
                 }
             default:
     mode_done:
                 break;
             }
             index = 0;
-            if (D_8009DE58 != 8) {
+            if (gFreeGameplayMode != 8) {
                 index = (int)displayEnabled;
             }
             do {
-                func_8005D4BC(state, runningState, index);
+                FreeRenderGameplayFrame(state, runningState, index);
             } while (0);
-            if (D_8005AB5C == -1) {
-                D_8009DE5C = 3;
-                func_8001E414();
+            if (gSerialLinkState == -1) {
+                gFreeRunState = 3;
+                ResetCounters();
             }
         }
 
-        if (D_8009DE58 == 6) {
-            D_8009DE5C = 8;
+        if (gFreeGameplayMode == 6) {
+            gFreeRunState = 8;
         }
-        func_8001742C(4);
+        FadeCdAudio(4);
         SpuSetKey(0, 0x1880ff);
-        switch (D_8009DE5C) {
+        switch (gFreeRunState) {
         case 5:
             index = 0;
             work = 0;
             primary->record.finished = ((FreeFramePlayer *)primary)->frame_count;
             do {
-                if (work && ((FreePlayerInit *)D_800A39C8[work])->lap > 3)
+                if (work && ((FreePlayerInit *)gFreePlayers[work])->lap > 3)
                     ++index;
                 ++work;
             } while (work < 2);
@@ -20337,8 +20529,8 @@ int func_8005BE88(int mode, int endFrame)
         case 4:
         case 6:
         case 7:
-            func_8007E7FC(0);
-            switch (D_8009DE5C) {
+            FreeStopNoiseVoices(0);
+            switch (gFreeRunState) {
             case 4:
                 index = 0;
                 break;
@@ -20350,17 +20542,17 @@ int func_8005BE88(int mode, int endFrame)
                 break;
             }
             /* The caller passes a third argument which the completion routine ignores. */
-            ((void (*)())func_8007483C)((FreeCompletionPlayer *)primary,
+            ((void (*)())FreeRunPlayerTransition)((FreeCompletionPlayer *)primary,
                                         (FreeCompletionPlayer *)secondary, index);
             do {
                 GsOT *base;
                 int buffer;
                 previousButtons = 0;
                 buffer = GsGetActiveBuff();
-                GsSetWorkBase(D_800A28D0[buffer]);
-                base = &D_800A2894[buffer];
+                GsSetWorkBase(gFreePacketBuffers[buffer]);
+                base = &gFreeOrderingTables[buffer];
                 do {
-                    (&D_800A3BC4)[previousButtons] = &base[previousButtons * 2];
+                    (&gFreeActiveOrderingTable)[previousButtons] = &base[previousButtons * 2];
                     ClearOTagR((u_long *)base[previousButtons * 2].org, 0x800);
                     ++previousButtons;
                 } while ((int)previousButtons < 1);
@@ -20380,30 +20572,30 @@ int func_8005BE88(int mode, int endFrame)
             result = 0;
             break;
         }
-        if (D_8009DE58 == 2) {
-            func_80075720(&primary->entries[primary->entry_index]);
+        if (gFreeGameplayMode == 2) {
+            FreeResetRunScore(&primary->entries[primary->entry_index]);
         }
         DrawSync(0);
-        func_8001F378(D_800A28D0[0]);
-        func_8001F378(D_800A28D0[1]);
-        func_8001728C();
+        FreeHeapBlock(gFreePacketBuffers[0]);
+        FreeHeapBlock(gFreePacketBuffers[1]);
+        StopCdAudio();
         SpuSetKey(0, 0x7f0000);
-        D_800A3C14[0x10] = displayEnabled;
-        if (D_8009DE5C == 5) {
+        gFreeSelection[0x10] = displayEnabled;
+        if (gFreeRunState == 5) {
             index = 0;
             do {
-                FreePlayerInit *finished = (FreePlayerInit *)D_800A39C8[index];
+                FreePlayerInit *finished = (FreePlayerInit *)gFreePlayers[index];
                 ++index;
                 finished->record.value_10 = ((FreeFramePlayer *)finished)->frame_count;
             } while (index < 2);
         }
         if (result == -1) {
-            result = func_8005FD7C((FreeResultPlayerView *)primary);
+            result = FreeTotalPlayerScore((FreeResultPlayerView *)primary);
         } else if (result == -2) {
-            result = func_8005FF98((FreeMenuPlayerView *)primary);
+            result = FreeOpenPlayerMenu((FreeMenuPlayerView *)primary);
         }
-        func_8001728C();
-        func_80015F98();
+        StopCdAudio();
+        ReleaseSoundFlag();
         SpuSetKey(0, 0x7f80ff);
         return (int)result;
     }
@@ -20414,65 +20606,65 @@ void func_80081138(BpModelHeader *model, int course, short initialized, short re
 {
     switch ((short)course) {
     case 3:
-        D_800A2FC0[0] = -199;
-        D_800A2FC8[0] = 0;
-        D_800A2FD0[0] = -231;
-        D_800A2FD8[0] = 0x31413;
-        D_800A2FE0[0] = 0x303B5;
-        D_800A2FE8[0] = -0x3A152;
-        D_800A3050[0] = 150;
-        D_800A3054[0].vx = 0;
-        D_800A3056 = 454;
-        D_800A3054[0].vz = 0;
-        D_800A2FC0[1] = -19;
-        D_800A2FC8[1] = 14;
-        D_800A2FD0[1] = -56;
-        D_800A2FD8[1] = 0x381A8;
-        D_800A2FE0[1] = 0x48A31;
-        D_800A2FE8[1] = -0x60434;
-        D_800A3050[1] = 360;
-        D_800A3054[1].vx = 139;
-        D_800A3054[1].vy = 212;
-        D_800A3054[1].vz = -160;
-        D_800A3064[0] = 0;
-        D_800A3064[1] = 0;
+        gFreeCourseRotationX[0] = -199;
+        gFreeCourseRotationY[0] = 0;
+        gFreeCourseRotationZ[0] = -231;
+        gFreeCoursePositionX[0] = 0x31413;
+        gFreeCoursePositionY[0] = 0x303B5;
+        gFreeCoursePositionZ[0] = -0x3A152;
+        gFreeCourseModelScales[0] = 150;
+        gFreeEffectRotations[0].vx = 0;
+        gFreeEffectRotations[0].vy = 454;
+        gFreeEffectRotations[0].vz = 0;
+        gFreeCourseRotationX[1] = -19;
+        gFreeCourseRotationY[1] = 14;
+        gFreeCourseRotationZ[1] = -56;
+        gFreeCoursePositionX[1] = 0x381A8;
+        gFreeCoursePositionY[1] = 0x48A31;
+        gFreeCoursePositionZ[1] = -0x60434;
+        gFreeCourseModelScales[1] = 360;
+        gFreeEffectRotations[1].vx = 139;
+        gFreeEffectRotations[1].vy = 212;
+        gFreeEffectRotations[1].vz = -160;
+        gFreeCourseModelFrames[0] = 0;
+        gFreeCourseModelFrames[1] = 0;
         if (reverse) {
-            D_800A2FC0[0] = 199;
-            D_800A2FC0[1] = 19;
-            D_800A2FD8[0] = -0x31413;
-            D_800A2FD8[1] = -0x381A8;
-            D_800A3054[0].vy = -454;
-            D_800A3054[1].vy = -212;
+            gFreeCourseRotationX[0] = 199;
+            gFreeCourseRotationX[1] = 19;
+            gFreeCoursePositionX[0] = -0x31413;
+            gFreeCoursePositionX[1] = -0x381A8;
+            gFreeEffectRotations[0].vy = -454;
+            gFreeEffectRotations[1].vy = -212;
         }
         break;
     case 4:
-        D_800A2FC0[0] = 121;
-        D_800A2FC8[0] = 47;
-        D_800A2FD0[0] = -135;
-        D_800A2FD8[0] = -0x449D7;
-        D_800A2FE0[0] = 0x309E4;
-        D_800A2FE8[0] = -0x1E0AA;
-        D_800A3050[0] = 120;
-        D_800A3054[0].vx = 0;
-        D_800A3056 = 0;
-        D_800A3054[0].vz = 0;
-        D_800A3064[0] = 0;
+        gFreeCourseRotationX[0] = 121;
+        gFreeCourseRotationY[0] = 47;
+        gFreeCourseRotationZ[0] = -135;
+        gFreeCoursePositionX[0] = -0x449D7;
+        gFreeCoursePositionY[0] = 0x309E4;
+        gFreeCoursePositionZ[0] = -0x1E0AA;
+        gFreeCourseModelScales[0] = 120;
+        gFreeEffectRotations[0].vx = 0;
+        gFreeEffectRotations[0].vy = 0;
+        gFreeEffectRotations[0].vz = 0;
+        gFreeCourseModelFrames[0] = 0;
         if (reverse) {
-            D_800A2FC0[0] = -121;
-            D_800A2FD8[0] = 0x449D7;
-            D_800A3056 = 0;
+            gFreeCourseRotationX[0] = -121;
+            gFreeCoursePositionX[0] = 0x449D7;
+            gFreeEffectRotations[0].vy = 0;
         }
         break;
     }
     if (!initialized) {
         if (reverse) {
-            func_80080740(model);
+            FreePrepareModelObjects(model);
         }
         model++;
-        GsInitCoordinate2(0, &D_800A2FF0);
-        GsLinkObject4((u_long)model, &D_800A3040, 0);
-        D_800A3040.coord2 = &D_800A2FF0;
-        D_800A3040.attribute = 0;
+        GsInitCoordinate2(0, &gFreeCourseModelCoordinate);
+        GsLinkObject4((u_long)model, &gFreeCourseModelObject, 0);
+        gFreeCourseModelObject.coord2 = &gFreeCourseModelCoordinate;
+        gFreeCourseModelObject.attribute = 0;
     }
 }
 
@@ -20505,16 +20697,16 @@ int func_8008196C(FreeScriptCameraPlayer *player)
     flags = player->settings->flags;
     view = &camera->view;
 
-    for (; index < D_800A3680; index++) {
-        if (((FreeCameraScriptRow *)D_800A3684)[index].first <= progress &&
-            progress <= ((FreeCameraScriptRow *)D_800A3684)[index].last) {
+    for (; index < gFreeCameraRecordCount; index++) {
+        if (((FreeCameraScriptRow *)gFreeCameraRecords)[index].first <= progress &&
+            progress <= ((FreeCameraScriptRow *)gFreeCameraRecords)[index].last) {
             break;
         }
     }
-    if (index >= D_800A3680) {
+    if (index >= gFreeCameraRecordCount) {
         goto done;
     }
-    row = &((FreeCameraScriptRow *)D_800A3684)[index];
+    row = &((FreeCameraScriptRow *)gFreeCameraRecords)[index];
     if (row->progress == -1) {
         camera->progress = progress;
         camera->previous_progress = progress;
@@ -20525,68 +20717,68 @@ int func_8008196C(FreeScriptCameraPlayer *player)
 
     switch (row->eye_mode) {
     case 0:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
         view->vpy = row->eye_y - position[1];
         view->vpz = row->eye_z - position[2];
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 1:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
         view->vpy = row->eye_y - 150;
         view->vpz = row->eye_z;
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 2:
-        view->vpx = D_800A3690 * row->eye_x;
+        view->vpx = gFreeCameraMode * row->eye_x;
         view->vpy = row->eye_y - position[1];
         view->vpz = row->eye_z;
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 3:
-        view->vpx = D_800A3690 * row->eye_x;
+        view->vpx = gFreeCameraMode * row->eye_x;
         view->vpy = row->eye_y - 150;
         view->vpz = row->eye_z - position[2];
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 4:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
         view->vpy = row->eye_y - position[1];
         view->vpz = row->eye_z;
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 5:
-        view->vpx = D_800A3690 * row->eye_x;
+        view->vpx = gFreeCameraMode * row->eye_x;
         view->vpy = row->eye_y - position[1];
         view->vpz = row->eye_z - position[2];
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 6:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
         view->vpy = row->eye_y - 150;
         view->vpz = row->eye_z - position[2];
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 7:
-        view->vpx = D_800A3690 * row->eye_x;
+        view->vpx = gFreeCameraMode * row->eye_x;
         view->vpy = row->eye_y - 150;
         view->vpz = row->eye_z;
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 8:
         if (progress < 9) {
-            view->vpx = (position[0] - D_800A3690 * row->target_x) * row->eye_x;
+            view->vpx = (position[0] - gFreeCameraMode * row->target_x) * row->eye_x;
             view->vpy = (position[1] - row->target_y) * row->eye_y;
             view->vpz = (position[2] - row->target_z) * row->eye_z;
-            D_800A3688 = 0;
+            gFreeCameraFrame = 0;
             D_800A3668 = view->vpx + position[0];
             D_800A366C = view->vpy + position[1];
             D_800A3670 = view->vpz + position[2];
         } else {
             view->vpx = D_800A3668 - position[0];
-            view->vpy = D_800A366C - position[1] - D_800A3688 * 40;
+            view->vpy = D_800A366C - position[1] - gFreeCameraFrame * 40;
             view->vpz = D_800A3670 - position[2];
-            if (D_800A3688 < 60) {
-                D_800A3688++;
+            if (gFreeCameraFrame < 60) {
+                gFreeCameraFrame++;
             }
         }
         view->vrx = 0;
@@ -20595,50 +20787,50 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         D_800A3678 = 0;
         break;
     case 9:
-        view->vpx = (D_800A3690 * row->target_x - position[0]) / row->eye_x;
+        view->vpx = (gFreeCameraMode * row->target_x - position[0]) / row->eye_x;
         view->vpy = (row->target_y - position[1]) / row->eye_y;
         view->vpz = (row->target_z - position[2]) / row->eye_z;
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         view->vrx = 0;
         view->vry = 0;
         view->vrz = 0;
         break;
     case 10:
-        view->vpx = D_800A3688 * (D_800A3690 * row->eye_x);
-        view->vpy = D_800A3688 * row->eye_y - 550;
-        view->vpz = D_800A3688 * row->eye_z;
-        D_800A3688++;
+        view->vpx = gFreeCameraFrame * (gFreeCameraMode * row->eye_x);
+        view->vpy = gFreeCameraFrame * row->eye_y - 550;
+        view->vpz = gFreeCameraFrame * row->eye_z;
+        gFreeCameraFrame++;
         break;
     case 18:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
-        view->vpy = row->eye_y - position[1] - D_800A3688 * 10;
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1] - gFreeCameraFrame * 10;
         view->vpz = row->eye_z - position[2];
-        D_800A3688++;
+        gFreeCameraFrame++;
         break;
     case 25:
-        view->vpx = D_800A3690 * row->eye_x - position[0] + rcos(D_800A368C * 18) * 4000 / 4096;
+        view->vpx = gFreeCameraMode * row->eye_x - position[0] + rcos(gFreeCameraRecordIndex * 18) * 4000 / 4096;
         view->vpy = row->eye_y - position[1];
-        view->vpz = row->eye_z - position[2] - rsin(D_800A368C * 32) * 4000 / 4096;
-        D_800A3688 = 0;
+        view->vpz = row->eye_z - position[2] - rsin(gFreeCameraRecordIndex * 32) * 4000 / 4096;
+        gFreeCameraFrame = 0;
         break;
     case 26:
-        view->vpx = D_800A3690 * row->eye_x * rcos(D_800A368C * 36) / 4096;
+        view->vpx = gFreeCameraMode * row->eye_x * rcos(gFreeCameraRecordIndex * 36) / 4096;
         view->vpy = row->eye_y;
-        view->vpz = row->eye_z * rsin(D_800A368C * 12) / 4096;
-        D_800A3688 = 0;
+        view->vpz = row->eye_z * rsin(gFreeCameraRecordIndex * 12) / 4096;
+        gFreeCameraFrame = 0;
         break;
     case 27:
-        view->vpx = D_800A3690 * row->eye_x + rcos(D_800A368C) * 3000 / 4096;
+        view->vpx = gFreeCameraMode * row->eye_x + rcos(gFreeCameraRecordIndex) * 3000 / 4096;
         view->vpy = row->eye_y;
-        view->vpz = row->eye_z - rsin(D_800A368C) * 3000 / 4096;
-        D_800A3688 = 0;
+        view->vpz = row->eye_z - rsin(gFreeCameraRecordIndex) * 3000 / 4096;
+        gFreeCameraFrame = 0;
         break;
     case 30:
-        view->vpx = D_800A3690 * row->eye_x - position[0] + D_800A3690 * row->target_x * D_800A3688;
-        view->vpy = row->eye_y - position[1] + row->target_y * D_800A3688;
-        view->vpz = row->eye_z - position[2] + row->target_z * D_800A3688;
-        if (D_800A3688 < 121) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - position[0] + gFreeCameraMode * row->target_x * gFreeCameraFrame;
+        view->vpy = row->eye_y - position[1] + row->target_y * gFreeCameraFrame;
+        view->vpz = row->eye_z - position[2] + row->target_z * gFreeCameraFrame;
+        if (gFreeCameraFrame < 121) {
+            gFreeCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
@@ -20647,27 +20839,27 @@ int func_8008196C(FreeScriptCameraPlayer *player)
     case 41:
         if (progress == 1) {
             D_800A367C = flags % 4;
-            D_800A3688 = 0;
+            gFreeCameraFrame = 0;
         }
         if (previous_position[0] <= -3000 && position[0] > -3000) {
-            D_800A3688 = 0;
+            gFreeCameraFrame = 0;
             D_800A3678 = 1;
-            D_800A367C = D_800A368C % 5;
+            D_800A367C = gFreeCameraRecordIndex % 5;
         }
         if (previous_position[0] >= 3000 && position[0] < 3000) {
-            D_800A3688 = 0;
+            gFreeCameraFrame = 0;
             D_800A3678 = -1;
-            D_800A367C = D_800A368C % 5;
+            D_800A367C = gFreeCameraRecordIndex % 5;
         }
         if (D_800A367C == 0) {
             view->vpx = D_800A3678 * row->eye_x - position[0];
             D_800A3668 = view->vpx + position[0];
             if (height - position[1] <= 1000) {
-                if (D_800A3688 <= 0) {
+                if (gFreeCameraFrame <= 0) {
                     view->vpy = height - position[1] + row->eye_y;
                     view->vpz = row->eye_z;
                     D_800A3674 = progress;
-                    D_800A3688 = 0;
+                    gFreeCameraFrame = 0;
                     D_800A366C = view->vpy + position[1];
                     D_800A3670 = view->vpz + position[2];
                     camera->progress = progress;
@@ -20678,7 +20870,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
                     camera->progress = D_800A3674 + 1;
                     camera->previous_progress = D_800A3674 + 1;
                     if (progress - D_800A3674 > 5) {
-                        D_800A3688 = 0;
+                        gFreeCameraFrame = 0;
                         camera->progress = progress;
                         camera->previous_progress = progress;
                     }
@@ -20686,7 +20878,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             } else {
                 view->vpy = D_800A366C - position[1] + (position[1] - height) / 2;
                 view->vpz = D_800A3670 - position[2];
-                D_800A3688++;
+                gFreeCameraFrame++;
                 camera->progress = D_800A3674 + 1;
                 camera->previous_progress = D_800A3674 + 1;
             }
@@ -20694,11 +20886,11 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             view->vpx = D_800A3678 * 6000 - position[0];
             D_800A3668 = view->vpx + position[0];
             if (height - position[1] <= 1000) {
-                if (D_800A3688 <= 0) {
+                if (gFreeCameraFrame <= 0) {
                     view->vpy = height - position[1] - 3000;
                     view->vpz = row->eye_z;
                     D_800A3674 = progress;
-                    D_800A3688 = 0;
+                    gFreeCameraFrame = 0;
                     D_800A366C = view->vpy + position[1];
                     D_800A3670 = view->vpz + position[2];
                     camera->progress = progress;
@@ -20709,7 +20901,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
                     camera->progress = D_800A3674 + 1;
                     camera->previous_progress = D_800A3674 + 1;
                     if (progress - D_800A3674 > 5) {
-                        D_800A3688 = 0;
+                        gFreeCameraFrame = 0;
                         camera->progress = progress;
                         camera->previous_progress = progress;
                     }
@@ -20717,7 +20909,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             } else {
                 view->vpy = D_800A366C - position[1] + (position[1] - height) / 3;
                 view->vpz = D_800A3670 - position[2];
-                D_800A3688++;
+                gFreeCameraFrame++;
                 camera->progress = D_800A3674 + 1;
                 camera->previous_progress = D_800A3674 + 1;
             }
@@ -20725,11 +20917,11 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             view->vpx = D_800A3678 * 3000 - position[0];
             D_800A3668 = view->vpx + position[0];
             if (height - position[1] <= 1000) {
-                if (D_800A3688 <= 0) {
+                if (gFreeCameraFrame <= 0) {
                     view->vpy = height - position[1] + row->eye_y;
                     view->vpz = row->eye_z;
                     D_800A3674 = progress;
-                    D_800A3688 = 0;
+                    gFreeCameraFrame = 0;
                     D_800A366C = view->vpy + position[1];
                     D_800A3670 = view->vpz + position[2];
                     camera->progress = progress;
@@ -20740,7 +20932,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
                     camera->progress = D_800A3674 + 1;
                     camera->previous_progress = D_800A3674 + 1;
                     if (progress - D_800A3674 > 5) {
-                        D_800A3688 = 0;
+                        gFreeCameraFrame = 0;
                         camera->progress = progress;
                         camera->previous_progress = progress;
                     }
@@ -20748,53 +20940,53 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             } else {
                 view->vpy = D_800A366C - position[1] + (position[1] - height) / 3;
                 view->vpz = D_800A3670 - position[2];
-                D_800A3688++;
+                gFreeCameraFrame++;
                 camera->progress = D_800A3674 + 1;
                 camera->previous_progress = D_800A3674 + 1;
             }
         } else if (D_800A367C == 3) {
             if (height - position[1] <= 1000) {
-                if (D_800A3688 <= 0) {
+                if (gFreeCameraFrame <= 0) {
                     view->vpx = -position[0];
                     view->vpy = height - position[1] - 3000;
                     view->vpz = -2000;
                     D_800A3674 = progress;
-                    D_800A3688 = 0;
+                    gFreeCameraFrame = 0;
                     D_800A3668 = view->vpx + position[0];
                     D_800A366C = view->vpy + position[1];
                     D_800A3670 = view->vpz + position[2];
                     camera->progress = progress;
                     camera->previous_progress = progress;
                 } else {
-                    view->vpx = D_800A3668 - (D_800A3668 - position[0]) / 80 * D_800A3688 - position[0];
-                    view->vpy = D_800A366C + (position[1] - height) / 2 - (D_800A366C + (position[1] - height) / 2 - position[1]) / 100 * D_800A3688 - position[1] - D_800A3688 * 20;
+                    view->vpx = D_800A3668 - (D_800A3668 - position[0]) / 80 * gFreeCameraFrame - position[0];
+                    view->vpy = D_800A366C + (position[1] - height) / 2 - (D_800A366C + (position[1] - height) / 2 - position[1]) / 100 * gFreeCameraFrame - position[1] - gFreeCameraFrame * 20;
                     view->vpz = D_800A3670 - position[2];
                     camera->progress = D_800A3674 + 1;
                     camera->previous_progress = D_800A3674 + 1;
                     if (progress - D_800A3674 > 5) {
-                        D_800A3688 = 0;
+                        gFreeCameraFrame = 0;
                         camera->progress = progress + 1;
                         camera->previous_progress = progress + 1;
                     }
                 }
             } else {
-                view->vpx = D_800A3668 - (D_800A3668 - position[0]) / 80 * D_800A3688 - position[0];
-                view->vpy = D_800A366C + (position[1] - height) / 2 - (D_800A366C + (position[1] - height) / 2 - position[1]) / 100 * D_800A3688 - position[1] - D_800A3688 * 25;
+                view->vpx = D_800A3668 - (D_800A3668 - position[0]) / 80 * gFreeCameraFrame - position[0];
+                view->vpy = D_800A366C + (position[1] - height) / 2 - (D_800A366C + (position[1] - height) / 2 - position[1]) / 100 * gFreeCameraFrame - position[1] - gFreeCameraFrame * 25;
                 view->vpz = D_800A3670 - position[2];
                 camera->progress = D_800A3674 + 1;
                 camera->previous_progress = D_800A3674 + 1;
-                if (D_800A3688 < 70) {
-                    D_800A3688++;
+                if (gFreeCameraFrame < 70) {
+                    gFreeCameraFrame++;
                 }
             }
         } else {
             if (height - position[1] <= 1000) {
-                if (D_800A3688 <= 0) {
+                if (gFreeCameraFrame <= 0) {
                     view->vpx = -position[0];
                     view->vpy = 1000;
                     view->vpz = -6000;
                     D_800A3674 = progress;
-                    D_800A3688 = 0;
+                    gFreeCameraFrame = 0;
                     camera->progress = progress + 3;
                     camera->previous_progress = progress + 3;
                 } else {
@@ -20804,19 +20996,19 @@ int func_8008196C(FreeScriptCameraPlayer *player)
                     camera->progress = D_800A3674;
                     camera->previous_progress = D_800A3674;
                     if (progress - D_800A3674 > 4) {
-                        D_800A3688 = 0;
+                        gFreeCameraFrame = 0;
                         camera->progress = D_800A3674;
                         camera->previous_progress = D_800A3674;
                     }
                 }
             } else if (position[1] < previous_position[1]) {
-                int distance = D_800A3688 * 100;
+                int distance = gFreeCameraFrame * 100;
 
                 view->vpx = D_800A3678 * distance - position[0];
-                view->vpy = D_800A3688 * 40 + 1000;
-                view->vpz = D_800A3688 * 200 - 6000;
-                if (D_800A3688 < 41) {
-                    D_800A3688++;
+                view->vpy = gFreeCameraFrame * 40 + 1000;
+                view->vpz = gFreeCameraFrame * 200 - 6000;
+                if (gFreeCameraFrame < 41) {
+                    gFreeCameraFrame++;
                 }
                 D_800A3668 = view->vpx + position[0];
                 D_800A366C = view->vpy + position[1];
@@ -20832,7 +21024,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         }
         if (progress < 5) {
             view->vpx = -0x43e - position[0];
-            D_800A3688 = 0;
+            gFreeCameraFrame = 0;
             view->vpy = 0x21c - position[1];
             view->vpz = -0x121f - position[2];
             camera->progress = 2;
@@ -20860,32 +21052,32 @@ int func_8008196C(FreeScriptCameraPlayer *player)
                     {
                         int delta = -0x20ce - position[0];
 
-                        view->vpx = delta + D_800A3688 * 90;
+                        view->vpx = delta + gFreeCameraFrame * 90;
                     }
                     {
                         int delta = 0x4694 - position[1];
 
-                        view->vpy = delta - D_800A3688 * 49;
+                        view->vpy = delta - gFreeCameraFrame * 49;
                     }
                     view->vpz = -0x7cde - position[2];
-                    if (D_800A3688 < 70) {
-                        D_800A3688++;
+                    if (gFreeCameraFrame < 70) {
+                        gFreeCameraFrame++;
                     }
                     break;
                 case 1:
                     {
                         int delta = -0x4bc - position[0];
 
-                        view->vpx = delta - D_800A3688 * 87;
+                        view->vpx = delta - gFreeCameraFrame * 87;
                     }
                     view->vpy = 0x3d84 - position[1];
                     {
                         int delta = -0x8521 - position[2];
 
-                        view->vpz = delta + D_800A3688 * 29;
+                        view->vpz = delta + gFreeCameraFrame * 29;
                     }
-                    if (D_800A3688 < 70) {
-                        D_800A3688++;
+                    if (gFreeCameraFrame < 70) {
+                        gFreeCameraFrame++;
                     }
                     break;
                 }
@@ -20901,7 +21093,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             camera->progress = progress;
             camera->previous_progress = progress;
         } else {
-            mode = (short)D_8009DE18 / 2;
+            mode = (short)gFreeCameraInitCount / 2;
             mode = (short)mode % 2;
             switch ((short)mode) {
             case 0:
@@ -20924,7 +21116,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         }
         break;
     case 50:
-        mode = (short)D_8009DE18 % 7;
+        mode = (short)gFreeCameraInitCount % 7;
         switch ((short)mode) {
         case 0:
             if (progress < 4) {
@@ -21050,25 +21242,25 @@ int func_8008196C(FreeScriptCameraPlayer *player)
 
                     view->vpz = delta - delta / 60 * 56;
                 }
-                D_800A3688 = 4;
+                gFreeCameraFrame = 4;
                 camera->progress = 2;
                 camera->previous_progress = 2;
             } else if (progress < 4) {
-                if (D_800A3688 < 60) {
-                    view->vpx = -((-position[0]) / 60 * (60 - D_800A3688)) - position[0];
+                if (gFreeCameraFrame < 60) {
+                    view->vpx = -((-position[0]) / 60 * (60 - gFreeCameraFrame)) - position[0];
                     {
                         int delta = 7000 - position[1];
 
-                        view->vpy = delta - delta / 60 * (60 - D_800A3688);
+                        view->vpy = delta - delta / 60 * (60 - gFreeCameraFrame);
                     }
                     {
                         int delta = -48000 - position[2];
 
-                        view->vpz = delta - delta / 60 * (60 - D_800A3688);
+                        view->vpz = delta - delta / 60 * (60 - gFreeCameraFrame);
                     }
-                    camera->progress = D_800A3688 / 5;
-                    camera->previous_progress = D_800A3688 / 5;
-                    D_800A3688++;
+                    camera->progress = gFreeCameraFrame / 5;
+                    camera->previous_progress = gFreeCameraFrame / 5;
+                    gFreeCameraFrame++;
                 } else {
                     view->vpx = -position[0];
                     view->vpy = 7000 - position[1];
@@ -21077,21 +21269,21 @@ int func_8008196C(FreeScriptCameraPlayer *player)
                     camera->previous_progress = 11;
                 }
             } else {
-                view->vpx = -((-position[0]) / 70 * (D_800A3688 - 60)) - position[0];
+                view->vpx = -((-position[0]) / 70 * (gFreeCameraFrame - 60)) - position[0];
                 {
                     int delta = 7000 - position[1];
 
-                    view->vpy = delta - delta / 70 * (D_800A3688 - 60);
+                    view->vpy = delta - delta / 70 * (gFreeCameraFrame - 60);
                 }
                 {
                     int delta = -48000 - position[2];
 
-                    view->vpz = delta - delta / 70 * (D_800A3688 - 60);
+                    view->vpz = delta - delta / 70 * (gFreeCameraFrame - 60);
                 }
                 camera->progress = progress;
                 camera->previous_progress = progress;
-                if (D_800A3688 < 125) {
-                    D_800A3688++;
+                if (gFreeCameraFrame < 125) {
+                    gFreeCameraFrame++;
                 }
             }
             break;
@@ -21104,39 +21296,39 @@ int func_8008196C(FreeScriptCameraPlayer *player)
                     camera->progress = 0;
                     camera->previous_progress = 0;
                 } else {
-                    view->vpx = -((-position[0]) / 80 * D_800A3688) - position[0];
+                    view->vpx = -((-position[0]) / 80 * gFreeCameraFrame) - position[0];
                     {
                         int delta = -5563 - position[1];
 
-                        view->vpy = delta - delta / 80 * D_800A3688;
+                        view->vpy = delta - delta / 80 * gFreeCameraFrame;
                     }
                     {
                         int delta = -1822 - position[2];
 
-                        view->vpz = delta - delta / 80 * D_800A3688;
+                        view->vpz = delta - delta / 80 * gFreeCameraFrame;
                     }
                     D_800A3668 = view->vpx + position[0];
                     D_800A366C = view->vpy + position[1];
                     D_800A3670 = view->vpz + position[2];
                     camera->progress = progress;
                     camera->previous_progress = progress;
-                    if (D_800A3688 < 75) {
-                        D_800A3688++;
+                    if (gFreeCameraFrame < 75) {
+                        gFreeCameraFrame++;
                     }
                 }
             } else {
-                view->vpx = D_800A3668 - (D_800A3668 - 0x7ea) / 40 * (D_800A3688 - 75) - position[0];
-                view->vpy = D_800A366C - (D_800A366C - 0x2756) / 40 * (D_800A3688 - 75) - position[1];
-                view->vpz = D_800A3670 - (D_800A3670 + 0x7741) / 40 * (D_800A3688 - 75) - position[2];
-                if (D_800A3688 < 115) {
-                    D_800A3688++;
+                view->vpx = D_800A3668 - (D_800A3668 - 0x7ea) / 40 * (gFreeCameraFrame - 75) - position[0];
+                view->vpy = D_800A366C - (D_800A366C - 0x2756) / 40 * (gFreeCameraFrame - 75) - position[1];
+                view->vpz = D_800A3670 - (D_800A3670 + 0x7741) / 40 * (gFreeCameraFrame - 75) - position[2];
+                if (gFreeCameraFrame < 115) {
+                    gFreeCameraFrame++;
                 }
             }
             break;
         }
         break;
     case 51:
-        mode = (short)D_8009DE18 % 7;
+        mode = (short)gFreeCameraInitCount % 7;
         switch ((short)mode) {
         case 1:
             view->vpx = -2000 - position[0];
@@ -21144,9 +21336,9 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             if (progress >= 9) {
                 int delta = -0xfe1a - position[2];
 
-                view->vpz = delta - delta / 100 * (D_800A3688 / 2 + 80);
-                if (D_800A3688 < 31) {
-                    D_800A3688++;
+                view->vpz = delta - delta / 100 * (gFreeCameraFrame / 2 + 80);
+                if (gFreeCameraFrame < 31) {
+                    gFreeCameraFrame++;
                 }
             } else {
                 int delta = -0xfe1a - position[2];
@@ -21237,15 +21429,15 @@ int func_8008196C(FreeScriptCameraPlayer *player)
                 {
                     int delta = 13375 - position[1];
 
-                    view->vpy = delta - delta / 50 * 30 + D_800A3688 * 80;
+                    view->vpy = delta - delta / 50 * 30 + gFreeCameraFrame * 80;
                 }
                 {
                     int delta = -39457 - position[2];
 
-                    view->vpz = delta - delta / 50 * (D_800A3688 + 30);
+                    view->vpz = delta - delta / 50 * (gFreeCameraFrame + 30);
                 }
-                if (D_800A3688 < 41) {
-                    D_800A3688++;
+                if (gFreeCameraFrame < 41) {
+                    gFreeCameraFrame++;
                 }
             }
             camera->progress = progress;
@@ -21260,32 +21452,32 @@ int func_8008196C(FreeScriptCameraPlayer *player)
                     camera->progress = 0;
                     camera->previous_progress = 0;
                 } else {
-                    view->vpx = -((-position[0]) / 80 * D_800A3688) - position[0];
+                    view->vpx = -((-position[0]) / 80 * gFreeCameraFrame) - position[0];
                     {
                         int delta = -5499 - position[1];
 
-                        view->vpy = delta - delta / 80 * D_800A3688;
+                        view->vpy = delta - delta / 80 * gFreeCameraFrame;
                     }
                     {
                         int delta = -1174 - position[2];
 
-                        view->vpz = delta - delta / 80 * D_800A3688;
+                        view->vpz = delta - delta / 80 * gFreeCameraFrame;
                     }
                     D_800A3668 = view->vpx + position[0];
                     D_800A366C = view->vpy + position[1];
                     D_800A3670 = view->vpz + position[2];
                     camera->progress = progress;
                     camera->previous_progress = progress;
-                    if (D_800A3688 < 75) {
-                        D_800A3688++;
+                    if (gFreeCameraFrame < 75) {
+                        gFreeCameraFrame++;
                     }
                 }
             } else {
-                view->vpx = D_800A3668 - (D_800A3668 + 2000) / 30 * (D_800A3688 - 75) - position[0];
-                view->vpy = D_800A366C - (D_800A366C - 0x5b53) / 30 * (D_800A3688 - 75) - position[1];
-                view->vpz = D_800A3670 - (D_800A3670 + 0xadef) / 30 * (D_800A3688 - 75) - position[2];
-                if (D_800A3688 < 105) {
-                    D_800A3688++;
+                view->vpx = D_800A3668 - (D_800A3668 + 2000) / 30 * (gFreeCameraFrame - 75) - position[0];
+                view->vpy = D_800A366C - (D_800A366C - 0x5b53) / 30 * (gFreeCameraFrame - 75) - position[1];
+                view->vpz = D_800A3670 - (D_800A3670 + 0xadef) / 30 * (gFreeCameraFrame - 75) - position[2];
+                if (gFreeCameraFrame < 105) {
+                    gFreeCameraFrame++;
                 }
             }
             break;
@@ -21319,56 +21511,56 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         }
         break;
     case 167:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
         view->vpy = row->eye_y - position[1];
         view->vpz = row->eye_z - position[2];
-        view->vrx = D_800A3690 * row->target_x;
+        view->vrx = gFreeCameraMode * row->target_x;
         view->vry = row->target_y - position[1];
         view->vrz = row->target_z;
-        if (D_800A3688 < 101) {
-            D_800A3688++;
+        if (gFreeCameraFrame < 101) {
+            gFreeCameraFrame++;
         }
         break;
     case 168:
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 50 * 20 - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - position[0]) / 50 * 20 - position[0];
         view->vpy = row->eye_y;
         view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * 20 - position[2];
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 169:
         if (progress < 170) {
-            view->vpx = D_800A3690 * row->eye_x * rcos(D_800A368C * 36) / 4096;
+            view->vpx = gFreeCameraMode * row->eye_x * rcos(gFreeCameraRecordIndex * 36) / 4096;
             view->vpy = row->eye_y;
-            view->vpz = row->eye_z * rsin(D_800A368C * 12) / 4096;
+            view->vpz = row->eye_z * rsin(gFreeCameraRecordIndex * 12) / 4096;
             D_800A3668 = view->vpx + position[0];
             D_800A366C = view->vpy + position[1];
             D_800A3670 = view->vpz + position[2];
             camera->progress = progress;
             camera->previous_progress = progress;
-            D_800A3688 = 0;
+            gFreeCameraFrame = 0;
         } else {
             view->vpx = D_800A3668 - position[0];
-            view->vpy = D_800A366C - position[1] - D_800A3688 * 30;
+            view->vpy = D_800A366C - position[1] - gFreeCameraFrame * 30;
             view->vpz = D_800A3670 - position[2];
-            if (D_800A3688 < 51) {
-                D_800A3688++;
+            if (gFreeCameraFrame < 51) {
+                gFreeCameraFrame++;
             }
             camera->progress = 170;
             camera->previous_progress = 170;
         }
         break;
     case 171:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
         view->vpy = row->eye_y - position[1];
         view->vpz = row->eye_z - position[2];
         view->vrx = 0;
         view->vry = 0;
-        view->vrz = 4000 - rsin(D_800A368C * 48) * 4000 / 4096;
-        D_800A3688 = 0;
+        view->vrz = 4000 - rsin(gFreeCameraRecordIndex * 48) * 4000 / 4096;
+        gFreeCameraFrame = 0;
         break;
     case 172:
         if (progress < 10) {
-            view->vpx = D_800A3690 * row->eye_x;
+            view->vpx = gFreeCameraMode * row->eye_x;
             view->vpy = row->eye_y - position[1];
             view->vpz = row->eye_z - position[2];
             D_800A3668 = view->vpx + position[0];
@@ -21379,17 +21571,17 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             view->vpy = D_800A366C - position[1];
             view->vpz = D_800A3670 - position[2];
         }
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 173:
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 50 * 30 - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - position[0]) / 50 * 30 - position[0];
         view->vpy = row->eye_y - (row->eye_y - position[1]) / 50 * 30 - position[1] - 1000;
         view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * 30 - position[2];
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 174:
         if (progress < 37) {
-            view->vpx = D_800A3690 * row->eye_x;
+            view->vpx = gFreeCameraMode * row->eye_x;
             view->vpy = row->eye_y - 150;
             view->vpz = row->eye_z - position[2];
             D_800A3668 = view->vpx + position[0];
@@ -21400,15 +21592,15 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             view->vpy = D_800A366C - position[1];
             view->vpz = D_800A3670 - position[2];
         }
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 175:
         if (progress < 78) {
-            view->vpx = D_800A3688 * (D_800A3690 * row->eye_x) + 300;
-            view->vpy = D_800A3688 * row->eye_y - 750;
-            view->vpz = D_800A3688 * row->eye_z - 300;
-            if (D_800A3688 < 151) {
-                D_800A3688++;
+            view->vpx = gFreeCameraFrame * (gFreeCameraMode * row->eye_x) + 300;
+            view->vpy = gFreeCameraFrame * row->eye_y - 750;
+            view->vpz = gFreeCameraFrame * row->eye_z - 300;
+            if (gFreeCameraFrame < 151) {
+                gFreeCameraFrame++;
             }
             D_800A3668 = view->vpx + position[0];
             D_800A366C = view->vpy + position[1];
@@ -21421,7 +21613,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         break;
     case 176:
         if (progress < 14) {
-            view->vpx = D_800A3690 * row->eye_x;
+            view->vpx = gFreeCameraMode * row->eye_x;
             view->vpy = row->eye_y - 150;
             view->vpz = row->eye_z - position[2];
             D_800A3668 = view->vpx + position[0];
@@ -21436,11 +21628,11 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             camera->progress = 13;
             camera->previous_progress = 13;
         }
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 177:
         if (progress < 19) {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = row->eye_y - 150;
             view->vpz = row->eye_z;
             D_800A3668 = view->vpx + position[0];
@@ -21455,7 +21647,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             camera->progress = 19;
             camera->previous_progress = 19;
         }
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 180:
         if (height - position[1] > 800) {
@@ -21463,35 +21655,35 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             view->vpz = row->target_x * rcos(row->target_z) / 4096;
             view->vpy = row->target_y - 150;
         } else {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = row->eye_y - position[1];
             view->vpz = row->eye_z - position[2];
         }
-        view->vrx = 5 * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
-        view->vry = 5 * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
-        view->vrz = 5 * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
-        D_800A3688 = 0;
+        view->vrx = 5 * amplitude / 4096 * rcos(gFreeCameraRecordIndex * 48) / 4096;
+        view->vry = 5 * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 36) / 4096 - 150;
+        view->vrz = 5 * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 32) / 4096;
+        gFreeCameraFrame = 0;
         break;
     case 181:
         if (position[1] <= row->eye_y) {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = 0;
             view->vpz = row->eye_z - position[2];
         } else {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = row->eye_y - position[1];
             view->vpz = row->eye_z - position[2];
         }
         view->vrx = 0;
-        view->vry = D_800A3688 * 120 - 7350;
-        view->vrz = (720 - D_800A3688 * 12) * amplitude / 4096 * rcos(D_800A368C * 30) / 4096;
-        if (D_800A3688 < 60) {
-            D_800A3688++;
+        view->vry = gFreeCameraFrame * 120 - 7350;
+        view->vrz = (720 - gFreeCameraFrame * 12) * amplitude / 4096 * rcos(gFreeCameraRecordIndex * 30) / 4096;
+        if (gFreeCameraFrame < 60) {
+            gFreeCameraFrame++;
         }
         break;
     case 182:
         if (progress < row->progress) {
-            view->vpx = D_800A3690 * row->eye_x;
+            view->vpx = gFreeCameraMode * row->eye_x;
             view->vpy = row->eye_y - position[1];
             view->vpz = row->eye_z - position[2];
             D_800A3668 = view->vpx + position[0];
@@ -21502,48 +21694,48 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             view->vpy = D_800A366C - position[1];
             view->vpz = D_800A3670 - position[2];
         }
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 183:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
         view->vpy = row->eye_y - position[1];
         view->vpz = row->eye_z - position[2];
-        view->vrx = D_800A3690 * row->target_x * D_800A3688;
-        view->vry = row->target_y * D_800A3688 - 150;
-        view->vrz = row->target_z * D_800A3688;
-        if (progress < 20 && D_800A3688 < 150) {
-            D_800A3688++;
+        view->vrx = gFreeCameraMode * row->target_x * gFreeCameraFrame;
+        view->vry = row->target_y * gFreeCameraFrame - 150;
+        view->vrz = row->target_z * gFreeCameraFrame;
+        if (progress < 20 && gFreeCameraFrame < 150) {
+            gFreeCameraFrame++;
         }
-        if (progress == 146 && D_800A3688 < 50) {
-            D_800A3688++;
+        if (progress == 146 && gFreeCameraFrame < 50) {
+            gFreeCameraFrame++;
         }
-        if (progress > 170 && D_800A3688 < 150) {
-            D_800A3688++;
+        if (progress > 170 && gFreeCameraFrame < 150) {
+            gFreeCameraFrame++;
         }
         break;
     case 185:
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 100 * 70 - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - position[0]) / 100 * 70 - position[0];
         view->vpy = row->eye_y - (row->eye_y - position[1]) / 100 * 70 - position[1];
         view->vpz = row->eye_z - (row->eye_z - position[2]) / 100 * 70 - position[2];
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 186:
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 100 * D_800A3688 - position[0];
-        view->vpy = row->eye_y - (row->eye_y - position[1]) / 100 * D_800A3688 - position[1];
-        view->vpz = row->eye_z - (row->eye_z - position[2]) / 100 * D_800A3688 - position[2];
-        if (D_800A3688 < 80) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - position[0]) / 100 * gFreeCameraFrame - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 100 * gFreeCameraFrame - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 100 * gFreeCameraFrame - position[2];
+        if (gFreeCameraFrame < 80) {
+            gFreeCameraFrame++;
         }
         break;
     case 187:
         if (position[2] <= -76000) {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = row->eye_y - position[1];
             view->vpz = row->eye_z - position[2];
             camera->progress = 58;
             camera->previous_progress = 58;
         } else {
-            view->vpx = D_800A3690 * row->target_x - position[0];
+            view->vpx = gFreeCameraMode * row->target_x - position[0];
             view->vpy = row->target_y - position[1];
             view->vpz = row->target_z - position[2];
             camera->progress = 54;
@@ -21552,15 +21744,15 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 188:
         if (position[1] <= row->eye_y) {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = 1000;
             view->vpz = row->eye_z - position[2];
         } else {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             {
                 int base = position[1] - 1000;
 
@@ -21568,16 +21760,16 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             }
             view->vpz = row->eye_z - position[2];
         }
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 189:
-        view->vpx = D_800A3690 * 3000;
+        view->vpx = gFreeCameraMode * 3000;
         view->vpy = 0;
         view->vpz = 0;
         switch (progress) {
         case 35:
-            if (D_800A3690 * 15000 < position[0]) {
-                view->vpx = D_800A3690 * 13253 - position[0];
+            if (gFreeCameraMode * 15000 < position[0]) {
+                view->vpx = gFreeCameraMode * 13253 - position[0];
                 view->vpy = 62651 - position[1];
                 view->vpz = -161907 - position[2];
                 camera->progress = 36;
@@ -21587,9 +21779,9 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             }
             break;
         case 36:
-            if (D_800A3690 * 18650 < position[0]) {
+            if (gFreeCameraMode * 18650 < position[0]) {
                 view->vry = -450;
-                view->vpx = D_800A3690 * 13253 - position[0];
+                view->vpx = gFreeCameraMode * 13253 - position[0];
                 view->vpy = 62651 - position[1];
                 view->vpz = -161907 - position[2];
                 camera->progress = 36;
@@ -21599,10 +21791,10 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             }
             break;
         case 37:
-            if (position[0] <= D_800A3690 * 20690) {
+            if (position[0] <= gFreeCameraMode * 20690) {
                 view->vry = -450;
             } else {
-                view->vpx = D_800A3690 * 13253 - position[0];
+                view->vpx = gFreeCameraMode * 13253 - position[0];
                 view->vpy = 62651 - position[1];
                 view->vpz = -161907 - position[2];
                 camera->progress = 36;
@@ -21610,86 +21802,86 @@ int func_8008196C(FreeScriptCameraPlayer *player)
             }
             break;
         }
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 190:
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 70 * (70 - D_800A3688) - position[0];
-        view->vpy = row->eye_y - (row->eye_y - position[1]) / 70 * (70 - D_800A3688) - position[1];
-        view->vpz = row->eye_z - (row->eye_z - position[2]) / 70 * (70 - D_800A3688) - position[2];
-        view->vrx = D_800A3690 * row->target_x;
-        view->vry = row->target_y + D_800A3688 * 20 - 150;
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - position[0]) / 70 * (70 - gFreeCameraFrame) - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 70 * (70 - gFreeCameraFrame) - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 70 * (70 - gFreeCameraFrame) - position[2];
+        view->vrx = gFreeCameraMode * row->target_x;
+        view->vry = row->target_y + gFreeCameraFrame * 20 - 150;
         view->vrz = row->target_z;
-        if (D_800A3688 < 70) {
-            D_800A3688++;
+        if (gFreeCameraFrame < 70) {
+            gFreeCameraFrame++;
         }
         break;
     case 191:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
         view->vpy = row->eye_y - position[1];
         view->vpz = row->eye_z - position[2];
-        view->vrx = D_800A3690 * row->target_x;
-        view->vry = D_800A3688 * row->target_y - 150;
+        view->vrx = gFreeCameraMode * row->target_x;
+        view->vry = gFreeCameraFrame * row->target_y - 150;
         view->vrz = row->target_z;
-        if (D_800A3688 < 80) {
-            D_800A3688++;
+        if (gFreeCameraFrame < 80) {
+            gFreeCameraFrame++;
         }
         break;
     case 192:
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 50 * 30 - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - position[0]) / 50 * 30 - position[0];
         view->vpy = row->eye_y - (row->eye_y - position[1]) / 50 * 30 - position[1];
         view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * 30 - position[2];
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 193:
         if (progress < 154) {
             if (forward_order == 0) {
-                view->vpx = D_800A3690 * 3000 + row->eye_x * rsin(heading * rcos(D_800A368C * 12) / 4096) / 4096;
-                view->vpz = row->eye_x * rcos(heading * rcos(D_800A368C * 12) / 4096) / 4096 + 100;
+                view->vpx = gFreeCameraMode * 3000 + row->eye_x * rsin(heading * rcos(gFreeCameraRecordIndex * 12) / 4096) / 4096;
+                view->vpz = row->eye_x * rcos(heading * rcos(gFreeCameraRecordIndex * 12) / 4096) / 4096 + 100;
                 view->vpy = row->eye_y - 150;
             } else {
-                view->vpx = D_800A3690 * 3000 + row->eye_x * rsin(heading * rcos(D_800A368C * 12) / 4096 + 2047) / 4096;
-                view->vpz = row->eye_x * rcos(heading * rcos(D_800A368C * 12) / 4096 + 2047) / 4096 + 100;
+                view->vpx = gFreeCameraMode * 3000 + row->eye_x * rsin(heading * rcos(gFreeCameraRecordIndex * 12) / 4096 + 2047) / 4096;
+                view->vpz = row->eye_x * rcos(heading * rcos(gFreeCameraRecordIndex * 12) / 4096 + 2047) / 4096 + 100;
                 view->vpy = row->eye_y - 150;
             }
-            view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
-            view->vry = row->target_x * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
-            view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+            view->vrx = row->target_x * amplitude / 4096 * rcos(gFreeCameraRecordIndex * 48) / 4096;
+            view->vry = row->target_x * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 36) / 4096 - 150;
+            view->vrz = row->target_z * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 32) / 4096;
             D_800A3668 = position[0] + view->vpx;
             D_800A366C = position[1] + view->vpy;
             D_800A3670 = position[2] + view->vpz;
-            D_800A3688 = 0;
+            gFreeCameraFrame = 0;
         } else {
-            view->vpx = D_800A3668 - (D_800A3668 + D_800A3690 * 0x394e4) / 50 * D_800A3688 - position[0];
-            view->vpy = D_800A366C - (D_800A366C - 0x414f7) / 50 * D_800A3688 - position[1];
-            view->vpz = D_800A3670 - (D_800A3670 + 0x37380) / 50 * D_800A3688 - position[2];
-            if (D_800A3688 < 50) {
-                D_800A3688++;
+            view->vpx = D_800A3668 - (D_800A3668 + gFreeCameraMode * 0x394e4) / 50 * gFreeCameraFrame - position[0];
+            view->vpy = D_800A366C - (D_800A366C - 0x414f7) / 50 * gFreeCameraFrame - position[1];
+            view->vpz = D_800A3670 - (D_800A3670 + 0x37380) / 50 * gFreeCameraFrame - position[2];
+            if (gFreeCameraFrame < 50) {
+                gFreeCameraFrame++;
             }
-            view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
-            view->vry = (row->target_x - D_800A3688 / 2) * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
-            view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+            view->vrx = row->target_x * amplitude / 4096 * rcos(gFreeCameraRecordIndex * 48) / 4096;
+            view->vry = (row->target_x - gFreeCameraFrame / 2) * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 36) / 4096 - 150;
+            view->vrz = row->target_z * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 32) / 4096;
             camera->progress = progress;
             camera->previous_progress = progress;
         }
         break;
     case 194:
         if (position[1] <= row->eye_y) {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = 0;
             view->vpz = row->eye_z - position[2];
         } else {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = row->eye_y - position[1];
             view->vpz = row->eye_z - position[2];
         }
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 195:
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / row->target_x * D_800A3688 - position[0];
-        view->vpy = row->eye_y - (row->eye_y - position[1]) / row->target_x * D_800A3688 - position[1];
-        view->vpz = row->eye_z - (row->eye_z - position[2]) / row->target_x * D_800A3688 - position[2];
-        if (D_800A3688 < row->target_y) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - position[0]) / row->target_x * gFreeCameraFrame - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / row->target_x * gFreeCameraFrame - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / row->target_x * gFreeCameraFrame - position[2];
+        if (gFreeCameraFrame < row->target_y) {
+            gFreeCameraFrame++;
         } else {
             view->vrx = 0;
         }
@@ -21697,42 +21889,42 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         view->vrz = 0;
         break;
     case 196:
-        if (D_800A3688 < 90 || D_800A3688 > 135) {
-            D_800A3688 = 90;
+        if (gFreeCameraFrame < 90 || gFreeCameraFrame > 135) {
+            gFreeCameraFrame = 90;
         }
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - D_800A3690 * row->target_x) / 45 * (D_800A3688 % 45) - position[0];
-        view->vpy = row->eye_y - (row->eye_y - row->target_y) / 45 * (D_800A3688 % 45) - position[1];
-        view->vpz = row->eye_z - (row->eye_z - row->target_z) / 45 * (D_800A3688 % 45) - position[2];
-        if (D_800A3688 < 134) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - gFreeCameraMode * row->target_x) / 45 * (gFreeCameraFrame % 45) - position[0];
+        view->vpy = row->eye_y - (row->eye_y - row->target_y) / 45 * (gFreeCameraFrame % 45) - position[1];
+        view->vpz = row->eye_z - (row->eye_z - row->target_z) / 45 * (gFreeCameraFrame % 45) - position[2];
+        if (gFreeCameraFrame < 134) {
+            gFreeCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
         break;
     case 197:
-        if (D_800A3688 < 45 || D_800A3688 > 90) {
-            D_800A3688 = 45;
+        if (gFreeCameraFrame < 45 || gFreeCameraFrame > 90) {
+            gFreeCameraFrame = 45;
         }
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - D_800A3690 * row->target_x) / 45 * (D_800A3688 % 45) - position[0];
-        view->vpy = row->eye_y - (row->eye_y - row->target_y) / 45 * (D_800A3688 % 45) - position[1];
-        view->vpz = row->eye_z - (row->eye_z - row->target_z) / 45 * (D_800A3688 % 45) - position[2];
-        if (D_800A3688 < 89) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - gFreeCameraMode * row->target_x) / 45 * (gFreeCameraFrame % 45) - position[0];
+        view->vpy = row->eye_y - (row->eye_y - row->target_y) / 45 * (gFreeCameraFrame % 45) - position[1];
+        view->vpz = row->eye_z - (row->eye_z - row->target_z) / 45 * (gFreeCameraFrame % 45) - position[2];
+        if (gFreeCameraFrame < 89) {
+            gFreeCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
         break;
     case 198:
-        if (D_800A3688 < 0 || D_800A3688 > 45) {
-            D_800A3688 = 0;
+        if (gFreeCameraFrame < 0 || gFreeCameraFrame > 45) {
+            gFreeCameraFrame = 0;
         }
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - D_800A3690 * row->target_x) / 45 * (D_800A3688 % 45) - position[0];
-        view->vpy = row->eye_y - (row->eye_y - row->target_y) / 45 * (D_800A3688 % 45) - position[1];
-        view->vpz = row->eye_z - (row->eye_z - row->target_z) / 45 * (D_800A3688 % 45) - position[2];
-        if (D_800A3688 < 44) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - gFreeCameraMode * row->target_x) / 45 * (gFreeCameraFrame % 45) - position[0];
+        view->vpy = row->eye_y - (row->eye_y - row->target_y) / 45 * (gFreeCameraFrame % 45) - position[1];
+        view->vpz = row->eye_z - (row->eye_z - row->target_z) / 45 * (gFreeCameraFrame % 45) - position[2];
+        if (gFreeCameraFrame < 44) {
+            gFreeCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
@@ -21740,35 +21932,35 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         break;
     case 199:
         if (position[1] <= row->eye_y) {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = 2000;
             view->vpz = row->eye_z - position[2];
-            D_800A3688 = 0;
+            gFreeCameraFrame = 0;
         } else {
-            view->vpx = D_800A3690 * row->eye_x - position[0] + D_800A3690 * row->target_x * D_800A3688;
-            view->vpy = row->eye_y - position[1] + row->target_y * D_800A3688 + 2000;
-            view->vpz = row->eye_z - position[2] + row->target_z * D_800A3688;
-            if (D_800A3688 < 80) {
-                D_800A3688++;
+            view->vpx = gFreeCameraMode * row->eye_x - position[0] + gFreeCameraMode * row->target_x * gFreeCameraFrame;
+            view->vpy = row->eye_y - position[1] + row->target_y * gFreeCameraFrame + 2000;
+            view->vpz = row->eye_z - position[2] + row->target_z * gFreeCameraFrame;
+            if (gFreeCameraFrame < 80) {
+                gFreeCameraFrame++;
             }
         }
-        view->rz = (rsin(D_800A368C * 30) * 30 / 4096) << 12;
+        view->rz = (rsin(gFreeCameraRecordIndex * 30) * 30 / 4096) << 12;
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
         break;
     case 201:
         if (progress < 81) {
-            view->vpx = D_800A3690 * row->eye_x;
+            view->vpx = gFreeCameraMode * row->eye_x;
             view->vpy = row->eye_y;
             view->vpz = row->eye_z - position[2];
-            D_800A3688 = 0;
+            gFreeCameraFrame = 0;
         } else {
-            view->vpx = D_800A3690 * row->eye_x;
-            view->vpy = row->eye_y - D_800A3688 * 100;
-            view->vpz = row->eye_z - position[2] - D_800A3688 * 80;
-            if (D_800A3688 < 120) {
-                D_800A3688++;
+            view->vpx = gFreeCameraMode * row->eye_x;
+            view->vpy = row->eye_y - gFreeCameraFrame * 100;
+            view->vpz = row->eye_z - position[2] - gFreeCameraFrame * 80;
+            if (gFreeCameraFrame < 120) {
+                gFreeCameraFrame++;
             }
         }
         break;
@@ -21776,46 +21968,46 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         view->vpx = row->eye_x - position[0];
         view->vpy = row->eye_y - position[1];
         view->vpz = row->eye_z - position[2];
-        view->rz = (rcos(D_800A3688 * 48) * 30 / 4096) << 12;
-        D_800A3688 = 1;
+        view->rz = (rcos(gFreeCameraFrame * 48) * 30 / 4096) << 12;
+        gFreeCameraFrame = 1;
         break;
     case 203:
         if (position[1] < row->eye_y) {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = row->target_y;
             view->vpz = row->eye_z;
             D_800A3670 = position[2];
         } else {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = row->eye_y - position[1] + row->target_y;
             view->vpz = D_800A3670 - position[2] + row->eye_z;
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 204:
         if (position[0] < -400) {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = row->eye_y - position[1];
             view->vpz = row->eye_z - position[2];
         } else {
-            view->vpx = D_800A3690 * row->target_x - position[0];
+            view->vpx = gFreeCameraMode * row->target_x - position[0];
             view->vpy = row->target_y - position[1];
             view->vpz = row->target_z - position[2];
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 205:
-        view->vpx = (row->eye_x - D_800A3688 * 10) * D_800A3690 - (D_800A3690 * 3000 - D_800A3688 * 6) * rcos(D_800A3688 * 30) / 4096;
+        view->vpx = (row->eye_x - gFreeCameraFrame * 10) * gFreeCameraMode - (gFreeCameraMode * 3000 - gFreeCameraFrame * 6) * rcos(gFreeCameraFrame * 30) / 4096;
         view->vpy = row->eye_y;
         view->vpz = row->eye_z + 300;
-        if (D_800A3688 < 400) {
-            D_800A3688++;
+        if (gFreeCameraFrame < 400) {
+            gFreeCameraFrame++;
         }
         break;
     case 206:
@@ -21824,19 +22016,19 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         } else {
             view->vpy = row->eye_y - position[1] - 150;
         }
-        view->vpx = D_800A3690 * row->eye_x - position[0];
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
         view->vpz = row->eye_z - position[2];
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 207:
         if (position[1] - height < -400) {
-            view->vpx = D_800A3690 * row->target_x;
+            view->vpx = gFreeCameraMode * row->target_x;
             view->vpy = row->target_y;
             view->vpz = row->target_z;
             camera->progress = progress;
             camera->previous_progress = progress;
         } else {
-            view->vpx = D_800A3690 * row->eye_x - position[0];
+            view->vpx = gFreeCameraMode * row->eye_x - position[0];
             view->vpy = row->eye_y - position[1];
             view->vpz = row->eye_z - position[2];
             camera->progress = row->progress;
@@ -21845,59 +22037,59 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_800A3688 = 0;
+        gFreeCameraFrame = 0;
         break;
     case 208:
-        view->vpx = D_800A3690 * row->eye_x;
-        view->vpy = row->eye_y - position[1] + D_800A3688 * 60;
-        view->vpz = row->eye_z - position[2] - D_800A3688 * 100;
-        if (D_800A3688 < 100) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x;
+        view->vpy = row->eye_y - position[1] + gFreeCameraFrame * 60;
+        view->vpz = row->eye_z - position[2] - gFreeCameraFrame * 100;
+        if (gFreeCameraFrame < 100) {
+            gFreeCameraFrame++;
         }
         break;
     case 209:
-        view->vpx = D_800A3690 * row->eye_x - (D_800A3690 * row->eye_x - position[0]) / 100 * D_800A3688 - position[0];
-        view->vpy = row->eye_y - (row->eye_y - position[1]) / 100 * D_800A3688 - position[1];
-        view->vpz = row->eye_z - (row->eye_z - position[2]) / 100 * D_800A3688 - position[2];
-        if (D_800A3688 < 80) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - (gFreeCameraMode * row->eye_x - position[0]) / 100 * gFreeCameraFrame - position[0];
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 100 * gFreeCameraFrame - position[1];
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 100 * gFreeCameraFrame - position[2];
+        if (gFreeCameraFrame < 80) {
+            gFreeCameraFrame++;
         }
         break;
     case 210:
-        view->vpx = (D_800A3690 * 300 + rsin(D_800A3688 * 40) * 2000 / 4096 * rsin(row->eye_z * D_800A3688 + D_800A368C)) / 4096;
-        view->vpz = (rcos(D_800A3688 * 40) * 2000 / 4096 * rcos(row->eye_z * D_800A3688 + D_800A368C) + 300) / 4096 + 4000;
+        view->vpx = (gFreeCameraMode * 300 + rsin(gFreeCameraFrame * 40) * 2000 / 4096 * rsin(row->eye_z * gFreeCameraFrame + gFreeCameraRecordIndex)) / 4096;
+        view->vpz = (rcos(gFreeCameraFrame * 40) * 2000 / 4096 * rcos(row->eye_z * gFreeCameraFrame + gFreeCameraRecordIndex) + 300) / 4096 + 4000;
         view->vpy = row->eye_y - 150;
-        D_800A3688++;
+        gFreeCameraFrame++;
         break;
     case 211:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
-        view->vpy = row->eye_y - position[1] + D_800A3688 * 40;
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1] + gFreeCameraFrame * 40;
         view->vpz = row->eye_z - position[2];
-        if (D_800A3688 < 151) {
-            D_800A3688++;
+        if (gFreeCameraFrame < 151) {
+            gFreeCameraFrame++;
         }
         break;
     case 213:
         if (progress <= 22) {
-            view->vpx = D_800A3690 * row->eye_x;
-            view->vpy = row->eye_y * D_800A3688 - 300;
+            view->vpx = gFreeCameraMode * row->eye_x;
+            view->vpy = row->eye_y * gFreeCameraFrame - 300;
             view->vpz = row->eye_z - position[2];
             D_800A3668 = position[0] + view->vpx;
             D_800A366C = position[1] + view->vpy;
             D_800A3670 = position[2] + view->vpz;
-            if (D_800A3688 < 100) {
-                D_800A3688++;
+            if (gFreeCameraFrame < 100) {
+                gFreeCameraFrame++;
             }
             camera->progress = progress;
             camera->previous_progress = progress;
         } else {
-            int offset = (D_800A3688 - 100) * 40;
+            int offset = (gFreeCameraFrame - 100) * 40;
 
-            view->vpx = D_800A3668 - position[0] - D_800A3690 * offset;
+            view->vpx = D_800A3668 - position[0] - gFreeCameraMode * offset;
             view->vpy = D_800A366C - position[1];
-            view->vpz = D_800A3670 - position[2] - (D_800A3688 - 100) * 60;
-            if (D_800A3688 < 200) {
-                D_800A3688++;
+            view->vpz = D_800A3670 - position[2] - (gFreeCameraFrame - 100) * 60;
+            if (gFreeCameraFrame < 200) {
+                gFreeCameraFrame++;
             }
             camera->progress = 23;
             camera->previous_progress = 23;
@@ -21905,51 +22097,51 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         break;
     case 214:
         {
-            int offset = rcos(D_800A368C * 20) * 3000;
+            int offset = rcos(gFreeCameraRecordIndex * 20) * 3000;
 
-            view->vpx = D_800A3690 * row->eye_x - D_800A3690 * offset / 4096;
+            view->vpx = gFreeCameraMode * row->eye_x - gFreeCameraMode * offset / 4096;
         }
         view->vpy = row->eye_y;
         view->vpz = row->eye_z;
-        D_800A3688++;
+        gFreeCameraFrame++;
         break;
     case 215:
-        view->vpx = D_800A3690 * row->eye_x - position[0] + rcos(D_800A368C * 8) * 1500 / 4096;
+        view->vpx = gFreeCameraMode * row->eye_x - position[0] + rcos(gFreeCameraRecordIndex * 8) * 1500 / 4096;
         view->vpy = row->eye_y - position[1];
-        view->vpz = row->eye_z - position[2] - rcos(D_800A368C * 12) * 1500 / 4096;
-        D_800A3688 = 0;
+        view->vpz = row->eye_z - position[2] - rcos(gFreeCameraRecordIndex * 12) * 1500 / 4096;
+        gFreeCameraFrame = 0;
         break;
     case 216:
-        view->vpx = D_800A3690 * row->eye_x - position[0] + rsin(D_800A368C * 28) * 6000 / 4096;
+        view->vpx = gFreeCameraMode * row->eye_x - position[0] + rsin(gFreeCameraRecordIndex * 28) * 6000 / 4096;
         view->vpy = row->eye_y - position[1];
-        view->vpz = row->eye_z - position[2] - rcos(D_800A368C * 18) * 2500 / 4096;
-        D_800A3688 = 0;
+        view->vpz = row->eye_z - position[2] - rcos(gFreeCameraRecordIndex * 18) * 2500 / 4096;
+        gFreeCameraFrame = 0;
         break;
     case 217:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
-        view->vpy = row->eye_y - position[1] + D_800A3688;
-        view->vpz = row->eye_z * D_800A3688;
-        if (D_800A3688 < 201 && progress != 20) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1] + gFreeCameraFrame;
+        view->vpz = row->eye_z * gFreeCameraFrame;
+        if (gFreeCameraFrame < 201 && progress != 20) {
+            gFreeCameraFrame++;
         }
         break;
     case 218:
-        view->vpx = D_800A3688 * (D_800A3690 * row->eye_x) + 300;
-        view->vpy = D_800A3688 * row->eye_y - 750;
-        view->vpz = D_800A3688 * row->eye_z - 300;
-        if (D_800A3688 < 151) {
-            D_800A3688++;
+        view->vpx = gFreeCameraFrame * (gFreeCameraMode * row->eye_x) + 300;
+        view->vpy = gFreeCameraFrame * row->eye_y - 750;
+        view->vpz = gFreeCameraFrame * row->eye_z - 300;
+        if (gFreeCameraFrame < 151) {
+            gFreeCameraFrame++;
         }
         break;
     case 219:
-        if (D_800A3688 < 121) {
-            view->vpx = D_800A3688 * D_800A3688 * D_800A3690 * row->eye_x;
-            view->vpy = D_800A3688 * D_800A3688 * row->eye_y - 150;
-            view->vpz = D_800A3688 * D_800A3688 * row->eye_z - 300;
+        if (gFreeCameraFrame < 121) {
+            view->vpx = gFreeCameraFrame * gFreeCameraFrame * gFreeCameraMode * row->eye_x;
+            view->vpy = gFreeCameraFrame * gFreeCameraFrame * row->eye_y - 150;
+            view->vpz = gFreeCameraFrame * gFreeCameraFrame * row->eye_z - 300;
             D_800A3668 = position[0] + view->vpx;
             D_800A366C = position[1] + view->vpy;
             D_800A3670 = position[2] + view->vpz;
-            D_800A3688++;
+            gFreeCameraFrame++;
         } else {
             view->vpx = D_800A3668 - position[0];
             view->vpy = D_800A366C - position[1];
@@ -21957,61 +22149,61 @@ int func_8008196C(FreeScriptCameraPlayer *player)
         }
         break;
     case 220:
-        view->vpx = D_800A3690 * row->eye_x - position[0] - D_800A3688 * 50;
-        view->vpy = row->eye_y - position[1] + D_800A3688 * 100;
-        view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * D_800A3688 - position[2];
-        D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - position[0] - gFreeCameraFrame * 50;
+        view->vpy = row->eye_y - position[1] + gFreeCameraFrame * 100;
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * gFreeCameraFrame - position[2];
+        gFreeCameraFrame++;
         break;
     case 221:
-        view->vpx = D_800A3690 * row->eye_x - position[0];
-        view->vpy = row->eye_y - position[1] + D_800A3688 * 100;
-        view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * D_800A3688 - position[2];
-        if (D_800A3688 < 101) {
-            D_800A3688++;
+        view->vpx = gFreeCameraMode * row->eye_x - position[0];
+        view->vpy = row->eye_y - position[1] + gFreeCameraFrame * 100;
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 50 * gFreeCameraFrame - position[2];
+        if (gFreeCameraFrame < 101) {
+            gFreeCameraFrame++;
         }
         break;
     case 222:
-        view->vpx = D_800A3690 * -3000 + D_800A3688 * 5;
-        view->vpy = row->eye_y - (row->eye_y - position[1]) / 200 * D_800A3688 - position[1] - 200;
-        view->vpz = row->eye_z - (row->eye_z - position[2]) / 60 * D_800A3688 - position[2];
-        D_800A3688++;
+        view->vpx = gFreeCameraMode * -3000 + gFreeCameraFrame * 5;
+        view->vpy = row->eye_y - (row->eye_y - position[1]) / 200 * gFreeCameraFrame - position[1] - 200;
+        view->vpz = row->eye_z - (row->eye_z - position[2]) / 60 * gFreeCameraFrame - position[2];
+        gFreeCameraFrame++;
         break;
     }
 
     switch (row->target_mode) {
     case 0:
-        view->vrx = D_800A3690 * row->target_x - position[0];
+        view->vrx = gFreeCameraMode * row->target_x - position[0];
         view->vry = row->target_y - position[1];
         view->vrz = row->target_z - position[2];
         break;
     case 7:
-        view->vrx = D_800A3690 * row->target_x;
+        view->vrx = gFreeCameraMode * row->target_x;
         view->vry = row->target_y - 150;
         view->vrz = row->target_z;
         break;
     case 12:
-        view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
-        view->vry = row->target_y * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
-        view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+        view->vrx = row->target_x * amplitude / 4096 * rcos(gFreeCameraRecordIndex * 48) / 4096;
+        view->vry = row->target_y * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 36) / 4096 - 150;
+        view->vrz = row->target_z * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 32) / 4096;
         break;
     case 13:
-        view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
+        view->vrx = row->target_x * amplitude / 4096 * rcos(gFreeCameraRecordIndex * 48) / 4096;
         {
-            int offset = row->target_x * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
+            int offset = row->target_x * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 36) / 4096 - 150;
 
             view->vry = row->target_y + offset;
         }
-        view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+        view->vrz = row->target_z * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 32) / 4096;
         break;
     case 14:
-        view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
-        view->vry = row->target_y * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 150;
-        view->vrz = row->target_z + row->target_x * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+        view->vrx = row->target_x * amplitude / 4096 * rcos(gFreeCameraRecordIndex * 48) / 4096;
+        view->vry = row->target_y * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 36) / 4096 - 150;
+        view->vrz = row->target_z + row->target_x * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 32) / 4096;
         break;
     case 15:
-        view->vrx = row->target_x * amplitude / 4096 * rcos(D_800A368C * 48) / 4096;
-        view->vry = row->target_y * amplitude / 4096 * rsin(D_800A368C * 36) / 4096 - 450;
-        view->vrz = row->target_z * amplitude / 4096 * rsin(D_800A368C * 32) / 4096;
+        view->vrx = row->target_x * amplitude / 4096 * rcos(gFreeCameraRecordIndex * 48) / 4096;
+        view->vry = row->target_y * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 36) / 4096 - 450;
+        view->vrz = row->target_z * amplitude / 4096 * rsin(gFreeCameraRecordIndex * 32) / 4096;
         break;
     }
 
@@ -22021,7 +22213,7 @@ int func_8008196C(FreeScriptCameraPlayer *player)
     camera->view.super = 0;
     index++;
 done:
-    D_800A368C++;
+    gFreeCameraRecordIndex++;
     return index;
 }
 
@@ -22039,13 +22231,13 @@ unsigned char *func_80087F2C(u_long *ot, unsigned char *packet, int selection, i
     int column_x;
     unsigned char *label = D_80097938;
 
-    pulse = 32 - (D_80047DC0 & 31);
+    pulse = 32 - (gMenuPulsePhase & 31);
     remaining = scale * 92 / 256;
     draw_y = y + 60;
 
-    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[0], 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
     color = colors.entries[0];
     if (mode) {
         FreeRecordHighlight *highlight = (FreeRecordHighlight *)mode;
@@ -22056,7 +22248,7 @@ unsigned char *func_80087F2C(u_long *ot, unsigned char *packet, int selection, i
             color.b += (200 - color.b) * pulse / 32;
         }
     }
-    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+    packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, draw_y, textures.entries[0].w, textures.entries[0].h,
         3, &color, 128, 0);
 
@@ -22065,11 +22257,10 @@ unsigned char *func_80087F2C(u_long *ot, unsigned char *packet, int selection, i
     do {
         /* D_80057670 addresses the first 12-byte row after the three split times. */
         packet = func_80089074(ot, packet, x + 24, draw_y, row,
-                    (unsigned char *)&card_game_records[selection].words[3] + row * 12,
+                    (unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[3] + row * 12,
                     mode && row == ((FreeRecordHighlight *)mode)->selected);
-        packet = (unsigned char *)func_80089494(ot, (SPRT *)packet, x + 52, draw_y,
-                    *(unsigned int *)((unsigned char *)D_80057670 + row * 12 +
-                                      selection * sizeof(CardGameRecord)),
+        packet = (unsigned char *)FreeDrawHighlightedTime(ot, (SPRT *)packet, x + 52, draw_y,
+                    gGameState.records[selection].time[row].value,
                     mode && row == ((FreeRecordHighlight *)mode)->selected);
         color = colors.entries[0];
         if (mode && row == ((FreeRecordHighlight *)mode)->selected) {
@@ -22077,7 +22268,7 @@ unsigned char *func_80087F2C(u_long *ot, unsigned char *packet, int selection, i
             color.g += (255 - color.g) * fade / 255;
             color.b += (255 - color.b) * fade / 255;
         }
-        packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+        packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
             ot, packet, x + 24, draw_y, 272, 16, 3, &color, 128, 0);
         if (remaining == 0) {
             return packet;
@@ -22099,10 +22290,10 @@ unsigned char *func_80087F2C(u_long *ot, unsigned char *packet, int selection, i
         draw_y += 4;
         remaining -= 4;
     }
-    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[1], 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
-    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, draw_y, textures.entries[1].w, textures.entries[1].h,
         3, &colors.entries[1], 128, 0);
 
@@ -22115,17 +22306,17 @@ unsigned char *func_80087F2C(u_long *ot, unsigned char *packet, int selection, i
     row = 0;
     do {
         /* The second character of the label is the split number. */
-        D_80097939 = row + '1';
-        packet = func_80089680(ot, packet, column_x, draw_y, label);
+        D_80097938[1] = row + '1';
+        packet = FreeDrawMenuText(ot, packet, column_x, draw_y, label);
         column_x += 20;
-        packet = (unsigned char *)func_80089494(ot, (SPRT *)packet, column_x, draw_y,
-                    card_game_records[selection].words[row],
+        packet = (unsigned char *)FreeDrawHighlightedTime(ot, (SPRT *)packet, column_x, draw_y,
+                    ((struct CardGameRecord *)gGameState.records)[selection].words[row],
                     mode && ((FreeRecordHighlight *)mode)->flags[row] != 0);
         column_x += 74;
         row++;
     } while (row < 3);
 
-    return ((FreeRecordDrawPanel)func_8001DFCC)(
+    return ((FreeRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, draw_y, 272, 16, 3, &colors.entries[1], 128, 0);
 }
 
@@ -22142,13 +22333,13 @@ unsigned char *func_80088588(u_long *ot, unsigned char *packet, int selection, i
     int remaining;
     int current_y;
 
-    extra = ((unsigned char *)card_game_records[selection].words)[0x9e] != 0;
-    pulse = 32 - (D_80047DC0 & 31);
+    extra = gGameState.records[selection].extra_name[0] != 0;
+    pulse = 32 - (gMenuPulsePhase & 31);
     remaining = ((extra + 4) * 22 + 4) * scale / 256;
     current_y = y + 60;
-    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, current_y, &textures.entries[0], 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
     color = colors.entries[0];
     if (mode) {
         FreeScoreHighlight *highlight = (FreeScoreHighlight *)mode;
@@ -22158,7 +22349,7 @@ unsigned char *func_80088588(u_long *ot, unsigned char *packet, int selection, i
             color.b += (200 - color.b) * pulse / 32;
         }
     }
-    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+    packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, current_y, textures.entries[0].w, textures.entries[0].h,
         3, &color, 128, 0);
 
@@ -22167,11 +22358,10 @@ unsigned char *func_80088588(u_long *ot, unsigned char *packet, int selection, i
     do {
         /* D_80057694 points at the first 12-byte score row. */
         packet = func_80089074(ot, packet, x + 24, current_y, row,
-                    (unsigned char *)&card_game_records[selection].words[12] + row * 12,
+                    (unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[12] + row * 12,
                     mode && row == ((FreeScoreHighlight *)mode)->row);
-        packet = (unsigned char *)func_80089708(ot, (SPRT *)packet, x + 60, current_y,
-                    *(unsigned int *)((unsigned char *)D_80057694 + row * 12 +
-                                      selection * sizeof(CardGameRecord)),
+        packet = (unsigned char *)FreeDrawHighlightedNumber(ot, (SPRT *)packet, x + 60, current_y,
+                    gGameState.records[selection].score[row].value,
                     mode && row == ((FreeScoreHighlight *)mode)->row, 2);
         color = colors.entries[0];
         if (mode && row == ((FreeScoreHighlight *)mode)->row) {
@@ -22179,7 +22369,7 @@ unsigned char *func_80088588(u_long *ot, unsigned char *packet, int selection, i
             color.g += ((255 - color.g) * fade) / 255;
             color.b += ((255 - color.b) * fade) / 255;
         }
-        packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+        packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
             ot, packet, x + 24, current_y, 272, 16, 3, &color, 128, 0);
         if (remaining == 0) {
             return packet;
@@ -22200,13 +22390,13 @@ unsigned char *func_80088588(u_long *ot, unsigned char *packet, int selection, i
         current_y += 4;
         remaining -= 4;
     }
-    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, current_y, &textures.entries[1], 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
-    packet = (unsigned char *)func_80089708(ot, (SPRT *)packet, x + 120, current_y,
-                card_game_records[selection].words[30],
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = (unsigned char *)FreeDrawHighlightedNumber(ot, (SPRT *)packet, x + 120, current_y,
+                gGameState.records[selection].value,
                 mode && ((FreeScoreHighlight *)mode)->total != 0, 2);
-    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+    packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, current_y, textures.entries[1].w + 56, textures.entries[1].h,
         3, &colors.entries[1], 128, 0);
     for (row = 0; row < extra + 1; row++) {
@@ -22217,9 +22407,9 @@ unsigned char *func_80088588(u_long *ot, unsigned char *packet, int selection, i
             current_y += 22;
             remaining -= 22;
         }
-        packet = func_80089680(ot, packet, x + 24, current_y,
-                    (unsigned char *)&card_game_records[selection].words[31] + row * 34);
-        packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+        packet = FreeDrawMenuText(ot, packet, x + 24, current_y,
+                    (unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[31] + row * 34);
+        packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
             ot, packet, x + 24, current_y, 272, 16, 3, &colors.entries[1], 128, 0);
     }
     return packet;
@@ -22237,19 +22427,19 @@ unsigned char *func_80088C14(u_long *ot, unsigned char *packet, int selection, i
     int pulse;
     int row;
 
-    pulse = 32 - (D_80047DC0 & 31);
+    pulse = 32 - (gMenuPulsePhase & 31);
     remaining = 44 * scale / 256;
     row_y = y + 60;
-    packet = (unsigned char *)((FreeRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, row_y, &texture, 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, texture.tpage);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, texture.tpage);
     color = base;
     if (mode && ((FreeRecordSelection *)mode)->row >= 0) {
         color.r += (200 - color.r) * pulse / 32;
         color.g += (200 - color.g) * pulse / 32;
         color.b += (200 - color.b) * pulse / 32;
     }
-    packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+    packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, row_y, texture.w, texture.h, 3, &color, 128, 0);
 
     row_y += 22;
@@ -22257,11 +22447,10 @@ unsigned char *func_80088C14(u_long *ot, unsigned char *packet, int selection, i
     do {
         /* D_800576B8 points at the first 12-byte row at record offset 0x54. */
         packet = func_80089074(ot, packet, x + 24, row_y, row,
-                    (unsigned char *)&card_game_records[selection].words[21] + row * 12,
+                    (unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[21] + row * 12,
                     mode && row == ((FreeRecordSelection *)mode)->row);
-        packet = (unsigned char *)func_80089708(ot, (SPRT *)packet, x + 60, row_y,
-                    *(unsigned int *)((unsigned char *)D_800576B8 + row * 12 +
-                                      selection * sizeof(CardGameRecord)),
+        packet = (unsigned char *)FreeDrawHighlightedNumber(ot, (SPRT *)packet, x + 60, row_y,
+                    gGameState.records[selection].trick[row].value,
                     mode && row == ((FreeRecordSelection *)mode)->row, 1);
         color = base;
         if (mode && row == ((FreeRecordSelection *)mode)->row) {
@@ -22269,7 +22458,7 @@ unsigned char *func_80088C14(u_long *ot, unsigned char *packet, int selection, i
             color.g += (255 - color.g) * shade / 255;
             color.b += (255 - color.b) * shade / 255;
         }
-        packet = ((FreeRecordDrawPanel)func_8001DFCC)(
+        packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
             ot, packet, x + 24, row_y, 272, 16, 3, &color, 128, 0);
         if (remaining == 0) {
             return packet;
@@ -22302,9 +22491,9 @@ PACKET *func_80089074(unsigned long *ordering_table, PACKET *packet,
     unsigned char glyph;
     SPRT_16 *sprite;
 
-    packet = (PACKET *)((FreeRecordDrawSprite)func_80012950)(
+    packet = (PACKET *)((FreeRecordDrawSprite)AppendShadedSprite)(
         ordering_table, (SPRT *)packet, x, y, &labels.entries[index], 128);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, labels.entries[index].tpage);
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, labels.entries[index].tpage);
     i = 0;
     primitive_length = 3;
     primitive_code = 0x7c;
@@ -22326,16 +22515,16 @@ PACKET *func_80089074(unsigned long *ordering_table, PACKET *packet,
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
         ++i;
     } while (i < 4);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 23);
-    packet = (PACKET *)func_80012AE8(ordering_table, (SPRT_16 *)packet, x + 162, y,
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 23);
+    packet = (PACKET *)AppendSprite16(ordering_table, (SPRT_16 *)packet, x + 162, y,
                                      &icons.entries[((unsigned char *)record)[8]], 128);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
                                    pages.entries[((unsigned char *)record)[8]]);
     if (((unsigned char *)record)[8] < 5) {
-        packet = (PACKET *)((FreeRecordDrawSprite)func_80012950)(
+        packet = (PACKET *)((FreeRecordDrawSprite)AppendShadedSprite)(
             ordering_table, (SPRT *)packet, x + 182, y - 3,
             &textures.entries[((unsigned char *)record)[9]], 128);
-        packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+        packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
                                        textures.entries[((unsigned char *)record)[9]].tpage);
     }
     return packet;
@@ -22363,23 +22552,23 @@ int func_80089B44(int event, int first, int second, int time,
     ((unsigned char *)&D_800A39C0)[1] =
     ((unsigned char *)&D_800A39C0)[2] =
     ((unsigned char *)&D_800A39C0)[3] = 0x20;
-    record = (FreeGameRecord *)&card_game_records[event];
+    record = (FreeGameRecord *)&((struct CardGameRecord *)gGameState.records)[event];
     model = 0;
     results.values[0] = time;
     results.values[1] = total;
     results.values[2] = score;
-    if (*(short *)&card_extra_setting_6 == 0 && D_800570F0 == 0) {
+    if (*(short *)&(*(volatile unsigned short *)&gGameState.options[5]) == 0 && gGameState.options[6] == 0) {
         results.tables[0] = record->tables[0];
         results.tables[1] = record->tables[1];
         results.tables[2] = record->tables[2];
         results.descriptions[0] = text_a;
         results.descriptions[1] = text_b;
-        results.before[0] = func_8008A2E0(card_game_settings.values[10]);
-        results.before[1] = func_8008A2E0(card_game_settings.values[11]);
-        results.before[2] = func_8008A2E0(card_game_settings.values[12]);
-        results.ranks[0] = func_8001DA98(&results.tables[0]->value, time);
-        results.ranks[1] = func_8001DAD4(&results.tables[1]->value, total);
-        results.ranks[2] = func_8001DAD4(&results.tables[2]->value, score);
+        results.before[0] = FreeCountSetBits(gGameState.settings.values[10]);
+        results.before[1] = FreeCountSetBits(gGameState.settings.values[11]);
+        results.before[2] = FreeCountSetBits(gGameState.settings.values[12]);
+        results.ranks[0] = FindAscendingRank(&results.tables[0]->value, time);
+        results.ranks[1] = FindDescendingRank(&results.tables[1]->value, total);
+        results.ranks[2] = FindDescendingRank(&results.tables[2]->value, score);
         if (results.ranks[0] < 0) {
             if (results.ranks[1] < 0) {
                 category = -1;
@@ -22387,22 +22576,22 @@ int func_80089B44(int event, int first, int second, int time,
             } else category = 1;
         } else category = 0;
         if (results.ranks[0] == 0)
-            card_game_settings.values[10] |= 1 << event;
+            gGameState.settings.values[10] |= 1 << event;
         if (results.ranks[1] == 0)
-            card_game_settings.values[11] |= 1 << event;
+            gGameState.settings.values[11] |= 1 << event;
         if (results.ranks[2] == 0)
-            card_game_settings.values[12] |= 1 << event;
+            gGameState.settings.values[12] |= 1 << event;
         for (i = 0; i < 3; i++) {
             if ((unsigned int)splits[i] < record->splits[i]) {
                 record->splits[i] = splits[i];
                 results.improved[i] = 1;
-                D_80047D14 = 1;
+                gSavePending = 1;
             } else {
                 results.improved[i] = 0;
             }
         }
         if (record->best < best) {
-            D_80047D14 = 1;
+            gSavePending = 1;
             record->best = best;
             for (i = 0; i < 2; i++) {
                 copying = 1;
@@ -22428,7 +22617,7 @@ int func_80089B44(int event, int first, int second, int time,
         results.improved[3] = 0;
     }
     if (category >= 0) {
-        D_80047D14 = 1;
+        gSavePending = 1;
         for (i = 0; i < 3; i++) {
             if (results.ranks[i] >= 0) {
                 for (j = 2; j > results.ranks[i]; j--) {
@@ -22440,52 +22629,52 @@ int func_80089B44(int event, int first, int second, int time,
                 results.tables[i][results.ranks[i]].option = second;
             }
         }
-        func_8001E968(D_80097A40, &entry_data, 0);
-        func_8001E968(D_80097A54, &model, 0);
-        func_80017074(18, 2);
-        func_80015E18(0x20000, 23);
+        AllocateAndReadDiscFile(D_80097A40, &entry_data, 0);
+        AllocateAndReadDiscFile(D_80097A54, &model, 0);
+        PlayCdAudioTrack(18, 2);
+        PlaySampleOnVoices(0x20000, 23);
         func_8008A318(entry_data, &results.tables[category][results.ranks[category]].name,
                       category, event, results.values);
         D_800A39C0 = results.tables[category][results.ranks[category]].name;
-        func_8001F378(entry_data);
+        FreeHeapBlock(entry_data);
         for (i = category + 1; i < 3; i++) {
             if (results.ranks[i] >= 0) {
                 results.tables[i][results.ranks[i]].name = results.tables[category][results.ranks[category]].name;
             }
         }
-        func_80087580(1, event, category, (int)results.values);
-        results.after[0] = func_8008A2E0(card_game_settings.values[10]);
-        results.after[1] = func_8008A2E0(card_game_settings.values[11]);
-        results.after[2] = func_8008A2E0(card_game_settings.values[12]);
-        if ((card_game_settings.values[7] & 1) == 0 && results.before[1] == 4 && results.after[1] == 5) {
-            card_game_settings.values[7] |= 1;
-            unlock_value = func_8008DEEC(0, (int)model);
+        FreeRunEventMenu(1, event, category, (int)results.values);
+        results.after[0] = FreeCountSetBits(gGameState.settings.values[10]);
+        results.after[1] = FreeCountSetBits(gGameState.settings.values[11]);
+        results.after[2] = FreeCountSetBits(gGameState.settings.values[12]);
+        if ((gGameState.settings.values[7] & 1) == 0 && results.before[1] == 4 && results.after[1] == 5) {
+            gGameState.settings.values[7] |= 1;
+            unlock_value = FreeRunModelPreview(0, (int)model);
             unlock = 0;
-            D_80047D14 = 1;
+            gSavePending = 1;
         }
-        if ((card_game_settings.values[7] & 2) == 0 && results.before[2] == 4 && results.after[2] == 5) {
-            card_game_settings.values[7] |= 2;
-            unlock_value = func_8008DEEC(1, (int)model);
+        if ((gGameState.settings.values[7] & 2) == 0 && results.before[2] == 4 && results.after[2] == 5) {
+            gGameState.settings.values[7] |= 2;
+            unlock_value = FreeRunModelPreview(1, (int)model);
             unlock = 1;
-            D_80047D14 = 1;
+            gSavePending = 1;
         }
-        if ((card_game_settings.values[7] & 4) == 0 && results.before[0] == 4 && results.after[0] == 5) {
-            card_game_settings.values[7] |= 4;
-            unlock_value = func_8008DEEC(2, (int)model);
+        if ((gGameState.settings.values[7] & 4) == 0 && results.before[0] == 4 && results.after[0] == 5) {
+            gGameState.settings.values[7] |= 4;
+            unlock_value = FreeRunModelPreview(2, (int)model);
             unlock = 2;
-            D_80047D14 = 1;
+            gSavePending = 1;
         }
-        if ((card_game_settings.values[6] & 64) == 0 && results.after[0] == 10 && results.after[1] == 10 && results.after[2] == 10) {
-            card_game_settings.values[6] |= 64;
-            D_80047D14 = 1;
+        if ((gGameState.settings.values[6] & 64) == 0 && results.after[0] == 10 && results.after[1] == 10 && results.after[2] == 10) {
+            gGameState.settings.values[6] |= 64;
+            gSavePending = 1;
         }
     } else {
-        func_80017074(18, 2);
-        func_80087580(0, event, 0, (int)results.values);
+        PlayCdAudioTrack(18, 2);
+        FreeRunEventMenu(0, event, 0, (int)results.values);
     }
     result = func_8008AF58(unlock, model, unlock_value, event, results.values);
-    if (model) func_8001F378(model);
-    func_8001728C();
+    if (model) FreeHeapBlock(model);
+    StopCdAudio();
     return result;
 }
 
@@ -22511,7 +22700,7 @@ int func_8006174C(FreeObject *object, int changing)
 
     if (((FreeCameraPlayerView *)object)->pose->amount >= 0) {
         work = 0;
-        func_80061524((FreePosePlayer *)object);
+        FreeResetPlayerPose((FreePosePlayer *)object);
         goto finish;
     }
     transition = state->transition;
@@ -22547,7 +22736,7 @@ int func_8006174C(FreeObject *object, int changing)
         break;
     case 2:
         reset = ((FreeCameraPlayerView *)object)->camera;
-        reset->coordinate.coord = D_80058E20;
+        reset->coordinate.coord = gIdentityMatrix;
         RotMatrixX(1024, &reset->coordinate.coord);
         reset->coordinate.coord.t[1] = -1000;
         reset->coordinate.super = 0;
@@ -22584,10 +22773,10 @@ set_current:
             current_angle = (current_angle << 20) >> 20;
             player->current_angle = current_angle;
             player->angle = current_angle;
-            func_80094724(&player->rotation);
+            FreeSetRotationAngles(&player->rotation);
             ((FreeCameraPlayerView *)object)->rotation.vx = saved_x;
             ((FreeCameraPlayerView *)object)->rotation.vz = saved_z;
-            state->active = func_80060718(object, state->active, changing);
+            state->active = FreeUpdateMotionTransform(object, state->active, changing);
             ((FreeCameraPlayerView *)object)->angle = transition;
         }
         break;
@@ -22596,7 +22785,7 @@ set_current:
         transition = work * work;
         work = ((FreeCameraPlayerView *)object)->velocity_z >> 6;
         other = SquareRoot12(transition + work * work);
-        func_80060D44(object, (((other * 36) / 10) * 17) / 11, changing);
+        FreeUpdateTrackingPose(object, (((other * 36) / 10) * 17) / 11, changing);
         state->active = 0;
         break;
     case 6:
@@ -22604,7 +22793,7 @@ set_current:
         transition = work * work;
         work = ((FreeCameraPlayerView *)object)->velocity_z >> 6;
         other = SquareRoot12(transition + work * work);
-        func_80060D44(object, (((other * 36) / 10) * 17) / 11, changing);
+        FreeUpdateTrackingPose(object, (((other * 36) / 10) * 17) / 11, changing);
         state->active = 0;
         state->coordinate.coord.t[1] += 50;
         break;
@@ -22717,7 +22906,7 @@ void func_80066DF0(FreeResultPlayer *rider, int input_a, int input_b)
   aux = -(playback_mode == 0x1e);
   buttons = player->history[0].kind;
   previous_buttons = player->history[1].kind;
-  func_80094724(&player->rotation);
+  FreeSetRotationAngles(&player->rotation);
   animation_mode = 1;
   end_frame = 0;
   playback = &player->playback;
@@ -22740,18 +22929,18 @@ void func_80066DF0(FreeResultPlayer *rider, int input_a, int input_b)
   animation_remainder = work % 2;
   animation_pair = work / 2;
   /* The input routine receives an unused contact value in a1. */
-  input_move = ((int (*)(FreeInputPlayer *, int))func_8006AF44)(
+  input_move = ((int (*)(FreeInputPlayer *, int))FreeDetectMoveInput)(
       (FreeInputPlayer *)player, player->moves.contacts[contact_slot].fallback);
   air->reverse = -(player->reverse != player->alternate);
-  if (((buttons & D_8009DE28) == 0) &&
+  if (((buttons & gFreeSquareMask) == 0) &&
      (1U < (unsigned short)player->jump_state - 1U)) {
     if (player->history[0].mode == 0) {
-      if ((buttons & D_8009DE1C) != 0) {
+      if ((buttons & gFreeUpMask) != 0) {
         if (player->direction_frames >= 0)
           player->direction_frames++;
         else
           player->direction_frames = 1;
-      } else if ((buttons & D_8009DE1E) != 0) {
+      } else if ((buttons & gFreeDownMask) != 0) {
         if (player->direction_frames <= 0)
           player->direction_frames--;
         else
@@ -22765,14 +22954,14 @@ void func_80066DF0(FreeResultPlayer *rider, int input_a, int input_b)
 clear_direction:
     player->direction_frames = 0;
   }
-  if (((player->jump_state == 2) && (controls->charge_timer != 0)) && ((buttons & D_8009DE26) == 0)) {
+  if (((player->jump_state == 2) && (controls->charge_timer != 0)) && ((buttons & gFreeCrossMask) == 0)) {
     player->jump_state = 0x3;
     player->impulse_started = 0;
   }
   switch (player->jump_state) {
   case 2:
     if (controls->charge_timer != 0) {
-      if (buttons & D_8009DE26) {
+      if (buttons & gFreeCrossMask) {
         controls->charge_timer++;
       } else {
         player->jump_state = 3;
@@ -22785,14 +22974,14 @@ clear_direction:
   case 3:
     if (*previous_surface_mode == 0) {
       if (((short)aux == 0) && (speed < 0x8fc9)) {
-        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
-        func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+        FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)player, 0);
+        FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)player, 0);
       }
       if (player->impulse_started == 0) {
-        func_80062538((FreePlayerImpulseView *)player, 0);
+        FreeApplyAcceleration((FreePlayerImpulseView *)player, 0);
         player->impulse_started = -1;
         if (secondary_view < 1) {
-          func_80016860(3, volume);
+          QueueSample(3, volume);
         }
       }
       *surface_mode = 0x2;
@@ -22800,25 +22989,25 @@ clear_direction:
       {
         work = D_800984D0[rand() % 3];
         if ((secondary_view == 0) && (volume != 0)) {
-          func_8006AA40(work, sound_mode);
+          FreeQueuePlayerVoice(work, sound_mode);
         }
       }
     }
     break;
   case 4:
     if (((short)aux == 0) && (speed < 0x8fc9)) {
-      func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
-      func_80062730((FreePlayerDirectionalImpulseView *)player, 0);
+      FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)player, 0);
+      FreeApplyAlternateDirectionalForce((FreePlayerDirectionalImpulseView *)player, 0);
     }
-    func_80062538((FreePlayerImpulseView *)player, 1);
+    FreeApplyAcceleration((FreePlayerImpulseView *)player, 1);
     *surface_mode = 0x1;
     player->jump_state = 0;
     if (secondary_view < 1) {
-      func_80016860(3, volume);
+      QueueSample(3, volume);
     }
     break;
   }
-  func_80061BF0((FreeSurfaceMotionPlayer *)player);
+  FreeApplySurfaceDisplacement((FreeSurfaceMotionPlayer *)player);
   work = 0;
   if ((unsigned int)motion->active > work) {
     work = -(unsigned int)(air->reverse != 0);
@@ -22826,7 +23015,7 @@ clear_direction:
   /* The speed update ignores the last two words passed by this caller. */
   ((void (*)(FreeSpeedPlayer *, int, int, int, int, int))func_80061FAC)(
       (FreeSpeedPlayer *)player, *surface_mode, work,
-      (buttons ^ previous_buttons) & D_8009DE26, input_a, input_b);
+      (buttons ^ previous_buttons) & gFreeCrossMask, input_a, input_b);
   if (*surface_mode == 0 && (aux = player->stance) == 3) {
     int magnitude;
     work = player->stance_angle;
@@ -22834,7 +23023,7 @@ clear_direction:
     magnitude = work;
     if (work < 0) magnitude = -work;
     if (magnitude > 0x355) {
-      func_8006259C((FreePlayerDirectionalImpulseView *)player, 0);
+      FreeApplyDirectionalForce((FreePlayerDirectionalImpulseView *)player, 0);
       player->stance = 0;
       if (player->controls.disabled == 0) {
         player->controls.disabled = 3;
@@ -22845,32 +23034,32 @@ clear_direction:
         }
       }
       if (player->volume != 0) {
-        func_80016860(7, player->volume);
+        QueueSample(7, player->volume);
       }
     }
   }
   func_8006D294((FreeSurfaceMotionPlayer *)player);
-  func_8006B1B4((FreeAxisInputPlayer *)player, 0);
-  if ((player->jump_state == 2) && ((buttons & D_8009DE26) != 0)) {
-    if (((buttons & D_8009DE22) != 0) && ((previous_buttons & D_8009DE22) != 0)) {
+  FreeUpdateInputOffsets((FreeAxisInputPlayer *)player, 0);
+  if ((player->jump_state == 2) && ((buttons & gFreeCrossMask) != 0)) {
+    if (((buttons & gFreeRightMask) != 0) && ((previous_buttons & gFreeRightMask) != 0)) {
       if (motion->minimum_speed < speed)
         controls->turning++;
     } else {
       if (0 < controls->turning) controls->turning = 0;
     }
-    if (((buttons & D_8009DE20) != 0) && ((previous_buttons & D_8009DE20) != 0)) {
+    if (((buttons & gFreeLeftMask) != 0) && ((previous_buttons & gFreeLeftMask) != 0)) {
       if (motion->minimum_speed < speed)
         controls->turning--;
     } else {
       if (controls->turning < 0) controls->turning = 0;
     }
-    if (((buttons & D_8009DE1C) != 0) && ((previous_buttons & D_8009DE1C) != 0)) {
+    if (((buttons & gFreeUpMask) != 0) && ((previous_buttons & gFreeUpMask) != 0)) {
       if (motion->minimum_speed < speed)
         controls->spin_input++;
     } else {
       if (0 < controls->spin_input) controls->spin_input = 0;
     }
-    if (((buttons & D_8009DE1E) != 0) && ((previous_buttons & D_8009DE1E) != 0)) {
+    if (((buttons & gFreeDownMask) != 0) && ((previous_buttons & gFreeDownMask) != 0)) {
       if (motion->minimum_speed < speed)
         controls->spin_input--;
     } else {
@@ -22884,15 +23073,15 @@ clear_direction:
     turn_frames = 0;
     spin_frames = 0;
     if (*surface_mode == 0) {
-      if (buttons & D_8009DE28) {
-        work = func_8006221C((FreePlayerHeadingView *)player,
+      if (buttons & gFreeSquareMask) {
+        work = FreeAdjustVelocityHeading((FreePlayerHeadingView *)player,
                               motion->alternate_turn_step, motion->alternate_turn_divisor);
         if (player->reverse != 0) {
           if (work) goto decrement_reverse;
           goto reset_reverse;
         }
       } else {
-        work = func_8006221C((FreePlayerHeadingView *)player,
+        work = FreeAdjustVelocityHeading((FreePlayerHeadingView *)player,
                               motion->turn_step, motion->turn_divisor);
         if (player->reverse != 0) goto reverse_heading;
       }
@@ -22907,15 +23096,15 @@ reset_reverse:
       controls->reverse_timer = 15;
     }
   } else {
-    if ((buttons & D_8009DE28) != 0) {
+    if ((buttons & gFreeSquareMask) != 0) {
       if (turn_frames > 0) {
-        if (buttons & D_8009DE22) end_frame = 6;
+        if (buttons & gFreeRightMask) end_frame = 6;
       } else if (turn_frames < 0) {
-        if (buttons & D_8009DE20) end_frame = 6;
+        if (buttons & gFreeLeftMask) end_frame = 6;
       }
       turn_frames = 0;
-      if (((player->steering >= 0) && ((buttons & D_8009DE22) != 0)) &&
-         ((previous_buttons & D_8009DE20) == 0)) {
+      if (((player->steering >= 0) && ((buttons & gFreeRightMask) != 0)) &&
+         ((previous_buttons & gFreeLeftMask) == 0)) {
         if (0 < spin_frames) {
           heading = spin_frames * D_80096A1C;
           heading = heading > 0x71 ? 0x71 : heading;
@@ -22924,8 +23113,8 @@ reset_reverse:
       } else {
         if (0 < spin_frames) spin_frames = 0;
       }
-      if (((player->steering < 1) && ((buttons & D_8009DE20) != 0)) &&
-         ((previous_buttons & D_8009DE22) == 0)) {
+      if (((player->steering < 1) && ((buttons & gFreeLeftMask) != 0)) &&
+         ((previous_buttons & gFreeRightMask) == 0)) {
         if (spin_frames < 0) {
           heading = spin_frames * D_80096A1C;
           heading = heading < -0x71 ? -0x71 : heading;
@@ -22937,13 +23126,13 @@ reset_reverse:
       }
     } else {
       if (spin_frames > 0) {
-        if (buttons & D_8009DE22) end_frame = 6;
+        if (buttons & gFreeRightMask) end_frame = 6;
       } else if (spin_frames < 0) {
-        if (buttons & D_8009DE20) end_frame = 6;
+        if (buttons & gFreeLeftMask) end_frame = 6;
       }
       spin_frames = 0;
-      if (((player->steering >= 0) && ((buttons & D_8009DE22) != 0)) &&
-         ((previous_buttons & D_8009DE20) == 0)) {
+      if (((player->steering >= 0) && ((buttons & gFreeRightMask) != 0)) &&
+         ((previous_buttons & gFreeLeftMask) == 0)) {
         if (0 < turn_frames) {
           heading = turn_frames * D_80096A18;
           if (speed < (minimum_speed = motion->minimum_speed)) {
@@ -22967,8 +23156,8 @@ reset_reverse:
       } else {
         if (0 < turn_frames) turn_frames = 0;
       }
-      if (((player->steering < 1) && ((buttons & D_8009DE20) != 0)) &&
-         ((previous_buttons & D_8009DE22) == 0)) {
+      if (((player->steering < 1) && ((buttons & gFreeLeftMask) != 0)) &&
+         ((previous_buttons & gFreeRightMask) == 0)) {
         if (turn_frames < 0) {
           heading = turn_frames * D_80096A18;
           if (speed < (minimum_speed = motion->minimum_speed)) {
@@ -23068,21 +23257,21 @@ reset_reverse:
          (short)(((int)player->alternate_rotation.vx << 0x14) >> 0x14);
     if ((*surface_mode == 0) && (player->stance == 0)) {
       int turn_step, turn_divisor;
-      if ((buttons & D_8009DE28) != 0) {
+      if ((buttons & gFreeSquareMask) != 0) {
         turn_step = motion->alternate_turn_step;
         turn_divisor = motion->alternate_turn_divisor;
       } else {
         turn_step = motion->turn_step;
         turn_divisor = motion->turn_divisor;
       }
-      func_8006221C((FreePlayerHeadingView *)player, turn_step, turn_divisor);
+      FreeAdjustVelocityHeading((FreePlayerHeadingView *)player, turn_step, turn_divisor);
     }
   }
 update_steering:
   work = player->steering;
-  if (((buttons & D_8009DE20) != 0) && work <= 0) {
+  if (((buttons & gFreeLeftMask) != 0) && work <= 0) {
     work--;
-  } else if ((buttons & D_8009DE22) != 0 && work >= 0) {
+  } else if ((buttons & gFreeRightMask) != 0 && work >= 0) {
     work++;
   } else if (work != 0) {
     work = work > 0 ? work - 1 : work + 1;
@@ -23104,7 +23293,7 @@ update_steering:
   roll_angle = (heading - player->rotation.vy) * 0x100000 >> 20;
   if (*surface_mode == 0) {
     if ((player->stance_transition == 0) &&
-       (((buttons ^ previous_buttons) & buttons & (unsigned int)D_8009DE26) != 0)) {
+       (((buttons ^ previous_buttons) & buttons & (unsigned int)gFreeCrossMask) != 0)) {
       player->jump_state = 0x1;
     }
     if (roll_angle + 0x400U > 0x800) {
@@ -23141,7 +23330,7 @@ update_steering:
             }
           }
           if (player->volume != 0) {
-            func_80016860(7, player->volume);
+            QueueSample(7, player->volume);
           }
           crash_started = -1;
         }
@@ -23166,7 +23355,7 @@ update_steering:
               }
             }
             if (player->volume != 0) {
-              func_80016860(7, player->volume);
+              QueueSample(7, player->volume);
             }
             crash_started = -1;
           }
@@ -23201,7 +23390,7 @@ update_steering:
               player->crash_events++;
           }
           if (player->volume != 0) {
-            func_80016860(7, player->volume);
+            QueueSample(7, player->volume);
           }
           crash_started = -1;
         }
@@ -23211,7 +23400,7 @@ update_steering:
         player->velocity.vz = player->velocity.vz * 35 / 100;
         player->speed = player->speed * 35 / 100;
       }
-      score->total = func_8006AABC((FreeTelemetryPlayer *)player, score);
+      score->total = FreeCalculateTrickScore((FreeTelemetryPlayer *)player, score);
       if (*(int *)player->entries[0].unknown_00 != 0) {
         aux = -1;
         if (controls->disabled != 0) {
@@ -23232,7 +23421,7 @@ update_steering:
           score->value_26 = 0;
         }
         if (((-1 < aux) && (secondary_view == 0)) && (volume != 0)) {
-          func_8006A9FC(aux);
+          FreeQueueAvailableVoice(aux);
         }
         air->sound_timer = 0x5a;
         air->sound_heading = 0xfc00;
@@ -23274,14 +23463,14 @@ update_steering:
       if (*previous_surface_mode == 2) {
         surface->word_190 = 0x1e;
       }
-      work = func_80066A3C(motion->position, player->motion.surface_mode);
+      work = FreeApplyRiderTuning(motion->position, player->motion.surface_mode);
       landing_frames = player->airborne_frames;
       player->motion.surface_result = work;
       work = landing_frames * 4 + 0x30;
       work = work > 255 ? 255 : work;
       if ((secondary_view < 1) && (volume != 0)) {
         /* The landing sound receives the clamped volume as a full word. */
-        ((int (*)(int, int))func_80016860)(motion->landing_sound, work);
+        ((int (*)(int, int))QueueSample)(motion->landing_sound, work);
       }
     }
     if ((player->reset_48b8 != 0) &&
@@ -23432,19 +23621,19 @@ update_steering:
       case 1:
         next_animation = 10;
         if (secondary_view == 0 && volume && animation == 10 && playback->animation.word_4e4 == 20)
-          func_8006AA40(0x22, sound_mode);
+          FreeQueuePlayerVoice(0x22, sound_mode);
         break;
       case 2:
         next_animation = 11;
         if (secondary_view == 0 && volume && animation == 11 && playback->animation.word_4e4 == 20)
-          func_8006AA40(0x22, sound_mode);
+          FreeQueuePlayerVoice(0x22, sound_mode);
         break;
       case 3:
       case 4:
         if (*surface_mode == 0 && controls->disabled == 1) {
           next_animation = 15;
           if (secondary_view == 0 && volume && playback->animation.word_4e4 == 1)
-            func_8006AA40(0x25, sound_mode);
+            FreeQueuePlayerVoice(0x25, sound_mode);
         } else {
           next_animation = controls->crash_kind == 3 ? 9 : 14;
         }
@@ -23467,7 +23656,7 @@ update_steering:
     }
     if (controls->turn_timer != 0) {
       if (controls->turn_timer > 0) {
-        if (((buttons ^ previous_buttons) & buttons & D_8009DE20) != 0) {
+        if (((buttons ^ previous_buttons) & buttons & gFreeLeftMask) != 0) {
           controls->turn_timer = 0;
           controls->turn_timer_aux = 0;
           if (*surface_mode != 0 && player->moves.contacts[contact_slot].fallback != 0) {
@@ -23493,7 +23682,7 @@ update_steering:
             player->crash_events++;
         }
       } else {
-        if (((buttons ^ previous_buttons) & buttons & D_8009DE22) != 0) {
+        if (((buttons ^ previous_buttons) & buttons & gFreeRightMask) != 0) {
           controls->turn_timer = 0;
           controls->turn_timer_aux = 0;
           if (*surface_mode != 0 && player->moves.contacts[contact_slot].fallback != 0) {
@@ -23520,7 +23709,7 @@ update_steering:
         }
       }
       if (player->volume)
-        func_80016860(7, player->volume);
+        QueueSample(7, player->volume);
       break;
     }
     if (*surface_mode != 0) {
@@ -23531,7 +23720,7 @@ update_steering:
           player->contact_input_lock = -1;
           if (secondary_view == 0 && volume) {
             work = rand() % 3 + 0x1d;
-            func_8006AA40(work, sound_mode);
+            FreeQueuePlayerVoice(work, sound_mode);
           }
           break;
         }
@@ -23562,15 +23751,15 @@ update_steering:
         if (player->moves.contacts[contact_slot].current == 0) {
           int alias_index;
           work = player->moves.contacts[contact_slot].fallback;
-          for (alias_index = 0; D_8009844C[alias_index].id; alias_index++) {
+          for (alias_index = 0; gFreeMoveAliases[alias_index].id; alias_index++) {
             int view = secondary_view;
             int level = volume;
-            if (D_8009844E[alias_index * 2] == input_move) {
-              if (D_8009844C[alias_index].id == work) {
+            if ((&gFreeMoveAliases[0].related)[alias_index * 2] == input_move) {
+              if (gFreeMoveAliases[alias_index].id == work) {
                 player->moves.contacts[contact_slot].current = input_move;
                 aux = -1;
                 if (view == 0 && level)
-                  func_8006AA40(rand() % 2 + 0x20, sound_mode);
+                  FreeQueuePlayerVoice(rand() % 2 + 0x20, sound_mode);
               }
               break;
             }
@@ -23580,18 +23769,18 @@ update_steering:
             input_move != player->moves.contacts[0].fallback && input_move != player->moves.contacts[0].current) {
           if (player->moves.contacts[1].fallback == 0) {
             player->moves.contacts[1].fallback = input_move;
-            if (secondary_view == 0 && volume) func_8006AA40(rand() % 3 + 0x1d, sound_mode);
+            if (secondary_view == 0 && volume) FreeQueuePlayerVoice(rand() % 3 + 0x1d, sound_mode);
           } else if (player->moves.contacts[1].current == 0) {
             int alias_index;
             work = player->moves.contacts[1].fallback;
-            for (alias_index = 0; D_8009844C[alias_index].id; alias_index++) {
+            for (alias_index = 0; gFreeMoveAliases[alias_index].id; alias_index++) {
               int view = secondary_view;
               int level = volume;
-              if (D_8009844E[alias_index * 2] == input_move) {
-                if (D_8009844C[alias_index].id == work) {
+              if ((&gFreeMoveAliases[0].related)[alias_index * 2] == input_move) {
+                if (gFreeMoveAliases[alias_index].id == work) {
                   player->moves.contacts[1].current = input_move;
                   if (view == 0 && level)
-                    func_8006AA40(rand() % 2 + 0x20, sound_mode);
+                    FreeQueuePlayerVoice(rand() % 2 + 0x20, sound_mode);
                 }
                 break;
               }
@@ -23674,20 +23863,20 @@ end_contact:
     if ((unsigned int)((unsigned short)player->stance - 1) < 2) break;
     switch (player->stance_transition) {
     case 0: case 3: case 4:
-      if (((buttons ^ previous_buttons) & buttons & D_8009DE36) &&
+      if (((buttons ^ previous_buttons) & buttons & gFreeL1Mask) &&
           player->stance_transition != 4)
         player->stance_transition = 1;
-      if (((buttons ^ previous_buttons) & buttons & D_8009DE32) &&
+      if (((buttons ^ previous_buttons) & buttons & gFreeR1Mask) &&
           player->stance_transition != 3)
         player->stance_transition = 2;
       break;
     case 1:
-      if ((buttons ^ previous_buttons) & buttons & D_8009DE32)
+      if ((buttons ^ previous_buttons) & buttons & gFreeR1Mask)
         player->stance_transition = 3;
       break;
     case 2:
     default:
-      if ((buttons ^ previous_buttons) & buttons & D_8009DE36)
+      if ((buttons ^ previous_buttons) & buttons & gFreeL1Mask)
         player->stance_transition = 4;
       break;
     }
@@ -23711,19 +23900,19 @@ end_contact:
       aux = 0xe;
     }
     if (work != 0) {
-      func_8006AA40(work, sound_mode);
+      FreeQueuePlayerVoice(work, sound_mode);
     }
-    func_8006A9FC(aux);
+    FreeQueueAvailableVoice(aux);
   }
   if ((unsigned int)next_animation < 2) next_animation = 2;
 
   /* Landing telemetry is complete. The same scratch now holds the slope pitch. */
-  slope = func_800623D0((FreePlayerSlopeView *)player);
+  slope = FreeGetPlayerSlope((FreePlayerSlopeView *)player);
   body_pitch = (int)slope >> 0x10;
   aux = (int)(short)slope;
   if ((*surface_mode == 0) && (player->stance == 3)) {
     work = 0;
-    if (((buttons ^ previous_buttons) & buttons & (unsigned int)D_8009DE36) != 0) {
+    if (((buttons ^ previous_buttons) & buttons & (unsigned int)gFreeL1Mask) != 0) {
       playback->animation.word_4e0 = 0x1;
       work = 0x58;
       if (player->stance_direction == 0) {
@@ -23738,14 +23927,14 @@ end_contact:
         next_animation = 0x16;
         end_frame = 0;
         player->reverse = 0x2a;
-        func_800667FC(playback, next_animation, 1, playback->animation.frame_counts[next_animation]);
+        FreeStartAnimation(playback, next_animation, 1, playback->animation.frame_counts[next_animation]);
         animation_mode = 3;
         playback->animation.word_4e0 = next_animation;
         player->stance_transition = 4;
       }
       player->stance = 0x1;
     }
-    if (((buttons ^ previous_buttons) & buttons & (unsigned int)D_8009DE32) != 0) {
+    if (((buttons ^ previous_buttons) & buttons & (unsigned int)gFreeR1Mask) != 0) {
       playback->animation.word_4e0 = 0x1;
       work = 0x59;
       if (player->stance_direction == 0) {
@@ -23760,7 +23949,7 @@ end_contact:
         next_animation = 0x40;
         end_frame = 0;
         player->reverse = 0;
-        func_800667FC(playback, next_animation, 1, playback->animation.frame_counts[next_animation]);
+        FreeStartAnimation(playback, next_animation, 1, playback->animation.frame_counts[next_animation]);
         animation_mode = 3;
         playback->animation.word_4e0 = next_animation;
         player->stance_transition = 3;
@@ -23798,7 +23987,7 @@ end_contact:
       break;
     }
     body_pitch = 0;
-    func_8006B530((FreePlayerMotionView *)player);
+    FreeResetMotionHistory((FreePlayerMotionView *)player);
   }
   switch (next_animation) {
   case 0x24:
@@ -23840,7 +24029,7 @@ end_contact:
         player->reverse = 0;
       }
     }
-    if ((player->stance_angle < 0 ? buttons & D_8009DE22 : buttons & D_8009DE20) ||
+    if ((player->stance_angle < 0 ? buttons & gFreeRightMask : buttons & gFreeLeftMask) ||
         !player->stance_state) {
       if (((playback->animation.word_4e8 == 3) &&
           (0 < playback->animation.word_4dc)) ||
@@ -23861,7 +24050,7 @@ end_contact:
     }
     end_frame = 0;
   }
-  func_800667FC(playback, next_animation, animation_mode, end_frame);
+  FreeStartAnimation(playback, next_animation, animation_mode, end_frame);
   if ((next_animation != -1) && (animation_mode != 0)) {
     playback->animation.word_4e0 = next_animation;
   }
@@ -23884,7 +24073,7 @@ end_contact:
   /* Build the transform at half tilt, then restore the full physics angles. */
   player->rotation.vx = (short)pitch / 2;
   player->rotation.vz = (short)bank_angle / 2;
-  func_8006A65C((FreePlayerCoordinates *)player);
+  FreeUpdatePlayerCoordinates((FreePlayerCoordinates *)player);
   work = (int)player->stance_transition;
   player->rotation.vx = pitch;
   player->rotation.vz = (short)bank_angle;
@@ -23945,7 +24134,7 @@ update_timers:
       player->jump_state = 0x2;
       controls->charge_timer = 1;
     }
-    else if (((previous_buttons ^ buttons) & previous_buttons & (unsigned int)D_8009DE26) != 0) {
+    else if (((previous_buttons ^ buttons) & previous_buttons & (unsigned int)gFreeCrossMask) != 0) {
       player->jump_state = 0x4;
     }
     break;
@@ -23966,12 +24155,12 @@ update_timers:
       player->jump_state = 0x5;
     }
   }
-  if (((buttons & D_8009DE30) != 0) && ((buttons & D_8009DE3A) != 0)) {
-    D_800A399C = 0;
-    D_800A3BF8 = 0;
-    D_800A3C58 = 0;
+  if (((buttons & gFreeSelectMask) != 0) && ((buttons & gFreeStartMask) != 0)) {
+    gFreeAnimationFlags = 0;
+    gFreeRecordFrame = 0;
+    gFreeRecordCounter = 0;
   }
-  func_800604DC(player->surface, &position->vx);
+  FreePushPositionSample(player->surface, &position->vx);
   player->slope_pitch = body_pitch;
   player->slope_roll = aux;
   player->contact_slot = contact_slot;
@@ -23990,7 +24179,7 @@ update_timers:
       work = final_airborne < 3 ^ 1;
     }
   }
-  func_8007A8A0(player->effects,
+  FreeUpdateTrail(player->effects,
                 position->vx - previous_position->vx,
                 position->vy - previous_position->vy,
                 position->vz - previous_position->vz, work);
@@ -24036,13 +24225,13 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
     texture = D_80097A68;
     text_texture = D_80097A74;
     text_color = D_80097A7C;
-    func_80012868(buffers, 0x2000);
+    InitializeRenderBuffers(buffers, 0x2000);
     /* Group the two ordering-table stores with the initial name setup. */
     do {
         *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
         *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
         count = 0;
-        saved_name = (unsigned char *)card_game_settings.values;
+        saved_name = (unsigned char *)gGameState.settings.values;
     } while (0);
     /* The saved name occupies the first four bytes of the settings. */
     if (saved_name[0]) {
@@ -24060,25 +24249,25 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
     finish = -1;
     flash = 0;
     buttons = -1;
-    index = D_8004534C;
+    index = gDisplayBuffer;
 
     do {
         unsigned int previous = buttons;
-        buttons = func_8001B320(0, 0);
+        buttons = ReadController(0, 0);
         pressed = buttons ^ (previous & buttons);
         if (!(buttons & 0xa000)) {
             repeat = 0;
         }
         if (finish < 0) {
             if (((buttons & 0x2000) && repeat < 2) || (pressed & 0x2000)) {
-                func_80015B70(19, 128);
+                PlaySample(19, 128);
                 scroll = 16;
                 previous_letter = selected;
                 selected = (selected + 1) % 48;
                 repeat = repeat ? 12 : 24;
             }
             if (((buttons & 0x8000) && repeat < 2) || (pressed & 0x8000)) {
-                func_80015B70(19, 128);
+                PlaySample(19, 128);
                 scroll = -16;
                 previous_letter = selected;
                 selected = (selected + 47) % 48;
@@ -24095,10 +24284,10 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
                     }
                 }
                 if (selected == 47) {
-                    func_80015B70(22, 128);
+                    PlaySample(22, 128);
                     flash = 32;
                 } else {
-                    func_80015B70(20, 128);
+                    PlaySample(20, 128);
                 }
                 count++;
             }
@@ -24106,7 +24295,7 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
             finish = 1;
         }
         if ((pressed & 0x30) && count > 0 && finish < 0 && count < 4) {
-            func_80015B70(21, 128);
+            PlaySample(21, 128);
             count--;
             animation[count] = -1;
             finish = -1;
@@ -24116,13 +24305,13 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
         buffer = &buffers[index];
         *(void **)buffer->unknown_78 = buffer->allocation;
         ClearOTag(*(u_long **)buffer->unknown_70, 3);
-        *(void **)buffer->unknown_78 = func_80012950(*(u_long **)buffer->unknown_70 + 1,
+        *(void **)buffer->unknown_78 = AppendShadedSprite(*(u_long **)buffer->unknown_70 + 1,
             *(SPRT **)buffer->unknown_78, 16, 16, &texture, 128);
-        *(void **)buffer->unknown_78 = func_80012B6C(*(u_long **)buffer->unknown_70 + 1,
+        *(void **)buffer->unknown_78 = AppendTexturePage(*(u_long **)buffer->unknown_70 + 1,
             *(DR_TPAGE **)buffer->unknown_78, texture.tpage);
-        *(void **)buffer->unknown_78 = func_80012C30(*(u_long **)buffer->unknown_70 + 1,
+        *(void **)buffer->unknown_78 = DrawString(*(u_long **)buffer->unknown_70 + 1,
             *(unsigned char **)buffer->unknown_78, &text_texture, 0x733e,
-            128, 24, D_80047DC4[course], &text_color, 0);
+            128, 24, (*(unsigned char * (*)[1])&gEventMenuLabels)[course], &text_color, 0);
 
         /* results points to FreeRecordResults.values, followed by the three ranks. */
         switch (category) {
@@ -24140,8 +24329,8 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
             break;
         }
         if (finish < 0) {
-            i = __builtin_abs((D_80047DC0 + 16) % 32 - 16);
-            switch ((unsigned short)((D_80047DC0 >> 5) % 3)) {
+            i = __builtin_abs((gMenuPulsePhase + 16) % 32 - 16);
+            switch ((unsigned short)((gMenuPulsePhase >> 5) % 3)) {
             case 0:
                 color.r = i * 12;
                 color.g = i * 4;
@@ -24158,7 +24347,7 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
                 color.b = i * 12;
                 break;
             }
-            *(void **)buffer->unknown_78 = func_8001DD60(*(u_long **)buffer->unknown_70 + 2,
+            *(void **)buffer->unknown_78 = AppendGridTile(*(u_long **)buffer->unknown_70 + 2,
                 *(TILE_16 **)buffer->unknown_78, ((int *)results)[category + 3], count, &color);
         }
 
@@ -24171,7 +24360,7 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
             old_tint = color.b;
             color.r = i * 6;
             color.g = color.b = old_tint;
-            *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+            *(void **)buffer->unknown_78 = DrawTriangleImage(*(u_long **)buffer->unknown_70 + 2,
                 *(unsigned char **)buffer->unknown_78, (TriangleImage *)data, 160, 120, previous_letter, 4096, &color);
             if (scroll > 0) {
                 unsigned char tint;
@@ -24196,7 +24385,7 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
             color.r = color.g = color.b = 96;
         }
         if (finish < 0) {
-            *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+            *(void **)buffer->unknown_78 = DrawTriangleImage(*(u_long **)buffer->unknown_70 + 2,
                 *(unsigned char **)buffer->unknown_78, (TriangleImage *)data, i + 160, 120, selected, 4096, &color);
         }
 
@@ -24214,23 +24403,23 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
                     x = (i * 16 - 32) * (16 - animation[i]) / 16 + 160;
                     y = ((((int *)results)[category + 3] + 1) * 22 - 52) * (16 - animation[i]) / 16 + 120;
                     scale = animation[i] * 224 + 512;
-                    *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+                    *(void **)buffer->unknown_78 = DrawTriangleImage(*(u_long **)buffer->unknown_70 + 2,
                         *(unsigned char **)buffer->unknown_78, (TriangleImage *)data,
                         x, y, letters[i], scale, &color);
                     if (--animation[i] == -1) {
                         if (letters[i] < 47) {
-                            ((unsigned char *)name)[i] = D_80047D6C[letters[i]];
+                            ((unsigned char *)name)[i] = gNameAlphabet[letters[i]];
                         }
                         flash = 16;
                         if (i == 3) {
                             flash = 32;
-                            func_80015B70(22, 128);
+                            PlaySample(22, 128);
                         }
                     }
                 } else {
                     color.r = color.g = color.b = animation[i] * 6;
                     scale = (16 - animation[i]) * 320 + 4096;
-                    *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+                    *(void **)buffer->unknown_78 = DrawTriangleImage(*(u_long **)buffer->unknown_70 + 2,
                         *(unsigned char **)buffer->unknown_78, (TriangleImage *)data, 160, 120, letters[i],
                         scale, &color);
                     --animation[i];
@@ -24244,16 +24433,16 @@ int func_8008A318(SelectionRecord *data, unsigned int *name, int category,
         PutDrawEnv(&buffer->draw);
         DrawOTag(*(u_long **)buffer->unknown_70);
         index = (index + 1) % 2;
-        D_80047DC0++;
+        gMenuPulsePhase++;
         if (finish > 0) finish--;
         if (flash > 0) flash--;
         if (repeat > 0) repeat--;
     } while (finish != 0);
 
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = index;
+    FreeHeapBlock(buffers[0].allocation);
+    FreeHeapBlock(buffers[1].allocation);
+    gDisplayBuffer = index;
     return 0;
 }
 
@@ -24283,21 +24472,21 @@ int func_8008AF58(int kind, SelectionRecord *model, unsigned int frame, int cour
     texture = D_80097A68;
     color = D_80097A7C;
     choices = D_80097A80;
-    func_80012868(buffers, 0x2000);
+    InitializeRenderBuffers(buffers, 0x2000);
     *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
     *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
-    func_80015B70(15, 200);
+    PlaySample(15, 200);
     state = 0;
     delay = 28;
     selection = 0;
-    index = D_8004534C;
+    index = gDisplayBuffer;
     buttons = -1;
-    alternate = D_800570F0 == 0;
+    alternate = gGameState.options[6] == 0;
     do {
         next_state = state;
         next_delay = -1;
         previous = buttons;
-        buttons = func_8001B320(0, 0);
+        buttons = ReadController(0, 0);
         pressed = buttons ^ (previous & buttons);
         switch (state) {
         case 0:
@@ -24321,20 +24510,20 @@ int func_8008AF58(int kind, SelectionRecord *model, unsigned int frame, int cour
             y = 0;
             x = 0;
             if (pressed & 0x40) {
-                func_80015B70(18, 128);
+                PlaySample(18, 128);
                 if (choices.entries[selection][alternate] == state) {
                     selection = 0;
                     func_80060070((const unsigned char *)&D_800A39C0);
                     alternate = 0;
-                    D_800570E8 = 1;
+                    gGameState.options[2] = 1;
                 } else {
                     next_state = -1;
                 }
             } else if ((pressed & 0x1000) && selection > 0) {
-                func_80015B70(17, 128);
+                PlaySample(17, 128);
                 selection--;
             } else if ((pressed & 0x4000) && selection < alternate + 2) {
-                func_80015B70(17, 128);
+                PlaySample(17, 128);
                 selection++;
             }
             break;
@@ -24361,13 +24550,13 @@ int func_8008AF58(int kind, SelectionRecord *model, unsigned int frame, int cour
                 ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address;
                 ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address = (u_long)packet;
             } else {
-                *(SPRT **)buffer->unknown_78 = func_80012950(*(u_long **)buffer->unknown_70,
+                *(SPRT **)buffer->unknown_78 = AppendShadedSprite(*(u_long **)buffer->unknown_70,
                     *(SPRT **)buffer->unknown_78, 16, 16, &texture, 128);
-                *(DR_TPAGE **)buffer->unknown_78 = func_80012B6C(*(u_long **)buffer->unknown_70,
+                *(DR_TPAGE **)buffer->unknown_78 = AppendTexturePage(*(u_long **)buffer->unknown_70,
                     *(DR_TPAGE **)buffer->unknown_78, texture.tpage);
-                *(unsigned char **)buffer->unknown_78 = func_80012C30(*(u_long **)buffer->unknown_70,
+                *(unsigned char **)buffer->unknown_78 = DrawString(*(u_long **)buffer->unknown_70,
                     *(unsigned char **)buffer->unknown_78, &font, 0x733e, 128, 24,
-                    D_80047DC4[course], &color, 0);
+                    (*(unsigned char * (*)[1])&gEventMenuLabels)[course], &color, 0);
                 *(unsigned char **)buffer->unknown_78 = func_80087F2C(*(u_long **)buffer->unknown_70,
                     *(unsigned char **)buffer->unknown_78, course, 0, 0, 0, (int)results, 0);
                 *(unsigned char **)buffer->unknown_78 = func_80088588(*(u_long **)buffer->unknown_70,
@@ -24376,10 +24565,10 @@ int func_8008AF58(int kind, SelectionRecord *model, unsigned int frame, int cour
                     *(unsigned char **)buffer->unknown_78, course, 0, 96, 0, (int)results, 0);
             }
         }
-        *(PACKET **)buffer->unknown_78 = func_8001DE20(
+        *(PACKET **)buffer->unknown_78 = DrawSpriteGrid(
             (GsOT_TAG *)(*(u_long **)buffer->unknown_70 + 1),
             *(PACKET **)buffer->unknown_78, x, y, 0, 0);
-        *(SPRT **)buffer->unknown_78 = func_8008B62C(*(u_long **)buffer->unknown_70 + 2,
+        *(SPRT **)buffer->unknown_78 = FreeDrawResultValues(*(u_long **)buffer->unknown_70 + 2,
             *(SPRT **)buffer->unknown_78, x, y,
             state == 0 ? -1 : choices.entries[selection][alternate], (int *)results, alternate);
         DrawSync(0);
@@ -24392,12 +24581,12 @@ int func_8008AF58(int kind, SelectionRecord *model, unsigned int frame, int cour
         state = next_state;
         if (next_delay >= 0) delay = next_delay;
         frame++;
-        D_80047DC0++;
+        gMenuPulsePhase++;
     } while (state >= 0);
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = index;
+    FreeHeapBlock(buffers[0].allocation);
+    FreeHeapBlock(buffers[1].allocation);
+    gDisplayBuffer = index;
     return choices.entries[selection][alternate];
 }
 
@@ -24440,11 +24629,11 @@ DR_OFFSET *func_8008E110(u_long *ordering_table, void *cursor,
     colors[5].b = 0;
 
     rotation.vy = frame * 48;
-    sprite = (SPRT *)func_8008EE20(ordering_table, cursor, (u_long *)value,
+    sprite = (SPRT *)FreeDrawPreviewModel(ordering_table, cursor, (u_long *)value,
                                   &rotation, (short)mode);
-    sprite = func_8008E3D0(ordering_table, sprite);
-    sprite = func_8008E4A8(ordering_table, sprite, mode);
-    cursor = func_8008E7CC(ordering_table, sprite);
+    sprite = FreeAppendPreviewSprite(ordering_table, sprite);
+    sprite = FreeAppendPreviewSelection(ordering_table, sprite, mode);
+    cursor = FreeAppendPreviewIcons(ordering_table, sprite);
 
     for (index = 0; index < 3; index++) {
         width = (unsigned short)frame * 3 / 2;
@@ -24765,7 +24954,7 @@ void *func_8009523C(void *command, BpAnimationState *state,
     operation = (header >> 16) & 15;
     flags = (header >> 20) & 15;
     length = header >> 24;
-    found = func_80095824(state, id);
+    found = FreeFindActiveObject(state, id);
     object = found;
     if (found == 0) {
         object = &scratch_object;
@@ -24833,49 +25022,49 @@ void *func_8009523C(void *command, BpAnimationState *state,
             if (data[0] == 0 || data[0] == 0xffff)
                 object->coord2->super = 0;
             else
-                object->coord2->super = func_80095824(state, data[0])->coord2;
+                object->coord2->super = FreeFindActiveObject(state, data[0])->coord2;
         }
         break;
     case 2:
-        func_80095A94(state, coordinate_indices, id, *(unsigned short *)data);
+        FreeSwapAnimationObjects(state, coordinate_indices, id, *(unsigned short *)data);
         break;
     case 8:
         switch (flags) {
         case 0:
             if (found == 0)
-                func_8009592C(state, id);
+                FreeActivateAnimationObject(state, id);
             break;
         case 1:
             if (found != 0)
-                func_800959F8(state, id);
+                FreeRemoveAnimationObject(state, id);
             break;
         }
         break;
     case 6:
         if (flags & 2) {
             if (flags & 1) {
-                D_800A3968[id].vx += data[0];
-                D_800A3968[id].vy += data[1];
-                D_800A3968[id].vz += data[2];
+                gFreeSceneLights[id].vx += data[0];
+                gFreeSceneLights[id].vy += data[1];
+                gFreeSceneLights[id].vz += data[2];
             } else {
-                D_800A3968[id].vx = data[0];
-                D_800A3968[id].vy = data[1];
-                D_800A3968[id].vz = data[2];
+                gFreeSceneLights[id].vx = data[0];
+                gFreeSceneLights[id].vy = data[1];
+                gFreeSceneLights[id].vz = data[2];
             }
             data += 3;
         }
         if (flags & 4) {
             if (flags & 1) {
-                D_800A3968[id].r += ((unsigned char *)data)[0];
-                D_800A3968[id].g += ((unsigned char *)data)[1];
-                D_800A3968[id].b += ((unsigned char *)data)[2];
+                gFreeSceneLights[id].r += ((unsigned char *)data)[0];
+                gFreeSceneLights[id].g += ((unsigned char *)data)[1];
+                gFreeSceneLights[id].b += ((unsigned char *)data)[2];
             } else {
-                D_800A3968[id].r = ((unsigned char *)data)[0];
-                D_800A3968[id].g = ((unsigned char *)data)[1];
-                D_800A3968[id].b = ((unsigned char *)data)[2];
+                gFreeSceneLights[id].r = ((unsigned char *)data)[0];
+                gFreeSceneLights[id].g = ((unsigned char *)data)[1];
+                gFreeSceneLights[id].b = ((unsigned char *)data)[2];
             }
         }
-        GsSetFlatLight(id, &D_800A3968[id]);
+        GsSetFlatLight(id, &gFreeSceneLights[id]);
         break;
     case 9:
         break;
@@ -24907,7 +25096,7 @@ void *func_80095CB8(void *command, BpAnimationState *state,
     operation = (header >> 16) & 15;
     flags = (header >> 20) & 15;
     length = header >> 24;
-    found = func_80095824(state, id);
+    found = FreeFindActiveObject(state, id);
     object = found;
     if (found == 0) {
         object = &fallback_object;
@@ -24977,24 +25166,24 @@ void *func_80095CB8(void *command, BpAnimationState *state,
             if (parent_id == 0 || parent_id == 0xffff) {
                 object->coord2->super = 0;
             } else {
-                found = func_80095824(state, parent_id);
+                found = FreeFindActiveObject(state, parent_id);
                 object->coord2->super = found->coord2;
             }
         }
         break;
     case 2:
-        func_80095A94(state, coordinate_indices, id, *(unsigned short *)data);
+        FreeSwapAnimationObjects(state, coordinate_indices, id, *(unsigned short *)data);
         break;
     case 8:
         switch (flags) {
         case 0:
             if (found == 0) {
-                func_8009592C(state, id);
+                FreeActivateAnimationObject(state, id);
             }
             break;
         case 1:
             if (found != 0) {
-                func_800959F8(state, id);
+                FreeRemoveAnimationObject(state, id);
             }
             break;
         }
@@ -25040,18 +25229,18 @@ int func_8006BBA8(GsOT *ot, void *state, int frozen, FreeObject *hud_player,
         i++;
     } while (i < 3);
     i = 0;
-    entry_cursor = &D_800A39A0[entry];
+    entry_cursor = &gFreeRenderEntries[entry];
     do {
         entry = entry < entry_cursor->related[i] ? entry_cursor->related[i] : entry;
         i++;
     } while (i < 3);
     i = 0;
-    entry_cursor = &D_800A39A0[entry];
+    entry_cursor = &gFreeRenderEntries[entry];
     do {
         entry = entry < entry_cursor->related[i] ? entry_cursor->related[i] : entry;
         i++;
     } while (i < 3);
-    entry_cursor = &D_800A39A0[entry];
+    entry_cursor = &gFreeRenderEntries[entry];
     angle = ratan2(position[0] - *(int *)entry_cursor->unknown_00,
                    position[2] - *(int *)(entry_cursor->unknown_00 + 8));
     angle -= surface[0x17];
@@ -25071,7 +25260,7 @@ int func_8006BBA8(GsOT *ot, void *state, int frozen, FreeObject *hud_player,
     else if (i < -91) angle = previous_angle - 91;
     angle = angle << 20 >> 20;
     coordinate = object->coord2;
-    coordinate->coord = D_80058E20;
+    coordinate->coord = gIdentityMatrix;
     RotMatrixZ(angle, &coordinate->coord);
     RotMatrixX(0x288, &coordinate->coord);
     coordinate->flg = 0;
@@ -25096,7 +25285,7 @@ int func_8006BBA8(GsOT *ot, void *state, int frozen, FreeObject *hud_player,
     coordinate->flg = 0;
     GsGetLs(coordinate, &matrix);
     GsSetLsMatrix(&matrix);
-    GsSortObject4(object, ot, shift, (u_long *)(0x1F800000 + D_80097DB8 * 4));
+    GsSortObject4(object, ot, shift, (u_long *)(0x1F800000 + gFreeScratchOffset * 4));
     if (frozen == 0) {
         if (active == -1) {
             if (saturated != -1) {
@@ -25134,7 +25323,7 @@ void func_8005F1EC(void)
     FreePlayerCollisionView *other;
 
     /* Keep the threshold read separate from the copy used by the pair scan. */
-    initial_distance = ((volatile FreePlayerCollisionView *)D_800A39C8[0])->collision_distance;
+    initial_distance = ((volatile FreePlayerCollisionView *)gFreePlayers[0])->collision_distance;
     unpaired = -1;
     i = 1;
     distance = initial_distance;
@@ -25144,16 +25333,16 @@ void func_8005F1EC(void)
     } while (i >= 0);
 
     for (i = 0; i < 2; i++) {
-        player = (FreePlayerCollisionView *)D_800A39C8[i];
+        player = (FreePlayerCollisionView *)gFreePlayers[i];
         position = &player->position;
         previous = &player->previous_position;
         for (j = 0; j < 2; j++) {
             if (i != j && partners[j] < 0) {
-                other = (FreePlayerCollisionView *)D_800A39C8[j];
+                other = (FreePlayerCollisionView *)gFreePlayers[j];
                 heading = position->vy - other->position.vy;
                 if (heading < 0) heading = -heading;
                 if (heading < distance &&
-                    func_800721EC((FreeObject *)player, previous, position,
+                    FreeMeasureSegmentOffset((FreeObject *)player, previous, position,
                                   &other->position, 60)) {
                     partners[i] = j;
                     partners[j] = i;
@@ -25166,10 +25355,10 @@ void func_8005F1EC(void)
     for (i = 0; i < 2; i++) {
         j = partners[i];
         if (j >= 0) {
-            candidate = (FreePlayerCollisionView *)D_800A39C8[i];
+            candidate = (FreePlayerCollisionView *)gFreePlayers[i];
             if (candidate->object->value_64 < 0) {
                 player = candidate;
-                other = (FreePlayerCollisionView *)D_800A39C8[j];
+                other = (FreePlayerCollisionView *)gFreePlayers[j];
                 motion.vx = player->position.vx - player->previous_position.vx;
                 motion.vy = player->position.vy - player->previous_position.vy;
                 motion.vz = player->position.vz - player->previous_position.vz;
@@ -25192,9 +25381,9 @@ void func_8005F1EC(void)
                 angle = angle < 0 ? 0 : angle;
                 limit = 90;
                 if (angle < 91) limit = angle;
-                D_800A3BC8 = limit;
+                gFreePlayerHeading = limit;
                 func_800730A0((FreeObject *)player, &motion, &other_motion, 70);
-                D_800A3BC8 = 0;
+                gFreePlayerHeading = 0;
 
                 angle = ratan2(player->motion.vx, player->motion.vz);
                 if (player->forward_order == 0) angle = (angle - 2048) << 20 >> 20;
@@ -25210,7 +25399,7 @@ PACKET *func_8008BF48(GsOT_TAG *tag, PACKET *packet, int x, int y,
                       int *value, int active, int phase)
 {
     /* This caller passes both coordinates as full words. */
-    FreeRecordDrawSprite draw_sprite = (FreeRecordDrawSprite)func_80012950;
+    FreeRecordDrawSprite draw_sprite = (FreeRecordDrawSprite)AppendShadedSprite;
     CVECTOR color;
     int scores[2][4];
     DisplayTextureSet4 main_textures;
@@ -25244,7 +25433,7 @@ PACKET *func_8008BF48(GsOT_TAG *tag, PACKET *packet, int x, int y,
             (unsigned long *)tag, (SPRT *)packet,
             positions.entries[i][0] + x + offset_x,
             positions.entries[i][1] + offset_y, &labels.entries[i], 128);
-        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+        packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet,
             labels.entries[i].tpage);
     }
     for (i = 0; i < 2; i++) {
@@ -25253,7 +25442,7 @@ PACKET *func_8008BF48(GsOT_TAG *tag, PACKET *packet, int x, int y,
             heading_positions.entries[i][0] + x + offset_x,
             heading_positions.entries[i][1] + offset_y,
             &headings.entries[active > 0 ? i + 2 : i], 128);
-        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+        packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet,
             headings.entries[active > 0 ? i + 2 : i].tpage);
     }
 
@@ -25263,14 +25452,14 @@ PACKET *func_8008BF48(GsOT_TAG *tag, PACKET *packet, int x, int y,
             packet = (PACKET *)draw_sprite(
                 (unsigned long *)tag, (SPRT *)packet, offset_x + 240,
                 y + row_y + offset_y, &main_textures.entries[i], 128);
-            packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+            packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet,
                 main_textures.entries[i].tpage);
             if (i == selection) {
                 int marker_x = main_textures.entries[i].w / 2 + 240;
                 int marker_y = row_y + main_textures.entries[i].h / 2 - 8;
                 int spacing = phase % 16 / 2 - 22;
 
-                packet = (PACKET *)func_80089A58((unsigned long *)tag, (SPRT_16 *)packet,
+                packet = (PACKET *)FreeDrawSpacedIcons((unsigned long *)tag, (SPRT_16 *)packet,
                     marker_x, marker_y, main_textures.entries[i].w - spacing);
             }
             row_y += 16 + main_textures.entries[i].h;
@@ -25280,24 +25469,24 @@ PACKET *func_8008BF48(GsOT_TAG *tag, PACKET *packet, int x, int y,
             packet = (PACKET *)draw_sprite(
                 (unsigned long *)tag, (SPRT *)packet, offset_x + 240,
                 y + row_y + offset_y, &sub_textures.entries[i], 128);
-            packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+            packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet,
                 sub_textures.entries[i].tpage);
             if (i == selection) {
                 int marker_x = sub_textures.entries[i].w / 2 + 240;
                 int marker_y = row_y + sub_textures.entries[i].h / 2 - 8;
                 int spacing = phase % 16 / 2 - 22;
 
-                packet = (PACKET *)func_80089A58((unsigned long *)tag, (SPRT_16 *)packet,
+                packet = (PACKET *)FreeDrawSpacedIcons((unsigned long *)tag, (SPRT_16 *)packet,
                     marker_x, marker_y, sub_textures.entries[i].w - spacing);
             }
             row_y += 16 + sub_textures.entries[i].h;
         }
     }
 
-    source = D_80058004;
+    source = gSessionCategoryCounters;
     if (active == 0) {
         /* One four-byte counter separates D_80057FE0 from D_80058004. */
-        source = (int (*)[4])((unsigned long)source - sizeof(D_80057FE0) - sizeof(int));
+        source = (int (*)[4])((unsigned long)source - sizeof(gCategoryCounters) - sizeof(int));
     }
     for (i = 0; i < 2; i++) {
         scores[i][0] = source[i][0];

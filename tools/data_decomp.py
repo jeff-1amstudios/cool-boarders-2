@@ -144,6 +144,19 @@ def definitions(text, config):
     image = config["name"]
     if image in SDK_RANGES:
         read_definitions(data_source(image, "sdk").read_text(), config, "sdk", result)
+    # A reused pointer table must refer to the destination's storage, too.
+    # Resolve these after reading every object so forward references work.
+    replacements = {}
+    for item in result.values():
+        if item.get("donor_name"):
+            names = replacements.setdefault(item["owner"], {})
+            previous = names.setdefault(item["donor_name"], item["name"])
+            if previous != item["name"]:
+                raise ValueError("Ambiguous reused DATA reference: " + item["donor_name"])
+    tokens = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|\b[A-Za-z_]\w*\b')
+    for item in result.values():
+        names = replacements.get(item["owner"], {})
+        item["definition"] = tokens.sub(lambda m: names.get(m[0], m[0]), item["definition"])
     return result
 
 
@@ -161,8 +174,9 @@ def read_definitions(text, config, category, result):
         if sdk_bytes(image, address, address + size) != expected:
             raise ValueError(f"DATA outside {category} ownership: {key}")
         owner = image
+        donor_name = None
         if body.startswith("// REUSE: "):
-            donor = body.removeprefix("// REUSE: ")
+            donor, _, local_name = body.removeprefix("// REUSE: ").partition(" as ")
             owner = donor.split(":")[0]
             if not re.fullmatch(r"[A-Z0-9_]+\.BIN", owner):
                 raise ValueError("Invalid DATA donor " + donor)
@@ -170,20 +184,32 @@ def read_definitions(text, config, category, result):
             [(length, body)] = [(s, b) for k, s, b in donors if k == donor]
             if int(length, 0) != size:
                 raise ValueError("Incompatible DATA donor " + donor)
+            if local_name:
+                declaration, separator, initializer = body.partition(" = ")
+                original = re.search(r"\b(\w+)(?=(?:\[\w*\])*$)", declaration)
+                if not original:
+                    raise ValueError("Invalid DATA donor declaration " + donor)
+                donor_name = original[1]
+                declaration, count = re.subn(r"\b\w+(?=(?:\[\w*\])*$)", local_name, declaration)
+                if count != 1 or not separator:
+                    raise ValueError("Invalid named DATA donor " + donor)
+                body = declaration + separator + initializer
         if body.startswith("// TABLE: "):
             decl = body.removeprefix("// TABLE: ")
             table = decl.partition("[")[0].split()[-1]
             body = f"{decl} = {sdk_table(table)};"
         decl, sep, value = body.partition(" = ")
         symbol = re.search(r"(\w+)(?:\[\w*\])*$", decl)
-        if not symbol or not sep or not value or not size or address % 4:
+        if not symbol or not sep or not value or not size:
             raise ValueError("Invalid DATA definition: " + key)
         for segment, index, kind, start, stop in spans(config):
             off = address - segment["vram"] + segment["start"]
             if (kind in ("data", "rodata") and start <= off and off + size <= stop
                     and isinstance(segment["subsegments"][index], list)):
                 result[key] = dict(name=symbol[1], offset=off, size=size, end=off+size,
-                                   kind=kind, definition=body, owner=owner, category=category)
+                                   kind=kind, definition=body, owner=owner, category=category,
+                                   donor_name=donor_name,
+                                   readonly=decl.startswith("const "))
                 break
         else:
             raise ValueError("DATA outside standalone data: " + key)
@@ -232,11 +258,14 @@ def groups(objects, start, stop):
         if t["offset"] < cursor:
             raise ValueError("Overlapping DATA at " + key)
         if run and (t["offset"] != cursor or t["owner"] != run[0][1]["owner"]
-                    or t["category"] != run[0][1]["category"]):
+                    or t["category"] != run[0][1]["category"]
+                    or t["readonly"] != run[0][1]["readonly"]):
             yield run
             run = []
         if cursor < t["offset"]:
             yield (cursor, t["offset"])
+        if not run and t["offset"] % 4:
+            raise ValueError("Unaligned DATA group at " + key)
         run.append((key, t))
         cursor = t["end"]
     if run:
@@ -317,11 +346,18 @@ def link_data(script, config, owned, recipe, compile_text, build_many):
             stem = "sdk" if first["category"] == "sdk" else "globals"
             target = directory / f'{stem}_{first["offset"]:X}.o'
             unit = [prefixes[path]]
+            # The donor header supplies the shared types. Declare destination
+            # objects explicitly, including references in another compile group.
+            unit.extend("extern " + t["definition"].partition(" = ")[0] + ";"
+                        for t in owned.values()
+                        if t["owner"] == first["owner"]
+                        and t["category"] == first["category"])
             for key, t in group:
                 unit.extend([t["definition"], f'typedef char check_{t["name"]}'
                              f'[(sizeof({t["name"]}) == {t["size"]}) ? 1 : -1];'])
             jobs.append((str(target), recipe, path, "\n".join(unit) + "\n"))
-            lines.append(f"{target}(.data);")
+            section = ".rodata" if first["readonly"] else ".data"
+            lines.append(f"{target}({section});")
             for key, t in group:
                 lines.append(f'ASSERT(ABSOLUTE({t["name"]}) == {key.split(":")[1]}, "bad address {key}");')
             lines.append(f'ASSERT(ABSOLUTE(.) == 0x{base + group[-1][1]["end"]:X}, "bad extent {target}");')

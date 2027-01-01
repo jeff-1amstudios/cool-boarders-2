@@ -6,17 +6,17 @@ static __inline__ void tm_draw_choice(GsOT *ot, short x, short y, short width, s
     TILE tile;
     DR_MODE mode;
 
-    if (D_80094414) {
-        D_80094416 += 10;
-        if (D_80094416 > 255) {
-            D_80094416 = 255;
-            D_80094414 = 0;
+    if (gTmOverlayPanelEnabled) {
+        gTmOverlayPanelPhase += 10;
+        if (gTmOverlayPanelPhase > 255) {
+            gTmOverlayPanelPhase = 255;
+            gTmOverlayPanelEnabled = 0;
         }
     } else {
-        D_80094416 -= 10;
-        if (D_80094416 < 0) {
-            D_80094416 = 0;
-            D_80094414 = -1;
+        gTmOverlayPanelPhase -= 10;
+        if (gTmOverlayPanelPhase < 0) {
+            gTmOverlayPanelPhase = 0;
+            gTmOverlayPanelEnabled = -1;
         }
     }
 
@@ -27,16 +27,16 @@ static __inline__ void tm_draw_choice(GsOT *ot, short x, short y, short width, s
     tile.w = width;
     tile.h = height;
     tile.code |= 2;
-    tile.r0 = D_80094416;
-    tile.g0 = D_80094416;
-    tile.b0 = D_80094416;
-    *(TILE *)D_80058ACC = tile;
-    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
-    ot->org->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(TILE);
+    tile.r0 = gTmOverlayPanelPhase;
+    tile.g0 = gTmOverlayPanelPhase;
+    tile.b0 = gTmOverlayPanelPhase;
+    *(TILE *)gPacketCursor = tile;
+    ((GsOT_TAG *)gPacketCursor)->p = ot->org->p;
+    ot->org->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(TILE);
 
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    func_80090AF8(ot->org, &mode);
+    TmAppendDrawModeCopy(ot->org, &mode);
 }
 
 

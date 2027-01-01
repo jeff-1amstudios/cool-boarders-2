@@ -47,11 +47,12 @@ def reference():
     return original, target, expected
 
 
-def absolute_symbols_script():
+def absolute_symbols_script(symbol_paths=None, output=None):
     """Supply runtime addresses Splat treats as already defined, not auto-undefined."""
-    output = ROOT / "build/absolute_symbols.ld"
+    output = output or ROOT / "build/absolute_symbols.ld"
     definitions = []
-    for line in (ROOT / "symbol_addrs.txt").read_text().splitlines():
+    text = "\n".join((ROOT / path).read_text() for path in (symbol_paths or ["symbol_addrs.txt"]))
+    for line in text.splitlines():
         declaration, _, attributes = line.partition("//")
         if not re.search(r"\babsolute:True\b", attributes) or not declaration.strip():
             continue

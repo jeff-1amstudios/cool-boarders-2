@@ -36,7 +36,7 @@ static inline void SbcDrawVariableDigits(GsOT_TAG *tag, SPRT *sprite,
         if (digits[count] >= 0) {
             saved_u = sprite->u0;
             sprite->u0 += sprite->w * digits[count];
-            func_800892A0(tag, sprite);
+            Sbc1AppendSpriteCopy(tag, sprite);
             sprite->u0 = saved_u;
             sprite->x0 += width;
         } else if (padding >= 0) {

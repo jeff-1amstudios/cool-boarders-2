@@ -177,15 +177,22 @@ The build removes the data blocks when compiling functions. It groups
 contiguous initializers into independent translation units, including the
 owning source's header and declarations. The compiler checks each `sizeof`.
 The generated linker script checks each address and the end of each group.
-The linker supplies zero alignment bytes. Original aliases and alternate
-views inside structures remain available through Splat's data labels.
-Some boot addresses are still explicit PS1 addresses, and several views
-still rely on linker aliases. Native portability is a separate task.
+The linker supplies zero alignment bytes. Interior labels needed by retained
+assembly remain available through Splat. Authored C uses the
+[canonical global objects and their fields](global-layout.md), without separately
+declaring overlapping global views.
 
-A `// REUSE: BP.BIN:...` line in place of a definition compiles that BP
-definition at the destination address. This keeps one editable source for
-identical course, camera and controller tables. The directory's C pointers relocate
-to the local records. Every destination needs its own full-file check.
+Consecutive byte and halfword objects can share a compile group beginning at a
+word-aligned address. Each object still has its own address and size assertion.
+Constant objects compile into `.rodata`; their placement follows the original
+image order, including when they occur between mutable objects.
+
+A `// REUSE: BP.BIN:... as gLocalName` line in place of a definition compiles that
+BP initializer with an image-local declarator. This keeps one editable source for
+identical course, camera and controller tables. References to other named reused
+objects also bind to the destination's objects, including across compile groups.
+The form without `as` retains the donor name. Every destination needs its own
+full-file check.
 
 A `// TABLE: RotationSample matrix_rotation[4096]` body names a typed
 initializer generated from a formula by `sdk_table`. No executable bytes

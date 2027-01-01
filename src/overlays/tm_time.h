@@ -37,7 +37,7 @@ static inline void TmDrawTimeDigits(GsOT_TAG *tag, SPRT *sprite, int x, int y,
             int offset = sprite->w * digits[count];
             saved_u = sprite->u0;
             sprite->u0 = saved_u + offset;
-            func_80090A74(tag, sprite);
+            TmAppendSpriteCopy(tag, sprite);
             sprite->u0 = saved_u;
             sprite->x0 += width;
         } else if (padding >= 0) {

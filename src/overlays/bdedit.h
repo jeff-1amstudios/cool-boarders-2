@@ -3,32 +3,32 @@
 
 #include "main.h"
 
-int func_8005AB6C(FileLoadState *state);
+int BdeditRunBoardEditorOverlay(FileLoadState *state);
 
-unsigned char *func_8005BE94(unsigned long *ot, unsigned char *packet,
+unsigned char *BdeditDrawBoardEditor(unsigned long *ot, unsigned char *packet,
                           int selection, unsigned char **planes,
                           CVECTOR *palette, short *cursor,
                           int mode, unsigned char *mask, int value9, int flags);
 
-void func_8005C020(unsigned char **planes);
+void BdeditInitializeBoardPlanes(unsigned char **planes);
 
 typedef struct BdEditPixelMasks {
     unsigned short values[4];
 } BdEditPixelMasks;
 
-void func_8005C0A8(unsigned char **planes, unsigned char *packed);
+void BdeditUnpackBoardPlanes(unsigned char **planes, unsigned char *packed);
 
 typedef struct BdEditTextureChoices {
     SpriteTexture entries[3];
 } BdEditTextureChoices;
 
-void func_8005D860(int *cursor);
+void BdeditPositionPaletteCursor(int *cursor);
 
 typedef struct BdEditMenuTextures {
     SpriteTexture entries[9][2];
 } BdEditMenuTextures;
 
-void func_8005C204(unsigned char **planes, unsigned char *packed);
+void BdeditPackBoardPlanes(unsigned char **planes, unsigned char *packed);
 
 typedef struct BdEditHitRegions {
     int entries[5][5];
@@ -50,14 +50,14 @@ typedef struct BdEditMaskPositions {
     int entries[3][2];
 } BdEditMaskPositions;
 
-void func_8005FB54(unsigned char *mask);
+void BdeditLoadBoardMask(unsigned char *mask);
 
 typedef union BdEditPrimitiveLink {
     PrimitiveTag tag;
     unsigned long word;
 } BdEditPrimitiveLink;
 
-unsigned char *func_8006207C(unsigned long *ot, unsigned char *packet, void *unused,
+unsigned char *BdeditUpdateBoardPicker(unsigned long *ot, unsigned char *packet, void *unused,
                             unsigned int buttons, unsigned int pressed, int *state,
                             unsigned char **planes, CVECTOR *palette,
                             unsigned short *packed);
@@ -83,14 +83,14 @@ static __inline__ int bdedit_update_menu(int selection, int *cursor,
                                          int *timer, unsigned int buttons,
                                          unsigned int pressed, unsigned int released)
 {
-    extern int func_8005E010(int, int *, unsigned int *, char **, int *,
+    extern int BdeditUpdateEditorMenu(int, int *, unsigned int *, char **, int *,
                              unsigned int, unsigned int, unsigned int);
-    int next = func_8005E010(selection, cursor, flags, message, timer,
+    int next = BdeditUpdateEditorMenu(selection, cursor, flags, message, timer,
                              buttons, pressed, released);
     return next;
 }
 
-unsigned char *func_8005F4AC(unsigned long *ot, unsigned char *packet,
+unsigned char *BdeditDrawBorderedGradient(unsigned long *ot, unsigned char *packet,
                           int x, int y, int w, int h,
                           CVECTOR *border, CVECTOR *fill, unsigned char flags);
 

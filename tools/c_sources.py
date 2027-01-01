@@ -9,7 +9,7 @@ import re
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = re.compile(r'^// DATA: (\S+) size=(0x[\da-fA-F]+)\n(// REUSE: \S+|// TABLE: [^\n]+|[^\n]+? = (?:[^\n]*;|\{\n[\s\S]*?^\};))\n', re.M)
+DATA = re.compile(r'^// DATA: (\S+) size=(0x[\da-fA-F]+)\n(// REUSE: \S+(?: as [A-Za-z_]\w*)?|// TABLE: [^\n]+|[^\n]+? = (?:[^\n]*;|\{\n[\s\S]*?^\};))\n', re.M)
 MARKER = re.compile(r'^// FUNCTION: ([A-Za-z0-9_.]+):(0x[0-9A-Fa-f]{8})\s*$', re.M)
 
 

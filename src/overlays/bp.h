@@ -4,10 +4,6 @@
 #include "main.h"
 #include "race_data.h"
 
-typedef struct BpCourseScale {
-    int maximum;
-    int divisor;
-} BpCourseScale;
 
 typedef struct BpPlayer {
     unsigned char unknown_0000[0x1F4];
@@ -19,10 +15,10 @@ typedef struct BpPlayer {
     unsigned char unknown_4910[12];
 } BpPlayer;
 
-int func_8005B4A4(void);
+int BpAllocatePlayerResources(void);
 
-void func_8005AEA8(FileLoadState *state);
-void func_8005B720(void);
+void BpReleaseLoadedFiles(FileLoadState *state);
+void BpFreePlayerResources(void);
 
 typedef struct BpViewState {
     short state;
@@ -229,11 +225,8 @@ typedef struct BpStartPlayer {
     BpSurfaceState initial_surface;
 } BpStartPlayer;
 
-void func_800633AC(BpStartPlayer *player, int course, int side);
+void BpSetStartPosition(BpStartPlayer *player, int course, int side);
 
-typedef struct BpRiderProfile {
-    unsigned char bytes[16];
-} BpRiderProfile;
 
 typedef struct BpRiderTuning {
     int index;
@@ -251,7 +244,7 @@ typedef struct BpRider {
     BpRiderProfile *profile;
     short variant;
     unsigned char alternate;
-    unsigned char unknown_5b;
+    volatile unsigned char unknown_5b;
     short course_value;
     short course_flag;
     short interval;
@@ -289,7 +282,7 @@ typedef struct BpSetupInputs {
     void *third;
 } BpSetupInputs;
 
-void func_80063510(BpRider *rider, int player, int character, int tuning, int option,
+void BpConfigureRider(BpRider *rider, int player, int character, int tuning, int option,
                    void *first, void *second, void *third);
 
 typedef struct BpResetEntry {
@@ -356,7 +349,7 @@ typedef struct BpPlayerReset {
     unsigned char byte_490b;
 } BpPlayerReset;
 
-void func_8006391C(BpPlayer *player, int reverse);
+void BpResetPlayerState(BpPlayer *player, int reverse);
 
 typedef struct BpAnimationFrame {
     unsigned short word_00;
@@ -407,9 +400,9 @@ typedef struct BpModeSoundBanks {
     short banks[16];
 } BpModeSoundBanks;
 
-void func_8006474C(void);
+void BpLoadCourseSoundBanks(void);
 
-void func_80064944(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+void BpStartAnimation(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
 
 typedef struct BpPlayerCoordinates {
     unsigned char unknown_0000[0x188];
@@ -422,7 +415,7 @@ typedef struct BpPlayerCoordinates {
     short secondary_heading;
 } BpPlayerCoordinates;
 
-void func_80068770(BpPlayerCoordinates *player);
+void BpUpdatePlayerCoordinates(BpPlayerCoordinates *player);
 
 typedef struct BpStartLocation {
     BpRenderEntry *entry;
@@ -431,7 +424,7 @@ typedef struct BpStartLocation {
     short related[3];
 } BpStartLocation;
 
-int func_8006889C(BpStartPlayer *player, int start, short x, short y, short z);
+int BpPlacePlayerOnSurface(BpStartPlayer *player, int start, short x, short y, short z);
 
 typedef struct BpScoreLimit {
     unsigned char unknown_00[0x20];
@@ -500,7 +493,7 @@ typedef struct BpScore {
     int origin_z;
 } BpScore;
 
-int func_80068BA0(BpScorePlayer *player, BpScore *score);
+int BpCalculateTrickScore(BpScorePlayer *player, BpScore *score);
 
 typedef struct BpMoveInput {
     unsigned char timer;
@@ -528,14 +521,14 @@ typedef struct BpMoveAlias {
     short alias;
 } BpMoveAlias;
 
-int func_80069028(BpMovePlayer *player);
+int BpDetectMoveInput(BpMovePlayer *player);
 
-int func_800694E0(BpResetEntry *entry, int amount, unsigned int positive_input,
+int BpAdjustInputOffset(BpResetEntry *entry, int amount, unsigned int positive_input,
                   unsigned int negative_input, unsigned int held);
 
-void func_80069614(BpMotionPlayer *player);
+void BpResetMotionHistory(BpMotionPlayer *player);
 
-void func_80069648(int mode);
+void BpInitializeHudPolygon(int mode);
 
 typedef struct BpDistancePlayer {
     unsigned char unknown_00[0x84];
@@ -548,11 +541,11 @@ typedef struct BpDistancePlayer {
     int previous_z;
 } BpDistancePlayer;
 
-int func_8006978C(GsOT *ot, BpDistancePlayer *player, int draw, int x, int y);
+int BpDrawDistanceIndicator(GsOT *ot, BpDistancePlayer *player, int draw, int x, int y);
 
-int func_800699B4(GsOT *ot, int move_left, int position, int x, int y);
+int BpSlideHudIcon(GsOT *ot, int move_left, int position, int x, int y);
 
-void func_8006ACC0(GsOT *ot, int *counter, int different, int value, int direction);
+void BpDrawSlidingCounter(GsOT *ot, int *counter, int different, int value, int direction);
 
 typedef struct BpHudMotion {
     int word_00;
@@ -584,9 +577,9 @@ typedef struct BpCoursePoint {
     VECTOR position;
 } BpCoursePoint;
 
-void func_8006B088(int course, int direction);
+void BpOrientCourseVectors(int course, int direction);
 
-int func_8006BB90(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
+int BpFindCourseSegment(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
                   int list, int index);
 
 typedef struct BpCollisionGeometry BpCollisionGeometry;
@@ -603,7 +596,7 @@ typedef struct BpCollisionEntries {
     int fourth;
 } BpCollisionEntries;
 
-int func_8006D8CC(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
+int BpCheckEntryCollision(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
 
 typedef struct BpSurfacePlayer {
     BpStartLocation location;
@@ -614,7 +607,7 @@ typedef struct BpSurfacePlayer {
     short start;
 } BpSurfacePlayer;
 
-int func_8006E23C(BpSurfacePlayer *player);
+int BpRefreshPlayerSurface(BpSurfacePlayer *player);
 
 typedef struct BpCourseStatus {
     short id;
@@ -622,10 +615,10 @@ typedef struct BpCourseStatus {
     short active;
 } BpCourseStatus;
 
-int func_800707F4(VECTOR *start, VECTOR *end, VECTOR *edge_start,
+int BpIntersectWorldEdges(VECTOR *start, VECTOR *end, VECTOR *edge_start,
                   VECTOR *edge_end, VECTOR *intersection);
 
-int func_80070AE8(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+int BpIntersectShortEdges(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection);
 
 typedef struct BpTransitionPlayer {
@@ -639,18 +632,18 @@ typedef struct BpTransitionPlayer {
     int alternate;
 } BpTransitionPlayer;
 
-void func_800718A4(BpPlayer *player, BpMotionPlayer *second, int mode);
+void BpRunPlayerSequence(BpPlayer *player, BpMotionPlayer *second, int mode);
 
-int func_800720D8(BpPlayer *player, BpPlayer *second);
+int BpRunPlayerSimulation(BpPlayer *player, BpPlayer *second);
 
 typedef struct BpCourseStartSelection {
     short *entries;
     unsigned int unknown_04;
 } BpCourseStartSelection;
 
-void func_8007315C(int course);
+void BpSelectCourseTables(int course);
 
-void func_800731A8(void);
+void BpInitializeCourseTables(void);
 
 typedef struct BpRunScore {
     BpScore score;
@@ -682,26 +675,26 @@ typedef struct BpRunPlayer {
     BpRunRecord record;
 } BpRunPlayer;
 
-void func_80073204(BpRunPlayer *player, short *values, BpRunRecord *saved);
+void BpInitializeRunRecord(BpRunPlayer *player, short *values, BpRunRecord *saved);
 
-void func_800734C0(BpPlayer *player, int timer, VECTOR *position);
+void BpUpdateTimedView(BpPlayer *player, int timer, VECTOR *position);
 
 typedef union BpControllerResult {
     unsigned int value;
     unsigned short buttons;
 } BpControllerResult;
 
-void func_80073F74(void);
+void BpInitializeHudSprites(void);
 
-void func_800748B0(GsOT *ot, int selection);
+void BpDrawSelectedIcon(GsOT *ot, int selection);
 
-void func_80074D60(int index, int texture_x, int texture_y, int clut_x,
+void BpConfigureDigitSprite(int index, int texture_x, int texture_y, int clut_x,
                    int clut_y, int width, int height,
                    int display_width, int display_height, int blend);
 
-void func_800762C8(GsOT *ot, int x, int y, int value, int draw_mode);
+void BpDrawScoreDigits(GsOT *ot, int x, int y, int value, int draw_mode);
 
-void func_800766E4(GsOT *ot, int x, int y, unsigned int first_time,
+void BpDrawTimePair(GsOT *ot, int x, int y, unsigned int first_time,
                    unsigned int second_time);
 
 typedef union BpEffectScreen {
@@ -714,17 +707,17 @@ typedef struct BpRandomPoint {
     BpEffectScreen previous_screen;
 } BpRandomPoint;
 
-void func_80077D9C(int count);
+void BpInitializeRandomPoints(int count);
 
 typedef struct BpTransitionTexture {
     SpriteTexture texture;
     unsigned short padding;
 } BpTransitionTexture;
 
-POLY_FT4 *func_8007A108(unsigned long *ordering_table, POLY_FT4 *packet,
+POLY_FT4 *BpAppendScaledRotatedQuad(unsigned long *ordering_table, POLY_FT4 *packet,
                        int x, int y, SpriteTexture *texture, int scale, int angle);
 
-int func_8007BD9C(int course, int value);
+int BpScaleCourseProgress(int course, int value);
 
 typedef struct BpPathRow {
     int x[8];
@@ -732,7 +725,7 @@ typedef struct BpPathRow {
     unsigned char unknown_40[0x50];
 } BpPathRow;
 
-int func_8007D318(short side, short first, short second, VECTOR *position, short reverse);
+int BpGetPathPosition(short side, short first, short second, VECTOR *position, short reverse);
 
 typedef struct BpScrollingQuad {
     POLY_GT4 *packet;
@@ -750,7 +743,7 @@ typedef struct BpQuadTemplate {
     BpPackedVector vectors[2][4];
 } BpQuadTemplate;
 
-void func_8007DC9C(short reverse);
+void BpOrientCourseMesh(short reverse);
 
 typedef struct BpModelResources {
     unsigned int unknown_00;
@@ -759,7 +752,7 @@ typedef struct BpModelResources {
     void *data;
 } BpModelResources;
 
-void func_8007E24C(BpModelResources *resources);
+void BpPrepareModelResources(BpModelResources *resources);
 
 typedef struct BpModelObject {
     SVECTOR *vertices;
@@ -794,18 +787,19 @@ typedef struct BpFont {
     DR_MODE draw_mode;
     short advance_x;
     short advance_y;
-    unsigned char unknown_24[0x10];
+    int texture_x, texture_y;
+    int clut_x, clut_y;
 } BpFont;
 
-void func_80094868(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
+void BpSetSceneLights(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
 
-GsDOBJ3 *func_80094F9C(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *BpFindActiveObject(BpAnimationState *state, unsigned long id);
 
-GsDOBJ3 *func_800950A4(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *BpActivateAnimationObject(BpAnimationState *state, unsigned long id);
 
-GsDOBJ3 *func_80095170(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *BpRemoveAnimationObject(BpAnimationState *state, unsigned long id);
 
-void func_8009520C(BpAnimationState *state, const int *indices,
+void BpSwapAnimationObjects(BpAnimationState *state, const int *indices,
                    unsigned long source_id, int target_index);
 
 typedef struct BpRelocationHeader {
@@ -815,7 +809,7 @@ typedef struct BpRelocationHeader {
     int count;
 } BpRelocationHeader;
 
-int func_80095338(unsigned int *entry);
+int BpRelocatePointerTable(unsigned int *entry);
 
 typedef union BpSceneObjectReference {
     unsigned int index;
@@ -836,7 +830,7 @@ typedef union BpSceneModelScratch {
     BpSceneModelView *entry;
 } BpSceneModelScratch;
 
-void func_80063080(void *data, BpRenderEntry *entries, int count);
+void BpLinkSceneObjects(void *data, BpRenderEntry *entries, int count);
 
 
 typedef struct BpMenuEntry {
@@ -851,8 +845,8 @@ typedef struct BpInputEntry {
     short unknown[3];
 } BpInputEntry;
 
-void func_8005AF34(int selection, int value, int mode, int state, int flags);
-void func_8005F158(void *, void *, int, int);
+void BpInitializeRun(int selection, int value, int mode, int state, int flags);
+void BpInitializeRiderState(void *, void *, int, int);
 
 typedef struct BpCollisionPlayer {
     unsigned char unknown_0000[0x84];
@@ -920,12 +914,8 @@ typedef struct BpPathControls {
     unsigned short flags[8];
 } BpPathControls;
 
-#define BP_PATH_CONTROLS(row) ((BpPathControls *)&D_8009ECA0[row])
+#define BP_PATH_CONTROLS(row) ((BpPathControls *)&gBpPathRows[row])
 
-typedef struct BpCourseRecordList {
-    int count;
-    void *records;
-} BpCourseRecordList;
 
 typedef struct BpMenuState {
     int selection;
@@ -980,26 +970,26 @@ typedef struct BpNearbyPlayer {
     short player;
 } BpNearbyPlayer;
 
-unsigned char func_8001BCB4(int countdown, unsigned char value);
-void func_8001742C(int mode);
-void func_8001E414(void);
-void func_8005D1AC(int first, int second, int mode);
-void func_8005E700(BpPlayer *player, int distance);
-void func_8005EA24(void);
-unsigned int func_8005F5BC(unsigned int time, int adjustment);
-int func_8005F6C0(BpPlayer *player);
-void func_8005F714(void);
-void func_8005F74C(void);
-int func_80068B10(int id);
-void func_800724E0(BpPlayer *player, int index, int mode);
-void func_80072680(void);
-void func_80073600(BpPlayer *player, int index);
-void func_80073B2C(BpPlayer *player, int side, int entry);
-void func_80074A88(GsOT *ot);
-void func_8007C22C(int mode, int value);
-void func_80093718(GsOT_TAG *tag, int font, char *text, int mode, int style, int value);
+unsigned char ExchangeSerialByte(int countdown, unsigned char value);
+void FadeCdAudio(int mode);
+void ResetCounters(void);
+void BpRenderGameplayFrame(int first, int second, int mode);
+void BpUpdatePlayerSound(BpPlayer *player, int distance);
+void BpInitializeCourseHeading(void);
+unsigned int BpUpdateCheckpointTimes(unsigned int time, int adjustment);
+int BpOpenPlayerMenu(BpPlayer *player);
+void BpPauseGameplayAudio(void);
+void BpResumeGameplayAudio(void);
+int BpIgnoreSoundRequest(int id);
+void BpRunPlayerTransition(BpPlayer *player, int index, int mode);
+void BpResetTransitionCounter(void);
+void BpRespawnPlayerFunction(BpPlayer *player, int index);
+void BpUpdateRespawnState(BpPlayer *player, int side, int entry);
+void BpDrawFinalHudIcon(GsOT *ot);
+void BpConfigureNoiseVoices(int mode, int value);
+void BpDrawTextGrid(GsOT_TAG *tag, int font, char *text, int mode, int style, int value);
 
-int func_8005BCE0(int mode, int frame_limit);
+int BpRunGameplayLoop(int mode, int frame_limit);
 
 typedef struct BpRenderCamera {
     unsigned char unknown_00[12];
@@ -1064,7 +1054,7 @@ typedef union BpPitchWork {
     unsigned int bits;
 } BpPitchWork;
 
-int func_8005FE38(BpMotionPlayer *player, int active, int frozen);
+int BpUpdateMotionTransform(BpMotionPlayer *player, int active, int frozen);
 
 typedef struct BpCameraMotionState {
     short mode;
@@ -1225,14 +1215,8 @@ typedef struct BpRiderTuningValues {
     int mode_group;
 } BpRiderTuningValues;
 
-typedef struct BpRiderTuningEntry {
-    unsigned char speed[3];
-    unsigned char scale[3];
-    unsigned char angle[3];
-    signed char adjustment;
-} BpRiderTuningEntry;
 
-int func_80064B84(BpRiderTuning *tuning, int mode);
+int BpApplyRiderTuning(BpRiderTuning *tuning, int mode);
 
 typedef struct BpInputMotion {
     unsigned char unknown_00[0x10];
@@ -1256,7 +1240,7 @@ typedef struct BpInputResults {
     int second;
 } BpInputResults;
 
-void func_80069298(BpInputPlayer *player, unsigned int side);
+void BpUpdateInputOffsets(BpInputPlayer *player, unsigned int side);
 
 typedef struct BpCoursePlayer {
     BpStartLocation location;
@@ -1292,7 +1276,7 @@ typedef struct BpCoursePlayer {
     short course_input;
 } BpCoursePlayer;
 
-void func_8006B29C(BpCoursePlayer *player);
+void BpUpdateCourseProgress(BpCoursePlayer *player);
 
 typedef struct BpCourseGeometryHeader {
     unsigned int unknown_00;
@@ -1313,7 +1297,7 @@ typedef struct BpCourseEdge {
     unsigned short value;
 } BpCourseEdge;
 
-void func_8006F408(BpCoordinateHeader *coordinates, BpCourseGeometryHeader *geometry);
+void BpBindCourseGeometry(BpCoordinateHeader *coordinates, BpCourseGeometryHeader *geometry);
 
 typedef struct BpBarrierList {
     unsigned char unknown_00[0x14];
@@ -1498,7 +1482,7 @@ typedef struct BpSoundTable {
     int values[5];
 } BpSoundTable;
 
-int func_8007C37C(int distance, short angle, int enabled, int mode, int boosted);
+int BpUpdateSpatialSound(int distance, short angle, int enabled, int mode, int boosted);
 
 typedef struct BpRelativeVectorHeader {
     unsigned int unknown_00;
@@ -1507,16 +1491,6 @@ typedef struct BpRelativeVectorHeader {
     unsigned int offset;
 } BpRelativeVectorHeader;
 
-typedef struct BpCameraRecord {
-    short first, last;
-    unsigned char mode;
-    signed char aim;
-    unsigned char unknown_06[2];
-    int x, y, z;
-    int target_x, target_y, target_z;
-    short section;
-    short unknown_22;
-} BpCameraRecord;
 
 typedef union BpCourseCamera {
     BpCameraState camera;
@@ -1569,7 +1543,7 @@ typedef struct BpRelativeTableHeader {
     unsigned char count;
 } BpRelativeTableHeader;
 
-unsigned int func_8008EC18(BpRelativeTableHeader *table);
+unsigned int BpRelocateRelativeTable(BpRelativeTableHeader *table);
 
 typedef struct BpG3Primitive {
     unsigned short count;
@@ -1637,7 +1611,7 @@ typedef struct BpTexturedTriangle {
     unsigned short vertex0, vertex1, vertex2;
 } BpTexturedTriangle;
 
-PACKET *func_80092224(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR *normals,
+PACKET *BpDrawFlatTexturedTriangles(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR *normals,
                       PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
 
 typedef struct BpPmdFt3 {
@@ -1720,7 +1694,7 @@ typedef struct BpPmdSvG4 {
     unsigned char primitive_data[16];
 } BpPmdSvG4;
 
-void func_800940A8(GsDOBJ3 *object);
+void BpPrepareObjectGroups(GsDOBJ3 *object);
 
 typedef struct BpPlayerControl {
     int action;
@@ -1941,4 +1915,48 @@ typedef struct BpBarHeights {
     unsigned short values[10];
 } BpBarHeights;
 
+
+/* Shared declarations for authored storage objects. */
+extern RaceModeValue gBpEffectCourseIds[4];
+extern const BpCourseSoundBanks gBpOddCourseBanks;
+extern const BpCourseSoundBanks gBpEvenCourseBanks;
+extern const BpModeSoundBanks gBpModeSoundBanks;
+extern const RECT gBpAmountPaletteRect;
+extern RaceVolumeRange gBpMenuRanges[16];
+extern RaceCourseColors gBpCourseColors[16];
+extern RaceSkyAngles gBpPlayerSetupModes[16];
+extern const int gBpPrimaryCoordinateIndices[12];
+extern const int gBpAlternateCoordinateIndices[7];
+extern BpRiderProfile gBpRiderProfiles[8];
+extern const unsigned char gBpAnimationIndices[101];
+extern BpMoveAlias gBpMoveAliases[6];
+extern BpRiderTuningEntry gBpRiderTuning[14];
+extern RaceRespawnStart gBpCourseStartTables[10][58];
+extern int gBpCourseProgressLimits[10][2];
+extern unsigned short gBpPathLayouts[5][6];
+extern void * gBpPlayerBuffers[1];
+extern void * gBpFirstOrderingTableTags[1];
+extern RacePadState gBpControllerBuffers[2];
+extern BpPlayer * gBpPlayers[1];
+extern BpFont gBpFonts[8];
+
+extern unsigned short gBpUpMask;
+extern unsigned short gBpDownMask;
+extern unsigned short gBpLeftMask;
+extern unsigned short gBpRightMask;
+extern unsigned short gBpTriangleMask;
+extern unsigned short gBpCrossMask;
+extern unsigned short gBpSquareMask;
+extern unsigned short gBpCircleMask;
+extern unsigned short gBpBit9Mask;
+extern unsigned short gBpBit10Mask;
+extern unsigned short gBpSelectMask;
+extern unsigned short gBpR1Mask;
+extern unsigned short gBpR2Mask;
+extern unsigned short gBpL1Mask;
+extern unsigned short gBpL2Mask;
+extern unsigned short gBpStartMask;
+
+extern volatile short gBpPauseMenuX;
+extern short gBpPauseMenuY;
 #endif

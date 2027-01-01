@@ -1,611 +1,580 @@
 #include "hp.h"
 #include "bp.h"
 
-extern int func_8001F378(void *allocation);
-extern int D_800570E0;
+extern int FreeHeapBlock(void *allocation);
 
-extern void func_8007A41C(void *allocation);
-extern void func_8007935C(void);
-extern HpCleanupResource *D_8009B878;
-extern void *D_80099494;
-extern GsOT_TAG *D_8009A74C;
-extern GsOT_TAG *D_8009A750;
-extern int *D_8009A76C;
+extern void HpFreeTrail(void *allocation);
+extern void HpFreeSkyRings(void);
+extern HpCleanupResource *gHpPlayers;
+extern void *gHpPlayerCompanion;
+extern GsOT_TAG *gHpFirstOrderingTableTags;
+extern GsOT_TAG *gHpSecondOrderingTableTags;
+extern int *gHpRunWorkspace;
 
-extern PACKET *D_8009A760[2];
-extern GsOT D_8009A724[2];
-extern GsOT *D_8009BA6C;
+extern PACKET *gHpPacketBuffers[2];
+extern GsOT gHpOrderingTables[2];
+extern GsOT *gHpActiveOrderingTable;
 
-extern unsigned int D_80093830;
+extern unsigned int gHpRunAccumulator;
 
-extern int D_80099490;
+extern int gHpRunVSyncInterval;
 
-extern PACKET *D_80058ACC;
-extern TILE D_8009A780;
-extern DR_MODE D_8009A7A0;
-extern void func_800904FC(GsOT_TAG *tag, DR_MODE *mode);
+extern PACKET *gPacketCursor;
+extern TILE gHpAdditiveFadeTile;
+extern DR_MODE gHpAdditiveDrawMode;
+extern void HpAppendDrawModeCopy(GsOT_TAG *tag, DR_MODE *mode);
 
-extern TILE D_8009A790;
-extern DR_MODE D_8009A7AC;
+extern TILE gHpSubtractiveFadeTile;
+extern DR_MODE gHpSubtractiveDrawMode;
 
-extern int D_80058E10;
-extern int D_80058E18;
-extern DVECTOR D_8009A754;
-extern short D_8009A758;
-extern short D_8009A75A;
-extern short D_8009A75C;
-extern short D_8009A75E;
+extern int gScreenWidth;
+extern int gScreenHeight;
+extern DVECTOR gHpViewCenter;
+extern short gHpFirstClipX;
+extern short gHpFirstClipY;
+extern short gHpViewWidth;
+extern short gHpViewHeight;
 
-extern void func_8005E9F0(GsOT *ot, HpCleanupResource *resource, int from, int to);
-extern int func_8005D338(GsOT *ot, int index, int from, int to, int mode);
-extern void func_8007FFD4(void);
-extern void func_8005D74C(GsOT *ot, int index, RECT *clip, unsigned char r, unsigned char g, unsigned char b);
-extern void func_80016748(void);
-extern void func_80016AEC(void);
-extern short D_8009A77C;
-extern unsigned char D_80093770;
-extern unsigned char D_80093771;
-extern unsigned char D_80093772;
+extern void HpDrawPlayerHud(GsOT *ot, HpCleanupResource *resource, int from, int to);
+extern int HpRenderPlayerView(GsOT *ot, int index, int from, int to, int mode);
+extern void HpScrollCourseTexture(void);
+extern void HpAppendViewportTile(GsOT *ot, int index, RECT *clip, unsigned char r, unsigned char g, unsigned char b);
+extern void ProcessVoiceQueue(void);
+extern void FlushSoundQueue(void);
+extern short gHpCourseColorIndex;
 
 extern void func_8005E808();
-extern void func_8005FB98(HpCleanupResource *resource);
-extern void func_8005FC04(HpCleanupResource *resource, int state);
+extern void HpResetViewTimer(HpCleanupResource *resource);
+extern void HpSetCameraState(HpCleanupResource *resource, int state);
 extern int func_80061080(HpCleanupResource *resource, int different);
-extern void func_8005D8B0(GsOT *ot, short *state, void *position, int mode, int value);
-extern int func_8005D80C(int mode, int value);
+extern void HpDrawScene(GsOT *ot, short *state, void *position, int mode, int value);
+extern int HpResolvePlayerMode(int mode, int value);
 extern void func_80078778(GsOT *ot, void *scratch, int distance);
 extern void func_80079450(GsOT *ot, int x, int y, int z, int mode, void *scratch, int different);
-extern void func_8005E0CC(GsOT *ot, HpCleanupResource *resource, int index);
-extern void func_8005E440(GsOT *ot, HpCleanupResource *resource);
-extern unsigned short D_80099454;
-extern SVECTOR D_80099470;
-extern short *D_8009BABC;
-extern int D_8009336C;
-extern int D_8009A7B8;
+extern void HpDrawPlayerObjects(GsOT *ot, HpCleanupResource *resource, int index);
+extern void HpDrawPlayerEffects(GsOT *ot, HpCleanupResource *resource);
+extern SVECTOR gHpScreenScale;
+extern short *gHpSelection;
+extern int gHpScratchOffset;
+extern int gHpPlayerViewFlags;
 
-extern int D_8009A768;
-extern int D_8009A7D0;
-extern MATRIX D_80058E20;
-extern HpRenderEntry *D_8009B858;
-extern int D_8009BAC4;
+extern int gHpSceneDrawCount;
+extern int gHpHighlightedSceneIndex;
+extern MATRIX gIdentityMatrix;
+extern HpRenderEntry *gHpRenderEntries;
+extern int gHpSceneDepthLimit;
 extern void func_8005DA00(GsOT *ot, short *state, void *position,
                           int index, int fifth, int sixth, int seventh,
                           int mode, int ninth);
 
 extern void *memset(unsigned char *destination, unsigned char value, int size);
-extern int D_80093368;
-extern long D_80099480[];
-extern void func_8005E6AC(HpCleanupResource *resource);
-extern void func_8006A9B4(GsOT *ot, HpCleanupResource *resource, unsigned int shift);
+extern int gHpObjectDepthShift;
+extern long gHpObjectScales[];
+extern void HpUpdateObjectAttributes(HpCleanupResource *resource);
+extern void HpDrawSurfaceMarker(GsOT *ot, HpCleanupResource *resource, unsigned int shift);
 
-extern PACKET *func_8007EAA0(GsOT *ot, int mode, PACKET *packet, void *position);
-extern void func_800807A4(void);
-extern void func_80080890(void);
-extern void func_80080950(void *resource);
-extern short D_80091860[];
-extern short D_80091862[];
-extern int D_80093994;
-extern void *D_8009BA8C;
+extern PACKET *HpDrawCourseQuad(GsOT *ot, int mode, PACKET *packet, void *position);
+extern void HpScrollUpperTexture(void);
+extern void HpScrollLowerTexture(void);
+extern void HpCycleTextureFrames(void *resource);
+extern int gHpCourseEffectIndex;
+extern void *gHpCourseTextureData;
 
-extern void func_80080544(GsOT *ot, short kind, short flags, int index,
+extern void HpDrawEffectObject(GsOT *ot, short kind, short flags, int index,
                           int *position, int shift, u_long *scratch);
 
 extern int func_8007D964(int speed, short angle, int active, int mode, int boost);
 
-extern void func_8006B950(GsOT *ot, void *position, int different);
+extern void HpDrawAnimatedBanner(GsOT *ot, void *position, int different);
 extern void func_8006B9E4(GsOT *ot, int kind, void *position, int different, int mode);
-extern void func_8006BA34(GsOT *ot, void *position, int different);
-extern void func_8006A874(GsOT *ot, unsigned int value, int mode, int flags);
-extern void func_8006A8CC(GsOT *ot, int different);
-extern int D_80099484;
+extern void HpDrawMenuTransition(GsOT *ot, void *position, int different);
+extern void HpDrawThreeDigits(GsOT *ot, unsigned int value, int mode, int flags);
+extern void HpDrawConditionalHudIcon(GsOT *ot, int different);
+extern int gHpGameplayMode;
 
-extern int func_8007D384(int mode, int index);
+extern int HpScaleCourseProgress(int mode, int index);
 
-extern int func_8006A720(GsOT *ot, HpCleanupResource *resource, unsigned int flags, int fourth, int fifth);
+extern int HpDrawDistanceIndicator(GsOT *ot, HpCleanupResource *resource, unsigned int flags, int fourth, int fifth);
 
-extern int D_80093834[];
 
 extern int func_80064D50();
-extern void func_80063218(void *resource);
+extern void HpInitializePlayerCamera(void *resource);
 extern void func_8005FA78(void *data, short mode, int value, int x, int y, int z);
 extern void func_8005F618(void *destination, void *record, void *extra);
-extern int func_8007E900(short side, short first, short second, VECTOR *position, short reverse);
-extern void func_8007A394(HpEffects *effects);
-extern int func_80068BEC(void *resource, int index, short x, short y, short z);
+extern int HpGetPathPosition(short side, short first, short second, VECTOR *position, short reverse);
+extern void HpResetTrail(HpEffects *effects);
+extern int HpPlacePlayerOnSurface(void *resource, int index, short x, short y, short z);
 extern void func_8006359C(void *resource, int mode, int direction);
-extern void func_80063B0C(void *resource, int reverse);
+extern void HpResetPlayerState(void *resource, int reverse);
 
 extern int func_800876F0(void);
 
-extern int func_80015F68(void);
-extern void func_800172B8(void);
+extern int AcquireSoundFlag(void);
+extern void PauseCdAudio(void);
 
-extern int func_80015F98(void);
-extern void func_800173C0();
+extern int ReleaseSoundFlag(void);
+extern void ResumeCdAudio();
 
 
 extern void func_8008FA24(int *destination, int *source);
-extern long func_8008ECB4(short x, short z);
+extern long HpGetPlanarLength(short x, short z);
 extern MATRIX *RotMatrixX(long angle, MATRIX *matrix);
 extern MATRIX *RotMatrixY(long angle, MATRIX *matrix);
 
 extern MATRIX *RotMatrixZ(long angle, MATRIX *matrix);
-extern VECTOR D_8009195C;
+extern VECTOR gHpDefaultPoseRotation;
 
-extern int D_8009198C;
-extern int D_80091990;
-extern int D_80091994;
+extern int gHpSurfaceForceY;
+extern int gHpSlowSurfaceForceY;
+extern int gHpAlternateSurfaceForceY;
 extern void func_8006F538(HpPoseState *pose, VECTOR *position);
 
 extern long SquareRoot12(long value);
 extern int abs(int value);
 
-extern int func_8006FBA0(HpPoseState *pose, int angle);
+extern int HpCalculateSlopeAlongHeading(HpPoseState *pose, int angle);
 
-extern int D_80091998;
-extern int D_8009199C;
+extern int gHpBaseAcceleration;
+extern int gHpAlternateAcceleration;
 
-extern void func_8008FD04(SVECTOR *destination, SVECTOR *source);
+extern void HpRotateShortVector(SVECTOR *destination, SVECTOR *source);
 
-extern short D_80010CE4[];
-extern short *D_8009BAB0;
-extern int D_8009BA38[12];
-extern int D_8009B87C;
-extern HpModelHeader *D_8009A860;
-extern int D_80093928;
-extern void func_80062F60(int mode);
-extern void func_80062FA8(int mode);
+extern short *gHpAudioSettings;
+extern int gHpSessionLights[12];
+extern int gHpSessionState;
+extern HpModelHeader *gHpCourseEffectModel;
+extern int gHpCourseModelInitialized;
+extern void HpSelectRecordPath(int mode);
+extern void HpConfigureCourseLighting(int mode);
 extern void func_800907F8(int *first, int *second, int *third);
 extern void func_80074748(HpCleanupResource *resource, short *settings, HpReplayState *saved);
-extern void func_80070570(void);
+extern void HpResetCourseCollision(void);
 extern void func_8005AF44(int mode, int enabled, int flag, int fourth, int fifth);
-extern void func_80064D00(int mode);
-extern void func_8006A5DC(int flag);
-extern void func_80073BC4(void);
-extern void func_800746A0(int mode);
-extern void func_80075340(void);
-extern void func_80080104(short mode);
+extern void HpResetHalfpipeScores(int mode);
+extern void HpInitializeHudPolygon(int flag);
+extern void HpResetTransitionCounter(void);
+extern void HpSelectCourseTables(int mode);
+extern void HpResetInputState(void);
+extern void HpLoadCoursePalette(short mode);
 extern void func_8008027C(HpModelHeader *model, short course, short initialized, short reverse);
-extern void func_8007F284(short reverse);
-extern void func_80080A3C(int mode);
+extern void HpOrientCourseMesh(short reverse);
+extern void HpInitializeCourseCamera(int mode);
 
-extern void *func_8001F1A0(unsigned int size);
-extern HpModelHeader *D_8009A7E4;
-extern HpCoordinateHeader *D_8009A7E8;
-extern GsDOBJ2 *D_8009B874;
-extern GsCOORDINATE2 *D_8009BA78;
+extern void *AllocateFromHeapStart(unsigned int size);
+extern HpModelHeader *gHpSceneModel;
+extern HpCoordinateHeader *gHpSceneCoordinates;
+extern GsDOBJ2 *gHpSceneObjects;
+extern GsCOORDINATE2 *gHpSceneCoordinateArray;
 
-extern unsigned int D_8009B854;
-extern unsigned int D_8009BAA0;
-extern unsigned int D_8009BAA8;
-extern unsigned int D_8009BB00;
-extern unsigned int D_8009BA98;
-extern unsigned int D_8009BA9C;
-extern char *D_8009BA7C;
-extern char D_80091A10[30];
+extern unsigned int gHpAnimationFlags;
+extern unsigned int gHpRecordFrame;
+extern unsigned int gHpRecordIndex;
+extern unsigned int gHpRecordCounter;
+extern unsigned int gHpRecordOffset;
+extern unsigned int gHpRunFrameOrTime;
+extern char *gHpActiveRecordPath;
+extern char gHpRecordPath[30];
 
-extern HpLightingTable D_80091A30;
-extern int D_8009BC68;
+extern HpLightingTable gHpCourseLighting;
+extern int gHpSpecialAttributesEnabled;
 
-extern int D_8009BC60;
+extern int gHpCameraClipParameter;
 
 extern BpStartOffsets D_80091B08;
 extern BpStartOffsets D_80091BC8;
 
-extern void func_800643D8(void *first, void *second, int player, int special);
-extern HpRiderCourseValues D_80091C88;
-extern HpRiderBaseValues D_80091CA8;
-extern HpRiderCourseFlags D_80091F28;
-extern HpRiderCourseScales D_80092068;
-extern HpRiderProfile D_800938A8[8];
-extern int D_80093998;
+extern void HpSetupRiderAnimation(void *first, void *second, int player, int special);
+extern HpRiderCourseValues gHpRiderCourseValues;
+extern HpRiderBaseValues gHpRiderBaseValues;
+extern HpRiderCourseFlags gHpRiderCourseFlags;
+extern HpRiderCourseScales gHpRiderCourseScales;
+extern HpRiderProfile gHpRiderProfiles[8];
+extern int gHpRiderCourseIndex;
 
-extern unsigned long *D_8009A7F0;
-extern unsigned long *D_8009A7F8;
-extern BpAnimationHeader **D_8009A7D8;
-extern BpAnimationHeader **D_8009A7DC;
-extern const int D_8009385C[12];
-extern const int D_8009388C[7];
-extern const unsigned char D_8009392C[101];
-extern void func_8009072C(BpAnimationState *state, GsDOBJ3 *objects,
+extern unsigned long *gHpRiderModel;
+extern unsigned long *gHpAlternateRiderModel;
+extern BpAnimationHeader **gHpAnimationTable;
+extern BpAnimationHeader **gHpAnimationSource;
+extern void HpInitializeAnimationObjects(BpAnimationState *state, GsDOBJ3 *objects,
                          GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
                          int object_count, unsigned long *pmd);
-extern void func_80064588(BpAnimationState *state, void *parent, int animation,
+extern void HpInitializeAnimationPose(BpAnimationState *state, void *parent, int animation,
                          int offset, int extent);
 
-extern BpAnimationFrame *func_800908A0(unsigned int frame_index, BpAnimationFrame *frame,
+extern BpAnimationFrame *HpApplyAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
-extern GsCOORDINATE2 *func_80064650(BpAnimationState *state, GsCOORDINATE2 *parent,
+extern GsCOORDINATE2 *HpBuildAnimationHierarchy(BpAnimationState *state, GsCOORDINATE2 *parent,
                                  int offset, int extent);
 
-extern void func_800139C4(unsigned char *buffer);
-extern void func_80013A20(unsigned char *data);
-extern RECT D_8009207C;
-extern RECT D_80092084;
-extern RECT D_8009208C;
-extern RECT D_80092094;
+extern void ReverseByteBlocks(unsigned char *buffer);
+extern void ReverseNibbleBlocks(unsigned char *data);
+extern RECT gHpFirstRiderImage;
+extern RECT gHpSecondRiderImage;
+extern RECT gHpFirstRiderDetail;
+extern RECT gHpSecondRiderDetail;
 
-extern HpCharacterBanks D_8009209C;
-extern HpCourseBanks D_800920AC;
-extern void func_80064A5C(int course_bank, int character_bank);
+extern HpCharacterBanks gHpCharacterSoundBanks;
+extern HpCourseBanks gHpCourseSoundBanks;
+extern void HpLoadSoundBanks(int course_bank, int character_bank);
 
-extern void func_80015FC8(void);
+extern void ResetSoundPlayback(void);
 /* The resident routine stores mode as an unsigned byte. This call passes -1
    in the full argument register. */
-extern void func_80016010();
-extern int func_80016220(void);
+extern void BeginSoundBankLoad();
+extern int PollSoundBankLoad(void);
 
-extern BpAnimationFrame *func_8009131C(unsigned int frame_index, BpAnimationFrame *frame,
+extern BpAnimationFrame *HpApplyAlternateAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
 
-extern void func_8006A194(HpClearRecord *record);
-extern short D_8009BC0C;
-extern short D_8009A868;
-extern HpClearRecord D_8009A86C;
-extern HpClearRecord D_8009A87C;
+extern void HpClearScoreRecord(HpClearRecord *record);
+extern short gHpScoreRecordCount;
+extern short gHpScoreState;
+extern HpClearRecord gHpFirstScoreRecord;
+extern short gHpSecondTimeMetric;
+extern short gHpSecondScoreMetric;
+extern short gHpSecondBonusMetric;
+extern short gHpSecondStyleMetric;
+extern short gHpSecondPenaltyMetric;
+extern unsigned char gHpSecondScoreFlag0;
+extern unsigned char gHpSecondScoreFlag1;
+extern unsigned char gHpSecondScoreFlag2;
+extern unsigned char gHpSecondScoreFlag3;
+extern unsigned char gHpSecondScoreFlag4;
+extern unsigned char gHpSecondScoreFlag5;
 
-extern int func_8006F444(VECTOR *position, int start, BpSurfaceState *surface, int mode);
+extern int HpFindConnectedSurface(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
-extern int func_80016A24(unsigned long voice_bit, int sample_index);
+extern int QueueVoiceSample(unsigned long voice_bit, int sample_index);
 
-extern BpMoveAlias D_80093A00[5];
-extern unsigned short D_80099466;
-extern unsigned short D_80099468;
-extern unsigned short D_80099462;
-extern unsigned short D_80099464;
+extern BpMoveAlias gHpMoveAliases[5];
 
-extern unsigned short D_8009944C;
-extern unsigned short D_8009944E;
-extern unsigned short D_80099450;
-extern unsigned short D_80099452;
-extern unsigned short D_80099456;
-extern int func_800698E4(BpResetEntry *entry, int amount,
+extern int HpAdjustInputOffset(BpResetEntry *entry, int amount,
                         unsigned int positive, unsigned int negative, unsigned int held);
 
 /* The resident queue routine consumes a byte, but these calls pass signed
    table entries in the full argument register. */
-extern int func_800166DC();
+extern int QueueVoiceCommand();
 extern int rand(void);
-extern short D_80093B18[];
-extern short D_80093B24[];
-extern short D_80093B34[];
-extern short D_80093B50[];
 
-extern HpAngleRatingTable D_80092130;
-extern HpBonusRatingTable D_80092180;
+extern HpAngleRatingTable gHpAngleRatings;
+extern HpBonusRatingTable gHpBonusRatings;
 
-extern POLY_FT4 D_8009A890;
-extern char D_800921A0[9];
-extern char D_8009A8B8[9];
-extern int D_8009A8C8;
-extern int D_8009BA84;
+extern POLY_FT4 gHpHudPolygon;
+extern char gHpHudTimeTemplate[9];
+extern char gHpHudTimeText[9];
+extern int gHpHudPolygonState;
+extern int gHpHudPolygonFrame;
 
-extern int func_8008ED0C(short x, short z);
-extern int func_80076928(GsOT_TAG *tag, int value, int x, int y);
-extern void func_80075A8C(GsOT_TAG *tag, int x, int y);
-extern int func_8007676C(GsOT_TAG *tag, int value, int x, int y, int digits);
+extern int HpGetFixedPlanarLength(short x, short z);
+extern int HpDrawDistanceDigits(GsOT_TAG *tag, int value, int x, int y);
+extern void HpDrawDistanceIcon(GsOT_TAG *tag, int x, int y);
+extern int HpDrawFixedDigits(GsOT_TAG *tag, int value, int x, int y, int digits);
 
-extern int D_80093B54;
-extern int D_80093B58;
-extern void func_80075F90(GsOT *ot);
+extern int gHpHudIconVisible;
+extern int gHpHudIconTimer;
+extern void HpDrawStatusIcon(GsOT *ot);
 
-extern void func_80075F38(GsOT *ot, int x, int y);
+extern void HpDrawPositionedIcon(GsOT *ot, int x, int y);
 
-extern SVECTOR D_800921AC;
-extern MATRIX D_80058EE0;
+extern SVECTOR gHpMarkerVertex;
+extern MATRIX gViewMatrix;
 
-extern char D_800923A4[10];
-extern char D_800923B0[11];
-extern char D_800923BC[4];
-extern char D_800923C0[5];
-extern char D_800923C8[10];
-extern char *D_80093B5C[2];
-extern char *D_80093B64[2][13];
-extern char *D_80093BCC[6];
+extern char gHpFakiePrefix[10];
+extern char gHpAlleyOopPrefix[11];
+extern char gHpDegreesFormat[4];
+extern char gHpTrickConnector[5];
+extern char gHpToFakieSuffix[10];
+extern char *gHpTrickPrefixes[2];
+extern char *gHpTrickNames[2][13];
+extern char *gHpTrickSuffixes[6];
 
-extern PACKET *func_8007A43C(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+extern PACKET *HpAppendAnimatedBanner(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
-extern PACKET *func_80087228(GsOT_TAG *tag, PACKET *packet, int *state, int shift);
+extern PACKET *HpAppendMenuTransition(GsOT_TAG *tag, PACKET *packet, int *state, int shift);
 
-extern PACKET *func_8007AB74(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+extern PACKET *HpAppendAnimatedBackground(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
-extern void func_80077820(GsOT *ot, int x, int y, int value, int mode);
+extern void HpDrawScoreDigits(GsOT *ot, int x, int y, int value, int mode);
 extern void func_80076F30(GsOT *ot, int x, int y, unsigned int time);
-extern void func_800776B0(GsOT *ot, int x, int y, unsigned int time);
-extern void func_8008F614(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
-extern void func_80075B48(GsOT *ot, int x, int y, int mode);
-extern int D_8009BA88;
+extern void HpDrawTimeText(GsOT *ot, int x, int y, unsigned int time);
+extern void HpDrawTextAt(GsOT_TAG *tag, int font, char *text, int x, int y, int mode);
+extern void HpDrawSplitIcon(GsOT *ot, int x, int y, int mode);
+extern int gHpDigitFont;
 
-extern void func_80077D2C(GsOT *ot, int x, int y, int value, int frame);
+extern void HpDrawAnimatedDigits(GsOT *ot, int x, int y, int value, int frame);
 
-extern char D_800923F4[6];
-extern int D_8009BA94;
-extern void func_8008F9D0(int font, int translucent, unsigned char red,
+extern char gHpCounterFormat[6];
+extern int gHpHudFont;
+extern void HpSetFontStyle(int font, int translucent, unsigned char red,
                           unsigned char green, unsigned char blue);
 
-extern int D_8009A8D0;
-extern int D_8009A8D4;
-extern BpCoursePoint *D_8009A8D8[2];
-extern int D_8009A8E0[2];
-extern BpCoursePoint D_80093BE8[2];
-extern BpCoursePoint D_80093C10[5];
-extern BpCoursePoint D_80093C74[6];
-extern BpCoursePoint D_80093CEC[3];
-extern BpCoursePoint D_80093D28[4];
-extern BpCoursePoint D_80093D78[2];
+extern int gHpCoursePointTolerance;
+extern int gHpCoursePointListCount;
+extern BpCoursePoint *gHpCoursePointLists[2];
+extern int gHpCoursePointCounts[2];
+extern BpCoursePoint gHpCoursePointsA[2];
+extern BpCoursePoint gHpCoursePointsB[5];
+extern BpCoursePoint gHpCoursePointsC[6];
+extern BpCoursePoint gHpCoursePointsD[3];
+extern BpCoursePoint gHpCoursePointsE[4];
+extern BpCoursePoint gHpCoursePointsF[2];
 
-extern int func_8007000C(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
+extern int HpProjectOntoSegment(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
 
 extern int func_8006ED40(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
                          SVECTOR *hit_start, SVECTOR *hit_end, int mode);
-extern void func_80072B00(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
+extern void HpDeflectPlayerVelocity(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
 extern int func_8006DADC(VECTOR *position, int entry, BpSurfaceState *surface, int mode);
 
-extern HpBoundaryPoint *D_8009A8E8;
-extern HpBoundarySegment *D_8009A8EC;
-extern unsigned short D_8009A8F0;
-extern unsigned short D_8009A8F4;
+extern HpBoundaryPoint *gHpCourseVertices;
+extern HpBoundarySegment *gHpCourseEdges;
+extern unsigned short gHpCourseVertexCount;
+extern unsigned short gHpCourseEdgeCount;
 
-extern HpCourseRecord D_80093DA0[][2];
-extern int D_8009A8F8;
-extern int D_8009A8FC;
-extern int D_8009A900;
-extern int D_8009A904;
-extern HpCourseRecord *D_8009A908;
-extern int D_8009BA70;
-extern int D_8009BA80;
-extern int D_8009BA90;
-extern void func_80071A10(void);
+extern HpCourseRecord gHpCourseStatusTable[][2];
+extern int gHpCollisionCooldown;
+extern int gHpCollisionState;
+extern int gHpLastCollisionIndex;
+extern int gHpCollisionFlags;
+extern HpCourseRecord *gHpCourseStatus;
+extern int gHpPlayerHeading;
+extern int gHpFirstCourseTrigger;
+extern int gHpSecondCourseTrigger;
+extern void HpClearCollisionCache(void);
 
-extern int D_8009A90C;
-extern int D_8009A910[64];
+extern int gHpCollisionCacheCount;
+extern int gHpCollisionCache[64];
 
-extern HpCollisionSounds D_80092A3C;
+extern HpCollisionSounds gHpCollisionSounds;
 
-extern unsigned short D_8009946A;
-extern unsigned int func_80075360(void);
-extern unsigned int func_80075414(unsigned int buttons);
-extern void func_800731F4(HpTransitionPlayer *player, int animation, int mode, int value);
-extern void func_800801C0(short mode);
-extern void func_8008FE2C(SVECTOR *rotation);
+extern unsigned int HpReadBothControllers(void);
+extern unsigned int HpIgnoreButtons(unsigned int buttons);
+extern void HpStepPlayerSequence(HpTransitionPlayer *player, int animation, int mode, int value);
+extern void HpUpdateCoursePalette(short mode);
+extern void HpSetRotationAngles(SVECTOR *rotation);
 extern void func_8006C3B4(HpForceOwner *owner);
 
-extern unsigned char D_8009BAB8;
+extern unsigned char gHpSubtractiveIntensity;
 
-extern int D_8009AA10;
+extern int gHpTransitionCounter;
 
-extern short D_80093E20[][348];
-extern int D_80095950[][3];
-extern HpCourseStartSelection D_8009AA18;
-extern int *D_8009B850;
+extern HpCourseStartSelection gHpCourseStartSelection;
+extern int *gHpCourseValues;
 
-extern void func_8007518C(HpFramePlayer *player, int mode, int index);
+extern void HpUpdateRecoveryPose(HpFramePlayer *player, int mode, int index);
 
 extern void func_80060704(HpControlPlayer *player, int mode, int direction);
 
-extern unsigned int D_8009AA20;
-extern int D_8009BC10;
-extern int D_8009BC14;
+extern unsigned int gHpControllerState;
+extern int gHpFirstControllerState;
+extern int gHpSecondControllerState;
 
-extern unsigned int func_8001B320(int port, unsigned char *state);
-extern unsigned char D_8009AA24[];
+extern unsigned int ReadController(int port, unsigned char *state);
 
-extern SPRT *D_8009AA70;
-extern DR_MODE *D_8009AA74;
-extern void func_80075850(int index, int u, int v, int clut_x, int clut_y,
+extern SPRT *gHpHudSprites;
+extern DR_MODE *gHpHudDrawModes;
+extern void HpConfigureHudSprite(int index, int u, int v, int clut_x, int clut_y,
                           int width, int height, int x, int y, int blend);
 
 extern void func_8008F408(GsOT_TAG *tag, int font);
-extern void func_80090478(GsOT_TAG *tag, SPRT *sprite);
+extern void HpAppendSpriteCopy(GsOT_TAG *tag, SPRT *sprite);
 
-extern void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y);
-extern void func_8001EC68(int value);
-extern int func_80076534(short texture_x, short texture_y, short clut_x, short clut_y,
+extern void InitializeTextureState(int texture_x, int texture_y, int clut_x, short clut_y);
+extern void SetTextureMode(int value);
+extern int HpRegisterSpriteFont(short texture_x, short texture_y, short clut_x, short clut_y,
                          unsigned short width, unsigned short height,
                          unsigned short display_width, unsigned short display_height, int mode);
-extern void func_800762B8(int index, int texture_x, int texture_y, int clut_x,
+extern void HpConfigureDigitSprite(int index, int texture_x, int texture_y, int clut_x,
                           int clut_y, int width, int height,
                           int display_width, int display_height, int mode);
-extern void func_800763F8(POLY_GT4 *polygon, int texture_x, int texture_y,
+extern void HpConfigureTexturedQuad(POLY_GT4 *polygon, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int display_width, int display_height);
-extern POLY_GT4 D_8009AA84;
+extern POLY_GT4 gHpGaugeQuad;
 
-extern SPRT *D_8009AA78;
-extern DR_MODE *D_8009AA7C;
-extern DVECTOR *D_8009AA80;
+extern SPRT *gHpDigitSprites;
+extern DR_MODE *gHpDigitDrawModes;
+extern DVECTOR *gHpDigitSizes;
 
-extern int D_8009B894;
-extern HpHudFontInit D_8009B898[8];
+extern int gHpFontCount;
+extern HpHudFontInit gHpFonts[8];
 
 #include "hp_digits.h"
 #include "hp_variable_digits.h"
 
-extern SVECTOR *D_8009AAB8;
+extern SVECTOR *gHpSkyVertices;
 
-extern int D_8009B860;
-extern BpRandomPoint *D_8009BA68;
+extern int gHpRandomPointCount;
+extern BpRandomPoint *gHpRandomPoints;
 
-extern CVECTOR D_8009BAB4;
+extern CVECTOR gHpTrailDefaultColor;
 
-extern SpriteTexture D_80092A70;
-extern short D_80095A10[];
-extern POLY_FT4 *func_80013654(unsigned long *ordering_table, POLY_FT4 *packet,
+extern SpriteTexture gHpBannerTexture;
+extern POLY_FT4 *AppendShearedSprite(unsigned long *ordering_table, POLY_FT4 *packet,
                               int spacing, int x, int y, SpriteTexture *texture);
-extern PACKET *func_8007A6EC(GsOT_TAG *tag, PACKET *packet, int x, int scale);
+extern PACKET *HpAppendSpinningQuad(GsOT_TAG *tag, PACKET *packet, int x, int scale);
 extern PACKET *func_8007A8C8(GsOT_TAG *tag, PACKET *packet, int frame);
 
-extern BackgroundTextures D_80092A7C;
-extern BackgroundTextures D_80092A90;
-extern SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite,
+extern BackgroundTextures gHpBackgroundTextures;
+extern BackgroundTextures gHpAlternateBackgroundTextures;
+extern SPRT *AppendShadedSprite(unsigned long *ordering_table, SPRT *sprite,
                          short x, short y, SpriteTexture *texture, unsigned char shade);
-extern DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
+extern DR_TPAGE *AppendTexturePage(unsigned long *ordering_table, DR_TPAGE *packet,
                             unsigned int tpage);
 
-extern SpriteTexture D_80092B98;
-extern POLY_FT4 *func_8007D138(unsigned long *ordering_table, POLY_FT4 *packet,
+extern SpriteTexture gHpFlagBannerTexture;
+extern POLY_FT4 *HpAppendBannerNumber(unsigned long *ordering_table, POLY_FT4 *packet,
                              int x, int y, int value);
 
-extern char D_80092BA4[4];
+extern char gHpBannerSuffix[4];
 
-extern int D_80095A30[][2];
-extern int D_80095A5C;
-extern int D_80095A64;
-extern int D_80095A74;
-extern int D_80095A7C;
-extern int func_8007D4AC(int value, int scale);
-extern int func_8007D538(int value, int scale);
-extern int func_8007D5D0(int value, int scale);
-extern int func_8007D664(int value, int scale);
+extern int HpScaleCourseFiveProgress(int value, int scale);
+extern int HpScaleCourseSixProgress(int value, int scale);
+extern int HpScaleCourseEightProgress(int value, int scale);
+extern int HpScaleCourseNineProgress(int value, int scale);
 
-extern BpPathRow *D_8009AAE8;
+extern BpPathRow *gHpPathRows;
 extern BpTurnChances D_80092C20;
 extern short D_8009AB2C[8];
 extern short D_8009AB3C[8];
-extern int func_8007EA4C(int x1, int z1, int x2, int z2);
+extern int HpCalculateHeading(int x1, int z1, int x2, int z2);
 
-extern BpScrollingQuad D_8009AB58[4];
-extern DR_TWIN D_8009AC78[2];
-extern DR_TWIN D_8009AC90[2];
+extern BpScrollingQuad gHpScrollingQuads[4];
+extern DR_TWIN gHpSecondaryTextureWindows[2];
+extern DR_TWIN gHpTextureWindows[2];
 
-extern BpQuadTemplate D_80092C30;
-extern BpQuadTemplate D_80092C60;
+extern BpQuadTemplate gHpQuadVertices;
+extern BpQuadTemplate gHpQuadNormals;
 
-extern void func_8007F884(HpModelHeader *model);
-extern void func_8007FF3C(HpCoordinateHeader *coordinates);
-extern void func_8007FF80(HpRelativeVectorHeader *data);
+extern void HpPrepareModelObjects(HpModelHeader *model);
+extern void HpPrepareModelCoordinates(HpCoordinateHeader *coordinates);
+extern void HpPrepareRelativeVectors(HpRelativeVectorHeader *data);
 
-extern short D_80095AC8;
-extern u_long D_8009ACA8[];
+extern short gHpCourseScrollTimer;
+extern u_long gHpCourseScrollBuffer[];
 
-extern u_long D_8009ADF0[];
+extern u_long gHpSavedCoursePalette[];
 
-extern short D_8009AF14[2];
-extern short D_8009AF00[2];
-extern SVECTOR D_8009AF04[2];
-extern int D_8009AE70[2];
-extern int D_8009AE78[2];
-extern int D_8009AE80[2];
-extern int D_8009AE88[2];
-extern int D_8009AE90[2];
-extern int D_8009AE98[2];
-extern GsCOORDINATE2 D_8009AEA0;
-extern GsDOBJ2 D_8009AEF0;
+extern short gHpCourseModelFrames[2];
+extern short gHpCourseModelScales[2];
+extern SVECTOR gHpEffectRotations[2];
+extern int gHpCourseRotationX[2];
+extern int gHpCourseRotationY[2];
+extern int gHpCourseRotationZ[2];
+extern int gHpCoursePositionX[2];
+extern int gHpCoursePositionY[2];
+extern int gHpCoursePositionZ[2];
+extern GsCOORDINATE2 gHpCourseModelCoordinate;
+extern GsDOBJ2 gHpCourseModelObject;
 
-extern short D_80095ACA;
-extern u_long D_8009AF18[];
+extern short gHpUpperScrollTimer;
+extern u_long gHpUpperScrollBuffer[];
 
-extern short D_80095ACC;
-extern u_long D_8009B218[];
+extern short gHpLowerScrollTimer;
+extern u_long gHpLowerScrollBuffer[];
 
-extern unsigned int D_8009AB50;
-extern short D_8009AB54;
+extern unsigned int gHpTextureCycleTimer;
+extern short gHpTextureFrame;
 
-extern int D_8009B538;
-extern int D_8009B53C;
-extern short D_8009B540;
-extern unsigned short D_80099444;
-extern HpCameraScript *D_8009B534;
-extern int D_8009B530;
-extern void *D_800993C8[];
-extern int D_800993C4[];
+extern int gHpCameraFrame;
+extern int gHpCameraRecordIndex;
+extern short gHpCameraMode;
+extern unsigned short gHpCameraInitCount;
+extern HpCameraScript *gHpCameraRecords;
+extern int gHpCameraRecordCount;
 
-extern unsigned short D_8009B548;
-extern short D_80099448;
-extern PACKET *func_80086A78(unsigned long *tag, PACKET *packet, short index,
+extern unsigned short gHpScoreAnimationFrame;
+extern short gHpPreviousScoreRow;
+extern PACKET *HpAppendScoreRow(unsigned long *tag, PACKET *packet, short index,
                               short value, short x, short y);
-extern PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, short value, short x, short y);
+extern PACKET *HpAppendScoreTotal(unsigned long *tag, PACKET *packet, short value, short x, short y);
 
-extern PACKET *func_800870C0(unsigned long *tag, PACKET *packet, int glyph, int x, int y, int mode);
+extern PACKET *HpAppendScoreGlyph(unsigned long *tag, PACKET *packet, int glyph, int x, int y, int mode);
 
-extern void func_80017074(int track, int mode);
-extern int func_80015B70(int sample, int volume);
-extern unsigned short D_80047DC0;
-extern SpriteTexture D_80093090;
-extern PACKET *func_800874F4(GsOT_TAG *tag, PACKET *packet, int x, int y,
+extern void PlayCdAudioTrack(int track, int mode);
+extern int PlaySample(int sample, int volume);
+extern unsigned short gMenuPulsePhase;
+extern SpriteTexture gHpTransitionTexture;
+extern PACKET *HpAppendTransitionTiles(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y, int mode, int phase);
-extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
+extern PACKET *DrawSpriteGrid(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y);
 
-extern HpMenuTextures D_8009309C;
-extern PACKET *func_8008A778(GsOT_TAG *tag, PACKET *packet, int x, int y, int width);
+extern HpMenuTextures gHpTransitionTiles;
+extern PACKET *HpDrawSpacedIcons(GsOT_TAG *tag, PACKET *packet, int x, int y, int width);
 
-extern SpriteTexture D_800930C8;
-extern PACKET *func_800885D8(unsigned long *ordering_table, PACKET *packet,
+extern SpriteTexture gHpHalfpipeMenuTexture;
+extern PACKET *HpDrawRecordPanel(unsigned long *ordering_table, PACKET *packet,
                               int x, int y, int selection, int mode);
 
-extern HpMenuColors D_800930D4;
-extern HpProgressTextures D_800930DC;
-extern CardGameProgress card_game_progress;
-extern PACKET *func_80088A34(unsigned long *ordering_table, PACKET *packet,
+extern HpMenuColors gHpRecordMenuColors;
+extern HpProgressTextures gHpRecordProgressTextures;
+extern PACKET *HpDrawRecordLabel(unsigned long *ordering_table, PACKET *packet,
                             int x, int y, int index, unsigned int *record, int selected);
-extern PACKET *func_80088F20(unsigned long *ordering_table, PACKET *packet,
+extern PACKET *HpDrawRecordValue(unsigned long *ordering_table, PACKET *packet,
                             int x, int y, unsigned int value, int selected, int mode);
-extern PACKET *func_80088E54(unsigned long *ordering_table, PACKET *packet,
+extern PACKET *HpDrawRecordText(unsigned long *ordering_table, PACKET *packet,
                             int x, int y, unsigned char *record);
-extern unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char *packet,
+extern unsigned char *DrawBeveledPanel(unsigned long *ordering_table, unsigned char *packet,
                             short x, short y, short width, int height, int border,
                             CVECTOR *color, unsigned int shade, unsigned int flags);
 
-extern HpMenuTextures D_800930F0;
-extern HpStatusIcons D_80093110;
-extern HpStatusPages D_8009312C;
-extern HpStatusTextures D_8009313C;
-extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
+extern HpMenuTextures gHpRecordLabels;
+extern HpStatusIcons gHpStatusIcons;
+extern HpStatusPages gHpStatusPages;
+extern HpStatusTextures gHpRecordStatusTextures;
+extern SPRT_16 *AppendSprite16(unsigned long *ordering_table, SPRT_16 *sprite,
                             short x, short y, Sprite16Texture *texture, unsigned char shade);
 
-extern RECT D_800931B4;
-extern CVECTOR D_800931BC;
-extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packet,
+extern RECT gHpRecordTextTexture;
+extern CVECTOR gHpRecordTextColor;
+extern unsigned char *DrawString(unsigned long *ordering_table, unsigned char *packet,
                                    RECT *texture, unsigned short clut, int x, int y,
                                    unsigned char *string, CVECTOR *color, unsigned short mode);
 
-extern SpriteTexture D_800931C0;
-extern SpriteTexture D_800931CC;
+extern SpriteTexture gHpRecordValueSuffix;
+extern SpriteTexture gHpRecordValueSeparator;
 
-extern int func_8001DAD4(unsigned int *records, unsigned int value);
-extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
-extern void func_80015E18(unsigned long voices, int sample);
-extern void func_8001728C(void);
+extern int FindDescendingRank(unsigned int *records, unsigned int value);
+extern int AllocateAndReadDiscFile(char *filename, SelectionRecord **destination, int allocator);
+extern void PlaySampleOnVoices(unsigned long voices, int sample);
+extern void StopCdAudio(void);
 extern int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank);
 extern void func_8008836C(int selection, int mode);
-extern int func_8008A054(int rank, unsigned int score, char *first, char *second);
-extern int D_80047D14;
-extern unsigned short D_80057100;
-extern char D_800931D8[18];
-extern unsigned int D_80057F40;
+extern int HpRunHalfpipeResults(int rank, unsigned int score, char *first, char *second);
+extern int gSavePending;
+extern char gHpNameEntryPath[18];
 
-extern void func_80012868(RenderBuffer *buffers, unsigned int size);
-extern short D_8004534C;
-extern SpriteTexture D_800931EC;
-extern HpMenuResults D_800931F8;
-extern PACKET *func_8008A470(unsigned long *ordering_table, PACKET *packet,
+extern void InitializeRenderBuffers(RenderBuffer *buffers, unsigned int size);
+extern short gDisplayBuffer;
+extern SpriteTexture gHpHalfpipeResultTexture;
+extern HpMenuResults gHpHalfpipeMenuResults;
+extern PACKET *HpDrawHalfpipeResults(unsigned long *ordering_table, PACKET *packet,
                             int x, int y, int selected, int rank, unsigned int score,
                             char *first, char *second);
 
-extern HpMenuTextures D_80093204;
-extern HpMenuTextures D_80093224;
-extern HpScoreLabelPositions D_80093244;
+extern HpMenuTextures gHpHalfpipeOptions;
+extern HpMenuTextures gHpHalfpipeResultLabels;
 
-extern HpMarkerTextures D_8009325C;
+extern HpMarkerTextures gHpMarkerTextures;
 
-extern int D_8009B884;
-extern int D_8009B888;
-extern int D_8009B88C;
-extern int D_8009B890;
+extern int gHpClipLeft;
+extern int gHpClipTop;
+extern int gHpClipRight;
+extern int gHpClipBottom;
 
-extern int D_8009B85C;
-extern int D_8009BC40;
-extern EVECTOR D_8009B560[];
+extern int gHpClipNearLimit;
+extern int gHpClipDistance;
+extern EVECTOR gHpClipWorkspace[];
 
-extern SVECTOR D_8009B868;
-extern SVECTOR D_8009BAF8;
-extern MATRIX D_8009BAD0;
-extern MATRIX D_8009BC20;
+extern SVECTOR gHpCachedRotation;
+extern SVECTOR gHpRotation;
+extern MATRIX gHpRotationMatrix;
+extern MATRIX gHpInverseRotationMatrix;
 
 extern void func_80090038(GsDOBJ3 *object);
 
@@ -615,19 +584,18 @@ extern void *func_80090944(void *command, BpAnimationState *state,
 extern void *func_800913C0(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
-extern unsigned int func_8005B84C(unsigned int value, int mode);
-extern void func_8005B8EC(int value);
-extern void func_800631F0(GsOT *ot, GsOT_TAG *tags, unsigned long length);
-extern void func_8005BABC(int mode);
-extern void func_80063700(HpRider *rider, int player, int character, int tuning, int option,
+extern unsigned int HpUpdateRunAccumulator(unsigned int value, int mode);
+extern void HpSetRunMode(int value);
+extern void HpInitializeOrderingTable(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+extern void HpConfigureViewports(int mode);
+extern void HpConfigureRider(HpRider *rider, int player, int character, int tuning, int option,
                           void *first, void *second, void *third);
 extern void func_80063C48(HpRideResource *data, void *companion, int enabled, int mode,
                           int option, int flags);
-extern void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, int keep_motion);
+extern void HpInitializeRiderState(HpRideResource *data, HpStartRecord *record, int keep_pose, int keep_motion);
 extern int D_80099488;
 extern int D_8009948C;
 extern HpRider D_8009949C[1];
-extern unsigned char D_800994F7;
 extern HpImpactCamera *D_80099498;
 extern BpMenuEntry D_80093370[160];
 extern BpMenuEntry *D_8009A774;
@@ -642,11 +610,11 @@ extern char D_8009187C[5];
 extern char D_80091884[8];
 extern char D_8009188C[7];
 
-extern int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position, unsigned int surface);
+extern int HpMeasureSegmentOffset(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position, unsigned int surface);
 
-extern int func_8006B6B4(HpTrickNameState *state, char *name, int mode);
+extern int HpFormatTrickName(HpTrickNameState *state, char *name, int mode);
 extern int func_8006A41C(void);
-extern int func_80089368(int character, int board, unsigned int score, unsigned int best,
+extern int HpUpdateHalfpipeRecords(int character, int board, unsigned int score, unsigned int best,
                           char *first, char *second);
 
 extern int func_80074958(HpCleanupResource *resource);
@@ -690,7 +658,7 @@ extern HpRatingTextures D_80092AA4;
 extern HpRatingTimings D_80092AEC;
 extern int D_80095A28;
 extern int D_80095A2C;
-extern POLY_FT4 *func_8007B6F0(unsigned long *ordering_table, POLY_FT4 *packet,
+extern POLY_FT4 *HpAppendScaledRotatedQuad(unsigned long *ordering_table, POLY_FT4 *packet,
                               int x, int y, SpriteTexture *texture, int scale, int angle);
 extern POLY_FT4 *func_8007BAC8(unsigned long *ordering_table, POLY_FT4 *packet,
                               int x, int y, int value, int offset);
@@ -705,37 +673,29 @@ extern short D_8009AAC4;
 extern POLY_FT4 *func_8007CE28(unsigned long *ordering_table, POLY_FT4 *packet,
                               int y, SpriteTexture *texture, int offset);
 
-extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
+extern void PlayPitchedSample(int pitch, unsigned long voices, int sample, int volume);
 extern int D_80095A80;
 extern int D_80095A84;
 extern short D_80095A88;
 extern int D_8009AAE0;
-extern void func_80015D84(unsigned long voices, int volume);
+extern void SetVoiceVolume(unsigned long voices, int volume);
 
-extern unsigned short D_80095A8C[5][6];
-extern unsigned short D_80099458;
-extern unsigned short D_8009945A;
-extern unsigned short D_8009945C;
-extern unsigned short D_8009945E;
-extern unsigned short D_80099460;
 extern int D_8009AAEC[8];
 extern int D_8009AB0C[8];
 extern void func_8009056C(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
 #include "ending.h"
 
-extern void func_8001BF08(void);
-extern void func_80012770(int width, int height);
+extern void ResetSerialConnection(void);
+extern void ConfigureDisplay(int width, int height);
 extern int func_800621D8(FileLoadState *state, int mode);
-extern int func_8001EC78(void *data);
-extern void func_8005AEB8(FileLoadState *state);
-extern int func_8001C67C(unsigned int *state, int mode);
-extern int func_8001C208(ModeAssetLoadState *state, short selection);
-extern int func_8001C130(FileLoadState *state, short mode);
-extern void func_8001827C(void);
-extern EndingSelectionView ending_selection_view;
-extern short D_800570DC;
-extern short D_80047CF8[10];
+extern int UploadTim(void *data);
+extern void HpReleaseLoadedFiles(FileLoadState *state);
+extern int InitializeCourseSelection(unsigned int *state, int mode);
+extern int QueueModeAssets(ModeAssetLoadState *state, short selection);
+extern int QueueFileSet(FileLoadState *state, short mode);
+extern void ShowCardMessage(void);
+extern short gCdTrackOrder[10];
 extern CardGameSettings *D_8009B880;
 extern int *D_8009BA74;
 extern CardGameRecord *D_8009B870;
@@ -743,85 +703,78 @@ extern CardGameRecord *D_8009B870;
 extern void func_8007854C(unsigned char red, unsigned char green, unsigned char blue,
                           int heading, int pitch);
 extern CVECTOR D_80091894;
-extern CVECTOR D_80093774[];
-extern DVECTOR D_800937F0[16];
 
-extern volatile short D_8009185C;
-extern short D_8009185E;
-extern short D_80093730[];
-extern short D_80093732[];
-extern int D_8005AB5C;
+extern int gSerialLinkState;
 extern char D_80091898[7];
 extern char D_800918A0[31];
-extern int func_80016860(int sample_index, unsigned char volume);
-extern void func_8005D170(int from, int to, int mode);
-extern void func_8005E6EC(HpCleanupResource *resource, int index);
-extern void func_8005EACC(void);
-extern void func_8005F0CC(int mode, unsigned int flags);
+extern int QueueSample(int sample_index, unsigned char volume);
+extern void HpRenderGameplayFrame(int from, int to, int mode);
+extern void HpUpdatePlayerSound(HpCleanupResource *resource, int index);
+extern void HpInitializeCourseHeading(void);
+extern void HpInitializePlayerHud(int mode, unsigned int flags);
 extern unsigned int func_8005F664(unsigned int time, int elapsed);
 extern int func_8005F768(HpResultState *state);
-extern int func_8005F960(HpRideResource *data);
-extern void func_8005F9B4(void);
-extern void func_8005F9EC(void);
+extern int HpOpenPlayerMenu(HpRideResource *data);
+extern void HpPauseGameplayAudio(void);
+extern void HpResumeGameplayAudio(void);
 extern void func_80065104(HpRunPlayer *player, int mode, int flags);
-extern int func_80068E60(int sample_index);
-extern void func_80072D20(HpTransitionPlayer *player, HpTransitionPlayer *second, int mode);
+extern int HpQueueAvailableVoice(int sample_index);
+extern void HpRunPlayerSequence(HpTransitionPlayer *player, HpTransitionPlayer *second, int mode);
 extern int func_80073500(HpRunPlayer *player, HpRunPlayer *second);
-extern void func_80073A24(HpFinishPlayer *player, HpFinishPlayer *second);
+extern void HpRunPlayerTransition(HpFinishPlayer *player, HpFinishPlayer *second);
 extern int func_800740E4(GsOT *ot, char **entries, unsigned short count, short x, short y,
                          unsigned int buttons, unsigned int previous);
-extern void func_800748F4(BpRunScore *run);
-extern void func_800749E0(HpImpactPlayer *player, int impact, VECTOR *position);
+extern void HpResetRunScore(BpRunScore *run);
+extern void HpUpdateImpactCamera(HpImpactPlayer *player, int impact, VECTOR *position);
 extern void func_80074B20(HpRunPlayer *player, int index);
-extern void func_80074FF0(HpFramePlayer *player, int mode, int index);
-extern void func_80075FE0(GsOT *ot);
+extern void HpUpdateRespawnState(HpFramePlayer *player, int mode, int index);
+extern void HpDrawFinalHudIcon(GsOT *ot);
 extern void func_8007D814(int mode, int flags);
-extern void func_8007D940(int value);
+extern void HpStopNoiseVoices(int value);
 
-extern int func_8005E580(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
+extern int HpTestViewPlane(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
 extern void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch);
-extern void func_8005E308(GsOT *ot, void *position, int kind, int value);
+extern void HpDrawCourseEffects(GsOT *ot, void *position, int kind, int value);
 
-extern int func_8006A94C(GsOT *ot, int move_left, int position, int x, int y);
-extern void func_8006BFBC(GsOT *ot, int *state, int frozen, int value);
-extern void func_8006BA70(GsOT *ot, void *data, int different);
+extern int HpSlideHudIcon(GsOT *ot, int move_left, int position, int x, int y);
+extern void HpDrawAnimatedValue(GsOT *ot, int *state, int frozen, int value);
+extern void HpDrawAnimatedBackground(GsOT *ot, void *data, int different);
 extern void func_8006B2BC(GsOT *ot, HpScoreRecord *record, void *position, int different, int value);
-extern void func_8006C04C(GsOT *ot, int *counter, int different, int value, int direction);
-extern void func_8006BCD0(GsOT *ot, int *times, int count, HpScoreRecord *records,
+extern void HpDrawSlidingCounter(GsOT *ot, int *counter, int different, int value, int direction);
+extern void HpDrawRunSplits(GsOT *ot, int *times, int count, HpScoreRecord *records,
                           int record_count, int x, int y, int mode, int penalty);
 
 extern long D_8009BAC0;
 extern long D_8009BAC8;
 
-extern void func_80060E58(HpRampOwner *player);
+extern void HpResetPlayerPose(HpRampOwner *player);
 extern int func_80080AB0(HpViewOwner *player);
-extern int func_800600D8(HpSlopeOwner *player, int active, int frozen);
+extern int HpUpdateMotionTransform(HpSlopeOwner *player, int active, int frozen);
 
-extern int D_80047D58[];
 extern int D_8009A864;
 extern int func_800628DC(FileLoadState *state, short *settings);
 extern int func_8005B474(void);
-extern int func_80075984(void);
-extern int func_800766C4(void);
-extern void func_80080094(void);
-extern void func_8006493C(void);
-extern void func_8007541C(void);
-extern void func_80076030(void);
+extern int HpAllocateHudSprites(void);
+extern int HpAllocateDigitSprites(void);
+extern void HpSaveCoursePalette(void);
+extern void HpLoadCourseSoundBanks(void);
+extern void HpInitializeHudSprites(void);
+extern void HpInitializeDigitSprites(void);
 extern void func_80063270(HpModelHeader *model, HpRenderEntry *entries, int count);
-extern void func_800625FC(short *settings, int kind, int mode, int fourth);
-extern void func_8008EBCC(int near_limit, int distance);
-extern void func_80079384(int count);
+extern void HpInitializeCourseSession(short *settings, int kind, int mode, int fourth);
+extern void HpInitializeClipping(int near_limit, int distance);
+extern void HpInitializeRandomPoints(int count);
 extern int func_8005BCB0(int mode, int end_frame);
-extern void func_800798A8(void);
-extern void func_8005B6F0(void);
-extern void func_80062F28(void);
-extern void func_80076724(void);
-extern void func_800759CC(void);
+extern void HpFreeRandomPoints(void);
+extern void HpFreePlayerResources(void);
+extern void HpFreeSceneObjects(void);
+extern void HpFreeDigitSprites(void);
+extern void HpFreeHudSprites(void);
 
-extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
-extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
-extern void func_80064764(int flip_first, int flip_second);
-extern int func_80062EB0(void);
+extern int UploadPackedTextureAt(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int UploadTimAt(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern void HpFlipRiderTextures(int flip_first, int flip_second);
+extern int HpAllocateSceneObjects(void);
 extern BpAnimationHeader **D_8009A7F4;
 extern HpModelResources *D_8009A7E0;
 extern HpGeometryHeader *D_8009A7EC;
@@ -830,47 +783,29 @@ extern GsDOBJ2 D_8009A800;
 extern GsCOORDINATE2 D_8009A810;
 extern HpModelHeader *D_8009BC18;
 
-extern unsigned char D_80093A8C[];
-extern unsigned char D_80093A8D[];
-extern unsigned char D_80093A8E[];
-extern unsigned char D_80093A8F[];
-extern unsigned char D_80093A90[];
-extern unsigned char D_80093A91[];
-extern unsigned char D_80093A92[];
-extern unsigned char D_80093A93[];
-extern unsigned char D_80093A94[];
-extern signed char D_80093A95[];
 
 extern int D_8009399C[13];
 extern unsigned short D_800939D0[16];
 extern unsigned short D_800939F0[8];
-extern void func_80069C30(HpScoreInput *score, HpClearRecord *record, HpScoreInput *entry);
-extern void func_80069E90(BpScore *score, HpClearRecord *record, int mode);
-extern void func_80069338(BpScore *score);
-extern int func_800693C8(BpScore *score);
+extern void HpCalculateHalfpipeScore(HpScoreInput *score, HpClearRecord *record, HpScoreInput *entry);
+extern void HpCalculateTrickBonuses(BpScore *score, HpClearRecord *record, int mode);
+extern void HpCombineTrickBonuses(BpScore *score);
+extern int HpSumTrickBonuses(BpScore *score);
 
-extern PACKET *func_800866C4(unsigned long *tag, PACKET *packet,
+extern PACKET *HpAppendScorePanel(unsigned long *tag, PACKET *packet,
                             short first, short second, short third, short fourth,
                             short fifth, short extra, short x, short y, short active);
 
 /* Scalar views of the existing 16-byte clear record. */
-extern short D_8009A87E;
-extern short D_8009A880;
-extern short D_8009A882;
-extern short D_8009A884;
-extern unsigned char D_8009A888;
-extern unsigned char D_8009A889;
-extern unsigned char D_8009A88A;
-extern unsigned char D_8009A88B;
 
 extern char D_800922B4[2];
 extern char *strcat(char *destination, char *source);
 
-extern POLY_FT4 *func_8007CF4C(unsigned long *ordering_table, POLY_FT4 *packet,
+extern POLY_FT4 *HpAppendFlagBanner(unsigned long *ordering_table, POLY_FT4 *packet,
                               unsigned int flags, int *state, int paused, int value);
 
-extern int func_8006CCA8(BpPlayer *player, BpCoursePoint *points, VECTOR *position, int list, int index);
-extern int func_80070268(VECTOR *first, VECTOR *second, VECTOR *position, VECTOR *destination, int speed);
+extern int HpFindCourseSegment(BpPlayer *player, BpCoursePoint *points, VECTOR *position, int list, int index);
+extern int HpComputeProjectedHeading(VECTOR *first, VECTOR *second, VECTOR *position, VECTOR *destination, int speed);
 extern unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position);
 extern int func_8006CDB8(HpCoursePlayer *player, int damping);
@@ -879,7 +814,7 @@ extern int func_8006CDB8(HpCoursePlayer *player, int damping);
 
 extern unsigned int func_8006DDE0(BpModelObject *object, SVECTOR *position, BpSurfaceState *surface);
 
-extern int func_80071BA4(VECTOR *first, VECTOR *second, VECTOR *start, VECTOR *end, VECTOR *intersection);
+extern int HpIntersectWorldEdges(VECTOR *first, VECTOR *second, VECTOR *start, VECTOR *end, VECTOR *intersection);
 
 extern HpTriggerSounds D_8009274C;
 
@@ -888,57 +823,47 @@ extern HpCollisionTable D_800928EC;
 
 extern char D_80092A50[2];
 
-extern void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_brake);
+extern void HpLimitPlayerSpeed(HpSpeedOwner *owner, int adjust, int half_limit, int strong_brake);
 
 #include "hp_time_digits.h"
 
 extern DVECTOR D_8009BB08[4][16];
 
-extern const int D_80092BA8[5];
-extern const int D_80092BBC[5];
-extern SoundTransferBank sound_transfer_banks[2];
 extern int D_8009AAC8;
 extern int D_8009AACC;
 extern int D_8009AAD0;
 extern int D_8009AAD4;
 extern int D_8009AAD8;
 
-extern int func_80071E98(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+extern int HpIntersectShortEdges(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
                          SVECTOR *edge_end, SVECTOR *intersection);
 
-extern int func_8006E9E8(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
-extern int func_8006FDC0(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
+extern int HpCheckEntryCollision(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
+extern int HpCheckSurfaceTransition(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
 extern short D_80093BE4;
 extern short D_80093BE6;
 
-extern const int D_80092BD0[5];
-extern const int D_80092BE4[5];
-extern const int D_80092BF8[5];
-extern const int D_80092C0C[5];
-extern unsigned short D_800478D0;
-extern CardAudioSettings card_audio_settings;
+extern unsigned short gSoundLock;
 
 extern SpriteTexture D_800930BC;
-extern short D_8005AB3C;
+extern short gMenuBuffer;
 
-extern PACKET *func_800884D0(unsigned long *ordering_table, SPRT *sprite,
+extern PACKET *HpDrawHalfpipeMenu(unsigned long *ordering_table, SPRT *sprite,
                              unsigned int buttons, int *state, int x, int y);
 
-extern PACKET *func_8001DB10(unsigned long *ot, PACKET *packet, TriangleImage *image,
+extern PACKET *DrawTriangleImage(unsigned long *ot, PACKET *packet, TriangleImage *image,
                            int x, int y, int glyph, int scale, CVECTOR *color);
-extern PACKET *func_8001DD60(unsigned long *ot, TILE_16 *tile, int row, int column, CVECTOR *color);
-extern CardGameSettings card_game_settings;
-extern unsigned char D_80047D6C[49];
+extern PACKET *AppendGridTile(unsigned long *ot, TILE_16 *tile, int row, int column, CVECTOR *color);
 
-extern int D_8005803C;
-extern int D_80058040;
-extern int D_8005AB58;
-extern int D_80058038;
-extern int D_80058024;
-extern int D_8005A7A8;
+extern int gModelBlendMode;
+extern int gModelAttributeBit5;
+extern int gTriangleSubdivisionEnabled;
+extern int gModelAttributeBit6;
+extern int gModelAttributeBit8;
+extern int gModelAttributeBit30;
 extern DR_MODE D_8009B550;
-extern short func_8008B808(short x, short y);
-extern int func_8008B880(DVECTOR *first, DVECTOR *second, DVECTOR *third);
+extern short HpGetClipCode(short x, short y);
+extern int HpTestTriangleBounds(DVECTOR *first, DVECTOR *second, DVECTOR *third);
 extern PACKET *func_8008E1B4(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR *normals,
                              PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
 extern PACKET *func_8008D6A4(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *normals,
@@ -981,10 +906,10 @@ extern PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
 
 extern GsF_LIGHT D_8009B820[3];
 
-extern GsDOBJ3 *func_80090F2C(BpAnimationState *state, unsigned long id);
-extern GsDOBJ3 *func_80091034(BpAnimationState *state, unsigned long id);
-extern GsDOBJ3 *func_80091100(BpAnimationState *state, unsigned long id);
-extern void func_8009119C(BpAnimationState *state, const int *indices,
+extern GsDOBJ3 *HpFindActiveObject(BpAnimationState *state, unsigned long id);
+extern GsDOBJ3 *HpActivateAnimationObject(BpAnimationState *state, unsigned long id);
+extern GsDOBJ3 *HpRemoveAnimationObject(BpAnimationState *state, unsigned long id);
+extern void HpSwapAnimationObjects(BpAnimationState *state, const int *indices,
                           unsigned long source_id, int target_index);
 
 
@@ -995,26 +920,26 @@ extern short D_8009B524;
 extern short D_8009B528;
 extern short D_8009B52C;
 
-extern void func_800746EC(void);
+extern void HpInitializeCourseTables(void);
 
 extern int D_800920CC;
 extern int D_800920D0;
 extern short D_80093A84[3];
 
-extern void func_8005FE9C(HpMotionState *state, int *position);
-extern void func_80061504(HpForceOwner *owner);
-extern unsigned int func_80061CE4(HpSlopeHistoryOwner *owner);
-extern void func_80061E4C(HpVerticalForceOwner *owner, int alternate);
-extern void func_80061EB0(HpDirectionalForceOwner *owner, int direction);
-extern void func_80062044(HpDirectionalForceOwner *owner, int direction);
-extern void func_80064AC8(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
-extern void func_80068A54(HpRotationOwner *owner);
-extern void func_80068EA4(int sample_index, int mode);
-extern int func_8006942C(HpMovePlayer *player);
-extern void func_8006969C(HpInputPlayer *player, unsigned int side);
-extern void func_80069A18(HpMotionPlayer *player);
-extern void func_80069A4C(HpSoundState *state);
-extern void func_8006A0B4(HpClearRecord *source, HpClearRecord *destination);
+extern void HpPushPositionSample(HpMotionState *state, int *position);
+extern void HpApplySurfaceDisplacement(HpForceOwner *owner);
+extern unsigned int HpGetPlayerSlope(HpSlopeHistoryOwner *owner);
+extern void HpApplyAcceleration(HpVerticalForceOwner *owner, int alternate);
+extern void HpApplyDirectionalForce(HpDirectionalForceOwner *owner, int direction);
+extern void HpApplyAlternateDirectionalForce(HpDirectionalForceOwner *owner, int direction);
+extern void HpStartAnimation(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+extern void HpUpdatePlayerCoordinates(HpRotationOwner *owner);
+extern void HpQueuePlayerVoice(int sample_index, int mode);
+extern int HpDetectMoveInput(HpMovePlayer *player);
+extern void HpUpdateInputOffsets(HpInputPlayer *player, unsigned int side);
+extern void HpResetMotionHistory(HpMotionPlayer *player);
+extern void HpQueueTrickSound(HpSoundState *state);
+extern void HpCopyScoreRecord(HpClearRecord *source, HpClearRecord *destination);
 extern int func_80061B30(HpRideResource *owner, int turn_limit, int damping);
 extern void func_80068F20(HpScorePlayer *player, HpScore *output);
 
@@ -1055,13 +980,16 @@ extern char text_80092244[];
 extern char text_80092250[];
 
 // DATA: HP.BIN:0x80091858 size=0x4
-// REUSE: BP.BIN:0x800958C8
+// REUSE: BP.BIN:0x800958C8 as gHpPauseOptionCount
 
-// DATA: HP.BIN:0x8009185C size=0x4
-// REUSE: BP.BIN:0x800958CC
+// DATA: HP.BIN:0x8009185C size=0x2
+volatile short gHpPauseMenuX = 16;
+
+// DATA: HP.BIN:0x8009185E size=0x2
+short gHpPauseMenuY = 6;
 
 // DATA: HP.BIN:0x80091860 size=0x10
-// REUSE: BP.BIN:0x800958D0
+// REUSE: BP.BIN:0x800958D0 as gHpEffectCourseIds
 
 // DATA: HP.BIN:0x80091870 size=0x9
 char D_80091870[9] = "Continue";
@@ -1076,7 +1004,9 @@ char D_80091884[8] = "Restart";
 char D_8009188C[7] = "Select";
 
 // DATA: HP.BIN:0x80091894 size=0x4
-CVECTOR D_80091894 = { 112, 112, 116, 0 };
+CVECTOR D_80091894 = {
+112, 112, 116, 0
+};
 
 // DATA: HP.BIN:0x80091898 size=0x7
 char D_80091898[7] = "pause!";
@@ -1085,28 +1015,30 @@ char D_80091898[7] = "pause!";
 char D_800918A0[31] = "Press X Button or Start Button";
 
 // DATA: HP.BIN:0x8009195C size=0x10
-VECTOR D_8009195C = { 1024, 0, 0, 0 };
+VECTOR gHpDefaultPoseRotation = {
+1024, 0, 0, 0
+};
 
 // DATA: HP.BIN:0x8009198C size=0x4
-int D_8009198C = 94208;
+int gHpSurfaceForceY = 94208;
 
 // DATA: HP.BIN:0x80091990 size=0x4
-int D_80091990 = 94208;
+int gHpSlowSurfaceForceY = 94208;
 
 // DATA: HP.BIN:0x80091994 size=0x4
-int D_80091994 = 122880;
+int gHpAlternateSurfaceForceY = 122880;
 
 // DATA: HP.BIN:0x80091998 size=0x4
-int D_80091998 = 1474560;
+int gHpBaseAcceleration = 1474560;
 
 // DATA: HP.BIN:0x8009199C size=0x4
-int D_8009199C = 614400;
+int gHpAlternateAcceleration = 614400;
 
 // DATA: HP.BIN:0x80091A10 size=0x1E
-char D_80091A10[30] = "d:\\cb2data\\record\\rec_cb2.uep";
+char gHpRecordPath[30] = "d:\\cb2data\\record\\rec_cb2.uep";
 
 // DATA: HP.BIN:0x80091A30 size=0xC0
-HpLightingTable D_80091A30 = {
+HpLightingTable gHpCourseLighting = {
     {
         { { 128, 128, 128, 0 }, { 32, 32, 32, 0 }, { 64, 64, 64, 0 } },
         { { 128, 128, 128, 0 }, { 32, 32, 32, 0 }, { 64, 64, 64, 0 } },
@@ -1172,10 +1104,12 @@ BpStartOffsets D_80091BC8 = {
 };
 
 // DATA: HP.BIN:0x80091C88 size=0x20
-HpRiderCourseValues D_80091C88 = { { 145, 130, 134, 155, 83, 176, 207, 157, 217, 185, 0, 0, 0, 0, 0, 0 } };
+HpRiderCourseValues gHpRiderCourseValues = {
+{ 145, 130, 134, 155, 83, 176, 207, 157, 217, 185, 0, 0, 0, 0, 0, 0 }
+};
 
 // DATA: HP.BIN:0x80091CA8 size=0x280
-HpRiderBaseValues D_80091CA8 = {
+HpRiderBaseValues gHpRiderBaseValues = {
     {
         {
             { 128000, 128000, 124000, 125000, 132000, 134000, 136000, 118000 },
@@ -1205,7 +1139,7 @@ HpRiderBaseValues D_80091CA8 = {
 };
 
 // DATA: HP.BIN:0x80091F28 size=0x140
-HpRiderCourseFlags D_80091F28 = {
+HpRiderCourseFlags gHpRiderCourseFlags = {
     {
         {
             { 1, 1, 1, 1, 1, 1, 1, 1 },
@@ -1235,25 +1169,39 @@ HpRiderCourseFlags D_80091F28 = {
 };
 
 // DATA: HP.BIN:0x80092068 size=0x14
-HpRiderCourseScales D_80092068 = { { 120, 120, 125, 120, 100, 100, 100, 100, 100, 100 } };
+HpRiderCourseScales gHpRiderCourseScales = {
+{ 120, 120, 125, 120, 100, 100, 100, 100, 100, 100 }
+};
 
 // DATA: HP.BIN:0x8009207C size=0x8
-RECT D_8009207C = { 512, 0, 64, 64 };
+RECT gHpFirstRiderImage = {
+512, 0, 64, 64
+};
 
 // DATA: HP.BIN:0x80092084 size=0x8
-RECT D_80092084 = { 512, 64, 64, 64 };
+RECT gHpSecondRiderImage = {
+512, 64, 64, 64
+};
 
 // DATA: HP.BIN:0x8009208C size=0x8
-RECT D_8009208C = { 512, 128, 32, 32 };
+RECT gHpFirstRiderDetail = {
+512, 128, 32, 32
+};
 
 // DATA: HP.BIN:0x80092094 size=0x8
-RECT D_80092094 = { 544, 128, 32, 32 };
+RECT gHpSecondRiderDetail = {
+544, 128, 32, 32
+};
 
 // DATA: HP.BIN:0x8009209C size=0xE
-HpCharacterBanks D_8009209C = { { 44, 45, 46, 47, 48, 49, 50 } };
+HpCharacterBanks gHpCharacterSoundBanks = {
+{ 44, 45, 46, 47, 48, 49, 50 }
+};
 
 // DATA: HP.BIN:0x800920AC size=0x20
-HpCourseBanks D_800920AC = { { 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 27, 27, 27, 64, 63, 62 } };
+HpCourseBanks gHpCourseSoundBanks = {
+{ 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 27, 27, 27, 64, 63, 62 }
+};
 
 // DATA: HP.BIN:0x800920CC size=0x4
 int D_800920CC = 1;
@@ -1262,7 +1210,7 @@ int D_800920CC = 1;
 int D_800920D0 = 5;
 
 // DATA: HP.BIN:0x80092130 size=0x50
-HpAngleRatingTable D_80092130 = {
+HpAngleRatingTable gHpAngleRatings = {
     {
         { 128, 0, 0, 0 },
         { 384, 0, 0, 0 },
@@ -1273,15 +1221,17 @@ HpAngleRatingTable D_80092130 = {
 };
 
 // DATA: HP.BIN:0x80092180 size=0x20
-HpBonusRatingTable D_80092180 = {
+HpBonusRatingTable gHpBonusRatings = {
     { { 300, 10, 0, 0 }, { 500, 9, 0, 0 }, { 750, 8, 0, 0 }, { 1000, 7, 0, 0 } }
 };
 
 // DATA: HP.BIN:0x800921A0 size=0x9
-char D_800921A0[9] = "-'-- ---";
+char gHpHudTimeTemplate[9] = "-'-- ---";
 
 // DATA: HP.BIN:0x800921AC size=0x8
-SVECTOR D_800921AC = { -96, 0, -96, 0 };
+SVECTOR gHpMarkerVertex = {
+-96, 0, -96, 0
+};
 
 // DATA: HP.BIN:0x800921B4 size=0x9
 char text_800921B4[] = "TOTAL   ";
@@ -1413,25 +1363,29 @@ char text_8009238C[] = "BackFlip ";
 char text_80092398[] = "JohanFlip ";
 
 // DATA: HP.BIN:0x800923A4 size=0xA
-char D_800923A4[10] = "Fakie to ";
+char gHpFakiePrefix[10] = "Fakie to ";
 
 // DATA: HP.BIN:0x800923B0 size=0xB
-char D_800923B0[11] = "Alley_Oop ";
+char gHpAlleyOopPrefix[11] = "Alley_Oop ";
 
 // DATA: HP.BIN:0x800923BC size=0x4
-char D_800923BC[4] = "%d ";
+char gHpDegreesFormat[4] = "%d ";
 
 // DATA: HP.BIN:0x800923C0 size=0x5
-char D_800923C0[5] = " to ";
+char gHpTrickConnector[5] = " to ";
 
 // DATA: HP.BIN:0x800923C8 size=0xA
-char D_800923C8[10] = " to Fakie";
+char gHpToFakieSuffix[10] = " to Fakie";
 
 // DATA: HP.BIN:0x800923F4 size=0x6
-char D_800923F4[6] = { 37, 52, 100, 127, 32, 0 };
+char gHpCounterFormat[6] = {
+37, 52, 100, 127, 32, 0
+};
 
 // DATA: HP.BIN:0x8009274C size=0x6
-HpTriggerSounds D_8009274C = { { 31, 32, 33 } };
+HpTriggerSounds D_8009274C = {
+{ 31, 32, 33 }
+};
 
 // DATA: HP.BIN:0x800928CC size=0x1E
 HpCollisionTable D_800928CC = {
@@ -1456,7 +1410,9 @@ HpCollisionTable D_800928EC = {
 };
 
 // DATA: HP.BIN:0x80092A3C size=0x6
-HpCollisionSounds D_80092A3C = { { 1, 5, 6 } };
+HpCollisionSounds gHpCollisionSounds = {
+{ 1, 5, 6 }
+};
 
 // DATA: HP.BIN:0x80092A44 size=0x9
 char D_80092A44[9] = "Yes  No ";
@@ -1468,13 +1424,19 @@ char D_80092A50[2] = ">";
 char D_80092A6C[4] = "pts";
 
 // DATA: HP.BIN:0x80092A70 size=0xA
-SpriteTexture D_80092A70 = { 128, 0, 127, 31, 29503, 21 };
+SpriteTexture gHpBannerTexture = {
+128, 0, 127, 31, 29503, 21
+};
 
 // DATA: HP.BIN:0x80092A7C size=0x14
-BackgroundTextures D_80092A7C = { { { 176, 48, 48, 16, 29872, 5 }, { 128, 48, 48, 16, 29872, 5 } } };
+BackgroundTextures gHpBackgroundTextures = {
+{ { 176, 48, 48, 16, 29872, 5 }, { 128, 48, 48, 16, 29872, 5 } }
+};
 
 // DATA: HP.BIN:0x80092A90 size=0x14
-BackgroundTextures D_80092A90 = { { { 0, 112, 39, 23, 29881, 5 }, { 192, 72, 39, 23, 29873, 5 } } };
+BackgroundTextures gHpAlternateBackgroundTextures = {
+{ { 0, 112, 39, 23, 29881, 5 }, { 192, 72, 39, 23, 29873, 5 } }
+};
 
 // DATA: HP.BIN:0x80092AA4 size=0x46
 HpRatingTextures D_80092AA4 = {
@@ -1524,37 +1486,55 @@ HpMenuTextures D_80092B70 = {
 };
 
 // DATA: HP.BIN:0x80092B90 size=0x8
-HpBounceTimes D_80092B90 = { { 0, 4, 6, 8 } };
+HpBounceTimes D_80092B90 = {
+{ 0, 4, 6, 8 }
+};
 
 // DATA: HP.BIN:0x80092B98 size=0xA
-SpriteTexture D_80092B98 = { 128, 128, 127, 16, 29554, 21 };
+SpriteTexture gHpFlagBannerTexture = {
+128, 128, 127, 16, 29554, 21
+};
 
 // DATA: HP.BIN:0x80092BA4 size=0x4
-char D_80092BA4[4] = "ces";
+char gHpBannerSuffix[4] = "ces";
 
 // DATA: HP.BIN:0x80092BA8 size=0x14
-int sound_pitch[5] = { 1486, 2000, 1486, 1486, 1486 };
+const int gHpSoundPitch[5] = {
+1486, 2000, 1486, 1486, 1486
+};
 
 // DATA: HP.BIN:0x80092BBC size=0x14
-int sound_sample[5] = { 4, 5, 6, 37, 35 };
+const int gHpSoundSample[5] = {
+4, 5, 6, 37, 35
+};
 
 // DATA: HP.BIN:0x80092BD0 size=0x14
-int noise_scale[5] = { 7, 8, 8, 7, 7 };
+const int gHpNoiseScale[5] = {
+7, 8, 8, 7, 7
+};
 
 // DATA: HP.BIN:0x80092BE4 size=0x14
-int noise_base[5] = { 50, 56, 56, 50, 50 };
+const int gHpNoiseBase[5] = {
+50, 56, 56, 50, 50
+};
 
 // DATA: HP.BIN:0x80092BF8 size=0x14
-int noise_volume[5] = { 18, 5, 32, 18, 18 };
+const int gHpNoiseVolume[5] = {
+18, 5, 32, 18, 18
+};
 
 // DATA: HP.BIN:0x80092C0C size=0x14
-int voice_volume[5] = { 32, 64, 32, 32, 32 };
+const int gHpVoiceVolume[5] = {
+32, 64, 32, 32, 32
+};
 
 // DATA: HP.BIN:0x80092C20 size=0x10
-BpTurnChances D_80092C20 = { { 50, 60, 50, 30, 30, 40, 20, 70 } };
+BpTurnChances D_80092C20 = {
+{ 50, 60, 50, 30, 30, 40, 20, 70 }
+};
 
 // DATA: HP.BIN:0x80092C30 size=0x30
-BpQuadTemplate D_80092C30 = {
+BpQuadTemplate gHpQuadVertices = {
     {
         {
             { 9953, -10731, -2540 },
@@ -1572,7 +1552,7 @@ BpQuadTemplate D_80092C30 = {
 };
 
 // DATA: HP.BIN:0x80092C60 size=0x30
-BpQuadTemplate D_80092C60 = {
+BpQuadTemplate gHpQuadNormals = {
     {
         { { -14, 114, -229 }, { -7, 108, -232 }, { -4, 76, -244 }, { 0, 73, -245 } },
         { { -4, 76, -244 }, { 0, 73, -245 }, { -1, 42, -252 }, { -1, 43, -252 } }
@@ -1580,10 +1560,12 @@ BpQuadTemplate D_80092C60 = {
 };
 
 // DATA: HP.BIN:0x80093090 size=0xA
-SpriteTexture D_80093090 = { 128, 64, 127, 31, 29561, 21 };
+SpriteTexture gHpTransitionTexture = {
+128, 64, 127, 31, 29561, 21
+};
 
 // DATA: HP.BIN:0x8009309C size=0x1E
-HpMenuTextures D_8009309C = {
+HpMenuTextures gHpTransitionTiles = {
     {
         { 196, 232, 56, 24, 29621, 21 },
         { 104, 224, 56, 24, 29622, 23 },
@@ -1592,19 +1574,27 @@ HpMenuTextures D_8009309C = {
 };
 
 // DATA: HP.BIN:0x800930BC size=0xA
-SpriteTexture D_800930BC = { 128, 64, 127, 31, 29561, 85 };
+SpriteTexture D_800930BC = {
+128, 64, 127, 31, 29561, 85
+};
 
 // DATA: HP.BIN:0x800930C8 size=0xA
-SpriteTexture D_800930C8 = { 176, 192, 80, 24, 29683, 23 };
+SpriteTexture gHpHalfpipeMenuTexture = {
+176, 192, 80, 24, 29683, 23
+};
 
 // DATA: HP.BIN:0x800930D4 size=0x8
-HpMenuColors D_800930D4 = { { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } } };
+HpMenuColors gHpRecordMenuColors = {
+{ { 64, 128, 0, 0 }, { 64, 64, 64, 0 } }
+};
 
 // DATA: HP.BIN:0x800930DC size=0x14
-HpProgressTextures D_800930DC = { { { 0, 208, 80, 16, 29684, 23 }, { 0, 192, 88, 16, 29685, 23 } } };
+HpProgressTextures gHpRecordProgressTextures = {
+{ { 0, 208, 80, 16, 29684, 23 }, { 0, 192, 88, 16, 29685, 23 } }
+};
 
 // DATA: HP.BIN:0x800930F0 size=0x1E
-HpMenuTextures D_800930F0 = {
+HpMenuTextures gHpRecordLabels = {
     {
         { 208, 80, 24, 16, 29686, 55 },
         { 232, 80, 24, 16, 29686, 55 },
@@ -1613,7 +1603,7 @@ HpMenuTextures D_800930F0 = {
 };
 
 // DATA: HP.BIN:0x80093110 size=0x1C
-HpStatusIcons D_80093110 = {
+HpStatusIcons gHpStatusIcons = {
     {
         { 208, 48, 29691 },
         { 192, 48, 29690 },
@@ -1626,10 +1616,12 @@ HpStatusIcons D_80093110 = {
 };
 
 // DATA: HP.BIN:0x8009312C size=0xE
-HpStatusPages D_8009312C = { { 23, 23, 23, 23, 23, 23, 23 } };
+HpStatusPages gHpStatusPages = {
+{ 23, 23, 23, 23, 23, 23, 23 }
+};
 
 // DATA: HP.BIN:0x8009313C size=0x78
-HpStatusTextures D_8009313C = {
+HpStatusTextures gHpRecordStatusTextures = {
     {
         { 0, 48, 96, 24, 29682, 23 },
         { 96, 48, 96, 24, 29682, 23 },
@@ -1647,28 +1639,40 @@ HpStatusTextures D_8009313C = {
 };
 
 // DATA: HP.BIN:0x800931B4 size=0x8
-RECT D_800931B4 = { 320, 256, 8, 12 };
+RECT gHpRecordTextTexture = {
+320, 256, 8, 12
+};
 
 // DATA: HP.BIN:0x800931BC size=0x4
-CVECTOR D_800931BC = { 128, 128, 128, 32 };
+CVECTOR gHpRecordTextColor = {
+128, 128, 128, 32
+};
 
 // DATA: HP.BIN:0x800931C0 size=0xA
-SpriteTexture D_800931C0 = { 216, 96, 24, 16, 29750, 23 };
+SpriteTexture gHpRecordValueSuffix = {
+216, 96, 24, 16, 29750, 23
+};
 
 // DATA: HP.BIN:0x800931CC size=0xA
-SpriteTexture D_800931CC = { 112, 0, 8, 12, 29502, 21 };
+SpriteTexture gHpRecordValueSeparator = {
+112, 0, 8, 12, 29502, 21
+};
 
 // DATA: HP.BIN:0x800931D8 size=0x12
-char D_800931D8[18] = "\\ETC\\NENTRY.NEP;1";
+char gHpNameEntryPath[18] = "\\ETC\\NENTRY.NEP;1";
 
 // DATA: HP.BIN:0x800931EC size=0xA
-SpriteTexture D_800931EC = { 176, 192, 80, 24, 29683, 23 };
+SpriteTexture gHpHalfpipeResultTexture = {
+176, 192, 80, 24, 29683, 23
+};
 
 // DATA: HP.BIN:0x800931F8 size=0xC
-HpMenuResults D_800931F8 = { { 0, 2, 3 } };
+HpMenuResults gHpHalfpipeMenuResults = {
+{ 0, 2, 3 }
+};
 
 // DATA: HP.BIN:0x80093204 size=0x1E
-HpMenuTextures D_80093204 = {
+HpMenuTextures gHpHalfpipeOptions = {
     {
         { 196, 232, 56, 24, 29621, 21 },
         { 104, 224, 56, 24, 29622, 23 },
@@ -1677,7 +1681,7 @@ HpMenuTextures D_80093204 = {
 };
 
 // DATA: HP.BIN:0x80093224 size=0x1E
-HpMenuTextures D_80093224 = {
+HpMenuTextures gHpHalfpipeResultLabels = {
     {
         { 0, 224, 104, 24, 29566, 23 },
         { 192, 144, 64, 16, 29684, 23 },
@@ -1686,20 +1690,24 @@ HpMenuTextures D_80093224 = {
 };
 
 // DATA: HP.BIN:0x80093244 size=0x18
-int score_label_positions[3][2] = {
+HpScoreLabelPositions gHpScoreLabelPositions = {
+{
     { 60, 48 },
     { 40, 128 },
     { 80, 80 }
+}
 };
 
 // DATA: HP.BIN:0x8009325C size=0x8
-HpMarkerTextures D_8009325C = { { { 240, 64, 29629 }, { 192, 80, 29630 } } };
+HpMarkerTextures gHpMarkerTextures = {
+{ { 240, 64, 29629 }, { 192, 80, 29630 } }
+};
 
 // DATA: HP.BIN:0x80093368 size=0x4
-int D_80093368 = 1;
+int gHpObjectDepthShift = 1;
 
 // DATA: HP.BIN:0x8009336C size=0x4
-int D_8009336C = 0;
+int gHpScratchOffset = 0;
 
 // DATA: HP.BIN:0x80093370 size=0x3C0
 BpMenuEntry D_80093370[160] = {
@@ -1866,28 +1874,30 @@ BpMenuEntry D_80093370[160] = {
 };
 
 // DATA: HP.BIN:0x80093730 size=0x40
-// REUSE: BP.BIN:0x80097940
+// REUSE: BP.BIN:0x80097940 as gHpMenuRanges
 
 // DATA: HP.BIN:0x80093770 size=0x80
-// REUSE: BP.BIN:0x80097980
+// REUSE: BP.BIN:0x80097980 as gHpCourseColors
 
 // DATA: HP.BIN:0x800937F0 size=0x40
-// REUSE: BP.BIN:0x80097A00
+// REUSE: BP.BIN:0x80097A00 as gHpPlayerSetupModes
 
 // DATA: HP.BIN:0x80093830 size=0x4
-unsigned int D_80093830 = 0;
+unsigned int gHpRunAccumulator = 0;
 
 // DATA: HP.BIN:0x80093834 size=0x28
-int course_target_times[10] = { 115000, 120000, 113000, 134000, 71000, 150000, 128000, 115000, 126000, 65000 };
+int gHpCourseTargetTimes[10] = {
+115000, 120000, 113000, 134000, 71000, 150000, 128000, 115000, 126000, 65000
+};
 
 // DATA: HP.BIN:0x8009385C size=0x30
-// REUSE: BP.BIN:0x80097A6C
+// REUSE: BP.BIN:0x80097A6C as gHpPrimaryCoordinateIndices
 
 // DATA: HP.BIN:0x8009388C size=0x1C
-// REUSE: BP.BIN:0x80097A9C
+// REUSE: BP.BIN:0x80097A9C as gHpAlternateCoordinateIndices
 
 // DATA: HP.BIN:0x800938A8 size=0x80
-HpRiderProfile D_800938A8[8] = {
+HpRiderProfile gHpRiderProfiles[8] = {
     { { 0, 16, 0, 0, 0, 20, 0, 0, 200, 255, 23, 0, 6, 0, 105, 0 } },
     { { 0, 12, 0, 0, 0, 12, 0, 0, 0, 0, 11, 0, 12, 0, 113, 0 } },
     { { 0, 12, 0, 0, 0, 16, 0, 0, 234, 255, 23, 0, 6, 0, 109, 0 } },
@@ -1899,31 +1909,41 @@ HpRiderProfile D_800938A8[8] = {
 };
 
 // DATA: HP.BIN:0x80093928 size=0x4
-int D_80093928 = 0;
+int gHpCourseModelInitialized = 0;
 
 // DATA: HP.BIN:0x8009392C size=0x65
-// REUSE: BP.BIN:0x80097B3C
+// REUSE: BP.BIN:0x80097B3C as gHpAnimationIndices
 
 // DATA: HP.BIN:0x80093994 size=0x4
-int D_80093994 = 0;
+int gHpCourseEffectIndex = 0;
 
 // DATA: HP.BIN:0x80093998 size=0x4
-int D_80093998 = 0;
+int gHpRiderCourseIndex = 0;
 
 // DATA: HP.BIN:0x8009399C size=0x34
-int D_8009399C[13] = { 50, 100, 100, 100, 80, 100, 80, 130, 140, 150, 135, 130, 125 };
+int D_8009399C[13] = {
+50, 100, 100, 100, 80, 100, 80, 130, 140, 150, 135, 130, 125
+};
 
 // DATA: HP.BIN:0x800939D0 size=0x20
-unsigned short D_800939D0[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 25 };
+unsigned short D_800939D0[16] = {
+0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 25
+};
 
 // DATA: HP.BIN:0x800939F0 size=0x10
-unsigned short D_800939F0[8] = { 150, 100, 80, 40, 30, 20, 10, 0 };
+unsigned short D_800939F0[8] = {
+150, 100, 80, 40, 30, 20, 10, 0
+};
 
 // DATA: HP.BIN:0x80093A00 size=0x14
-BpMoveAlias D_80093A00[5] = { { 23, 24 }, { 25, 30 }, { 26, 31 }, { 28, 32 }, { 28, 33 } };
+BpMoveAlias gHpMoveAliases[5] = {
+{ 23, 24 }, { 25, 30 }, { 26, 31 }, { 28, 32 }, { 28, 33 }
+};
 
 // DATA: HP.BIN:0x80093A14 size=0x4
-RaceMovePair move_alias_end = { 0, 0 };
+RaceMovePair move_alias_end = {
+0, 0
+};
 
 // DATA: HP.BIN:0x80093A18 size=0x6C
 RaceMovePair move_values[27] = {
@@ -1957,34 +1977,46 @@ RaceMovePair move_values[27] = {
 };
 
 // DATA: HP.BIN:0x80093A84 size=0x6
-short D_80093A84[3] = { 49, 50, 51 };
+short D_80093A84[3] = {
+49, 50, 51
+};
 
 // DATA: HP.BIN:0x80093A8C size=0x8C
-// REUSE: BP.BIN:0x80097C9C
+// REUSE: BP.BIN:0x80097C9C as gHpRiderTuning
 
 // DATA: HP.BIN:0x80093B18 size=0xC
-short hp_values_93B18[6] = { 33, 33, 34, 34, 32, 32 };
+short gHpTrickSoundTable[6] = {
+33, 33, 34, 34, 32, 32
+};
 
 // DATA: HP.BIN:0x80093B24 size=0x10
-short hp_values_93B24[8] = { 20, 21, 22, 23, 24, 25, 26, 27 };
+short gHpAlternateTrickSounds[8] = {
+20, 21, 22, 23, 24, 25, 26, 27
+};
 
 // DATA: HP.BIN:0x80093B34 size=0x1C
-short hp_values_93B34[14] = { 14, 15, 11, 8, 13, 16, 10, 17, 8, 19, 9, 12, 18, 0 };
+short gHpTrickSoundIndices[14] = {
+14, 15, 11, 8, 13, 16, 10, 17, 8, 19, 9, 12, 18, 0
+};
 
 // DATA: HP.BIN:0x80093B50 size=0x4
-short hp_values_93B50[2] = { 28, 29 };
+short gHpTrickVoiceTable[2] = {
+28, 29
+};
 
 // DATA: HP.BIN:0x80093B54 size=0x4
-int D_80093B54 = 0;
+int gHpHudIconVisible = 0;
 
 // DATA: HP.BIN:0x80093B58 size=0x4
-int D_80093B58 = 10;
+int gHpHudIconTimer = 10;
 
 // DATA: HP.BIN:0x80093B5C size=0x8
-char *D_80093B5C[2] = { text_800922C4, text_800922B8 };
+char *gHpTrickPrefixes[2] = {
+text_800922C4, text_800922B8
+};
 
 // DATA: HP.BIN:0x80093B64 size=0x68
-char *D_80093B64[2][13] = {
+char *gHpTrickNames[2][13] = {
     {
         text_80092360, text_80092358, text_8009234C, text_80092340, text_80092334, text_80092328,
         text_80092320, text_80092318, text_80092308, text_80092300, text_800922F4, text_800922E8,
@@ -1998,7 +2030,7 @@ char *D_80093B64[2][13] = {
 };
 
 // DATA: HP.BIN:0x80093BCC size=0x18
-char *D_80093BCC[6] = {
+char *gHpTrickSuffixes[6] = {
     text_80092398, text_8009238C, text_80092380, text_80092374, text_80092380, text_80092368
 };
 
@@ -2006,10 +2038,12 @@ char *D_80093BCC[6] = {
 short D_80093BE4 = 0;
 
 // DATA: HP.BIN:0x80093BE8 size=0x28
-BpCoursePoint D_80093BE8[2] = { { 54, { 89060, 0, -172740, 0 } }, { 59, { 108806, 0, -154820, 0 } } };
+BpCoursePoint gHpCoursePointsA[2] = {
+{ 54, { 89060, 0, -172740, 0 } }, { 59, { 108806, 0, -154820, 0 } }
+};
 
 // DATA: HP.BIN:0x80093C10 size=0x64
-BpCoursePoint D_80093C10[5] = {
+BpCoursePoint gHpCoursePointsB[5] = {
     { 57, { 5740, 0, -204160, 0 } },
     { 60, { -3680, 0, -211020, 0 } },
     { 61, { -8480, 0, -212460, 0 } },
@@ -2018,7 +2052,7 @@ BpCoursePoint D_80093C10[5] = {
 };
 
 // DATA: HP.BIN:0x80093C74 size=0x78
-BpCoursePoint D_80093C74[6] = {
+BpCoursePoint gHpCoursePointsC[6] = {
     { 123, { -20120, 0, -390820, 0 } },
     { 125, { -14760, 0, -384320, 0 } },
     { 126, { -9300, 0, -382980, 0 } },
@@ -2028,14 +2062,14 @@ BpCoursePoint D_80093C74[6] = {
 };
 
 // DATA: HP.BIN:0x80093CEC size=0x3C
-BpCoursePoint D_80093CEC[3] = {
+BpCoursePoint gHpCoursePointsD[3] = {
     { 102, { 31840, 0, -134260, 0 } },
     { 103, { 33060, 0, -139500, 0 } },
     { 104, { 37980, 0, -141500, 0 } }
 };
 
 // DATA: HP.BIN:0x80093D28 size=0x50
-BpCoursePoint D_80093D28[4] = {
+BpCoursePoint gHpCoursePointsE[4] = {
     { 51, { -83740, 0, -86300, 0 } },
     { 52, { -88800, 0, -91160, 0 } },
     { 53, { -91020, 0, -94080, 0 } },
@@ -2043,10 +2077,12 @@ BpCoursePoint D_80093D28[4] = {
 };
 
 // DATA: HP.BIN:0x80093D78 size=0x28
-BpCoursePoint D_80093D78[2] = { { 129, { -140660, 0, -223940, 0 } }, { 138, { -140660, 0, -248640, 0 } } };
+BpCoursePoint gHpCoursePointsF[2] = {
+{ 129, { -140660, 0, -223940, 0 } }, { 138, { -140660, 0, -248640, 0 } }
+};
 
 // DATA: HP.BIN:0x80093DA0 size=0x78
-HpCourseRecord D_80093DA0[10][2] = {
+HpCourseRecord gHpCourseStatusTable[10][2] = {
     { { -1, -1, 0 }, { -1, -1, 0 } },
     { { 50, -1, -1 }, { -1, -1, 0 } },
     { { 50, -1, -1 }, { -1, -1, 0 } },
@@ -2066,10 +2102,10 @@ short D_80093E18 = -1;
 int D_80093E1C = 0;
 
 // DATA: HP.BIN:0x80093E20 size=0x1B30
-// REUSE: BP.BIN:0x80097FC0
+// REUSE: BP.BIN:0x80097FC0 as gHpCourseStartTables
 
 // DATA: HP.BIN:0x80095950 size=0xC0
-int course_times[16][3] = {
+int gHpCourseValueTables[16][3] = {
     { 65000, 35000, 75000 },
     { 50000, 50000, 85000 },
     { 70000, 61000, 47000 },
@@ -2089,7 +2125,9 @@ int course_times[16][3] = {
 };
 
 // DATA: HP.BIN:0x80095A10 size=0x18
-short banner_offsets[12] = { 1, -6, -2, 2, 4, 2, -1, -2, 0, 1, 0, 0 };
+short gHpBannerSpacing[12] = {
+1, -6, -2, 2, 4, 2, -1, -2, 0, 1, 0, 0
+};
 
 // DATA: HP.BIN:0x80095A28 size=0x4
 int D_80095A28 = 0;
@@ -2098,7 +2136,7 @@ int D_80095A28 = 0;
 int D_80095A2C = 0;
 
 // DATA: HP.BIN:0x80095A30 size=0x50
-// REUSE: BP.BIN:0x80099BD0
+// REUSE: BP.BIN:0x80099BD0 as gHpCourseProgressLimits
 
 // DATA: HP.BIN:0x80095A80 size=0x4
 int D_80095A80 = -1;
@@ -2110,37 +2148,86 @@ int D_80095A84 = -1;
 short D_80095A88 = 0;
 
 // DATA: HP.BIN:0x80095A8C size=0x3C
-// REUSE: BP.BIN:0x80099C2C
+// REUSE: BP.BIN:0x80099C2C as gHpPathLayouts
 
 // DATA: HP.BIN:0x80095AC8 size=0x2
-short D_80095AC8 = 0;
+short gHpCourseScrollTimer = 0;
 
 // DATA: HP.BIN:0x80095ACC size=0x2
-short D_80095ACC = 0;
+short gHpLowerScrollTimer = 0;
 
 // DATA: HP.BIN:0x80095AD0 size=0x38F4
-// REUSE: BP.BIN:0x80099C70
+// REUSE: BP.BIN:0x80099C70 as gHpCourseCameraRecords
 
 // DATA: HP.BIN:0x800993C4 size=0x80
-// REUSE: BP.BIN:0x8009D564
+// REUSE: BP.BIN:0x8009D564 as gHpCameraRecordLists
 
 // DATA: HP.BIN:0x80099444 size=0x2
-unsigned short D_80099444 = 0;
+unsigned short gHpCameraInitCount = 0;
 
 // DATA: HP.BIN:0x80099448 size=0x2
-short D_80099448 = 1;
+short gHpPreviousScoreRow = 1;
 
-// DATA: HP.BIN:0x8009944C size=0x20
-// REUSE: BP.BIN:0x8009D628
+// DATA: HP.BIN:0x8009944C size=0x2
+unsigned short gHpUpMask = 0x1000;
+
+// DATA: HP.BIN:0x8009944E size=0x2
+unsigned short gHpDownMask = 0x4000;
+
+// DATA: HP.BIN:0x80099450 size=0x2
+unsigned short gHpLeftMask = 0x8000;
+
+// DATA: HP.BIN:0x80099452 size=0x2
+unsigned short gHpRightMask = 0x2000;
+
+// DATA: HP.BIN:0x80099454 size=0x2
+unsigned short gHpTriangleMask = 0x0010;
+
+// DATA: HP.BIN:0x80099456 size=0x2
+unsigned short gHpCrossMask = 0x0040;
+
+// DATA: HP.BIN:0x80099458 size=0x2
+unsigned short gHpSquareMask = 0x0080;
+
+// DATA: HP.BIN:0x8009945A size=0x2
+unsigned short gHpCircleMask = 0x0020;
+
+// DATA: HP.BIN:0x8009945C size=0x2
+unsigned short gHpBit9Mask = 0x0200;
+
+// DATA: HP.BIN:0x8009945E size=0x2
+unsigned short gHpBit10Mask = 0x0400;
+
+// DATA: HP.BIN:0x80099460 size=0x2
+unsigned short gHpSelectMask = 0x0100;
+
+// DATA: HP.BIN:0x80099462 size=0x2
+unsigned short gHpR1Mask = 0x0008;
+
+// DATA: HP.BIN:0x80099464 size=0x2
+unsigned short gHpR2Mask = 0x0002;
+
+// DATA: HP.BIN:0x80099466 size=0x2
+unsigned short gHpL1Mask = 0x0004;
+
+// DATA: HP.BIN:0x80099468 size=0x2
+unsigned short gHpL2Mask = 0x0001;
+
+// DATA: HP.BIN:0x8009946A size=0x2
+unsigned short gHpStartMask = 0x0800;
 
 // DATA: HP.BIN:0x80099470 size=0x8
-SVECTOR D_80099470 = { 0 };
+SVECTOR gHpScreenScale = {
+0
+};
 
 // DATA: HP.BIN:0x80099478 size=0x8
-SVECTOR D_80099478 = { 0 };
+SVECTOR D_80099478 = {
+0
+};
 
 // DATA: HP.BIN:0x80099484 size=0x4
-int D_80099484 = 0;
+int gHpGameplayMode = 0;
 
 // DATA: HP.BIN:0x80099488 size=0x4
 int D_80099488 = 0;
@@ -2149,43 +2236,51 @@ int D_80099488 = 0;
 int D_8009948C = 0;
 
 // DATA: HP.BIN:0x80099490 size=0x4
-int D_80099490 = 0;
+int gHpRunVSyncInterval = 0;
 
 // DATA: HP.BIN:0x80099494 size=0x4
-void *D_80099494 = 0;
+void *gHpPlayerCompanion = 0;
 
 // DATA: HP.BIN:0x80099498 size=0x4
 HpImpactCamera *D_80099498 = 0;
 
 // DATA: HP.BIN:0x8009949C size=0x1288
-HpRider D_8009949C[1] = { 0 };
+HpRider D_8009949C[1] = {
+0
+};
 
 // DATA: HP.BIN:0x8009A724 size=0x28
-GsOT D_8009A724[2] = { 0 };
+GsOT gHpOrderingTables[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009A74C size=0x4
-GsOT_TAG *D_8009A74C = 0;
+GsOT_TAG *gHpFirstOrderingTableTags = 0;
 
 // DATA: HP.BIN:0x8009A750 size=0x4
-GsOT_TAG *D_8009A750 = 0;
+GsOT_TAG *gHpSecondOrderingTableTags = 0;
 
 // DATA: HP.BIN:0x8009A754 size=0x4
-DVECTOR D_8009A754 = { 0 };
+DVECTOR gHpViewCenter = {
+0
+};
 
 // DATA: HP.BIN:0x8009A758 size=0x2
-short D_8009A758 = 0;
+short gHpFirstClipX = 0;
 
 // DATA: HP.BIN:0x8009A75C size=0x2
-short D_8009A75C = 0;
+short gHpViewWidth = 0;
 
 // DATA: HP.BIN:0x8009A760 size=0x8
-PACKET *D_8009A760[2] = { 0 };
+PACKET *gHpPacketBuffers[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009A768 size=0x4
-int D_8009A768 = 0;
+int gHpSceneDrawCount = 0;
 
 // DATA: HP.BIN:0x8009A76C size=0x4
-int *D_8009A76C = 0;
+int *gHpRunWorkspace = 0;
 
 // DATA: HP.BIN:0x8009A770 size=0x2
 short D_8009A770 = 0;
@@ -2197,169 +2292,233 @@ BpMenuEntry *D_8009A774 = 0;
 int D_8009A778 = 0;
 
 // DATA: HP.BIN:0x8009A77C size=0x2
-short D_8009A77C = 0;
+short gHpCourseColorIndex = 0;
 
 // DATA: HP.BIN:0x8009A780 size=0x10
-TILE D_8009A780 = { 0 };
+TILE gHpAdditiveFadeTile = {
+0
+};
 
 // DATA: HP.BIN:0x8009A790 size=0x10
-TILE D_8009A790 = { 0 };
+TILE gHpSubtractiveFadeTile = {
+0
+};
 
 // DATA: HP.BIN:0x8009A7A0 size=0xC
-DR_MODE D_8009A7A0 = { 0 };
+DR_MODE gHpAdditiveDrawMode = {
+0
+};
 
 // DATA: HP.BIN:0x8009A7AC size=0xC
-DR_MODE D_8009A7AC = { 0 };
+DR_MODE gHpSubtractiveDrawMode = {
+0
+};
 
 // DATA: HP.BIN:0x8009A7B8 size=0x4
-int D_8009A7B8 = 0;
+int gHpPlayerViewFlags = 0;
 
 // DATA: HP.BIN:0x8009A7BC size=0x14
-int D_8009A7BC[5] = { 0 };
+int D_8009A7BC[5] = {
+0
+};
 
 // DATA: HP.BIN:0x8009A7D0 size=0x4
-int D_8009A7D0 = 0;
+int gHpHighlightedSceneIndex = 0;
 
 // DATA: HP.BIN:0x8009A7D8 size=0x4
-BpAnimationHeader **D_8009A7D8 = 0;
+BpAnimationHeader **gHpAnimationTable = 0;
 
 // DATA: HP.BIN:0x8009A7DC size=0x4
-BpAnimationHeader **D_8009A7DC = 0;
+BpAnimationHeader **gHpAnimationSource = 0;
 
 // DATA: HP.BIN:0x8009A7E0 size=0x4
 HpModelResources *D_8009A7E0 = 0;
 
 // DATA: HP.BIN:0x8009A7E4 size=0x4
-HpModelHeader *D_8009A7E4 = 0;
+HpModelHeader *gHpSceneModel = 0;
 
 // DATA: HP.BIN:0x8009A7E8 size=0x4
-HpCoordinateHeader *D_8009A7E8 = 0;
+HpCoordinateHeader *gHpSceneCoordinates = 0;
 
 // DATA: HP.BIN:0x8009A7EC size=0x4
 HpGeometryHeader *D_8009A7EC = 0;
 
 // DATA: HP.BIN:0x8009A7F0 size=0x4
-unsigned long *D_8009A7F0 = 0;
+unsigned long *gHpRiderModel = 0;
 
 // DATA: HP.BIN:0x8009A7F4 size=0x4
 BpAnimationHeader **D_8009A7F4 = 0;
 
 // DATA: HP.BIN:0x8009A7F8 size=0x4
-unsigned long *D_8009A7F8 = 0;
+unsigned long *gHpAlternateRiderModel = 0;
 
 // DATA: HP.BIN:0x8009A7FC size=0x4
 HpModelHeader *D_8009A7FC = 0;
 
 // DATA: HP.BIN:0x8009A800 size=0x10
-GsDOBJ2 D_8009A800 = { 0 };
+GsDOBJ2 D_8009A800 = {
+0
+};
 
 // DATA: HP.BIN:0x8009A810 size=0x50
-GsCOORDINATE2 D_8009A810 = { 0 };
+GsCOORDINATE2 D_8009A810 = {
+0
+};
 
 // DATA: HP.BIN:0x8009A860 size=0x4
-HpModelHeader *D_8009A860 = 0;
+HpModelHeader *gHpCourseEffectModel = 0;
 
 // DATA: HP.BIN:0x8009A864 size=0x4
 int D_8009A864 = 0;
 
 // DATA: HP.BIN:0x8009A868 size=0x2
-short D_8009A868 = 0;
+short gHpScoreState = 0;
 
 // DATA: HP.BIN:0x8009A86C size=0x10
-HpClearRecord D_8009A86C = { 0 };
+HpClearRecord gHpFirstScoreRecord = {
+0
+};
 
-// DATA: HP.BIN:0x8009A87C size=0x10
-HpClearRecord D_8009A87C = { 0 };
+// DATA: HP.BIN:0x8009A87C size=0x2
+short gHpSecondTimeMetric = 0;
+
+// DATA: HP.BIN:0x8009A87E size=0x2
+short gHpSecondScoreMetric = 0;
+
+// DATA: HP.BIN:0x8009A880 size=0x2
+short gHpSecondBonusMetric = 0;
+
+// DATA: HP.BIN:0x8009A882 size=0x2
+short gHpSecondStyleMetric = 0;
+
+// DATA: HP.BIN:0x8009A884 size=0x2
+short gHpSecondPenaltyMetric = 0;
+
+// DATA: HP.BIN:0x8009A886 size=0x1
+unsigned char gHpSecondScoreFlag0 = 0;
+
+// DATA: HP.BIN:0x8009A887 size=0x1
+unsigned char gHpSecondScoreFlag1 = 0;
+
+// DATA: HP.BIN:0x8009A888 size=0x1
+unsigned char gHpSecondScoreFlag2 = 0;
+
+// DATA: HP.BIN:0x8009A889 size=0x1
+unsigned char gHpSecondScoreFlag3 = 0;
+
+// DATA: HP.BIN:0x8009A88A size=0x1
+unsigned char gHpSecondScoreFlag4 = 0;
+
+// DATA: HP.BIN:0x8009A88B size=0x1
+unsigned char gHpSecondScoreFlag5 = 0;
 
 // DATA: HP.BIN:0x8009A890 size=0x28
-POLY_FT4 D_8009A890 = { 0 };
+POLY_FT4 gHpHudPolygon = {
+0
+};
 
 // DATA: HP.BIN:0x8009A8B8 size=0x9
-char D_8009A8B8[9] = { 0 };
+char gHpHudTimeText[9] = {
+0
+};
 
 // DATA: HP.BIN:0x8009A8C8 size=0x4
-int D_8009A8C8 = 0;
+int gHpHudPolygonState = 0;
 
 // DATA: HP.BIN:0x8009A8D0 size=0x4
-int D_8009A8D0 = 0;
+int gHpCoursePointTolerance = 0;
 
 // DATA: HP.BIN:0x8009A8D4 size=0x4
-int D_8009A8D4 = 0;
+int gHpCoursePointListCount = 0;
 
 // DATA: HP.BIN:0x8009A8D8 size=0x8
-BpCoursePoint *D_8009A8D8[2] = { 0 };
+BpCoursePoint *gHpCoursePointLists[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009A8E0 size=0x8
-int D_8009A8E0[2] = { 0 };
+int gHpCoursePointCounts[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009A8E8 size=0x4
-HpBoundaryPoint *D_8009A8E8 = 0;
+HpBoundaryPoint *gHpCourseVertices = 0;
 
 // DATA: HP.BIN:0x8009A8EC size=0x4
-HpBoundarySegment *D_8009A8EC = 0;
+HpBoundarySegment *gHpCourseEdges = 0;
 
 // DATA: HP.BIN:0x8009A8F0 size=0x2
-unsigned short D_8009A8F0 = 0;
+unsigned short gHpCourseVertexCount = 0;
 
 // DATA: HP.BIN:0x8009A8F4 size=0x2
-unsigned short D_8009A8F4 = 0;
+unsigned short gHpCourseEdgeCount = 0;
 
 // DATA: HP.BIN:0x8009A8F8 size=0x4
-int D_8009A8F8 = 0;
+int gHpCollisionCooldown = 0;
 
 // DATA: HP.BIN:0x8009A8FC size=0x4
-int D_8009A8FC = 0;
+int gHpCollisionState = 0;
 
 // DATA: HP.BIN:0x8009A900 size=0x4
-int D_8009A900 = 0;
+int gHpLastCollisionIndex = 0;
 
 // DATA: HP.BIN:0x8009A904 size=0x4
-int D_8009A904 = 0;
+int gHpCollisionFlags = 0;
 
 // DATA: HP.BIN:0x8009A908 size=0x4
-HpCourseRecord *D_8009A908 = 0;
+HpCourseRecord *gHpCourseStatus = 0;
 
 // DATA: HP.BIN:0x8009A90C size=0x4
-int D_8009A90C = 0;
+int gHpCollisionCacheCount = 0;
 
 // DATA: HP.BIN:0x8009A910 size=0x100
-int D_8009A910[64] = { 0 };
+int gHpCollisionCache[64] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AA10 size=0x4
-int D_8009AA10 = 0;
+int gHpTransitionCounter = 0;
 
 // DATA: HP.BIN:0x8009AA18 size=0x4
-HpCourseStartSelection D_8009AA18 = { 0 };
+HpCourseStartSelection gHpCourseStartSelection = {
+0
+};
 
 // DATA: HP.BIN:0x8009AA20 size=0x4
-unsigned int D_8009AA20 = 0;
+unsigned int gHpControllerState = 0;
 
 // DATA: HP.BIN:0x8009AA24 size=0x48
-RacePadState race_pad_state[2] = { 0 };
+RacePadState gHpControllerBuffers[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AA70 size=0x4
-SPRT *D_8009AA70 = 0;
+SPRT *gHpHudSprites = 0;
 
 // DATA: HP.BIN:0x8009AA74 size=0x4
-DR_MODE *D_8009AA74 = 0;
+DR_MODE *gHpHudDrawModes = 0;
 
 // DATA: HP.BIN:0x8009AA78 size=0x4
-SPRT *D_8009AA78 = 0;
+SPRT *gHpDigitSprites = 0;
 
 // DATA: HP.BIN:0x8009AA7C size=0x4
-DR_MODE *D_8009AA7C = 0;
+DR_MODE *gHpDigitDrawModes = 0;
 
 // DATA: HP.BIN:0x8009AA80 size=0x4
-DVECTOR *D_8009AA80 = 0;
+DVECTOR *gHpDigitSizes = 0;
 
 // DATA: HP.BIN:0x8009AA84 size=0x34
-POLY_GT4 D_8009AA84 = { 0 };
+POLY_GT4 gHpGaugeQuad = {
+0
+};
 
 // DATA: HP.BIN:0x8009AAB8 size=0x4
-SVECTOR *D_8009AAB8 = 0;
+SVECTOR *gHpSkyVertices = 0;
 
 // DATA: HP.BIN:0x8009AABC size=0x4
-CVECTOR D_8009AABC = { 0 };
+CVECTOR D_8009AABC = {
+0
+};
 
 // DATA: HP.BIN:0x8009AAC0 size=0x2
 short D_8009AAC0 = 0;
@@ -2386,79 +2545,123 @@ int D_8009AAD8 = 0;
 int D_8009AAE0 = 0;
 
 // DATA: HP.BIN:0x8009AAE8 size=0x4
-BpPathRow *D_8009AAE8 = 0;
+BpPathRow *gHpPathRows = 0;
 
 // DATA: HP.BIN:0x8009AAEC size=0x20
-int D_8009AAEC[8] = { 0 };
+int D_8009AAEC[8] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AB0C size=0x20
-int D_8009AB0C[8] = { 0 };
+int D_8009AB0C[8] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AB2C size=0x10
-short D_8009AB2C[8] = { 0 };
+short D_8009AB2C[8] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AB3C size=0x10
-short D_8009AB3C[8] = { 0 };
+short D_8009AB3C[8] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AB50 size=0x4
-unsigned int D_8009AB50 = 0;
+unsigned int gHpTextureCycleTimer = 0;
 
 // DATA: HP.BIN:0x8009AB54 size=0x2
-short D_8009AB54 = 0;
+short gHpTextureFrame = 0;
 
 // DATA: HP.BIN:0x8009AB58 size=0x120
-BpScrollingQuad D_8009AB58[4] = { 0 };
+BpScrollingQuad gHpScrollingQuads[4] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AC78 size=0x18
-DR_TWIN D_8009AC78[2] = { 0 };
+DR_TWIN gHpSecondaryTextureWindows[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AC90 size=0x18
-DR_TWIN D_8009AC90[2] = { 0 };
+DR_TWIN gHpTextureWindows[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009ACA8 size=0x148
-u_long D_8009ACA8[82] = { 0 };
+u_long gHpCourseScrollBuffer[82] = {
+0
+};
 
 // DATA: HP.BIN:0x8009ADF0 size=0x80
-u_long D_8009ADF0[32] = { 0 };
+u_long gHpSavedCoursePalette[32] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AE70 size=0x8
-int D_8009AE70[2] = { 0 };
+int gHpCourseRotationX[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AE78 size=0x8
-int D_8009AE78[2] = { 0 };
+int gHpCourseRotationY[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AE80 size=0x8
-int D_8009AE80[2] = { 0 };
+int gHpCourseRotationZ[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AE88 size=0x8
-int D_8009AE88[2] = { 0 };
+int gHpCoursePositionX[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AE90 size=0x8
-int D_8009AE90[2] = { 0 };
+int gHpCoursePositionY[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AE98 size=0x8
-int D_8009AE98[2] = { 0 };
+int gHpCoursePositionZ[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AEA0 size=0x50
-GsCOORDINATE2 D_8009AEA0 = { 0 };
+GsCOORDINATE2 gHpCourseModelCoordinate = {
+0
+};
 
 // DATA: HP.BIN:0x8009AEF0 size=0x10
-GsDOBJ2 D_8009AEF0 = { 0 };
+GsDOBJ2 gHpCourseModelObject = {
+0
+};
 
 // DATA: HP.BIN:0x8009AF00 size=0x4
-short D_8009AF00[2] = { 0 };
+short gHpCourseModelScales[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AF04 size=0x10
-SVECTOR D_8009AF04[2] = { 0 };
+SVECTOR gHpEffectRotations[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AF14 size=0x4
-short D_8009AF14[2] = { 0 };
+short gHpCourseModelFrames[2] = {
+0
+};
 
 // DATA: HP.BIN:0x8009AF18 size=0x300
-u_long D_8009AF18[192] = { 0 };
+u_long gHpUpperScrollBuffer[192] = {
+0
+};
 
 // DATA: HP.BIN:0x8009B218 size=0x300
-u_long D_8009B218[192] = { 0 };
+u_long gHpLowerScrollBuffer[192] = {
+0
+};
 
 // DATA: HP.BIN:0x8009B518 size=0x4
 int D_8009B518 = 0;
@@ -2479,286 +2682,310 @@ short D_8009B528 = 0;
 short D_8009B52C = 0;
 
 // DATA: HP.BIN:0x8009B530 size=0x4
-int D_8009B530 = 0;
+int gHpCameraRecordCount = 0;
 
 // DATA: HP.BIN:0x8009B534 size=0x4
-HpCameraScript *D_8009B534 = 0;
+HpCameraScript *gHpCameraRecords = 0;
 
 // DATA: HP.BIN:0x8009B538 size=0x4
-int D_8009B538 = 0;
+int gHpCameraFrame = 0;
 
 // DATA: HP.BIN:0x8009B53C size=0x4
-int D_8009B53C = 0;
+int gHpCameraRecordIndex = 0;
 
 // DATA: HP.BIN:0x8009B540 size=0x2
-short D_8009B540 = 0;
+short gHpCameraMode = 0;
 
 // DATA: HP.BIN:0x8009B548 size=0x2
-unsigned short D_8009B548 = 0;
+unsigned short gHpScoreAnimationFrame = 0;
 
 // DATA: HP.BIN:0x8009B550 size=0xC
-DR_MODE D_8009B550 = { 0 };
+DR_MODE D_8009B550 = {
+0
+};
 
 // DATA: HP.BIN:0x8009B560 size=0x2C0
-EVECTOR D_8009B560[16] = { 0 };
+EVECTOR gHpClipWorkspace[16] = {
+0
+};
 
 // DATA: HP.BIN:0x8009B820 size=0x30
-GsF_LIGHT D_8009B820[3] = { 0 };
+GsF_LIGHT D_8009B820[3] = {
+0
+};
 
 // DATA: HP.BIN:0x8009B850 size=0x4
-int *D_8009B850 = 0;
+int *gHpCourseValues = 0;
 
 // DATA: HP.BIN:0x8009B854 size=0x4
-unsigned int D_8009B854 = 0;
+unsigned int gHpAnimationFlags = 0;
 
 // DATA: HP.BIN:0x8009B858 size=0x4
-HpRenderEntry *D_8009B858 = 0;
+HpRenderEntry *gHpRenderEntries = 0;
 
 // DATA: HP.BIN:0x8009B85C size=0x4
-int D_8009B85C = 0;
+int gHpClipNearLimit = 0;
 
 // DATA: HP.BIN:0x8009B860 size=0x4
-int D_8009B860 = 0;
+int gHpRandomPointCount = 0;
 
 // DATA: HP.BIN:0x8009B868 size=0x8
-SVECTOR D_8009B868 = { 0 };
+SVECTOR gHpCachedRotation = {
+0
+};
 
 // DATA: HP.BIN:0x8009B870 size=0x4
 CardGameRecord *D_8009B870 = 0;
 
 // DATA: HP.BIN:0x8009B874 size=0x4
-GsDOBJ2 *D_8009B874 = 0;
+GsDOBJ2 *gHpSceneObjects = 0;
 
 // DATA: HP.BIN:0x8009B878 size=0x4
-HpCleanupResource *D_8009B878 = 0;
+HpCleanupResource *gHpPlayers = 0;
 
 // DATA: HP.BIN:0x8009B87C size=0x4
-int D_8009B87C = 0;
+int gHpSessionState = 0;
 
 // DATA: HP.BIN:0x8009B880 size=0x4
 CardGameSettings *D_8009B880 = 0;
 
 // DATA: HP.BIN:0x8009B884 size=0x4
-int D_8009B884 = 0;
+int gHpClipLeft = 0;
 
 // DATA: HP.BIN:0x8009B888 size=0x4
-int D_8009B888 = 0;
+int gHpClipTop = 0;
 
 // DATA: HP.BIN:0x8009B88C size=0x4
-int D_8009B88C = 0;
+int gHpClipRight = 0;
 
 // DATA: HP.BIN:0x8009B890 size=0x4
-int D_8009B890 = 0;
+int gHpClipBottom = 0;
 
 // DATA: HP.BIN:0x8009B894 size=0x4
-int D_8009B894 = 0;
+int gHpFontCount = 0;
 
 // DATA: HP.BIN:0x8009B898 size=0x1A0
-HpHudFontInit D_8009B898[8] = { 0 };
+HpHudFontInit gHpFonts[8] = {
+0
+};
 
 // DATA: HP.BIN:0x8009BA38 size=0x30
-int D_8009BA38[12] = { 0 };
+int gHpSessionLights[12] = {
+0
+};
 
 // DATA: HP.BIN:0x8009BA68 size=0x4
-BpRandomPoint *D_8009BA68 = 0;
+BpRandomPoint *gHpRandomPoints = 0;
 
 // DATA: HP.BIN:0x8009BA6C size=0x4
-GsOT *D_8009BA6C = 0;
+GsOT *gHpActiveOrderingTable = 0;
 
 // DATA: HP.BIN:0x8009BA70 size=0x4
-int D_8009BA70 = 0;
+int gHpPlayerHeading = 0;
 
 // DATA: HP.BIN:0x8009BA74 size=0x4
 int *D_8009BA74 = 0;
 
 // DATA: HP.BIN:0x8009BA78 size=0x4
-GsCOORDINATE2 *D_8009BA78 = 0;
+GsCOORDINATE2 *gHpSceneCoordinateArray = 0;
 
 // DATA: HP.BIN:0x8009BA7C size=0x4
-char *D_8009BA7C = 0;
+char *gHpActiveRecordPath = 0;
 
 // DATA: HP.BIN:0x8009BA80 size=0x4
-int D_8009BA80 = 0;
+int gHpFirstCourseTrigger = 0;
 
 // DATA: HP.BIN:0x8009BA84 size=0x4
-int D_8009BA84 = 0;
+int gHpHudPolygonFrame = 0;
 
 // DATA: HP.BIN:0x8009BA88 size=0x4
-int D_8009BA88 = 0;
+int gHpDigitFont = 0;
 
 // DATA: HP.BIN:0x8009BA8C size=0x4
-void *D_8009BA8C = 0;
+void *gHpCourseTextureData = 0;
 
 // DATA: HP.BIN:0x8009BA90 size=0x4
-int D_8009BA90 = 0;
+int gHpSecondCourseTrigger = 0;
 
 // DATA: HP.BIN:0x8009BA94 size=0x4
-int D_8009BA94 = 0;
+int gHpHudFont = 0;
 
 // DATA: HP.BIN:0x8009BA98 size=0x4
-unsigned int D_8009BA98 = 0;
+unsigned int gHpRecordOffset = 0;
 
 // DATA: HP.BIN:0x8009BA9C size=0x4
-unsigned int D_8009BA9C = 0;
+unsigned int gHpRunFrameOrTime = 0;
 
 // DATA: HP.BIN:0x8009BAA0 size=0x4
-unsigned int D_8009BAA0 = 0;
+unsigned int gHpRecordFrame = 0;
 
 // DATA: HP.BIN:0x8009BAA8 size=0x4
-unsigned int D_8009BAA8 = 0;
+unsigned int gHpRecordIndex = 0;
 
 // DATA: HP.BIN:0x8009BAAC size=0x4
 HpResourceSnapshot *D_8009BAAC = 0;
 
 // DATA: HP.BIN:0x8009BAB0 size=0x4
-short *D_8009BAB0 = 0;
+short *gHpAudioSettings = 0;
 
 // DATA: HP.BIN:0x8009BAB4 size=0x4
-CVECTOR D_8009BAB4 = { 0 };
+CVECTOR gHpTrailDefaultColor = {
+0
+};
 
 // DATA: HP.BIN:0x8009BAB8 size=0x1
-unsigned char D_8009BAB8 = 0;
+unsigned char gHpSubtractiveIntensity = 0;
 
 // DATA: HP.BIN:0x8009BABC size=0x4
-short *D_8009BABC = 0;
+short *gHpSelection = 0;
 
 // DATA: HP.BIN:0x8009BAC0 size=0x4
 long D_8009BAC0 = 0;
 
 // DATA: HP.BIN:0x8009BAC4 size=0x4
-int D_8009BAC4 = 0;
+int gHpSceneDepthLimit = 0;
 
 // DATA: HP.BIN:0x8009BAC8 size=0x4
 long D_8009BAC8 = 0;
 
 // DATA: HP.BIN:0x8009BAD0 size=0x20
-MATRIX D_8009BAD0 = { 0 };
+MATRIX gHpRotationMatrix = {
+0
+};
 
 // DATA: HP.BIN:0x8009BAF0 size=0x1
 unsigned char D_8009BAF0 = 0;
 
 // DATA: HP.BIN:0x8009BAF8 size=0x8
-SVECTOR D_8009BAF8 = { 0 };
+SVECTOR gHpRotation = {
+0
+};
 
 // DATA: HP.BIN:0x8009BB00 size=0x4
-unsigned int D_8009BB00 = 0;
+unsigned int gHpRecordCounter = 0;
 
 // DATA: HP.BIN:0x8009BB08 size=0x100
-DVECTOR D_8009BB08[4][16] = { 0 };
+DVECTOR D_8009BB08[4][16] = {
+0
+};
 
 // DATA: HP.BIN:0x8009BC08 size=0x4
 int D_8009BC08 = 0;
 
 // DATA: HP.BIN:0x8009BC0C size=0x2
-short D_8009BC0C = 0;
+short gHpScoreRecordCount = 0;
 
 // DATA: HP.BIN:0x8009BC10 size=0x4
-int D_8009BC10 = 0;
+int gHpFirstControllerState = 0;
 
 // DATA: HP.BIN:0x8009BC14 size=0x4
-int D_8009BC14 = 0;
+int gHpSecondControllerState = 0;
 
 // DATA: HP.BIN:0x8009BC18 size=0x4
 HpModelHeader *D_8009BC18 = 0;
 
 // DATA: HP.BIN:0x8009BC20 size=0x20
-MATRIX D_8009BC20 = { 0 };
+MATRIX gHpInverseRotationMatrix = {
+0
+};
 
 // DATA: HP.BIN:0x8009BC40 size=0x4
-int D_8009BC40 = 0;
+int gHpClipDistance = 0;
 
 // DATA: HP.BIN:0x8009BC48 size=0x18
-char *D_8009BC48[6] = { 0 };
+char *D_8009BC48[6] = {
+0
+};
 
 // DATA: HP.BIN:0x8009BC60 size=0x4
-int D_8009BC60 = 0;
+int gHpCameraClipParameter = 0;
 
 // DATA: HP.BIN:0x8009BC68 size=0x4
-int D_8009BC68 = 0;
+int gHpSpecialAttributesEnabled = 0;
 
 // FUNCTION: HP.BIN:0x8005AEB8
-void func_8005AEB8(FileLoadState *state)
+void HpReleaseLoadedFiles(FileLoadState *file_load_state)
 {
     void *allocation;
     void **entry;
-    int index;
+    int file_index;
 
-    if (D_800570E0 < 2 && (index = 2, D_800570E0 >= 0)) {
-        entry = (void **)&state->file_5c;
+    if (gGameState.mode < 2 && (file_index = 2, gGameState.mode >= 0)) {
+        entry = (void **)&file_load_state->file_5c;
         do {
             allocation = *entry;
-            if (allocation != 0 && (unsigned int)allocation < (unsigned int)state->unknown_04) {
-                func_8001F378(allocation);
+            if (allocation != 0 && (unsigned int)allocation < (unsigned int)file_load_state->unknown_04) {
+                FreeHeapBlock(allocation);
             }
-            index++;
+            file_index++;
             entry++;
-        } while (index < 16);
+        } while (file_index < 16);
     }
 }
 
 // FUNCTION: HP.BIN:0x8005B6F0
-void func_8005B6F0(void)
+void HpFreePlayerResources(void)
 {
-    HpCleanupResource **resource;
+    HpCleanupResource **cleanup_resource;
     void **companion;
     int index;
     int offset;
 
     index = 0;
-    resource = &D_8009B878;
-    companion = &D_80099494;
+    cleanup_resource = &gHpPlayers;
+    companion = &gHpPlayerCompanion;
     do {
         index++;
-        func_8007A41C((*resource)->allocation);
-        func_8001F378(*companion++);
-        func_8001F378(*resource++);
+        HpFreeTrail((*cleanup_resource)->allocation);
+        FreeHeapBlock(*companion++);
+        FreeHeapBlock(*cleanup_resource++);
     } while (index < 1);
 
     offset = 0;
     do {
-        func_8001F378(*(void **)((unsigned char *)&D_8009A74C + offset));
-        func_8001F378(*(void **)((unsigned char *)&D_8009A750 + offset));
+        FreeHeapBlock(*(void **)((unsigned char *)&gHpFirstOrderingTableTags + offset));
+        FreeHeapBlock(*(void **)((unsigned char *)&gHpSecondOrderingTableTags + offset));
         offset += 8;
     } while (offset < 1);
 
-    func_8001F378(D_8009A76C);
-    func_8007935C();
+    FreeHeapBlock(gHpRunWorkspace);
+    HpFreeSkyRings();
 }
 
 // FUNCTION: HP.BIN:0x8005B7B4
-void func_8005B7B4(void)
+void HpBeginRenderFrame(void)
 {
-    GsOT *ot;
-    int buffer;
-    GsOT **current;
+    GsOT *ordering_table;
+    int buffer_index;
+    GsOT **current_ordering_table;
     int index;
 
-    buffer = GsGetActiveBuff();
-    GsSetWorkBase(D_8009A760[buffer]);
+    buffer_index = GsGetActiveBuff();
+    GsSetWorkBase(gHpPacketBuffers[buffer_index]);
     index = 0;
-    current = &D_8009BA6C;
-    ot = &D_8009A724[buffer];
+    current_ordering_table = &gHpActiveOrderingTable;
+    ordering_table = &gHpOrderingTables[buffer_index];
     do {
-        *current++ = ot;
-        ClearOTagR((u_long *)ot->org, 0x800);
-        ot += 2;
+        *current_ordering_table++ = ordering_table;
+        ClearOTagR((u_long *)ordering_table->org, 0x800);
+        ordering_table += 2;
         index++;
     } while (index < 1);
 }
 
 // FUNCTION: HP.BIN:0x8005B84C
-unsigned int func_8005B84C(unsigned int value, int mode)
+unsigned int HpUpdateRunAccumulator(unsigned int amount, int update_mode)
 {
-    switch (mode) {
+    switch (update_mode) {
     case 0:
-        D_80093830 = value;
+        gHpRunAccumulator = amount;
         break;
     case 1:
-        if (D_80093830 < ~value)
-            D_80093830 += value;
+        if (gHpRunAccumulator < ~amount)
+            gHpRunAccumulator += amount;
         break;
     }
-    return D_80093830;
+    return gHpRunAccumulator;
 }
 
 // FUNCTION: HP.BIN:0x8005B8A4
@@ -2778,241 +3005,241 @@ void func_8005B8C8(void)
 }
 
 // FUNCTION: HP.BIN:0x8005B8EC
-void func_8005B8EC(int value)
+void HpSetRunMode(int vsync_interval)
 {
-    if (value >= 0 && value != 1) {
-        D_80099490 = value;
+    if (vsync_interval >= 0 && vsync_interval != 1) {
+        gHpRunVSyncInterval = vsync_interval;
     }
 }
 
 // FUNCTION: HP.BIN:0x8005B90C
-void func_8005B90C(GsOT *ot, unsigned char intensity)
+void HpDrawAdditiveFade(GsOT *ordering_table, unsigned char intensity)
 {
     if (intensity != 0) {
-        D_8009A780.r0 = intensity;
-        D_8009A780.g0 = intensity;
-        D_8009A780.b0 = intensity;
-        *(TILE *)D_80058ACC = D_8009A780;
-        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-        ot->org[3].p = (unsigned long)D_80058ACC;
-        D_80058ACC += sizeof(TILE);
-        func_800904FC(&ot->org[3], &D_8009A7A0);
+        gHpAdditiveFadeTile.r0 = intensity;
+        gHpAdditiveFadeTile.g0 = intensity;
+        gHpAdditiveFadeTile.b0 = intensity;
+        *(TILE *)gPacketCursor = gHpAdditiveFadeTile;
+        ((GsOT_TAG *)gPacketCursor)->p = ordering_table->org[3].p;
+        ordering_table->org[3].p = (unsigned long)gPacketCursor;
+        gPacketCursor += sizeof(TILE);
+        HpAppendDrawModeCopy(&ordering_table->org[3], &gHpAdditiveDrawMode);
     }
 }
 
 // FUNCTION: HP.BIN:0x8005B9E4
-void func_8005B9E4(GsOT *ot, unsigned char intensity)
+void HpDrawSubtractiveFade(GsOT *ordering_table, unsigned char intensity)
 {
     if (intensity != 0) {
-        D_8009A790.r0 = intensity;
-        D_8009A790.g0 = intensity;
-        D_8009A790.b0 = intensity;
-        *(TILE *)D_80058ACC = D_8009A790;
-        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-        ot->org[3].p = (unsigned long)D_80058ACC;
-        D_80058ACC += sizeof(TILE);
-        func_800904FC(&ot->org[3], &D_8009A7AC);
+        gHpSubtractiveFadeTile.r0 = intensity;
+        gHpSubtractiveFadeTile.g0 = intensity;
+        gHpSubtractiveFadeTile.b0 = intensity;
+        *(TILE *)gPacketCursor = gHpSubtractiveFadeTile;
+        ((GsOT_TAG *)gPacketCursor)->p = ordering_table->org[3].p;
+        ordering_table->org[3].p = (unsigned long)gPacketCursor;
+        gPacketCursor += sizeof(TILE);
+        HpAppendDrawModeCopy(&ordering_table->org[3], &gHpSubtractiveDrawMode);
     }
 }
 
 // FUNCTION: HP.BIN:0x8005BABC
-void func_8005BABC(int mode)
+void HpConfigureViewports(int split_mode)
 {
-    switch (mode) {
+    switch (split_mode) {
     case 1:
-        D_8009A754.vx = D_80058E10 / 4;
-        D_8009A754.vy = D_80058E18 / 2;
-        D_8009A758 = D_80058E10 * 3 / 4;
-        D_8009A75A = D_80058E18 / 2;
-        D_8009A758 = 0;
-        D_8009A75A = 0;
-        D_8009A75C = D_80058E10 / 2;
-        D_8009A75E = D_80058E18;
-        (*(unsigned short *)&D_8009A760[0]) = D_80058E10 / 2;
-        ((short *)&D_8009A760[0])[1] = 0;
-        (*(DVECTOR *)&D_8009A760[1]).vx = D_80058E10 / 2;
-        (*(DVECTOR *)&D_8009A760[1]).vy = D_80058E18;
+        gHpViewCenter.vx = gScreenWidth / 4;
+        gHpViewCenter.vy = gScreenHeight / 2;
+        gHpFirstClipX = gScreenWidth * 3 / 4;
+        gHpFirstClipY = gScreenHeight / 2;
+        gHpFirstClipX = 0;
+        gHpFirstClipY = 0;
+        gHpViewWidth = gScreenWidth / 2;
+        gHpViewHeight = gScreenHeight;
+        (*(unsigned short *)&gHpPacketBuffers[0]) = gScreenWidth / 2;
+        ((short *)&gHpPacketBuffers[0])[1] = 0;
+        (*(DVECTOR *)&gHpPacketBuffers[1]).vx = gScreenWidth / 2;
+        (*(DVECTOR *)&gHpPacketBuffers[1]).vy = gScreenHeight;
         break;
     case 2:
-        D_8009A754.vx = D_80058E10 / 2;
-        D_8009A754.vy = D_80058E18 / 4;
-        D_8009A758 = D_80058E10 / 2;
-        D_8009A75A = D_80058E18 * 3 / 4;
-        D_8009A758 = 0;
-        D_8009A75A = 0;
-        D_8009A75C = D_80058E10;
-        D_8009A75E = D_80058E18 / 2;
-        (*(unsigned short *)&D_8009A760[0]) = 0;
-        ((short *)&D_8009A760[0])[1] = D_80058E18 / 2;
-        (*(DVECTOR *)&D_8009A760[1]).vx = D_80058E10;
-        (*(DVECTOR *)&D_8009A760[1]).vy = D_80058E18 / 2;
+        gHpViewCenter.vx = gScreenWidth / 2;
+        gHpViewCenter.vy = gScreenHeight / 4;
+        gHpFirstClipX = gScreenWidth / 2;
+        gHpFirstClipY = gScreenHeight * 3 / 4;
+        gHpFirstClipX = 0;
+        gHpFirstClipY = 0;
+        gHpViewWidth = gScreenWidth;
+        gHpViewHeight = gScreenHeight / 2;
+        (*(unsigned short *)&gHpPacketBuffers[0]) = 0;
+        ((short *)&gHpPacketBuffers[0])[1] = gScreenHeight / 2;
+        (*(DVECTOR *)&gHpPacketBuffers[1]).vx = gScreenWidth;
+        (*(DVECTOR *)&gHpPacketBuffers[1]).vy = gScreenHeight / 2;
         break;
     default:
-        D_8009A758 = 0;
-        D_8009A75A = 0;
-        D_8009A754.vx = D_80058E10 / 2;
-        D_8009A754.vy = D_80058E18 / 2;
-        D_8009A75C = D_80058E10;
-        D_8009A75E = D_80058E18;
+        gHpFirstClipX = 0;
+        gHpFirstClipY = 0;
+        gHpViewCenter.vx = gScreenWidth / 2;
+        gHpViewCenter.vy = gScreenHeight / 2;
+        gHpViewWidth = gScreenWidth;
+        gHpViewHeight = gScreenHeight;
         break;
     }
 }
 
 // FUNCTION: HP.BIN:0x8005D170
-void func_8005D170(int from, int to, int mode)
+void HpRenderGameplayFrame(int current_mode, int next_mode, int render_mode)
 {
     int results[2];
     int index;
     int offset;
-    GsOT **current;
+    GsOT **current_ordering_table;
     GsOT **initial;
     RECT *clip;
     int color_offset;
 
-    initial = &D_8009BA6C;
-    func_8005E9F0(*initial, D_8009B878, from, to);
-    results[0] = func_8005D338(*initial, 0, from, to, mode);
-    if (from == to) {
-        func_8007FFD4();
+    initial = &gHpActiveOrderingTable;
+    HpDrawPlayerHud(*initial, gHpPlayers, current_mode, next_mode);
+    results[0] = HpRenderPlayerView(*initial, 0, current_mode, next_mode, render_mode);
+    if (current_mode == next_mode) {
+        HpScrollCourseTexture();
     }
-    if (to == 3 && *(short *)(D_8009B878->unknown_0000 + 0x96) == 0) {
-        D_80099490 = 2;
+    if (next_mode == 3 && *(short *)(gHpPlayers->unknown_0000 + 0x96) == 0) {
+        gHpRunVSyncInterval = 2;
     }
-    VSync(D_80099490);
+    VSync(gHpRunVSyncInterval);
     index = 0;
-    current = &D_8009BA6C;
+    current_ordering_table = &gHpActiveOrderingTable;
     offset = 0;
     ResetGraph(1);
     GsSwapDispBuff();
     do {
-        GsSetOffset(*(short *)((unsigned char *)&D_8009A754.vx + offset),
-                    *(short *)((unsigned char *)&D_8009A754.vy + offset));
-        clip = (RECT *)&D_8009A758 + index;
+        GsSetOffset(*(short *)((unsigned char *)&gHpViewCenter.vx + offset),
+                    *(short *)((unsigned char *)&gHpViewCenter.vy + offset));
+        clip = (RECT *)&gHpFirstClipX + index;
         GsSetClip(clip);
         if (*(int *)((unsigned char *)results + offset) == -1) {
-            color_offset = D_8009A77C * 8;
-            GsSortClear((&D_80093770)[color_offset],
-                        (&D_80093771)[color_offset],
-                        (&D_80093772)[color_offset], D_8009BA6C);
+            color_offset = gHpCourseColorIndex * 8;
+            GsSortClear((&gHpCourseColors[0].clear.r)[color_offset],
+                        (&gHpCourseColors[0].clear.g)[color_offset],
+                        (&gHpCourseColors[0].clear.b)[color_offset], gHpActiveOrderingTable);
         } else {
-            func_8005D74C(*current, index, clip, 0, 0, 0);
+            HpAppendViewportTile(*current_ordering_table, index, clip, 0, 0, 0);
         }
-        DrawOTag((u_long *)(*current++)->org + 0x7ff);
+        DrawOTag((u_long *)(*current_ordering_table++)->org + 0x7ff);
         offset += 4;
         index++;
     } while (index < 1);
-    func_80016748();
-    func_80016AEC();
+    ProcessVoiceQueue();
+    FlushSoundQueue();
 }
 
 // FUNCTION: HP.BIN:0x8005D338
-int func_8005D338(GsOT *ot, int index, int from, int to, int mode)
+int HpRenderPlayerView(GsOT *ordering_table, int view_index, int current_mode, int next_mode, int render_mode)
 {
-    HpCleanupResource *resource;
+    HpCleanupResource *cleanup_resource;
     short *state;
     unsigned char *view;
     int current;
     int active;
-    int different;
-    int result;
+    int mode_changed;
+    int resolved_mode;
     int distance;
-    int i;
+    int loop_index;
     HpCleanupResource **entry;
-    HpCleanupResource *other;
+    HpCleanupResource *other_cleanup_resource;
 
-    resource = (&D_8009B878)[index];
-    state = *(short **)(resource->unknown_0000 + 0x6d8);
+    cleanup_resource = (&gHpPlayers)[view_index];
+    state = *(short **)(cleanup_resource->unknown_0000 + 0x6d8);
     current = state[0];
-    active = *(int *)(resource->unknown_0000 + 0x738);
-    different = -(from != to);
-    view = resource->unknown_0000 + 0x28;
-    func_8005E808(ot, resource);
-    if (from == to && from != 3) {
-        i = 0;
-        if (*(short *)(resource->unknown_0000 + 0x5266) == 0) {
-            if (((*(unsigned int *)(resource->unknown_0000 + 0x80) ^
-                  *(unsigned int *)(resource->unknown_0000 + 0xd8)) &
-                 *(unsigned int *)(resource->unknown_0000 + 0x80) & D_80099454) != 0) {
-                if (from == 0 && (unsigned int)(current - 3) >= 2) {
-                    i = -(active == 0);
+    active = *(int *)(cleanup_resource->unknown_0000 + 0x738);
+    mode_changed = -(current_mode != next_mode);
+    view = cleanup_resource->unknown_0000 + 0x28;
+    func_8005E808(ordering_table, cleanup_resource);
+    if (current_mode == next_mode && current_mode != 3) {
+        loop_index = 0;
+        if (*(short *)(cleanup_resource->unknown_0000 + 0x5266) == 0) {
+            if (((*(unsigned int *)(cleanup_resource->unknown_0000 + 0x80) ^
+                  *(unsigned int *)(cleanup_resource->unknown_0000 + 0xd8)) &
+                 *(unsigned int *)(cleanup_resource->unknown_0000 + 0x80) & gHpTriangleMask) != 0) {
+                if (current_mode == 0 && (unsigned int)(current - 3) >= 2) {
+                    loop_index = -(active == 0);
                 }
-            } else if (from == 5) {
-                if (current == 1) i = -1;
-            } else if (*(short *)(resource->unknown_0000 + 0x5268) != 0) {
-                if (state[2] != current && active == 0) i = -1;
+            } else if (current_mode == 5) {
+                if (current == 1) loop_index = -1;
+            } else if (*(short *)(cleanup_resource->unknown_0000 + 0x5268) != 0) {
+                if (state[2] != current && active == 0) loop_index = -1;
             } else if (active != 0) {
-                if (*(int *)(resource->unknown_0000 + 0x73c) == 0) {
+                if (*(int *)(cleanup_resource->unknown_0000 + 0x73c) == 0) {
                     state[2] = current;
-                    if (current == 1) i = -1;
+                    if (current == 1) loop_index = -1;
                 }
-            } else if (*(int *)(resource->unknown_0000 + 0x73c) != 0 && state[2] != current) {
-                i = -1;
+            } else if (*(int *)(cleanup_resource->unknown_0000 + 0x73c) != 0 && state[2] != current) {
+                loop_index = -1;
             }
-        } else if (*(short *)(resource->unknown_0000 + 0x5268) == 0) {
+        } else if (*(short *)(cleanup_resource->unknown_0000 + 0x5268) == 0) {
             state[2] = current;
-            if (current == 1) i = -1;
+            if (current == 1) loop_index = -1;
         }
-        if (i == -1 && *(short *)(*(unsigned char **)((unsigned char *)resource + 0x5280) + 0x64) < 0) {
-            func_8005FB98(resource);
+        if (loop_index == -1 && *(short *)(*(unsigned char **)((unsigned char *)cleanup_resource + 0x5280) + 0x64) < 0) {
+            HpResetViewTimer(cleanup_resource);
             current = state[0];
-            func_8005FC04(resource, current);
+            HpSetCameraState(cleanup_resource, current);
         }
     }
-    func_80061080(resource, different);
-    func_8005D8B0(ot, state, view + 4, 3, *(int *)(state + 0xd2));
-    GsScaleScreen(&D_80099470);
-    result = func_8005D80C(*(short *)((unsigned char *)D_8009BABC + 0x14), *(short *)(view + 0x14));
-    if (result == -1) {
+    func_80061080(cleanup_resource, mode_changed);
+    HpDrawScene(ordering_table, state, view + 4, 3, *(int *)(state + 0xd2));
+    GsScaleScreen(&gHpScreenScale);
+    resolved_mode = HpResolvePlayerMode(*(short *)((unsigned char *)gHpSelection + 0x14), *(short *)(view + 0x14));
+    if (resolved_mode == -1) {
         distance = 150;
-        if (to != 3) distance = -1;
-        func_80078778(ot, (void *)(D_8009336C * 4 + 0x1f800000), distance);
+        if (next_mode != 3) distance = -1;
+        func_80078778(ordering_table, (void *)(gHpScratchOffset * 4 + 0x1f800000), distance);
     }
-    if (D_8009A7B8 != 0) {
+    if (gHpPlayerViewFlags != 0) {
         if (current != 3 && current != 5) {
-            func_80079450(ot,
+            func_80079450(ordering_table,
                 *(int *)(view + 0x5c) - *(int *)(view + 0xb4),
                 *(int *)(view + 0x60) - *(int *)(view + 0xb8),
                 *(int *)(view + 0x64) - *(int *)(view + 0xbc),
-                1, (void *)(D_8009336C * 4 + 0x1f800000), from != to);
+                1, (void *)(gHpScratchOffset * 4 + 0x1f800000), current_mode != next_mode);
         } else {
-            func_80079450(ot, 0, 0, 0, 1, (void *)(D_8009336C * 4 + 0x1f800000), 0);
+            func_80079450(ordering_table, 0, 0, 0, 1, (void *)(gHpScratchOffset * 4 + 0x1f800000), 0);
         }
     }
-    i = 0;
-    entry = &D_8009B878;
+    loop_index = 0;
+    entry = &gHpPlayers;
     do {
-        other = *entry;
-        if (*(int *)(other->unknown_0000 + 0xd68) != 0) {
-            if (i == index) {
+        other_cleanup_resource = *entry;
+        if (*(int *)(other_cleanup_resource->unknown_0000 + 0xd68) != 0) {
+            if (loop_index == view_index) {
                 if (current != 1 || state[4] >= 0 || active != 0 ||
-                    *(short *)(resource->unknown_0000 + 0x5266) == 3) {
-                    *(int *)(other->unknown_0000 + 0x1a0) = 0;
-                    *(int *)(other->unknown_0000 + 0x1a4) = 0;
-                    *(int *)(other->unknown_0000 + 0x1a8) = 0;
+                    *(short *)(cleanup_resource->unknown_0000 + 0x5266) == 3) {
+                    *(int *)(other_cleanup_resource->unknown_0000 + 0x1a0) = 0;
+                    *(int *)(other_cleanup_resource->unknown_0000 + 0x1a4) = 0;
+                    *(int *)(other_cleanup_resource->unknown_0000 + 0x1a8) = 0;
                 } else goto next;
-            } else if (mode != 0) {
-                *(int *)(other->unknown_0000 + 0x1a0) = *(int *)(other->unknown_0000 + 0x2c) - *(int *)(view + 4);
-                *(int *)(other->unknown_0000 + 0x1a4) = *(int *)(other->unknown_0000 + 0x30) - *(int *)(view + 8);
-                *(int *)(other->unknown_0000 + 0x1a8) = *(int *)(other->unknown_0000 + 0x34) - *(int *)(view + 12);
+            } else if (render_mode != 0) {
+                *(int *)(other_cleanup_resource->unknown_0000 + 0x1a0) = *(int *)(other_cleanup_resource->unknown_0000 + 0x2c) - *(int *)(view + 4);
+                *(int *)(other_cleanup_resource->unknown_0000 + 0x1a4) = *(int *)(other_cleanup_resource->unknown_0000 + 0x30) - *(int *)(view + 8);
+                *(int *)(other_cleanup_resource->unknown_0000 + 0x1a8) = *(int *)(other_cleanup_resource->unknown_0000 + 0x34) - *(int *)(view + 12);
             } else goto next;
-            func_8005E0CC(ot, other, i);
-            *(int *)(other->unknown_0000 + 0x1a0) = 0;
-            *(int *)(other->unknown_0000 + 0x1a4) = 0;
-            *(int *)(other->unknown_0000 + 0x1a8) = 0;
+            HpDrawPlayerObjects(ordering_table, other_cleanup_resource, loop_index);
+            *(int *)(other_cleanup_resource->unknown_0000 + 0x1a0) = 0;
+            *(int *)(other_cleanup_resource->unknown_0000 + 0x1a4) = 0;
+            *(int *)(other_cleanup_resource->unknown_0000 + 0x1a8) = 0;
         }
 next:
-        i++;
+        loop_index++;
         entry++;
-    } while (i < 1);
-    func_8005E440(ot, resource);
-    return result;
+    } while (loop_index < 1);
+    HpDrawPlayerEffects(ordering_table, cleanup_resource);
+    return resolved_mode;
 }
 
 // FUNCTION: HP.BIN:0x8005D74C
-void func_8005D74C(GsOT *ot, int player, RECT *clip,
+void HpAppendViewportTile(GsOT *ordering_table, int player_index, RECT *clip,
                    unsigned char red, unsigned char green, unsigned char blue)
 {
-    TILE *tile = (TILE *)D_80058ACC;
+    TILE *tile = (TILE *)gPacketCursor;
 
     ((GsOT_TAG *)tile)->num = 3;
     tile->code = 0x60;
@@ -3023,58 +3250,58 @@ void func_8005D74C(GsOT *ot, int player, RECT *clip,
     tile->y0 = -clip->h / 2;
     tile->w = clip->w;
     tile->h = clip->h;
-    ((GsOT_TAG *)tile)->p = ot->org[0x7FF].p;
-    ot->org[0x7FF].p = (unsigned long)tile;
-    D_80058ACC = (PACKET *)(tile + 1);
+    ((GsOT_TAG *)tile)->p = ordering_table->org[0x7FF].p;
+    ordering_table->org[0x7FF].p = (unsigned long)tile;
+    gPacketCursor = (PACKET *)(tile + 1);
 }
 
 // FUNCTION: HP.BIN:0x8005D80C
-int func_8005D80C(int mode, int player_mode)
+int HpResolvePlayerMode(int course_id, int player_mode)
 {
-    int result = -1;
+    int resolved_mode = -1;
 
-    switch (mode) {
+    switch (course_id) {
     case 0:
-        if ((unsigned int)(player_mode - 0x71) < 0x11) result = 0;
+        if ((unsigned int)(player_mode - 0x71) < 0x11) resolved_mode = 0;
         break;
     case 7:
-        if ((unsigned int)(player_mode - 0x30) < 5) result = 0;
+        if ((unsigned int)(player_mode - 0x30) < 5) resolved_mode = 0;
         break;
     case 8:
-        if ((unsigned int)(player_mode - 100) < 6) result = 0;
+        if ((unsigned int)(player_mode - 100) < 6) resolved_mode = 0;
         break;
     case 9:
         if ((unsigned int)(player_mode - 4) < 0x30 ||
             (unsigned int)(player_mode - 0x39) < 0x10 ||
-            (unsigned int)(player_mode - 0x50) < 0x73) result = 0;
+            (unsigned int)(player_mode - 0x50) < 0x73) resolved_mode = 0;
         break;
     }
-    return result;
+    return resolved_mode;
 }
 
 // FUNCTION: HP.BIN:0x8005D8B0
-void func_8005D8B0(GsOT *ot, short *state, void *position, int mode, int data)
+void HpDrawScene(GsOT *ordering_table, short *view_state, void *position, int near_depth, int scene_entry_index)
 {
     int related;
-    int index;
+    int related_index;
     int empty = -1;
 
-    D_8009A768 = 0;
-    for (index = 19; index >= 0; index--) {
-        ((int *)D_8009A76C)[index] = empty;
+    gHpSceneDrawCount = 0;
+    for (related_index = 19; related_index >= 0; related_index--) {
+        ((int *)gHpRunWorkspace)[related_index] = empty;
     }
-    index = 0;
-    GsSetLightMatrix(&D_80058E20);
-    D_8009A7D0 = -1;
+    related_index = 0;
+    GsSetLightMatrix(&gIdentityMatrix);
+    gHpHighlightedSceneIndex = -1;
     do {
-        related = D_8009B858[(int)data].related[index];
+        related = gHpRenderEntries[(int)scene_entry_index].related[related_index];
         if (related >= 0) {
-            func_8005DA00(ot, state, position, related, -1, 0, 1, 0, 0);
+            func_8005DA00(ordering_table, view_state, position, related, -1, 0, 1, 0, 0);
         }
-        index++;
-    } while (index < 3);
-    D_8009A7D0 = (int)data;
-    func_8005DA00(ot, state, position, (int)data, -1, 0, D_8009BAC4, mode, 2);
+        related_index++;
+    } while (related_index < 3);
+    gHpHighlightedSceneIndex = (int)scene_entry_index;
+    func_8005DA00(ordering_table, view_state, position, (int)scene_entry_index, -1, 0, gHpSceneDepthLimit, near_depth, 2);
 }
 
 // FUNCTION: HP.BIN:0x8005DA00
@@ -3082,7 +3309,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
                    int index, int previous, int depth, int limit,
                    int near_depth, int attribute_depth)
 {
-    BpSceneModelView *entry = (BpSceneModelView *)D_8009B858 + index;
+    BpSceneModelView *entry = (BpSceneModelView *)gHpRenderEntries + index;
     int visit;
     int shift = 3;
     int found;
@@ -3090,17 +3317,17 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
     VECTOR direction;
     unsigned int secondary_mode;
     int near_object;
-    int mode = D_8009BABC[10];
+    int mode = gHpSelection[10];
     unsigned int attributes, special_attributes;
     GsDOBJ2 *object;
     u_long *scratch;
     int related;
 
-    for (found = 0; found < D_8009A768; found++) {
-        if (D_8009A76C[found] == index) break;
+    for (found = 0; found < gHpSceneDrawCount; found++) {
+        if (gHpRunWorkspace[found] == index) break;
     }
 
-    visit = found == D_8009A768;
+    visit = found == gHpSceneDrawCount;
     if (visit && depth < limit) {
         entry->objects[0].object->coord2->coord.t[0] -= ((int *)position)[0];
         entry->objects[0].object->coord2->coord.t[1] -= ((int *)position)[1];
@@ -3118,24 +3345,24 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
                 ApplyMatrixLV(&camera->rotation, &direction, &direction);
                 PopMatrix();
             }
-            near_object = func_8005E580(0, &entry->objects[0].object->coord2->coord, &direction);
+            near_object = HpTestViewPlane(0, &entry->objects[0].object->coord2->coord, &direction);
         }
         if (near_object != 0 || depth <= near_depth) {
-            visit = D_8009A768;
-            D_8009A768++;
-            D_8009A76C[visit] = index;
+            visit = gHpSceneDrawCount;
+            gHpSceneDrawCount++;
+            gHpRunWorkspace[visit] = index;
             if (depth < 2) {
-                GsScaleScreen(&D_80099470);
-                shift += D_80093368;
+                GsScaleScreen(&gHpScreenScale);
+                shift += gHpObjectDepthShift;
             } else {
                 GsScaleScreen(&D_80099478);
             }
             GsGetLs(entry->objects[0].object->coord2, &matrix);
             GsSetLsMatrix(&matrix);
-            special_attributes = (D_8009BC68 != 0) << 3;
+            special_attributes = (gHpSpecialAttributesEnabled != 0) << 3;
             attributes = special_attributes;
             if (depth <= attribute_depth) {
-                if (index == D_8009A7D0) special_attributes |= 0x400;
+                if (index == gHpHighlightedSceneIndex) special_attributes |= 0x400;
                 else special_attributes |= 0x200;
                 attributes |= 0x200;
             }
@@ -3143,7 +3370,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
             near_object = depth < 2;
             secondary_mode = near_object;
 
-            scratch = (u_long *)0x1F800000 + D_8009336C;
+            scratch = (u_long *)0x1F800000 + gHpScratchOffset;
             do {
                 object = entry->objects[1].object;
             } while (0);
@@ -3154,7 +3381,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
                 ot->org -= 8;
             }
 
-            scratch = (u_long *)0x1F800000 + D_8009336C;
+            scratch = (u_long *)0x1F800000 + gHpScratchOffset;
             object = entry->objects[2].object;
             if (object) {
                 object->attribute = attributes;
@@ -3166,7 +3393,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
                 ot->org -= 48;
             }
 
-            scratch = (u_long *)0x1F800000 + D_8009336C;
+            scratch = (u_long *)0x1F800000 + gHpScratchOffset;
             object = entry->objects[3].object;
             if (object) {
                 object->attribute = attributes;
@@ -3178,7 +3405,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
                 ot->org -= 8;
             }
 
-            scratch = (u_long *)0x1F800000 + D_8009336C;
+            scratch = (u_long *)0x1F800000 + gHpScratchOffset;
             object = entry->objects[4].object;
             if (object) {
                 object->attribute = special_attributes;
@@ -3190,7 +3417,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
                 ot->org -= 32;
             }
 
-            scratch = (u_long *)0x1F800000 + D_8009336C;
+            scratch = (u_long *)0x1F800000 + gHpScratchOffset;
             object = entry->objects[5].object;
             if (object) {
                 object->attribute = attributes;
@@ -3202,7 +3429,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
                 ot->org -= 8;
             }
 
-            scratch = (u_long *)0x1F800000 + D_8009336C;
+            scratch = (u_long *)0x1F800000 + gHpScratchOffset;
             object = entry->objects[0].object;
             if (object) {
                 object->attribute = special_attributes;
@@ -3214,7 +3441,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
                 ot->org -= 24;
             }
 
-            func_8005E308(ot, (void *)shift, mode, index);
+            HpDrawCourseEffects(ot, (void *)shift, mode, index);
         }
         entry->objects[0].object->coord2->coord.t[0] += ((int *)position)[0];
         entry->objects[0].object->coord2->coord.t[1] += ((int *)position)[1];
@@ -3224,7 +3451,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
     if (depth < limit - 1) {
         for (found = 0; found < 3; found++) {
             related = entry->linked_entries[found];
-            if (related != previous && related != -1 && D_8009A768 < 20) {
+            if (related != previous && related != -1 && gHpSceneDrawCount < 20) {
                 if (entry->linked_entries[2] == -1)
                     func_8005DA00(ot, state, position, related, index, depth + 1,
                                   limit, near_depth, attribute_depth);
@@ -3237,7 +3464,7 @@ void func_8005DA00(GsOT *ot, short *state, void *position,
 }
 
 // FUNCTION: HP.BIN:0x8005E0CC
-void func_8005E0CC(GsOT *ot, HpCleanupResource *resource, int index)
+void HpDrawPlayerObjects(GsOT *ordering_table, HpCleanupResource *cleanup_resource, int scale_index)
 {
     MATRIX local_screen;
     MATRIX local_world;
@@ -3245,136 +3472,136 @@ void func_8005E0CC(GsOT *ot, HpCleanupResource *resource, int index)
     VECTOR scale;
     VECTOR scale_temp;
     SVECTOR unused_rotation;
-    int count;
+    int object_count;
     GsDOBJ3 *objects;
     int forward;
-    int shift;
-    int i;
+    int depth_shift;
+    int object_index;
     int offset;
-    GsDOBJ3 *object;
+    GsDOBJ3 *model_object;
     int reverse_index;
     int value;
 
-    count = *(int *)(resource->unknown_0000 + 0x1e8);
-    objects = *(GsDOBJ3 **)(resource->unknown_0000 + 0x1e4);
-    forward = *(short *)(resource->unknown_0000 + 0xcf8);
-    saved_matrix = *(MATRIX *)(resource->unknown_0000 + 0x18c);
-    shift = D_80093368 + 3;
+    object_count = *(int *)(cleanup_resource->unknown_0000 + 0x1e8);
+    objects = *(GsDOBJ3 **)(cleanup_resource->unknown_0000 + 0x1e4);
+    forward = *(short *)(cleanup_resource->unknown_0000 + 0xcf8);
+    saved_matrix = *(MATRIX *)(cleanup_resource->unknown_0000 + 0x18c);
+    depth_shift = gHpObjectDepthShift + 3;
     memset((unsigned char *)&scale_temp, 0, sizeof(scale_temp));
-    scale_temp.vx = D_80099480[index];
-    i = 0;
-    scale_temp.vy = D_80099480[index];
-    scale_temp.vz = D_80099480[index];
+    scale_temp.vx = gHpObjectScales[scale_index];
+    object_index = 0;
+    scale_temp.vy = gHpObjectScales[scale_index];
+    scale_temp.vz = gHpObjectScales[scale_index];
     scale = scale_temp;
-    ScaleMatrix((MATRIX *)(resource->unknown_0000 + 0x18c), &scale);
-    func_8005E6AC(resource);
-    if (count > 0) {
+    ScaleMatrix((MATRIX *)(cleanup_resource->unknown_0000 + 0x18c), &scale);
+    HpUpdateObjectAttributes(cleanup_resource);
+    if (object_count > 0) {
         offset = 0;
         do {
-            object = (GsDOBJ3 *)((unsigned char *)objects + offset);
+            model_object = (GsDOBJ3 *)((unsigned char *)objects + offset);
             if (forward == 0) {
-                reverse_index = count - 1;
-                reverse_index -= i;
+                reverse_index = object_count - 1;
+                reverse_index -= object_index;
                 value = reverse_index * 24;
-                object = (GsDOBJ3 *)((unsigned char *)objects + value);
+                model_object = (GsDOBJ3 *)((unsigned char *)objects + value);
             }
-            reverse_index = object->id;
+            reverse_index = model_object->id;
             value = -1;
-            if (reverse_index != value && object->pmd != 0) {
-                object->attribute = 0;
-                GsGetLws(object->coord2, &local_world, &local_screen);
+            if (reverse_index != value && model_object->pmd != 0) {
+                model_object->attribute = 0;
+                GsGetLws(model_object->coord2, &local_world, &local_screen);
                 GsSetLsMatrix(&local_screen);
-                GsSortObject3(object, ot, shift);
+                GsSortObject3(model_object, ordering_table, depth_shift);
             }
-            i++;
+            object_index++;
             offset += sizeof(GsDOBJ3);
-        } while (i < count);
+        } while (object_index < object_count);
     }
-    GsGetLs((GsCOORDINATE2 *)(resource->unknown_0000 + 0x188), &local_screen);
+    GsGetLs((GsCOORDINATE2 *)(cleanup_resource->unknown_0000 + 0x188), &local_screen);
     GsSetLsMatrix(&local_screen);
-    ot->org += 4;
-    func_8006A9B4(ot, resource, shift);
-    ot->org -= 4;
-    *(MATRIX *)(resource->unknown_0000 + 0x18c) = saved_matrix;
+    ordering_table->org += 4;
+    HpDrawSurfaceMarker(ordering_table, cleanup_resource, depth_shift);
+    ordering_table->org -= 4;
+    *(MATRIX *)(cleanup_resource->unknown_0000 + 0x18c) = saved_matrix;
 }
 
 // FUNCTION: HP.BIN:0x8005E308
-void func_8005E308(GsOT *ot, void *position, int kind, int value)
+void HpDrawCourseEffects(GsOT *ordering_table, void *position, int kind, int effect_variant)
 {
     int offset = 0;
 
     do {
-        if (kind == *(short *)((char *)D_80091860 + offset) &&
-            value == *(short *)((char *)D_80091862 + offset)) {
+        if (kind == *(short *)((char *)gHpEffectCourseIds + offset) &&
+            effect_variant == *(short *)((char *)(&gHpEffectCourseIds[0].value) + offset)) {
             switch (kind) {
             case 2:
-                D_80058ACC = func_8007EAA0(ot, (short)D_80093994,
-                                          D_80058ACC, position);
+                gPacketCursor = HpDrawCourseQuad(ordering_table, (short)gHpCourseEffectIndex,
+                                          gPacketCursor, position);
                 break;
             case 7:
-                func_800807A4();
+                HpScrollUpperTexture();
                 break;
             case 9:
-                func_80080890();
+                HpScrollLowerTexture();
                 break;
             }
         }
         offset += 4;
     } while (offset < 16);
 
-    if (kind == 9 && ((unsigned int)(value - 142) < 3 ||
-                      (unsigned int)(value - 180) < 5)) {
-        func_80080950(D_8009BA8C);
+    if (kind == 9 && ((unsigned int)(effect_variant - 142) < 3 ||
+                      (unsigned int)(effect_variant - 180) < 5)) {
+        HpCycleTextureFrames(gHpCourseTextureData);
     }
 }
 
 // FUNCTION: HP.BIN:0x8005E440
-void func_8005E440(GsOT *ot, HpCleanupResource *player)
+void HpDrawPlayerEffects(GsOT *ordering_table, HpCleanupResource *player)
 {
     int offset = 0;
     int kind = -1;
     int flags = 0;
-    int shift = D_80093368 + 3;
+    int depth_shift = gHpObjectDepthShift + 3;
     HpMotion *motion = (HpMotion *)((unsigned char *)player + 0x28);
-    int mode = motion->mode;
+    int effect_mode = motion->mode;
     int *position = &motion->x;
 
-    switch (D_8009BABC[10]) {
+    switch (gHpSelection[10]) {
     case 3:
-        if ((unsigned int)(mode - 99) < 12) {
+        if ((unsigned int)(effect_mode - 99) < 12) {
             kind = 0;
         } else {
             offset = 8;
-            if (mode < 148) break;
+            if (effect_mode < 148) break;
             kind = 1;
         }
         flags = -1;
         offset = 8;
         break;
     case 4:
-        if (mode == 83) {
+        if (effect_mode == 83) {
             kind = 0;
             flags = -1;
             offset = 48;
         }
         break;
     }
-    if ((unsigned int)(*(int *)(D_8009BABC + 12) - 1) < 2 && kind >= 0) {
-        ot->org += offset;
-        func_80080544(ot, kind, (short)flags >> 15, (short)D_80093994,
-                      position, shift, (void *)(D_8009336C * 4 + 0x1F800000));
-        ot->org -= offset;
+    if ((unsigned int)(*(int *)(gHpSelection + 12) - 1) < 2 && kind >= 0) {
+        ordering_table->org += offset;
+        HpDrawEffectObject(ordering_table, kind, (short)flags >> 15, (short)gHpCourseEffectIndex,
+                      position, depth_shift, (void *)(gHpScratchOffset * 4 + 0x1F800000));
+        ordering_table->org -= offset;
     }
 }
 
 // FUNCTION: HP.BIN:0x8005E580
-int func_8005E580(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
+int HpTestViewPlane(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
 {
     int x, y, z;
     VECTOR difference;
-    int dx, dy, dz;
-    int nx, ny, nz;
-    int offset, first, second;
+    int delta_x, delta_y, delta_z;
+    int normal_x, normal_y, normal_z;
+    int offset, first_plane_distance, second_plane_distance;
 
     if (origin) {
         x = origin->vx;
@@ -3385,159 +3612,159 @@ int func_8005E580(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
         y = 0;
         z = 0;
     }
-    nx = normal->vx;
-    ny = normal->vy;
-    nz = normal->vz;
-    dx = x - nx;
-    dy = y - ny;
-    dz = z - nz;
-    offset = -(dx * nx + dy * ny + dz * nz);
-    first = x * nx + y * ny + z * nz + offset;
-    second = matrix->t[0] * nx + matrix->t[1] * ny + matrix->t[2] * nz + offset;
-    difference.vx = dx;
-    difference.vy = dy;
-    difference.vz = dz;
-    if ((first > 0 && second >= 0) || (first < 0 && second <= 0)) {
+    normal_x = normal->vx;
+    normal_y = normal->vy;
+    normal_z = normal->vz;
+    delta_x = x - normal_x;
+    delta_y = y - normal_y;
+    delta_z = z - normal_z;
+    offset = -(delta_x * normal_x + delta_y * normal_y + delta_z * normal_z);
+    first_plane_distance = x * normal_x + y * normal_y + z * normal_z + offset;
+    second_plane_distance = matrix->t[0] * normal_x + matrix->t[1] * normal_y + matrix->t[2] * normal_z + offset;
+    difference.vx = delta_x;
+    difference.vy = delta_y;
+    difference.vz = delta_z;
+    if ((first_plane_distance > 0 && second_plane_distance >= 0) || (first_plane_distance < 0 && second_plane_distance <= 0)) {
         return -1;
     }
     return 0;
 }
 
 // FUNCTION: HP.BIN:0x8005E6AC
-void func_8005E6AC(HpCleanupResource *resource)
+void HpUpdateObjectAttributes(HpCleanupResource *cleanup_resource)
 {
-    GsDOBJ3 *object;
-    int count;
-    int i;
-    int unused[2];
+    GsDOBJ3 *model_object;
+    int object_count;
+    int object_index;
+    int unused_storage[2];
     GsCOORDINATE2 *coordinate;
 
-    object = *(GsDOBJ3 **)(resource->unknown_0000 + 0x1e4);
-    count = *(int *)(resource->unknown_0000 + 0x1e8);
-    i = 0;
-    *(int *)(resource->unknown_0000 + 0x188) = 0;
-    *(int *)(resource->unknown_0000 + 0xd04) = 0;
-    if (count > 0) {
+    model_object = *(GsDOBJ3 **)(cleanup_resource->unknown_0000 + 0x1e4);
+    object_count = *(int *)(cleanup_resource->unknown_0000 + 0x1e8);
+    object_index = 0;
+    *(int *)(cleanup_resource->unknown_0000 + 0x188) = 0;
+    *(int *)(cleanup_resource->unknown_0000 + 0xd04) = 0;
+    if (object_count > 0) {
         do {
-            coordinate = object->coord2;
+            coordinate = model_object->coord2;
             coordinate->flg = 0;
-            object++;
-            i++;
-        } while (i < count);
+            model_object++;
+            object_index++;
+        } while (object_index < object_count);
     }
 }
 
 // FUNCTION: HP.BIN:0x8005E6EC
-void func_8005E6EC(HpCleanupResource *resource, int index)
+void HpUpdatePlayerSound(HpCleanupResource *cleanup_resource, int sound_distance)
 {
     int flags;
     int mode;
-    int value;
+    int boost_enabled;
     int direction;
     short angle;
 
-    mode = *(short *)(resource->unknown_0000 + 0x72e);
-    value = *(int *)(resource->unknown_0000 + 0x724);
-    flags = -(unsigned int)(*(short *)(resource->unknown_0000 + 0x96) == 0);
-    direction = ratan2(-*(int *)(resource->unknown_0000 + 0x5248),
-                       -*(int *)(resource->unknown_0000 + 0x5250));
-    direction -= *(short *)(resource->unknown_0000 + 0x1da);
+    mode = *(short *)(cleanup_resource->unknown_0000 + 0x72e);
+    boost_enabled = *(int *)(cleanup_resource->unknown_0000 + 0x724);
+    flags = -(unsigned int)(*(short *)(cleanup_resource->unknown_0000 + 0x96) == 0);
+    direction = ratan2(-*(int *)(cleanup_resource->unknown_0000 + 0x5248),
+                       -*(int *)(cleanup_resource->unknown_0000 + 0x5250));
+    direction -= *(short *)(cleanup_resource->unknown_0000 + 0x1da);
     direction = direction << 20 >> 20;
-    switch (D_8009BABC[10]) {
+    switch (gHpSelection[10]) {
     case 3:
     case 5:
     case 9:
-        if (*(int *)(resource->unknown_0000 + 0x148) == -1 && flags == -1) {
+        if (*(int *)(cleanup_resource->unknown_0000 + 0x148) == -1 && flags == -1) {
             mode = 4;
         }
         break;
     }
-    if ((unsigned int)(**(unsigned short **)(resource->unknown_0000 + 0x6d8) - 3) < 2) {
+    if ((unsigned int)(**(unsigned short **)(cleanup_resource->unknown_0000 + 0x6d8) - 3) < 2) {
         flags = 0;
     }
     angle = direction;
-    func_8007D964(index, angle, flags, mode, value);
+    func_8007D964(sound_distance, angle, flags, mode, boost_enabled);
 }
 
 // FUNCTION: HP.BIN:0x8005E9F0
-void func_8005E9F0(GsOT *ot, HpCleanupResource *resource, int from, int to)
+void HpDrawPlayerHud(GsOT *ordering_table, HpCleanupResource *cleanup_resource, int current_mode, int next_mode)
 {
-    int different = -(from != to);
+    int mode_changed = -(current_mode != next_mode);
 
-    func_8006B950(ot, resource->unknown_0000 + 0x7c8, different);
-    func_8006B9E4(ot, 1, resource->unknown_0000 + 0x7e0, different, 0);
-    func_8006BA34(ot, resource->unknown_0000 + 0x7ec, different);
-    if (to != 3) {
-        if (*(int *)(resource->unknown_0000 + 0x800) >= 0) {
-            func_8006A874(ot, *(int *)(resource->unknown_0000 + 0x800), 0, 0);
+    HpDrawAnimatedBanner(ordering_table, cleanup_resource->unknown_0000 + 0x7c8, mode_changed);
+    func_8006B9E4(ordering_table, 1, cleanup_resource->unknown_0000 + 0x7e0, mode_changed, 0);
+    HpDrawMenuTransition(ordering_table, cleanup_resource->unknown_0000 + 0x7ec, mode_changed);
+    if (next_mode != 3) {
+        if (*(int *)(cleanup_resource->unknown_0000 + 0x800) >= 0) {
+            HpDrawThreeDigits(ordering_table, *(int *)(cleanup_resource->unknown_0000 + 0x800), 0, 0);
         }
-    } else if (D_80099484 < 8) {
-        if (D_80099484 >= 6) {
-            func_8006A8CC(ot, different);
+    } else if (gHpGameplayMode < 8) {
+        if (gHpGameplayMode >= 6) {
+            HpDrawConditionalHudIcon(ordering_table, mode_changed);
         }
     }
 }
 
 // FUNCTION: HP.BIN:0x8005EACC
-void func_8005EACC(void)
+void HpInitializeCourseHeading(void)
 {
     int order[3][1];
-    int i, j, k;
+    int player_index, other_player_index, related_index;
     int mode;
     HpOrderScratch scratch;
     int node;
     int direction;
-    HpRenderEntry *start;
+    HpRenderEntry *start_render_entry;
 
-    mode = D_8009BABC[10];
-    for (i = 0; i < 1; i++) {
-        order[0][i] = *(short *)((&D_8009B878)[i]->unknown_0000 + 0x94);
-        order[1][i] = i + 1;
-        order[2][i] = func_8007D384(mode, *(short *)((&D_8009B878)[i]->unknown_0000 + 0x94));
+    mode = gHpSelection[10];
+    for (player_index = 0; player_index < 1; player_index++) {
+        order[0][player_index] = *(short *)((&gHpPlayers)[player_index]->unknown_0000 + 0x94);
+        order[1][player_index] = player_index + 1;
+        order[2][player_index] = HpScaleCourseProgress(mode, *(short *)((&gHpPlayers)[player_index]->unknown_0000 + 0x94));
     }
 
-    for (i = 0; i < 1; i++) {
-        for (j = 0; j < 1; j++) {
-            if (i != j) {
-                if (order[2][i] < order[2][j]) {
-                    int temporary = order[1][i];
-                    if (temporary < order[1][j]) {
-                        order[1][i] = order[1][j];
-                        order[1][j] = temporary;
+    for (player_index = 0; player_index < 1; player_index++) {
+        for (other_player_index = 0; other_player_index < 1; other_player_index++) {
+            if (player_index != other_player_index) {
+                if (order[2][player_index] < order[2][other_player_index]) {
+                    int temporary = order[1][player_index];
+                    if (temporary < order[1][other_player_index]) {
+                        order[1][player_index] = order[1][other_player_index];
+                        order[1][other_player_index] = temporary;
                     }
                 } else {
-                    node = order[0][i];
-                    if (node == order[0][j]) {
-                        start = D_8009B858 + node;
-                        for (k = 0; k < 3; k++) {
-                            if (node < start->related[k]) {
-                                node = start->related[k];
+                    node = order[0][player_index];
+                    if (node == order[0][other_player_index]) {
+                        start_render_entry = gHpRenderEntries + node;
+                        for (related_index = 0; related_index < 3; related_index++) {
+                            if (node < start_render_entry->related[related_index]) {
+                                node = start_render_entry->related[related_index];
                             }
                         }
-                        scratch.entry = D_8009B858 + node;
-                        direction = ratan2(*(int *)(((&D_8009B878)[j])->unknown_0000 + 0x84) -
-                                      *(int *)(((&D_8009B878)[i])->unknown_0000 + 0x84),
-                                      *(int *)(((&D_8009B878)[j])->unknown_0000 + 0x8c) -
-                                      *(int *)(((&D_8009B878)[i])->unknown_0000 + 0x8c));
+                        scratch.entry = gHpRenderEntries + node;
+                        direction = ratan2(*(int *)(((&gHpPlayers)[other_player_index])->unknown_0000 + 0x84) -
+                                      *(int *)(((&gHpPlayers)[player_index])->unknown_0000 + 0x84),
+                                      *(int *)(((&gHpPlayers)[other_player_index])->unknown_0000 + 0x8c) -
+                                      *(int *)(((&gHpPlayers)[player_index])->unknown_0000 + 0x8c));
                         {
-                            int y = *(int *)(scratch.entry->unknown_00) - *(int *)(start->unknown_00);
-                            int z = *(int *)(scratch.entry->unknown_00 + 8) - *(int *)(start->unknown_00 + 8);
+                            int y = *(int *)(scratch.entry->unknown_00) - *(int *)(start_render_entry->unknown_00);
+                            int z = *(int *)(scratch.entry->unknown_00 + 8) - *(int *)(start_render_entry->unknown_00 + 8);
                             scratch.value = direction;
                             node = scratch.value - ratan2(y, z);
                         }
                         node <<= 20;
                         node >>= 20;
                         if ((unsigned int)(node + 0x400) >= 0x801) {
-                            if (order[1][i] > order[1][j]) {
-                                int temp = order[1][i];
-                                order[1][i] = order[1][j];
-                                order[1][j] = temp;
+                            if (order[1][player_index] > order[1][other_player_index]) {
+                                int temp = order[1][player_index];
+                                order[1][player_index] = order[1][other_player_index];
+                                order[1][other_player_index] = temp;
                             }
                         } else {
-                            if (order[1][i] < order[1][j]) {
-                                int temp = order[1][i];
-                                order[1][i] = order[1][j];
-                                order[1][j] = temp;
+                            if (order[1][player_index] < order[1][other_player_index]) {
+                                int temp_2 = order[1][player_index];
+                                order[1][player_index] = order[1][other_player_index];
+                                order[1][other_player_index] = temp_2;
                             }
                         }
                     }
@@ -3545,62 +3772,62 @@ void func_8005EACC(void)
             }
         }
     }
-    for (i = 0; i < 1; i++) {
-        *(short *)((unsigned char *)(&D_8009B878)[i] + 0x527c) = order[1][i];
+    for (player_index = 0; player_index < 1; player_index++) {
+        *(short *)((unsigned char *)(&gHpPlayers)[player_index] + 0x527c) = order[1][player_index];
     }
 }
 
 // FUNCTION: HP.BIN:0x8005F0CC
-void func_8005F0CC(int mode, unsigned int flags)
+void HpInitializePlayerHud(int hud_mode, unsigned int flags)
 {
-    HpCleanupResource *resource;
-    HpCleanupResource **current;
+    HpCleanupResource *cleanup_resource;
+    HpCleanupResource **current_cleanup_resource;
     int index;
     int zero;
     int result;
     unsigned int selected;
-    GsOT **ot;
+    GsOT **ordering_tables;
 
     index = 0;
     zero = 0;
-    ot = &D_8009BA6C;
-    current = &D_8009B878;
+    ordering_tables = &gHpActiveOrderingTable;
+    current_cleanup_resource = &gHpPlayers;
     do {
-        resource = *current;
+        cleanup_resource = *current_cleanup_resource;
         selected = 0;
         if (index == 0) {
             result = 2;
-            if (mode == result) {
-                selected = flags & -(**(short **)(resource->unknown_0000 + 0x6d8) != 3);
+            if (hud_mode == result) {
+                selected = flags & -(**(short **)(cleanup_resource->unknown_0000 + 0x6d8) != 3);
             }
         }
-        current++;
+        current_cleanup_resource++;
         index++;
-        result = func_8006A720(*ot, resource, selected, zero, zero);
-        *(int *)(resource->unknown_0000 + 0x1e0) = result;
+        result = HpDrawDistanceIndicator(*ordering_tables, cleanup_resource, selected, zero, zero);
+        *(int *)(cleanup_resource->unknown_0000 + 0x1e0) = result;
     } while (index < 1);
 }
 
 // FUNCTION: HP.BIN:0x8005F198
-int func_8005F198(int index, int value, int distance, int penalty)
+int HpCalculateRunScore(int course_index, int base_score, int distance, int penalty)
 {
-    int result;
+    int run_score;
 
-    value += 2500;
-    value += (D_80093834[index] - distance) / 20;
+    base_score += 2500;
+    base_score += (gHpCourseTargetTimes[course_index] - distance) / 20;
     if (penalty != 0) {
-        result = value - penalty * 10;
+        run_score = base_score - penalty * 10;
     } else {
-        result = value + 500;
+        run_score = base_score + 500;
     }
-    if (result < 0) {
-        result = 0;
+    if (run_score < 0) {
+        run_score = 0;
     }
-    return result;
+    return run_score;
 }
 
 // FUNCTION: HP.BIN:0x8005F200
-void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, int keep_motion)
+void HpInitializeRiderState(HpRideResource *ride_resource, HpStartRecord *start_record, int keep_pose, int keep_motion)
 {
     VECTOR position;
     VECTOR velocity;
@@ -3608,35 +3835,35 @@ void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, i
     int speed;
     int initial_motion;
     int index;
-    HpRenderEntry *entry;
+    HpRenderEntry *render_entry;
     HpRenderEntry *entries;
     int angle;
     HpRuntimeMotion *motion;
-    int i;
-    register int j;
+    int loop_index;
+    register int inner_index;
     int related;
     int next;
-    HpRenderEntry *cursor;
+    HpRenderEntry *render_entry_cursor;
     unsigned char *pose;
 
-    index = record->index;
-    data->record = record;
-    entries = D_8009B858;
-    state = data->state;
-    motion = &data->motion;
-    data->value_0cdc = record->value_54;
-    data->order = record->order;
-    data->value_527e = record->value_5a;
-    angle = (unsigned short)(data->reverse != 0) << 11;
-    data->value_527f = record->value_5b;
-    initial_motion = record->motion;
-    entry = entries + index;
-    data->motion.value_44 = 0;
-    data->motion.value_48 = 0;
-    data->motion.value_50 = 0;
-    data->motion.value = initial_motion;
-    data->motion.angle = func_80064D50(motion, 0);
-    func_80063218(data);
+    index = start_record->index;
+    ride_resource->record = start_record;
+    entries = gHpRenderEntries;
+    state = ride_resource->state;
+    motion = &ride_resource->motion;
+    ride_resource->value_0cdc = start_record->value_54;
+    ride_resource->order = start_record->order;
+    ride_resource->value_527e = start_record->value_5a;
+    angle = (unsigned short)(ride_resource->reverse != 0) << 11;
+    ride_resource->value_527f = start_record->value_5b;
+    initial_motion = start_record->motion;
+    render_entry = entries + index;
+    ride_resource->motion.value_44 = 0;
+    ride_resource->motion.value_48 = 0;
+    ride_resource->motion.value_50 = 0;
+    ride_resource->motion.value = initial_motion;
+    ride_resource->motion.angle = func_80064D50(motion, 0);
+    HpInitializePlayerCamera(ride_resource);
     func_8005FA78(state, 0, 0, 0, 0, 0);
     *(short *)(state + 6) = 0;
     *(short *)(state + 8) = -1;
@@ -3646,35 +3873,35 @@ void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, i
     *(int *)(state + 0x1a8) = 0;
     *(int *)(state + 0x1ac) = 0;
     *(int *)(state + 0x1b0) = 0;
-    func_8005F618((unsigned char *)data + 0x1e4, record, (unsigned char *)data + 0xd04);
-    data->active = 1;
+    func_8005F618((unsigned char *)ride_resource + 0x1e4, start_record, (unsigned char *)ride_resource + 0xd04);
+    ride_resource->active = 1;
     if (keep_motion == -1) {
         speed = 0;
         related = -1;
-        j = 0;
+        inner_index = 0;
         do {
-            cursor = (HpRenderEntry *)((unsigned char *)entry + j * 2);
-            next = cursor->related[0];
+            render_entry_cursor = (HpRenderEntry *)((unsigned char *)render_entry + inner_index * 2);
+            next = render_entry_cursor->related[0];
             if (next < related) {
                 next = related;
             }
             related = next;
-            j++;
-        } while (j < 3);
-        j = record->kind;
-        angle = (short)func_8007E900(j, index, (short)related,
-                             &position, (short)D_80093994);
-        position.vx -= *(int *)entry->unknown_00;
+            inner_index++;
+        } while (inner_index < 3);
+        inner_index = start_record->kind;
+        angle = (short)HpGetPathPosition(inner_index, index, (short)related,
+                             &position, (short)gHpCourseEffectIndex);
+        position.vx -= *(int *)render_entry->unknown_00;
         position.vy = 0;
-        position.vz -= *(int *)(entry->unknown_00 + 8);
+        position.vz -= *(int *)(render_entry->unknown_00 + 8);
         speed = motion->speed;
         velocity.vx = -(speed >> 6) * (rsin(angle) >> 6);
         velocity.vy = 0;
         velocity.vz = -(speed >> 6) * (rcos(angle) >> 6);
-        if (*(short *)((unsigned char *)data + 0x3e) == 0) {
-            velocity.vy = *(int *)((unsigned char *)data + 0x524c);
+        if (*(short *)((unsigned char *)ride_resource + 0x3e) == 0) {
+            velocity.vy = *(int *)((unsigned char *)ride_resource + 0x524c);
         }
-        if (data->reverse != 0) {
+        if (ride_resource->reverse != 0) {
             angle = ((angle + 0x800) << 20) >> 20;
         }
     } else {
@@ -3685,20 +3912,20 @@ void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, i
         velocity = position;
     }
     if (keep_pose == -1) {
-        func_8007A394(data->allocation);
-        i = 0;
-        *(int *)((unsigned char *)data + 0x138) = 0x800;
-        *(short *)((unsigned char *)data + 0x144) = -1;
-        *(int *)((unsigned char *)data + 0x130) = 0;
-        *(int *)((unsigned char *)data + 0x134) = 0;
-        *(int *)((unsigned char *)data + 0x13c) = 0;
-        *(short *)((unsigned char *)data + 0x146) = 2;
-        *(int *)((unsigned char *)data + 0x17c) = 0;
-        *(int *)((unsigned char *)data + 0x148) = 0;
-        *(int *)((unsigned char *)data + 0x184) = 0;
-        *(int *)((unsigned char *)data + 0x180) = 0;
+        HpResetTrail(ride_resource->allocation);
+        loop_index = 0;
+        *(int *)((unsigned char *)ride_resource + 0x138) = 0x800;
+        *(short *)((unsigned char *)ride_resource + 0x144) = -1;
+        *(int *)((unsigned char *)ride_resource + 0x130) = 0;
+        *(int *)((unsigned char *)ride_resource + 0x134) = 0;
+        *(int *)((unsigned char *)ride_resource + 0x13c) = 0;
+        *(short *)((unsigned char *)ride_resource + 0x146) = 2;
+        *(int *)((unsigned char *)ride_resource + 0x17c) = 0;
+        *(int *)((unsigned char *)ride_resource + 0x148) = 0;
+        *(int *)((unsigned char *)ride_resource + 0x184) = 0;
+        *(int *)((unsigned char *)ride_resource + 0x180) = 0;
         do {
-            pose = (unsigned char *)data + i * 0x58;
+            pose = (unsigned char *)ride_resource + loop_index * 0x58;
             *(int *)(pose + 0x28) = 0;
             *(int *)(pose + 0x2c) = 0;
             *(int *)(pose + 0x30) = 0x800;
@@ -3709,26 +3936,26 @@ void func_8005F200(HpRideResource *data, HpStartRecord *record, int keep_pose, i
             *(int *)(pose + 0x40) = 0;
             *(int *)(pose + 0x7c) = 0;
             *(int *)(pose + 0x78) = 0;
-            i++;
-        } while (i < 3);
-        if (record->pose < 0) {
-            func_80068BEC(data, record->index, (short)position.vx, (short)position.vy, (short)position.vz);
-            *(HpPoseState *)((unsigned char *)data + 0x80) = *(HpPoseState *)((unsigned char *)data + 0x28);
+            loop_index++;
+        } while (loop_index < 3);
+        if (start_record->pose < 0) {
+            HpPlacePlayerOnSurface(ride_resource, start_record->index, (short)position.vx, (short)position.vy, (short)position.vz);
+            *(HpPoseState *)((unsigned char *)ride_resource + 0x80) = *(HpPoseState *)((unsigned char *)ride_resource + 0x28);
         } else {
             int direction = 1;
             short parity;
-            parity = (*(unsigned short **)((unsigned char *)data + 0x5280))[0x2c];
+            parity = (*(unsigned short **)((unsigned char *)ride_resource + 0x5280))[0x2c];
             parity = (short)parity % 2;
             if (parity != 0) {
                 direction = -1;
             }
-            func_8006359C(data, D_8009BABC[10], direction);
+            func_8006359C(ride_resource, gHpSelection[10], direction);
         }
     }
-    func_80063B0C(data, data->reverse);
-    data->angle = angle;
-    data->speed = speed;
-    data->velocity = velocity;
+    HpResetPlayerState(ride_resource, ride_resource->reverse);
+    ride_resource->angle = angle;
+    ride_resource->speed = speed;
+    ride_resource->velocity = velocity;
 }
 
 // FUNCTION: HP.BIN:0x8005F618
@@ -3747,12 +3974,12 @@ void func_8005F618(void *destination, void *record, void *extra)
 }
 
 // FUNCTION: HP.BIN:0x8005F960
-int func_8005F960(HpRideResource *data)
+int HpOpenPlayerMenu(HpRideResource *ride_resource)
 {
     int result;
 
-    *(short *)((unsigned char *)data + 0xd76) =
-        *(int *)((unsigned char *)data + 0xd60);
+    *(short *)((unsigned char *)ride_resource + 0xd76) =
+        *(int *)((unsigned char *)ride_resource + 0xd60);
     result = func_800876F0();
     switch (result) {
     case 0:
@@ -3772,22 +3999,22 @@ int func_8005F960(HpRideResource *data)
 }
 
 // FUNCTION: HP.BIN:0x8005F9B4
-void func_8005F9B4(void)
+void HpPauseGameplayAudio(void)
 {
-    func_80015F68();
-    func_800172B8();
+    AcquireSoundFlag();
+    PauseCdAudio();
     SpuSetKey(0, 0x780FF);
 }
 
 // FUNCTION: HP.BIN:0x8005F9EC
-void func_8005F9EC(void)
+void HpResumeGameplayAudio(void)
 {
     int selected;
 
-    func_80015F98();
-    selected = D_8009BABC[11];
+    ReleaseSoundFlag();
+    selected = gHpSelection[11];
     if (selected >= 0) {
-        func_800173C0(selected, 2);
+        ResumeCdAudio(selected, 2);
     }
 }
 
@@ -3830,11 +4057,11 @@ void func_8005FA78(void *data, short mode, int value, int x, int y, int z)
 }
 
 // FUNCTION: HP.BIN:0x8005FB98
-void func_8005FB98(HpCleanupResource *resource)
+void HpResetViewTimer(HpCleanupResource *cleanup_resource)
 {
-    HpRideResource *data = (HpRideResource *)resource;
-    HpTransitionState *state = (HpTransitionState *)data->state;
-    int mode = state->mode;
+    HpRideResource *ride_resource = (HpRideResource *)cleanup_resource;
+    HpTransitionState *transition_state = (HpTransitionState *)ride_resource->state;
+    int mode = transition_state->mode;
     int angle;
 
     switch (mode) {
@@ -3850,32 +4077,32 @@ void func_8005FB98(HpCleanupResource *resource)
         mode = 0;
         break;
     }
-    state->mode = mode;
-    angle = data->angle;
-    if (data->reverse != 0) {
+    transition_state->mode = mode;
+    angle = ride_resource->angle;
+    if (ride_resource->reverse != 0) {
         angle += 0x800;
     }
-    state->angle = angle;
-    state->timer = 0;
+    transition_state->angle = angle;
+    transition_state->timer = 0;
 }
 
 // FUNCTION: HP.BIN:0x8005FC04
-void func_8005FC04(HpCleanupResource *resource, int mode)
+void HpSetCameraState(HpCleanupResource *cleanup_resource, int camera_mode)
 {
-    HpCameraOwner *owner = (HpCameraOwner *)resource;
-    HpCameraState *camera = owner->camera;
-    int update_projection = -(owner->view < 1);
+    HpCameraOwner *camera_owner = (HpCameraOwner *)cleanup_resource;
+    HpCameraState *camera = camera_owner->camera;
+    int update_projection = -(camera_owner->view < 1);
 
-    switch (mode) {
+    switch (camera_mode) {
     case 5:
-        camera = owner->camera;
+        camera = camera_owner->camera;
         camera->mode = 5;
         camera->projection = 600;
         camera->width = 350;
         camera->height = 200;
-        camera->x = owner->x;
-        camera->y = (owner->y + owner->value_30) >> 1;
-        camera->z = owner->z;
+        camera->x = camera_owner->x;
+        camera->y = (camera_owner->y + camera_owner->value_30) >> 1;
+        camera->z = camera_owner->z;
         camera->rotation_x = 0;
         camera->rotation_y = 0;
         camera->rotation_z = 0;
@@ -3984,64 +4211,64 @@ void func_8005FC04(HpCleanupResource *resource, int mode)
 }
 
 // FUNCTION: HP.BIN:0x8005FE9C
-void func_8005FE9C(HpMotionState *state, int *position)
+void HpPushPositionSample(HpMotionState *motion_state, int *position)
 {
     unsigned int selected;
 
-    selected = state->selected + 1;
+    selected = motion_state->selected + 1;
     selected &= -(unsigned int)((int)selected < 4);
-    state->selected = selected;
-    state->samples[selected].x = position[0];
-    state->samples[selected].y = position[1];
-    state->samples[selected].z = position[2];
+    motion_state->selected = selected;
+    motion_state->samples[selected].x = position[0];
+    motion_state->samples[selected].y = position[1];
+    motion_state->samples[selected].z = position[2];
 }
 
 // FUNCTION: HP.BIN:0x8005FEE8
-int func_8005FEE8(HpMotionState *state, int sample, int target)
+int HpSmoothMotionAngle(HpMotionState *motion_state, int sample, int target)
 {
-    short *angles = state->angles;
-    int i;
-    int j;
+    short *angles = motion_state->angles;
+    int sample_index;
+    int sample_delta;
     int difference;
     int distance;
     int adjusted;
 
     difference = angles[0] - target;
-    for (i = 1; i < 4; i++) {
-        if (angles[i] != target) {
-            j = angles[i] - target;
+    for (sample_index = 1; sample_index < 4; sample_index++) {
+        if (angles[sample_index] != target) {
+            sample_delta = angles[sample_index] - target;
             if (difference == 0) {
-                difference = j;
-            } else if (difference * j < 0) {
+                difference = sample_delta;
+            } else if (difference * sample_delta < 0) {
                 difference = 0;
                 break;
             }
         }
     }
     if (difference != 0) {
-        if (i != 4) {
-            for (j = 3; j >= 0; j--) angles[j] = target;
+        if (sample_index != 4) {
+            for (sample_delta = 3; sample_delta >= 0; sample_delta--) angles[sample_delta] = target;
         } else if (difference > 0) {
-            for (i = 0; i < 4; i++) {
-                if (sample < angles[i]) {
-                    for (j = i; j < 4; j++) angles[j] = sample;
+            for (sample_index = 0; sample_index < 4; sample_index++) {
+                if (sample < angles[sample_index]) {
+                    for (sample_delta = sample_index; sample_delta < 4; sample_delta++) angles[sample_delta] = sample;
                     break;
                 }
             }
         } else {
-            for (i = 0; i < 4; i++) {
-                if (angles[i] < sample) {
-                    for (j = i; j < 4; j++) angles[j] = sample;
+            for (sample_index = 0; sample_index < 4; sample_index++) {
+                if (angles[sample_index] < sample) {
+                    for (sample_delta = sample_index; sample_delta < 4; sample_delta++) angles[sample_delta] = sample;
                     break;
                 }
             }
         }
     }
     difference = sample;
-    j = angles[0];
-    for (i = 0; i < 3; i++) angles[i] = angles[i + 1];
-    angles[i] = difference;
-    difference = j;
+    sample_delta = angles[0];
+    for (sample_index = 0; sample_index < 3; sample_index++) angles[sample_index] = angles[sample_index + 1];
+    angles[sample_index] = difference;
+    difference = sample_delta;
     distance = target - difference;
     if (difference >= target) {
         distance = difference - target;
@@ -4063,14 +4290,14 @@ int func_8005FEE8(HpMotionState *state, int sample, int target)
 }
 
 // FUNCTION: HP.BIN:0x800600D8
-int func_800600D8(HpSlopeOwner *player, int active, int frozen)
+int HpUpdateMotionTransform(HpSlopeOwner *player, int active, int frozen)
 {
-    HpSlopeState *state = &player->state->state;
-    unsigned int pitch = (unsigned short)state->motion.mode;
-    int heading = state->motion.value;
-    short *history = state->motion.angle_buffer;
+    HpSlopeState *slope_state = &player->state->state;
+    unsigned int pitch = (unsigned short)slope_state->motion.mode;
+    int heading = slope_state->motion.value;
+    short *history = slope_state->motion.angle_buffer;
     int position[3];
-    int i, j, sample, next_direction;
+    int sample_index, history_index, sample, next_direction;
     int *point;
 
     int selected, denominator, decay;
@@ -4078,8 +4305,8 @@ int func_800600D8(HpSlopeOwner *player, int active, int frozen)
     MATRIX *matrix;
 
     if (frozen == 0) {
-        selected = state->motion.selected + 1;
-        point = &state->motion.samples[0].x;
+        selected = slope_state->motion.selected + 1;
+        point = &slope_state->motion.samples[0].x;
         if (selected < 4) {
             point += selected * 6;
         }
@@ -4087,7 +4314,7 @@ int func_800600D8(HpSlopeOwner *player, int active, int frozen)
         position[1] = player->y - point[1];
         position[2] = player->z - point[2];
         func_8008FA24(position, position);
-        denominator = func_8008ECB4((short)position[0], (short)position[2]);
+        denominator = HpGetPlanarLength((short)position[0], (short)position[2]);
         if (position[2] > 0) {
             denominator = -denominator;
         }
@@ -4109,12 +4336,12 @@ int func_800600D8(HpSlopeOwner *player, int active, int frozen)
                 angle.value = 1;
             }
         }
-        for (i = 1; i < 4; i++) {
-            if (history[i] == (short)pitch) {
+        for (sample_index = 1; sample_index < 4; sample_index++) {
+            if (history[sample_index] == (short)pitch) {
                 continue;
             }
             next_direction = -1;
-            if ((short)pitch < history[i]) {
+            if ((short)pitch < history[sample_index]) {
                 next_direction = 1;
             }
             if (angle.value == 0) {
@@ -4125,24 +4352,24 @@ int func_800600D8(HpSlopeOwner *player, int active, int frozen)
             }
         }
         if (angle.value != 0) {
-            if (i != 4) {
-                for (j = 3; j >= 0; j--) {
-                    history[j] = pitch;
+            if (sample_index != 4) {
+                for (history_index = 3; history_index >= 0; history_index--) {
+                    history[history_index] = pitch;
                 }
             } else if (angle.value > 0) {
-                for (i = 0; i < 4; i++) {
-                    if (history[i] > sample) {
-                        for (j = i; j < 4; j++) {
-                            history[j] = sample;
+                for (sample_index = 0; sample_index < 4; sample_index++) {
+                    if (history[sample_index] > sample) {
+                        for (history_index = sample_index; history_index < 4; history_index++) {
+                            history[history_index] = sample;
                         }
                         break;
                     }
                 }
             } else {
-                for (i = 0; i < 4; i++) {
-                    if (history[i] < sample) {
-                        for (j = i; j < 4; j++) {
-                            history[j] = sample;
+                for (sample_index = 0; sample_index < 4; sample_index++) {
+                    if (history[sample_index] < sample) {
+                        for (history_index = sample_index; history_index < 4; history_index++) {
+                            history[history_index] = sample;
                         }
                         break;
                     }
@@ -4150,68 +4377,68 @@ int func_800600D8(HpSlopeOwner *player, int active, int frozen)
             }
         }
         angle.value = sample;
-        j = history[0];
-        for (i = 0; i < 3; i++) {
-            history[i] = history[i + 1];
+        history_index = history[0];
+        for (sample_index = 0; sample_index < 3; sample_index++) {
+            history[sample_index] = history[sample_index + 1];
         }
-        history[i] = angle.value;
-        angle.value = j;
-        if (state->motion.word_1a0 != 0 && active != 0 && state->motion.word_19c <= 8) {
-            i = 15;
-            j = 5;
+        history[sample_index] = angle.value;
+        angle.value = history_index;
+        if (slope_state->motion.word_1a0 != 0 && active != 0 && slope_state->motion.word_19c <= 8) {
+            sample_index = 15;
+            history_index = 5;
             if (active > 0) {
-                j = 15;
+                history_index = 15;
             }
         } else {
-            i = 5;
-            j = 5;
+            sample_index = 5;
+            history_index = 5;
         }
         if (angle.value >= (short)pitch) {
-            if (state->motion.word_1a0 == -2) {
-                state->motion.word_1a0 = 0;
+            if (slope_state->motion.word_1a0 == -2) {
+                slope_state->motion.word_1a0 = 0;
             }
-            if (angle.value - (short)pitch > i) {
-                pitch += j;
+            if (angle.value - (short)pitch > sample_index) {
+                pitch += history_index;
             } else {
                 pitch = angle.value;
             }
         } else {
-            if (state->motion.word_1a0 == -1) {
-                state->motion.word_1a0 = -2;
+            if (slope_state->motion.word_1a0 == -1) {
+                slope_state->motion.word_1a0 = -2;
             }
-            if ((short)pitch - angle.value > i) {
-                pitch -= j;
+            if ((short)pitch - angle.value > sample_index) {
+                pitch -= history_index;
             } else {
                 pitch = angle.value;
             }
         }
         if (active > 0) {
-            if (state->motion.word_194 == 0) {
-                state->motion.word_198 = 100;
-                state->motion.word_19c = 10;
-                state->motion.word_1a0 = -1;
-                state->motion.word_194 = ~state->motion.word_194;
-            } else if (state->motion.word_19c != 0) {
-                state->motion.word_19c--;
+            if (slope_state->motion.word_194 == 0) {
+                slope_state->motion.word_198 = 100;
+                slope_state->motion.word_19c = 10;
+                slope_state->motion.word_1a0 = -1;
+                slope_state->motion.word_194 = ~slope_state->motion.word_194;
+            } else if (slope_state->motion.word_19c != 0) {
+                slope_state->motion.word_19c--;
             } else {
-                decay = state->motion.word_198;
+                decay = slope_state->motion.word_198;
                 if (decay > 10) {
                     decay = 10;
                 }
-                state->motion.word_198 -= decay;
+                slope_state->motion.word_198 -= decay;
             }
-            if ((unsigned int)(state->motion.word_19c - 7) < 2) {
+            if ((unsigned int)(slope_state->motion.word_19c - 7) < 2) {
                 pitch += 60;
             }
-            if (state->motion.word_19c == 0) {
+            if (slope_state->motion.word_19c == 0) {
                 active--;
             }
         } else {
             active = 0;
-            state->motion.word_194 = 0;
-            state->motion.word_198 = 0;
-            state->motion.word_19c = 0;
-            state->motion.word_1a0 = 0;
+            slope_state->motion.word_194 = 0;
+            slope_state->motion.word_198 = 0;
+            slope_state->motion.word_19c = 0;
+            slope_state->motion.word_1a0 = 0;
         }
         if ((short)pitch > 800) {
             pitch = 800;
@@ -4221,89 +4448,89 @@ int func_800600D8(HpSlopeOwner *player, int active, int frozen)
         }
         if (player->reverse == 0) {
             angle.value = player->angle;
-            i = angle.value - heading;
+            sample_index = angle.value - heading;
         } else {
             angle.value = player->angle - 2048;
-            i = angle.value - heading;
+            sample_index = angle.value - heading;
         }
-        i = (i << 20) >> 20;
+        sample_index = (sample_index << 20) >> 20;
         if ((player->moving != 0 && player->airborne != 0) ||
-            (unsigned int)(i + 169) < 339) {
+            (unsigned int)(sample_index + 169) < 339) {
             heading = angle.value;
-        } else if (i > 0) {
+        } else if (sample_index > 0) {
             heading += 170;
         } else {
             heading -= 170;
         }
         heading = (heading << 20) >> 20;
     }
-    state->transform.matrix = D_80058E20;
+    slope_state->transform.matrix = gIdentityMatrix;
     sample = ((short)pitch << 12) / 3600;
     if (player->reverse == 0) {
-        i = player->pitch;
+        sample_index = player->pitch;
     } else {
-        i = -player->pitch;
+        sample_index = -player->pitch;
     }
-    matrix = &state->transform.matrix;
-    state->transform.rotation.vx = sample + i;
-    state->transform.rotation.vy = 0;
-    state->transform.rotation.vz = 0;
+    matrix = &slope_state->transform.matrix;
+    slope_state->transform.rotation.vx = sample + sample_index;
+    slope_state->transform.rotation.vy = 0;
+    slope_state->transform.rotation.vz = 0;
     RotMatrixX(sample, matrix);
     RotMatrixY(heading - player->yaw, matrix);
     RotMatrixX(player->pitch, matrix);
     RotMatrixY(player->yaw, matrix);
-    state->transform.value_7c = 0;
-    state->transform.value_34 = 0;
-    state->motion.mode = pitch;
-    state->motion.value = heading;
-    state->transform.matrix.t[1] = -state->motion.height - state->transform.height_offset;
-    ((HpSlopeExtended *)state)->saved_height = player->pose;
+    slope_state->transform.value_7c = 0;
+    slope_state->transform.value_34 = 0;
+    slope_state->motion.mode = pitch;
+    slope_state->motion.value = heading;
+    slope_state->transform.matrix.t[1] = -slope_state->motion.height - slope_state->transform.height_offset;
+    ((HpSlopeExtended *)slope_state)->saved_height = player->pose;
     return active;
 }
 
 // FUNCTION: HP.BIN:0x80060C9C
-void func_80060C9C(HpMotionPlayer *player, int *position)
+void HpSetPlayerRelativeTranslation(HpMotionPlayer *motion_player, int *position)
 {
-    HpMotionTransform *transform = (HpMotionTransform *)player->motion;
+    HpMotionTransform *transform = (HpMotionTransform *)motion_player->motion;
     int z;
     int player_z;
 
-    transform->coordinate.coord.t[0] = position[0] - player->position[0];
-    transform->coordinate.coord.t[1] = position[1] - player->position[1] - player->motion->height;
+    transform->coordinate.coord.t[0] = position[0] - motion_player->position[0];
+    transform->coordinate.coord.t[1] = position[1] - motion_player->position[1] - motion_player->motion->height;
     z = position[2];
-    player_z = player->position[2];
+    player_z = motion_player->position[2];
     transform->coordinate.super = 0;
     transform->coordinate.flg = 0;
     transform->coordinate.coord.t[2] = z - player_z;
 }
 
 // FUNCTION: HP.BIN:0x80060CE8
-void func_80060CE8(HpMotionPlayer *player, int *position)
+void HpSetAlternatePlayerRelativeTranslation(HpMotionPlayer *motion_player, int *position)
 {
-    HpMotionTransform *transform = (HpMotionTransform *)player->motion;
+    HpMotionTransform *transform = (HpMotionTransform *)motion_player->motion;
     int z;
     int player_z;
 
-    transform->coordinate.coord.t[0] = position[0] - player->position[0];
-    transform->coordinate.coord.t[1] = position[1] - player->position[1] - player->motion->height;
+    transform->coordinate.coord.t[0] = position[0] - motion_player->position[0];
+    transform->coordinate.coord.t[1] = position[1] - motion_player->position[1] - motion_player->motion->height;
     z = position[2];
-    player_z = player->position[2];
+    player_z = motion_player->position[2];
     transform->coordinate.super = 0;
     transform->coordinate.flg = 0;
     transform->coordinate.coord.t[2] = z - player_z;
 }
 
 // FUNCTION: HP.BIN:0x80060D34
-void func_80060D34(HpMotionPlayer *player, int *position)
+void HpSetPlayerRelativeView(HpMotionPlayer *motion_player, int *position)
 {
-    HpMotionCamera *camera = (HpMotionCamera *)player->motion;
+    HpMotionCamera *camera = (HpMotionCamera *)motion_player->motion;
 
-    camera->view.vpx = camera->position[0] - player->position[0];
-    camera->view.vpy = camera->position[1] - player->position[1];
-    camera->view.vpz = camera->position[2] - player->position[2];
-    camera->view.vrx = position[0] - player->position[0];
-    camera->view.vry = position[1] - player->position[1] - 150;
-    camera->view.vrz = position[2] - player->position[2];
+    camera->view.vpx = camera->position[0] - motion_player->position[0];
+    camera->view.vpy = camera->position[1] - motion_player->position[1];
+    camera->view.vpz = camera->position[2] - motion_player->position[2];
+    camera->view.vrx = position[0] - motion_player->position[0];
+    camera->view.vry = position[1] - motion_player->position[1] - 150;
+    camera->view.vrz = position[2] - motion_player->position[2];
 }
 
 // FUNCTION: HP.BIN:0x80060DB8
@@ -4312,7 +4539,7 @@ void func_80060DB8(HpRampOwner *player)
     HpRampState *state = player->state;
     GsCOORDINATE2 *coordinate = &state->coordinate;
 
-    coordinate->coord = D_80058E20;
+    coordinate->coord = gIdentityMatrix;
     RotMatrixX(0x400, &coordinate->coord);
     coordinate->coord.t[1] = -1000;
     coordinate->super = 0;
@@ -4321,12 +4548,12 @@ void func_80060DB8(HpRampOwner *player)
 }
 
 // FUNCTION: HP.BIN:0x80060E58
-void func_80060E58(HpRampOwner *player)
+void HpResetPlayerPose(HpRampOwner *player)
 {
     VECTOR translation;
     VECTOR rotation;
     int pitch = player->record->pose;
-    HpRampState *state = player->state;
+    HpRampState *ramp_state = player->state;
     short *pose = &player->pose;
     HpPitchWork limit;
     HpPitchWork factor;
@@ -4338,12 +4565,12 @@ void func_80060E58(HpRampOwner *player)
     limit.value = 70;
     memset((unsigned char *)&rotation, 0, sizeof(rotation));
     rotation.vx = 0;
-    rotation.vy = -state->height;
+    rotation.vy = -ramp_state->height;
     rotation.vz = 0;
     translation = rotation;
-    rotation = D_8009195C;
-    state->coordinate.coord = D_80058E20;
-    coordinate = &state->coordinate;
+    rotation = gHpDefaultPoseRotation;
+    ramp_state->coordinate.coord = gIdentityMatrix;
+    coordinate = &ramp_state->coordinate;
     if (pitch > limit.value) {
         factor.value = 100;
         amount.value = pitch - 70;
@@ -4369,39 +4596,39 @@ void func_80060E58(HpRampOwner *player)
     coordinate->super = 0;
     coordinate->flg = 0;
     coordinate->coord.t[2] = z;
-    state->rotation.vx = rotation.vx;
-    state->rotation.vy = rotation.vy;
+    ramp_state->rotation.vx = rotation.vx;
+    ramp_state->rotation.vy = rotation.vy;
     z = rotation.vz;
-    state->value_24 = 0;
-    state->rotation.vz = z;
-    state->saved_height = *pose;
+    ramp_state->value_24 = 0;
+    ramp_state->rotation.vz = z;
+    ramp_state->saved_height = *pose;
 }
 
 // FUNCTION: HP.BIN:0x80061504
-void func_80061504(HpForceOwner *owner)
+void HpApplySurfaceDisplacement(HpForceOwner *force_owner)
 {
     VECTOR position;
     HpPoseState original;
     HpPoseState projected;
     VECTOR force;
-    int damping = owner->damping;
-    int mode = owner->pose.mode;
-    int alternate = owner->alternate_pose.unknown_18;
+    int damping = force_owner->damping;
+    int surface_mode = force_owner->pose.mode;
+    int alternate = force_owner->alternate_pose.unknown_18;
 
-    switch (mode) {
+    switch (surface_mode) {
     case 1:
     case 2:
         force.vx = 0;
-        force.vy = D_80091994;
+        force.vy = gHpAlternateSurfaceForceY;
         force.vz = 0;
         break;
     case 0:
     default:
         force.vx = 0;
-        if (owner->vertical_speed > 0xa000) {
-            force.vy = D_8009198C;
+        if (force_owner->vertical_speed > 0xa000) {
+            force.vy = gHpSurfaceForceY;
         } else {
-            force.vy = D_80091990;
+            force.vy = gHpSlowSurfaceForceY;
         }
         force.vz = 0;
         break;
@@ -4409,7 +4636,7 @@ void func_80061504(HpForceOwner *owner)
     force.vx = ((force.vx << 4) >> 4) / 900;
     force.vy = ((force.vy << 4) >> 4) / 900;
     force.vz = ((force.vz << 4) >> 4) / 900;
-    if (mode == 0) {
+    if (surface_mode == 0) {
         original.position.vx = 0;
         original.position.vy = 0;
         original.position.vz = 0x800;
@@ -4431,9 +4658,9 @@ void func_80061504(HpForceOwner *owner)
         projected.unknown_54 = 0;
         projected.unknown_50 = 0;
         if (alternate == 0) {
-            original = owner->pose;
+            original = force_owner->pose;
         } else {
-            original = owner->alternate_pose;
+            original = force_owner->alternate_pose;
         }
         projected = original;
         projected.position.vy += force.vx;
@@ -4453,20 +4680,20 @@ void func_80061504(HpForceOwner *owner)
         force.vx = (force.vx * 3) / 10;
         force.vz = (force.vz * 3) / 10;
     }
-    owner->velocity.vx += force.vx;
-    owner->velocity.vy += force.vy;
-    owner->velocity.vz += force.vz;
+    force_owner->velocity.vx += force.vx;
+    force_owner->velocity.vy += force.vy;
+    force_owner->velocity.vz += force.vz;
 }
 
 // FUNCTION: HP.BIN:0x800618C0
-void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_brake)
+void HpLimitPlayerSpeed(HpSpeedOwner *speed_owner, int adjust, int half_limit, int strong_brake)
 {
-    int limit = owner->speed_limit;
-    HpSpeedTuning *tuning = owner->tuning;
+    int limit = speed_owner->speed_limit;
+    HpSpeedTuning *tuning = speed_owner->tuning;
     int percent = tuning->limit_percent;
-    int damping = owner->damping;
-    int braking = owner->braking;
-    int mode = owner->braking_mode;
+    int damping = speed_owner->damping;
+    int braking = speed_owner->braking;
+    int mode = speed_owner->braking_mode;
     int deceleration = 98;
     int speed;
     int new_x, new_z;
@@ -4477,9 +4704,9 @@ void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_b
     } else if (damping < 0 && adjust == 0) {
         limit = (limit * percent) / 100;
     }
-    damping = owner->velocity.vx >> 6;
+    damping = speed_owner->velocity.vx >> 6;
     speed = damping * damping;
-    damping = owner->velocity.vz >> 6;
+    damping = speed_owner->velocity.vz >> 6;
     speed = SquareRoot12(speed + damping * damping);
     if (braking != 0) {
         do {
@@ -4491,7 +4718,7 @@ void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_b
                 if (strong_brake != 0) {
                     multiplier = 4;
                 }
-                deceleration = (owner->deceleration * multiplier) / 100;
+                deceleration = (speed_owner->deceleration * multiplier) / 100;
                 break;
             case 0:
             default:
@@ -4500,7 +4727,7 @@ void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_b
                 }
             case 1:
             case 2:
-                deceleration = owner->deceleration / 100;
+                deceleration = speed_owner->deceleration / 100;
                 limit = 0;
                 break;
             }
@@ -4508,8 +4735,8 @@ void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_b
     }
     if (speed >= limit || adjust != 0) {
         if (speed - limit >= 0x5c1) {
-            owner->force.vx = 0;
-            owner->force.vz = 0;
+            speed_owner->force.vx = 0;
+            speed_owner->force.vz = 0;
             if (half_limit != 0) {
                 do {
                     limit = speed - (deceleration << 3);
@@ -4525,62 +4752,62 @@ void func_800618C0(HpSpeedOwner *owner, int adjust, int half_limit, int strong_b
         speed >>= 6;
         limit >>= 6;
         if (speed > 0 && limit > 0) {
-            new_x = (owner->velocity.vx * limit) / speed;
-            new_z = (owner->velocity.vz * limit) / speed;
-            owner->velocity.vx = new_x;
-            owner->velocity.vz = new_z;
+            new_x = (speed_owner->velocity.vx * limit) / speed;
+            new_z = (speed_owner->velocity.vz * limit) / speed;
+            speed_owner->velocity.vx = new_x;
+            speed_owner->velocity.vz = new_z;
         }
     }
 }
 
 // FUNCTION: HP.BIN:0x80061CE4
-unsigned int func_80061CE4(HpSlopeHistoryOwner *owner)
+unsigned int HpGetPlayerSlope(HpSlopeHistoryOwner *slope_history_owner)
 {
     int angle;
     int along;
     HpPoseState *pose;
-    int index;
+    int history_index;
     int *history_b;
     int *history_a;
     int across;
-    int i;
+    int sample_index;
     int sample_b;
     int sample_a;
     int adjusted;
     int *cursor_b;
     int *cursor_a;
 
-    index = owner->sample_index % 16;
-    if (owner->alternate_pose.unknown_18 == 0) {
-        pose = &owner->pose;
+    history_index = slope_history_owner->sample_index % 16;
+    if (slope_history_owner->alternate_pose.unknown_18 == 0) {
+        pose = &slope_history_owner->pose;
     } else {
-        pose = &owner->alternate_pose;
+        pose = &slope_history_owner->alternate_pose;
     }
-    angle = (owner->angle << 20) >> 20;
-    history_a = owner->motion->history_a;
-    history_b = owner->motion->history_b;
-    along = (short)func_8006FBA0(pose, angle);
-    across = (short)func_8006FBA0(pose, ((angle - 0x400) << 20) >> 20);
+    angle = (slope_history_owner->angle << 20) >> 20;
+    history_a = slope_history_owner->motion->history_a;
+    history_b = slope_history_owner->motion->history_b;
+    along = (short)HpCalculateSlopeAlongHeading(pose, angle);
+    across = (short)HpCalculateSlopeAlongHeading(pose, ((angle - 0x400) << 20) >> 20);
     if (pose->mode == 0) {
-        history_a[index] = along;
-        history_b[index] = across;
+        history_a[history_index] = along;
+        history_b[history_index] = across;
     } else {
-        history_b[index] = 0;
+        history_b[history_index] = 0;
     }
     along = 0;
     across = 0;
-    i = 0;
+    sample_index = 0;
     cursor_b = history_b;
     cursor_a = history_a;
     do {
         sample_b = *cursor_b++;
         sample_a = *cursor_a++;
-        i++;
+        sample_index++;
         along += sample_a;
         do {
             across += sample_b;
         } while (0);
-    } while (i < 16);
+    } while (sample_index < 16);
     along /= 16;
     adjusted = across;
     if (across < 0) {
@@ -4591,28 +4818,28 @@ unsigned int func_80061CE4(HpSlopeHistoryOwner *owner)
 }
 
 // FUNCTION: HP.BIN:0x80061E4C
-void func_80061E4C(HpVerticalForceOwner *owner, int alternate)
+void HpApplyAcceleration(HpVerticalForceOwner *vertical_force_owner, int alternate)
 {
     int force;
 
     if (alternate != 0) {
-        force = -D_8009199C;
+        force = -gHpAlternateAcceleration;
     } else {
-        force = -D_80091998;
+        force = -gHpBaseAcceleration;
     }
-    force *= *owner->tuning >> 6;
-    owner->force.vy += force / 64;
+    force *= *vertical_force_owner->tuning >> 6;
+    vertical_force_owner->force.vy += force / 64;
 }
 
 // FUNCTION: HP.BIN:0x80061EB0
-void func_80061EB0(HpDirectionalForceOwner *owner, int direction)
+void HpApplyDirectionalForce(HpDirectionalForceOwner *directional_force_owner, int direction)
 {
     int magnitude = 0x64000;
     int x;
     int z;
     SVECTOR force;
 
-    if (owner->reverse == 0) {
+    if (directional_force_owner->reverse == 0) {
         magnitude = -0x64000;
     }
     x = 0;
@@ -4634,21 +4861,21 @@ void func_80061EB0(HpDirectionalForceOwner *owner, int direction)
     force.vx = x;
     force.vy = 0;
     force.vz = z;
-    func_8008FD04(&force, &force);
-    owner->force.vx += force.vx * 0x3840;
-    owner->force.vy += force.vy * 0x3840;
-    owner->force.vz += force.vz * 0x3840;
+    HpRotateShortVector(&force, &force);
+    directional_force_owner->force.vx += force.vx * 0x3840;
+    directional_force_owner->force.vy += force.vy * 0x3840;
+    directional_force_owner->force.vz += force.vz * 0x3840;
 }
 
 // FUNCTION: HP.BIN:0x80062044
-void func_80062044(HpDirectionalForceOwner *owner, int direction)
+void HpApplyAlternateDirectionalForce(HpDirectionalForceOwner *directional_force_owner, int direction)
 {
     int magnitude = 0x64000;
     int x;
     int z;
     SVECTOR force;
 
-    if (owner->reverse == 0) {
+    if (directional_force_owner->reverse == 0) {
         magnitude = -0x64000;
     }
     x = 0;
@@ -4670,56 +4897,56 @@ void func_80062044(HpDirectionalForceOwner *owner, int direction)
     force.vx = x;
     force.vy = 0;
     force.vz = z;
-    func_8008FD04(&force, &force);
-    owner->force.vx += force.vx * 0x3840;
-    owner->force.vy += force.vy * 0x3840;
-    owner->force.vz += force.vz * 0x3840;
+    HpRotateShortVector(&force, &force);
+    directional_force_owner->force.vx += force.vx * 0x3840;
+    directional_force_owner->force.vy += force.vy * 0x3840;
+    directional_force_owner->force.vz += force.vz * 0x3840;
 }
 
 // FUNCTION: HP.BIN:0x800625FC
-void func_800625FC(short *settings, int kind, int mode, int fourth)
+void HpInitializeCourseSession(short *settings, int kind, int session_mode, int fourth)
 {
-    HpCleanupResource **base;
-    HpCleanupResource **resource;
+    HpCleanupResource **base_cleanup_resource;
+    HpCleanupResource **cleanup_resource;
     int enabled;
     int course;
-    short flag;
+    short status_flag;
     short second_flag;
     int extra;
     int index;
     unsigned char initial;
 
-    enabled = -(D_80010CE4[settings[0]] != 0);
+    enabled = -(gCourseFileVariants[settings[0]] != 0);
     course = settings[10];
     extra = -1;
-    if (mode == 0) {
-        flag = -(D_8009BAB0[0] != 0);
+    if (session_mode == 0) {
+        status_flag = -(gHpAudioSettings[0] != 0);
     } else {
-        flag = -1;
+        status_flag = -1;
     }
-    second_flag = -(D_8009BAB0[1] != 0);
-    func_80062F60(course);
-    func_80062FA8(course);
-    func_800907F8(D_8009BA38, D_8009BA38 + 4, D_8009BA38 + 8);
+    second_flag = -(gHpAudioSettings[1] != 0);
+    HpSelectRecordPath(course);
+    HpConfigureCourseLighting(course);
+    func_800907F8(gHpSessionLights, gHpSessionLights + 4, gHpSessionLights + 8);
     switch (kind) {
     case 2: case 3: case 4: case 5: case 7: case 8: case 9:
-        base = &D_8009B878;
+        base_cleanup_resource = &gHpPlayers;
         index = 0;
         initial = 'U';
-        resource = base;
-        for (; index < 1; index++, resource++) {
+        cleanup_resource = base_cleanup_resource;
+        for (; index < 1; index++, cleanup_resource++) {
             if (index == 0) {
-                func_80074748(*base, settings, 0);
-                (*base)->unknown_0000[0xd68] = initial;
-                (*base)->unknown_0000[0xd69] = 'S';
-                (*base)->unknown_0000[0xd6a] = 'E';
-                (*base)->unknown_0000[0xd6b] = 'R';
+                func_80074748(*base_cleanup_resource, settings, 0);
+                (*base_cleanup_resource)->unknown_0000[0xd68] = initial;
+                (*base_cleanup_resource)->unknown_0000[0xd69] = 'S';
+                (*base_cleanup_resource)->unknown_0000[0xd6a] = 'E';
+                (*base_cleanup_resource)->unknown_0000[0xd6b] = 'R';
             } else {
-                func_80074748((*resource), settings + 5, 0);
-                (*resource)->unknown_0000[0xd68] = 'C';
-                (*resource)->unknown_0000[0xd69] = 'P';
-                (*resource)->unknown_0000[0xd6a] = initial;
-                (*resource)->unknown_0000[0xd6b] = ' ';
+                func_80074748((*cleanup_resource), settings + 5, 0);
+                (*cleanup_resource)->unknown_0000[0xd68] = 'C';
+                (*cleanup_resource)->unknown_0000[0xd69] = 'P';
+                (*cleanup_resource)->unknown_0000[0xd6a] = initial;
+                (*cleanup_resource)->unknown_0000[0xd6b] = ' ';
             }
         }
         break;
@@ -4727,112 +4954,112 @@ void func_800625FC(short *settings, int kind, int mode, int fourth)
         extra = 0;
         break;
     }
-    func_80070570();
-    func_8005AF44(course, enabled, flag, fourth, extra);
-    func_80064D00(mode);
-    func_8006A5DC(second_flag);
-    func_80073BC4();
-    func_800746A0(course);
-    func_80075340();
-    *(short *)&D_8009B87C = 0;
-    func_80080104(0);
+    HpResetCourseCollision();
+    func_8005AF44(course, enabled, status_flag, fourth, extra);
+    HpResetHalfpipeScores(session_mode);
+    HpInitializeHudPolygon(second_flag);
+    HpResetTransitionCounter();
+    HpSelectCourseTables(course);
+    HpResetInputState();
+    *(short *)&gHpSessionState = 0;
+    HpLoadCoursePalette(0);
     if (course < 5) {
-      if (course > 2 && D_8009A860 != 0) {
-        func_8008027C(D_8009A860, course, (short)D_80093928, (short)D_80093994);
-        D_80093928 = 1;
+      if (course > 2 && gHpCourseEffectModel != 0) {
+        func_8008027C(gHpCourseEffectModel, course, (short)gHpCourseModelInitialized, (short)gHpCourseEffectIndex);
+        gHpCourseModelInitialized = 1;
     }
     }
-    func_8007F284((short)D_80093994);
-    if (mode != 0) {
+    HpOrientCourseMesh((short)gHpCourseEffectIndex);
+    if (session_mode != 0) {
         index = 1;
-        if (D_80093994 == -1) {
+        if (gHpCourseEffectIndex == -1) {
             index = -1;
         }
     } else {
         index = 0;
     }
-    func_80080A3C(index);
-    func_800166A4();
-    func_80016804();
+    HpInitializeCourseCamera(index);
+    ResetVoiceQueue();
+    ResetSoundQueue();
 }
 
 // FUNCTION: HP.BIN:0x80062EB0
-int func_80062EB0(void)
+int HpAllocateSceneObjects(void)
 {
     unsigned int object_count;
     unsigned short coordinate_count;
 
-    object_count = D_8009A7E4->object_count;
-    coordinate_count = D_8009A7E8->coordinate_count;
-    D_8009B874 = func_8001F1A0(object_count * sizeof(GsDOBJ2));
-    if (D_8009B874 == 0)
+    object_count = gHpSceneModel->object_count;
+    coordinate_count = gHpSceneCoordinates->coordinate_count;
+    gHpSceneObjects = AllocateFromHeapStart(object_count * sizeof(GsDOBJ2));
+    if (gHpSceneObjects == 0)
         return 0;
-    D_8009BA78 = func_8001F1A0(coordinate_count * sizeof(GsCOORDINATE2));
-    return -(D_8009BA78 != 0);
+    gHpSceneCoordinateArray = AllocateFromHeapStart(coordinate_count * sizeof(GsCOORDINATE2));
+    return -(gHpSceneCoordinateArray != 0);
 }
 
 // FUNCTION: HP.BIN:0x80062F28
-void func_80062F28(void)
+void HpFreeSceneObjects(void)
 {
-    func_8001F378(D_8009B874);
-    func_8001F378(D_8009BA78);
+    FreeHeapBlock(gHpSceneObjects);
+    FreeHeapBlock(gHpSceneCoordinateArray);
 }
 
 // FUNCTION: HP.BIN:0x80062F60
-void func_80062F60(int mode)
+void HpSelectRecordPath(int unused_mode)
 {
-    char *record_path = D_80091A10;
+    char *record_path = gHpRecordPath;
 
-    D_8009B854 = 0;
-    D_8009BAA0 = 0;
-    D_8009BAA8 = 0;
-    D_8009BB00 = 0;
-    D_8009BA98 = 0;
-    D_8009BA9C = 0;
-    D_8009BA7C = record_path;
+    gHpAnimationFlags = 0;
+    gHpRecordFrame = 0;
+    gHpRecordIndex = 0;
+    gHpRecordCounter = 0;
+    gHpRecordOffset = 0;
+    gHpRunFrameOrTime = 0;
+    gHpActiveRecordPath = record_path;
 }
 
 // FUNCTION: HP.BIN:0x80062FA8
-void func_80062FA8(int course)
+void HpConfigureCourseLighting(int course)
 {
     GsFOGPARAM fog;
-    HpLightingTable table;
+    HpLightingTable lighting_table;
     HpLightColor *colors;
     int offset;
 
-    table = D_80091A30;
+    lighting_table = gHpCourseLighting;
 
-    ((GsF_LIGHT *)D_8009BA38)[0].vx = 0;
-    ((GsF_LIGHT *)D_8009BA38)[0].vy = 1;
-    ((GsF_LIGHT *)D_8009BA38)[0].vz = -1;
-    offset = course * sizeof(table.colors[0]);
-    colors = (HpLightColor *)((unsigned char *)&table + offset);
-    ((GsF_LIGHT *)D_8009BA38)[0].r = colors[0].r;
-    ((GsF_LIGHT *)D_8009BA38)[0].g = colors[0].g;
-    ((GsF_LIGHT *)D_8009BA38)[0].b = colors[0].b;
-    GsSetFlatLight(0, &((GsF_LIGHT *)D_8009BA38)[0]);
+    ((GsF_LIGHT *)gHpSessionLights)[0].vx = 0;
+    ((GsF_LIGHT *)gHpSessionLights)[0].vy = 1;
+    ((GsF_LIGHT *)gHpSessionLights)[0].vz = -1;
+    offset = course * sizeof(lighting_table.colors[0]);
+    colors = (HpLightColor *)((unsigned char *)&lighting_table + offset);
+    ((GsF_LIGHT *)gHpSessionLights)[0].r = colors[0].r;
+    ((GsF_LIGHT *)gHpSessionLights)[0].g = colors[0].g;
+    ((GsF_LIGHT *)gHpSessionLights)[0].b = colors[0].b;
+    GsSetFlatLight(0, &((GsF_LIGHT *)gHpSessionLights)[0]);
 
-    ((GsF_LIGHT *)D_8009BA38)[1].vx = -2;
-    ((GsF_LIGHT *)D_8009BA38)[1].vy = 1;
-    ((GsF_LIGHT *)D_8009BA38)[1].vz = 1;
-    ((GsF_LIGHT *)D_8009BA38)[1].r = colors[1].r;
-    ((GsF_LIGHT *)D_8009BA38)[1].g = colors[1].g;
-    ((GsF_LIGHT *)D_8009BA38)[1].b = colors[1].b;
-    GsSetFlatLight(1, &((GsF_LIGHT *)D_8009BA38)[1]);
+    ((GsF_LIGHT *)gHpSessionLights)[1].vx = -2;
+    ((GsF_LIGHT *)gHpSessionLights)[1].vy = 1;
+    ((GsF_LIGHT *)gHpSessionLights)[1].vz = 1;
+    ((GsF_LIGHT *)gHpSessionLights)[1].r = colors[1].r;
+    ((GsF_LIGHT *)gHpSessionLights)[1].g = colors[1].g;
+    ((GsF_LIGHT *)gHpSessionLights)[1].b = colors[1].b;
+    GsSetFlatLight(1, &((GsF_LIGHT *)gHpSessionLights)[1]);
 
-    ((GsF_LIGHT *)D_8009BA38)[2].vx = 1;
-    ((GsF_LIGHT *)D_8009BA38)[2].vy = 1;
-    ((GsF_LIGHT *)D_8009BA38)[2].vz = 1;
-    ((GsF_LIGHT *)D_8009BA38)[2].r = colors[2].r;
-    ((GsF_LIGHT *)D_8009BA38)[2].g = colors[2].g;
-    ((GsF_LIGHT *)D_8009BA38)[2].b = colors[2].b;
-    GsSetFlatLight(2, &((GsF_LIGHT *)D_8009BA38)[2]);
+    ((GsF_LIGHT *)gHpSessionLights)[2].vx = 1;
+    ((GsF_LIGHT *)gHpSessionLights)[2].vy = 1;
+    ((GsF_LIGHT *)gHpSessionLights)[2].vz = 1;
+    ((GsF_LIGHT *)gHpSessionLights)[2].r = colors[2].r;
+    ((GsF_LIGHT *)gHpSessionLights)[2].g = colors[2].g;
+    ((GsF_LIGHT *)gHpSessionLights)[2].b = colors[2].b;
+    GsSetFlatLight(2, &((GsF_LIGHT *)gHpSessionLights)[2]);
 
     GsSetAmbient(colors[0].ambient | 0x400, colors[1].ambient | 0x400,
                  colors[2].ambient | 0x400);
 
     if (course == 6) {
-        D_8009BC68 = 1;
+        gHpSpecialAttributesEnabled = 1;
         GsSetLightMode(1);
         fog.dqa = -0x1C00;
         fog.dqb = 0x147AE14;
@@ -4841,29 +5068,29 @@ void func_80062FA8(int course)
         fog.bfc = 0;
         GsSetFogParam(&fog);
     } else {
-        D_8009BC68 = 0;
+        gHpSpecialAttributesEnabled = 0;
         GsSetLightMode(0);
     }
 }
 
 // FUNCTION: HP.BIN:0x800631F0
-void func_800631F0(GsOT *ot, GsOT_TAG *tags, unsigned long length)
+void HpInitializeOrderingTable(GsOT *ordering_table, GsOT_TAG *tags, unsigned long length)
 {
-    ot->org = tags;
-    ot->length = length;
-    ot->tag = tags + (1UL << length) - 1;
-    ot->offset = 0;
-    ot->point = 0;
+    ordering_table->org = tags;
+    ordering_table->length = length;
+    ordering_table->tag = tags + (1UL << length) - 1;
+    ordering_table->offset = 0;
+    ordering_table->point = 0;
 }
 
 // FUNCTION: HP.BIN:0x80063218
-void func_80063218(void *player)
+void HpInitializePlayerCamera(void *player)
 {
     HpMotionCamera *camera = *(HpMotionCamera **)((unsigned char *)player + 0x6D8);
 
-    D_8009BC60 = 0;
+    gHpCameraClipParameter = 0;
     GsInitCoordinate2(0, &((HpMotionTransform *)camera)->coordinate);
-    func_8005FC04(player, 0);
+    HpSetCameraState(player, 0);
     GsSetRefView2(&camera->view);
 }
 
@@ -4886,23 +5113,23 @@ void func_8006359C(void *player, int course, int side)
 
     x = x_offsets.course[course][column];
     z = z_offsets.course[course][column];
-    if (D_80093994 == -1)
+    if (gHpCourseEffectIndex == -1)
         x = -x;
 
-    func_80068BEC(player, 1, x, 0, z);
+    HpPlacePlayerOnSurface(player, 1, x, 0, z);
     ((BpStartPlayer *)player)->initial_surface = ((BpStartPlayer *)player)->surface;
 }
 
 // FUNCTION: HP.BIN:0x80063700
-void func_80063700(HpRider *rider, int player, int character, int tuning, int option,
-                   void *first, void *second, void *third)
+void HpConfigureRider(HpRider *rider, int player_index, int character, int tuning, int option,
+                   void *first_buffer, void *second_buffer, void *third_buffer)
 {
     HpRiderCourseValues course_values;
     HpRiderBaseValues base_values;
     HpRiderCourseFlags course_flags;
     HpRiderCourseScales course_scales;
     HpRiderTuning *rider_tuning;
-    HpSetupState *setup;
+    HpSetupState *setup_state;
     HpSetupInputs *inputs;
     int course;
     int alternate;
@@ -4911,14 +5138,14 @@ void func_80063700(HpRider *rider, int player, int character, int tuning, int op
     int scaled_value;
     int base_value;
 
-    course_values = D_80091C88;
-    base_values = D_80091CA8;
-    course_flags = D_80091F28;
-    course_scales = D_80092068;
+    course_values = gHpRiderCourseValues;
+    base_values = gHpRiderBaseValues;
+    course_flags = gHpRiderCourseFlags;
+    course_scales = gHpRiderCourseScales;
 
-    course = ((HpSelectionView *)D_8009BABC)->course;
+    course = ((HpSelectionView *)gHpSelection)->course;
     rider_tuning = &rider->tuning;
-    setup = func_8001F1A0(sizeof(*setup));
+    setup_state = AllocateFromHeapStart(sizeof(*setup_state));
 
     if (character >= 0) {
         alternate = 0;
@@ -4927,17 +5154,17 @@ void func_80063700(HpRider *rider, int player, int character, int tuning, int op
         character = ~character;
     }
 
-    course_flag = course_flags.values[D_80093998][course][character];
-    base_value = base_values.values[D_80093998][course][character];
+    course_flag = course_flags.values[gHpRiderCourseIndex][course][character];
+    base_value = base_values.values[gHpRiderCourseIndex][course][character];
 
     rider->unknown_66 = -1;
     rider->active = 1;
     rider->flags = 0xFF;
-    rider->profile = &D_800938A8[character];
+    rider->profile = &gHpRiderProfiles[character];
     rider->variant = alternate + 1;
     rider->character = character;
     rider->alternate = alternate;
-    rider->unknown_5b = 0;
+    *(unsigned char *)&rider->unknown_5b = 0;
 
     if (character == 5)
         tuning = 12;
@@ -4963,148 +5190,148 @@ void func_80063700(HpRider *rider, int player, int character, int tuning, int op
     else
         rider->option = -1;
 
-    inputs = (HpSetupInputs *)setup->unknown_0010;
-    inputs->first = first;
-    inputs->second = second;
-    inputs->third = third;
-    func_800643D8(setup, 0, alternate != 0, -(character == 6));
+    inputs = (HpSetupInputs *)setup_state->unknown_0010;
+    inputs->first = first_buffer;
+    inputs->second = second_buffer;
+    inputs->third = third_buffer;
+    HpSetupRiderAnimation(setup_state, 0, alternate != 0, -(character == 6));
 
-    rider->values = setup->values;
-    rider->word_7c = setup->word_0c;
-    rider->value = setup->value;
-    rider->link = setup->link;
-    func_8001F378(setup);
+    rider->values = setup_state->values;
+    rider->word_7c = setup_state->word_0c;
+    rider->value = setup_state->value;
+    rider->link = setup_state->link;
+    FreeHeapBlock(setup_state);
 }
 
 // FUNCTION: HP.BIN:0x80063B0C
-void func_80063B0C(void *resource, int reverse)
+void HpResetPlayerState(void *resource, int reverse)
 {
-    HpResetState *state = resource;
+    HpResetState *reset_state = resource;
     int row, offset, column, record_offset;
-    HpResetRecord *record;
+    HpResetRecord *reset_record;
     int unset, initial;
 
-    state->rotation.vx = 0;
+    reset_state->rotation.vx = 0;
     if (reverse != 0) {
-        state->rotation.vy = 0x800;
+        reset_state->rotation.vy = 0x800;
         row = 0;
         offset = 0;
         initial = 0x1cc;
         unset = -1;
     } else {
-        state->rotation.vy = 0;
+        reset_state->rotation.vy = 0;
         row = 0;
         offset = 0;
         initial = 0x1cc;
         unset = -1;
     }
-    state->value_5260 = initial;
-    state->value_0760 = 15;
-    state->rotation.vz = 0;
-    state->slope_rotation.vx = 0;
-    state->slope_rotation.vy = 0;
-    state->slope_rotation.vz = 0;
-    state->force.vx = 0;
-    state->force.vy = 0;
-    state->force.vz = 0;
-    state->velocity.vx = 0;
-    state->velocity.vy = 0;
-    state->velocity.vz = 0;
-    state->speed = 0;
-    state->deceleration = 0;
-    state->value_01e0 = 0;
-    state->value_07a4 = 0;
-    state->value_07a8 = 0;
-    state->braking_mode = 0;
-    state->braking = 0;
-    state->value_073c = 0;
-    state->value_0744 = 0;
-    state->airborne = 0;
-    state->value_074c = 0;
-    state->value_0750 = 0;
-    state->value_0754 = 0;
-    state->value_0758 = 0;
-    state->value_0740 = 0;
-    state->value_0742 = 0;
-    state->value_075e = unset;
-    state->value_075c = unset;
-    state->value_0762 = 0;
-    state->value_0768 = 1;
-    state->value_076a = unset;
-    state->value_076c = 0;
-    state->value_076e = 0;
-    state->value_0770 = 0;
-    state->value_0772 = 0;
+    reset_state->value_5260 = initial;
+    reset_state->value_0760 = 15;
+    reset_state->rotation.vz = 0;
+    reset_state->slope_rotation.vx = 0;
+    reset_state->slope_rotation.vy = 0;
+    reset_state->slope_rotation.vz = 0;
+    reset_state->force.vx = 0;
+    reset_state->force.vy = 0;
+    reset_state->force.vz = 0;
+    reset_state->velocity.vx = 0;
+    reset_state->velocity.vy = 0;
+    reset_state->velocity.vz = 0;
+    reset_state->speed = 0;
+    reset_state->deceleration = 0;
+    reset_state->value_01e0 = 0;
+    reset_state->value_07a4 = 0;
+    reset_state->value_07a8 = 0;
+    reset_state->braking_mode = 0;
+    reset_state->braking = 0;
+    reset_state->value_073c = 0;
+    reset_state->value_0744 = 0;
+    reset_state->airborne = 0;
+    reset_state->value_074c = 0;
+    reset_state->value_0750 = 0;
+    reset_state->value_0754 = 0;
+    reset_state->value_0758 = 0;
+    reset_state->value_0740 = 0;
+    reset_state->value_0742 = 0;
+    reset_state->value_075e = unset;
+    reset_state->value_075c = unset;
+    reset_state->value_0762 = 0;
+    reset_state->value_0768 = 1;
+    reset_state->value_076a = unset;
+    reset_state->value_076c = 0;
+    reset_state->value_076e = 0;
+    reset_state->value_0770 = 0;
+    reset_state->value_0772 = 0;
     do {
         column = 0;
         record_offset = offset;
         do {
-            record = (HpResetRecord *)((unsigned char *)state + record_offset + 0x774);
-            record->value_00 = 0;
-            record->value_04 = 0;
-            record->value_08 = 0;
-            record->value_0a = 0;
+            reset_record = (HpResetRecord *)((unsigned char *)reset_state + record_offset + 0x774);
+            reset_record->value_00 = 0;
+            reset_record->value_04 = 0;
+            reset_record->value_08 = 0;
+            reset_record->value_0a = 0;
             record_offset += 12;
         } while (++column < 2);
         row++;
         offset += 24;
     } while (row < 2);
-    state->value_001a = 0;
-    state->value_001c = -1;
-    state->value_0020 = 0;
-    state->value_0024 = 0;
-    state->value_5266 = 0;
-    state->value_5268 = 0;
-    state->value_526a = 0;
-    state->value_526c = 0;
-    state->value_526e = 0;
-    state->value_5270 = 0;
-    state->value_5272 = 0;
-    state->value_5273 = 0;
-    state->value_5264 = 0;
+    reset_state->value_001a = 0;
+    reset_state->value_001c = -1;
+    reset_state->value_0020 = 0;
+    reset_state->value_0024 = 0;
+    reset_state->value_5266 = 0;
+    reset_state->value_5268 = 0;
+    reset_state->value_526a = 0;
+    reset_state->value_526c = 0;
+    reset_state->value_526e = 0;
+    reset_state->value_5270 = 0;
+    reset_state->value_5272 = 0;
+    reset_state->value_5273 = 0;
+    reset_state->value_5264 = 0;
 }
 
 // FUNCTION: HP.BIN:0x800643D8
-void func_800643D8(void *setup, void *second, int player, int special)
+void HpSetupRiderAnimation(void *setup, void *animation_parent, int player_index, int special)
 {
     unsigned long *pmd = 0;
     const int *coordinate_indices;
     int extent;
     int offset;
-    int i;
-    BpAnimationHeader **source;
+    int animation_index;
+    BpAnimationHeader **source_animation_header;
     BpAnimationHeader **sequential;
 
-    switch (player) {
+    switch (player_index) {
     case 0:
-        pmd = D_8009A7F0;
+        pmd = gHpRiderModel;
         break;
     case 1:
-        pmd = D_8009A7F8;
+        pmd = gHpAlternateRiderModel;
         break;
     }
 
     offset = 0;
     if (special == 0) {
-        coordinate_indices = D_8009385C;
+        coordinate_indices = gHpPrimaryCoordinateIndices;
         offset = -120;
         extent = 120;
-        i = 1;
-        sequential = D_8009A7D8 + 1;
+        animation_index = 1;
+        sequential = gHpAnimationTable + 1;
         do {
-            ((BpAnimationState *)setup)->animations[i].header = *sequential;
+            ((BpAnimationState *)setup)->animations[animation_index].header = *sequential;
             sequential++;
-            i++;
-        } while (i < 101);
+            animation_index++;
+        } while (animation_index < 101);
     } else {
-        coordinate_indices = D_8009388C;
+        coordinate_indices = gHpAlternateCoordinateIndices;
         extent = 100;
-        i = 1;
-        source = D_8009A7DC;
+        animation_index = 1;
+        source_animation_header = gHpAnimationSource;
         do {
-            ((BpAnimationState *)setup)->animations[i].header = source[D_8009392C[i]];
-            i++;
-        } while (i < 101);
+            ((BpAnimationState *)setup)->animations[animation_index].header = source_animation_header[gHpAnimationIndices[animation_index]];
+            animation_index++;
+        } while (animation_index < 101);
     }
 
     ((BpAnimationState *)setup)->word_4dc = -1;
@@ -5113,55 +5340,55 @@ void func_800643D8(void *setup, void *second, int player, int special)
     ((BpAnimationState *)setup)->pmd = pmd;
     ((BpAnimationState *)setup)->coordinate_indices = coordinate_indices;
     ((BpAnimationState *)setup)->word_4e4 = 0;
-    func_8009072C(setup, ((BpAnimationState *)setup)->object_buffer,
+    HpInitializeAnimationObjects(setup, ((BpAnimationState *)setup)->object_buffer,
                   ((BpAnimationState *)setup)->coordinates,
                   ((BpAnimationState *)setup)->parameters, 32, ((BpAnimationState *)setup)->pmd);
 
     /* Cache the header values before repointing each slot to its frame list. */
-    i = 1;
+    animation_index = 1;
     do {
-        ((BpAnimationState *)setup)->frame_counts[i] =
-            ((BpAnimationState *)setup)->animations[i].header->frame_count;
-        ((BpAnimationState *)setup)->first_frame_starts[i] =
-            ((BpAnimationState *)setup)->animations[i].header->first_frame->start;
-        ((BpAnimationState *)setup)->animations[i].frames =
-            &((BpAnimationState *)setup)->animations[i].header->first_frame;
-        i++;
-    } while (i < 101);
+        ((BpAnimationState *)setup)->frame_counts[animation_index] =
+            ((BpAnimationState *)setup)->animations[animation_index].header->frame_count;
+        ((BpAnimationState *)setup)->first_frame_starts[animation_index] =
+            ((BpAnimationState *)setup)->animations[animation_index].header->first_frame->start;
+        ((BpAnimationState *)setup)->animations[animation_index].frames =
+            &((BpAnimationState *)setup)->animations[animation_index].header->first_frame;
+        animation_index++;
+    } while (animation_index < 101);
 
-    func_80064588(setup, second, 1, offset, extent);
+    HpInitializeAnimationPose(setup, animation_parent, 1, offset, extent);
 }
 
 // FUNCTION: HP.BIN:0x80064588
-void func_80064588(BpAnimationState *state, void *parent, int animation,
+void HpInitializeAnimationPose(BpAnimationState *animation_state, void *parent, int animation,
                    int offset, int extent)
 {
-    int i = 0;
-    BpAnimationFrame *frame = *(animation + state->animations)->frames;
-    int count = *(animation + state->frame_counts);
-    unsigned int start = *(animation + state->first_frame_starts);
+    int object_index = 0;
+    BpAnimationFrame *frame = *(animation + animation_state->animations)->frames;
+    int count = *(animation + animation_state->frame_counts);
+    unsigned int start = *(animation + animation_state->first_frame_starts);
     GsCOORDINATE2 *coordinate;
 
-    if (i < count) {
+    if (object_index < count) {
         do {
-            frame = func_800908A0(i + start, frame, state, state->coordinate_indices,
-                                  state->pmd, 0);
-            i++;
-        } while (i < count);
+            frame = HpApplyAnimationFrame(object_index + start, frame, animation_state, animation_state->coordinate_indices,
+                                  animation_state->pmd, 0);
+            object_index++;
+        } while (object_index < count);
     }
 
-    coordinate = func_80064650(state, parent, offset, extent);
-    ((BpAnimationPlayback *)state)->root_coordinate = coordinate;
-    ((BpAnimationPlayback *)state)->saved_y = (short)coordinate->coord.t[1];
+    coordinate = HpBuildAnimationHierarchy(animation_state, parent, offset, extent);
+    ((BpAnimationPlayback *)animation_state)->root_coordinate = coordinate;
+    ((BpAnimationPlayback *)animation_state)->saved_y = (short)coordinate->coord.t[1];
 }
 
 // FUNCTION: HP.BIN:0x80064650
-GsCOORDINATE2 *func_80064650(BpAnimationState *state, GsCOORDINATE2 *parent,
+GsCOORDINATE2 *HpBuildAnimationHierarchy(BpAnimationState *animation_state, GsCOORDINATE2 *parent,
                             int offset, int extent)
 {
-    int count = state->active_count;
-    GsDOBJ3 *objects = state->objects;
-    int i = 0;
+    int object_count = animation_state->active_count;
+    GsDOBJ3 *objects = animation_state->objects;
+    int object_index = 0;
     GsDOBJ3 *entry;
     GsCOORDINATE2 *root;
     int roots;
@@ -5169,35 +5396,35 @@ GsCOORDINATE2 *func_80064650(BpAnimationState *state, GsCOORDINATE2 *parent,
     unsigned int root_bits;
     unsigned int previous_flags;
 
-    if (i < count) {
+    if (object_index < object_count) {
         entry = objects;
         do {
             if (entry->coord2->super == 0) {
                 goto check_index;
             }
-            i++;
+            object_index++;
             entry++;
-        } while (i < count);
+        } while (object_index < object_count);
 
 check_index:
-        if (i < count) {
-            root = (i++ + objects)->coord2;
+        if (object_index < object_count) {
+            root = (object_index++ + objects)->coord2;
             root->super = parent;
             root->flg = 0;
             root->coord.t[1] += offset + extent;
 
             roots = 1;
-            if (i < count) {
-                unsigned long address = i * sizeof(*objects);
+            if (object_index < object_count) {
+                unsigned long address = object_index * sizeof(*objects);
                 address += (unsigned long)objects;
                 objects = (GsDOBJ3 *)address;
                 do {
                     if (objects->coord2->super == 0) {
                         roots++;
                     }
-                    i++;
+                    object_index++;
                     objects++;
-                } while (i < count);
+                } while (object_index < object_count);
             }
 
             if (roots <= 1) {
@@ -5205,110 +5432,110 @@ check_index:
             }
             root = 0;
             root_bits = (unsigned int)roots << 16;
-            previous_flags = D_8009B854;
+            previous_flags = gHpAnimationFlags;
             previous_flags |= 0x10;
             flags = previous_flags | root_bits;
-            D_8009B854 = flags;
+            gHpAnimationFlags = flags;
             goto done;
         }
     }
 
-    flags = D_8009B854;
+    flags = gHpAnimationFlags;
     root = 0;
     flags |= 2;
-    D_8009B854 = flags;
+    gHpAnimationFlags = flags;
 done:
     return root;
 }
 
 // FUNCTION: HP.BIN:0x80064764
-void func_80064764(int flip_first, int flip_second)
+void HpFlipRiderTextures(int flip_first, int flip_second)
 {
-    RECT first_image = D_8009207C;
-    RECT second_image = D_80092084;
-    RECT first_detail = D_8009208C;
-    RECT second_detail = D_80092094;
+    RECT first_image = gHpFirstRiderImage;
+    RECT second_image = gHpSecondRiderImage;
+    RECT first_detail = gHpFirstRiderDetail;
+    RECT second_detail = gHpSecondRiderDetail;
     u_long pixels[2048];
 
     if (flip_first == -1) {
         StoreImage(&first_image, pixels);
         DrawSync(0);
-        func_800139C4((unsigned char *)pixels);
+        ReverseByteBlocks((unsigned char *)pixels);
         LoadImage(&first_image, pixels);
         DrawSync(0);
         StoreImage(&first_detail, pixels);
         DrawSync(0);
-        func_80013A20((unsigned char *)pixels);
+        ReverseNibbleBlocks((unsigned char *)pixels);
         LoadImage(&first_detail, pixels);
         DrawSync(0);
     }
     if (flip_second == -1) {
         StoreImage(&second_image, pixels);
         DrawSync(0);
-        func_800139C4((unsigned char *)pixels);
+        ReverseByteBlocks((unsigned char *)pixels);
         LoadImage(&second_image, pixels);
         DrawSync(0);
         StoreImage(&second_detail, pixels);
         DrawSync(0);
-        func_80013A20((unsigned char *)pixels);
+        ReverseNibbleBlocks((unsigned char *)pixels);
         LoadImage(&second_detail, pixels);
         DrawSync(0);
     }
 }
 
 // FUNCTION: HP.BIN:0x8006493C
-void func_8006493C(void)
+void HpLoadCourseSoundBanks(void)
 {
-    HpCharacterBanks characters = D_8009209C;
-    HpCourseBanks courses = D_800920AC;
+    HpCharacterBanks characters = gHpCharacterSoundBanks;
+    HpCourseBanks courses = gHpCourseSoundBanks;
 
-    func_80064A5C(courses.values[D_8009BABC[10]],
-                  characters.values[D_8009BABC[0]]);
-    func_80016804();
+    HpLoadSoundBanks(courses.values[gHpSelection[10]],
+                  characters.values[gHpSelection[0]]);
+    ResetSoundQueue();
 }
 
 // FUNCTION: HP.BIN:0x80064A5C
-void func_80064A5C(int first_bank, int second_bank)
+void HpLoadSoundBanks(int first_bank, int second_bank)
 {
-    func_80015FC8();
+    ResetSoundPlayback();
     VSync(3);
-    func_80016010(first_bank, second_bank, -1);
-    while (func_80016220() != 0) {
+    BeginSoundBankLoad(first_bank, second_bank, -1);
+    while (PollSoundBankLoad() != 0) {
         VSync(0);
     }
 }
 
 // FUNCTION: HP.BIN:0x80064AC8
-void func_80064AC8(BpAnimationPlayback *playback, int animation, int mode, int end_frame)
+void HpStartAnimation(BpAnimationPlayback *playback, int animation, int playback_mode, int end_frame)
 {
     unsigned int start = *(animation + playback->animation.first_frame_starts);
-    int index = playback->animation.word_4e4 - start;
+    int frame_index = playback->animation.word_4e4 - start;
     int count = *(animation + playback->animation.frame_counts);
     BpAnimationFrame **frames = (animation + playback->animation.animations)->frames;
     BpAnimationFrame *frame;
     int limit;
     int status = 0;
 
-    if (animation > 0 && mode != 0) {
+    if (animation > 0 && playback_mode != 0) {
         if (animation != playback->animation.word_4e0) {
-            index = count & -(mode == 3);
+            frame_index = count & -(playback_mode == 3);
         }
-        limit = index + 1;
+        limit = frame_index + 1;
 
-        switch (mode) {
+        switch (playback_mode) {
         case 2:
-            if (index < 0 || index >= count) {
-                index = 0;
+            if (frame_index < 0 || frame_index >= count) {
+                frame_index = 0;
             }
             /* Fall through. */
         case 1:
-            frame = frames[index];
-            if (index < 0) {
+            frame = frames[frame_index];
+            if (frame_index < 0) {
                 goto inactive;
             }
-            if (index < count) {
+            if (frame_index < count) {
                 if (end_frame == 0) {
-                    limit = index + 1;
+                    limit = frame_index + 1;
                 }
                 if (end_frame > 0) {
                     if (limit < end_frame) {
@@ -5317,34 +5544,34 @@ void func_80064AC8(BpAnimationPlayback *playback, int animation, int mode, int e
                 } else {
                     limit = limit > count ? count : limit;
                 }
-                if (index < limit) {
+                if (frame_index < limit) {
                     do {
-                        frame = func_800908A0(index + start, frame, &playback->animation,
+                        frame = HpApplyAnimationFrame(frame_index + start, frame, &playback->animation,
                                               playback->animation.coordinate_indices,
                                               playback->animation.pmd, 2);
-                        index++;
-                    } while (index < limit);
+                        frame_index++;
+                    } while (frame_index < limit);
                 }
             }
-            if (index < 0) {
+            if (frame_index < 0) {
                 goto inactive;
             }
-            if (index < count) {
+            if (frame_index < count) {
                 status = -1;
             } else {
                 status = -2;
             }
             break;
         case 3:
-            index--;
-            frame = frames[index];
-            if (index >= 0 && index < count) {
-                func_8009131C(index + start, frame, &playback->animation,
+            frame_index--;
+            frame = frames[frame_index];
+            if (frame_index >= 0 && frame_index < count) {
+                HpApplyAlternateAnimationFrame(frame_index + start, frame, &playback->animation,
                               playback->animation.coordinate_indices, playback->animation.pmd, 2);
             }
-            if (index < 2) {
+            if (frame_index < 2) {
                 status = -2;
-            } else if (index < count) {
+            } else if (frame_index < count) {
                 status = -1;
             } else {
 inactive:
@@ -5352,12 +5579,12 @@ inactive:
             }
             break;
         }
-        playback->animation.word_4e4 = index + start;
+        playback->animation.word_4e4 = frame_index + start;
     }
 
     playback->root_coordinate->coord.t[1] = playback->saved_y;
-    playback->animation.word_4e8 = mode;
-    if (mode == 0) {
+    playback->animation.word_4e8 = playback_mode;
+    if (playback_mode == 0) {
         playback->animation.word_4e8 = 1;
     }
     if (status == -1) {
@@ -5368,74 +5595,74 @@ inactive:
 }
 
 // FUNCTION: HP.BIN:0x80064D00
-void func_80064D00(int mode)
+void HpResetHalfpipeScores(int reset_mode)
 {
-    D_8009BC0C = 0;
-    if (mode == 0) {
-        D_8009A868 = 0;
-        func_8006A194(&D_8009A86C);
-        func_8006A194(&D_8009A87C);
+    gHpScoreRecordCount = 0;
+    if (reset_mode == 0) {
+        gHpScoreState = 0;
+        HpClearScoreRecord(&gHpFirstScoreRecord);
+        HpClearScoreRecord((HpClearRecord *)&gHpSecondTimeMetric);
     }
 }
 
 // FUNCTION: HP.BIN:0x80068A54
-void func_80068A54(HpRotationOwner *owner)
+void HpUpdatePlayerCoordinates(HpRotationOwner *rotation_owner)
 {
-    int moving = owner->moving;
-    long saved_y = owner->slope_coordinate.coord.t[1];
+    int moving = rotation_owner->moving;
+    long saved_y = rotation_owner->slope_coordinate.coord.t[1];
     MATRIX *body;
     MATRIX *slope;
     int angle;
 
-    owner->slope_coordinate.coord = D_80058E20;
-    owner->body_coordinate.coord = D_80058E20;
-    body = &owner->body_coordinate.coord;
-    slope = &owner->slope_coordinate.coord;
+    rotation_owner->slope_coordinate.coord = gIdentityMatrix;
+    rotation_owner->body_coordinate.coord = gIdentityMatrix;
+    body = &rotation_owner->body_coordinate.coord;
+    slope = &rotation_owner->slope_coordinate.coord;
     if (moving == 0) {
-        RotMatrixX(owner->rotation.vx, body);
-        RotMatrixZ(owner->rotation.vz, body);
-        RotMatrixY(owner->rotation.vy, body);
+        RotMatrixX(rotation_owner->rotation.vx, body);
+        RotMatrixZ(rotation_owner->rotation.vz, body);
+        RotMatrixY(rotation_owner->rotation.vy, body);
     } else {
-        RotMatrixY(owner->rotation.vy, body);
-        if (owner->skip_pitch == 0) {
-            angle = owner->rotation.vx;
-            if (owner->reverse != 0) {
+        RotMatrixY(rotation_owner->rotation.vy, body);
+        if (rotation_owner->skip_pitch == 0) {
+            angle = rotation_owner->rotation.vx;
+            if (rotation_owner->reverse != 0) {
                 angle = -angle;
             }
             RotMatrixX(angle, body);
         }
-        angle = owner->rotation.vz;
-        if (owner->reverse != 0) {
+        angle = rotation_owner->rotation.vz;
+        if (rotation_owner->reverse != 0) {
             angle = -angle;
         }
         RotMatrixZ(angle, body);
     }
-    RotMatrixY(owner->rotation.vy - owner->slope_rotation.vz, slope);
-    RotMatrixX(owner->slope_rotation.vx, slope);
-    RotMatrixY(owner->slope_rotation.vz - owner->rotation.vy, slope);
+    RotMatrixY(rotation_owner->rotation.vy - rotation_owner->slope_rotation.vz, slope);
+    RotMatrixX(rotation_owner->slope_rotation.vx, slope);
+    RotMatrixY(rotation_owner->slope_rotation.vz - rotation_owner->rotation.vy, slope);
     slope->t[1] = saved_y;
-    owner->slope_coordinate.flg = 0;
-    owner->body_coordinate.flg = 0;
+    rotation_owner->slope_coordinate.flg = 0;
+    rotation_owner->body_coordinate.flg = 0;
 }
 
 // FUNCTION: HP.BIN:0x80068BEC
-int func_80068BEC(void *player, int start, short x, short y, short z)
+int HpPlacePlayerOnSurface(void *player, int start, short x, short y, short z)
 {
     BpSurfaceState query;
     VECTOR position;
     VECTOR offset_position;
     BpSurfaceState *surface;
     HpStartLocation *location;
-    HpRenderEntry *entry;
-    int result;
+    HpRenderEntry *render_entry;
+    int surface_status;
     int height;
 
-    entry = &D_8009B858[start];
+    render_entry = &gHpRenderEntries[start];
     memset((unsigned char *)&offset_position, 0, sizeof(offset_position));
-    result = 0;
-    offset_position.vx = ((int *)entry->unknown_00)[0] + x;
-    offset_position.vy = ((int *)entry->unknown_00)[1] + y;
-    offset_position.vz = ((int *)entry->unknown_00)[2] + z;
+    surface_status = 0;
+    offset_position.vx = ((int *)render_entry->unknown_00)[0] + x;
+    offset_position.vy = ((int *)render_entry->unknown_00)[1] + y;
+    offset_position.vz = ((int *)render_entry->unknown_00)[2] + z;
     position = offset_position;
     query.y = 0x800;
     query.surface = -1;
@@ -5448,23 +5675,23 @@ int func_80068BEC(void *player, int start, short x, short y, short z)
     query.word_54 = 0;
     query.word_50 = 0;
     surface = &((BpStartPlayer *)player)->surface;
-    height = func_8006F444(&position, start, &query, 0);
+    height = HpFindConnectedSurface(&position, start, &query, 0);
     if (query.surface >= 0) {
         *surface = query;
         ((BpStartPlayer *)player)->surface.surface = surface->surface;
         location = (HpStartLocation *)((BpStartPlayer *)player)->unknown_00;
-        location->entry = &D_8009B858[surface->surface];
+        location->entry = &gHpRenderEntries[surface->surface];
         location->related[0] = location->entry->related[0];
         location->related[1] = location->entry->related[1];
         location->related[2] = location->entry->related[2];
         location->x = ((int *)location->entry->unknown_00)[0];
         location->y = ((int *)location->entry->unknown_00)[1];
-        result = -1;
+        surface_status = -1;
         location->z = ((int *)location->entry->unknown_00)[2];
         surface->y = height;
         surface->mode = 0;
     }
-    return result;
+    return surface_status;
 }
 
 // FUNCTION: HP.BIN:0x80068E00
@@ -5482,7 +5709,7 @@ int func_80068E00(unsigned long voice_bit)
 }
 
 // FUNCTION: HP.BIN:0x80068E60
-int func_80068E60(int sample_index)
+int HpQueueAvailableVoice(int sample_index)
 {
     int result = -1;
     int voice;
@@ -5491,18 +5718,18 @@ int func_80068E60(int sample_index)
         result = voice;
     }
     if (result == -1 && sample_index >= 0) {
-        func_80016A24(0x20000, sample_index);
+        QueueVoiceSample(0x20000, sample_index);
     }
     return result;
 }
 
 // FUNCTION: HP.BIN:0x80068EA4
-void func_80068EA4(int sample_index, int mode)
+void HpQueuePlayerVoice(int sample_index, int voice_mode)
 {
     if (sample_index < 0) {
         return;
     }
-    if (mode == 5) {
+    if (voice_mode == 5) {
         if (sample_index < 54) {
             if (sample_index < 49) {
                 sample_index = 48;
@@ -5512,7 +5739,7 @@ void func_80068EA4(int sample_index, int mode)
         } else {
             sample_index = 48;
         }
-    } else if (mode == 6) {
+    } else if (voice_mode == 6) {
         if (sample_index < 54) {
             if (sample_index > 48) {
                 sample_index = 47;
@@ -5523,11 +5750,11 @@ void func_80068EA4(int sample_index, int mode)
             sample_index = 48;
         }
     }
-    func_80016A24(0x10000, sample_index);
+    QueueVoiceSample(0x10000, sample_index);
 }
 
 // FUNCTION: HP.BIN:0x80069338
-void func_80069338(BpScore *score)
+void HpCombineTrickBonuses(BpScore *score)
 {
     int move;
 
@@ -5550,7 +5777,7 @@ void func_80069338(BpScore *score)
 }
 
 // FUNCTION: HP.BIN:0x800693C8
-int func_800693C8(BpScore *score)
+int HpSumTrickBonuses(BpScore *score)
 {
     return score->height_bonus + score->reverse + score->reverse_bonus
          + score->move_bonus[0] + score->move_bonus[1]
@@ -5560,30 +5787,30 @@ int func_800693C8(BpScore *score)
 }
 
 // FUNCTION: HP.BIN:0x8006942C
-int func_8006942C(HpMovePlayer *player)
+int HpDetectMoveInput(HpMovePlayer *move_player)
 {
     int allowed[4];
     int value;
-    int result = 0;
-    unsigned int input = player->input;
-    int clear_other_moves = -(player->airborne == 0);
-    unsigned int previous_input = player->previous_input;
-    int i;
+    int detected_move_id = 0;
+    unsigned int input = move_player->input;
+    int clear_other_moves = -(move_player->airborne == 0);
+    unsigned int previous_input = move_player->previous_input;
+    int move_index;
 
     {
         int empty = -1;
 
-        for (i = 3; i >= 0; i--) {
-            allowed[i] = empty;
+        for (move_index = 3; move_index >= 0; move_index--) {
+            allowed[move_index] = empty;
         }
     }
 
-    i = 0;
+    move_index = 0;
     if (!clear_other_moves) {
         unsigned int pressed = (input ^ previous_input) & input;
 
         do {
-            BpMoveInput *move = player->moves + i;
+            BpMoveInput *move = move_player->moves + move_index;
 
         check_step:
             value = move->masks[move->step];
@@ -5595,12 +5822,12 @@ int func_8006942C(HpMovePlayer *player)
                     clear_other_moves = -1;
                     value = 1;
                     alias = 0;
-                    result = move->id;
+                    detected_move_id = move->id;
                     move->state = -1;
-                    allowed[0] = result;
+                    allowed[0] = detected_move_id;
                     do {
-                        if (result == D_80093A00[alias].id) {
-                            allowed[value++] = D_80093A00[alias].alias;
+                        if (detected_move_id == gHpMoveAliases[alias].id) {
+                            allowed[value++] = gHpMoveAliases[alias].alias;
                         }
                         alias++;
                     } while (alias < 5);
@@ -5618,14 +5845,14 @@ int func_8006942C(HpMovePlayer *player)
                     unsigned int direction_mask;
 
                     move->step = step;
-                    direction_mask = D_80099466 | D_80099468 | D_80099462 | D_80099464;
+                    direction_mask = gHpL1Mask | gHpL2Mask | gHpR1Mask | gHpR2Mask;
                     if (!(value & direction_mask) && (move->masks[step] & direction_mask)) {
                         goto check_step;
                     }
                 }
             } else if (move->state == -1) {
                 if ((value & input) == value) {
-                    result = move->id;
+                    detected_move_id = move->id;
                     move->timer = 0;
                 } else {
                     move->timer = move->timeout + 1;
@@ -5639,24 +5866,24 @@ int func_8006942C(HpMovePlayer *player)
                 move->step = 0;
                 move->state = 0;
             }
-            i++;
-        } while (i < 13);
+            move_index++;
+        } while (move_index < 13);
 
         if (!clear_other_moves) {
-            return result;
+            return detected_move_id;
         }
-        i = 0;
+        move_index = 0;
     }
 
     {
         int index = 0;
 
         do {
-            BpMoveInput *move = player->moves + index;
+            BpMoveInput *move_2 = move_player->moves + index;
             int count;
             int *next;
 
-            value = move->id;
+            value = move_2->id;
             count = 0;
             next = allowed;
 
@@ -5670,45 +5897,45 @@ int func_8006942C(HpMovePlayer *player)
 
         check_match_count:
             if (count >= 4) {
-                move->timer = 0;
-                move->step = 0;
-                move->state = 0;
+                move_2->timer = 0;
+                move_2->step = 0;
+                move_2->state = 0;
             }
             index++;
-            i++;
-        } while (i < 13);
+            move_index++;
+        } while (move_index < 13);
     }
-    return result;
+    return detected_move_id;
 }
 
 // FUNCTION: HP.BIN:0x8006969C
-void func_8006969C(HpInputPlayer *player, unsigned int side)
+void HpUpdateInputOffsets(HpInputPlayer *input_player, unsigned int side)
 {
-    BpResetEntry *first_y = &player->entries[0][0];
-    BpResetEntry *second_y = &player->entries[0][1];
-    BpResetEntry *first_x = &player->entries[1][0];
-    BpResetEntry *second_x = &player->entries[1][1];
-    HpInputMotion *motion = &player->motion;
-    unsigned int buttons = player->buttons;
+    BpResetEntry *first_y = &input_player->entries[0][0];
+    BpResetEntry *second_y = &input_player->entries[0][1];
+    BpResetEntry *first_x = &input_player->entries[1][0];
+    BpResetEntry *second_x = &input_player->entries[1][1];
+    HpInputMotion *motion = &input_player->motion;
+    unsigned int buttons = input_player->buttons;
     unsigned int held;
     int x, y;
     int first, second;
     int original_first, original_second;
 
-    if (player->airborne == 0) {
-        held = buttons & ((unsigned int)D_80099456 << (side << 4));
+    if (input_player->airborne == 0) {
+        held = buttons & ((unsigned int)gHpCrossMask << (side << 4));
     } else {
         held = 0;
     }
     {
         HpInputResults result_y = {0, 0};
         HpInputResults result_x = {0, 0};
-        result_y.first = func_800698E4(first_y, motion->y,
-            buttons & ((unsigned int)D_80099452 << (side << 4)),
-            buttons & ((unsigned int)D_80099450 << (side << 4)), held);
-        result_x.first = func_800698E4(first_x, motion->x,
-            buttons & ((unsigned int)D_8009944C << (side << 4)),
-            buttons & ((unsigned int)D_8009944E << (side << 4)), held);
+        result_y.first = HpAdjustInputOffset(first_y, motion->y,
+            buttons & ((unsigned int)gHpRightMask << (side << 4)),
+            buttons & ((unsigned int)gHpLeftMask << (side << 4)), held);
+        result_x.first = HpAdjustInputOffset(first_x, motion->x,
+            buttons & ((unsigned int)gHpUpMask << (side << 4)),
+            buttons & ((unsigned int)gHpDownMask << (side << 4)), held);
         if (held == 0) {
             y = motion->y;
             x = motion->x;
@@ -5718,12 +5945,12 @@ void func_8006969C(HpInputPlayer *player, unsigned int side)
             first = first_x->word_04 * motion->x;
             x = motion->x & (first >> 31);
         }
-        result_y.second = func_800698E4(second_y, y,
-            buttons & ((unsigned int)D_80099452 << (side << 4)),
-            buttons & ((unsigned int)D_80099450 << (side << 4)), held);
-        result_x.second = func_800698E4(second_x, x,
-            buttons & ((unsigned int)D_8009944C << (side << 4)),
-            buttons & ((unsigned int)D_8009944E << (side << 4)), held);
+        result_y.second = HpAdjustInputOffset(second_y, y,
+            buttons & ((unsigned int)gHpRightMask << (side << 4)),
+            buttons & ((unsigned int)gHpLeftMask << (side << 4)), held);
+        result_x.second = HpAdjustInputOffset(second_x, x,
+            buttons & ((unsigned int)gHpUpMask << (side << 4)),
+            buttons & ((unsigned int)gHpDownMask << (side << 4)), held);
         first = result_y.first < 0 ? -result_y.first : result_y.first;
         second = result_y.second < 0 ? -result_y.second : result_y.second;
         if (first >= second) {
@@ -5746,66 +5973,66 @@ void func_8006969C(HpInputPlayer *player, unsigned int side)
 }
 
 // FUNCTION: HP.BIN:0x800698E4
-int func_800698E4(BpResetEntry *entry, int amount, unsigned int positive_input,
+int HpAdjustInputOffset(BpResetEntry *reset_entry, int amount, unsigned int positive_input,
                   unsigned int negative_input, unsigned int held)
 {
-    int result = amount;
+    int adjusted_amount = amount;
     int saved_amount;
     int timer;
 
     if (held) {
-        if (entry->value_08 == 0) {
-            if (result != 0 && ((result > 0 && !positive_input) ||
-                                (result < 0 && !negative_input))) {
-                entry->word_00 = 30;
-                entry->word_04 = amount;
+        if (reset_entry->value_08 == 0) {
+            if (adjusted_amount != 0 && ((adjusted_amount > 0 && !positive_input) ||
+                                (adjusted_amount < 0 && !negative_input))) {
+                reset_entry->word_00 = 30;
+                reset_entry->word_04 = amount;
             }
 
-            saved_amount = entry->word_04;
+            saved_amount = reset_entry->word_04;
             if (saved_amount != 0 && ((saved_amount > 0 && negative_input) ||
                                       (saved_amount < 0 && positive_input))) {
-                entry->value_08 = -1;
+                reset_entry->value_08 = -1;
             }
         }
 
-        saved_amount = entry->word_04;
-        if (entry->value_08 != 0) {
-            entry->value_08 = ((saved_amount > 0 && positive_input) ||
+        saved_amount = reset_entry->word_04;
+        if (reset_entry->value_08 != 0) {
+            reset_entry->value_08 = ((saved_amount > 0 && positive_input) ||
                                (saved_amount < 0 && negative_input)) ? -2 : -1;
         }
     }
 
     if (!held) {
-        if (entry->word_00 <= 0) {
+        if (reset_entry->word_00 <= 0) {
             goto expired;
         }
-        if (entry->value_08 == -2) {
-            entry->value_0a = -1;
-            saved_amount = entry->word_04;
-            result = saved_amount + saved_amount / 2;
+        if (reset_entry->value_08 == -2) {
+            reset_entry->value_0a = -1;
+            saved_amount = reset_entry->word_04;
+            adjusted_amount = saved_amount + saved_amount / 2;
         }
     }
 
-    if (entry->word_00 > 0) {
-        timer = entry->word_00 - 1;
+    if (reset_entry->word_00 > 0) {
+        timer = reset_entry->word_00 - 1;
     } else {
     expired:
         timer = 0;
     }
-    entry->word_00 = timer;
+    reset_entry->word_00 = timer;
     if (!held || timer == 0) {
-        entry->word_00 = 0;
-        entry->value_08 = 0;
-        entry->word_04 = 0;
+        reset_entry->word_00 = 0;
+        reset_entry->value_08 = 0;
+        reset_entry->word_04 = 0;
     }
-    return result;
+    return adjusted_amount;
 }
 
 // FUNCTION: HP.BIN:0x80069A18
-void func_80069A18(HpMotionPlayer *player)
+void HpResetMotionHistory(HpMotionPlayer *motion_player)
 {
-    int i = 0;
-    HpMotionState *motion = player->motion;
+    int sample_index = 0;
+    HpMotionState *motion = motion_player->motion;
     int *history_b = motion->history_b;
     int *history_a = motion->history_a;
 
@@ -5813,95 +6040,95 @@ void func_80069A18(HpMotionPlayer *player)
         *history_a = 0;
         *history_b = 0;
         history_b++;
-        i++;
+        sample_index++;
         history_a++;
-    } while (i < 16);
+    } while (sample_index < 16);
 }
 
 // FUNCTION: HP.BIN:0x80069A4C
-void func_80069A4C(HpSoundState *state)
+void HpQueueTrickSound(HpSoundState *sound_state)
 {
-    int index;
-    int flag;
+    int sound_index;
+    int status_flag;
     int magnitude;
 
-    flag = -(state->direction > 0);
-    index = state->rotation;
-    magnitude = index;
-    if (index < 0) magnitude = -index;
-    index = magnitude - 1;
-    if (index >= 8) {
-        flag = -1;
+    status_flag = -(sound_state->direction > 0);
+    sound_index = sound_state->rotation;
+    magnitude = sound_index;
+    if (sound_index < 0) magnitude = -sound_index;
+    sound_index = magnitude - 1;
+    if (sound_index >= 8) {
+        status_flag = -1;
     }
-    if (flag == -1) {
-        index = rand() % 2;
-        func_800166DC(D_80093B50[index]);
+    if (status_flag == -1) {
+        sound_index = rand() % 2;
+        QueueVoiceCommand(gHpTrickVoiceTable[sound_index]);
     } else {
-        if (state->prefix) {
-            func_800166DC(0x1f);
+        if (sound_state->prefix) {
+            QueueVoiceCommand(0x1f);
         }
-        if (state->direction != 0) {
-            index = state->direction < 0;
-            if (state->rotation != 0) {
-                index += 2;
-                if (state->rotation < 0) {
-                    index += 2;
+        if (sound_state->direction != 0) {
+            sound_index = sound_state->direction < 0;
+            if (sound_state->rotation != 0) {
+                sound_index += 2;
+                if (sound_state->rotation < 0) {
+                    sound_index += 2;
                 }
             }
-            func_800166DC(D_80093B18[index]);
+            QueueVoiceCommand(gHpTrickSoundTable[sound_index]);
         }
-        index = state->rotation;
-        if (index != 0) {
-            magnitude = index;
-            if (index < 0) magnitude = -index;
-            index = magnitude - 1;
-            flag = 7;
-            if (index < 8) flag = index;
-            index = flag;
-            if (index > 0) {
-                func_800166DC(D_80093B24[index]);
+        sound_index = sound_state->rotation;
+        if (sound_index != 0) {
+            magnitude = sound_index;
+            if (sound_index < 0) magnitude = -sound_index;
+            sound_index = magnitude - 1;
+            status_flag = 7;
+            if (sound_index < 8) status_flag = sound_index;
+            sound_index = status_flag;
+            if (sound_index > 0) {
+                QueueVoiceCommand(gHpAlternateTrickSounds[sound_index]);
             }
         }
-        index = state->first;
-        if (index >= 0) {
-            if (index == 5 && state->alternate) {
-                index = 7;
+        sound_index = sound_state->first;
+        if (sound_index >= 0) {
+            if (sound_index == 5 && sound_state->alternate) {
+                sound_index = 7;
             } else {
-                index = D_80093B34[index];
+                sound_index = gHpTrickSoundIndices[sound_index];
             }
-            func_800166DC(index);
+            QueueVoiceCommand(sound_index);
         }
-        index = state->second;
-        if (index >= 0) {
-            func_800166DC(0x37);
-            if (index == 5 && state->alternate) {
-                index = 7;
+        sound_index = sound_state->second;
+        if (sound_index >= 0) {
+            QueueVoiceCommand(0x37);
+            if (sound_index == 5 && sound_state->alternate) {
+                sound_index = 7;
             } else {
-                index = D_80093B34[index];
+                sound_index = gHpTrickSoundIndices[sound_index];
             }
-            func_800166DC(index);
+            QueueVoiceCommand(sound_index);
         }
     }
 }
 
 // FUNCTION: HP.BIN:0x80069C30
-void func_80069C30(HpScoreInput *input, HpClearRecord *result, HpScoreInput *previous)
+void HpCalculateHalfpipeScore(HpScoreInput *input_score_input, HpClearRecord *result_clear_record, HpScoreInput *previous_score_input)
 {
     HpScoreInput *score;
     int total;
 
-    score = input;
-    func_8006A194(result);
-    if (input->first == 0 && input->second == 0) {
-        total = input->bytes[4];
-        total += input->bytes[5];
-        total += input->bytes[3];
-        total += input->bytes[1];
-        total += input->bytes[8];
-        result->bytes[0] = 1;
-        result->values[0] = total;
-        if (previous->first == 0 && previous->second == 0) {
-            result->bytes[2] = 1;
+    score = input_score_input;
+    HpClearScoreRecord(result_clear_record);
+    if (input_score_input->first == 0 && input_score_input->second == 0) {
+        total = input_score_input->bytes[4];
+        total += input_score_input->bytes[5];
+        total += input_score_input->bytes[3];
+        total += input_score_input->bytes[1];
+        total += input_score_input->bytes[8];
+        result_clear_record->bytes[0] = 1;
+        result_clear_record->values[0] = total;
+        if (previous_score_input->first == 0 && previous_score_input->second == 0) {
+            result_clear_record->bytes[2] = 1;
         }
     } else {
         total = score->first;
@@ -5911,39 +6138,39 @@ void func_80069C30(HpScoreInput *input, HpClearRecord *result, HpScoreInput *pre
         total += score->bytes[4];
         total += score->bytes[5];
         total += score->bytes[3];
-        result->bytes[1] = 1;
-        result->values[1] = total;
+        result_clear_record->bytes[1] = 1;
+        result_clear_record->values[1] = total;
         total = score->second;
         total += score->third;
-        result->bytes[1] = 1;
-        result->values[2] = total;
-        if (input->first != 0) {
-            if (input->second == 0) {
-                if (previous->first != 0 && previous->second == 0) {
-                    result->bytes[3] = 1;
+        result_clear_record->bytes[1] = 1;
+        result_clear_record->values[2] = total;
+        if (input_score_input->first != 0) {
+            if (input_score_input->second == 0) {
+                if (previous_score_input->first != 0 && previous_score_input->second == 0) {
+                    result_clear_record->bytes[3] = 1;
                 }
                 goto scale;
             }
-        } else if (input->second != 0) {
-            if (previous->first == 0 && previous->second != 0) {
-                result->bytes[4] = 1;
+        } else if (input_score_input->second != 0) {
+            if (previous_score_input->first == 0 && previous_score_input->second != 0) {
+                result_clear_record->bytes[4] = 1;
             }
             goto scale;
         }
-        if (previous->first != 0 && previous->second != 0) {
-            result->bytes[5] = 1;
+        if (previous_score_input->first != 0 && previous_score_input->second != 0) {
+            result_clear_record->bytes[5] = 1;
         }
     }
 scale:
-    if (*(short *)&input->identity >= 0 && input->identity == previous->identity) {
-        result->values[0] = result->values[0] * 80 / 100;
-        result->values[1] = result->values[1] * 80 / 100;
-        result->values[2] = result->values[2] * 80 / 100;
+    if (*(short *)&input_score_input->identity >= 0 && input_score_input->identity == previous_score_input->identity) {
+        result_clear_record->values[0] = result_clear_record->values[0] * 80 / 100;
+        result_clear_record->values[1] = result_clear_record->values[1] * 80 / 100;
+        result_clear_record->values[2] = result_clear_record->values[2] * 80 / 100;
     }
 }
 
 // FUNCTION: HP.BIN:0x80069E90
-void func_80069E90(BpScore *input, HpClearRecord *result, int mode)
+void HpCalculateTrickBonuses(BpScore *input_score, HpClearRecord *result_clear_record, int bonus_mode)
 {
     HpAngleRatingTable angles;
     HpBonusRatingTable bonuses;
@@ -5952,33 +6179,33 @@ void func_80069E90(BpScore *input, HpClearRecord *result, int mode)
     int rating;
     int multiplier;
     int total;
-    int i;
+    int index;
     int *angle_row;
     short *bonus_row;
 
-    angles = D_80092130;
-    bonuses = D_80092180;
-    score = input;
-    if (mode == -1) {
+    angles = gHpAngleRatings;
+    bonuses = gHpBonusRatings;
+    score = input_score;
+    if (bonus_mode == -1) {
         rating = score->distance_bonus;
         rating += score->height_bonus;
-        result->values[3] = rating;
+        result_clear_record->values[3] = rating;
     }
     angle = score->origin_z;
     angle = angle < 0 ? -(unsigned int)angle : angle;
     angle = angle > 0x400 ? 0x800 - angle : angle;
     rating = 10;
-    for (i = 0, angle_row = angles.rows[0]; i < 5; i++, angle_row += 4) {
+    for (index = 0, angle_row = angles.rows[0]; index < 5; index++, angle_row += 4) {
         if (angle <= angle_row[0]) {
             rating = angle_row[1];
             break;
         }
     }
-    if (mode == 0) {
+    if (bonus_mode == 0) {
         rating = 10;
     }
     multiplier = 6;
-    i = 0;
+    index = 0;
     total = score->move_bonus[0];
     total += score->move_bonus[1];
     total += score->duration_bonus;
@@ -5986,7 +6213,7 @@ void func_80069E90(BpScore *input, HpClearRecord *result, int mode)
     total += score->rotation_bonus[1];
     total += score->combined_bonus;
     bonus_row = bonuses.rows[0];
-    for (; i < 4; i++, bonus_row += 4) {
+    for (; index < 4; index++, bonus_row += 4) {
         if (total <= bonus_row[0]) {
             multiplier = bonus_row[1];
             break;
@@ -5995,129 +6222,129 @@ void func_80069E90(BpScore *input, HpClearRecord *result, int mode)
     rating = rating * multiplier / 10;
     rating = rating < 0 ? 0 : rating;
     if (rating < 101) {
-        result->values[4] = rating;
+        result_clear_record->values[4] = rating;
     } else {
-        result->values[4] = 100;
+        result_clear_record->values[4] = 100;
     }
 }
 
 // FUNCTION: HP.BIN:0x8006A0B4
-void func_8006A0B4(HpClearRecord *source, HpClearRecord *destination)
+void HpCopyScoreRecord(HpClearRecord *source_clear_record, HpClearRecord *destination)
 {
-    destination->values[0] += source->values[0];
-    destination->values[1] += source->values[1];
-    destination->values[2] += source->values[2];
-    destination->values[3] += source->values[3];
-    destination->values[4] += source->values[4];
-    destination->bytes[0] += source->bytes[0];
-    destination->bytes[1] += source->bytes[1];
-    destination->bytes[2] += source->bytes[2];
-    destination->bytes[3] += source->bytes[3];
-    destination->bytes[4] += source->bytes[4];
-    destination->bytes[5] += source->bytes[5];
+    destination->values[0] += source_clear_record->values[0];
+    destination->values[1] += source_clear_record->values[1];
+    destination->values[2] += source_clear_record->values[2];
+    destination->values[3] += source_clear_record->values[3];
+    destination->values[4] += source_clear_record->values[4];
+    destination->bytes[0] += source_clear_record->bytes[0];
+    destination->bytes[1] += source_clear_record->bytes[1];
+    destination->bytes[2] += source_clear_record->bytes[2];
+    destination->bytes[3] += source_clear_record->bytes[3];
+    destination->bytes[4] += source_clear_record->bytes[4];
+    destination->bytes[5] += source_clear_record->bytes[5];
 }
 
 // FUNCTION: HP.BIN:0x8006A194
-void func_8006A194(HpClearRecord *record)
+void HpClearScoreRecord(HpClearRecord *clear_record)
 {
-    record->values[0] = 0;
-    record->values[1] = 0;
-    record->values[2] = 0;
-    record->values[3] = 0;
-    record->values[4] = 0;
-    record->bytes[0] = 0;
-    record->bytes[1] = 0;
-    record->bytes[2] = 0;
-    record->bytes[3] = 0;
-    record->bytes[4] = 0;
-    record->bytes[5] = 0;
+    clear_record->values[0] = 0;
+    clear_record->values[1] = 0;
+    clear_record->values[2] = 0;
+    clear_record->values[3] = 0;
+    clear_record->values[4] = 0;
+    clear_record->bytes[0] = 0;
+    clear_record->bytes[1] = 0;
+    clear_record->bytes[2] = 0;
+    clear_record->bytes[3] = 0;
+    clear_record->bytes[4] = 0;
+    clear_record->bytes[5] = 0;
 }
 
 // FUNCTION: HP.BIN:0x8006A5DC
-void func_8006A5DC(int mode)
+void HpInitializeHudPolygon(int hud_mode)
 {
     int texture_index = 4;
     int texture_stride;
-    int u;
+    int texture_u;
 
-    if (mode != 0) {
-        D_8009A8C8 = -1;
+    if (hud_mode != 0) {
+        gHpHudPolygonState = -1;
     } else {
-        D_8009A8C8 = 0;
+        gHpHudPolygonState = 0;
     }
 
-    __builtin_memcpy(D_8009A8B8, D_800921A0, sizeof(D_800921A0));
-    D_8009BA84 = 0;
-    D_8009A8B8[4] = '"';
+    __builtin_memcpy(gHpHudTimeText, gHpHudTimeTemplate, sizeof(gHpHudTimeTemplate));
+    gHpHudPolygonFrame = 0;
+    gHpHudTimeText[4] = '"';
 
-    SetPolyFT4(&D_8009A890);
-    D_8009A890.r0 = 128;
-    D_8009A890.g0 = 128;
-    D_8009A890.b0 = 128;
-    D_8009A890.clut = GetClut(816, 464);
-    D_8009A890.tpage = GetTPage(0, 2, 384, 256);
+    SetPolyFT4(&gHpHudPolygon);
+    gHpHudPolygon.r0 = 128;
+    gHpHudPolygon.g0 = 128;
+    gHpHudPolygon.b0 = 128;
+    gHpHudPolygon.clut = GetClut(816, 464);
+    gHpHudPolygon.tpage = GetTPage(0, 2, 384, 256);
 
     texture_stride = 24;
-    D_8009A890.v0 = 0;
-    D_8009A890.v1 = 0;
-    D_8009A890.v2 = 47;
-    D_8009A890.v3 = 47;
-    u = texture_index * texture_stride;
-    D_8009A890.u0 = u;
-    D_8009A890.u1 = u + 47;
-    D_8009A890.u2 = u;
-    D_8009A890.u3 = u + 47;
+    gHpHudPolygon.v0 = 0;
+    gHpHudPolygon.v1 = 0;
+    gHpHudPolygon.v2 = 47;
+    gHpHudPolygon.v3 = 47;
+    texture_u = texture_index * texture_stride;
+    gHpHudPolygon.u0 = texture_u;
+    gHpHudPolygon.u1 = texture_u + 47;
+    gHpHudPolygon.u2 = texture_u;
+    gHpHudPolygon.u3 = texture_u + 47;
 }
 
 // FUNCTION: HP.BIN:0x8006A720
-int func_8006A720(GsOT *ot, HpCleanupResource *resource, unsigned int draw, int x, int y)
+int HpDrawDistanceIndicator(GsOT *ordering_table, HpCleanupResource *cleanup_resource, unsigned int draw, int screen_x, int screen_y)
 {
-    BpDistancePlayer *player = (BpDistancePlayer *)resource;
-    GsOT_TAG *tag = &ot->org[4];
+    BpDistancePlayer *distance_player = (BpDistancePlayer *)cleanup_resource;
+    GsOT_TAG *ordering_tag = &ordering_table->org[4];
     int distance;
-    int value;
-    int number_x = x + 88;
-    int number_y = y + 80;
+    int display_distance;
+    int number_x = screen_x + 88;
+    int number_y = screen_y + 80;
 
-    distance = func_8008ED0C((short)(player->x - player->previous_x),
-                             (short)(player->z - player->previous_z));
-    value = (distance * 108000) / 170500;
-    value = (value * 100) / 110;
-    value = (value * 100) / 160;
+    distance = HpGetFixedPlanarLength((short)(distance_player->x - distance_player->previous_x),
+                             (short)(distance_player->z - distance_player->previous_z));
+    display_distance = (distance * 108000) / 170500;
+    display_distance = (display_distance * 100) / 110;
+    display_distance = (display_distance * 100) / 160;
     if (draw != 0) {
-        func_80076928(tag, value, number_x, number_y);
-        func_80075A8C(tag, x + 112, number_y);
+        HpDrawDistanceDigits(ordering_tag, display_distance, number_x, number_y);
+        HpDrawDistanceIcon(ordering_tag, screen_x + 112, number_y);
     }
     return distance;
 }
 
 // FUNCTION: HP.BIN:0x8006A874
-void func_8006A874(GsOT *ot, unsigned int value, int x, int y)
+void HpDrawThreeDigits(GsOT *ordering_table, unsigned int number, int screen_x, int screen_y)
 {
-    GsOT_TAG *tag = &ot->org[3];
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
 
-    value /= 1000;
-    y -= 104;
-    if (value > 999) {
-        value = 999;
+    number /= 1000;
+    screen_y -= 104;
+    if (number > 999) {
+        number = 999;
     }
-    func_8007676C(tag, value, x - 10, y, 3);
+    HpDrawFixedDigits(ordering_tag, number, screen_x - 10, screen_y, 3);
 }
 
 // FUNCTION: HP.BIN:0x8006A8CC
-void func_8006A8CC(GsOT *ot, int different)
+void HpDrawConditionalHudIcon(GsOT *ordering_table, int mode_changed)
 {
-    if (D_80093B54 != 0) {
-        func_80075F90(ot);
+    if (gHpHudIconVisible != 0) {
+        HpDrawStatusIcon(ordering_table);
     }
-    if (different == 0 && --D_80093B58 == 0) {
-        D_80093B58 = 10;
-        D_80093B54 = -(D_80093B54 == 0);
+    if (mode_changed == 0 && --gHpHudIconTimer == 0) {
+        gHpHudIconTimer = 10;
+        gHpHudIconVisible = -(gHpHudIconVisible == 0);
     }
 }
 
 // FUNCTION: HP.BIN:0x8006A94C
-int func_8006A94C(GsOT *ot, int move_left, int position, int x, int y)
+int HpSlideHudIcon(GsOT *ordering_table, int move_left, int position, int x, int y)
 {
     if (move_left != 0) {
         position -= 4;
@@ -6131,15 +6358,15 @@ int func_8006A94C(GsOT *ot, int move_left, int position, int x, int y)
     if (position > 160) {
         position = 160;
     }
-    func_80075F38(ot, position + x, y - 52);
+    HpDrawPositionedIcon(ordering_table, position + x, y - 52);
     return position;
 }
 
 // FUNCTION: HP.BIN:0x8006A9B4
-void func_8006A9B4(GsOT *ot, HpCleanupResource *player, unsigned int shift)
+void HpDrawSurfaceMarker(GsOT *ordering_table, HpCleanupResource *player, unsigned int depth_shift)
 {
-    SVECTOR v0, v1, v2, v3;
-    long p, flag;
+    SVECTOR vertex_0, vertex_1, vertex_2, vertex_3;
+    long depth_cue, gte_flags;
     HpSurfaceState *surface = &((HpSurfaceMotionPlayer *)player)->surface;
     int *position = &surface->x;
     int selected = ((HpSurfaceMotionPlayer *)player)->alternate_surface.word_18;
@@ -6147,23 +6374,23 @@ void func_8006A9B4(GsOT *ot, HpCleanupResource *player, unsigned int shift)
     long depth;
     int height;
 
-    memset((unsigned char *)&v0, 0, sizeof(v0));
-    v0.vx = 96;
-    v0.vy = 0;
-    v0.vz = 96;
-    memset((unsigned char *)&v1, 0, sizeof(v1));
-    v1.vx = 96;
-    v1.vy = 0;
-    v1.vz = -96;
-    memset((unsigned char *)&v2, 0, sizeof(v2));
-    v2.vx = -96;
-    v2.vy = 0;
-    v2.vz = 96;
-    v3 = D_800921AC;
+    memset((unsigned char *)&vertex_0, 0, sizeof(vertex_0));
+    vertex_0.vx = 96;
+    vertex_0.vy = 0;
+    vertex_0.vz = 96;
+    memset((unsigned char *)&vertex_1, 0, sizeof(vertex_1));
+    vertex_1.vx = 96;
+    vertex_1.vy = 0;
+    vertex_1.vz = -96;
+    memset((unsigned char *)&vertex_2, 0, sizeof(vertex_2));
+    vertex_2.vx = -96;
+    vertex_2.vy = 0;
+    vertex_2.vz = 96;
+    vertex_3 = gHpMarkerVertex;
     PushMatrix();
-    SetRotMatrix(&D_80058EE0);
-    quad = (POLY_FT4 *)D_80058ACC;
-    *quad = D_8009A890;
+    SetRotMatrix(&gViewMatrix);
+    quad = (POLY_FT4 *)gPacketCursor;
+    *quad = gHpHudPolygon;
     if (surface->mode == 0) {
         height = position[1];
     } else if (selected == -1) {
@@ -6172,119 +6399,119 @@ void func_8006A9B4(GsOT *ot, HpCleanupResource *player, unsigned int shift)
         height = surface->height;
     }
     height -= position[1];
-    v0.vy = height;
-    v1.vy = height;
-    v2.vy = height;
-    v3.vy = height;
-    depth = RotTransPers4(&v0, &v1, &v2, &v3,
+    vertex_0.vy = height;
+    vertex_1.vy = height;
+    vertex_2.vy = height;
+    vertex_3.vy = height;
+    depth = RotTransPers4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,
                          (long *)&quad->x0, (long *)&quad->x1,
-                         (long *)&quad->x2, (long *)&quad->x3, &p, &flag);
-    if (flag >= 0) {
-        depth >>= shift;
+                         (long *)&quad->x2, (long *)&quad->x3, &depth_cue, &gte_flags);
+    if (gte_flags >= 0) {
+        depth >>= depth_shift;
         quad->code |= 2;
-        ((GsOT_TAG *)quad)->p = ot->org[depth].p;
-        ot->org[depth].p = (unsigned long)quad;
+        ((GsOT_TAG *)quad)->p = ordering_table->org[depth].p;
+        ordering_table->org[depth].p = (unsigned long)quad;
         quad++;
     }
-    D_80058ACC = (PACKET *)quad;
+    gPacketCursor = (PACKET *)quad;
     PopMatrix();
 }
 
 // FUNCTION: HP.BIN:0x8006B6B4
-int func_8006B6B4(HpTrickNameState *state, char *name, int mode)
+int HpFormatTrickName(HpTrickNameState *trick_name_state, char *name, int line_mode)
 {
-    int index;
+    int name_index;
     int alternate;
     int magnitude;
     char number[16];
 
     name[0] = 0;
-    if (mode == 0) {
-        if (state->active != 0) {
-            if (state->fakie_start != 0) {
-                __builtin_memcpy(name, D_800923A4, 10);
+    if (line_mode == 0) {
+        if (trick_name_state->active != 0) {
+            if (trick_name_state->fakie_start != 0) {
+                __builtin_memcpy(name, gHpFakiePrefix, 10);
             }
-            if (state->value_0e == 0) {
-                index = state->alternate != 0;
-                strcat(name, D_80093B5C[index]);
+            if (trick_name_state->value_0e == 0) {
+                name_index = trick_name_state->alternate != 0;
+                strcat(name, gHpTrickPrefixes[name_index]);
             }
         }
-        if (state->alley_oop != 0) {
-            strcat(name, D_800923B0);
+        if (trick_name_state->alley_oop != 0) {
+            strcat(name, gHpAlleyOopPrefix);
         }
-        if (state->direction != 0) {
-            index = state->direction < 0;
-            if (state->rotation != 0) {
-                index += 2;
-                if (state->rotation < 0) index += 2;
+        if (trick_name_state->direction != 0) {
+            name_index = trick_name_state->direction < 0;
+            if (trick_name_state->rotation != 0) {
+                name_index += 2;
+                if (trick_name_state->rotation < 0) name_index += 2;
             }
-            strcat(name, D_80093BCC[index]);
+            strcat(name, gHpTrickSuffixes[name_index]);
         }
-        index = state->rotation;
-        if (index != 0) {
-            magnitude = index;
-            if (index < 0) magnitude = -index;
-            index = magnitude;
-            if (index >= 2) {
-                sprintf(number, D_800923BC, index * 180);
+        name_index = trick_name_state->rotation;
+        if (name_index != 0) {
+            magnitude = name_index;
+            if (name_index < 0) magnitude = -name_index;
+            name_index = magnitude;
+            if (name_index >= 2) {
+                sprintf(number, gHpDegreesFormat, name_index * 180);
                 strcat(name, number);
             }
         }
     } else {
-        alternate = state->alternate != 0;
-        index = state->first;
-        if (index >= 0) {
-            strcpy(name, D_80093B64[alternate][index]);
+        alternate = trick_name_state->alternate != 0;
+        name_index = trick_name_state->first;
+        if (name_index >= 0) {
+            strcpy(name, gHpTrickNames[alternate][name_index]);
         }
-        index = state->second;
-        if (index >= 0) {
-            strcat(name, D_800923C0);
-            strcat(name, D_80093B64[alternate][index]);
+        name_index = trick_name_state->second;
+        if (name_index >= 0) {
+            strcat(name, gHpTrickConnector);
+            strcat(name, gHpTrickNames[alternate][name_index]);
         }
-        if (state->active != 0 && state->fakie_end != 0) {
-            strcat(name, D_800923C8);
+        if (trick_name_state->active != 0 && trick_name_state->fakie_end != 0) {
+            strcat(name, gHpToFakieSuffix);
         }
     }
-    index = strlen(name);
-    while (index != 0) {
-        if (name[index - 1] != ' ') break;
-        name[index - 1] = 0;
-        index--;
+    name_index = strlen(name);
+    while (name_index != 0) {
+        if (name[name_index - 1] != ' ') break;
+        name[name_index - 1] = 0;
+        name_index--;
     }
-    return index;
+    return name_index;
 }
 
 // FUNCTION: HP.BIN:0x8006B950
-void func_8006B950(GsOT *ot, void *data, int different)
+void HpDrawAnimatedBanner(GsOT *ordering_table, void *animation_counter, int mode_changed)
 {
-    D_80058ACC = func_8007A43C(&ot->org[3], D_80058ACC, data, different);
+    gPacketCursor = HpAppendAnimatedBanner(&ordering_table->org[3], gPacketCursor, animation_counter, mode_changed);
 }
 
 // FUNCTION: HP.BIN:0x8006B98C
 void func_8006B98C(GsOT *ot, int value, int *state, int shift, int extra)
 {
     D_8009BC08 = extra - 1;
-    D_80058ACC = func_8007C4E8(&ot->org[3], D_80058ACC, value, state, shift);
+    gPacketCursor = func_8007C4E8(&ot->org[3], gPacketCursor, value, state, shift);
 }
 
 // FUNCTION: HP.BIN:0x8006B9E4
 void func_8006B9E4(GsOT *ot, int flags, void *state, int paused, int value)
 {
-    D_80058ACC = (PACKET *)func_8007CF4C((unsigned long *)&ot->org[3],
-                                        (POLY_FT4 *)D_80058ACC, flags,
+    gPacketCursor = (PACKET *)HpAppendFlagBanner((unsigned long *)&ot->org[3],
+                                        (POLY_FT4 *)gPacketCursor, flags,
                                         state, paused, value);
 }
 
 // FUNCTION: HP.BIN:0x8006BA34
-void func_8006BA34(GsOT *ot, void *state, int shift)
+void HpDrawMenuTransition(GsOT *ordering_table, void *animation_counter, int animation_paused)
 {
-    D_80058ACC = func_80087228(ot->org, D_80058ACC, state, shift);
+    gPacketCursor = HpAppendMenuTransition(ordering_table->org, gPacketCursor, animation_counter, animation_paused);
 }
 
 // FUNCTION: HP.BIN:0x8006BA70
-void func_8006BA70(GsOT *ot, void *data, int different)
+void HpDrawAnimatedBackground(GsOT *ordering_table, void *animation_counter, int mode_changed)
 {
-    D_80058ACC = func_8007AB74(&ot->org[3], D_80058ACC, data, different);
+    gPacketCursor = HpAppendAnimatedBackground(&ordering_table->org[3], gPacketCursor, animation_counter, mode_changed);
 }
 
 // FUNCTION: HP.BIN:0x8006BAAC
@@ -6295,14 +6522,14 @@ void func_8006BAAC(GsOT *ot, int value, int mode, int first, int second)
 }
 
 // FUNCTION: HP.BIN:0x8006BCD0
-void func_8006BCD0(GsOT *ot, int *times, int count, HpScoreRecord *records,
-                   int record_count, int x, int y, int mode, int penalty)
+void HpDrawRunSplits(GsOT *ordering_table, int *times, int count, HpScoreRecord *records,
+                   int record_count, int screen_x, int screen_y, int display_mode, int penalty)
 {
     int limit = count;
     int draw_y;
     int value;
     int draw_x;
-    int i;
+    int record_index;
     int base_x = -152;
     int result_x;
 
@@ -6310,7 +6537,7 @@ void func_8006BCD0(GsOT *ot, int *times, int count, HpScoreRecord *records,
     draw_y = -84;
     value = 0;
     draw_x = -118;
-    switch (mode) {
+    switch (display_mode) {
     case -1:
     case 1:
     case 5:
@@ -6318,87 +6545,87 @@ void func_8006BCD0(GsOT *ot, int *times, int count, HpScoreRecord *records,
     case 2:
     case 3:
     case 4:
-        switch (mode) {
+        switch (display_mode) {
         case 2:
             value = penalty;
             break;
         case 3:
-            for (i = 0; i < record_count; i++) {
-                value += records[i].score;
+            for (record_index = 0; record_index < record_count; record_index++) {
+                value += records[record_index].score;
             }
             break;
         case 4:
-            for (i = 0; i < record_count; i++) {
-                value += records[i].score;
+            for (record_index = 0; record_index < record_count; record_index++) {
+                value += records[record_index].score;
             }
-            value = func_8005F198(D_8009BABC[10], value, times[limit] - times[0], penalty);
+            value = HpCalculateRunScore(gHpSelection[10], value, times[limit] - times[0], penalty);
             break;
         }
-        result_x = base_x + x;
-        func_80077820(ot, result_x - 8, y - 31, value, -1);
-        func_80075B48(ot, result_x, y - 44, mode);
+        result_x = base_x + screen_x;
+        HpDrawScoreDigits(ordering_table, result_x - 8, screen_y - 31, value, -1);
+        HpDrawSplitIcon(ordering_table, result_x, screen_y - 44, display_mode);
         break;
     default:
-        func_80076F30(ot, draw_x + x, draw_y + y, times[limit] - times[0]);
-        i = 0;
+        func_80076F30(ordering_table, draw_x + screen_x, draw_y + screen_y, times[limit] - times[0]);
+        record_index = 0;
         draw_x = base_x + 28;
         draw_y += 13;
         do {
-            if (i < limit - 1 || count > 3 || i < limit) {
+            if (record_index < limit - 1 || count > 3 || record_index < limit) {
                 do {
-                func_800776B0(ot, draw_x, draw_y, times[i + 1] - times[i]);
+                HpDrawTimeText(ordering_table, draw_x, draw_y, times[record_index + 1] - times[record_index]);
                 } while (0);
             } else {
-                func_8008F614(ot->org + 3, D_8009BA88, D_8009A8B8, draw_x, draw_y, 0);
+                HpDrawTextAt(ordering_table->org + 3, gHpDigitFont, gHpHudTimeText, draw_x, draw_y, 0);
             }
             draw_y += 9;
-            i++;
-        } while (i < 3);
-        for (i = 0; i < record_count; i++) {
-            value += records[i].score;
+            record_index++;
+        } while (record_index < 3);
+        for (record_index = 0; record_index < record_count; record_index++) {
+            value += records[record_index].score;
         }
-        func_80077820(ot, base_x, -31, value, 0);
-        func_80075B48(ot, base_x, -31, mode);
+        HpDrawScoreDigits(ordering_table, base_x, -31, value, 0);
+        HpDrawSplitIcon(ordering_table, base_x, -31, display_mode);
         break;
     }
 }
 
 // FUNCTION: HP.BIN:0x8006BFBC
-void func_8006BFBC(GsOT *ot, int *state, int frozen, int value)
+void HpDrawAnimatedValue(GsOT *ordering_table, int *animation_counter, int frozen, int number)
 {
-    int frame = *state;
+    int frame = *animation_counter;
 
     if (frozen == 0) {
         ++frame;
     }
     frame %= 48;
-    func_80077D2C(ot, -152, 88, value, frame / 6);
-    *state = frame;
+    HpDrawAnimatedDigits(ordering_table, -152, 88, number, frame / 6);
+    *animation_counter = frame;
 }
 
 // FUNCTION: HP.BIN:0x8006C04C
-void func_8006C04C(GsOT *ot, int *counter, int different, int value, int direction)
+void HpDrawSlidingCounter(GsOT *ordering_table, int *counter, int mode_changed, int counter_value, int direction)
 {
     char text[16];
     int clamped = 0;
-    int x;
-    int y = -32;
+    int screen_x;
+    int screen_y = -32;
 
     if (*counter > 0) {
-        x = *counter * -8 + 176;
-        if (x < 96) {
-            x = 96;
+        screen_x = *counter * -8 + 176;
+        if (screen_x < 96) {
+            screen_x = 96;
             clamped = -1;
         }
-        sprintf(text, D_800923F4, value);
-        func_8008F9D0(D_8009BA94, 0, 96, 96, 0);
-        func_8008F614(&ot->org[3], D_8009BA94, text, x, y, 0);
-        func_8008F9D0(D_8009BA94, 0, 128, 128, 128);
+        sprintf(text, gHpCounterFormat, counter_value);
+        HpSetFontStyle(gHpHudFont, 0, 96, 96, 0);
+        HpDrawTextAt(&ordering_table->org[3], gHpHudFont, text, screen_x, screen_y, 0);
+        HpSetFontStyle(gHpHudFont, 0, 128, 128, 128);
     } else {
         *counter = 0;
     }
 
-    if (different == 0) {
+    if (mode_changed == 0) {
         if (direction == -1) {
             if (clamped == -1) {
                 *counter = 60;
@@ -6412,7 +6639,7 @@ void func_8006C04C(GsOT *ot, int *counter, int different, int value, int directi
 }
 
 // FUNCTION: HP.BIN:0x8006C1A0
-void func_8006C1A0(int course, int direction)
+void HpOrientCourseVectors(int course, int direction)
 {
     int limit;
     int list;
@@ -6428,47 +6655,47 @@ void func_8006C1A0(int course, int direction)
         limit = 0x200;
         break;
     }
-    D_8009A8D0 = limit;
+    gHpCoursePointTolerance = limit;
 
     switch (course) {
     case 3:
-        D_8009A8D8[0] = D_80093BE8;
-        D_8009A8E0[0] = 2;
-        D_8009A8E0[1] = 0;
-        D_8009A8D4 = 1;
+        gHpCoursePointLists[0] = gHpCoursePointsA;
+        gHpCoursePointCounts[0] = 2;
+        gHpCoursePointCounts[1] = 0;
+        gHpCoursePointListCount = 1;
         break;
     case 5:
-        D_8009A8D8[0] = D_80093C10;
-        D_8009A8D8[1] = D_80093C74;
-        D_8009A8E0[1] = 6;
-        D_8009A8E0[0] = course;
-        D_8009A8D4 = 2;
+        gHpCoursePointLists[0] = gHpCoursePointsB;
+        gHpCoursePointLists[1] = gHpCoursePointsC;
+        gHpCoursePointCounts[1] = 6;
+        gHpCoursePointCounts[0] = course;
+        gHpCoursePointListCount = 2;
         break;
     case 9:
-        D_8009A8D8[0] = D_80093CEC;
-        D_8009A8E0[0] = 3;
-        D_8009A8E0[1] = 0;
-        D_8009A8D4 = 1;
+        gHpCoursePointLists[0] = gHpCoursePointsD;
+        gHpCoursePointCounts[0] = 3;
+        gHpCoursePointCounts[1] = 0;
+        gHpCoursePointListCount = 1;
         break;
     case 15:
-        D_8009A8D8[0] = D_80093D28;
-        D_8009A8D8[1] = D_80093D78;
-        D_8009A8E0[0] = 4;
-        D_8009A8E0[1] = 2;
-        D_8009A8D4 = 2;
+        gHpCoursePointLists[0] = gHpCoursePointsE;
+        gHpCoursePointLists[1] = gHpCoursePointsF;
+        gHpCoursePointCounts[0] = 4;
+        gHpCoursePointCounts[1] = 2;
+        gHpCoursePointListCount = 2;
         break;
     default:
-        D_8009A8E0[0] = 0;
-        D_8009A8E0[1] = 0;
-        D_8009A8D4 = 0;
+        gHpCoursePointCounts[0] = 0;
+        gHpCoursePointCounts[1] = 0;
+        gHpCoursePointListCount = 0;
         break;
     }
 
     if (direction == -1) {
-        for (list = 0; list < D_8009A8D4; list++) {
-            for (point = 0; point < D_8009A8E0[list]; point++) {
+        for (list = 0; list < gHpCoursePointListCount; list++) {
+            for (point = 0; point < gHpCoursePointCounts[list]; point++) {
                 BpCoursePoint *entry = (BpCoursePoint *)(
-                    (unsigned int)(point * sizeof(BpCoursePoint)) + (unsigned int)D_8009A8D8[list]);
+                    (unsigned int)(point * sizeof(BpCoursePoint)) + (unsigned int)gHpCoursePointLists[list]);
                 long *x = &entry->position.vx;
                 *x = -*x;
             }
@@ -6477,17 +6704,17 @@ void func_8006C1A0(int course, int direction)
 }
 
 // FUNCTION: HP.BIN:0x8006CCA8
-int func_8006CCA8(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
-                  int list, int index)
+int HpFindCourseSegment(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
+                  int list, int course_index)
 {
-    int unused[2]; /* Preserves the reference stack frame. */
+    int unused_storage[2]; /* Preserves the reference stack frame. */
     int matched = -1;
     int segment = 0;
 
-    if (D_8009A8E0[list] - 1 > 0) {
+    if (gHpCoursePointCounts[list] - 1 > 0) {
         do {
-            if (points[segment].index <= index && index <= points[segment + 1].index) {
-                matched = func_8007000C(&points[segment].position,
+            if (points[segment].index <= course_index && course_index <= points[segment + 1].index) {
+                matched = HpProjectOntoSegment(&points[segment].position,
                                       &points[segment + 1].position, position, 0);
                 if (matched != 0) {
                     break;
@@ -6496,7 +6723,7 @@ int func_8006CCA8(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
                 matched = 0;
             }
             segment++;
-        } while (segment < D_8009A8E0[list] - 1);
+        } while (segment < gHpCoursePointCounts[list] - 1);
     }
     if (matched == 0) {
         segment = -1;
@@ -6505,11 +6732,11 @@ int func_8006CCA8(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
 }
 
 // FUNCTION: HP.BIN:0x8006E9E8
-int func_8006E9E8(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode)
+int HpCheckEntryCollision(BpPlayer *player, VECTOR *start_vector, VECTOR *end_vector, int entry_index, int collision_mode)
 {
-    HpRenderEntry *entry = &D_8009B858[entry_index];
-    BpCollisionEntries entries = {entry_index, entry->related[0], entry->related[1],
-                                 entry->related[2]};
+    HpRenderEntry *render_entry = &gHpRenderEntries[entry_index];
+    BpCollisionEntries entries = {entry_index, render_entry->related[0], render_entry->related[1],
+                                 render_entry->related[2]};
     SVECTOR local_start;
     SVECTOR local_end;
     SVECTOR hit_starts[4];
@@ -6519,7 +6746,7 @@ int func_8006E9E8(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
     int surface;
     int best;
     int selected;
-    int i;
+    int candidate_slot;
     int distance;
     BpCollisionModel *model;
     BpCollisionGeometry *geometry;
@@ -6527,56 +6754,56 @@ int func_8006E9E8(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
     best = -1;
     selected = -1;
     surface = 0;
-    i = 0;
+    candidate_slot = 0;
     do {
-        int candidate_index = *(int *)((char *)&entries + i * sizeof(int));
+        int candidate_index = *(int *)((char *)&entries + candidate_slot * sizeof(int));
 
         if (candidate_index >= 0) {
-            entry = &D_8009B858[candidate_index];
-            local_start.vx = start->vx - ((int *)entry->unknown_00)[0];
-            local_start.vy = start->vy - ((int *)entry->unknown_00)[1];
-            local_start.vz = start->vz - ((int *)entry->unknown_00)[2];
-            local_end.vx = end->vx - ((int *)entry->unknown_00)[0];
-            local_end.vy = end->vy - ((int *)entry->unknown_00)[1];
-            local_end.vz = end->vz - ((int *)entry->unknown_00)[2];
-            switch (mode) {
+            render_entry = &gHpRenderEntries[candidate_index];
+            local_start.vx = start_vector->vx - ((int *)render_entry->unknown_00)[0];
+            local_start.vy = start_vector->vy - ((int *)render_entry->unknown_00)[1];
+            local_start.vz = start_vector->vz - ((int *)render_entry->unknown_00)[2];
+            local_end.vx = end_vector->vx - ((int *)render_entry->unknown_00)[0];
+            local_end.vy = end_vector->vy - ((int *)render_entry->unknown_00)[1];
+            local_end.vz = end_vector->vz - ((int *)render_entry->unknown_00)[2];
+            switch (collision_mode) {
             case 0: {
                 SVECTOR *segment_start = &local_start;
 
-                geometry = (*(BpCollisionModel **)(entry->unknown_12 + 0xE))->geometry;
+                geometry = (*(BpCollisionModel **)(render_entry->unknown_12 + 0xE))->geometry;
                 distance = func_8006ED40(geometry, segment_start, &local_end,
-                                         &hit_starts[i], &hit_ends[i], 1);
+                                         &hit_starts[candidate_slot], &hit_ends[candidate_slot], 1);
                 if (distance >= 0 && best < distance) {
                     best = distance;
-                    selected = i;
+                    selected = candidate_slot;
                 }
                 surface = *(short *)((char *)player + 0x730);
                 break;
             }
             case 1:
                 geometry = 0;
-                model = *(BpCollisionModel **)(entry->unknown_12 + 0x1A);
+                model = *(BpCollisionModel **)(render_entry->unknown_12 + 0x1A);
                 if (model != 0) {
                     geometry = model->geometry;
                 }
                 if (geometry != 0) {
                     distance = func_8006ED40(geometry, &local_start, &local_end,
-                                             &hit_starts[i], &hit_ends[i], 0);
+                                             &hit_starts[candidate_slot], &hit_ends[candidate_slot], 0);
                     if (distance >= 0 && (best < 0 || distance < best)) {
                         best = distance;
-                        selected = i;
+                        selected = candidate_slot;
                     }
                     surface = *(short *)((char *)player + 0x732);
                 }
                 break;
             }
         }
-        i++;
-    } while (i < 4);
+        candidate_slot++;
+    } while (candidate_slot < 4);
     if (selected >= 0) {
-        movement.vx = end->vx - start->vx;
-        movement.vy = end->vy - start->vy;
-        movement.vz = end->vz - start->vz;
+        movement.vx = end_vector->vx - start_vector->vx;
+        movement.vy = end_vector->vy - start_vector->vy;
+        movement.vz = end_vector->vz - start_vector->vz;
         edge.vx = hit_ends[selected].vx - hit_starts[selected].vx;
         edge.vy = hit_ends[selected].vy - hit_starts[selected].vy;
         edge.vz = hit_ends[selected].vz - hit_starts[selected].vz;
@@ -6584,7 +6811,7 @@ int func_8006E9E8(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
         case 6:
         case 30:
         case 76:
-            func_80072B00(player, &movement, &edge, surface);
+            HpDeflectPlayerVelocity(player, &movement, &edge, surface);
             break;
         default:
             func_80072198(player, &movement, &edge, surface);
@@ -6597,10 +6824,10 @@ int func_8006E9E8(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
 }
 
 // FUNCTION: HP.BIN:0x8006F358
-int func_8006F358(HpSurfacePlayer *player)
+int HpRefreshPlayerSurface(HpSurfacePlayer *surface_player)
 {
     BpSurfaceState query;
-    int result;
+    int surface_status;
     int surface;
 
     query.y = 0x800;
@@ -6613,46 +6840,46 @@ int func_8006F358(HpSurfacePlayer *player)
     query.word_18 = 0;
     query.word_54 = 0;
     query.word_50 = 0;
-    func_8006F444(&player->position, player->start, &query, 0);
+    HpFindConnectedSurface(&surface_player->position, surface_player->start, &query, 0);
     surface = query.surface;
     if (surface >= 0) {
-        player->surface = surface;
-        player->location.entry = &D_8009B858[surface];
-        player->location.related[0] = player->location.entry->related[0];
-        player->location.related[1] = player->location.entry->related[1];
-        player->location.related[2] = player->location.entry->related[2];
-        player->location.x = ((int *)player->location.entry->unknown_00)[0];
-        player->location.y = ((int *)player->location.entry->unknown_00)[1];
-        result = -1;
-        player->location.z = ((int *)player->location.entry->unknown_00)[2];
+        surface_player->surface = surface;
+        surface_player->location.entry = &gHpRenderEntries[surface];
+        surface_player->location.related[0] = surface_player->location.entry->related[0];
+        surface_player->location.related[1] = surface_player->location.entry->related[1];
+        surface_player->location.related[2] = surface_player->location.entry->related[2];
+        surface_player->location.x = ((int *)surface_player->location.entry->unknown_00)[0];
+        surface_player->location.y = ((int *)surface_player->location.entry->unknown_00)[1];
+        surface_status = -1;
+        surface_player->location.z = ((int *)surface_player->location.entry->unknown_00)[2];
     } else {
-        result = 0;
+        surface_status = 0;
     }
-    return result;
+    return surface_status;
 }
 
 // FUNCTION: HP.BIN:0x8006F444
-int func_8006F444(VECTOR *position, int start, BpSurfaceState *surface, int mode)
+int HpFindConnectedSurface(VECTOR *position, int start, BpSurfaceState *surface, int collision_mode)
 {
     VECTOR local_position;
-    HpRenderEntry *entry;
-    int result;
-    int i;
+    HpRenderEntry *render_entry;
+    int surface_result;
+    int neighbor_index;
 
-    entry = &D_8009B858[start];
+    render_entry = &gHpRenderEntries[start];
     local_position = *position;
-    result = func_8006DADC(&local_position, start, surface, mode);
+    surface_result = func_8006DADC(&local_position, start, surface, collision_mode);
     if (surface->surface < 0) {
-        for (i = 0; i < 3; i++) {
-            if (entry->related[2 - i] >= 0) {
-                result = func_8006DADC(&local_position, entry->related[2 - i], surface, mode);
+        for (neighbor_index = 0; neighbor_index < 3; neighbor_index++) {
+            if (render_entry->related[2 - neighbor_index] >= 0) {
+                surface_result = func_8006DADC(&local_position, render_entry->related[2 - neighbor_index], surface, collision_mode);
                 if (surface->surface >= 0) {
                     break;
                 }
             }
         }
     }
-    return result;
+    return surface_result;
 }
 
 // FUNCTION: HP.BIN:0x8006F538
@@ -6670,7 +6897,7 @@ void func_8006F538(HpPoseState *pose, VECTOR *out)
     int dx, dy, dz;
     int denominator;
 
-    entry = &D_8009B858[surface->surface];
+    entry = &gHpRenderEntries[surface->surface];
     nx = surface->normal[0];
     ny = surface->normal[1];
     nz = surface->normal[2];
@@ -6726,7 +6953,7 @@ void func_8006F794(HpSurfaceState *surface, SVECTOR *delta, SVECTOR *result)
     VECTOR projected;
     SVECTOR displacement;
     SVECTOR correction;
-    HpRenderEntry *entry = &D_8009B858[surface->surface];
+    HpRenderEntry *entry = &gHpRenderEntries[surface->surface];
 
     moved = *surface;
     origin.vx = surface->offset.vx + ((int *)entry->unknown_00)[0];
@@ -6754,7 +6981,7 @@ unsigned int func_8006F928(HpSurfaceState *surface)
     SVECTOR sample;
     SVECTOR origin;
     int nx, ny, nz;
-    HpRenderEntry *entry = &D_8009B858[surface->surface];
+    HpRenderEntry *entry = &gHpRenderEntries[surface->surface];
     int height, height_x, height_z;
     int angle_x, angle_z;
 
@@ -6789,7 +7016,7 @@ unsigned int func_8006F928(HpSurfaceState *surface)
 }
 
 // FUNCTION: HP.BIN:0x8006FBA0
-int func_8006FBA0(HpPoseState *pose, int heading)
+int HpCalculateSlopeAlongHeading(HpPoseState *pose, int heading)
 {
     HpSurfaceState *surface = (HpSurfaceState *)pose;
     SVECTOR sample;
@@ -6797,7 +7024,7 @@ int func_8006FBA0(HpPoseState *pose, int heading)
     int normal_y;
     int normal_x;
     int normal_z;
-    HpRenderEntry *entry;
+    HpRenderEntry *render_entry;
     int first_height;
     int second_height;
     int angle;
@@ -6805,11 +7032,11 @@ int func_8006FBA0(HpPoseState *pose, int heading)
     normal_y = surface->normal[1];
     normal_x = surface->normal[0];
     normal_z = surface->normal[2];
-    entry = &D_8009B858[surface->surface];
+    render_entry = &gHpRenderEntries[surface->surface];
     memset((unsigned char *)&relative, 0, sizeof(relative));
-    relative.vx = surface->x - ((int *)entry->unknown_00)[0];
+    relative.vx = surface->x - ((int *)render_entry->unknown_00)[0];
     relative.vy = 0;
-    relative.vz = surface->z - ((int *)entry->unknown_00)[2];
+    relative.vz = surface->z - ((int *)render_entry->unknown_00)[2];
     sample = relative;
     normal_y = normal_y ? normal_y : 1;
     first_height = (normal_x * (surface->offset.vx - sample.vx) +
@@ -6825,22 +7052,22 @@ int func_8006FBA0(HpPoseState *pose, int heading)
 }
 
 // FUNCTION: HP.BIN:0x8006FDC0
-int func_8006FDC0(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end)
+int HpCheckSurfaceTransition(BpPlayer *player, BpSurfaceState *start_surface_state, BpSurfaceState *end_surface_state)
 {
-    int result = 0;
-    VECTOR *end_position = (VECTOR *)&end->x;
-    VECTOR *start_position = (VECTOR *)&start->x;
+    int surface_result = 0;
+    VECTOR *end_position = (VECTOR *)&end_surface_state->x;
+    VECTOR *start_position = (VECTOR *)&start_surface_state->x;
     BpSurfaceState *surface = (BpSurfaceState *)((char *)player + 0x130);
-    int entry_index = start->surface;
-    int previous = start->word_50;
-    HpRenderEntry *entry = &D_8009B858[entry_index];
+    int entry_index = start_surface_state->surface;
+    int previous = start_surface_state->word_50;
+    HpRenderEntry *render_entry = &gHpRenderEntries[entry_index];
     int clearance = ((HpResetState *)player)->value_5260;
-    int tolerance = D_8009A8D0;
+    int tolerance = gHpCoursePointTolerance;
     int height;
-    int i;
+    int neighbor_index;
     int limit;
 
-    end->word_50 = 0;
+    end_surface_state->word_50 = 0;
     surface->y = 0x800;
     surface->surface = -1;
     surface->mode = 2;
@@ -6853,75 +7080,75 @@ int func_8006FDC0(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end)
     surface->word_50 = 0;
     height = func_8006DADC(end_position, entry_index, surface, 1);
     if (surface->surface < 0) {
-        for (i = 0; i < 3; i++) {
-            if (entry->related[i] >= 0) {
-                height = func_8006DADC(end_position, entry->related[i], surface, 1);
+        for (neighbor_index = 0; neighbor_index < 3; neighbor_index++) {
+            if (render_entry->related[neighbor_index] >= 0) {
+                height = func_8006DADC(end_position, render_entry->related[neighbor_index], surface, 1);
                 if (surface->surface >= 0) {
                     goto found;
                 }
             }
         }
         if (surface->surface < 0) {
-            return result;
+            return surface_result;
         }
     }
 found:
-    if (surface->height < end->height) {
+    if (surface->height < end_surface_state->height) {
         limit = end_position->vy;
-        if (end->height < limit) {
-            limit = end->height;
+        if (end_surface_state->height < limit) {
+            limit = end_surface_state->height;
         }
         if (previous == -2 || start_position->vy < height) {
             surface->word_18 = -1;
-            end->word_50 = -2;
+            end_surface_state->word_50 = -2;
         } else if (limit - clearance <= height + tolerance) {
-            if (start->word_50 == 0) {
-                result = func_8006E9E8(player, start_position, end_position, entry_index, 1);
+            if (start_surface_state->word_50 == 0) {
+                surface_result = HpCheckEntryCollision(player, start_position, end_position, entry_index, 1);
             } else {
                 if (height + tolerance < start_position->vy - clearance) {
-                    result = -1;
+                    surface_result = -1;
                     ((HpResetState *)player)->velocity.vx = 0;
                     ((HpResetState *)player)->velocity.vy = 0;
                     ((HpResetState *)player)->velocity.vz = 0;
                 }
-                end->word_50 = -1;
+                end_surface_state->word_50 = -1;
             }
         } else {
-            end->word_50 = -1;
+            end_surface_state->word_50 = -1;
         }
     } else {
-        end->word_50 = -2;
+        end_surface_state->word_50 = -2;
     }
-    return result;
+    return surface_result;
 }
 
 // FUNCTION: HP.BIN:0x8007000C
-int func_8007000C(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection)
+int HpProjectOntoSegment(VECTOR *start_vector, VECTOR *end_vector, VECTOR *position, VECTOR *projection)
 {
     VECTOR segment;
-    VECTOR offset;
+    VECTOR vector_offset;
     VECTOR squares;
     long heading;
     long point_heading;
     long length;
     long distance;
-    int result;
+    int projection_status;
     int x;
     int z;
 
-    memset((unsigned char *)&offset, 0, sizeof(VECTOR));
-    offset.vx = end->vx - start->vx;
-    offset.vy = end->vy - start->vy;
-    offset.vz = end->vz - start->vz;
-    segment = offset;
+    memset((unsigned char *)&vector_offset, 0, sizeof(VECTOR));
+    vector_offset.vx = end_vector->vx - start_vector->vx;
+    vector_offset.vy = end_vector->vy - start_vector->vy;
+    vector_offset.vz = end_vector->vz - start_vector->vz;
+    segment = vector_offset;
     memset((unsigned char *)&squares, 0, sizeof(VECTOR));
-    squares.vx = position->vx - start->vx;
-    squares.vy = position->vy - start->vy;
-    squares.vz = position->vz - start->vz;
-    offset = squares;
-    result = 0;
+    squares.vx = position->vx - start_vector->vx;
+    squares.vy = position->vy - start_vector->vy;
+    squares.vz = position->vz - start_vector->vz;
+    vector_offset = squares;
+    projection_status = 0;
     heading = ratan2(segment.vx, segment.vz);
-    point_heading = ratan2(offset.vx, offset.vz);
+    point_heading = ratan2(vector_offset.vx, vector_offset.vz);
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
         "lwc2 $10, 4(%0)\n\t"
@@ -6945,7 +7172,7 @@ int func_8007000C(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         "swc2 $25, 0(%1)\n\t"
         "swc2 $26, 4(%1)\n\t"
         "swc2 $27, 8(%1)"
-        : : "r" (&offset), "r" (&squares) : "memory");
+        : : "r" (&vector_offset), "r" (&squares) : "memory");
     distance = SquareRoot0(squares.vx + squares.vz);
     distance = distance * (rcos(point_heading - heading) >> 6) >> 6;
     if (distance > 0 && distance < length) {
@@ -6953,22 +7180,22 @@ int func_8007000C(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
             if (projection != 0) {
                 x = distance * rsin(heading) >> 12;
                 z = distance * rcos(heading) >> 12;
-                projection->vx = start->vx + x;
-                projection->vz = start->vz + z;
+                projection->vx = start_vector->vx + x;
+                projection->vz = start_vector->vz + z;
             }
         } while (0);
-        result = 3;
+        projection_status = 3;
     }
-    return result;
+    return projection_status;
 }
 
 // FUNCTION: HP.BIN:0x80070268
-int func_80070268(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed)
+int HpComputeProjectedHeading(VECTOR *start_vector, VECTOR *end_vector, VECTOR *position, VECTOR *projection, int speed)
 {
     VECTOR segment;
-    VECTOR offset;
+    VECTOR vector_offset;
     VECTOR squares;
-    VECTOR *offset_ptr = &offset;
+    VECTOR *offset_ptr = &vector_offset;
     long heading;
     long point_heading;
     long length;
@@ -6978,17 +7205,17 @@ int func_80070268(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
     int z;
 
     memset((unsigned char *)offset_ptr, 0, sizeof(VECTOR));
-    offset.vx = end->vx - start->vx;
-    offset.vy = end->vy - start->vy;
-    offset.vz = end->vz - start->vz;
-    segment = offset;
+    vector_offset.vx = end_vector->vx - start_vector->vx;
+    vector_offset.vy = end_vector->vy - start_vector->vy;
+    vector_offset.vz = end_vector->vz - start_vector->vz;
+    segment = vector_offset;
     memset((unsigned char *)&squares, 0, sizeof(VECTOR));
-    squares.vx = position->vx - start->vx;
-    squares.vy = position->vy - start->vy;
-    squares.vz = position->vz - start->vz;
-    offset = squares;
+    squares.vx = position->vx - start_vector->vx;
+    squares.vy = position->vy - start_vector->vy;
+    squares.vz = position->vz - start_vector->vz;
+    vector_offset = squares;
     heading = ratan2(segment.vx, segment.vz);
-    point_heading = ratan2(offset.vx, offset.vz);
+    point_heading = ratan2(vector_offset.vx, vector_offset.vz);
     advance = (speed >> 4) / 30;
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
@@ -7015,8 +7242,8 @@ int func_80070268(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
     distance = distance * (rcos(point_heading - heading) >> 6) >> 6;
     distance += advance;
     if (distance <= 0) {
-        projection->vx = start->vx;
-        projection->vz = start->vz;
+        projection->vx = start_vector->vx;
+        projection->vz = start_vector->vz;
     } else {
         if (distance < length) {
             x = advance * rsin(heading) >> 12;
@@ -7024,69 +7251,69 @@ int func_80070268(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
             projection->vx = position->vx + x;
             projection->vz = position->vz + z;
         } else {
-            projection->vx = end->vx;
-            projection->vz = end->vz;
+            projection->vx = end_vector->vx;
+            projection->vz = end_vector->vz;
         }
     }
     return heading;
 }
 
 // FUNCTION: HP.BIN:0x80070524
-void func_80070524(unsigned char *scene, HpGeometryHeader *geometry)
+void HpBindCourseGeometry(unsigned char *scene, HpGeometryHeader *geometry)
 {
-    D_8009B858 = (HpRenderEntry *)(scene + 8);
-    D_8009A8E8 = (unsigned char *)geometry + geometry->offset_08;
-    D_8009A8EC = (unsigned char *)geometry + geometry->offset_0c;
-    D_8009A8F0 = geometry->count_04;
-    D_8009A8F4 = geometry->count_06;
+    gHpRenderEntries = (HpRenderEntry *)(scene + 8);
+    gHpCourseVertices = (HpBoundaryPoint *)((unsigned char *)geometry + geometry->offset_08);
+    gHpCourseEdges = (HpBoundarySegment *)((unsigned char *)geometry + geometry->offset_0c);
+    gHpCourseVertexCount = geometry->count_04;
+    gHpCourseEdgeCount = geometry->count_06;
 }
 
 // FUNCTION: HP.BIN:0x80070570
-void func_80070570(void)
+void HpResetCourseCollision(void)
 {
-    int i;
-    HpCourseRecord *record;
+    int side_index;
+    HpCourseRecord *course_record;
 
-    i = 0;
-    D_8009A8F8 = 0;
-    D_8009A908 = D_80093DA0[D_8009BABC[10]];
-    record = D_8009A908;
+    side_index = 0;
+    gHpCollisionCooldown = 0;
+    gHpCourseStatus = gHpCourseStatusTable[gHpSelection[10]];
+    course_record = gHpCourseStatus;
     do {
-        i++;
-        record->active = ~record->value >> 31;
-        record++;
-    } while (i < 2);
-    D_8009A8FC = 0;
-    D_8009A900 = -1;
-    D_8009A904 = 0;
-    D_8009BA70 = 0;
-    switch (D_8009BABC[10]) {
+        side_index++;
+        course_record->active = ~course_record->value >> 31;
+        course_record++;
+    } while (side_index < 2);
+    gHpCollisionState = 0;
+    gHpLastCollisionIndex = -1;
+    gHpCollisionFlags = 0;
+    gHpPlayerHeading = 0;
+    switch (gHpSelection[10]) {
     case 0:
-        D_8009BA80 = 1;
-        D_8009BA90 = 1;
+        gHpFirstCourseTrigger = 1;
+        gHpSecondCourseTrigger = 1;
         break;
     case 1:
-        D_8009BA80 = 1;
-        D_8009BA90 = 4;
+        gHpFirstCourseTrigger = 1;
+        gHpSecondCourseTrigger = 4;
         break;
     case 10:
-        D_8009BA80 = 3;
-        D_8009BA90 = 3;
+        gHpFirstCourseTrigger = 3;
+        gHpSecondCourseTrigger = 3;
         break;
     case 14:
-        D_8009BA80 = 76;
-        D_8009BA90 = 76;
+        gHpFirstCourseTrigger = 76;
+        gHpSecondCourseTrigger = 76;
         break;
     default:
-        D_8009BA80 = 1;
-        D_8009BA90 = 4;
+        gHpFirstCourseTrigger = 1;
+        gHpSecondCourseTrigger = 4;
         break;
     }
-    func_80071A10();
+    HpClearCollisionCache();
 }
 
 // FUNCTION: HP.BIN:0x800712E4
-int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position, unsigned int surface)
+int HpMeasureSegmentOffset(BpPlayer *player, VECTOR *start_vector, VECTOR *end_vector, VECTOR *position, unsigned int surface)
 {
     VECTOR from_start;
     VECTOR from_end;
@@ -7110,9 +7337,9 @@ int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
     int sample;
 
     memset((unsigned char *)&response, 0, sizeof(SVECTOR));
-    response.vx = end->vx - start->vx;
+    response.vx = end_vector->vx - start_vector->vx;
     response.vy = 0;
-    response.vz = end->vz - start->vz;
+    response.vz = end_vector->vz - start_vector->vz;
     segment = response;
     memset((unsigned char *)&normal, 0, sizeof(VECTOR));
     side = -1;
@@ -7127,7 +7354,7 @@ int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
     switch (surface) {
     case 0x39:
         radius = 0x300;
-        if (D_8009BABC[10] == 9) {
+        if (gHpSelection[10] == 9) {
             radius = 0x200;
             inner_radius = 0x200;
             surface = 1;
@@ -7140,13 +7367,13 @@ int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
         radius = 0x100;
         inner_radius = 0x100;
         height -= 0xd00;
-        if (D_8009BABC[10] == 9) surface = 1;
+        if (gHpSelection[10] == 9) surface = 1;
         break;
     case 0x3b:
         radius = 0x600;
         inner_radius = 0x300;
         height -= 0x2800;
-        if (D_8009BABC[10] == 9) surface = 1;
+        if (gHpSelection[10] == 9) surface = 1;
         break;
     case 0x3c:
         radius = 0x80;
@@ -7156,13 +7383,13 @@ int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
     default:
         return result;
     }
-    max_height = start->vy;
-    if (start->vy < end->vy) max_height = end->vy;
+    max_height = start_vector->vy;
+    if (start_vector->vy < end_vector->vy) max_height = end_vector->vy;
     length = 0;
     if (max_height < height) {
         distance = radius + 1;
     } else {
-        distance = squares.vx * (position->vx - start->vx) + squares.vz * (position->vz - start->vz);
+        distance = squares.vx * (position->vx - start_vector->vx) + squares.vz * (position->vz - start_vector->vz);
         if (distance < 0) {
             side = 1;
             distance = -distance;
@@ -7176,19 +7403,19 @@ int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
         if (length != 0) distance /= length;
     }
     if (distance <= radius && length != 0) {
-        from_start.vx = position->vx - start->vx;
+        from_start.vx = position->vx - start_vector->vx;
         from_start.vy = 0;
-        from_start.vz = position->vz - start->vz;
-        from_end.vx = position->vx - end->vx;
+        from_start.vz = position->vz - start_vector->vz;
+        from_end.vx = position->vx - end_vector->vx;
         from_end.vy = 0;
-        from_end.vz = position->vz - end->vz;
+        from_end.vz = position->vz - end_vector->vz;
         length = segment.vx * from_start.vx + segment.vz * from_start.vz;
         second_dot = segment.vx * from_end.vx + segment.vz * from_end.vz;
         original_distance = distance;
         if ((length > 0 && second_dot > 0) || (length < 0 && second_dot < 0)) {
-            squares.vx = position->vx - end->vx;
-            squares.vz = position->vz - end->vz;
-            distance = squares.vx * (position->vx - end->vx) + squares.vz * (position->vz - end->vz);
+            squares.vx = position->vx - end_vector->vx;
+            squares.vz = position->vz - end_vector->vz;
+            distance = squares.vx * (position->vx - end_vector->vx) + squares.vz * (position->vz - end_vector->vz);
             distance = distance < 0 ? -distance : distance;
             __asm__ volatile (
                 "lwc2 $9, 0(%0)\n\tlwc2 $10, 4(%0)\n\tlwc2 $11, 8(%0)\n\t"
@@ -7199,9 +7426,9 @@ int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
             if (length != 0) distance /= length;
         }
         if (distance <= radius) {
-            squares.vx = position->vx - start->vx;
-            squares.vz = position->vz - start->vz;
-            start_distance = squares.vx * (position->vx - start->vx) + squares.vz * (position->vz - start->vz);
+            squares.vx = position->vx - start_vector->vx;
+            squares.vz = position->vz - start_vector->vz;
+            start_distance = squares.vx * (position->vx - start_vector->vx) + squares.vz * (position->vz - start_vector->vz);
             start_distance = start_distance < 0 ? -start_distance : start_distance;
             __asm__ volatile (
                 "lwc2 $9, 0(%0)\n\tlwc2 $10, 4(%0)\n\tlwc2 $11, 8(%0)\n\t"
@@ -7234,15 +7461,15 @@ int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
                     else length = (0x800 - length) * 90 / 1024 + 15;
                 }
                 if (surface != 0x3c) {
-                    D_8009BA70 = length;
+                    gHpPlayerHeading = length;
                     func_80072198(player, &segment, &response, surface);
-                    D_8009BA70 = 0;
+                    gHpPlayerHeading = 0;
                 }
-            } else if (start_distance > radius && D_8009BABC[10] != 8) {
+            } else if (start_distance > radius && gHpSelection[10] != 8) {
                 sample = 31;
             }
             if (sample >= 0 && silent == 0) {
-                func_80016860(sample, ((HpRideResource *)player)->value_527f);
+                QueueSample(sample, ((HpRideResource *)player)->value_527f);
             }
         }
     }
@@ -7250,21 +7477,21 @@ int func_800712E4(BpPlayer *player, VECTOR *start, VECTOR *end, VECTOR *position
 }
 
 // FUNCTION: HP.BIN:0x80071A10
-void func_80071A10(void)
+void HpClearCollisionCache(void)
 {
     int *entry;
-    int i;
+    int cache_index;
     int empty;
 
-    D_8009A90C = 0;
+    gHpCollisionCacheCount = 0;
     empty = -1;
-    i = 63;
-    entry = &D_8009A910[63];
+    cache_index = 63;
+    entry = &gHpCollisionCache[63];
     do {
         *entry = empty;
-        i--;
+        cache_index--;
         entry--;
-    } while (i >= 0);
+    } while (cache_index >= 0);
 }
 
 // FUNCTION: HP.BIN:0x80071A40
@@ -7300,62 +7527,62 @@ int func_80071A40(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
 }
 
 // FUNCTION: HP.BIN:0x80071BA4
-int func_80071BA4(VECTOR *start, VECTOR *end, VECTOR *edge_start,
+int HpIntersectWorldEdges(VECTOR *start_vector, VECTOR *end_vector, VECTOR *edge_start,
                   VECTOR *edge_end, VECTOR *intersection)
 {
     long min_x, max_x, min_z, max_z;
     long edge_min_x, edge_max_x, edge_min_z, edge_max_z;
-    long first, second;
-    long dz, negative_dx, numerator, denominator, side_end;
+    long first_coordinate, second_coordinate;
+    long delta_z, negative_dx, numerator, denominator, side_end;
     long x, z;
     long base_x, edge_dz, side_start;
-    int result = 0;
+    int intersection_status = 0;
 
-    first = start->vx;
-    second = end->vx;
-    if (second < first) {
-        min_x = second;
-        max_x = first;
+    first_coordinate = start_vector->vx;
+    second_coordinate = end_vector->vx;
+    if (second_coordinate < first_coordinate) {
+        min_x = second_coordinate;
+        max_x = first_coordinate;
     } else {
-        min_x = first;
-        max_x = second;
+        min_x = first_coordinate;
+        max_x = second_coordinate;
     }
-    first = start->vz;
-    second = end->vz;
-    if (second < first) {
-        min_z = second;
-        max_z = first;
+    first_coordinate = start_vector->vz;
+    second_coordinate = end_vector->vz;
+    if (second_coordinate < first_coordinate) {
+        min_z = second_coordinate;
+        max_z = first_coordinate;
     } else {
-        min_z = first;
-        max_z = second;
+        min_z = first_coordinate;
+        max_z = second_coordinate;
     }
-    first = edge_start->vx;
-    second = edge_end->vx;
-    if (second < first) {
-        edge_min_x = second;
-        edge_max_x = first;
+    first_coordinate = edge_start->vx;
+    second_coordinate = edge_end->vx;
+    if (second_coordinate < first_coordinate) {
+        edge_min_x = second_coordinate;
+        edge_max_x = first_coordinate;
     } else {
-        edge_min_x = first;
-        edge_max_x = second;
+        edge_min_x = first_coordinate;
+        edge_max_x = second_coordinate;
     }
-    first = edge_start->vz;
-    second = edge_end->vz;
-    if (second < first) {
-        edge_min_z = second;
-        edge_max_z = first;
+    first_coordinate = edge_start->vz;
+    second_coordinate = edge_end->vz;
+    if (second_coordinate < first_coordinate) {
+        edge_min_z = second_coordinate;
+        edge_max_z = first_coordinate;
     } else {
-        edge_min_z = first;
-        edge_max_z = second;
+        edge_min_z = first_coordinate;
+        edge_max_z = second_coordinate;
     }
     if (min_x <= edge_max_x && edge_min_x <= max_x &&
         min_z <= edge_max_z && edge_min_z <= max_z) {
-        negative_dx = start->vx - end->vx;
-        dz = end->vz - start->vz;
+        negative_dx = start_vector->vx - end_vector->vx;
+        delta_z = end_vector->vz - start_vector->vz;
         base_x = edge_start->vx;
-        numerator = dz * (start->vx - base_x) +
-                    negative_dx * (start->vz - edge_start->vz);
+        numerator = delta_z * (start_vector->vx - base_x) +
+                    negative_dx * (start_vector->vz - edge_start->vz);
         edge_dz = edge_end->vz - edge_start->vz;
-        denominator = dz * (edge_end->vx - base_x) + negative_dx * edge_dz;
+        denominator = delta_z * (edge_end->vx - base_x) + negative_dx * edge_dz;
         if (denominator != 0) {
             x = (edge_end->vx - base_x) * numerator / denominator;
             z = edge_dz * numerator / denominator;
@@ -7368,78 +7595,78 @@ int func_80071BA4(VECTOR *start, VECTOR *end, VECTOR *edge_start,
             if (min_x <= numerator && numerator <= max_x && min_z <= z && z <= max_z &&
                 edge_min_x <= numerator && numerator <= edge_max_x &&
                 edge_min_z <= z && z <= edge_max_z) {
-                side_end = dz * (edge_end->vx - start->vx) +
-                           negative_dx * (edge_end->vz - start->vz);
+                side_end = delta_z * (edge_end->vx - start_vector->vx) +
+                           negative_dx * (edge_end->vz - start_vector->vz);
                 if ((side_start > 0 && side_end <= 0) ||
                     (side_start >= 0 && side_end < 0)) {
-                    result = -1;
+                    intersection_status = -1;
                 } else {
-                    result = -2;
+                    intersection_status = -2;
                 }
             }
         }
     }
-    return result;
+    return intersection_status;
 }
 
 // FUNCTION: HP.BIN:0x80071E98
-int func_80071E98(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+int HpIntersectShortEdges(SVECTOR *start_vector, SVECTOR *end_vector, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection)
 {
     int min_x, max_x, min_z, max_z;
     int edge_min_x, edge_max_x, edge_min_z, edge_max_z;
-    int first, second;
-    int dz, negative_dx, numerator, denominator, side_end;
+    int first_coordinate, second_coordinate;
+    int delta_z, negative_dx, numerator, denominator, side_end;
     int x, z;
     short base_x;
     int edge_dz, side_start;
-    int result = 0;
+    int intersection_status = 0;
 
-    first = start->vx;
-    second = end->vx;
-    if (second < first) {
-        min_x = second;
-        max_x = first;
+    first_coordinate = start_vector->vx;
+    second_coordinate = end_vector->vx;
+    if (second_coordinate < first_coordinate) {
+        min_x = second_coordinate;
+        max_x = first_coordinate;
     } else {
-        min_x = first;
-        max_x = second;
+        min_x = first_coordinate;
+        max_x = second_coordinate;
     }
-    first = start->vz;
-    second = end->vz;
-    if (second < first) {
-        min_z = second;
-        max_z = first;
+    first_coordinate = start_vector->vz;
+    second_coordinate = end_vector->vz;
+    if (second_coordinate < first_coordinate) {
+        min_z = second_coordinate;
+        max_z = first_coordinate;
     } else {
-        min_z = first;
-        max_z = second;
+        min_z = first_coordinate;
+        max_z = second_coordinate;
     }
-    first = edge_start->vx;
-    second = edge_end->vx;
-    if (second < first) {
-        edge_min_x = second;
-        edge_max_x = first;
+    first_coordinate = edge_start->vx;
+    second_coordinate = edge_end->vx;
+    if (second_coordinate < first_coordinate) {
+        edge_min_x = second_coordinate;
+        edge_max_x = first_coordinate;
     } else {
-        edge_min_x = first;
-        edge_max_x = second;
+        edge_min_x = first_coordinate;
+        edge_max_x = second_coordinate;
     }
-    first = edge_start->vz;
-    second = edge_end->vz;
-    if (second < first) {
-        edge_min_z = second;
-        edge_max_z = first;
+    first_coordinate = edge_start->vz;
+    second_coordinate = edge_end->vz;
+    if (second_coordinate < first_coordinate) {
+        edge_min_z = second_coordinate;
+        edge_max_z = first_coordinate;
     } else {
-        edge_min_z = first;
-        edge_max_z = second;
+        edge_min_z = first_coordinate;
+        edge_max_z = second_coordinate;
     }
     if (min_x <= edge_max_x && edge_min_x <= max_x &&
         min_z <= edge_max_z && edge_min_z <= max_z) {
-        negative_dx = start->vx - end->vx;
-        dz = end->vz - start->vz;
+        negative_dx = start_vector->vx - end_vector->vx;
+        delta_z = end_vector->vz - start_vector->vz;
         base_x = edge_start->vx;
-        numerator = dz * (start->vx - base_x) +
-                    negative_dx * (start->vz - edge_start->vz);
+        numerator = delta_z * (start_vector->vx - base_x) +
+                    negative_dx * (start_vector->vz - edge_start->vz);
         edge_dz = edge_end->vz - edge_start->vz;
-        denominator = dz * (edge_end->vx - base_x) + negative_dx * edge_dz;
+        denominator = delta_z * (edge_end->vx - base_x) + negative_dx * edge_dz;
         if (denominator != 0) {
             x = (edge_end->vx - base_x) * numerator / denominator;
             z = edge_dz * numerator / denominator;
@@ -7453,25 +7680,25 @@ int func_80071E98(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
             if (min_x <= numerator && numerator <= max_x && min_z <= denominator && denominator <= max_z &&
                 edge_min_x <= numerator && numerator <= edge_max_x &&
                 edge_min_z <= denominator && denominator <= edge_max_z) {
-                side_end = dz * (edge_end->vx - start->vx) +
-                           negative_dx * (edge_end->vz - start->vz);
+                side_end = delta_z * (edge_end->vx - start_vector->vx) +
+                           negative_dx * (edge_end->vz - start_vector->vz);
                 if ((side_start > 0 && side_end <= 0) ||
                     (side_start >= 0 && side_end < 0)) {
-                    result = -1;
+                    intersection_status = -1;
                 } else {
-                    result = -2;
+                    intersection_status = -2;
                 }
             }
         }
     }
-    return result;
+    return intersection_status;
 }
 
 // FUNCTION: HP.BIN:0x80072B00
-void func_80072B00(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
+void HpDeflectPlayerVelocity(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
 {
     short alternate = (signed char)((HpEdgeCollisionPlayer *)player)->alternate;
-    HpCollisionSounds sounds = D_80092A3C;
+    HpCollisionSounds sounds = gHpCollisionSounds;
     int edge_angle;
     int movement_angle;
     int difference;
@@ -7505,11 +7732,11 @@ void func_80072B00(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
         ((HpEdgeCollisionPlayer *)player)->collision_state = -1;
         ((HpEdgeCollisionPlayer *)player)->collision_timer = 15;
         if (((HpEdgeCollisionPlayer *)player)->collision == 0) {
-            func_800166A4();
+            ResetVoiceQueue();
             SpuSetKey(0, 0x20000);
             command = sounds.commands[rand() % 3];
             if (alternate == 0) {
-                func_800166DC(command);
+                QueueVoiceCommand(command);
             }
         }
     }
@@ -7519,14 +7746,14 @@ void func_80072B00(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
         ((HpEdgeCollisionPlayer *)player)->velocity.vz = 0;
     }
     ((HpEdgeCollisionPlayer *)player)->collision = -1;
-    D_8009BC0C = surface != 76;
+    gHpScoreRecordCount = surface != 76;
     if (alternate <= 0) {
-        D_8009A900 = 0;
+        gHpLastCollisionIndex = 0;
     }
 }
 
 // FUNCTION: HP.BIN:0x80072D20
-void func_80072D20(HpTransitionPlayer *player, HpTransitionPlayer *second, int mode)
+void HpRunPlayerSequence(HpTransitionPlayer *transition_player, HpTransitionPlayer *second_player, int sequence_mode)
 {
     unsigned int buttons = 0;
     unsigned int other_buttons = 0;
@@ -7537,126 +7764,126 @@ void func_80072D20(HpTransitionPlayer *player, HpTransitionPlayer *second, int m
     int x, z;
     int length;
 
-    func_8007A394(player->allocation);
-    if (second != 0) {
-        func_8007A394(second->allocation);
+    HpResetTrail(transition_player->allocation);
+    if (second_player != 0) {
+        HpResetTrail(second_player->allocation);
     }
-    if (mode == 4) {
+    if (sequence_mode == 4) {
         animation = 0x60;
         frame = 0;
         do {
             previous = buttons;
             other_previous = other_buttons;
-            func_8005B7B4();
-            buttons = func_80075360();
-            other_buttons = func_80075414(buttons);
-            player->buttons = buttons;
-            if (((buttons ^ previous) & buttons & D_8009946A) != 0 ||
-                ((other_buttons ^ other_previous) & other_buttons & D_8009946A) != 0) {
+            HpBeginRenderFrame();
+            buttons = HpReadBothControllers();
+            other_buttons = HpIgnoreButtons(buttons);
+            transition_player->buttons = buttons;
+            if (((buttons ^ previous) & buttons & gHpStartMask) != 0 ||
+                ((other_buttons ^ other_previous) & other_buttons & gHpStartMask) != 0) {
                 break;
             }
-            if (((buttons ^ previous) & buttons & ((unsigned int)D_80099462 << 16)) != 0) {
-                D_8009BA9C = ~D_8009BA9C;
+            if (((buttons ^ previous) & buttons & ((unsigned int)gHpR1Mask << 16)) != 0) {
+                gHpRunFrameOrTime = ~gHpRunFrameOrTime;
             }
-            func_800731F4(player, animation, 1, 0);
-            if (second != 0) {
-                func_800731F4(second, animation, 1, 0);
+            HpStepPlayerSequence(transition_player, animation, 1, 0);
+            if (second_player != 0) {
+                HpStepPlayerSequence(second_player, animation, 1, 0);
             }
-            func_8005D170(mode, mode, 0);
+            HpRenderGameplayFrame(sequence_mode, sequence_mode, 0);
             frame++;
         } while (frame < 60);
-        func_80016860(16, 128);
-        func_80068E60(2);
-        player->transition = 0;
+        QueueSample(16, 128);
+        HpQueueAvailableVoice(2);
+        transition_player->transition = 0;
         frame = 0;
         do {
             previous = buttons;
-            func_8005B7B4();
-            buttons = func_80075360();
-            func_80075414(buttons);
-            player->buttons = buttons;
-            if (((buttons ^ previous) & buttons & ((unsigned int)D_80099462 << 16)) != 0) {
-                D_8009BA9C = ~D_8009BA9C;
+            HpBeginRenderFrame();
+            buttons = HpReadBothControllers();
+            HpIgnoreButtons(buttons);
+            transition_player->buttons = buttons;
+            if (((buttons ^ previous) & buttons & ((unsigned int)gHpR1Mask << 16)) != 0) {
+                gHpRunFrameOrTime = ~gHpRunFrameOrTime;
             }
             animation = 99;
-            if (player->alternate_animation == 0) animation = 97;
-            if (((HpSelectionView *)D_8009BABC)->mode != 3) animation = 97;
-            func_800731F4(player, animation, 1, 0);
-            if (second != 0) {
+            if (transition_player->alternate_animation == 0) animation = 97;
+            if (((HpSelectionView *)gHpSelection)->mode != 3) animation = 97;
+            HpStepPlayerSequence(transition_player, animation, 1, 0);
+            if (second_player != 0) {
                 animation = 99;
-                if (second->alternate_animation == 0) animation = 97;
-                if (((HpSelectionView *)D_8009BABC)->mode != 3) animation = 97;
-                func_800731F4(second, animation, 1, 0);
+                if (second_player->alternate_animation == 0) animation = 97;
+                if (((HpSelectionView *)gHpSelection)->mode != 3) animation = 97;
+                HpStepPlayerSequence(second_player, animation, 1, 0);
             }
-            func_8005D170(mode, mode, 0);
+            HpRenderGameplayFrame(sequence_mode, sequence_mode, 0);
             frame++;
         } while (frame < 30);
         frame = 0;
         do {
-            func_8005B7B4();
-            func_8005D170(mode, mode, 0);
+            HpBeginRenderFrame();
+            HpRenderGameplayFrame(sequence_mode, sequence_mode, 0);
             frame++;
         } while (frame < 8);
-        func_80016860(25, 128);
-        func_80068E60(3);
+        QueueSample(25, 128);
+        HpQueueAvailableVoice(3);
     }
-    func_800801C0(*(short *)&D_8009B87C);
-    func_8008FE2C(&player->rotation);
-    func_80061EB0((HpDirectionalForceOwner *)player, 0);
-    if (second != 0) {
-        func_80061EB0((HpDirectionalForceOwner *)second, 0);
+    HpUpdateCoursePalette(*(short *)&gHpSessionState);
+    HpSetRotationAngles(&transition_player->rotation);
+    HpApplyDirectionalForce((HpDirectionalForceOwner *)transition_player, 0);
+    if (second_player != 0) {
+        HpApplyDirectionalForce((HpDirectionalForceOwner *)second_player, 0);
     }
     frame = 0;
     do {
         previous = buttons;
-        func_8005B7B4();
-        buttons = func_80075360();
-        func_80075414(buttons);
-        player->buttons = buttons;
-        if (((buttons ^ previous) & buttons & ((unsigned int)D_80099462 << 16)) != 0) {
-            D_8009BA9C = ~D_8009BA9C;
+        HpBeginRenderFrame();
+        buttons = HpReadBothControllers();
+        HpIgnoreButtons(buttons);
+        transition_player->buttons = buttons;
+        if (((buttons ^ previous) & buttons & ((unsigned int)gHpR1Mask << 16)) != 0) {
+            gHpRunFrameOrTime = ~gHpRunFrameOrTime;
         }
         if (frame < 20) {
             animation = 100;
-            if (player->alternate_animation == 0) animation = 98;
-            if (((HpSelectionView *)D_8009BABC)->mode != 3) animation = 98;
-            func_800731F4(player, animation, 1, -1);
-            if (second != 0) {
+            if (transition_player->alternate_animation == 0) animation = 98;
+            if (((HpSelectionView *)gHpSelection)->mode != 3) animation = 98;
+            HpStepPlayerSequence(transition_player, animation, 1, -1);
+            if (second_player != 0) {
                 animation = 100;
-                if (second->alternate_animation == 0) animation = 98;
-                if (((HpSelectionView *)D_8009BABC)->mode != 3) animation = 98;
-                func_800731F4(second, animation, 1, -1);
+                if (second_player->alternate_animation == 0) animation = 98;
+                if (((HpSelectionView *)gHpSelection)->mode != 3) animation = 98;
+                HpStepPlayerSequence(second_player, animation, 1, -1);
             }
         } else {
-            func_800731F4(player, player->reverse + 36, 1, -1);
-            if (second != 0) {
-                func_800731F4(second, second->reverse + 36, 1, -1);
+            HpStepPlayerSequence(transition_player, transition_player->reverse + 36, 1, -1);
+            if (second_player != 0) {
+                HpStepPlayerSequence(second_player, second_player->reverse + 36, 1, -1);
             }
         }
-        x = ((player->velocity.vx >> 4) / 30) >> 6;
-        z = (player->velocity.vz >> 4) / 30;
+        x = ((transition_player->velocity.vx >> 4) / 30) >> 6;
+        z = (transition_player->velocity.vz >> 4) / 30;
         length = x * x;
         x = z >> 6;
         x = x * x;
-        func_8005E6EC((HpCleanupResource *)player, SquareRoot12(length + x) >> 12);
-        func_8005D170(mode, mode, 0);
+        HpUpdatePlayerSound((HpCleanupResource *)transition_player, SquareRoot12(length + x) >> 12);
+        HpRenderGameplayFrame(sequence_mode, sequence_mode, 0);
         frame++;
     } while (frame < 30);
-    func_80075340();
+    HpResetInputState();
 }
 
 // FUNCTION: HP.BIN:0x800731F4
-void func_800731F4(HpTransitionPlayer *player, int animation, int mode, int value)
+void HpStepPlayerSequence(HpTransitionPlayer *transition_player, int animation, int sequence_mode, int transition_option)
 {
     BpSurfaceState query;
-    HpMotionState *state = ((HpMotionPlayer *)player)->motion;
+    HpMotionState *motion_state = ((HpMotionPlayer *)transition_player)->motion;
     VECTOR *position;
     int height, alternate;
     int x;
 
-    ((HpForceOwner *)player)->velocity.vx = 0;
-    ((HpForceOwner *)player)->velocity.vy = 0;
-    ((HpForceOwner *)player)->velocity.vz = 0;
+    ((HpForceOwner *)transition_player)->velocity.vx = 0;
+    ((HpForceOwner *)transition_player)->velocity.vy = 0;
+    ((HpForceOwner *)transition_player)->velocity.vz = 0;
     query.x = 0;
     query.y = 0x800;
     query.z = 0;
@@ -7666,19 +7893,19 @@ void func_800731F4(HpTransitionPlayer *player, int animation, int mode, int valu
     query.word_18 = 0;
     query.word_54 = 0;
     query.word_50 = 0;
-    func_8008FE2C(&player->rotation);
-    func_8006F358((HpSurfacePlayer *)player);
-    position = (VECTOR *)((unsigned char *)player + 0x2c);
-    if (value == -1) {
-        x = (((HpResetState *)player)->velocity.vx >> 4) / 30 >> 6;
+    HpSetRotationAngles(&transition_player->rotation);
+    HpRefreshPlayerSurface((HpSurfacePlayer *)transition_player);
+    position = (VECTOR *)((unsigned char *)transition_player + 0x2c);
+    if (transition_option == -1) {
+        x = (((HpResetState *)transition_player)->velocity.vx >> 4) / 30 >> 6;
         height = x * x;
-        x = (((HpResetState *)player)->velocity.vz >> 4) / 30 >> 6;
+        x = (((HpResetState *)transition_player)->velocity.vz >> 4) / 30 >> 6;
         alternate = x * x;
-        ((HpResetState *)player)->speed = SquareRoot12(height + alternate);
-        func_80061504((HpForceOwner *)player);
-        func_8006C3B4((HpForceOwner *)player);
+        ((HpResetState *)transition_player)->speed = SquareRoot12(height + alternate);
+        HpApplySurfaceDisplacement((HpForceOwner *)transition_player);
+        func_8006C3B4((HpForceOwner *)transition_player);
     } else {
-        height = func_8006DADC(position, ((HpSurfacePlayer *)player)->surface, &query, 0);
+        height = func_8006DADC(position, ((HpSurfacePlayer *)transition_player)->surface, &query, 0);
         query.x = 0;
         query.y = 0x800;
         query.z = 0;
@@ -7688,87 +7915,87 @@ void func_800731F4(HpTransitionPlayer *player, int animation, int mode, int valu
         query.word_18 = 0;
         query.word_54 = 0;
         query.word_50 = 0;
-        x = func_8006DADC(position, ((HpSurfacePlayer *)player)->surface, &query, 1);
+        x = func_8006DADC(position, ((HpSurfacePlayer *)transition_player)->surface, &query, 1);
         if (query.surface >= 0 && x < height && position->vy <= x)
             height = x;
         position->vy = height;
     }
-    func_8005FE9C(state, (int *)position);
-    func_80064AC8((BpAnimationPlayback *)((unsigned char *)player + 0x1e4), animation, mode, 0);
-    height = ((HpRotationOwner *)player)->slope_coordinate.coord.t[1];
-    *(int *)((unsigned char *)player + 0x6c4) = animation;
-    ((HpRotationOwner *)player)->body_coordinate.coord = D_80058E20;
-    ((HpRotationOwner *)player)->slope_coordinate.coord = D_80058E20;
-    RotMatrixY(player->rotation.vy, &((HpRotationOwner *)player)->body_coordinate.coord);
-    RotMatrixX(((HpRotationOwner *)player)->slope_rotation.vx, &((HpRotationOwner *)player)->slope_coordinate.coord);
-    ((HpRotationOwner *)player)->slope_coordinate.coord.t[1] = height;
-    ((HpRotationOwner *)player)->body_coordinate.flg = 0;
-    ((HpRotationOwner *)player)->slope_coordinate.flg = 0;
+    HpPushPositionSample(motion_state, (int *)position);
+    HpStartAnimation((BpAnimationPlayback *)((unsigned char *)transition_player + 0x1e4), animation, sequence_mode, 0);
+    height = ((HpRotationOwner *)transition_player)->slope_coordinate.coord.t[1];
+    *(int *)((unsigned char *)transition_player + 0x6c4) = animation;
+    ((HpRotationOwner *)transition_player)->body_coordinate.coord = gIdentityMatrix;
+    ((HpRotationOwner *)transition_player)->slope_coordinate.coord = gIdentityMatrix;
+    RotMatrixY(transition_player->rotation.vy, &((HpRotationOwner *)transition_player)->body_coordinate.coord);
+    RotMatrixX(((HpRotationOwner *)transition_player)->slope_rotation.vx, &((HpRotationOwner *)transition_player)->slope_coordinate.coord);
+    ((HpRotationOwner *)transition_player)->slope_coordinate.coord.t[1] = height;
+    ((HpRotationOwner *)transition_player)->body_coordinate.flg = 0;
+    ((HpRotationOwner *)transition_player)->slope_coordinate.flg = 0;
     height = 2;
     do {
-        ((HpPoseState *)((unsigned char *)player + 0x28))[height] =
-            ((HpPoseState *)((unsigned char *)player + 0x28))[height - 1];
+        ((HpPoseState *)((unsigned char *)transition_player + 0x28))[height] =
+            ((HpPoseState *)((unsigned char *)transition_player + 0x28))[height - 1];
         height--;
     } while (height != 0);
 }
 
 // FUNCTION: HP.BIN:0x80073A24
-void func_80073A24(HpFinishPlayer *player, HpFinishPlayer *second)
+void HpRunPlayerTransition(HpFinishPlayer *finish_player, HpFinishPlayer *second_player)
 {
-    HpFinishAnimation work[1];
-    int i;
-    int j;
+    HpFinishAnimation finish_animation[1];
+    int player_index;
+    int inner_index;
     HpFinishAnimation *row;
     unsigned int buttons, other_buttons;
     HpCleanupResource **players;
-    HpCleanupResource **base;
+    HpCleanupResource **base_cleanup_resource;
 
-    player->pitch = 0;
-    player->finish_flag = 0;
-    if (second) {
-        second->pitch = 0;
-        second->finish_flag = 0;
+    finish_player->pitch = 0;
+    finish_player->finish_flag = 0;
+    if (second_player) {
+        second_player->pitch = 0;
+        second_player->finish_flag = 0;
     }
-    for (j = 0; j < 1; j++) {
-        work[j].animations[0] = 94;
-        work[j].animations[1] = 95;
-        work[j].offset = 0;
-        work[j].selected = 0;
-        work[j].mode = 1;
+    for (inner_index = 0; inner_index < 1; inner_index++) {
+        finish_animation[inner_index].animations[0] = 94;
+        finish_animation[inner_index].animations[1] = 95;
+        finish_animation[inner_index].offset = 0;
+        finish_animation[inner_index].selected = 0;
+        finish_animation[inner_index].mode = 1;
     }
-    player->finish_state = 0;
-    D_8009BAB8 = 0;
-    func_80068E60(-1);
-    base = &D_8009B878;
+    finish_player->finish_state = 0;
+    gHpSubtractiveIntensity = 0;
+    HpQueueAvailableVoice(-1);
+    base_cleanup_resource = &gHpPlayers;
     do {
-        func_8005B7B4();
-        buttons = func_80075360();
-        other_buttons = func_80075414(buttons);
-        player->buttons = buttons;
-        if (second)
-            second->buttons = other_buttons;
-        players = base;
-        func_8005B9E4(D_8009BA6C, D_8009BAB8);
-        for (i = 0; i < 1; i++) {
-            row = &work[i];
-            if (((HpFinishPlayer *)players[i])->animation == row->animations[0] + row->offset &&
-                ((HpFinishPlayer *)players[i])->animation_state == -1) {
+        HpBeginRenderFrame();
+        buttons = HpReadBothControllers();
+        other_buttons = HpIgnoreButtons(buttons);
+        finish_player->buttons = buttons;
+        if (second_player)
+            second_player->buttons = other_buttons;
+        players = base_cleanup_resource;
+        HpDrawSubtractiveFade(gHpActiveOrderingTable, gHpSubtractiveIntensity);
+        for (player_index = 0; player_index < 1; player_index++) {
+            row = &finish_animation[player_index];
+            if (((HpFinishPlayer *)players[player_index])->animation == row->animations[0] + row->offset &&
+                ((HpFinishPlayer *)players[player_index])->animation_state == -1) {
                 row->selected = 1;
                 row->mode = 2;
             }
-            func_800731F4((HpTransitionPlayer *)players[i],
-                         row->animations[row->selected] + work[0].offset, row->mode, 0);
+            HpStepPlayerSequence((HpTransitionPlayer *)players[player_index],
+                         row->animations[row->selected] + finish_animation[0].offset, row->mode, 0);
         }
-        func_8005F0CC(2, -1);
-        func_8005E6EC((HpCleanupResource *)player, player->render_index);
-        func_8005D170(5, 5, -1);
-    } while (player->finish_state != -2);
+        HpInitializePlayerHud(2, -1);
+        HpUpdatePlayerSound((HpCleanupResource *)finish_player, finish_player->render_index);
+        HpRenderGameplayFrame(5, 5, -1);
+    } while (finish_player->finish_state != -2);
 }
 
 // FUNCTION: HP.BIN:0x80073BC4
-void func_80073BC4(void)
+void HpResetTransitionCounter(void)
 {
-    D_8009AA10 = 0;
+    gHpTransitionCounter = 0;
 }
 
 // FUNCTION: HP.BIN:0x80073BD4
@@ -7801,27 +8028,27 @@ void func_80073BD4(GsOT *ot, short x, short y, short width, short height)
     tile.r0 = D_80093E1A;
     tile.g0 = D_80093E1A;
     tile.b0 = D_80093E1A;
-    *(TILE *)D_80058ACC = tile;
-    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
-    ot->org->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(TILE);
+    *(TILE *)gPacketCursor = tile;
+    ((GsOT_TAG *)gPacketCursor)->p = ot->org->p;
+    ot->org->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(TILE);
 
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    func_800904FC(ot->org, &mode);
+    HpAppendDrawModeCopy(ot->org, &mode);
 }
 
 // FUNCTION: HP.BIN:0x800746A0
-void func_800746A0(int course)
+void HpSelectCourseTables(int course)
 {
-    D_8009AA18.entries = D_80093E20[course];
-    D_8009B850 = D_80095950[course];
+    gHpCourseStartSelection.entries = (short *)gHpCourseStartTables[course];
+    gHpCourseValues = gHpCourseValueTables[course];
 }
 
 // FUNCTION: HP.BIN:0x800746EC
-void func_800746EC(void)
+void HpInitializeCourseTables(void)
 {
     int course = 0;
-    short *base = D_80093E20[0];
+    short *base = (short *)gHpCourseStartTables[0];
     int offset = 0;
     short *entry;
     short *current;
@@ -7841,7 +8068,7 @@ void func_800746EC(void)
 }
 
 // FUNCTION: HP.BIN:0x800748F4
-void func_800748F4(BpRunScore *run)
+void HpResetRunScore(BpRunScore *run)
 {
     BpScore *score = &run->score;
 
@@ -7871,193 +8098,193 @@ void func_800748F4(BpRunScore *run)
 }
 
 // FUNCTION: HP.BIN:0x800749E0
-void func_800749E0(HpImpactPlayer *player, int impact, VECTOR *position)
+void HpUpdateImpactCamera(HpImpactPlayer *impact_player, int impact, VECTOR *position)
 {
-    HpImpactCamera *camera = player->camera;
-    unsigned char sound = player->sound;
-    int view = player->view;
-    unsigned char kind = player->record->kind;
-    short *pose = &player->pose;
+    HpImpactCamera *camera = impact_player->camera;
+    unsigned char sound = impact_player->sound;
+    int view = impact_player->view;
+    unsigned char kind = impact_player->record->kind;
+    short *pose = &impact_player->pose;
 
     if (camera->mode != 3) {
         if (camera->previous_mode == 1 || camera->previous_mode == 5) {
             camera->mode = 3;
         } else {
-            func_8005FC04((HpCleanupResource *)player, 3);
-            camera->saved_pose = player->pose;
+            HpSetCameraState((HpCleanupResource *)impact_player, 3);
+            camera->saved_pose = impact_player->pose;
         }
-        player->saved_pose = *pose;
-        player->position = *position;
-        player->velocity.vx >>= 1;
-        player->pitch = 0;
-        player->impact = impact;
-        player->timer = 0;
-        player->velocity.vz >>= 1;
-        if (player->active != 0) {
-            player->count++;
+        impact_player->saved_pose = *pose;
+        impact_player->position = *position;
+        impact_player->velocity.vx >>= 1;
+        impact_player->pitch = 0;
+        impact_player->impact = impact;
+        impact_player->timer = 0;
+        impact_player->velocity.vz >>= 1;
+        if (impact_player->active != 0) {
+            impact_player->count++;
         }
         if (view == 0 && sound != 0) {
-            func_80068EA4(-9, kind);
+            HpQueuePlayerVoice(-9, kind);
         }
     }
 }
 
 // FUNCTION: HP.BIN:0x80074FF0
-void func_80074FF0(HpFramePlayer *player, int mode, int index)
+void HpUpdateRespawnState(HpFramePlayer *frame_player, int player_side, int respawn_index)
 {
-    short view = (signed char)player->view;
-    unsigned char sound = player->sound;
+    short view = (signed char)frame_player->view;
+    unsigned char sound = frame_player->sound;
     int count;
-    int i;
+    int loop_index;
     unsigned char *pose_cursor;
 
-    if (index >= 0 && D_8009AA18.entries[index * 6] >= 0) {
-        func_8005FC04((HpCleanupResource *)player, 0);
-        player->rotation.vx = 0;
-        player->rotation.vz = 0;
-        func_8008FE2C(&player->rotation);
-        if (*((signed char *)D_8009AA18.entries + index * 12 + 5) != 0) {
-            func_80062044((HpDirectionalForceOwner *)player, 0);
-            func_80062044((HpDirectionalForceOwner *)player, 0);
-            func_80062044((HpDirectionalForceOwner *)player, 0);
-            func_80062044((HpDirectionalForceOwner *)player, 0);
+    if (respawn_index >= 0 && gHpCourseStartSelection.entries[respawn_index * 6] >= 0) {
+        HpSetCameraState((HpCleanupResource *)frame_player, 0);
+        frame_player->rotation.vx = 0;
+        frame_player->rotation.vz = 0;
+        HpSetRotationAngles(&frame_player->rotation);
+        if (*((signed char *)gHpCourseStartSelection.entries + respawn_index * 12 + 5) != 0) {
+            HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)frame_player, 0);
+            HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)frame_player, 0);
+            HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)frame_player, 0);
+            HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)frame_player, 0);
         }
         if (view == 0 && sound != 0) {
-            func_80068E60(-1);
+            HpQueueAvailableVoice(-1);
         }
     } else {
-        func_8007518C(player, mode, index);
+        HpUpdateRecoveryPose(frame_player, player_side, respawn_index);
     }
-    player->impact = 0;
+    frame_player->impact = 0;
     if (view <= 0) {
-        player->active = 0;
+        frame_player->active = 0;
     }
-    count = player->history_count;
+    count = frame_player->history_count;
     if (count < 7500) {
-        player->history_count = count + 1;
-        player->input_history[count] = player->poses[0].position.vx;
+        frame_player->history_count = count + 1;
+        frame_player->input_history[count] = frame_player->poses[0].position.vx;
     }
-    i = 2;
+    loop_index = 2;
     /* Keep the cursor inside the source pose while shifting the history. */
-    pose_cursor = (unsigned char *)&player->poses[1] + 0x30;
+    pose_cursor = (unsigned char *)&frame_player->poses[1] + 0x30;
     do {
         *(HpPoseState *)(pose_cursor + 0x28) =
             *(HpPoseState *)(pose_cursor - 0x30);
-        i--;
+        loop_index--;
         pose_cursor -= sizeof(HpPoseState);
-    } while (i != 0);
+    } while (loop_index != 0);
 }
 
 // FUNCTION: HP.BIN:0x8007518C
-void func_8007518C(HpFramePlayer *player, int mode, int index)
+void HpUpdateRecoveryPose(HpFramePlayer *frame_player, int player_side, int unused_index)
 {
-    HpControlPlayer *control = (HpControlPlayer *)player;
-    HpControlState *state = control->state;
+    HpControlPlayer *control = (HpControlPlayer *)frame_player;
+    HpControlState *control_state = control->state;
     unsigned int buttons = control->buttons;
     unsigned int previous = control->previous_buttons;
-    int shift;
+    int button_shift;
     int animation;
 
     control->rotation.vx = 0;
     control->rotation.vz = 0;
-    func_8008FE2C(&control->rotation);
-    shift = mode << 4;
-    if (buttons & ((unsigned int)D_80099452 << shift)) {
+    HpSetRotationAngles(&control->rotation);
+    button_shift = player_side << 4;
+    if (buttons & ((unsigned int)gHpRightMask << button_shift)) {
         control->rotation.vy += 40;
     }
-    if (buttons & ((unsigned int)D_80099450 << shift)) {
+    if (buttons & ((unsigned int)gHpLeftMask << button_shift)) {
         control->rotation.vy -= 40;
     }
-    control->coordinate.coord = D_80058E20;
+    control->coordinate.coord = gIdentityMatrix;
     RotMatrixY(control->rotation.vy, &control->coordinate.coord);
     control->coordinate.flg = 0;
     animation = control->reverse + 7;
     control->playback.animation.word_4e0 = animation;
-    func_80061CE4((HpSlopeHistoryOwner *)control);
-    func_80064AC8(&control->playback, animation, 2, 0);
+    HpGetPlayerSlope((HpSlopeHistoryOwner *)control);
+    HpStartAnimation(&control->playback, animation, 2, 0);
     func_80060704(control, 0, 0);
-    *state->value = 0;
-    if ((buttons ^ previous) & buttons & ((unsigned int)D_80099456 << shift)) {
-        func_8005FC04((HpCleanupResource *)control, 0);
-        func_80062044((HpDirectionalForceOwner *)control, 0);
-        func_80062044((HpDirectionalForceOwner *)control, 0);
-        func_80062044((HpDirectionalForceOwner *)control, 0);
-        func_80062044((HpDirectionalForceOwner *)control, 0);
+    *control_state->value = 0;
+    if ((buttons ^ previous) & buttons & ((unsigned int)gHpCrossMask << button_shift)) {
+        HpSetCameraState((HpCleanupResource *)control, 0);
+        HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)control, 0);
+        HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)control, 0);
+        HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)control, 0);
+        HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)control, 0);
     }
 }
 
 // FUNCTION: HP.BIN:0x80075340
-void func_80075340(void)
+void HpResetInputState(void)
 {
-    D_8009AA20 = 0;
-    D_8009BC10 = 0;
-    D_8009BC14 = 0;
+    gHpControllerState = 0;
+    gHpFirstControllerState = 0;
+    gHpSecondControllerState = 0;
 }
 
 // FUNCTION: HP.BIN:0x80075360
-unsigned int func_80075360(void)
+unsigned int HpReadBothControllers(void)
 {
-    BpControllerResult first;
-    unsigned int second;
+    BpControllerResult first_controller;
+    unsigned int second_controller;
 
-    first.value = func_8001B320(0, D_8009AA24);
-    second = func_8001B320(1, D_8009AA24 + 0x24);
-    if (first.value & 0xFFFF0000) {
-        D_8009BC10 = -1;
+    first_controller.value = ReadController(0, ((unsigned char *)gHpControllerBuffers));
+    second_controller = ReadController(1, ((unsigned char *)gHpControllerBuffers) + 0x24);
+    if (first_controller.value & 0xFFFF0000) {
+        gHpFirstControllerState = -1;
     } else {
-        D_8009BC10 = 0;
+        gHpFirstControllerState = 0;
     }
-    if (second & 0xFFFF0000) {
-        D_8009BC14 = -1;
+    if (second_controller & 0xFFFF0000) {
+        gHpSecondControllerState = -1;
     } else {
-        D_8009BC14 = 0;
+        gHpSecondControllerState = 0;
     }
-    second <<= 16;
-    first.value = first.buttons;
-    return D_8009AA20 = first.buttons | second;
+    second_controller <<= 16;
+    first_controller.value = first_controller.buttons;
+    return gHpControllerState = first_controller.buttons | second_controller;
 }
 
 // FUNCTION: HP.BIN:0x80075414
-unsigned int func_80075414(unsigned int buttons)
+unsigned int HpIgnoreButtons(unsigned int buttons)
 {
     return 0;
 }
 
 // FUNCTION: HP.BIN:0x8007541C
-void func_8007541C(void)
+void HpInitializeHudSprites(void)
 
 {
-  func_80075850(0,0x16a,400,0x310,0x1cc,0x18,0x10,0x70,0x50,0);
-  D_8009AA70->r0 = 0x2c;
-  D_8009AA70->g0 = 100;
-  D_8009AA70->b0 = 0x3c;
-  func_80075850(1,0x174,400,0x370,0x1cc,0x10,0x10,-120,0x40,0);
-  func_80075850(2,0x1ac,400,0x3d0,0x1cc,0x10,0x10,-132,0x58,0);
-  func_80075850(3,0x1a4,0x100,0x3b0,0x1cc,0x30,0xc,0x4c,-96,0);
-  func_80075850(4,0x1aa,0x124,0x3c0,0x1cc,0x18,8,0x34,-83,0);
-  func_80075850(5,0x1aa,300,0x3c0,0x1cc,0x18,8,-152,-71,0);
-  func_80075850(6,0x1aa,0x134,0x3c0,0x1cc,0x18,8,-152,-62,0);
-  func_80075850(7,0x19c,0x134,0x3c0,0x1cc,0x18,8,-152,-53,0);
-  func_80075850(8,0x1a4,0x124,0x3c0,0x1cc,0x18,8,0x34,-65,0);
-  func_80075850(9,0x194,0x130,0x350,0x1cc,0x20,0xc,-152,-84,0);
-  func_80075850(10,400,0x184,0x390,0x1cc,0x40,0xc,-144,-44,0);
-  func_80075850(0xb,0x140,0xb0,0x350,0x1d3,0x40,0xc,-152,-84,0);
-  func_80075850(0xc,0x140,0xe4,0x390,0x1d3,0x40,0xc,-152,-84,0);
-  func_80075850(0xd,0x160,400,0x340,0x1d0,0x28,0xc,0,0,0);
-  func_80075850(0xe,0x140,0,0x300,0x1d2,0x28,0xc,-152,-71,0);
-  func_80075850(0xf,0x14a,0,0x310,0x1d2,0x40,0xc,-152,-58,0);
-  func_80075850(0x10,0x140,0x30,0x310,0x1d2,0x58,0x18,0x38,-104,0);
-  func_80075850(0x11,0x150,0xe4,0x3a0,0x1d3,0x6c,0x14,-54,0x18,0);
+  HpConfigureHudSprite(0,0x16a,400,0x310,0x1cc,0x18,0x10,0x70,0x50,0);
+  gHpHudSprites->r0 = 0x2c;
+  gHpHudSprites->g0 = 100;
+  gHpHudSprites->b0 = 0x3c;
+  HpConfigureHudSprite(1,0x174,400,0x370,0x1cc,0x10,0x10,-120,0x40,0);
+  HpConfigureHudSprite(2,0x1ac,400,0x3d0,0x1cc,0x10,0x10,-132,0x58,0);
+  HpConfigureHudSprite(3,0x1a4,0x100,0x3b0,0x1cc,0x30,0xc,0x4c,-96,0);
+  HpConfigureHudSprite(4,0x1aa,0x124,0x3c0,0x1cc,0x18,8,0x34,-83,0);
+  HpConfigureHudSprite(5,0x1aa,300,0x3c0,0x1cc,0x18,8,-152,-71,0);
+  HpConfigureHudSprite(6,0x1aa,0x134,0x3c0,0x1cc,0x18,8,-152,-62,0);
+  HpConfigureHudSprite(7,0x19c,0x134,0x3c0,0x1cc,0x18,8,-152,-53,0);
+  HpConfigureHudSprite(8,0x1a4,0x124,0x3c0,0x1cc,0x18,8,0x34,-65,0);
+  HpConfigureHudSprite(9,0x194,0x130,0x350,0x1cc,0x20,0xc,-152,-84,0);
+  HpConfigureHudSprite(10,400,0x184,0x390,0x1cc,0x40,0xc,-144,-44,0);
+  HpConfigureHudSprite(0xb,0x140,0xb0,0x350,0x1d3,0x40,0xc,-152,-84,0);
+  HpConfigureHudSprite(0xc,0x140,0xe4,0x390,0x1d3,0x40,0xc,-152,-84,0);
+  HpConfigureHudSprite(0xd,0x160,400,0x340,0x1d0,0x28,0xc,0,0,0);
+  HpConfigureHudSprite(0xe,0x140,0,0x300,0x1d2,0x28,0xc,-152,-71,0);
+  HpConfigureHudSprite(0xf,0x14a,0,0x310,0x1d2,0x40,0xc,-152,-58,0);
+  HpConfigureHudSprite(0x10,0x140,0x30,0x310,0x1d2,0x58,0x18,0x38,-104,0);
+  HpConfigureHudSprite(0x11,0x150,0xe4,0x3a0,0x1d3,0x6c,0x14,-54,0x18,0);
   return;
 }
 
 // FUNCTION: HP.BIN:0x80075850
-void func_80075850(int index, int texture_x, int texture_y,
+void HpConfigureHudSprite(int sprite_index, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int x, int y, int blend)
 {
-    SPRT *sprite = D_8009AA70 + index;
-    DR_MODE *mode = D_8009AA74 + index;
+    SPRT *sprite = gHpHudSprites + sprite_index;
+    DR_MODE *draw_mode = gHpHudDrawModes + sprite_index;
     int page_x;
     int page_y;
 
@@ -8072,126 +8299,126 @@ void func_80075850(int index, int texture_x, int texture_y,
     sprite->v0 = texture_y;
     sprite->w = width;
     sprite->h = height;
-    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    SetDrawMode(draw_mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
     sprite->x0 = (short)x;
     sprite->y0 = (short)y;
 }
 
 // FUNCTION: HP.BIN:0x80075984
-int func_80075984(void)
+int HpAllocateHudSprites(void)
 {
-    D_8009AA70 = func_8001F1A0(18 * sizeof(SPRT));
-    if (D_8009AA70 == 0) {
+    gHpHudSprites = AllocateFromHeapStart(18 * sizeof(SPRT));
+    if (gHpHudSprites == 0) {
         return 0;
     }
-    D_8009AA74 = func_8001F1A0(18 * sizeof(DR_MODE));
-    return -(D_8009AA74 != 0);
+    gHpHudDrawModes = AllocateFromHeapStart(18 * sizeof(DR_MODE));
+    return -(gHpHudDrawModes != 0);
 }
 
 // FUNCTION: HP.BIN:0x800759CC
-void func_800759CC(void)
+void HpFreeHudSprites(void)
 {
-    func_8001F378(D_8009AA70);
-    func_8001F378(D_8009AA74);
+    FreeHeapBlock(gHpHudSprites);
+    FreeHeapBlock(gHpHudDrawModes);
 }
 
 // FUNCTION: HP.BIN:0x80075A04
 void func_80075A04(GsOT *ot, int first, int second)
 {
     GsOT_TAG *tag = &ot->org[3];
-    SPRT *sprites = D_8009AA70;
+    SPRT *sprites = gHpHudSprites;
     int x = sprites[1].x0;
     int y = sprites[1].y0;
 
     sprites[1].x0 = x + first;
     sprites[1].y0 = y + second;
-    func_80090478(tag, &sprites[1]);
-    func_800904FC(tag, &D_8009AA74[1]);
+    HpAppendSpriteCopy(tag, &sprites[1]);
+    HpAppendDrawModeCopy(tag, &gHpHudDrawModes[1]);
     sprites[1].x0 = x;
     sprites[1].y0 = y;
 }
 
 // FUNCTION: HP.BIN:0x80075A8C
-void func_80075A8C(GsOT_TAG *tag, int x, int y)
+void HpDrawDistanceIcon(GsOT_TAG *ordering_tag, int screen_x, int screen_y)
 {
-    SPRT *sprite = D_8009AA70;
+    SPRT *sprite = gHpHudSprites;
 
-    sprite->x0 = x;
-    sprite->y0 = y;
-    func_80090478(tag, sprite);
-    func_800904FC(tag, D_8009AA74);
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    HpAppendSpriteCopy(ordering_tag, sprite);
+    HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes);
 }
 
 // FUNCTION: HP.BIN:0x80075AD8
 void func_80075AD8(GsOT *ot, int offset)
 {
     GsOT_TAG *tag = &ot->org[3];
-    SPRT *sprites = D_8009AA70;
+    SPRT *sprites = gHpHudSprites;
 
     sprites[2].x0 = offset - sprites[2].w / 2;
-    func_80090478(tag, &sprites[2]);
-    func_800904FC(tag, &D_8009AA74[2]);
+    HpAppendSpriteCopy(tag, &sprites[2]);
+    HpAppendDrawModeCopy(tag, &gHpHudDrawModes[2]);
 }
 
 // FUNCTION: HP.BIN:0x80075B48
-void func_80075B48(GsOT *ot, int x, int y, int mode)
+void HpDrawSplitIcon(GsOT *ordering_table, int screen_x, int screen_y, int icon_mode)
 {
-    GsOT_TAG *tag = &ot->org[3];
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
 
-    if (mode == 0) {
-        func_80090478(tag, D_8009AA70 + 9);
-        func_800904FC(tag, D_8009AA74 + 9);
-        func_80090478(tag, D_8009AA70 + 5);
-        func_800904FC(tag, D_8009AA74 + 5);
-        func_80090478(tag, D_8009AA70 + 6);
-        func_800904FC(tag, D_8009AA74 + 6);
-        func_80090478(tag, D_8009AA70 + 7);
-        func_800904FC(tag, D_8009AA74 + 7);
+    if (icon_mode == 0) {
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 9);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 9);
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 5);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 5);
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 6);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 6);
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 7);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 7);
     }
-    switch (mode) {
+    switch (icon_mode) {
     case 0:
-        func_80090478(tag, D_8009AA70 + 10);
-        func_800904FC(tag, D_8009AA74 + 10);
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 10);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 10);
         break;
     case 5:
-        D_8009AA70[9].x0 = x;
-        D_8009AA70[9].y0 = y;
-        func_80090478(tag, D_8009AA70 + 9);
-        func_800904FC(tag, D_8009AA74 + 9);
-        y += 16;
-        D_8009AA70[14].x0 = x;
-        D_8009AA70[14].y0 = y;
-        func_80090478(tag, D_8009AA70 + 14);
-        func_800904FC(tag, D_8009AA74 + 14);
-        y += 16;
-        D_8009AA70[15].x0 = x;
-        D_8009AA70[15].y0 = y;
-        func_80090478(tag, D_8009AA70 + 15);
-        func_800904FC(tag, D_8009AA74 + 15);
+        gHpHudSprites[9].x0 = screen_x;
+        gHpHudSprites[9].y0 = screen_y;
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 9);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 9);
+        screen_y += 16;
+        gHpHudSprites[14].x0 = screen_x;
+        gHpHudSprites[14].y0 = screen_y;
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 14);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 14);
+        screen_y += 16;
+        gHpHudSprites[15].x0 = screen_x;
+        gHpHudSprites[15].y0 = screen_y;
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 15);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 15);
         break;
     case 3:
-        D_8009AA70[10].x0 = x;
-        D_8009AA70[10].y0 = y;
-        func_80090478(tag, D_8009AA70 + 10);
-        func_800904FC(tag, D_8009AA74 + 10);
+        gHpHudSprites[10].x0 = screen_x;
+        gHpHudSprites[10].y0 = screen_y;
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 10);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 10);
         break;
     case 4:
-        D_8009AA70[12].x0 = x;
-        D_8009AA70[12].y0 = y;
-        func_80090478(tag, D_8009AA70 + 12);
-        func_800904FC(tag, D_8009AA74 + 12);
+        gHpHudSprites[12].x0 = screen_x;
+        gHpHudSprites[12].y0 = screen_y;
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 12);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 12);
         break;
     case 2:
-        D_8009AA70[11].x0 = x;
-        D_8009AA70[11].y0 = y;
-        func_80090478(tag, D_8009AA70 + 11);
-        func_800904FC(tag, D_8009AA74 + 11);
+        gHpHudSprites[11].x0 = screen_x;
+        gHpHudSprites[11].y0 = screen_y;
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 11);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 11);
         break;
     default:
-        D_8009AA70[9].x0 = x;
-        D_8009AA70[9].y0 = y;
-        func_80090478(tag, D_8009AA70 + 9);
-        func_800904FC(tag, D_8009AA74 + 9);
+        gHpHudSprites[9].x0 = screen_x;
+        gHpHudSprites[9].y0 = screen_y;
+        HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 9);
+        HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 9);
         break;
     }
 }
@@ -8204,10 +8431,10 @@ void func_80075DE0(GsOT *ot, int mode)
     SPRT *sprite;
     int x, y;
 
-    func_80090478(tag, D_8009AA70 + 3);
-    func_800904FC(tag, D_8009AA74 + 3);
-    func_80090478(tag, D_8009AA70 + 4);
-    func_800904FC(tag, D_8009AA74 + 4);
+    HpAppendSpriteCopy(tag, gHpHudSprites + 3);
+    HpAppendDrawModeCopy(tag, gHpHudDrawModes + 3);
+    HpAppendSpriteCopy(tag, gHpHudSprites + 4);
+    HpAppendDrawModeCopy(tag, gHpHudDrawModes + 4);
     switch (mode) {
     case 0:
     case 1:
@@ -8221,76 +8448,76 @@ void func_80075DE0(GsOT *ot, int mode)
         index = 7;
         break;
     }
-    sprite = D_8009AA70 + index;
+    sprite = gHpHudSprites + index;
     x = sprite->x0;
     y = sprite->y0;
     sprite->x0 = 0x34;
     sprite->y0 = -0x4A;
-    func_80090478(tag, sprite);
-    func_800904FC(tag, D_8009AA74 + index);
+    HpAppendSpriteCopy(tag, sprite);
+    HpAppendDrawModeCopy(tag, gHpHudDrawModes + index);
     sprite->x0 = x;
     sprite->y0 = y;
-    func_80090478(tag, D_8009AA70 + 8);
-    func_800904FC(tag, D_8009AA74 + 8);
+    HpAppendSpriteCopy(tag, gHpHudSprites + 8);
+    HpAppendDrawModeCopy(tag, gHpHudDrawModes + 8);
 }
 
 // FUNCTION: HP.BIN:0x80075F38
-void func_80075F38(GsOT *ot, int x, int y)
+void HpDrawPositionedIcon(GsOT *ordering_table, int screen_x, int screen_y)
 {
-    GsOT_TAG *tag = ot->org + 3;
-    SPRT *sprites = D_8009AA70;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    SPRT *sprites = gHpHudSprites;
 
-    sprites[13].x0 = x;
-    sprites[13].y0 = y;
-    func_80090478(tag, sprites + 13);
-    func_800904FC(tag, D_8009AA74 + 13);
+    sprites[13].x0 = screen_x;
+    sprites[13].y0 = screen_y;
+    HpAppendSpriteCopy(ordering_tag, sprites + 13);
+    HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 13);
 }
 
 // FUNCTION: HP.BIN:0x80075F90
-void func_80075F90(GsOT *ot)
+void HpDrawStatusIcon(GsOT *ordering_table)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    func_80090478(tag, D_8009AA70 + 16);
-    func_800904FC(tag, D_8009AA74 + 16);
+    HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 16);
+    HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 16);
 }
 
 // FUNCTION: HP.BIN:0x80075FE0
-void func_80075FE0(GsOT *ot)
+void HpDrawFinalHudIcon(GsOT *ordering_table)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    func_80090478(tag, D_8009AA70 + 17);
-    func_800904FC(tag, D_8009AA74 + 17);
+    HpAppendSpriteCopy(ordering_tag, gHpHudSprites + 17);
+    HpAppendDrawModeCopy(ordering_tag, gHpHudDrawModes + 17);
 }
 
 // FUNCTION: HP.BIN:0x80076030
-void func_80076030(void)
+void HpInitializeDigitSprites(void)
 {
-    func_8001EB94(0x140, 0x150, 0x300, 0x1CC);
-    func_8001EC68(0x20);
-    D_8009BA88 = func_80076534(0x140, 0x150, 0x300, 0x1CC, 8, 8, 8, 8, 0);
-    D_8009BA94 = func_80076534(0x140, 0x100, 0x3E0, 0x1CC, 8, 12, 8, 12, 1);
-    func_8008F9D0(D_8009BA94, 0, 128, 128, 128);
-    func_800762B8(0, 0x194, 0x13C, 0x360, 0x1CD, 8, 16, 8, 16, 0);
-    func_800762B8(1, 0x140, 0x1D0, 0x330, 0x1CC, 24, 24, 20, 24, 0);
-    func_800762B8(3, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24, 0);
-    func_800763F8(&D_8009AA84, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24);
-    func_800762B8(4, 0x194, 0x14C, 0x340, 0x1CC, 8, 12, 8, 12, 0);
-    func_800762B8(5, 0x180, 0x150, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
-    func_800762B8(6, 0x1AC, 0x14C, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
-    func_800762B8(7, 0x140, 0x190, 0x3B0, 0x1D0, 16, 16, 16, 16, 0);
-    func_800762B8(8, 0x168, 0x1A0, 0x3A0, 0x1D0, 8, 8, 8, 8, 0);
+    InitializeTextureState(0x140, 0x150, 0x300, 0x1CC);
+    SetTextureMode(0x20);
+    gHpDigitFont = HpRegisterSpriteFont(0x140, 0x150, 0x300, 0x1CC, 8, 8, 8, 8, 0);
+    gHpHudFont = HpRegisterSpriteFont(0x140, 0x100, 0x3E0, 0x1CC, 8, 12, 8, 12, 1);
+    HpSetFontStyle(gHpHudFont, 0, 128, 128, 128);
+    HpConfigureDigitSprite(0, 0x194, 0x13C, 0x360, 0x1CD, 8, 16, 8, 16, 0);
+    HpConfigureDigitSprite(1, 0x140, 0x1D0, 0x330, 0x1CC, 24, 24, 20, 24, 0);
+    HpConfigureDigitSprite(3, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24, 0);
+    HpConfigureTexturedQuad(&gHpGaugeQuad, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24);
+    HpConfigureDigitSprite(4, 0x194, 0x14C, 0x340, 0x1CC, 8, 12, 8, 12, 0);
+    HpConfigureDigitSprite(5, 0x180, 0x150, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
+    HpConfigureDigitSprite(6, 0x1AC, 0x14C, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
+    HpConfigureDigitSprite(7, 0x140, 0x190, 0x3B0, 0x1D0, 16, 16, 16, 16, 0);
+    HpConfigureDigitSprite(8, 0x168, 0x1A0, 0x3A0, 0x1D0, 8, 8, 8, 8, 0);
 }
 
 // FUNCTION: HP.BIN:0x800762B8
-void func_800762B8(int index, int texture_x, int texture_y, int clut_x,
+void HpConfigureDigitSprite(int sprite_index, int texture_x, int texture_y, int clut_x,
                    int clut_y, int width, int height,
                    int display_width, int display_height, int blend)
 {
-    SPRT *sprite = D_8009AA78 + index;
-    DR_MODE *mode = D_8009AA7C + index;
-    DVECTOR *size = D_8009AA80 + index;
+    SPRT *sprite = gHpDigitSprites + sprite_index;
+    DR_MODE *draw_mode = gHpDigitDrawModes + sprite_index;
+    DVECTOR *size = gHpDigitSizes + sprite_index;
     int page_x;
     int page_y;
 
@@ -8305,13 +8532,13 @@ void func_800762B8(int index, int texture_x, int texture_y, int clut_x,
     sprite->v0 = texture_y;
     sprite->w = width;
     sprite->h = height;
-    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    SetDrawMode(draw_mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
     size->vx = display_width;
     size->vy = display_height;
 }
 
 // FUNCTION: HP.BIN:0x800763F8
-void func_800763F8(POLY_GT4 *polygon, int texture_x, int texture_y,
+void HpConfigureTexturedQuad(POLY_GT4 *polygon, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int display_width, int display_height)
 {
@@ -8353,17 +8580,17 @@ void func_800763F8(POLY_GT4 *polygon, int texture_x, int texture_y,
 }
 
 // FUNCTION: HP.BIN:0x80076534
-int func_80076534(short texture_x, short texture_y, short clut_x, short clut_y,
+int HpRegisterSpriteFont(short texture_x, short texture_y, short clut_x, short clut_y,
                   unsigned short width, unsigned short height,
                   unsigned short display_width, unsigned short display_height, int blend)
 {
-    HpHudFontInit *font = (HpHudFontInit *)&D_8009B898[D_8009B894];
-    DR_MODE *mode = &font->mode;
+    HpHudFontInit *font = (HpHudFontInit *)&gHpFonts[gHpFontCount];
+    DR_MODE *draw_mode = &font->mode;
     int page_x;
     int page_y;
-    int index;
+    int font_index;
 
-    if (D_8009B894 < 8) {
+    if (gHpFontCount < 8) {
         SetSprt(&font->sprite);
         font->sprite.r0 = 0x80;
         font->sprite.g0 = 0x80;
@@ -8375,8 +8602,8 @@ int func_80076534(short texture_x, short texture_y, short clut_x, short clut_y,
         font->sprite.v0 = texture_y;
         font->sprite.w = width;
         font->sprite.h = height;
-        SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
-        index = D_8009B894++;
+        SetDrawMode(draw_mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+        font_index = gHpFontCount++;
         font->clut_x = clut_x;
         font->clut_y = clut_y;
         font->texture_x = texture_x;
@@ -8384,54 +8611,54 @@ int func_80076534(short texture_x, short texture_y, short clut_x, short clut_y,
         font->width = display_width;
         font->height = display_height;
     } else {
-        index = -1;
+        font_index = -1;
     }
-    return index;
+    return font_index;
 }
 
 // FUNCTION: HP.BIN:0x800766C4
-int func_800766C4(void)
+int HpAllocateDigitSprites(void)
 {
-    D_8009AA78 = func_8001F1A0(0xB4);
-    if (D_8009AA78 == 0) {
+    gHpDigitSprites = AllocateFromHeapStart(0xB4);
+    if (gHpDigitSprites == 0) {
         return 0;
     }
-    D_8009AA7C = func_8001F1A0(0x6C);
-    if (D_8009AA7C == 0) {
+    gHpDigitDrawModes = AllocateFromHeapStart(0x6C);
+    if (gHpDigitDrawModes == 0) {
         return 0;
     }
-    D_8009AA80 = func_8001F1A0(0x24);
-    return -(D_8009AA80 != 0);
+    gHpDigitSizes = AllocateFromHeapStart(0x24);
+    return -(gHpDigitSizes != 0);
 }
 
 // FUNCTION: HP.BIN:0x80076724
-void func_80076724(void)
+void HpFreeDigitSprites(void)
 {
-    func_8001F378(D_8009AA78);
-    func_8001F378(D_8009AA7C);
-    func_8001F378(D_8009AA80);
+    FreeHeapBlock(gHpDigitSprites);
+    FreeHeapBlock(gHpDigitDrawModes);
+    FreeHeapBlock(gHpDigitSizes);
 }
 
 // FUNCTION: HP.BIN:0x8007676C
-int func_8007676C(GsOT_TAG *ot, int value, int x, int y, int digits)
+int HpDrawFixedDigits(GsOT_TAG *ordering_tag, int number, int screen_x, int screen_y, int digits)
 {
     short buffer[16];
-    SPRT *base;
+    SPRT *base_sprite;
     SPRT *sprite;
     int spacing;
     int padding;
     int fixed;
-    int i;
-    int count;
+    int digit_index;
+    int digit_count;
     unsigned char saved_u;
 
     padding = -1;
-    base = D_8009AA78;
-    spacing = D_8009AA80[1].vx;
-    x -= 24;
-    sprite = base + 1;
-    if (value < 0) {
-        value = -value;
+    base_sprite = gHpDigitSprites;
+    spacing = gHpDigitSizes[1].vx;
+    screen_x -= 24;
+    sprite = base_sprite + 1;
+    if (number < 0) {
+        number = -number;
     }
     if (digits < 0) {
         fixed = -1;
@@ -8440,102 +8667,102 @@ int func_8007676C(GsOT_TAG *ot, int value, int x, int y, int digits)
     } else {
         fixed = digits;
     }
-    i = 0;
-    while (value > 0) {
-        if (i >= digits) {
+    digit_index = 0;
+    while (number > 0) {
+        if (digit_index >= digits) {
             break;
         }
-        buffer[i++] = value % 10;
-        value /= 10;
+        buffer[digit_index++] = number % 10;
+        number /= 10;
     }
-    if (i == 0) {
-        i = 1;
+    if (digit_index == 0) {
+        digit_index = 1;
         buffer[0] = 0;
     }
-    while (i < digits) {
-        buffer[i++] = padding;
+    while (digit_index < digits) {
+        buffer[digit_index++] = padding;
     }
-    count = 0;
-    sprite->x0 = x;
-    sprite->y0 = y;
-    for (i = digits - 1; i >= 0; i--) {
-        if (buffer[i] >= 0) {
+    digit_count = 0;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    for (digit_index = digits - 1; digit_index >= 0; digit_index--) {
+        if (buffer[digit_index] >= 0) {
             saved_u = sprite->u0;
-            sprite->u0 = saved_u + sprite->w * buffer[i];
-            func_80090478(ot, sprite);
+            sprite->u0 = saved_u + sprite->w * buffer[digit_index];
+            HpAppendSpriteCopy(ordering_tag, sprite);
             sprite->u0 = saved_u;
-            count++;
+            digit_count++;
             sprite->x0 += spacing;
         } else if (fixed >= 0) {
-            count++;
+            digit_count++;
             sprite->x0 += spacing;
         }
     }
-    func_800904FC(ot, D_8009AA7C + 1);
-    return count;
+    HpAppendDrawModeCopy(ordering_tag, gHpDigitDrawModes + 1);
+    return digit_count;
 }
 
 // FUNCTION: HP.BIN:0x80076928
-int func_80076928(GsOT_TAG *tag, int value, int x, int y)
+int HpDrawDistanceDigits(GsOT_TAG *ordering_tag, int display_distance, int screen_x, int screen_y)
 {
     short digits[16];
     int places = 3;
     int empty = -1;
     int padding;
-    int i;
-    int width = D_8009AA80->vx;
+    int digit_index;
+    int width = gHpDigitSizes->vx;
     SPRT *sprite;
-    int count;
+    int digit_count;
     unsigned char saved_u;
 
-    D_8009AA78->r0 = 0x80;
-    D_8009AA78->g0 = 0x40;
-    D_8009AA78->b0 = 0x40;
-    sprite = D_8009AA78;
-    if (value < 0) {
-        value = -value;
+    gHpDigitSprites->r0 = 0x80;
+    gHpDigitSprites->g0 = 0x40;
+    gHpDigitSprites->b0 = 0x40;
+    sprite = gHpDigitSprites;
+    if (display_distance < 0) {
+        display_distance = -display_distance;
     }
-    i = 0;
+    digit_index = 0;
     padding = 3;
-    while (value > 0) {
-        if (i >= places) {
+    while (display_distance > 0) {
+        if (digit_index >= places) {
             break;
         }
-        digits[i++] = value % 10;
-        value /= 10;
+        digits[digit_index++] = display_distance % 10;
+        display_distance /= 10;
     }
-    if (i == 0) {
-        i = 1;
+    if (digit_index == 0) {
+        digit_index = 1;
         digits[0] = 0;
     }
-    while (i < places) {
-        digits[i++] = empty;
+    while (digit_index < places) {
+        digits[digit_index++] = empty;
     }
-    count = 0;
-    sprite->x0 = x;
-    sprite->y0 = y;
-    for (i = places - 1; i >= 0; i--) {
-        if (digits[i] >= 0) {
+    digit_count = 0;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    for (digit_index = places - 1; digit_index >= 0; digit_index--) {
+        if (digits[digit_index] >= 0) {
             saved_u = sprite->u0;
-            sprite->u0 += sprite->w * digits[i];
-            func_80090478(tag, sprite);
+            sprite->u0 += sprite->w * digits[digit_index];
+            HpAppendSpriteCopy(ordering_tag, sprite);
             sprite->u0 = saved_u;
-            count++;
+            digit_count++;
             sprite->x0 += width;
         } else if (padding >= 0) {
-            count++;
+            digit_count++;
             sprite->x0 += width;
         }
     }
-    func_800904FC(tag, D_8009AA7C);
-    D_8009AA78->r0 = 0x80;
-    D_8009AA78->g0 = 0x80;
-    D_8009AA78->b0 = 0x80;
-    return count;
+    HpAppendDrawModeCopy(ordering_tag, gHpDigitDrawModes);
+    gHpDigitSprites->r0 = 0x80;
+    gHpDigitSprites->g0 = 0x80;
+    gHpDigitSprites->b0 = 0x80;
+    return digit_count;
 }
 
 // FUNCTION: HP.BIN:0x800776B0
-void func_800776B0(GsOT *ot, int x, int y, unsigned int time)
+void HpDrawTimeText(GsOT *ordering_table, int screen_x, int screen_y, unsigned int time)
 {
     char text[9];
     unsigned int minutes;
@@ -8555,46 +8782,46 @@ void func_800776B0(GsOT *ot, int x, int y, unsigned int time)
     text[5] = remainder / 100 + '0';
     text[6] = remainder / 10 - remainder / 100 * 10 + '0';
     text[7] = remainder - remainder / 10 * 10 + '0';
-    func_8008F614(ot->org + 3, D_8009BA88, text, x, y, 0);
+    HpDrawTextAt(ordering_table->org + 3, gHpDigitFont, text, screen_x, screen_y, 0);
 }
 
 // FUNCTION: HP.BIN:0x80077820
-void func_80077820(GsOT *ot, int x, int y, int value, int draw_mode)
+void HpDrawScoreDigits(GsOT *ordering_table, int screen_x, int screen_y, int score_value, int draw_mode)
 {
     int suffix_zero = 0;
     int suffix_one = 1;
-    GsOT_TAG *tag = ot->org + 3;
-    SPRT *sprite = D_8009AA78 + 5;
-    int width = D_8009AA80[5].vx;
-    SPRT *suffix = D_8009AA78 + 6;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    SPRT *sprite = gHpDigitSprites + 5;
+    int width = gHpDigitSizes[5].vx;
+    SPRT *suffix = gHpDigitSprites + 6;
 
-    HpDrawDigits(tag, sprite, x, y, value, width, 6, 6, 1);
-    x += width * 6;
-    HpDrawDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0);
-    HpDrawDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0);
+    HpDrawDigits(ordering_tag, sprite, screen_x, screen_y, score_value, width, 6, 6, 1);
+    screen_x += width * 6;
+    HpDrawDigits(ordering_tag, suffix, screen_x, screen_y, suffix_zero, width, 1, 1, 0);
+    HpDrawDigits(ordering_tag, suffix, screen_x + width, screen_y, suffix_one, width, 1, 1, 0);
     if (draw_mode) {
-        func_800904FC(tag, D_8009AA7C + 5);
+        HpAppendDrawModeCopy(ordering_tag, gHpDigitDrawModes + 5);
     }
 }
 
 // FUNCTION: HP.BIN:0x80077D2C
-void func_80077D2C(GsOT *ot, int x, int y, int value, int frame)
+void HpDrawAnimatedDigits(GsOT *ordering_table, int screen_x, int screen_y, int number, int frame)
 {
-    int first_length = value / 10;
-    GsOT_TAG *tag = ot->org + 3;
-    int first_width = D_8009AA80[7].vx;
-    int first_height = D_8009AA80[7].vy;
-    SPRT *first = D_8009AA78 + 7;
-    int second_width = D_8009AA80[8].vx;
-    SPRT *second = D_8009AA78 + 8;
-    int second_height = D_8009AA80[8].vy;
+    int first_length = number / 10;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    int first_width = gHpDigitSizes[7].vx;
+    int first_height = gHpDigitSizes[7].vy;
+    SPRT *first_sprite = gHpDigitSprites + 7;
+    int second_width = gHpDigitSizes[8].vx;
+    SPRT *second_sprite = gHpDigitSprites + 8;
+    int second_height = gHpDigitSizes[8].vy;
 
-    HpDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
-    x += first_length * first_width;
-    y += first_height - second_height;
-    first_length = value % 10;
-    HpDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
-    func_800904FC(tag, D_8009AA7C + 8);
+    HpDrawVariableDigits(ordering_tag, first_sprite, screen_x, screen_y, frame, first_width, first_length);
+    screen_x += first_length * first_width;
+    screen_y += first_height - second_height;
+    first_length = number % 10;
+    HpDrawVariableDigits(ordering_tag, second_sprite, screen_x, screen_y, frame, second_width, first_length);
+    HpAppendDrawModeCopy(ordering_tag, gHpDigitDrawModes + 8);
 }
 
 // FUNCTION: HP.BIN:0x800780E8
@@ -8604,23 +8831,23 @@ void func_800780E8(void)
 }
 
 // FUNCTION: HP.BIN:0x8007935C
-void func_8007935C(void)
+void HpFreeSkyRings(void)
 {
-    func_8001F378(D_8009AAB8);
+    FreeHeapBlock(gHpSkyVertices);
 }
 
 // FUNCTION: HP.BIN:0x80079384
-void func_80079384(int count)
+void HpInitializeRandomPoints(int point_count)
 {
-    int i;
+    int point_index;
 
-    D_8009B860 = count;
-    D_8009BA68 = func_8001F1A0(count * sizeof(BpRandomPoint));
-    for (i = 0; i < count; i++) {
-        D_8009BA68[i].position.vx = rand() << 1;
-        D_8009BA68[i].position.vy = rand() << 1;
-        D_8009BA68[i].position.vz = rand() << 1;
-        D_8009BA68[i].previous_screen.packed = 0x7FFF7FFF;
+    gHpRandomPointCount = point_count;
+    gHpRandomPoints = AllocateFromHeapStart(point_count * sizeof(BpRandomPoint));
+    for (point_index = 0; point_index < point_count; point_index++) {
+        gHpRandomPoints[point_index].position.vx = rand() << 1;
+        gHpRandomPoints[point_index].position.vy = rand() << 1;
+        gHpRandomPoints[point_index].position.vz = rand() << 1;
+        gHpRandomPoints[point_index].previous_screen.packed = 0x7FFF7FFF;
     }
 }
 
@@ -8641,7 +8868,7 @@ void func_80079450(GsOT *ot, int x, int y, int z, int mode, void *scratch, int d
     unsigned long shift;
 
     PushMatrix();
-    matrix = D_80058EE0;
+    matrix = gViewMatrix;
     do {
         matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
         matrix_address = (unsigned long)&matrix;
@@ -8665,7 +8892,7 @@ void func_80079450(GsOT *ot, int x, int y, int z, int mode, void *scratch, int d
     work = scratch;
     do {
         length = ot->length;
-        cursor = D_80058ACC;
+        cursor = gPacketCursor;
     } while (0);
     shift = 12;
     work->delta.vx = x;
@@ -8679,8 +8906,8 @@ void func_80079450(GsOT *ot, int x, int y, int z, int mode, void *scratch, int d
     work->draw_mode.code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
         0xE1000820 : 0xE1000220;
 
-    point = D_8009BA68;
-    for (work->index = 0; work->index < D_8009B860; work->index++, point++) {
+    point = gHpRandomPoints;
+    for (work->index = 0; work->index < gHpRandomPointCount; work->index++, point++) {
         DR_TPAGE *page;
 
         point->position.vx -= work->delta.vx * 8;
@@ -8771,41 +8998,41 @@ void func_80079450(GsOT *ot, int x, int y, int z, int mode, void *scratch, int d
             point->position.vz += work->delta.vz * 8;
         }
     }
-    D_80058ACC = work->packets;
+    gPacketCursor = work->packets;
     PopMatrix();
 }
 
 // FUNCTION: HP.BIN:0x800798A8
-void func_800798A8(void)
+void HpFreeRandomPoints(void)
 {
-    func_8001F378(D_8009BA68);
+    FreeHeapBlock(gHpRandomPoints);
 }
 
 // FUNCTION: HP.BIN:0x800798D0
-HpEffects *func_800798D0(int count, CVECTOR *color)
+HpEffects *HpAllocateTrail(int trail_length, CVECTOR *color)
 {
     HpEffects *effects;
-    int i;
+    int trail_index;
 
-    effects = func_8001F1A0(count * sizeof(HpEffectEntry) + sizeof(HpEffects));
+    effects = AllocateFromHeapStart(trail_length * sizeof(HpEffectEntry) + sizeof(HpEffects));
     effects->entries = (HpEffectEntry *)(effects + 1);
-    effects->count = count;
+    effects->count = trail_length;
     effects->value_08 = 0;
     effects->value_10 = 0;
     effects->value_0e = 0;
     effects->value_12 = 1;
     if (color == 0) {
-        D_8009BAB4.b = 0x7F;
-        D_8009BAB4.g = 0x7F;
-        D_8009BAB4.r = 0x7F;
+        gHpTrailDefaultColor.b = 0x7F;
+        gHpTrailDefaultColor.g = 0x7F;
+        gHpTrailDefaultColor.r = 0x7F;
     } else {
-        D_8009BAB4 = *color;
+        gHpTrailDefaultColor = *color;
     }
-    for (i = 0; i < effects->count; i++) {
-        effects->entries[i].position.vx = effects->entries[i].position.vy =
-            effects->entries[i].position.vz = 0;
-        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
-        effects->entries[i].value_10 = 0;
+    for (trail_index = 0; trail_index < effects->count; trail_index++) {
+        effects->entries[trail_index].position.vx = effects->entries[trail_index].position.vy =
+            effects->entries[trail_index].position.vz = 0;
+        effects->entries[trail_index].value_08 = effects->entries[trail_index].value_0c = 0;
+        effects->entries[trail_index].value_10 = 0;
     }
     return effects;
 }
@@ -8899,10 +9126,10 @@ void func_80079E14(GsOT *ot, HpEffects *effects, GsCOORDINATE2 *transform)
 
     PushMatrix();
     GsGetLs(coordinate, &matrix);
-    SetRotMatrix(&D_80058EE0);
+    SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&matrix);
     cutoff = (trail->count * 2) / 3;
-    polygon = (POLY_FT4 *)D_80058ACC;
+    polygon = (POLY_FT4 *)gPacketCursor;
 
     for (i = 0; i < trail->count - 1; i++) {
         cursor = trail->value_08;
@@ -9003,79 +9230,79 @@ void func_80079E14(GsOT *ot, HpEffects *effects, GsCOORDINATE2 *transform)
         }
     }
 
-    D_80058ACC = (PACKET *)polygon;
+    gPacketCursor = (PACKET *)polygon;
     PopMatrix();
 }
 
 
 // FUNCTION: HP.BIN:0x8007A394
-void func_8007A394(HpEffects *effects)
+void HpResetTrail(HpEffects *effects)
 {
-    int i;
+    int trail_index;
 
     effects->value_08 = 0;
     effects->unknown_0c = 0;
     effects->value_10 = 0;
     effects->value_0e = 0;
     effects->value_12 = 1;
-    for (i = 0; i < effects->count; i++) {
-        effects->entries[i].position.vx = effects->entries[i].position.vy =
-            effects->entries[i].position.vz = 0;
-        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
-        effects->entries[i].value_10 = 0;
+    for (trail_index = 0; trail_index < effects->count; trail_index++) {
+        effects->entries[trail_index].position.vx = effects->entries[trail_index].position.vy =
+            effects->entries[trail_index].position.vz = 0;
+        effects->entries[trail_index].value_08 = effects->entries[trail_index].value_0c = 0;
+        effects->entries[trail_index].value_10 = 0;
     }
 }
 
 // FUNCTION: HP.BIN:0x8007A41C
-void func_8007A41C(void *effects)
+void HpFreeTrail(void *effects)
 {
-    func_8001F378(effects);
+    FreeHeapBlock(effects);
 }
 
 // FUNCTION: HP.BIN:0x8007A43C
-PACKET *func_8007A43C(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+PACKET *HpAppendAnimatedBanner(GsOT_TAG *ordering_tag, PACKET *packet, int *animation_counter, int paused)
 {
-    SpriteTexture texture = D_80092A70;
-    int frame = *state;
+    SpriteTexture texture = gHpBannerTexture;
+    int frame = *animation_counter;
 
     if (frame < 0) {
         return packet;
     }
     if (frame < 5) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                     6, (5 - frame) * 223 / 5 - 63, -47, &texture);
     } else if ((frame -= 5) < 11) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
-                    D_80095A10[frame], -63, -47, &texture);
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
+                    gHpBannerSpacing[frame], -63, -47, &texture);
     } else if ((frame -= 11) < 20) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                     0, -63, -47, &texture);
     } else if ((frame -= 20) < 10) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                     0, -63, -47, &texture);
-        packet = func_8007A6EC(tag, packet, (frame - 10) * 768, frame * 1024);
+        packet = HpAppendSpinningQuad(ordering_tag, packet, (frame - 10) * 768, frame * 1024);
     } else if ((frame -= 10) < 4) {
-        packet = func_8007A8C8(tag, packet, frame);
-        packet = func_8007A6EC(tag, packet, 0, (4 - frame) * 1024 + 6144);
+        packet = func_8007A8C8(ordering_tag, packet, frame);
+        packet = HpAppendSpinningQuad(ordering_tag, packet, 0, (4 - frame) * 1024 + 6144);
     } else if ((frame -= 4) < 20) {
-        packet = func_8007A8C8(tag, packet, frame + 4);
-        packet = func_8007A6EC(tag, packet, 0, 6144);
+        packet = func_8007A8C8(ordering_tag, packet, frame + 4);
+        packet = HpAppendSpinningQuad(ordering_tag, packet, 0, 6144);
     } else if ((frame -= 20) < 10) {
-        packet = func_8007A8C8(tag, packet, frame + 24);
-        packet = func_8007A6EC(tag, packet, -frame * 768, (10 - frame) * 6144 / 10);
+        packet = func_8007A8C8(ordering_tag, packet, frame + 24);
+        packet = HpAppendSpinningQuad(ordering_tag, packet, -frame * 768, (10 - frame) * 6144 / 10);
     } else if (frame < 5) {
-        packet = func_8007A8C8(tag, packet, frame + 24);
+        packet = func_8007A8C8(ordering_tag, packet, frame + 24);
     } else {
-        *state = -1;
+        *animation_counter = -1;
     }
-    if (*state >= 0 && paused == 0) {
-        ++*state;
+    if (*animation_counter >= 0 && paused == 0) {
+        ++*animation_counter;
     }
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x8007A6EC
-PACKET *func_8007A6EC(GsOT_TAG *tag, PACKET *buffer, int angle, int scale)
+PACKET *HpAppendSpinningQuad(GsOT_TAG *ordering_tag, PACKET *buffer, int angle, int scale)
 {
     POLY_FT4 *packet = (POLY_FT4 *)buffer;
     int sine, cosine;
@@ -9114,66 +9341,66 @@ PACKET *func_8007A6EC(GsOT_TAG *tag, PACKET *buffer, int angle, int scale)
     packet->y2 = ((left_sin + bottom_cos) >> 12) - 32;
     packet->x3 = (right_cos - bottom_sin) >> 12;
     packet->y3 = ((right_sin + bottom_cos) >> 12) - 32;
-    ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)tag)->address;
-    ((PrimitiveTag *)tag)->address = (unsigned long)packet;
+    ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_tag)->address;
+    ((PrimitiveTag *)ordering_tag)->address = (unsigned long)packet;
     return (PACKET *)(packet + 1);
 }
 
 // FUNCTION: HP.BIN:0x8007AB74
-PACKET *func_8007AB74(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+PACKET *HpAppendAnimatedBackground(GsOT_TAG *ordering_tag, PACKET *packet, int *animation_counter, int paused)
 {
-    BackgroundTextures textures = D_80092A7C;
-    BackgroundTextures other_textures = D_80092A90;
-    int frame = *state;
-    int x;
-    int i;
+    BackgroundTextures textures = gHpBackgroundTextures;
+    BackgroundTextures other_textures = gHpAlternateBackgroundTextures;
+    int frame = *animation_counter;
+    int screen_x;
+    int index;
     SpriteTexture *texture;
 
     if (frame >= 0) {
-        x = -50;
+        screen_x = -50;
         if (frame < 10) {
-            x = (10 - frame) * (10 - frame) * 2 - 50;
+            screen_x = (10 - frame) * (10 - frame) * 2 - 50;
         } else if (frame > 30) {
             if (frame < 40) {
-                x -= (frame - 30) * (frame - 30) * 2;
+                screen_x -= (frame - 30) * (frame - 30) * 2;
             } else {
-                *state = -1;
+                *animation_counter = -1;
             }
         }
         if (frame < 40) {
             int draw_x;
             int offset;
-            i = 0;
+            index = 0;
             offset = 0;
-            draw_x = x;
+            draw_x = screen_x;
             do {
                 texture = (SpriteTexture *)((char *)&textures + offset);
                 packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                           func_80012950)((unsigned long *)tag, (SPRT *)packet,
+                           AppendShadedSprite)((unsigned long *)ordering_tag, (SPRT *)packet,
                            draw_x, -32 - texture->h / 2, texture, 128);
-                packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                packet = (PACKET *)AppendTexturePage((unsigned long *)ordering_tag, (DR_TPAGE *)packet,
                            texture->tpage);
                 offset += 10;
                 draw_x += 52;
-            } while (++i < 2);
+            } while (++index < 2);
         }
-        if (*state >= 0 && paused == 0) {
-            ++*state;
+        if (*animation_counter >= 0 && paused == 0) {
+            ++*animation_counter;
         }
     }
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x8007B6F0
-POLY_FT4 *func_8007B6F0(unsigned long *ordering_table, POLY_FT4 *packet,
-                       int x, int y, SpriteTexture *texture, int scale, int angle)
+POLY_FT4 *HpAppendScaledRotatedQuad(unsigned long *ordering_table, POLY_FT4 *packet,
+                       int screen_x, int screen_y, SpriteTexture *texture, int scale, int angle)
 {
     POLY_FT4 *primitive = packet++;
     int sine, cosine;
     int left, top, right, bottom;
     int width, height;
     int x0, y0, x1, y1, x2, y2, x3, y3;
-    unsigned char u, v;
+    unsigned char texture_u, texture_v;
     int cos_left, sin_top, sin_left, cos_top;
     int cos_right, sin_right, sin_bottom, cos_bottom;
 
@@ -9190,20 +9417,20 @@ POLY_FT4 *func_8007B6F0(unsigned long *ordering_table, POLY_FT4 *packet,
         sin_top = sine * top;
         sin_left = sine * left;
         cos_top = cosine * top;
-        x0 = (((cos_left - sin_top) >> 12) * scale >> 12) + x;
-        y0 = (((sin_left + cos_top) >> 12) * scale >> 12) + y;
+        x0 = (((cos_left - sin_top) >> 12) * scale >> 12) + screen_x;
+        y0 = (((sin_left + cos_top) >> 12) * scale >> 12) + screen_y;
         right = (width + 1) / 2;
         cos_right = cosine * right;
         sin_right = sine * right;
-        x1 = (((cos_right - sin_top) >> 12) * scale >> 12) + x;
-        y1 = (((sin_right + cos_top) >> 12) * scale >> 12) + y;
+        x1 = (((cos_right - sin_top) >> 12) * scale >> 12) + screen_x;
+        y1 = (((sin_right + cos_top) >> 12) * scale >> 12) + screen_y;
         bottom = (height + 1) / 2;
         sin_bottom = sine * bottom;
         cos_bottom = cosine * bottom;
-        x2 = (((cos_left - sin_bottom) >> 12) * scale >> 12) + x;
-        y2 = (((sin_left + cos_bottom) >> 12) * scale >> 12) + y;
-        x3 = (((cos_right - sin_bottom) >> 12) * scale >> 12) + x;
-        y3 = (((sin_right + cos_bottom) >> 12) * scale >> 12) + y;
+        x2 = (((cos_left - sin_bottom) >> 12) * scale >> 12) + screen_x;
+        y2 = (((sin_left + cos_bottom) >> 12) * scale >> 12) + screen_y;
+        x3 = (((cos_right - sin_bottom) >> 12) * scale >> 12) + screen_x;
+        y3 = (((sin_right + cos_bottom) >> 12) * scale >> 12) + screen_y;
         primitive->x0 = x0;
         primitive->y0 = y0;
         primitive->x1 = x1;
@@ -9213,17 +9440,17 @@ POLY_FT4 *func_8007B6F0(unsigned long *ordering_table, POLY_FT4 *packet,
         primitive->x3 = x3;
         primitive->y3 = y3;
     } else {
-        primitive->x0 = primitive->x2 = ((-texture->w / 2) * scale >> 12) + x;
-        primitive->x1 = primitive->x3 = (((texture->w + 1) / 2) * scale >> 12) + x;
-        primitive->y0 = primitive->y1 = ((-texture->h / 2) * scale >> 12) + y;
-        primitive->y2 = primitive->y3 = (((texture->h + 1) / 2) * scale >> 12) + y;
+        primitive->x0 = primitive->x2 = ((-texture->w / 2) * scale >> 12) + screen_x;
+        primitive->x1 = primitive->x3 = (((texture->w + 1) / 2) * scale >> 12) + screen_x;
+        primitive->y0 = primitive->y1 = ((-texture->h / 2) * scale >> 12) + screen_y;
+        primitive->y2 = primitive->y3 = (((texture->h + 1) / 2) * scale >> 12) + screen_y;
     }
-    u = texture->u;
-    primitive->u0 = primitive->u2 = u;
-    primitive->u1 = primitive->u3 = u + (unsigned char)texture->w;
-    v = texture->v;
-    primitive->v0 = primitive->v1 = v;
-    primitive->v2 = primitive->v3 = v + (unsigned char)texture->h;
+    texture_u = texture->u;
+    primitive->u0 = primitive->u2 = texture_u;
+    primitive->u1 = primitive->u3 = texture_u + (unsigned char)texture->w;
+    texture_v = texture->v;
+    primitive->v0 = primitive->v1 = texture_v;
+    primitive->v2 = primitive->v3 = texture_v + (unsigned char)texture->h;
     if (scale > 0x1000) {
         primitive->u1--;
         primitive->u3--;
@@ -9239,59 +9466,59 @@ POLY_FT4 *func_8007B6F0(unsigned long *ordering_table, POLY_FT4 *packet,
 }
 
 // FUNCTION: HP.BIN:0x8007CF4C
-POLY_FT4 *func_8007CF4C(unsigned long *ordering_table, POLY_FT4 *packet,
-                       unsigned int flags, int *state, int paused, int value)
+POLY_FT4 *HpAppendFlagBanner(unsigned long *ordering_table, POLY_FT4 *packet,
+                       unsigned int flags, int *animation_counter, int paused, int banner_number)
 {
-    SpriteTexture texture = D_80092B98;
-    int frame = *state;
+    SpriteTexture texture = gHpFlagBannerTexture;
+    int frame = *animation_counter;
 
     if (frame < 0) {
         return packet;
     }
     if (flags & 1) {
         if (frame < 5) {
-            packet = func_80013654(ordering_table, packet, 6,
+            packet = AppendShearedSprite(ordering_table, packet, 6,
                                   (5 - frame) * 223 / 5 - 63, -64, &texture);
         } else if ((frame -= 5) < 11) {
-            packet = func_80013654(ordering_table, packet, D_80095A10[frame],
+            packet = AppendShearedSprite(ordering_table, packet, gHpBannerSpacing[frame],
                                   -63, -64, &texture);
         } else if ((frame -= 11) < 20) {
-            packet = func_80013654(ordering_table, packet, 0, -63, -64, &texture);
+            packet = AppendShearedSprite(ordering_table, packet, 0, -63, -64, &texture);
         } else if ((frame -= 20) < 5) {
-            packet = func_80013654(ordering_table, packet, 6,
+            packet = AppendShearedSprite(ordering_table, packet, 6,
                                   -frame * 223 / 5 - 63, -64, &texture);
         } else {
-            *state = -1;
+            *animation_counter = -1;
         }
     } else if (frame >= 41) {
-        *state = -1;
+        *animation_counter = -1;
     }
     if (flags & 2) {
-        if (*state < 0) {
+        if (*animation_counter < 0) {
             return packet;
         }
-        packet = func_8007D138(ordering_table, packet, 0, -76, value);
+        packet = HpAppendBannerNumber(ordering_table, packet, 0, -76, banner_number);
     }
-    if (*state >= 0 && paused == 0) {
-        ++*state;
+    if (*animation_counter >= 0 && paused == 0) {
+        ++*animation_counter;
     }
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x8007D138
-POLY_FT4 *func_8007D138(unsigned long *tag, POLY_FT4 *packets, int x, int y, int value)
+POLY_FT4 *HpAppendBannerNumber(unsigned long *tag, POLY_FT4 *packets, int screen_x, int screen_y, int number)
 {
     PACKET *packet = (PACKET *)packets;
     unsigned char suffix[4];
     int state = 0;
     int sign;
     unsigned char red, blue;
-    int i, glyph;
+    int suffix_index, glyph;
     SPRT *sprite;
     DR_TPAGE *page;
 
-    __builtin_memcpy(suffix, D_80092BA4, 4);
-    if (value >= 0) {
+    __builtin_memcpy(suffix, gHpBannerSuffix, 4);
+    if (number >= 0) {
         sign = 11;
         red = 128;
         blue = 64;
@@ -9299,21 +9526,21 @@ POLY_FT4 *func_8007D138(unsigned long *tag, POLY_FT4 *packets, int x, int y, int
         sign = 63;
         red = 64;
         blue = 128;
-        value = -value;
+        number = -number;
     }
-    x += 32;
-    for (i = 0; state < 2; i++) {
+    screen_x += 32;
+    for (suffix_index = 0; state < 2; suffix_index++) {
         if (state == 1) {
             glyph = (unsigned char)sign;
             state = 2;
-        } else if (i < 3) {
-            glyph = suffix[i] - 32;
-        } else if (i == 6) {
+        } else if (suffix_index < 3) {
+            glyph = suffix[suffix_index] - 32;
+        } else if (suffix_index == 6) {
             glyph = 14;
         } else {
-            glyph = value % 10 + 16;
-            value /= 10;
-            if (i > 6 && value == 0) state = 1;
+            glyph = number % 10 + 16;
+            number /= 10;
+            if (suffix_index > 6 && number == 0) state = 1;
         }
         sprite = (SPRT *)packet;
         packet += sizeof(SPRT);
@@ -9321,10 +9548,10 @@ POLY_FT4 *func_8007D138(unsigned long *tag, POLY_FT4 *packets, int x, int y, int
         sprite->code = 0x64;
         sprite->w = 8;
         sprite->h = 12;
-        sprite->x0 = x;
-        sprite->y0 = y;
+        sprite->x0 = screen_x;
+        sprite->y0 = screen_y;
         sprite->u0 = (glyph % 16) * 8;
-        x -= 8;
+        screen_x -= 8;
         sprite->v0 = (glyph / 16) * 12;
         sprite->g0 = 64;
         sprite->r0 = red;
@@ -9344,120 +9571,120 @@ POLY_FT4 *func_8007D138(unsigned long *tag, POLY_FT4 *packets, int x, int y, int
 }
 
 // FUNCTION: HP.BIN:0x8007D384
-int func_8007D384(int mode, int value)
+int HpScaleCourseProgress(int course_id, int course_node)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 0) {
-        result = 0;
-    } else if (value > D_80095A30[mode][0]) {
-        result = 255;
+    if (course_node < 0) {
+        scaled_progress = 0;
+    } else if (course_node > gHpCourseProgressLimits[course_id][0]) {
+        scaled_progress = 255;
     } else {
-        switch (mode) {
+        switch (course_id) {
         case 5:
-            result = func_8007D4AC(value, D_80095A5C);
+            scaled_progress = HpScaleCourseFiveProgress(course_node, gHpCourseProgressLimits[5][1]);
             break;
         case 6:
-            result = func_8007D538(value, D_80095A64);
+            scaled_progress = HpScaleCourseSixProgress(course_node, gHpCourseProgressLimits[6][1]);
             break;
         case 8:
-            result = func_8007D5D0(value, D_80095A74);
+            scaled_progress = HpScaleCourseEightProgress(course_node, gHpCourseProgressLimits[8][1]);
             break;
         case 9:
-            result = func_8007D664(value, D_80095A7C);
+            scaled_progress = HpScaleCourseNineProgress(course_node, gHpCourseProgressLimits[9][1]);
             break;
         default:
-            result = value * 255 / D_80095A30[mode][1];
+            scaled_progress = course_node * 255 / gHpCourseProgressLimits[course_id][1];
             break;
         }
     }
-    return result;
+    return scaled_progress;
 }
 
 // FUNCTION: HP.BIN:0x8007D4AC
-int func_8007D4AC(int value, int divisor)
+int HpScaleCourseFiveProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 62) {
-        result = value;
-    } else if (value < 72) {
-        result = (value - 61) * 12 / 10 + 61;
+    if (course_node < 62) {
+        scaled_progress = course_node;
+    } else if (course_node < 72) {
+        scaled_progress = (course_node - 61) * 12 / 10 + 61;
     } else {
-        result = value - 10;
+        scaled_progress = course_node - 10;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: HP.BIN:0x8007D538
-int func_8007D538(int value, int divisor)
+int HpScaleCourseSixProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 75) {
-        result = value;
-    } else if (value < 87) {
-        result = (value - 74) * 12 / 10 + 74;
-    } else if (value < 97) {
-        result = value - 12;
+    if (course_node < 75) {
+        scaled_progress = course_node;
+    } else if (course_node < 87) {
+        scaled_progress = (course_node - 74) * 12 / 10 + 74;
+    } else if (course_node < 97) {
+        scaled_progress = course_node - 12;
     } else {
-        result = value - 10;
+        scaled_progress = course_node - 10;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: HP.BIN:0x8007D5D0
-int func_8007D5D0(int value, int divisor)
+int HpScaleCourseEightProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 83) {
-        result = value;
-    } else if (value < 129) {
-        result = (value - 82) * 59 / 46 + 82;
+    if (course_node < 83) {
+        scaled_progress = course_node;
+    } else if (course_node < 129) {
+        scaled_progress = (course_node - 82) * 59 / 46 + 82;
     } else {
-        result = value - 46;
+        scaled_progress = course_node - 46;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: HP.BIN:0x8007D664
-int func_8007D664(int value, int divisor)
+int HpScaleCourseNineProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 4) {
-        result = value;
-    } else if (value < 24) {
-        result = (value - 3) * 21 / 20 + 3;
-    } else if (value < 45) {
-        result = value - 20;
-    } else if (value < 58) {
-        result = value - 20;
-    } else if (value < 64) {
-        result = value - 20;
-    } else if (value < 99) {
-        result = value - 20;
-    } else if (value < 105) {
-        result = value - 61;
-    } else if (value < 131) {
-        result = (value - 104) * 31 / 26 + 43;
-    } else if (value < 134) {
-        result = (value - 130) * 4 / 3 + 74;
-    } else if (value < 137) {
-        result = value * 2 - 223;
-    } else if (value < 142) {
-        result = (value - 136) * 6 / 5 + 43;
-    } else if (value < 165) {
-        result = (value - 141) * 25 / 21 + 49;
+    if (course_node < 4) {
+        scaled_progress = course_node;
+    } else if (course_node < 24) {
+        scaled_progress = (course_node - 3) * 21 / 20 + 3;
+    } else if (course_node < 45) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 58) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 64) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 99) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 105) {
+        scaled_progress = course_node - 61;
+    } else if (course_node < 131) {
+        scaled_progress = (course_node - 104) * 31 / 26 + 43;
+    } else if (course_node < 134) {
+        scaled_progress = (course_node - 130) * 4 / 3 + 74;
+    } else if (course_node < 137) {
+        scaled_progress = course_node * 2 - 223;
+    } else if (course_node < 142) {
+        scaled_progress = (course_node - 136) * 6 / 5 + 43;
+    } else if (course_node < 165) {
+        scaled_progress = (course_node - 141) * 25 / 21 + 49;
     } else {
-        result = value - 86;
+        scaled_progress = course_node - 86;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: HP.BIN:0x8007D940
-void func_8007D940(int value)
+void HpStopNoiseVoices(int unused_value)
 {
     SpuSetKey(0, 0x600000);
 }
@@ -9469,7 +9696,7 @@ void func_8007DEA0(int sample, int fadeInDuration, short volume)
     D_80095A84 = -1;
     D_80095A88 = volume;
     D_8009AAE0 = 0;
-    func_80015C8C(0x5CE, 0x100000, sample, 0);
+    PlayPitchedSample(0x5CE, 0x100000, sample, 0);
 }
 
 // FUNCTION: HP.BIN:0x8007DEF4
@@ -9514,7 +9741,7 @@ int func_8007DEF4(int fadeOutDuration, int singleStep)
         volume = D_80095A88;
     }
 
-    func_80015D84(0x100000, volume);
+    SetVoiceVolume(0x100000, volume);
     return volume;
 }
 
@@ -9529,32 +9756,32 @@ void func_8007E0E4(void)
 }
 
 // FUNCTION: HP.BIN:0x8007E900
-int func_8007E900(short side, short first, short second, VECTOR *position, short reverse)
+int HpGetPathPosition(short side, short start_row, short end_row, VECTOR *position, short reverse)
 {
-    int result;
+    int path_heading;
 
     if (reverse) {
-        position->vx = -D_8009AAE8[first].x[side];
+        position->vx = -gHpPathRows[start_row].x[side];
     } else {
-        position->vx = D_8009AAE8[first].x[side];
+        position->vx = gHpPathRows[start_row].x[side];
     }
-    position->vz = D_8009AAE8[first].z[side];
+    position->vz = gHpPathRows[start_row].z[side];
     if (reverse) {
-        result = func_8007EA4C(-D_8009AAE8[first].x[side],
-                                  D_8009AAE8[first].z[side],
-                                  -D_8009AAE8[second].x[side],
-                                  D_8009AAE8[second].z[side]);
+        path_heading = HpCalculateHeading(-gHpPathRows[start_row].x[side],
+                                  gHpPathRows[start_row].z[side],
+                                  -gHpPathRows[end_row].x[side],
+                                  gHpPathRows[end_row].z[side]);
     } else {
-        result = func_8007EA4C(D_8009AAE8[first].x[side],
-                                  D_8009AAE8[first].z[side],
-                                  D_8009AAE8[second].x[side],
-                                  D_8009AAE8[second].z[side]);
+        path_heading = HpCalculateHeading(gHpPathRows[start_row].x[side],
+                                  gHpPathRows[start_row].z[side],
+                                  gHpPathRows[end_row].x[side],
+                                  gHpPathRows[end_row].z[side]);
     }
-    return (short)result;
+    return (short)path_heading;
 }
 
 // FUNCTION: HP.BIN:0x8007EA4C
-int func_8007EA4C(int x1, int z1, int x2, int z2)
+int HpCalculateHeading(int x1, int z1, int x2, int z2)
 {
     short angle;
 
@@ -9573,576 +9800,576 @@ int func_8007EA4C(int x1, int z1, int x2, int z2)
 }
 
 // FUNCTION: HP.BIN:0x8007EAA0
-PACKET *func_8007EAA0(GsOT *ot, int index, PACKET *packets, void *position)
+PACKET *HpDrawCourseQuad(GsOT *ordering_table, int unused_index, PACKET *packets, void *position)
 {
-    int shift = (int)position;
+    int depth_shift = (int)position;
     RECT window;
     CVECTOR colors[4];
-    long p, flag;
-    short i, j;
+    long depth_cue, gte_flags;
+    short quad_index, vertex_index;
     int depth = 0;
-    int buffer;
-    DR_TWIN *twin;
-    DR_TWIN *twin2;
+    int buffer_index;
+    DR_TWIN *texture_window;
+    DR_TWIN *second_texture_window;
 
-    buffer = GsGetActiveBuff();
-    for (i = 0; i < 4; i++) {
-        D_8009AB58[i].texture_v -= D_8009AB58[i].scroll_step;
-        if (D_8009AB58[i].texture_v == 0) {
-            D_8009AB58[i].texture_v = 128;
+    buffer_index = GsGetActiveBuff();
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gHpScrollingQuads[quad_index].texture_v -= gHpScrollingQuads[quad_index].scroll_step;
+        if (gHpScrollingQuads[quad_index].texture_v == 0) {
+            gHpScrollingQuads[quad_index].texture_v = 128;
         }
     }
-    for (i = 0; i < 4; i++) {
-        D_8009AB58[i].packet = (POLY_GT4 *)packets;
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gHpScrollingQuads[quad_index].packet = (POLY_GT4 *)packets;
         packets += sizeof(POLY_GT4);
-        ((PrimitiveTag *)D_8009AB58[i].packet)->length = 12;
-        D_8009AB58[i].packet->code = 0x3C;
-        D_8009AB58[i].packet->code |= 2;
-        D_8009AB58[i].packet->tpage = GetTPage(0, 1, 0x2C0, 0x100);
-        D_8009AB58[i].packet->clut = GetClut(0x330, 0x1C2);
+        ((PrimitiveTag *)gHpScrollingQuads[quad_index].packet)->length = 12;
+        gHpScrollingQuads[quad_index].packet->code = 0x3C;
+        gHpScrollingQuads[quad_index].packet->code |= 2;
+        gHpScrollingQuads[quad_index].packet->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        gHpScrollingQuads[quad_index].packet->clut = GetClut(0x330, 0x1C2);
     }
-    for (i = 0; i < 4; i++) {
-        D_8009AB58[i].packet->u0 = 0;
-        D_8009AB58[i].packet->sdk_unnamed_2 = D_8009AB58[i].texture_v;
-        D_8009AB58[i].packet->u1 = 95;
-        D_8009AB58[i].packet->sdk_unnamed_3 = D_8009AB58[i].texture_v;
-        D_8009AB58[i].packet->u2 = 0;
-        D_8009AB58[i].packet->v2 = (unsigned char)D_8009AB58[i].texture_v + 127;
-        D_8009AB58[i].packet->u3 = 95;
-        D_8009AB58[i].packet->v3 = (unsigned char)D_8009AB58[i].texture_v + 127;
-        depth += RotAverage4(&D_8009AB58[i].vertices[0], &D_8009AB58[i].vertices[1],
-                             &D_8009AB58[i].vertices[2], &D_8009AB58[i].vertices[3],
-                             (long *)&D_8009AB58[i].packet->x0,
-                             (long *)&D_8009AB58[i].packet->x1,
-                             (long *)&D_8009AB58[i].packet->x2,
-                             (long *)&D_8009AB58[i].packet->x3, &p, &flag);
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gHpScrollingQuads[quad_index].packet->u0 = 0;
+        gHpScrollingQuads[quad_index].packet->sdk_unnamed_2 = gHpScrollingQuads[quad_index].texture_v;
+        gHpScrollingQuads[quad_index].packet->u1 = 95;
+        gHpScrollingQuads[quad_index].packet->sdk_unnamed_3 = gHpScrollingQuads[quad_index].texture_v;
+        gHpScrollingQuads[quad_index].packet->u2 = 0;
+        gHpScrollingQuads[quad_index].packet->v2 = (unsigned char)gHpScrollingQuads[quad_index].texture_v + 127;
+        gHpScrollingQuads[quad_index].packet->u3 = 95;
+        gHpScrollingQuads[quad_index].packet->v3 = (unsigned char)gHpScrollingQuads[quad_index].texture_v + 127;
+        depth += RotAverage4(&gHpScrollingQuads[quad_index].vertices[0], &gHpScrollingQuads[quad_index].vertices[1],
+                             &gHpScrollingQuads[quad_index].vertices[2], &gHpScrollingQuads[quad_index].vertices[3],
+                             (long *)&gHpScrollingQuads[quad_index].packet->x0,
+                             (long *)&gHpScrollingQuads[quad_index].packet->x1,
+                             (long *)&gHpScrollingQuads[quad_index].packet->x2,
+                             (long *)&gHpScrollingQuads[quad_index].packet->x3, &depth_cue, &gte_flags);
     }
     depth /= 4;
     if (depth > 0) {
-        for (i = 0; i < 4; i++) {
-            for (j = 0; j < 4; j++) {
-                NormalColor(&D_8009AB58[i].normals[j], &colors[j]);
+        for (quad_index = 0; quad_index < 4; quad_index++) {
+            for (vertex_index = 0; vertex_index < 4; vertex_index++) {
+                NormalColor(&gHpScrollingQuads[quad_index].normals[vertex_index], &colors[vertex_index]);
             }
-            D_8009AB58[i].packet->r0 = colors[0].r * 80 / 100;
-            D_8009AB58[i].packet->g0 = colors[0].g * 80 / 100;
-            D_8009AB58[i].packet->b0 = colors[0].b * 80 / 100;
-            D_8009AB58[i].packet->r1 = colors[1].r * 80 / 100;
-            D_8009AB58[i].packet->g1 = colors[1].g * 80 / 100;
-            D_8009AB58[i].packet->b1 = colors[1].b * 80 / 100;
-            D_8009AB58[i].packet->r2 = colors[2].r * 80 / 100;
-            D_8009AB58[i].packet->g2 = colors[2].g * 80 / 100;
-            D_8009AB58[i].packet->b2 = colors[2].b * 80 / 100;
-            D_8009AB58[i].packet->r3 = colors[3].r * 80 / 100;
-            D_8009AB58[i].packet->g3 = colors[3].g * 80 / 100;
-            D_8009AB58[i].packet->b3 = colors[3].b * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->r0 = colors[0].r * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->g0 = colors[0].g * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->b0 = colors[0].b * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->r1 = colors[1].r * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->g1 = colors[1].g * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->b1 = colors[1].b * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->r2 = colors[2].r * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->g2 = colors[2].g * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->b2 = colors[2].b * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->r3 = colors[3].r * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->g3 = colors[3].g * 80 / 100;
+            gHpScrollingQuads[quad_index].packet->b3 = colors[3].b * 80 / 100;
         }
-        twin = &D_8009AC90[(short)buffer];
+        texture_window = &gHpTextureWindows[(short)buffer_index];
         window.w = 256;
         window.x = 0;
         window.h = 256;
         window.y = 0;
-        SetTexWindow(twin, &window);
-        ((PrimitiveTag *)twin)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
-        ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin;
-        for (i = 0; i < 4; i++) {
-            ((PrimitiveTag *)D_8009AB58[i].packet)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
-            ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)D_8009AB58[i].packet;
+        SetTexWindow(texture_window, &window);
+        ((PrimitiveTag *)texture_window)->address = ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address;
+        ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address = (unsigned long)texture_window;
+        for (quad_index = 0; quad_index < 4; quad_index++) {
+            ((PrimitiveTag *)gHpScrollingQuads[quad_index].packet)->address = ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address;
+            ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address = (unsigned long)gHpScrollingQuads[quad_index].packet;
         }
-        twin2 = &D_8009AC78[(short)buffer];
+        second_texture_window = &gHpSecondaryTextureWindows[(short)buffer_index];
         window.w = 32;
         window.x = 0;
         window.h = 128;
         window.y = 128;
-        SetTexWindow(twin2, &window);
-        ((PrimitiveTag *)twin2)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
-        ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin2;
+        SetTexWindow(second_texture_window, &window);
+        ((PrimitiveTag *)second_texture_window)->address = ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address;
+        ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address = (unsigned long)second_texture_window;
     }
     return packets;
 }
 
 // FUNCTION: HP.BIN:0x8007F284
-void func_8007F284(short reverse)
+void HpOrientCourseMesh(short reverse)
 {
     BpQuadTemplate vertices;
     BpQuadTemplate normals;
-    short temp[3];
-    short i, j;
+    short saved_vertex[3];
+    short quad_index, vertex_index;
 
-    vertices = D_80092C30;
-    normals = D_80092C60;
-    D_8009AB58[0].scroll_step = 4;
-    D_8009AB58[1].scroll_step = 4;
-    D_8009AB58[2].scroll_step = 2;
-    D_8009AB58[3].scroll_step = 2;
-    for (i = 0; i < 4; i++) {
-        D_8009AB58[i].texture_v = 128;
-        for (j = 0; j < 4; j++) {
-            D_8009AB58[i].vertices[j].vx = vertices.vectors[(short)(i % 2)][j].vx;
-            D_8009AB58[i].vertices[j].vy = vertices.vectors[(short)(i % 2)][j].vy;
-            D_8009AB58[i].vertices[j].vz = vertices.vectors[(short)(i % 2)][j].vz;
-            D_8009AB58[i].normals[j].vx = normals.vectors[(short)(i % 2)][j].vx;
-            D_8009AB58[i].normals[j].vy = normals.vectors[(short)(i % 2)][j].vy;
-            D_8009AB58[i].normals[j].vz = normals.vectors[(short)(i % 2)][j].vz;
+    vertices = gHpQuadVertices;
+    normals = gHpQuadNormals;
+    gHpScrollingQuads[0].scroll_step = 4;
+    gHpScrollingQuads[1].scroll_step = 4;
+    gHpScrollingQuads[2].scroll_step = 2;
+    gHpScrollingQuads[3].scroll_step = 2;
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gHpScrollingQuads[quad_index].texture_v = 128;
+        for (vertex_index = 0; vertex_index < 4; vertex_index++) {
+            gHpScrollingQuads[quad_index].vertices[vertex_index].vx = vertices.vectors[(short)(quad_index % 2)][vertex_index].vx;
+            gHpScrollingQuads[quad_index].vertices[vertex_index].vy = vertices.vectors[(short)(quad_index % 2)][vertex_index].vy;
+            gHpScrollingQuads[quad_index].vertices[vertex_index].vz = vertices.vectors[(short)(quad_index % 2)][vertex_index].vz;
+            gHpScrollingQuads[quad_index].normals[vertex_index].vx = normals.vectors[(short)(quad_index % 2)][vertex_index].vx;
+            gHpScrollingQuads[quad_index].normals[vertex_index].vy = normals.vectors[(short)(quad_index % 2)][vertex_index].vy;
+            gHpScrollingQuads[quad_index].normals[vertex_index].vz = normals.vectors[(short)(quad_index % 2)][vertex_index].vz;
         }
     }
     if (reverse) {
-        for (i = 0; i < 4; i++) {
-            temp[0] = -D_8009AB58[i].vertices[0].vx;
-            temp[1] = D_8009AB58[i].vertices[0].vy;
-            temp[2] = D_8009AB58[i].vertices[0].vz;
-            D_8009AB58[i].vertices[0].vx = -D_8009AB58[i].vertices[1].vx;
-            D_8009AB58[i].vertices[0].vy = D_8009AB58[i].vertices[1].vy;
-            D_8009AB58[i].vertices[0].vz = D_8009AB58[i].vertices[1].vz;
-            D_8009AB58[i].vertices[1].vx = temp[0];
-            D_8009AB58[i].vertices[1].vy = temp[1];
-            D_8009AB58[i].vertices[1].vz = temp[2];
-            temp[0] = -D_8009AB58[i].vertices[2].vx;
-            temp[1] = D_8009AB58[i].vertices[2].vy;
-            temp[2] = D_8009AB58[i].vertices[2].vz;
-            D_8009AB58[i].vertices[2].vx = -D_8009AB58[i].vertices[3].vx;
-            D_8009AB58[i].vertices[2].vy = D_8009AB58[i].vertices[3].vy;
-            D_8009AB58[i].vertices[2].vz = D_8009AB58[i].vertices[3].vz;
-            D_8009AB58[i].vertices[3].vx = temp[0];
-            D_8009AB58[i].vertices[3].vy = temp[1];
-            D_8009AB58[i].vertices[3].vz = temp[2];
-            temp[0] = -D_8009AB58[i].normals[0].vx;
-            temp[1] = D_8009AB58[i].normals[0].vy;
-            temp[2] = D_8009AB58[i].normals[0].vz;
-            D_8009AB58[i].normals[0].vx = -D_8009AB58[i].normals[1].vx;
-            D_8009AB58[i].normals[0].vy = D_8009AB58[i].normals[1].vy;
-            D_8009AB58[i].normals[0].vz = D_8009AB58[i].normals[1].vz;
-            D_8009AB58[i].normals[1].vx = temp[0];
-            D_8009AB58[i].normals[1].vy = temp[1];
-            D_8009AB58[i].normals[1].vz = temp[2];
-            temp[0] = -D_8009AB58[i].normals[2].vx;
-            temp[1] = D_8009AB58[i].normals[2].vy;
-            temp[2] = D_8009AB58[i].normals[2].vz;
-            D_8009AB58[i].normals[2].vx = -D_8009AB58[i].normals[3].vx;
-            D_8009AB58[i].normals[2].vy = D_8009AB58[i].normals[3].vy;
-            D_8009AB58[i].normals[2].vz = D_8009AB58[i].normals[3].vz;
-            D_8009AB58[i].normals[3].vx = temp[0];
-            D_8009AB58[i].normals[3].vy = temp[1];
-            D_8009AB58[i].normals[3].vz = temp[2];
+        for (quad_index = 0; quad_index < 4; quad_index++) {
+            saved_vertex[0] = -gHpScrollingQuads[quad_index].vertices[0].vx;
+            saved_vertex[1] = gHpScrollingQuads[quad_index].vertices[0].vy;
+            saved_vertex[2] = gHpScrollingQuads[quad_index].vertices[0].vz;
+            gHpScrollingQuads[quad_index].vertices[0].vx = -gHpScrollingQuads[quad_index].vertices[1].vx;
+            gHpScrollingQuads[quad_index].vertices[0].vy = gHpScrollingQuads[quad_index].vertices[1].vy;
+            gHpScrollingQuads[quad_index].vertices[0].vz = gHpScrollingQuads[quad_index].vertices[1].vz;
+            gHpScrollingQuads[quad_index].vertices[1].vx = saved_vertex[0];
+            gHpScrollingQuads[quad_index].vertices[1].vy = saved_vertex[1];
+            gHpScrollingQuads[quad_index].vertices[1].vz = saved_vertex[2];
+            saved_vertex[0] = -gHpScrollingQuads[quad_index].vertices[2].vx;
+            saved_vertex[1] = gHpScrollingQuads[quad_index].vertices[2].vy;
+            saved_vertex[2] = gHpScrollingQuads[quad_index].vertices[2].vz;
+            gHpScrollingQuads[quad_index].vertices[2].vx = -gHpScrollingQuads[quad_index].vertices[3].vx;
+            gHpScrollingQuads[quad_index].vertices[2].vy = gHpScrollingQuads[quad_index].vertices[3].vy;
+            gHpScrollingQuads[quad_index].vertices[2].vz = gHpScrollingQuads[quad_index].vertices[3].vz;
+            gHpScrollingQuads[quad_index].vertices[3].vx = saved_vertex[0];
+            gHpScrollingQuads[quad_index].vertices[3].vy = saved_vertex[1];
+            gHpScrollingQuads[quad_index].vertices[3].vz = saved_vertex[2];
+            saved_vertex[0] = -gHpScrollingQuads[quad_index].normals[0].vx;
+            saved_vertex[1] = gHpScrollingQuads[quad_index].normals[0].vy;
+            saved_vertex[2] = gHpScrollingQuads[quad_index].normals[0].vz;
+            gHpScrollingQuads[quad_index].normals[0].vx = -gHpScrollingQuads[quad_index].normals[1].vx;
+            gHpScrollingQuads[quad_index].normals[0].vy = gHpScrollingQuads[quad_index].normals[1].vy;
+            gHpScrollingQuads[quad_index].normals[0].vz = gHpScrollingQuads[quad_index].normals[1].vz;
+            gHpScrollingQuads[quad_index].normals[1].vx = saved_vertex[0];
+            gHpScrollingQuads[quad_index].normals[1].vy = saved_vertex[1];
+            gHpScrollingQuads[quad_index].normals[1].vz = saved_vertex[2];
+            saved_vertex[0] = -gHpScrollingQuads[quad_index].normals[2].vx;
+            saved_vertex[1] = gHpScrollingQuads[quad_index].normals[2].vy;
+            saved_vertex[2] = gHpScrollingQuads[quad_index].normals[2].vz;
+            gHpScrollingQuads[quad_index].normals[2].vx = -gHpScrollingQuads[quad_index].normals[3].vx;
+            gHpScrollingQuads[quad_index].normals[2].vy = gHpScrollingQuads[quad_index].normals[3].vy;
+            gHpScrollingQuads[quad_index].normals[2].vz = gHpScrollingQuads[quad_index].normals[3].vz;
+            gHpScrollingQuads[quad_index].normals[3].vx = saved_vertex[0];
+            gHpScrollingQuads[quad_index].normals[3].vy = saved_vertex[1];
+            gHpScrollingQuads[quad_index].normals[3].vz = saved_vertex[2];
         }
     }
 }
 
 // FUNCTION: HP.BIN:0x8007F834
-void func_8007F834(HpModelResources *resources)
+void HpPrepareModelResources(HpModelResources *resources)
 {
     HpCoordinateHeader *coordinates = resources->coordinates;
-    void *data = resources->data;
+    void *relative_vector_data = resources->data;
 
-    func_8007F884(resources->model);
-    func_8007FF3C(coordinates);
-    func_8007FF80(data);
+    HpPrepareModelObjects(resources->model);
+    HpPrepareModelCoordinates(coordinates);
+    HpPrepareRelativeVectors(relative_vector_data);
 }
 
 // FUNCTION: HP.BIN:0x8007F884
-void func_8007F884(HpModelHeader *model)
+void HpPrepareModelObjects(HpModelHeader *model)
 {
-    BpModelObject *object;
+    BpModelObject *model_object;
     unsigned int object_count = model->object_count;
-    short i, j;
+    short object_index, vertex_index;
     SVECTOR *vertices, *normals;
     unsigned int vertex_count, normal_count, primitive_count;
     unsigned int *primitive;
-    short *data;
+    short *primitive_words;
     int saved;
-    int value;
+    int vertex_x;
 
     model++;
-    for (i = 0; (unsigned int)(short)i < object_count; model = (HpModelHeader *)((BpModelObject *)model + 1), i++) {
-        object = (BpModelObject *)model;
-        vertices = object->vertices;
-        normals = object->normals;
-        vertex_count = object->vertex_count;
-        primitive = object->primitives;
-        normal_count = object->normal_count;
-        primitive_count = object->primitive_count;
-        for (j = 0; (unsigned int)(short)j < vertex_count; j++, vertices++) {
-            value = vertices->vx;
-            vertices->vx = -value;
+    for (object_index = 0; (unsigned int)(short)object_index < object_count; model = (HpModelHeader *)((BpModelObject *)model + 1), object_index++) {
+        model_object = (BpModelObject *)model;
+        vertices = model_object->vertices;
+        normals = model_object->normals;
+        vertex_count = model_object->vertex_count;
+        primitive = model_object->primitives;
+        normal_count = model_object->normal_count;
+        primitive_count = model_object->primitive_count;
+        for (vertex_index = 0; (unsigned int)(short)vertex_index < vertex_count; vertex_index++, vertices++) {
+            vertex_x = vertices->vx;
+            vertices->vx = -vertex_x;
         }
-        for (j = 0; (unsigned int)(short)j < normal_count; j++, normals++) {
-            value = normals->vx;
-            normals->vx = -value;
+        for (vertex_index = 0; (unsigned int)(short)vertex_index < normal_count; vertex_index++, normals++) {
+            vertex_x = normals->vx;
+            normals->vx = -vertex_x;
         }
-        j = 0;
-        if ((unsigned int)j < primitive_count) {
-            data = (short *)primitive;
+        vertex_index = 0;
+        if ((unsigned int)vertex_index < primitive_count) {
+            primitive_words = (short *)primitive;
             do {
-                data += 2;
-                value = *primitive++ & 0xFD050000;
-                switch ((unsigned int)value) {
+                primitive_words += 2;
+                vertex_x = *primitive++ & 0xFD050000;
+                switch ((unsigned int)vertex_x) {
                 case 0x20000000:
-                    saved = data[4];
-                    data[4] = data[5];
-                    data[5] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[5];
+                    primitive_words[5] = saved;
                     primitive += 3;
-                    data += 6;
+                    primitive_words += 6;
                     break;
                 case 0x30000000:
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
                     primitive += 4;
-                    data += 8;
+                    primitive_words += 8;
                     break;
                 case 0x20040000:
-                    saved = data[8];
-                    data[8] = data[9];
-                    data[9] = saved;
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
+                    saved = primitive_words[8];
+                    primitive_words[8] = primitive_words[9];
+                    primitive_words[9] = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x30040000:
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x24000000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = data[8];
-                    data[8] = data[9];
-                    data[9] = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[8];
+                    primitive_words[8] = primitive_words[9];
+                    primitive_words[9] = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x34000000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x21010000:
-                    saved = data[3];
-                    data[3] = data[4];
-                    data[4] = saved;
+                    saved = primitive_words[3];
+                    primitive_words[3] = primitive_words[4];
+                    primitive_words[4] = saved;
                     primitive += 3;
-                    data += 6;
+                    primitive_words += 6;
                     break;
                 case 0x31010000:
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
-                    saved = data[7];
-                    data[7] = data[8];
-                    data[8] = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
+                    saved = primitive_words[7];
+                    primitive_words[7] = primitive_words[8];
+                    primitive_words[8] = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x25010000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = data[9];
-                    data[9] = data[10];
-                    data[10] = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[9];
+                    primitive_words[9] = primitive_words[10];
+                    primitive_words[10] = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x35010000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = data[13];
-                    data[13] = data[14];
-                    data[14] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[13];
+                    primitive_words[13] = primitive_words[14];
+                    primitive_words[14] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
                     primitive += 8;
-                    data += 16;
+                    primitive_words += 16;
                     break;
                 case 0x28000000:
-                    saved = data[3];
-                    data[3] = data[4];
-                    data[4] = saved;
-                    saved = data[5];
-                    data[5] = data[6];
-                    data[6] = saved;
+                    saved = primitive_words[3];
+                    primitive_words[3] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[5];
+                    primitive_words[5] = primitive_words[6];
+                    primitive_words[6] = saved;
                     primitive += 4;
-                    data += 8;
+                    primitive_words += 8;
                     break;
                 case 0x38000000:
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
-                    saved = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
+                    saved = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x28040000:
                     saved = *primitive;
-                    *primitive = *(unsigned int *)(data + 2) | 0x28000000;
-                    *(unsigned int *)(data + 2) = saved & 0xFFFFFF;
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
-                    saved = data[9];
-                    data[9] = data[10];
-                    data[10] = saved;
-                    saved = data[11];
-                    data[11] = data[12];
-                    data[12] = saved;
+                    *primitive = *(unsigned int *)(primitive_words + 2) | 0x28000000;
+                    *(unsigned int *)(primitive_words + 2) = saved & 0xFFFFFF;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
+                    saved = primitive_words[9];
+                    primitive_words[9] = primitive_words[10];
+                    primitive_words[10] = saved;
+                    saved = primitive_words[11];
+                    primitive_words[11] = primitive_words[12];
+                    primitive_words[12] = saved;
                     primitive += 7;
-                    data += 14;
+                    primitive_words += 14;
                     break;
                 case 0x38040000:
                     saved = *primitive;
-                    *primitive = *(unsigned int *)(data + 2) | 0x38000000;
-                    *(unsigned int *)(data + 2) = saved & 0xFFFFFF;
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
-                    saved = *(unsigned int *)(data + 12);
-                    *(unsigned int *)(data + 12) = *(unsigned int *)(data + 14);
-                    *(unsigned int *)(data + 14) = saved;
+                    *primitive = *(unsigned int *)(primitive_words + 2) | 0x38000000;
+                    *(unsigned int *)(primitive_words + 2) = saved & 0xFFFFFF;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 12);
+                    *(unsigned int *)(primitive_words + 12) = *(unsigned int *)(primitive_words + 14);
+                    *(unsigned int *)(primitive_words + 14) = saved;
                     primitive += 8;
-                    data += 16;
+                    primitive_words += 16;
                     break;
                 case 0x2C000000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = data[9];
-                    data[9] = data[10];
-                    data[10] = saved;
-                    saved = data[11];
-                    data[11] = data[12];
-                    data[12] = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = primitive_words[9];
+                    primitive_words[9] = primitive_words[10];
+                    primitive_words[10] = saved;
+                    saved = primitive_words[11];
+                    primitive_words[11] = primitive_words[12];
+                    primitive_words[12] = saved;
                     primitive += 7;
-                    data += 14;
+                    primitive_words += 14;
                     break;
                 case 0x3C000000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
-                    saved = *(unsigned int *)(data + 12);
-                    *(unsigned int *)(data + 12) = *(unsigned int *)(data + 14);
-                    *(unsigned int *)(data + 14) = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 12);
+                    *(unsigned int *)(primitive_words + 12) = *(unsigned int *)(primitive_words + 14);
+                    *(unsigned int *)(primitive_words + 14) = saved;
                     primitive += 8;
-                    data += 16;
+                    primitive_words += 16;
                     break;
                 case 0x29010000:
-                    saved = data[2];
-                    data[2] = data[3];
-                    data[3] = saved;
-                    saved = data[4];
-                    data[4] = data[5];
-                    data[5] = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[3];
+                    primitive_words[3] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[5];
+                    primitive_words[5] = saved;
                     primitive += 3;
-                    data += 6;
+                    primitive_words += 6;
                     break;
                 case 0x39010000:
                     saved = *primitive;
-                    *primitive = *(unsigned int *)(data + 2) | 0x39000000;
-                    *(unsigned int *)(data + 2) = saved & 0xFFFFFF;
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
-                    saved = data[8];
-                    data[8] = data[9];
-                    data[9] = saved;
-                    saved = data[10];
-                    data[10] = data[11];
-                    data[11] = saved;
+                    *primitive = *(unsigned int *)(primitive_words + 2) | 0x39000000;
+                    *(unsigned int *)(primitive_words + 2) = saved & 0xFFFFFF;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
+                    saved = primitive_words[8];
+                    primitive_words[8] = primitive_words[9];
+                    primitive_words[9] = saved;
+                    saved = primitive_words[10];
+                    primitive_words[10] = primitive_words[11];
+                    primitive_words[11] = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x2D010000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = data[10];
-                    data[10] = data[11];
-                    data[11] = saved;
-                    saved = data[12];
-                    data[12] = data[13];
-                    data[13] = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = primitive_words[10];
+                    primitive_words[10] = primitive_words[11];
+                    primitive_words[11] = saved;
+                    saved = primitive_words[12];
+                    primitive_words[12] = primitive_words[13];
+                    primitive_words[13] = saved;
                     primitive += 7;
-                    data += 14;
+                    primitive_words += 14;
                     break;
                 case 0x3D010000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
-                    saved = *(unsigned int *)(data + 12);
-                    *(unsigned int *)(data + 12) = *(unsigned int *)(data + 14);
-                    *(unsigned int *)(data + 14) = saved;
-                    saved = data[16];
-                    data[16] = data[17];
-                    data[17] = saved;
-                    saved = data[18];
-                    data[18] = data[19];
-                    data[19] = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 12);
+                    *(unsigned int *)(primitive_words + 12) = *(unsigned int *)(primitive_words + 14);
+                    *(unsigned int *)(primitive_words + 14) = saved;
+                    saved = primitive_words[16];
+                    primitive_words[16] = primitive_words[17];
+                    primitive_words[17] = saved;
+                    saved = primitive_words[18];
+                    primitive_words[18] = primitive_words[19];
+                    primitive_words[19] = saved;
                     primitive += 10;
-                    data += 20;
+                    primitive_words += 20;
                     break;
                 }
-                j++;
-            } while ((unsigned int)j < primitive_count);
+                vertex_index++;
+            } while ((unsigned int)vertex_index < primitive_count);
         }
     }
 }
 
 // FUNCTION: HP.BIN:0x8007FF3C
-void func_8007FF3C(HpCoordinateHeader *coordinates)
+void HpPrepareModelCoordinates(HpCoordinateHeader *coordinates)
 {
-    unsigned short count = coordinates->coordinate_count;
-    short i;
+    unsigned short coordinate_count = coordinates->coordinate_count;
+    short coordinate_index;
 
     coordinates++;
-    for (i = 0; i < count; i++, coordinates = (HpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
+    for (coordinate_index = 0; coordinate_index < coordinate_count; coordinate_index++, coordinates = (HpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
         ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
     }
 }
 
 // FUNCTION: HP.BIN:0x8007FF80
-void func_8007FF80(HpRelativeVectorHeader *data)
+void HpPrepareRelativeVectors(HpRelativeVectorHeader *relative_vector_data)
 {
-    short i = 0;
-    unsigned int offset = data->offset >> 2;
-    short count = data->count;
+    short vector_index = 0;
+    unsigned int offset = relative_vector_data->offset >> 2;
+    short vector_count = relative_vector_data->count;
     int *cursor;
     int limit;
 
-    if (count > 0) {
-        limit = count;
-        cursor = (int *)((offset << 2) + (unsigned int)data);
+    if (vector_count > 0) {
+        limit = vector_count;
+        cursor = (int *)((offset << 2) + (unsigned int)relative_vector_data);
         do {
-            i++;
+            vector_index++;
             *cursor = -*cursor;
             cursor += 2;
-        } while ((short)i < limit);
+        } while ((short)vector_index < limit);
     }
 }
 
 // FUNCTION: HP.BIN:0x8007FFD4
-void func_8007FFD4(void)
+void HpScrollCourseTexture(void)
 {
-    RECT rect;
+    RECT rectangle;
 
-    D_80095AC8++;
-    if (D_80095AC8 > 1) {
-        rect.x = 0x3F2;
-        rect.y = 0x10B;
-        rect.w = 2;
-        rect.h = 0x29;
-        StoreImage(&rect, D_8009ACA8);
-        rect.x = 0x3F4;
-        rect.w = 10;
-        MoveImage(&rect, 0x3F2, 0x10B);
-        rect.x = 0x3FC;
-        rect.w = 2;
-        LoadImage(&rect, D_8009ACA8);
-        D_80095AC8 = 0;
+    gHpCourseScrollTimer++;
+    if (gHpCourseScrollTimer > 1) {
+        rectangle.x = 0x3F2;
+        rectangle.y = 0x10B;
+        rectangle.w = 2;
+        rectangle.h = 0x29;
+        StoreImage(&rectangle, gHpCourseScrollBuffer);
+        rectangle.x = 0x3F4;
+        rectangle.w = 10;
+        MoveImage(&rectangle, 0x3F2, 0x10B);
+        rectangle.x = 0x3FC;
+        rectangle.w = 2;
+        LoadImage(&rectangle, gHpCourseScrollBuffer);
+        gHpCourseScrollTimer = 0;
     }
 }
 
 // FUNCTION: HP.BIN:0x80080094
-void func_80080094(void)
+void HpSaveCoursePalette(void)
 {
-    RECT rect;
+    RECT rectangle;
 
-    rect.x = 0x300;
-    rect.y = 0x1C7;
-    rect.w = 0x10;
-    rect.h = 1;
-    StoreImage(&rect, D_8009ADF0);
-    rect.x = 0x310;
-    StoreImage(&rect, D_8009ADF0 + 16);
+    rectangle.x = 0x300;
+    rectangle.y = 0x1C7;
+    rectangle.w = 0x10;
+    rectangle.h = 1;
+    StoreImage(&rectangle, gHpSavedCoursePalette);
+    rectangle.x = 0x310;
+    StoreImage(&rectangle, gHpSavedCoursePalette + 16);
     DrawSync(0);
 }
 
 // FUNCTION: HP.BIN:0x80080104
-void func_80080104(short mode)
+void HpLoadCoursePalette(short palette_mode)
 {
-    RECT rect;
+    RECT rectangle;
     u_long *pixels;
 
-    rect.x = 0x300;
-    rect.y = 0x1C7;
-    rect.w = 0x10;
-    rect.h = 1;
-    if (mode == 1) {
-        pixels = (D_8009ADF0 + 16);
-    } else if (mode == 2) {
-        pixels = D_8009ADF0;
-        LoadImage(&rect, pixels);
-        rect.x = 0x310;
-        LoadImage(&rect, pixels + 16);
+    rectangle.x = 0x300;
+    rectangle.y = 0x1C7;
+    rectangle.w = 0x10;
+    rectangle.h = 1;
+    if (palette_mode == 1) {
+        pixels = (gHpSavedCoursePalette + 16);
+    } else if (palette_mode == 2) {
+        pixels = gHpSavedCoursePalette;
+        LoadImage(&rectangle, pixels);
+        rectangle.x = 0x310;
+        LoadImage(&rectangle, pixels + 16);
         return;
     } else {
-        pixels = D_8009ADF0;
+        pixels = gHpSavedCoursePalette;
     }
-    LoadImage(&rect, pixels);
-    rect.x = 0x310;
-    LoadImage(&rect, D_8009ADF0);
+    LoadImage(&rectangle, pixels);
+    rectangle.x = 0x310;
+    LoadImage(&rectangle, gHpSavedCoursePalette);
 }
 
 // FUNCTION: HP.BIN:0x800801C0
-void func_800801C0(short mode)
+void HpUpdateCoursePalette(short palette_mode)
 {
-    RECT rect;
+    RECT rectangle;
     u_long *pixels;
 
-    rect.x = 0x300;
-    rect.y = 0x1C7;
-    rect.w = 0x10;
-    rect.h = 1;
-    if (mode == 1) {
-        pixels = D_8009ADF0;
-    } else if (mode == 2) {
-        pixels = D_8009ADF0 + 16;
-        LoadImage(&rect, pixels);
-        rect.x = 0x310;
-        LoadImage(&rect, pixels - 16);
+    rectangle.x = 0x300;
+    rectangle.y = 0x1C7;
+    rectangle.w = 0x10;
+    rectangle.h = 1;
+    if (palette_mode == 1) {
+        pixels = gHpSavedCoursePalette;
+    } else if (palette_mode == 2) {
+        pixels = gHpSavedCoursePalette + 16;
+        LoadImage(&rectangle, pixels);
+        rectangle.x = 0x310;
+        LoadImage(&rectangle, pixels - 16);
         return;
     } else {
-        pixels = D_8009ADF0 + 16;
+        pixels = gHpSavedCoursePalette + 16;
     }
-    LoadImage(&rect, pixels);
-    rect.x = 0x310;
-    LoadImage(&rect, D_8009ADF0 + 16);
+    LoadImage(&rectangle, pixels);
+    rectangle.x = 0x310;
+    LoadImage(&rectangle, gHpSavedCoursePalette + 16);
 }
 
 // FUNCTION: HP.BIN:0x8008027C
@@ -10150,216 +10377,216 @@ void func_8008027C(HpModelHeader *model, short course, short initialized, short 
 {
     switch (course) {
     case 3:
-        D_8009AE70[0] = -199;
-        D_8009AE78[0] = 0;
-        D_8009AE80[0] = -231;
-        D_8009AE88[0] = 0x31413;
-        D_8009AE90[0] = 0x303B5;
-        D_8009AE98[0] = -0x3A152;
-        D_8009AF00[0] = 150;
-        D_8009AF04[0].vx = 0;
-        D_8009AF04[0].vy = 454;
-        D_8009AF04[0].vz = 0;
-        D_8009AE70[1] = -19;
-        D_8009AE78[1] = 14;
-        D_8009AE80[1] = -56;
-        D_8009AE88[1] = 0x381A8;
-        D_8009AE90[1] = 0x48A31;
-        D_8009AE98[1] = -0x60434;
-        D_8009AF00[1] = 360;
-        D_8009AF04[1].vx = 139;
-        D_8009AF04[1].vy = 212;
-        D_8009AF04[1].vz = -160;
-        D_8009AF14[0] = 0;
-        D_8009AF14[1] = 0;
+        gHpCourseRotationX[0] = -199;
+        gHpCourseRotationY[0] = 0;
+        gHpCourseRotationZ[0] = -231;
+        gHpCoursePositionX[0] = 0x31413;
+        gHpCoursePositionY[0] = 0x303B5;
+        gHpCoursePositionZ[0] = -0x3A152;
+        gHpCourseModelScales[0] = 150;
+        gHpEffectRotations[0].vx = 0;
+        gHpEffectRotations[0].vy = 454;
+        gHpEffectRotations[0].vz = 0;
+        gHpCourseRotationX[1] = -19;
+        gHpCourseRotationY[1] = 14;
+        gHpCourseRotationZ[1] = -56;
+        gHpCoursePositionX[1] = 0x381A8;
+        gHpCoursePositionY[1] = 0x48A31;
+        gHpCoursePositionZ[1] = -0x60434;
+        gHpCourseModelScales[1] = 360;
+        gHpEffectRotations[1].vx = 139;
+        gHpEffectRotations[1].vy = 212;
+        gHpEffectRotations[1].vz = -160;
+        gHpCourseModelFrames[0] = 0;
+        gHpCourseModelFrames[1] = 0;
         if (reverse) {
-            D_8009AE70[0] = 199;
-            D_8009AE70[1] = 19;
-            D_8009AE88[0] = -0x31413;
-            D_8009AE88[1] = -0x381A8;
-            D_8009AF04[0].vy = -454;
-            D_8009AF04[1].vy = -212;
+            gHpCourseRotationX[0] = 199;
+            gHpCourseRotationX[1] = 19;
+            gHpCoursePositionX[0] = -0x31413;
+            gHpCoursePositionX[1] = -0x381A8;
+            gHpEffectRotations[0].vy = -454;
+            gHpEffectRotations[1].vy = -212;
         }
         break;
     case 4:
-        D_8009AE70[0] = 121;
-        D_8009AE78[0] = 47;
-        D_8009AE80[0] = -135;
-        D_8009AE88[0] = -0x449D7;
-        D_8009AE90[0] = 0x309E4;
-        D_8009AE98[0] = -0x1E0AA;
-        D_8009AF00[0] = 120;
-        D_8009AF04[0].vx = 0;
-        D_8009AF04[0].vy = 0;
-        D_8009AF04[0].vz = 0;
-        D_8009AF14[0] = 0;
+        gHpCourseRotationX[0] = 121;
+        gHpCourseRotationY[0] = 47;
+        gHpCourseRotationZ[0] = -135;
+        gHpCoursePositionX[0] = -0x449D7;
+        gHpCoursePositionY[0] = 0x309E4;
+        gHpCoursePositionZ[0] = -0x1E0AA;
+        gHpCourseModelScales[0] = 120;
+        gHpEffectRotations[0].vx = 0;
+        gHpEffectRotations[0].vy = 0;
+        gHpEffectRotations[0].vz = 0;
+        gHpCourseModelFrames[0] = 0;
         if (reverse) {
-            D_8009AE70[0] = -121;
-            D_8009AE88[0] = 0x449D7;
-            D_8009AF04[0].vy = 0;
+            gHpCourseRotationX[0] = -121;
+            gHpCoursePositionX[0] = 0x449D7;
+            gHpEffectRotations[0].vy = 0;
         }
         break;
     }
     if (!initialized) {
         if (reverse) {
-            func_8007F884(model);
+            HpPrepareModelObjects(model);
         }
         model++;
-        GsInitCoordinate2(0, &D_8009AEA0);
-        GsLinkObject4((u_long)model, &D_8009AEF0, 0);
-        D_8009AEF0.coord2 = &D_8009AEA0;
-        D_8009AEF0.attribute = 0;
+        GsInitCoordinate2(0, &gHpCourseModelCoordinate);
+        GsLinkObject4((u_long)model, &gHpCourseModelObject, 0);
+        gHpCourseModelObject.coord2 = &gHpCourseModelCoordinate;
+        gHpCourseModelObject.attribute = 0;
     }
 }
 
 // FUNCTION: HP.BIN:0x80080544
-void func_80080544(GsOT *ot, short kind, short flags, int index,
-                   int *position, int shift, u_long *scratch)
+void HpDrawEffectObject(GsOT *ordering_table, short kind, short flags, int unused_index,
+                   int *position, int depth_shift, u_long *scratch)
 {
-    MATRIX ls;
+    MATRIX local_screen_matrix;
     MATRIX matrix;
     VECTOR translation;
 
-    matrix = D_80058E20;
+    matrix = gIdentityMatrix;
     if (flags != 0) {
-        D_8009AF14[kind]++;
-        if (D_8009AF14[kind] > D_8009AF00[kind]) {
-            D_8009AF14[kind] = D_8009AF00[kind];
+        gHpCourseModelFrames[kind]++;
+        if (gHpCourseModelFrames[kind] > gHpCourseModelScales[kind]) {
+            gHpCourseModelFrames[kind] = gHpCourseModelScales[kind];
         }
     } else {
-        D_8009AF14[kind] = 0;
+        gHpCourseModelFrames[kind] = 0;
     }
-    RotMatrix(&D_8009AF04[kind], &matrix);
-    translation.vx = D_8009AE88[kind] + D_8009AE70[kind] * D_8009AF14[kind] - position[0];
-    translation.vy = D_8009AE90[kind] + D_8009AE78[kind] * D_8009AF14[kind] - position[1];
-    translation.vz = D_8009AE98[kind] + D_8009AE80[kind] * D_8009AF14[kind] - position[2];
+    RotMatrix(&gHpEffectRotations[kind], &matrix);
+    translation.vx = gHpCoursePositionX[kind] + gHpCourseRotationX[kind] * gHpCourseModelFrames[kind] - position[0];
+    translation.vy = gHpCoursePositionY[kind] + gHpCourseRotationY[kind] * gHpCourseModelFrames[kind] - position[1];
+    translation.vz = gHpCoursePositionZ[kind] + gHpCourseRotationZ[kind] * gHpCourseModelFrames[kind] - position[2];
     TransMatrix(&matrix, &translation);
-    D_8009AEA0.coord = matrix;
-    D_8009AEA0.flg = 0;
-    GsGetLs(&D_8009AEA0, &ls);
-    GsSetLsMatrix(&ls);
-    GsSortObject4(&D_8009AEF0, ot, shift, scratch);
+    gHpCourseModelCoordinate.coord = matrix;
+    gHpCourseModelCoordinate.flg = 0;
+    GsGetLs(&gHpCourseModelCoordinate, &local_screen_matrix);
+    GsSetLsMatrix(&local_screen_matrix);
+    GsSortObject4(&gHpCourseModelObject, ordering_table, depth_shift, scratch);
 }
 
 // FUNCTION: HP.BIN:0x800807A4
-void func_800807A4(void)
+void HpScrollUpperTexture(void)
 {
-    RECT rect;
-    short i;
+    RECT rectangle;
+    short index;
     int row;
     int count;
 
-    D_80095ACA++;
-    if (D_80095ACA > 1) {
-        rect.x = 0x2E8;
-        rect.y = 0x178;
-        rect.w = 0x18;
-        rect.h = 8;
-        StoreImage(&rect, D_8009AF18);
-        i = 0;
+    gHpUpperScrollTimer++;
+    if (gHpUpperScrollTimer > 1) {
+        rectangle.x = 0x2E8;
+        rectangle.y = 0x178;
+        rectangle.w = 0x18;
+        rectangle.h = 8;
+        StoreImage(&rectangle, gHpUpperScrollBuffer);
+        index = 0;
         count = 15;
         do {
-            row = count - i;
-            rect.y = row * 8 + 0xF8;
-            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
-            i++;
-        } while (i < count);
-        rect.y = 0x100;
-        LoadImage(&rect, D_8009AF18);
-        D_80095ACA = 0;
+            row = count - index;
+            rectangle.y = row * 8 + 0xF8;
+            MoveImage(&rectangle, 0x2E8, (row *= 2) * 4 + 0x100);
+            index++;
+        } while (index < count);
+        rectangle.y = 0x100;
+        LoadImage(&rectangle, gHpUpperScrollBuffer);
+        gHpUpperScrollTimer = 0;
     }
 }
 
 // FUNCTION: HP.BIN:0x80080890
-void func_80080890(void)
+void HpScrollLowerTexture(void)
 {
-    RECT rect;
+    RECT rectangle;
 
-    D_80095ACC++;
-    if (D_80095ACC > 1) {
-        rect.x = 0x360;
-        rect.y = 0x100;
-        rect.w = 2;
-        rect.h = 0x60;
-        StoreImage(&rect, D_8009B218);
-        rect.x = 0x362;
-        rect.w = 0x1E;
-        MoveImage(&rect, 0x360, 0x100);
-        rect.x = 0x37E;
-        rect.w = 2;
-        LoadImage(&rect, D_8009B218);
-        D_80095ACC = 0;
+    gHpLowerScrollTimer++;
+    if (gHpLowerScrollTimer > 1) {
+        rectangle.x = 0x360;
+        rectangle.y = 0x100;
+        rectangle.w = 2;
+        rectangle.h = 0x60;
+        StoreImage(&rectangle, gHpLowerScrollBuffer);
+        rectangle.x = 0x362;
+        rectangle.w = 0x1E;
+        MoveImage(&rectangle, 0x360, 0x100);
+        rectangle.x = 0x37E;
+        rectangle.w = 2;
+        LoadImage(&rectangle, gHpLowerScrollBuffer);
+        gHpLowerScrollTimer = 0;
     }
 }
 
 // FUNCTION: HP.BIN:0x80080950
-void func_80080950(void *data)
+void HpCycleTextureFrames(void *texture_frames)
 {
-    RECT rect;
+    RECT rectangle;
     u_long *frame;
-    u_long *words = data;
+    u_long *words = texture_frames;
 
-    D_8009AB50++;
-    if (D_8009AB50 > 3) {
-        D_8009AB50 = 0;
-        frame = words + words[D_8009AB54 + 1];
-        rect.x = 800;
-        rect.y = 0x1C3;
-        rect.w = 0x10;
-        rect.h = 1;
-        LoadImage(&rect, frame + 5);
-        rect.x = 0x2F0;
-        rect.y = 0x100;
-        rect.w = 0x10;
-        rect.h = 0x40;
-        LoadImage(&rect, frame + 16);
-        D_8009AB54 = (D_8009AB54 + 1) % 2;
+    gHpTextureCycleTimer++;
+    if (gHpTextureCycleTimer > 3) {
+        gHpTextureCycleTimer = 0;
+        frame = words + words[gHpTextureFrame + 1];
+        rectangle.x = 800;
+        rectangle.y = 0x1C3;
+        rectangle.w = 0x10;
+        rectangle.h = 1;
+        LoadImage(&rectangle, frame + 5);
+        rectangle.x = 0x2F0;
+        rectangle.y = 0x100;
+        rectangle.w = 0x10;
+        rectangle.h = 0x40;
+        LoadImage(&rectangle, frame + 16);
+        gHpTextureFrame = (gHpTextureFrame + 1) % 2;
     }
 }
 
 // FUNCTION: HP.BIN:0x80080A3C
-void func_80080A3C(int mode)
+void HpInitializeCourseCamera(int camera_mode)
 {
-    D_8009B538 = 0;
-    D_8009B53C = 0;
-    D_8009B540 = mode;
-    D_8009B534 = D_800993C8[D_8009BABC[10] * 2];
-    D_8009B530 = D_800993C4[D_8009BABC[10] * 2];
-    D_80099444++;
+    gHpCameraFrame = 0;
+    gHpCameraRecordIndex = 0;
+    gHpCameraMode = camera_mode;
+    gHpCameraRecords = gHpCameraRecordLists[gHpSelection[10]].records;
+    gHpCameraRecordCount = gHpCameraRecordLists[gHpSelection[10]].count;
+    gHpCameraInitCount++;
 }
 
 // FUNCTION: HP.BIN:0x800866C4
-PACKET *func_800866C4(unsigned long *tag, PACKET *packet,
-                     short first, short second, short third, short fourth,
-                     short fifth, short extra, short x, short y, short active)
+PACKET *HpAppendScorePanel(unsigned long *tag, PACKET *packet,
+                     short first_score, short second_score, short third_score, short fourth_score,
+                     short fifth_score, short extra, short screen_x, short screen_y, short active)
 {
     short values[15];
-    short i;
+    short index;
     DR_TPAGE *page;
 
     unsigned int command;
 
     if (active == 0) {
-        D_8009B548 = 0;
+        gHpScoreAnimationFrame = 0;
     }
-    values[0] = first;
-    values[1] = second;
-    values[2] = third;
-    values[3] = fourth;
-    values[4] = fifth;
-    for (i = 0; i < ((int)(D_8009B548 << 16) >> 16) / 18; i++) {
-        if (i >= 5) break;
-        packet = func_80086A78(tag, packet, i, values[i], (short)x, (short)(y + i * 16));
+    values[0] = first_score;
+    values[1] = second_score;
+    values[2] = third_score;
+    values[3] = fourth_score;
+    values[4] = fifth_score;
+    for (index = 0; index < ((int)(gHpScoreAnimationFrame << 16) >> 16) / 18; index++) {
+        if (index >= 5) break;
+        packet = HpAppendScoreRow(tag, packet, index, values[index], (short)screen_x, (short)(screen_y + index * 16));
     }
-    if ((short)D_8009B548 > 120) {
-        packet = func_80086DD4(tag, packet, extra, (short)(x + 16), (short)(y + 92));
+    if ((short)gHpScoreAnimationFrame > 120) {
+        packet = HpAppendScoreTotal(tag, packet, extra, (short)(screen_x + 16), (short)(screen_y + 92));
     }
-    if (i != 0 && D_80099448 != i) {
-        func_80015B70(27, 128);
-        D_80099448 = i;
+    if (index != 0 && gHpPreviousScoreRow != index) {
+        PlaySample(27, 128);
+        gHpPreviousScoreRow = index;
     }
-    if ((short)D_8009B548 == 120) {
-        func_80015B70(27, 128);
+    if ((short)gHpScoreAnimationFrame == 120) {
+        PlaySample(27, 128);
     }
     page = (DR_TPAGE *)packet;
     packet += sizeof(DR_TPAGE);
@@ -10372,23 +10599,23 @@ PACKET *func_800866C4(unsigned long *tag, PACKET *packet,
     page->code[0] = command;
     ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)page;
-    D_8009B548++;
+    gHpScoreAnimationFrame++;
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x80086A78
-PACKET *func_80086A78(unsigned long *tag, PACKET *packet, short index,
-                     short value, short x, short y)
+PACKET *HpAppendScoreRow(unsigned long *tag, PACKET *packet, short row_index,
+                     short score_value, short screen_x, short screen_y)
 {
-    short u[5], v[5], width[5], height[5];
+    short texture_u[5], texture_v[5], width[5], height[5];
     SPRT *sprite;
     short hundreds;
 
-    u[0] = 0; v[0] = 0; width[0] = 128; height[0] = 12;
-    u[1] = 128; v[1] = 0; width[1] = 64; height[1] = 12;
-    u[2] = 192; v[2] = 0; width[2] = 56; height[2] = 12;
-    u[3] = 0; v[3] = 12; width[3] = 64; height[3] = 12;
-    u[4] = 64; v[4] = 12; width[4] = 104; height[4] = 12;
+    texture_u[0] = 0; texture_v[0] = 0; width[0] = 128; height[0] = 12;
+    texture_u[1] = 128; texture_v[1] = 0; width[1] = 64; height[1] = 12;
+    texture_u[2] = 192; texture_v[2] = 0; width[2] = 56; height[2] = 12;
+    texture_u[3] = 0; texture_v[3] = 12; width[3] = 64; height[3] = 12;
+    texture_u[4] = 64; texture_v[4] = 12; width[4] = 104; height[4] = 12;
     sprite = (SPRT *)packet;
     packet += sizeof(SPRT);
     ((PrimitiveTag *)sprite)->length = 4;
@@ -10397,21 +10624,21 @@ PACKET *func_80086A78(unsigned long *tag, PACKET *packet, short index,
     sprite->g0 = sprite->r0;
     sprite->b0 = sprite->g0;
     sprite->clut = GetClut(768, 466);
-    sprite->u0 = u[(short)index];
-    sprite->v0 = v[(short)index];
-    sprite->x0 = (short)x - 160;
-    sprite->y0 = (short)y - 120;
-    sprite->w = width[(short)index];
-    sprite->h = height[(short)index];
+    sprite->u0 = texture_u[(short)row_index];
+    sprite->v0 = texture_v[(short)row_index];
+    sprite->x0 = (short)screen_x - 160;
+    sprite->y0 = (short)screen_y - 120;
+    sprite->w = width[(short)row_index];
+    sprite->h = height[(short)row_index];
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
-    hundreds = (short)value / 100;
+    hundreds = (short)score_value / 100;
     if (hundreds != 0) {
-        packet = func_800870C0(tag, packet, hundreds, (short)(x + 136), (short)y, 0);
+        packet = HpAppendScoreGlyph(tag, packet, hundreds, (short)(screen_x + 136), (short)screen_y, 0);
     }
-    packet = func_800870C0(tag, packet, (short)((short)((short)value / 10) % 10), (short)(x + 144), (short)y, 0);
-    packet = func_800870C0(tag, packet, 10, (short)(x + 152), (short)y, 0);
-    packet = func_800870C0(tag, packet, (short)((short)value % 10), (short)(x + 160), (short)y, 0);
+    packet = HpAppendScoreGlyph(tag, packet, (short)((short)((short)score_value / 10) % 10), (short)(screen_x + 144), (short)screen_y, 0);
+    packet = HpAppendScoreGlyph(tag, packet, 10, (short)(screen_x + 152), (short)screen_y, 0);
+    packet = HpAppendScoreGlyph(tag, packet, (short)((short)score_value % 10), (short)(screen_x + 160), (short)screen_y, 0);
     sprite = (SPRT *)packet;
     packet += sizeof(SPRT);
     ((PrimitiveTag *)sprite)->length = 4;
@@ -10422,8 +10649,8 @@ PACKET *func_80086A78(unsigned long *tag, PACKET *packet, short index,
     sprite->clut = GetClut(768, 466);
     sprite->u0 = 176;
     sprite->v0 = 40;
-    sprite->x0 = (short)x + 8;
-    sprite->y0 = (short)y - 116;
+    sprite->x0 = (short)screen_x + 8;
+    sprite->y0 = (short)screen_y - 116;
     sprite->w = 24;
     sprite->h = 8;
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
@@ -10432,7 +10659,7 @@ PACKET *func_80086A78(unsigned long *tag, PACKET *packet, short index,
 }
 
 // FUNCTION: HP.BIN:0x80086DD4
-PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, short value, short x, short y)
+PACKET *HpAppendScoreTotal(unsigned long *tag, PACKET *packet, short score_value, short screen_x, short screen_y)
 {
     SPRT *sprite;
     short hundreds;
@@ -10447,19 +10674,19 @@ PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, short value, short x, 
     sprite->clut = GetClut(768, 466);
     sprite->u0 = 208;
     sprite->v0 = 24;
-    sprite->x0 = (short)x - 160;
-    sprite->y0 = (short)y - 120;
+    sprite->x0 = (short)screen_x - 160;
+    sprite->y0 = (short)screen_y - 120;
     sprite->w = 40;
     sprite->h = 12;
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
-    hundreds = (short)value / 100;
+    hundreds = (short)score_value / 100;
     if (hundreds != 0) {
-        packet = func_800870C0(tag, packet, hundreds, (short)(x + 64), (short)(y - 12), 1);
+        packet = HpAppendScoreGlyph(tag, packet, hundreds, (short)(screen_x + 64), (short)(screen_y - 12), 1);
     }
-    packet = func_800870C0(tag, packet, (short)((short)((short)value / 10) % 10), (short)(x + 80), (short)(y - 12), 1);
-    packet = func_800870C0(tag, packet, 10, (short)(x + 96), (short)(y - 12), 1);
-    packet = func_800870C0(tag, packet, (short)((short)value % 10), (short)(x + 112), (short)(y - 12), 1);
+    packet = HpAppendScoreGlyph(tag, packet, (short)((short)((short)score_value / 10) % 10), (short)(screen_x + 80), (short)(screen_y - 12), 1);
+    packet = HpAppendScoreGlyph(tag, packet, 10, (short)(screen_x + 96), (short)(screen_y - 12), 1);
+    packet = HpAppendScoreGlyph(tag, packet, (short)((short)score_value % 10), (short)(screen_x + 112), (short)(screen_y - 12), 1);
     sprite = (SPRT *)packet;
     packet += sizeof(SPRT);
     ((PrimitiveTag *)sprite)->length = 4;
@@ -10470,8 +10697,8 @@ PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, short value, short x, 
     sprite->clut = GetClut(768, 466);
     sprite->u0 = 176;
     sprite->v0 = 24;
-    sprite->x0 = (short)x - 16;
-    sprite->y0 = (short)y - 124;
+    sprite->x0 = (short)screen_x - 16;
+    sprite->y0 = (short)screen_y - 124;
     sprite->w = 32;
     sprite->h = 16;
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
@@ -10480,13 +10707,13 @@ PACKET *func_80086DD4(unsigned long *tag, PACKET *packet, short value, short x, 
 }
 
 // FUNCTION: HP.BIN:0x800870C0
-PACKET *func_800870C0(unsigned long *tag, PACKET *packet, int glyph, int x, int y, int mode)
+PACKET *HpAppendScoreGlyph(unsigned long *tag, PACKET *packet, int glyph, int screen_x, int screen_y, int glyph_style)
 {
-    short u[2], v[2], width[2], height[2];
+    short texture_u[2], texture_v[2], width[2], height[2];
     SPRT *sprite;
 
-    u[0] = 168; v[0] = 12; width[0] = 8; height[0] = 12;
-    u[1] = 0; v[1] = 24; width[1] = 16; height[1] = 24;
+    texture_u[0] = 168; texture_v[0] = 12; width[0] = 8; height[0] = 12;
+    texture_u[1] = 0; texture_v[1] = 24; width[1] = 16; height[1] = 24;
     sprite = (SPRT *)packet;
     packet += sizeof(SPRT);
     ((PrimitiveTag *)sprite)->length = 4;
@@ -10495,103 +10722,103 @@ PACKET *func_800870C0(unsigned long *tag, PACKET *packet, int glyph, int x, int 
     sprite->g0 = sprite->r0;
     sprite->b0 = sprite->g0;
     sprite->clut = GetClut(768, 466);
-    sprite->u0 = u[(short)mode] + (short)glyph * width[(short)mode];
-    sprite->v0 = v[(short)mode];
-    sprite->x0 = x - 160;
-    sprite->y0 = y - 120;
-    sprite->w = width[(short)mode];
-    sprite->h = height[(short)mode];
+    sprite->u0 = texture_u[(short)glyph_style] + (short)glyph * width[(short)glyph_style];
+    sprite->v0 = texture_v[(short)glyph_style];
+    sprite->x0 = screen_x - 160;
+    sprite->y0 = screen_y - 120;
+    sprite->w = width[(short)glyph_style];
+    sprite->h = height[(short)glyph_style];
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
     ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x80087228
-PACKET *func_80087228(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+PACKET *HpAppendMenuTransition(GsOT_TAG *ordering_tag, PACKET *packet, int *animation_counter, int paused)
 {
-    int x = 0;
-    int y = 0;
-    SpriteTexture texture = D_80093090;
-    int frame = *state;
+    int screen_x = 0;
+    int screen_y = 0;
+    SpriteTexture texture = gHpTransitionTexture;
+    int frame = *animation_counter;
     int finished = 0;
 
     if (frame == 0) {
-        func_80017074(17, 1);
+        PlayCdAudioTrack(17, 1);
     }
     if (frame < 0) {
         return packet;
     }
     frame -= 210;
     if (frame == 0) {
-        func_80015B70(15, 200);
+        PlaySample(15, 200);
     }
     if (frame >= 0) {
         if (frame < 9) {
-            x = (9 - frame) * -256 / 10;
-            y = (9 - frame) * -240 / 10;
+            screen_x = (9 - frame) * -256 / 10;
+            screen_y = (9 - frame) * -240 / 10;
         } else {
             frame -= 9;
             if (frame < 3) {
-                y = ((1 - frame) * (1 - frame) - 4) * 2;
-                x = y;
+                screen_y = ((1 - frame) * (1 - frame) - 4) * 2;
+                screen_x = screen_y;
             } else {
                 frame -= 3;
                 if (frame <= 0) {
-                    y = ((-frame) * (-frame) - 1) * 2;
-                    x = y;
+                    screen_y = ((-frame) * (-frame) - 1) * 2;
+                    screen_x = screen_y;
                 } else {
                     finished = 1;
                     paused = 1;
                 }
             }
         }
-        if (frame >= 0 && *state >= 0) {
-            packet = func_800874F4(tag, packet, x, y, -160, -120, -1, D_80047DC0);
-            packet = func_8001DE20(tag, packet, x, y, -160, -120);
+        if (frame >= 0 && *animation_counter >= 0) {
+            packet = HpAppendTransitionTiles(ordering_tag, packet, screen_x, screen_y, -160, -120, -1, gMenuPulsePhase);
+            packet = DrawSpriteGrid(ordering_tag, packet, screen_x, screen_y, -160, -120);
         }
     }
-    if (*state < 15) {
+    if (*animation_counter < 15) {
         int bounce;
-        packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet, 0,
-                              (bounce = 13 - *state, -bounce * bounce - 28),
-                              &texture, (15 - *state) * 368 + 4096, 0);
+        packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0,
+                              (bounce = 13 - *animation_counter, -bounce * bounce - 28),
+                              &texture, (15 - *animation_counter) * 368 + 4096, 0);
     } else {
-        packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet, 0, -32, &texture, 4096, 0);
+        packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0, -32, &texture, 4096, 0);
     }
     if (finished) {
-        *state = -2;
+        *animation_counter = -2;
     } else if (paused == 0) {
-        ++*state;
-        D_80047DC0 += 2;
+        ++*animation_counter;
+        gMenuPulsePhase += 2;
     }
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x800874F4
-PACKET *func_800874F4(GsOT_TAG *tag, PACKET *packet, int x, int y,
-                     int offset_x, int offset_y, int mode, int phase)
+PACKET *HpAppendTransitionTiles(GsOT_TAG *ordering_tag, PACKET *packet, int screen_x, int screen_y,
+                     int offset_x, int offset_y, int tile_mode, int phase)
 {
     int vertical_offset = offset_y;
-    int selection = mode;
+    int selection = tile_mode;
     int animation_phase = phase;
-    HpMenuTextures textures = D_8009309C;
+    HpMenuTextures textures = gHpTransitionTiles;
     int draw_y = 48;
     SpriteTexture *texture = textures.entries;
 
-    SpriteTexture *start = texture;
+    SpriteTexture *start_sprite_texture = texture;
     int draw_x = offset_x + 240;
 
 draw_texture:
     {
         packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                   func_80012950)((unsigned long *)tag, (SPRT *)packet,
-                   draw_x, y + draw_y + vertical_offset, texture, 128);
-        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                   AppendShadedSprite)((unsigned long *)ordering_tag, (SPRT *)packet,
+                   draw_x, screen_y + draw_y + vertical_offset, texture, 128);
+        packet = (PACKET *)AppendTexturePage((unsigned long *)ordering_tag, (DR_TPAGE *)packet,
                                        texture->tpage);
-        if ((int)texture == selection * 10 + (int)start) {
+        if ((int)texture == selection * 10 + (int)start_sprite_texture) {
             int pulse;
             int y_offset;
-            packet = func_8008A778(tag, packet,
+            packet = HpDrawSpacedIcons(ordering_tag, packet,
                                   texture->w / 2 + draw_x,
                                   draw_y + texture->h / 2 + (y_offset = vertical_offset - 8),
                                   texture->w - (pulse = (animation_phase % 16) / 2 - 22));
@@ -10603,62 +10830,62 @@ draw_texture:
             draw_y = next_y + height;
         }
     }
-    if ((int)texture < (int)(start + 3)) {
+    if ((int)texture < (int)(start_sprite_texture + 3)) {
         goto draw_texture;
     }
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x800884D0
-PACKET *func_800884D0(unsigned long *ordering_table, SPRT *sprite,
-                       unsigned int buttons, int *state, int x, int y)
+PACKET *HpDrawHalfpipeMenu(unsigned long *ordering_table, SPRT *sprite,
+                       unsigned int buttons, int *menu_state, int screen_x, int screen_y)
 {
-    SpriteTexture texture = D_800930C8;
-    int selection = state[0];
+    SpriteTexture texture = gHpHalfpipeMenuTexture;
+    int selection = menu_state[0];
     PACKET *packet;
 
     if (buttons != -1 && (buttons & 0x870)) {
-        func_80015B70(18, 128);
+        PlaySample(18, 128);
         selection = -1;
     }
     sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-              func_80012950)(ordering_table, sprite, x + 16, y + 16, &texture, 128);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, texture.tpage);
-    packet = func_800885D8(ordering_table, packet, x, y, state[1], 0);
-    state[0] = selection;
+              AppendShadedSprite)(ordering_table, sprite, screen_x + 16, screen_y + 16, &texture, 128);
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, texture.tpage);
+    packet = HpDrawRecordPanel(ordering_table, packet, screen_x, screen_y, menu_state[1], 0);
+    menu_state[0] = selection;
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x800885D8
-PACKET *func_800885D8(unsigned long *ordering_table, PACKET *packet,
-                      int x, int y, int selection, int phase)
+PACKET *HpDrawRecordPanel(unsigned long *ordering_table, PACKET *packet,
+                      int screen_x, int screen_y, int selection, int phase)
 {
-    HpMenuColors colors = D_800930D4;
+    HpMenuColors colors = gHpRecordMenuColors;
     CVECTOR highlight;
-    HpProgressTextures textures = D_800930DC;
-    int row_y = y + 60;
+    HpProgressTextures textures = gHpRecordProgressTextures;
+    int row_y = screen_y + 60;
     int row;
     unsigned int record_offset;
     int draw_x;
-    int extra = ((unsigned char *)&card_game_progress)[74] != 0;
+    int extra = ((unsigned char *)&(*(struct CardGameProgress *)&gGameState.progress))[74] != 0;
 
     packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-              func_80012950)(ordering_table, (SPRT *)packet, x + 24, row_y,
+              AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 24, row_y,
                              &textures.entries[0], 128);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, textures.entries[0].tpage);
     packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
-              int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
-              (ordering_table, packet, x + 24, row_y, textures.entries[0].w,
+              int, CVECTOR *, unsigned int, unsigned int))DrawBeveledPanel)
+              (ordering_table, packet, screen_x + 24, row_y, textures.entries[0].w,
                textures.entries[0].h, 3, &colors.entries[0], 128, 0);
-    row_y = y + 82;
+    row_y = screen_y + 82;
     row = 0;
-    draw_x = x + 24;
+    draw_x = screen_x + 24;
     do {
         record_offset = row * 12;
-        packet = func_80088A34(ordering_table, packet, draw_x, row_y, row,
-                               (unsigned int *)((int)&card_game_progress + record_offset), selection == row);
-        packet = func_80088F20(ordering_table, packet, x + 60, row_y,
-                               *(unsigned int *)((unsigned char *)&card_game_progress + record_offset), selection == row, 0);
+        packet = HpDrawRecordLabel(ordering_table, packet, draw_x, row_y, row,
+                               (unsigned int *)((int)&(*(struct CardGameProgress *)&gGameState.progress) + record_offset), selection == row);
+        packet = HpDrawRecordValue(ordering_table, packet, screen_x + 60, row_y,
+                               *(unsigned int *)((unsigned char *)&(*(struct CardGameProgress *)&gGameState.progress) + record_offset), selection == row, 0);
         highlight = colors.entries[0];
         if (selection == row) {
             highlight.r += (255 - highlight.r) * phase / 255;
@@ -10666,42 +10893,42 @@ PACKET *func_800885D8(unsigned long *ordering_table, PACKET *packet,
             highlight.b += (255 - highlight.b) * phase / 255;
         }
         packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
-                  int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
+                  int, CVECTOR *, unsigned int, unsigned int))DrawBeveledPanel)
                   (ordering_table, packet, draw_x, row_y, 272, 16, 3, &highlight, 128, 0);
         row_y += 22;
         ++row;
     } while (row < 3);
     row_y += 4;
     packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-              func_80012950)(ordering_table, (SPRT *)packet, x + 24, row_y,
+              AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 24, row_y,
                              &textures.entries[1], 128);
     row = 0;
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, textures.entries[1].tpage);
     packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
-              int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
-              (ordering_table, packet, x + 24, row_y, textures.entries[1].w,
+              int, CVECTOR *, unsigned int, unsigned int))DrawBeveledPanel)
+              (ordering_table, packet, screen_x + 24, row_y, textures.entries[1].w,
                textures.entries[1].h, 3, &colors.entries[1], 128, 0);
     while (row < extra + 1) {
         row_y += 22;
-        packet = func_80088E54(ordering_table, packet, x + 24, row_y,
-                               (unsigned char *)&card_game_progress + 40 + row * 34);
+        packet = HpDrawRecordText(ordering_table, packet, screen_x + 24, row_y,
+                               (unsigned char *)&(*(struct CardGameProgress *)&gGameState.progress) + 40 + row * 34);
         packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
-                  int, CVECTOR *, unsigned int, unsigned int))func_8001DFCC)
-                  (ordering_table, packet, x + 24, row_y, 272, 16, 3, &colors.entries[1], 128, 0);
+                  int, CVECTOR *, unsigned int, unsigned int))DrawBeveledPanel)
+                  (ordering_table, packet, screen_x + 24, row_y, 272, 16, 3, &colors.entries[1], 128, 0);
         ++row;
     }
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x80088A34
-PACKET *func_80088A34(unsigned long *ordering_table, PACKET *packet,
-                     int x, int y, int index, unsigned int *record, int selected)
+PACKET *HpDrawRecordLabel(unsigned long *ordering_table, PACKET *packet,
+                     int screen_x, int screen_y, int label_index, unsigned int *record, int selected)
 {
-    HpMenuTextures labels = D_800930F0;
-    HpStatusIcons icons = D_80093110;
-    HpStatusPages pages = D_8009312C;
-    HpStatusTextures textures = D_8009313C;
-    int i;
+    HpMenuTextures labels = gHpRecordLabels;
+    HpStatusIcons icons = gHpStatusIcons;
+    HpStatusPages pages = gHpStatusPages;
+    HpStatusTextures textures = gHpRecordStatusTextures;
+    int label_part_index;
     unsigned char primitive_length;
     unsigned char primitive_code;
     unsigned short primitive_clut;
@@ -10710,80 +10937,80 @@ PACKET *func_80088A34(unsigned long *ordering_table, PACKET *packet,
     SPRT_16 *sprite;
 
     packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-              func_80012950)(ordering_table, (SPRT *)packet, x, y, &labels.entries[index], 128);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, labels.entries[index].tpage);
-    i = 0;
+              AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x, screen_y, &labels.entries[label_index], 128);
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, labels.entries[label_index].tpage);
+    label_part_index = 0;
     primitive_length = 3;
     primitive_code = 0x7c;
     primitive_clut = 0x73f1;
     shade = 128;
     do {
-        glyph = (((unsigned char *)record) + i)[4] - '0';
+        glyph = (((unsigned char *)record) + label_part_index)[4] - '0';
         sprite = (SPRT_16 *)packet;
         packet += sizeof(SPRT_16);
         ((PrimitiveTag *)sprite)->length = primitive_length;
         sprite->code = primitive_code;
-        sprite->x0 = (short)(x + 96) + i * 16;
-        sprite->y0 = y;
+        sprite->x0 = (short)(screen_x + 96) + label_part_index * 16;
+        sprite->y0 = screen_y;
         sprite->clut = primitive_clut;
         sprite->r0 = sprite->g0 = sprite->b0 = shade;
         sprite->u0 = (glyph % 16) * 16;
         sprite->v0 = (glyph / 16) * 16;
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
-        ++i;
-    } while (i < 4);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 23);
+        ++label_part_index;
+    } while (label_part_index < 4);
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 23);
     packet = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
-              func_80012AE8)(ordering_table, (SPRT_16 *)packet, x + 162, y,
+              AppendSprite16)(ordering_table, (SPRT_16 *)packet, screen_x + 162, screen_y,
                              &icons.entries[((unsigned char *)record)[8]], 128);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
                                    pages.entries[((unsigned char *)record)[8]]);
     if (((unsigned char *)record)[8] < 5) {
         packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                  func_80012950)(ordering_table, (SPRT *)packet, x + 182, y - 3,
+                  AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 182, screen_y - 3,
                                  &textures.entries[((unsigned char *)record)[9]], 128);
-        packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+        packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
                                        textures.entries[((unsigned char *)record)[9]].tpage);
     }
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x80088E54
-PACKET *func_80088E54(unsigned long *ordering_table, PACKET *packet,
-                     int x, int y, unsigned char *record)
+PACKET *HpDrawRecordText(unsigned long *ordering_table, PACKET *packet,
+                     int screen_x, int screen_y, unsigned char *record)
 {
-    HpTextWork work;
+    HpTextWork text_work;
     RECT texture;
     CVECTOR color;
     unsigned char text[40];
-    int i;
+    int pointer_index;
 
-    work.value = (unsigned int)record;
-    texture = D_800931B4;
-    color = D_800931BC;
-    for (i = 0; i < 34; ++i) {
-        text[i] = work.pointer[i];
+    text_work.value = (unsigned int)record;
+    texture = gHpRecordTextTexture;
+    color = gHpRecordTextColor;
+    for (pointer_index = 0; pointer_index < 34; ++pointer_index) {
+        text[pointer_index] = text_work.pointer[pointer_index];
     }
     text[34] = 0;
-    packet = func_80012C30(ordering_table, packet, &texture, 0x733e,
-                           x, y + 2, text, &color, 0);
+    packet = DrawString(ordering_table, packet, &texture, 0x733e,
+                           screen_x, screen_y + 2, text, &color, 0);
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x80088F20
-PACKET *func_80088F20(unsigned long *ordering_table, PACKET *packet,
-                     int x, int y, unsigned int value, int selected, int mode)
+PACKET *HpDrawRecordValue(unsigned long *ordering_table, PACKET *packet,
+                     int screen_x, int screen_y, unsigned int number, int selected, int number_format)
 {
-    SpriteTexture suffix = D_800931C0;
-    SpriteTexture separator = D_800931CC;
-    int phase = (D_80047DC0 + 20) % 32;
-    int draw_x = x + 56;
-    int i;
+    SpriteTexture suffix = gHpRecordValueSuffix;
+    SpriteTexture separator = gHpRecordValueSeparator;
+    int phase = (gMenuPulsePhase + 20) % 32;
+    int draw_x = screen_x + 56;
+    int digit_index;
     SPRT *sprite;
     HpScoreTagWork tag;
 
-    for (i = 2; i >= 0; --i) {
+    for (digit_index = 2; digit_index >= 0; --digit_index) {
         draw_x -= 8;
         sprite = (SPRT *)packet;
         packet += sizeof(SPRT);
@@ -10792,11 +11019,11 @@ PACKET *func_80088F20(unsigned long *ordering_table, PACKET *packet,
         sprite->w = 8;
         sprite->h = 16;
         sprite->x0 = draw_x;
-        sprite->y0 = y;
-        sprite->u0 = suffix.u + i * 8;
+        sprite->y0 = screen_y;
+        sprite->u0 = suffix.u + digit_index * 8;
         sprite->v0 = suffix.v;
         if (selected) {
-            if (mode == 1) {
+            if (number_format == 1) {
                 sprite->g0 = 192;
                 sprite->r0 = sprite->b0 = 192 - phase * 5;
             } else {
@@ -10811,8 +11038,8 @@ PACKET *func_80088F20(unsigned long *ordering_table, PACKET *packet,
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
     }
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 23);
-    i = 0;
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 23);
+    digit_index = 0;
     draw_x -= 2;
     do {
         draw_x -= 8;
@@ -10821,7 +11048,7 @@ PACKET *func_80088F20(unsigned long *ordering_table, PACKET *packet,
         ((PrimitiveTag *)sprite)->length = 4;
         sprite->code = 0x64;
         if (selected) {
-            if (mode == 1) {
+            if (number_format == 1) {
                 sprite->g0 = 192;
                 sprite->r0 = sprite->b0 = 192 - phase * 5;
             } else {
@@ -10832,24 +11059,24 @@ PACKET *func_80088F20(unsigned long *ordering_table, PACKET *packet,
         } else {
             sprite->r0 = sprite->g0 = sprite->b0 = 128;
         }
-        if (i != 1) {
+        if (digit_index != 1) {
             sprite->w = 8;
             sprite->h = 16;
             sprite->v0 = 60;
             sprite->x0 = draw_x;
-            sprite->y0 = y;
+            sprite->y0 = screen_y;
             sprite->clut = 0x733e;
-            sprite->u0 = (unsigned char)(value % 10) * 8 + 80;
+            sprite->u0 = (unsigned char)(number % 10) * 8 + 80;
             tag.value = sprite->tag;
             tag.tag.address = ((PrimitiveTag *)ordering_table)->address;
             sprite->tag = tag.value;
             ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
-            value /= 10;
-            packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 22);
+            number /= 10;
+            packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 22);
 
         } else {
             sprite->x0 = draw_x;
-            sprite->y0 = y + 3;
+            sprite->y0 = screen_y + 3;
             sprite->w = separator.w;
             sprite->h = separator.h;
             sprite->u0 = separator.u;
@@ -10857,18 +11084,18 @@ PACKET *func_80088F20(unsigned long *ordering_table, PACKET *packet,
             sprite->clut = separator.clut;
             ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
             ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
-            packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, separator.tpage);
+            packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, separator.tpage);
         }
-        ++i;
-    } while (value != 0 || i < 3);
+        ++digit_index;
+    } while (number != 0 || digit_index < 3);
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x80089368
-int func_80089368(int character, int board,
-                  unsigned int score, unsigned int best, char *first, char *second)
+int HpUpdateHalfpipeRecords(int character, int board,
+                  unsigned int score, unsigned int best, char *first_text, char *second_text)
 {
-    CardGameProgress *progress = &card_game_progress;
+    CardGameProgress *progress = &(*(struct CardGameProgress *)&gGameState.progress);
     char *strings[2];
     SelectionRecord *resource[2];
     int rank;
@@ -10877,13 +11104,13 @@ int func_80089368(int character, int board,
     int copying;
     unsigned int *name;
     unsigned short *flags;
-    HpRankingRecord *record;
+    HpRankingRecord *ranking_record;
     int result;
 
-    strings[0] = first;
-    strings[1] = second;
-    rank = func_8001DAD4(progress->words, score);
-    if (D_80057F40 < best) {
+    strings[0] = first_text;
+    strings[1] = second_text;
+    rank = FindDescendingRank(progress->words, score);
+    if (gGameState.progress.value < best) {
         row = 0;
         do {
             copying = 1;
@@ -10899,86 +11126,86 @@ int func_80089368(int character, int board,
             } while (index < 34);
             ++row;
         } while (row < 2);
-        D_80047D14 = 1;
+        gSavePending = 1;
     }
     if (rank >= 0) {
-        D_80047D14 = 1;
+        gSavePending = 1;
         row = 2;
         if (rank < 2) {
-            HpRankingRecord *shift = (HpRankingRecord *)progress + 2;
+            HpRankingRecord *ranking_cursor = (HpRankingRecord *)progress + 2;
             do {
-                *shift = shift[-1];
+                *ranking_cursor = ranking_cursor[-1];
                 --row;
-                --shift;
+                --ranking_cursor;
             } while (rank < row);
         }
-        record = (HpRankingRecord *)progress + rank;
-        record->score = score;
-        record->name = 0x40404040;
-        record->character = character;
-        record->board = board;
-        name = &record->name;
-        func_8001E968(D_800931D8, resource, 0);
-        func_80017074(18, 2);
-        func_80015E18(0x20000, 59);
+        ranking_record = (HpRankingRecord *)progress + rank;
+        ranking_record->score = score;
+        ranking_record->name = 0x40404040;
+        ranking_record->character = character;
+        ranking_record->board = board;
+        name = &ranking_record->name;
+        AllocateAndReadDiscFile(gHpNameEntryPath, resource, 0);
+        PlayCdAudioTrack(18, 2);
+        PlaySampleOnVoices(0x20000, 59);
         func_800895BC(resource[0], name, rank);
-        func_8001F378(resource[0]);
+        FreeHeapBlock(resource[0]);
     } else {
-        func_80017074(18, 2);
+        PlayCdAudioTrack(18, 2);
         func_8008836C(-1, 0);
     }
     if (score >= 376) {
-        flags = &D_80057100;
+        flags = &(*(unsigned short *)&gGameState.settings.values[6]);
         if (!(*flags & 0x20)) {
             *flags |= 0x20;
-            D_80047D14 = 1;
+            gSavePending = 1;
         }
     }
-    result = func_8008A054(rank, score, first, second);
-    func_8001728C();
+    result = HpRunHalfpipeResults(rank, score, first_text, second_text);
+    StopCdAudio();
     return result;
 }
 
 // FUNCTION: HP.BIN:0x8008A054
-int func_8008A054(int rank, unsigned int score, char *first, char *second)
+int HpRunHalfpipeResults(int rank, unsigned int score, char *first_text, char *second_text)
 {
     int x = 0;
     int y = 0;
-    RenderBuffer buffers[2];
+    RenderBuffer render_buffers[2];
     unsigned long ordering_tables[2][3];
-    SpriteTexture texture = D_800931EC;
-    HpMenuResults results = D_800931F8;
-    int state;
+    SpriteTexture texture = gHpHalfpipeResultTexture;
+    HpMenuResults results = gHpHalfpipeMenuResults;
+    int menu_state;
     int next_state;
     int timer;
     int next_timer;
     int selection;
     int delta;
-    int buffer;
+    int buffer_index;
     unsigned int buttons;
     unsigned int previous;
-    unsigned int pressed;
+    unsigned int pressed_buttons;
     unsigned int newly_pressed;
-    RenderBuffer *current;
+    RenderBuffer *current_render_buffer;
 
-    func_80012868(buffers, 0x2000);
-    *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
-    *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
-    func_80015B70(15, 200);
-    state = 0;
+    InitializeRenderBuffers(render_buffers, 0x2000);
+    *(unsigned long **)render_buffers[0].unknown_70 = ordering_tables[0];
+    *(unsigned long **)render_buffers[1].unknown_70 = ordering_tables[1];
+    PlaySample(15, 200);
+    menu_state = 0;
     timer = 28;
     selection = 0;
     previous = -1;
-    buffer = D_8004534C;
+    buffer_index = gDisplayBuffer;
     do {
-        next_state = state;
+        next_state = menu_state;
         next_timer = -1;
-        buttons = func_8001B320(0, 0);
-        pressed = previous;
+        buttons = ReadController(0, 0);
+        pressed_buttons = previous;
         previous = buttons;
-        pressed &= previous;
-        newly_pressed = previous ^ pressed;
-        switch (state) {
+        pressed_buttons &= previous;
+        newly_pressed = previous ^ pressed_buttons;
+        switch (menu_state) {
         case 0:
             if (timer < 3) {
                 x = (timer - 2) * (timer - 2) - 4;
@@ -11000,63 +11227,63 @@ int func_8008A054(int rank, unsigned int score, char *first, char *second)
             y = 0;
             x = 0;
             if (newly_pressed & 0x40) {
-                func_80015B70(18, 128);
+                PlaySample(18, 128);
                 next_state = -1;
             } else if ((newly_pressed & 0x1000) && selection > 0) {
-                func_80015B70(17, 128);
+                PlaySample(17, 128);
                 --selection;
             } else if ((newly_pressed & 0x4000) && selection < 2) {
-                func_80015B70(17, 128);
+                PlaySample(17, 128);
                 ++selection;
             }
             break;
         }
-        current = &buffers[buffer];
-        *(PACKET **)current->unknown_78 = current->allocation;
-        ClearOTag(*(unsigned long **)current->unknown_70, 3);
-        if (state == 0) {
-            *(PACKET **)current->unknown_78 = (PACKET *)func_80012950(
-                *(unsigned long **)current->unknown_70, *(SPRT **)current->unknown_78,
+        current_render_buffer = &render_buffers[buffer_index];
+        *(PACKET **)current_render_buffer->unknown_78 = current_render_buffer->allocation;
+        ClearOTag(*(unsigned long **)current_render_buffer->unknown_70, 3);
+        if (menu_state == 0) {
+            *(PACKET **)current_render_buffer->unknown_78 = (PACKET *)AppendShadedSprite(
+                *(unsigned long **)current_render_buffer->unknown_70, *(SPRT **)current_render_buffer->unknown_78,
                 16, 16, &texture, 128);
-            *(PACKET **)current->unknown_78 = (PACKET *)func_80012B6C(
-                *(unsigned long **)current->unknown_70, *(DR_TPAGE **)current->unknown_78, texture.tpage);
-            *(PACKET **)current->unknown_78 = func_800885D8(
-                *(unsigned long **)current->unknown_70, *(PACKET **)current->unknown_78, 0, 0, rank, 0);
+            *(PACKET **)current_render_buffer->unknown_78 = (PACKET *)AppendTexturePage(
+                *(unsigned long **)current_render_buffer->unknown_70, *(DR_TPAGE **)current_render_buffer->unknown_78, texture.tpage);
+            *(PACKET **)current_render_buffer->unknown_78 = HpDrawRecordPanel(
+                *(unsigned long **)current_render_buffer->unknown_70, *(PACKET **)current_render_buffer->unknown_78, 0, 0, rank, 0);
         }
-        *(PACKET **)current->unknown_78 = func_8001DE20(
-            (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 1),
-            *(PACKET **)current->unknown_78, x, y, 0, 0);
-        *(PACKET **)current->unknown_78 = func_8008A470(
-            *(unsigned long **)current->unknown_70 + 2, *(PACKET **)current->unknown_78,
-            x, y, state ? selection : -1, rank, score, first, second);
+        *(PACKET **)current_render_buffer->unknown_78 = DrawSpriteGrid(
+            (GsOT_TAG *)(*(unsigned long **)current_render_buffer->unknown_70 + 1),
+            *(PACKET **)current_render_buffer->unknown_78, x, y, 0, 0);
+        *(PACKET **)current_render_buffer->unknown_78 = HpDrawHalfpipeResults(
+            *(unsigned long **)current_render_buffer->unknown_70 + 2, *(PACKET **)current_render_buffer->unknown_78,
+            x, y, menu_state ? selection : -1, rank, score, first_text, second_text);
         DrawSync(0);
         VSync(0);
-        PutDispEnv(&current->disp);
-        PutDrawEnv(&current->draw);
-        DrawOTag(*(unsigned long **)current->unknown_70);
-        buffer = (buffer + 1) % 2;
+        PutDispEnv(&current_render_buffer->disp);
+        PutDrawEnv(&current_render_buffer->draw);
+        DrawOTag(*(unsigned long **)current_render_buffer->unknown_70);
+        buffer_index = (buffer_index + 1) % 2;
         if (timer >= 0) --timer;
-        state = next_state;
+        menu_state = next_state;
         if (next_timer >= 0) timer = next_timer;
-        ++D_80047DC0;
-    } while (state >= 0);
+        ++gMenuPulsePhase;
+    } while (menu_state >= 0);
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = buffer;
+    FreeHeapBlock(render_buffers[0].allocation);
+    FreeHeapBlock(render_buffers[1].allocation);
+    gDisplayBuffer = buffer_index;
     return results.entries[selection];
 }
 
 // FUNCTION: HP.BIN:0x8008A470
-PACKET *func_8008A470(unsigned long *ordering_table, PACKET *packet,
-                       int x, int y, int selected, int rank, unsigned int score,
-                       char *first, char *second)
+PACKET *HpDrawHalfpipeResults(unsigned long *ordering_table, PACKET *packet,
+                       int screen_x, int screen_y, int selected, int rank, unsigned int score,
+                       char *first_text, char *second_text)
 {
-    HpMenuTextures options = D_80093204;
-    HpMenuTextures labels = D_80093224;
-    HpScoreLabelPositions positions = D_80093244;
+    HpMenuTextures options = gHpHalfpipeOptions;
+    HpMenuTextures labels = gHpHalfpipeResultLabels;
+    HpScoreLabelPositions positions = gHpScoreLabelPositions;
     int label_index = 0;
-    int i;
+    int index;
     SpriteTexture *label = labels.entries;
     SpriteTexture *texture;
     int *position = &positions.entries[0].x;
@@ -11066,60 +11293,60 @@ PACKET *func_8008A470(unsigned long *ordering_table, PACKET *packet,
 draw_label:
     {
         packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
-                 func_80012950)(ordering_table, (SPRT *)packet,
-                               position[0] + x, position[1], label, 128);
-        packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, label->tpage);
+                 AppendShadedSprite)(ordering_table, (SPRT *)packet,
+                               position[0] + screen_x, position[1], label, 128);
+        packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, label->tpage);
         ++label;
         position += 2;
         ++label_index;
     }
     if (label_index < 3) goto draw_label;
-    packet = func_80088F20(ordering_table, packet, x + 144, 128, score, rank == 0, 0);
+    packet = HpDrawRecordValue(ordering_table, packet, screen_x + 144, 128, score, rank == 0, 0);
     draw_y = 48;
-    i = 0;
+    index = 0;
     offset = 0;
     do {
         packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
-                 func_80012950)(ordering_table, (SPRT *)packet,
-                               240, y + draw_y,
+                 AppendShadedSprite)(ordering_table, (SPRT *)packet,
+                               240, screen_y + draw_y,
                                (texture = (SpriteTexture *)((unsigned char *)&options + offset)), 128);
-        packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, texture->tpage);
-        if (i == selected) {
+        packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, texture->tpage);
+        if (index == selected) {
             int pulse;
-            packet = func_8008A778((GsOT_TAG *)ordering_table, packet,
+            packet = HpDrawSpacedIcons((GsOT_TAG *)ordering_table, packet,
                        texture->w / 2 + 240, draw_y + texture->h / 2 - 8,
-                       texture->w - (pulse = ((D_80047DC0 & 15) >> 1) - 22));
+                       texture->w - (pulse = ((gMenuPulsePhase & 15) >> 1) - 22));
         }
-        ++i;
+        ++index;
         do {
             int height = texture->h;
             int next_y = draw_y + 16;
             draw_y = next_y + height;
         } while (0);
         offset += 10;
-    } while (i < 3);
+    } while (index < 3);
     return packet;
 }
 
 // FUNCTION: HP.BIN:0x8008A778
-PACKET *func_8008A778(GsOT_TAG *ordering_table, PACKET *sprite,
-                        int x, int y, int spacing)
+PACKET *HpDrawSpacedIcons(GsOT_TAG *ordering_table, PACKET *sprite,
+                        int screen_x, int screen_y, int spacing)
 {
     HpMarkerTextures textures;
-    int i;
+    int index;
     int shade;
 
-    textures = D_8009325C;
-    i = 0;
+    textures = gHpMarkerTextures;
+    index = 0;
     shade = 0x80;
-    x = x - spacing / 2 - 8;
+    screen_x = screen_x - spacing / 2 - 8;
     do {
         sprite = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, unsigned char))
-                  func_80012AE8)((unsigned long *)ordering_table, (SPRT_16 *)sprite, x, y, &textures.entries[i], shade);
-        x += spacing;
-        i++;
-    } while (i < 2);
-    return (PACKET *)func_80012B6C((unsigned long *)ordering_table, (DR_TPAGE *)sprite, 0x17);
+                  AppendSprite16)((unsigned long *)ordering_table, (SPRT_16 *)sprite, screen_x, screen_y, &textures.entries[index], shade);
+        screen_x += spacing;
+        index++;
+    } while (index < 2);
+    return (PACKET *)AppendTexturePage((unsigned long *)ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
 
 // FUNCTION: HP.BIN:0x8008A864
@@ -11189,27 +11416,27 @@ void func_8008A9A4(unsigned char *source, BpKidHeader *dest, unsigned int source
 }
 
 // FUNCTION: HP.BIN:0x8008ABA8
-unsigned int func_8008ABA8(HpRelativeTableHeader *table)
+unsigned int HpRelocateRelativeTable(HpRelativeTableHeader *relative_table_header)
 {
-    unsigned int *base = (unsigned int *)table;
-    unsigned int count = table->count;
+    unsigned int *base = (unsigned int *)relative_table_header;
+    unsigned int count = relative_table_header->count;
     unsigned int offset;
     unsigned int *source;
     unsigned int **destination;
-    int i;
+    int pointer_index;
 
-    if (table->relocation != 0 && table->relocation < 255) {
-        i = 1;
+    if (relative_table_header->relocation != 0 && relative_table_header->relocation < 255) {
+        pointer_index = 1;
         if (count != 0) {
-            source = (unsigned int *)(table + 1);
-            destination = (unsigned int **)table;
+            source = (unsigned int *)(relative_table_header + 1);
+            destination = (unsigned int **)relative_table_header;
             do {
                 offset = *source++;
-                destination[i] = base + offset;
-                i++;
-            } while (i <= (int)count);
+                destination[pointer_index] = base + offset;
+                pointer_index++;
+            } while (pointer_index <= (int)count);
         }
-        table->relocation = 0;
+        relative_table_header->relocation = 0;
     }
     return count;
 }
@@ -11274,16 +11501,16 @@ void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
 
     PushMatrix();
     geometry = (BpModelObject *)object->tmd;
-    D_8005803C = object->attribute >> 3 & 3;
+    gModelBlendMode = object->attribute >> 3 & 3;
     primitive = (BpPrimitiveHeader *)geometry->primitives;
     remaining = geometry->primitive_count;
-    D_80058040 = object->attribute >> 5 & 1;
+    gModelAttributeBit5 = object->attribute >> 5 & 1;
     vertices = geometry->vertices;
-    D_80058038 = object->attribute >> 6 & 1;
-    D_80058024 = object->attribute >> 8 & 1;
-    D_8005AB58 = object->attribute >> 9 & 7;
+    gModelAttributeBit6 = object->attribute >> 6 & 1;
+    gModelAttributeBit8 = object->attribute >> 8 & 1;
+    gTriangleSubdivisionEnabled = object->attribute >> 9 & 7;
     normals = geometry->normals;
-    D_8005A7A8 = object->attribute >> 30 & 1;
+    gModelAttributeBit30 = object->attribute >> 30 & 1;
     if (remaining != 0) {
         do {
             code = primitive->mode;
@@ -11328,7 +11555,7 @@ void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
                 }
                 __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D" : : : "memory");
                 __asm__ volatile ("swc2 $7, 0(%0)" : : "r" (&depth) : "memory");
-                if (depth < D_8009B85C) goto triangle_done;
+                if (depth < gHpClipNearLimit) goto triangle_done;
                 if (semi != 0) {
                     result = rand() % 60;
                     SetDrawMode(&D_8009B550, 0, 0, GetTPage(0, result == 0, 0, 0), 0);
@@ -11338,7 +11565,7 @@ void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
                 {
                     DVECTOR *screen = (DVECTOR *)scratch;
 
-                    result = func_8008B880(&screen[0], &screen[1], &screen[2]);
+                    result = HpTestTriangleBounds(&screen[0], &screen[1], &screen[2]);
                 }
                 if (flags < 0) goto check_bounds;
                 if (result != -1) goto needs_clip;
@@ -11349,7 +11576,7 @@ void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
                     : : "r" (scratch[0]), "r" (scratch[1]), "r" (scratch[2]) : "memory");
                 __asm__ volatile ("swc2 $24, 0(%1)" : "=r" (gte_scratch) : "r" (&area) : "memory");
                 if (area > 0) {
-                    polygon = (POLY_F3 *)D_80058ACC;
+                    polygon = (POLY_F3 *)gPacketCursor;
                     SetPolyF3(polygon);
                     __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)" : : "r" (normal) : "memory");
                     __asm__ volatile ("lwc2 $6, 0(%0)\n\tnop\n\tnop\n\tcop2 0x108041B" : : "r" (&color) : "memory");
@@ -11361,9 +11588,9 @@ void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
                     depth >>= shift;
                     if (semi) polygon->code |= 2;
                     ((GsOT_TAG *)polygon)->p = ot->org[depth].p;
-                    D_80058ACC += sizeof(POLY_F3);
+                    gPacketCursor += sizeof(POLY_F3);
                     ot->org[depth].p = (u_long)polygon;
-                    if (semi) func_800904FC(&ot->org[depth], &D_8009B550);
+                    if (semi) HpAppendDrawModeCopy(&ot->org[depth], &D_8009B550);
                 }
                 goto triangle_done;
 
@@ -11372,9 +11599,9 @@ void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
                 {
                     DVECTOR *screen = (DVECTOR *)scratch;
 
-                    c0 = func_8008B808(screen[0].vx, screen[0].vy);
-                    c1 = func_8008B808(screen[1].vx, screen[1].vy);
-                    c2 = func_8008B808(screen[2].vx, screen[2].vy);
+                    c0 = HpGetClipCode(screen[0].vx, screen[0].vy);
+                    c1 = HpGetClipCode(screen[1].vx, screen[1].vy);
+                    c2 = HpGetClipCode(screen[2].vx, screen[2].vy);
                 }
                 if (c0 == 0 || c1 == 0) goto needs_clip;
                 horizontal0 = c0 & 3;
@@ -11405,18 +11632,18 @@ void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
                             depth >>= shift;
                             /* Emit a fan anchored at the first clipped vertex. */
                             for (i = 1; i < count - 1; i++) {
-                                polygon = (POLY_F3 *)D_80058ACC;
+                                polygon = (POLY_F3 *)gPacketCursor;
                                 SetPolyF3(polygon);
                                 *(u_long *)&polygon->x0 = *(u_long *)&clipped[i]->sxy;
                                 *(u_long *)&polygon->x1 = *(u_long *)&clipped[i+1]->sxy;
                                 *(u_long *)&polygon->x2 = *(u_long *)&clipped[0]->sxy;
                                 *(u_long *)&polygon->r0 = *(u_long *)&color;
                                 polygon->code = 0x20;
-                                D_80058ACC += sizeof(POLY_F3);
+                                gPacketCursor += sizeof(POLY_F3);
                                 if (semi) polygon->code |= 2;
                                 ((GsOT_TAG *)polygon)->p = ot->org[depth].p;
                                 ot->org[depth].p = (u_long)polygon;
-                                if (semi) func_800904FC(&ot->org[depth], &D_8009B550);
+                                if (semi) HpAppendDrawModeCopy(&ot->org[depth], &D_8009B550);
                             }
                         }
                     }
@@ -11429,106 +11656,106 @@ void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
 
             /* Each handler consumes a batch. Strides are in four-byte headers. */
             case 0x24:
-                D_80058ACC = func_8008E1B4((BpTexturedTriangle *)primitive, vertices, normals,
-                                           D_80058ACC, primitive->count, shift, ot, (BpGT3Scratch *)scratch);
+                gPacketCursor = func_8008E1B4((BpTexturedTriangle *)primitive, vertices, normals,
+                                           gPacketCursor, primitive->count, shift, ot, (BpGT3Scratch *)scratch);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 6;
                 break;
             case 0x34:
-                D_80058ACC = func_8008D6A4((BpGT3Primitive *)primitive, vertices, normals,
-                                           D_80058ACC, primitive->count, shift, ot, (BpGT3Scratch *)scratch);
+                gPacketCursor = func_8008D6A4((BpGT3Primitive *)primitive, vertices, normals,
+                                           gPacketCursor, primitive->count, shift, ot, (BpGT3Scratch *)scratch);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 7;
                 break;
             case 0x30:
-                D_80058ACC = (PACKET *)func_8008D018((BpG3Primitive *)primitive, vertices, normals,
-                                           (POLY_G3 *)D_80058ACC, primitive->count, shift, ot, (BpG3Scratch *)scratch);
+                gPacketCursor = (PACKET *)func_8008D018((BpG3Primitive *)primitive, vertices, normals,
+                                           (POLY_G3 *)gPacketCursor, primitive->count, shift, ot, (BpG3Scratch *)scratch);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 5;
                 break;
             case 0x28:
-                D_80058ACC = GsTMDfastF4L((TMD_P_F4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastF4L((TMD_P_F4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 5;
                 break;
             case 0x2c:
-                D_80058ACC = GsTMDfastTF4L((TMD_P_TF4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastTF4L((TMD_P_TF4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 8;
                 break;
             case 0x38:
-                D_80058ACC = GsTMDfastG4L((TMD_P_G4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastG4L((TMD_P_G4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 6;
                 break;
             case 0x3c:
-                D_80058ACC = GsTMDfastTG4L((TMD_P_TG4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastTG4L((TMD_P_TG4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 9;
                 break;
             case 0x21:
-                D_80058ACC = GsTMDfastNF3((TMD_P_NF3 *)primitive, (VERT *)vertices,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastNF3((TMD_P_NF3 *)primitive, (VERT *)vertices,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 4;
                 break;
             case 0x25:
-                D_80058ACC = func_8008BA2C((TMD_P_TNF3 *)primitive, vertices,
-                                           D_80058ACC, primitive->count, shift, ot, scratch);
+                gPacketCursor = func_8008BA2C((TMD_P_TNF3 *)primitive, vertices,
+                                           gPacketCursor, primitive->count, shift, ot, scratch);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 7;
                 break;
             case 0x31:
-                D_80058ACC = GsTMDfastNG3((TMD_P_NG3 *)primitive, (VERT *)vertices,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastNG3((TMD_P_NG3 *)primitive, (VERT *)vertices,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 6;
                 break;
             case 0x35:
-                D_80058ACC = func_8008C550((TMD_P_TNG3 *)primitive, vertices,
-                                           D_80058ACC, primitive->count, shift, ot, scratch);
+                gPacketCursor = func_8008C550((TMD_P_TNG3 *)primitive, vertices,
+                                           gPacketCursor, primitive->count, shift, ot, scratch);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 9;
                 break;
             case 0x29:
-                D_80058ACC = GsTMDfastNF4((TMD_P_NF4 *)primitive, (VERT *)vertices,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastNF4((TMD_P_NF4 *)primitive, (VERT *)vertices,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 4;
                 break;
             case 0x2d:
-                D_80058ACC = GsTMDfastTNF4((TMD_P_TNF4 *)primitive, (VERT *)vertices,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastTNF4((TMD_P_TNF4 *)primitive, (VERT *)vertices,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 8;
                 break;
             case 0x39:
-                D_80058ACC = GsTMDfastNG4((TMD_P_NG4 *)primitive, (VERT *)vertices,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastNG4((TMD_P_NG4 *)primitive, (VERT *)vertices,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 7;
                 break;
             case 0x3d:
-                D_80058ACC = GsTMDfastTNG4((TMD_P_TNG4 *)primitive, (VERT *)vertices,
-                                           D_80058ACC, primitive->count, shift, ot);
+                gPacketCursor = GsTMDfastTNG4((TMD_P_TNG4 *)primitive, (VERT *)vertices,
+                                           gPacketCursor, primitive->count, shift, ot);
                 batch = *(unsigned short *)primitive;
                 remaining -= batch;
                 primitive += batch * 11;
@@ -11543,38 +11770,38 @@ void func_8008AD34(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
 }
 
 // FUNCTION: HP.BIN:0x8008B808
-short func_8008B808(short x, short y)
+short HpGetClipCode(short x, short y)
 {
-    short result = x < D_8009B884;
+    short clip_code = x < gHpClipLeft;
 
-    if (D_8009B88C < x) {
-        result |= 2;
+    if (gHpClipRight < x) {
+        clip_code |= 2;
     }
-    if (y < D_8009B888) {
-        result |= 4;
+    if (y < gHpClipTop) {
+        clip_code |= 4;
     }
-    if (D_8009B890 < y) {
-        result |= 8;
+    if (gHpClipBottom < y) {
+        clip_code |= 8;
     }
-    return result;
+    return clip_code;
 }
 
 // FUNCTION: HP.BIN:0x8008B880
-int func_8008B880(DVECTOR *first, DVECTOR *second, DVECTOR *third)
+int HpTestTriangleBounds(DVECTOR *first_vertex, DVECTOR *second_vertex, DVECTOR *third_vertex)
 {
     short max_y, max_x, difference;
 
-    max_y = first->vy > second->vy ? first->vy - second->vy : second->vy - first->vy;
-    difference = second->vy > third->vy ? second->vy - third->vy : third->vy - second->vy;
+    max_y = first_vertex->vy > second_vertex->vy ? first_vertex->vy - second_vertex->vy : second_vertex->vy - first_vertex->vy;
+    difference = second_vertex->vy > third_vertex->vy ? second_vertex->vy - third_vertex->vy : third_vertex->vy - second_vertex->vy;
     if (max_y < difference) max_y = difference;
-    difference = third->vy > first->vy ? third->vy - first->vy : first->vy - third->vy;
+    difference = third_vertex->vy > first_vertex->vy ? third_vertex->vy - first_vertex->vy : first_vertex->vy - third_vertex->vy;
     if (max_y < difference) max_y = difference;
     if (max_y < 512) {
 
-        max_x = first->vx > second->vx ? first->vx - second->vx : second->vx - first->vx;
-        difference = second->vx > third->vx ? second->vx - third->vx : third->vx - second->vx;
+        max_x = first_vertex->vx > second_vertex->vx ? first_vertex->vx - second_vertex->vx : second_vertex->vx - first_vertex->vx;
+        difference = second_vertex->vx > third_vertex->vx ? second_vertex->vx - third_vertex->vx : third_vertex->vx - second_vertex->vx;
         if (max_x < difference) max_x = difference;
-        difference = third->vx > first->vx ? third->vx - first->vx : first->vx - third->vx;
+        difference = third_vertex->vx > first_vertex->vx ? third_vertex->vx - first_vertex->vx : first_vertex->vx - third_vertex->vx;
         if (max_x < difference) max_x = difference;
         if (max_x < 1024) return -1;
     }
@@ -11645,11 +11872,11 @@ PACKET *func_8008BA2C(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
             "swc2 $19, 0(%2)"
             : : "r" (&z0), "r" (&z1), "r" (&z2) : "memory");
 
-        if (depth < D_8009B85C)
+        if (depth < gHpClipNearLimit)
             continue;
 
         if (flag >= 0)
-            result = func_8008B880(&((BpGT3Scratch *)scratch)->screen[0],
+            result = HpTestTriangleBounds(&((BpGT3Scratch *)scratch)->screen[0],
                                     &((BpGT3Scratch *)scratch)->screen[1],
                                     &((BpGT3Scratch *)scratch)->screen[2]);
         if (flag >= 0 && result == -1) {
@@ -11667,7 +11894,7 @@ PACKET *func_8008BA2C(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
 
             depth >>= shift;
             tag = &ot->org[depth];
-            if (D_8005AB58) {
+            if (gTriangleSubdivisionEnabled) {
                 /* Save the projections before reusing the workspace. */
                 p0 = ((BpGT3Scratch *)scratch)->screen[0];
                 p1 = ((BpGT3Scratch *)scratch)->screen[1];
@@ -11735,7 +11962,7 @@ PACKET *func_8008BA2C(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
 
         depth >>= shift;
         tag = &ot->org[depth];
-        if (D_8005AB58) {
+        if (gTriangleSubdivisionEnabled) {
             for (i = 1; i < n - 1; i++) {
                 BpSetupTNF3Division(&((BpGT3Scratch *)scratch)->division, face, &color, tag);
                 BP_TNF3_VERTEX(scratch, 0).v = clipped[i]->v;
@@ -11868,9 +12095,9 @@ PACKET *func_8008C550(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
             "swc2 $19, 0(%2)"
             : : "r" (&sz0), "r" (&sz1), "r" (&sz2) : "memory");
 
-        if (otz < D_8009B85C) continue;
+        if (otz < gHpClipNearLimit) continue;
         if (flags >= 0) {
-            result = func_8008B880(&scratch->screen[0], &scratch->screen[1], &scratch->screen[2]);
+            result = HpTestTriangleBounds(&scratch->screen[0], &scratch->screen[1], &scratch->screen[2]);
         }
         if (flags >= 0) {
             if (result == -1) {
@@ -11888,14 +12115,14 @@ PACKET *func_8008C550(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
 
                 otz >>= shift;
                 bucket = ot->org + otz;
-                if (D_8005AB58) {
+                if (gTriangleSubdivisionEnabled) {
                     /* Division reuses the space holding the projected coordinates. */
                     sxy0 = scratch->screen[0];
                     sxy1 = scratch->screen[1];
                     sxy2 = scratch->screen[2];
-                    scratch->division.level = D_8005AB58;
-                    scratch->division.width = D_80058E10;
-                    scratch->division.height = D_80058E18;
+                    scratch->division.level = gTriangleSubdivisionEnabled;
+                    scratch->division.width = gScreenWidth;
+                    scratch->division.height = gScreenHeight;
                     scratch->division.clut = triangle->clut;
                     scratch->division.tpage = triangle->tpage;
                     scratch->division.color = color;
@@ -11972,11 +12199,11 @@ PACKET *func_8008C550(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
 
         otz >>= shift;
         bucket = ot->org + otz;
-        if (D_8005AB58) {
+        if (gTriangleSubdivisionEnabled) {
             for (i = 1; i < n - 1; i++) {
-                scratch->division.level = D_8005AB58;
-                scratch->division.width = D_80058E10;
-                scratch->division.height = D_80058E18;
+                scratch->division.level = gTriangleSubdivisionEnabled;
+                scratch->division.width = gScreenWidth;
+                scratch->division.height = gScreenHeight;
                 scratch->division.clut = triangle->clut;
                 scratch->division.tpage = triangle->tpage;
                 scratch->division.color = color;
@@ -12081,9 +12308,9 @@ POLY_G3 *func_8008D018(BpG3Primitive *primitive, SVECTOR *vertices, SVECTOR *nor
             "swc2 $17, 0(%0)\n\tswc2 $18, 0(%1)\n\tswc2 $19, 0(%2)"
             : : "r"(&z0), "r"(&z1), "r"(&z2) : "memory");
 
-        if (depth >= D_8009B85C) {
+        if (depth >= gHpClipNearLimit) {
             if (flag >= 0) {
-                visible = func_8008B880(&scratch->screen[0], &scratch->screen[1],
+                visible = HpTestTriangleBounds(&scratch->screen[0], &scratch->screen[1],
                                         &scratch->screen[2]);
             }
             if (flag >= 0 && visible == -1) {
@@ -12255,9 +12482,9 @@ PACKET *func_8008D6A4(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *nor
         __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
         __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
 
-        if (depth >= D_8009B85C) {
+        if (depth >= gHpClipNearLimit) {
             if (flag >= 0) {
-                visible = func_8008B880(&screen[0], &screen[1], &screen[2]);
+                visible = HpTestTriangleBounds(&screen[0], &screen[1], &screen[2]);
             }
             if (flag >= 0 && visible == -1) {
                 __asm__ volatile (
@@ -12267,10 +12494,10 @@ PACKET *func_8008D6A4(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *nor
                         "r"(*(long *)&screen[2]));
                 __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
                 if (area > 0) {
-                    if (D_8005AB58) {
-                        div->level = D_8005AB58;
-                        div->width = D_80058E10;
-                        div->height = D_80058E18;
+                    if (gTriangleSubdivisionEnabled) {
+                        div->level = gTriangleSubdivisionEnabled;
+                        div->width = gScreenWidth;
+                        div->height = gScreenHeight;
                         packet = GsTMDdivTG3L((TMD_P_TG3 *)primitive, (VERT *)vertices,
                                               (VERT *)normals, packet, 1, shift, ot,
                                               (DIVPOLYGON3 *)div);
@@ -12349,11 +12576,11 @@ PACKET *func_8008D6A4(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *nor
                         if (area > 0) {
                             depth >>= shift;
                             tag = &ot->org[depth];
-                            if (D_8005AB58) {
+                            if (gTriangleSubdivisionEnabled) {
                                 for (i = 1; i < points - 1; i++) {
-                                    div->level = D_8005AB58;
-                                    div->width = D_80058E10;
-                                    div->height = D_80058E18;
+                                    div->level = gTriangleSubdivisionEnabled;
+                                    div->width = gScreenWidth;
+                                    div->height = gScreenHeight;
                                     div->clut = primitive->clut;
                                     div->tpage = primitive->tpage;
                                     div->color = color;
@@ -12501,9 +12728,9 @@ PACKET *func_8008E1B4(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR 
         __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
         __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
 
-        if (depth >= D_8009B85C) {
+        if (depth >= gHpClipNearLimit) {
             if (flag >= 0) {
-                result = func_8008B880(screen, &screen[1], third);
+                result = HpTestTriangleBounds(screen, &screen[1], third);
             }
             if (flag >= 0 && result == -1) {
                 __asm__ volatile (
@@ -12513,10 +12740,10 @@ PACKET *func_8008E1B4(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR 
                         "r"(*(long *)&screen[2]));
                 __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&facing) : "memory");
                 if (facing > 0) {
-                    if (D_8005AB58) {
-                        div->level = D_8005AB58;
-                        div->width = D_80058E10;
-                        div->height = D_80058E18;
+                    if (gTriangleSubdivisionEnabled) {
+                        div->level = gTriangleSubdivisionEnabled;
+                        div->width = gScreenWidth;
+                        div->height = gScreenHeight;
                         packet = GsTMDdivTF3L((TMD_P_TF3 *)primitive, (VERT *)vertices,
                                               (VERT *)normals, packet, 1, shift, ot,
                                               (DIVPOLYGON3 *)div);
@@ -12579,11 +12806,11 @@ PACKET *func_8008E1B4(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR 
                             __asm__ volatile ("swc2 $22, 0(%0)" : : "r"(&color) : "memory");
                             depth >>= shift;
                             bucket = &ot->org[depth];
-                            if (D_8005AB58) {
+                            if (gTriangleSubdivisionEnabled) {
                                 for (i = 1; i < n - 1; i++) {
-                                    div->level = D_8005AB58;
-                                    div->width = D_80058E10;
-                                    div->height = D_80058E18;
+                                    div->level = gTriangleSubdivisionEnabled;
+                                    div->width = gScreenWidth;
+                                    div->height = gScreenHeight;
                                     div->clut = primitive->clut;
                                     div->tpage = primitive->tpage;
                                     div->color = color;
@@ -12666,45 +12893,45 @@ PACKET *func_8008E1B4(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR 
 }
 
 // FUNCTION: HP.BIN:0x8008EBCC
-void func_8008EBCC(int near_limit, int distance)
+void HpInitializeClipping(int near_limit, int distance)
 {
     long offset_x;
     long offset_y;
     long projection;
 
-    D_8009B85C = near_limit;
-    D_8009BC40 = distance;
+    gHpClipNearLimit = near_limit;
+    gHpClipDistance = distance;
     ReadGeomOffset(&offset_x, &offset_y);
-    D_8009B884 = offset_x - D_80058E10 / 2;
-    D_8009B88C = offset_x + D_80058E10 / 2;
-    D_8009B888 = offset_y - D_80058E18 / 2;
-    D_8009B890 = offset_y + D_80058E18 / 2;
+    gHpClipLeft = offset_x - gScreenWidth / 2;
+    gHpClipRight = offset_x + gScreenWidth / 2;
+    gHpClipTop = offset_y - gScreenHeight / 2;
+    gHpClipBottom = offset_y + gScreenHeight / 2;
     projection = ReadGeomScreen();
-    InitClip(D_8009B560, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
+    InitClip(gHpClipWorkspace, gScreenWidth, gScreenHeight, projection, 0, 0x7FFF);
 }
 
 // FUNCTION: HP.BIN:0x8008EC94
 void func_8008EC94(int near_limit)
 {
-    D_8009B85C = near_limit;
+    gHpClipNearLimit = near_limit;
 }
 
 // FUNCTION: HP.BIN:0x8008ECA4
 void func_8008ECA4(int distance)
 {
-    D_8009BC40 = distance;
+    gHpClipDistance = distance;
 }
 
 // FUNCTION: HP.BIN:0x8008ECB4
-long func_8008ECB4(short x, short z)
+long HpGetPlanarLength(short delta_x, short delta_z)
 {
-    int absolute_x = x;
+    int absolute_x = delta_x;
     int absolute_z;
 
     if (absolute_x < 0) {
         absolute_x = -absolute_x;
     }
-    absolute_z = z;
+    absolute_z = delta_z;
     if (absolute_z < 0) {
         absolute_z = -absolute_z;
     }
@@ -12712,9 +12939,9 @@ long func_8008ECB4(short x, short z)
 }
 
 // FUNCTION: HP.BIN:0x8008ED0C
-int func_8008ED0C(short x, short z)
+int HpGetFixedPlanarLength(short delta_x, short delta_z)
 {
-    int absolute_x = x;
+    int absolute_x = delta_x;
     int absolute_z;
     int x_squared;
     int z_squared;
@@ -12723,7 +12950,7 @@ int func_8008ED0C(short x, short z)
     if (absolute_x < 0) {
         absolute_x = -absolute_x;
     }
-    absolute_z = z;
+    absolute_z = delta_z;
     if (absolute_z < 0) {
         absolute_z = -absolute_z;
     }
@@ -12735,62 +12962,62 @@ int func_8008ED0C(short x, short z)
 }
 
 // FUNCTION: HP.BIN:0x8008F4A4
-int func_8008F4A4(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
-                  int x, int y, int advance_x, int advance_y, int wrap)
+int HpAppendSpriteGlyphs(GsOT_TAG *ordering_tag, SPRT *sprite, unsigned char *text,
+                  int screen_x, int screen_y, int advance_x, int advance_y, int wrap)
 {
-    int count = 0;
+    int glyph_count = 0;
     unsigned char saved_u;
     unsigned char saved_v;
     short column;
     short row;
-    unsigned char *cursor;
+    unsigned char *packet_cursor;
 
-    sprite->x0 = x;
-    sprite->y0 = y;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
     if (*text != 0) {
-        cursor = text;
+        packet_cursor = text;
         do {
-            column = *cursor & 15;
-            row = ((unsigned int)*cursor >> 4) - 2;
+            column = *packet_cursor & 15;
+            row = ((unsigned int)*packet_cursor >> 4) - 2;
             saved_u = sprite->u0;
             saved_v = sprite->v0;
             sprite->u0 = saved_u + sprite->w * column;
             sprite->v0 = sprite->v0 + sprite->h * row;
-            func_80090478(tag, sprite);
+            HpAppendSpriteCopy(ordering_tag, sprite);
             sprite->x0 += advance_x;
             sprite->u0 = saved_u;
             sprite->v0 = saved_v;
-            if (wrap && (D_80058E10 >> 1) <= sprite->x0) {
-                sprite->x0 = x;
+            if (wrap && (gScreenWidth >> 1) <= sprite->x0) {
+                sprite->x0 = screen_x;
                 sprite->y0 += advance_y;
-                if (sprite->y0 >= (D_80058E18 >> 1)) {
-                    sprite->y0 = -(D_80058E18 >> 1);
+                if (sprite->y0 >= (gScreenHeight >> 1)) {
+                    sprite->y0 = -(gScreenHeight >> 1);
                 }
             }
-            cursor++;
-            count++;
-        } while (*cursor != 0);
+            packet_cursor++;
+            glyph_count++;
+        } while (*packet_cursor != 0);
     }
-    return count;
+    return glyph_count;
 }
 
 // FUNCTION: HP.BIN:0x8008F614
-void func_8008F614(GsOT_TAG *tag, int font, char *text, int x, int y, int mode)
+void HpDrawTextAt(GsOT_TAG *ordering_tag, int font, char *text, int screen_x, int screen_y, int wrap)
 {
-    SPRT *sprite = &((HpHudFontInit *)D_8009B898)[font].sprite;
-    DR_MODE *draw_mode = &((HpHudFontInit *)D_8009B898)[font].mode;
-    int width = D_8009B898[font].width;
-    int height = D_8009B898[font].height;
+    SPRT *sprite = &((HpHudFontInit *)gHpFonts)[font].sprite;
+    DR_MODE *draw_mode = &((HpHudFontInit *)gHpFonts)[font].mode;
+    int width = gHpFonts[font].width;
+    int height = gHpFonts[font].height;
 
-    func_8008F4A4(tag, sprite, (unsigned char *)text, x, y,
-                  width, height, mode);
-    func_800904FC(tag, draw_mode);
+    HpAppendSpriteGlyphs(ordering_tag, sprite, (unsigned char *)text, screen_x, screen_y,
+                  width, height, wrap);
+    HpAppendDrawModeCopy(ordering_tag, draw_mode);
 }
 
 // FUNCTION: HP.BIN:0x8008F9A0
 void func_8008F9A0(int font, unsigned char red, unsigned char green, unsigned char blue)
 {
-    HpHudFontInit *base = D_8009B898;
+    HpHudFontInit *base = gHpFonts;
     HpHudFontInit *entry;
 
     entry = &base[font];
@@ -12800,10 +13027,10 @@ void func_8008F9A0(int font, unsigned char red, unsigned char green, unsigned ch
 }
 
 // FUNCTION: HP.BIN:0x8008F9D0
-void func_8008F9D0(int font, int translucent, unsigned char red,
+void HpSetFontStyle(int font, int translucent, unsigned char red,
                    unsigned char green, unsigned char blue)
 {
-    HpHudFontInit *fonts = (HpHudFontInit *)D_8009B898;
+    HpHudFontInit *fonts = (HpHudFontInit *)gHpFonts;
     SPRT *sprite;
     unsigned char code;
 
@@ -12822,85 +13049,85 @@ void func_8008F9D0(int font, int translucent, unsigned char red,
 // FUNCTION: HP.BIN:0x8008FA24
 void func_8008FA24(int *input, int *output)
 {
-    if (D_8009B868.vx != D_8009BAF8.vx ||
-        D_8009B868.vy != D_8009BAF8.vy ||
-        D_8009B868.vz != D_8009BAF8.vz) {
-        D_8009BC20 = D_80058E20;
-        D_8009B868.vx = -D_8009BAF8.vx;
-        D_8009B868.vy = -D_8009BAF8.vy;
-        D_8009B868.vz = -D_8009BAF8.vz;
-        RotMatrix(&D_8009B868, &D_8009BC20);
-        D_8009B868 = D_8009BAF8;
+    if (gHpCachedRotation.vx != gHpRotation.vx ||
+        gHpCachedRotation.vy != gHpRotation.vy ||
+        gHpCachedRotation.vz != gHpRotation.vz) {
+        gHpInverseRotationMatrix = gIdentityMatrix;
+        gHpCachedRotation.vx = -gHpRotation.vx;
+        gHpCachedRotation.vy = -gHpRotation.vy;
+        gHpCachedRotation.vz = -gHpRotation.vz;
+        RotMatrix(&gHpCachedRotation, &gHpInverseRotationMatrix);
+        gHpCachedRotation = gHpRotation;
     }
     PushMatrix();
-    ApplyMatrixLV(&D_8009BC20, (VECTOR *)input, (VECTOR *)output);
+    ApplyMatrixLV(&gHpInverseRotationMatrix, (VECTOR *)input, (VECTOR *)output);
     PopMatrix();
 }
 
 // FUNCTION: HP.BIN:0x8008FB94
 void func_8008FB94(SVECTOR *input, SVECTOR *output)
 {
-    if (D_8009B868.vx != D_8009BAF8.vx ||
-        D_8009B868.vy != D_8009BAF8.vy ||
-        D_8009B868.vz != D_8009BAF8.vz) {
-        D_8009BC20 = D_80058E20;
-        D_8009B868.vx = -D_8009BAF8.vx;
-        D_8009B868.vy = -D_8009BAF8.vy;
-        D_8009B868.vz = -D_8009BAF8.vz;
-        RotMatrix(&D_8009B868, &D_8009BC20);
-        D_8009B868 = D_8009BAF8;
+    if (gHpCachedRotation.vx != gHpRotation.vx ||
+        gHpCachedRotation.vy != gHpRotation.vy ||
+        gHpCachedRotation.vz != gHpRotation.vz) {
+        gHpInverseRotationMatrix = gIdentityMatrix;
+        gHpCachedRotation.vx = -gHpRotation.vx;
+        gHpCachedRotation.vy = -gHpRotation.vy;
+        gHpCachedRotation.vz = -gHpRotation.vz;
+        RotMatrix(&gHpCachedRotation, &gHpInverseRotationMatrix);
+        gHpCachedRotation = gHpRotation;
     }
     PushMatrix();
-    ApplyMatrixSV(&D_8009BC20, input, output);
+    ApplyMatrixSV(&gHpInverseRotationMatrix, input, output);
     PopMatrix();
 }
 
 // FUNCTION: HP.BIN:0x8008FD04
-void func_8008FD04(SVECTOR *input, SVECTOR *output)
+void HpRotateShortVector(SVECTOR *input_vector, SVECTOR *output_vector)
 {
-    if (D_8009B868.vx != D_8009BAF8.vx ||
-        D_8009B868.vy != D_8009BAF8.vy ||
-        D_8009B868.vz != D_8009BAF8.vz) {
-        D_8009B868 = D_8009BAF8;
-        D_8009BAD0 = D_80058E20;
-        RotMatrix(&D_8009BAF8, &D_8009BAD0);
+    if (gHpCachedRotation.vx != gHpRotation.vx ||
+        gHpCachedRotation.vy != gHpRotation.vy ||
+        gHpCachedRotation.vz != gHpRotation.vz) {
+        gHpCachedRotation = gHpRotation;
+        gHpRotationMatrix = gIdentityMatrix;
+        RotMatrix(&gHpRotation, &gHpRotationMatrix);
     }
     PushMatrix();
-    ApplyMatrixSV(&D_8009BAD0, input, output);
+    ApplyMatrixSV(&gHpRotationMatrix, input_vector, output_vector);
     PopMatrix();
 }
 
 // FUNCTION: HP.BIN:0x8008FE2C
-void func_8008FE2C(SVECTOR *rotation)
+void HpSetRotationAngles(SVECTOR *rotation)
 {
-    D_8009BAF8.vx = 0;
-    D_8009BAF8.vy = 0;
-    D_8009BAF8.vz = 0;
-    D_8009B868 = D_8009BAF8;
-    D_8009BAD0 = D_80058E20;
-    D_8009BC20 = D_80058E20;
-    D_8009BAF8 = *rotation;
-    D_8009BAF8.vx = (D_8009BAF8.vx << 20) >> 20;
-    D_8009BAF8.vy = (D_8009BAF8.vy << 20) >> 20;
-    D_8009BAF8.vz = (D_8009BAF8.vz << 20) >> 20;
+    gHpRotation.vx = 0;
+    gHpRotation.vy = 0;
+    gHpRotation.vz = 0;
+    gHpCachedRotation = gHpRotation;
+    gHpRotationMatrix = gIdentityMatrix;
+    gHpInverseRotationMatrix = gIdentityMatrix;
+    gHpRotation = *rotation;
+    gHpRotation.vx = (gHpRotation.vx << 20) >> 20;
+    gHpRotation.vy = (gHpRotation.vy << 20) >> 20;
+    gHpRotation.vz = (gHpRotation.vz << 20) >> 20;
 }
 
 // FUNCTION: HP.BIN:0x80090478
-void func_80090478(GsOT_TAG *tag, SPRT *sprite)
+void HpAppendSpriteCopy(GsOT_TAG *ordering_tag, SPRT *sprite)
 {
-    *(SPRT *)D_80058ACC = *sprite;
-    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-    tag->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(SPRT);
+    *(SPRT *)gPacketCursor = *sprite;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_tag->p;
+    ordering_tag->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(SPRT);
 }
 
 // FUNCTION: HP.BIN:0x800904FC
-void func_800904FC(GsOT_TAG *tag, DR_MODE *mode)
+void HpAppendDrawModeCopy(GsOT_TAG *ordering_tag, DR_MODE *draw_mode)
 {
-    *(DR_MODE *)D_80058ACC = *mode;
-    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-    tag->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(DR_MODE);
+    *(DR_MODE *)gPacketCursor = *draw_mode;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_tag->p;
+    ordering_tag->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(DR_MODE);
 }
 
 // FUNCTION: HP.BIN:0x8009056C
@@ -12955,34 +13182,34 @@ void func_8009056C(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
 }
 
 // FUNCTION: HP.BIN:0x8009072C
-void func_8009072C(BpAnimationState *state, GsDOBJ3 *objects,
+void HpInitializeAnimationObjects(BpAnimationState *animation_state, GsDOBJ3 *objects,
                    GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
                    int object_count, unsigned long *pmd)
 {
-    GsDOBJ3 *object;
-    int i;
+    GsDOBJ3 *model_object;
+    int object_index;
 
-    i = 0;
-    state->active_count = 0;
-    state->objects = objects;
-    state->object_count = object_count;
-    object = objects;
-    for (; i < object_count; i++) {
-        object->attribute = 0x80000000;
-        object->coord2 = coordinates;
+    object_index = 0;
+    animation_state->active_count = 0;
+    animation_state->objects = objects;
+    animation_state->object_count = object_count;
+    model_object = objects;
+    for (; object_index < object_count; object_index++) {
+        model_object->attribute = 0x80000000;
+        model_object->coord2 = coordinates;
         coordinates->param = parameters;
-        object->pmd = 0;
-        object->base = 0;
-        object->sv = 0;
-        object->id = -1;
-        object++;
+        model_object->pmd = 0;
+        model_object->base = 0;
+        model_object->sv = 0;
+        model_object->id = -1;
+        model_object++;
         coordinates++;
         parameters++;
     }
     GsLinkObject3((unsigned long)pmd, objects);
-    for (i = 0; i < object_count; i++) {
-        if (objects[i].pmd != 0) {
-            func_80090038(&objects[i]);
+    for (object_index = 0; object_index < object_count; object_index++) {
+        if (objects[object_index].pmd != 0) {
+            func_80090038(&objects[object_index]);
         }
     }
 }
@@ -13006,37 +13233,37 @@ void func_800907F8(int *first_words, int *second_words, int *third_words)
 }
 
 // FUNCTION: HP.BIN:0x800908A0
-BpAnimationFrame *func_800908A0(unsigned int frame_index, BpAnimationFrame *frame,
-                                BpAnimationState *state, const int *coordinate_indices,
-                                unsigned long *pmd, int mode)
+BpAnimationFrame *HpApplyAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *animation_state, const int *coordinate_indices,
+                                unsigned long *pmd, int animation_mode)
 {
-    unsigned int count = frame->command_count;
-    unsigned int i;
+    unsigned int command_count = frame->command_count;
+    unsigned int command_index;
 
     if (frame->start <= frame_index) {
         frame++;
-        for (i = 0; i < count; i++) {
-            frame = func_80090944(frame, state, coordinate_indices, pmd, mode);
+        for (command_index = 0; command_index < command_count; command_index++) {
+            frame = func_80090944(frame, animation_state, coordinate_indices, pmd, animation_mode);
         }
     }
     return frame;
 }
 
 // FUNCTION: HP.BIN:0x80090F2C
-GsDOBJ3 *func_80090F2C(BpAnimationState *state, unsigned long id)
+GsDOBJ3 *HpFindActiveObject(BpAnimationState *animation_state, unsigned long object_id)
 {
-    GsDOBJ3 *object = state->objects;
-    int index;
+    GsDOBJ3 *model_object = animation_state->objects;
+    int object_index;
 
-    for (index = 0; index < state->active_count; index++, object++) {
-        if (id == object->id) {
+    for (object_index = 0; object_index < animation_state->active_count; object_index++, model_object++) {
+        if (object_id == model_object->id) {
             break;
         }
     }
-    if (index == state->active_count) {
-        object = 0;
+    if (object_index == animation_state->active_count) {
+        model_object = 0;
     }
-    return object;
+    return model_object;
 }
 
 // FUNCTION: HP.BIN:0x80090F84
@@ -13065,128 +13292,128 @@ GsDOBJ3 *func_80090F84(BpAnimationState *state, unsigned long id, const unsigned
 }
 
 // FUNCTION: HP.BIN:0x80091034
-GsDOBJ3 *func_80091034(BpAnimationState *state, unsigned long id)
+GsDOBJ3 *HpActivateAnimationObject(BpAnimationState *animation_state, unsigned long object_id)
 {
-    GsDOBJ3 *object = state->objects;
-    int index;
-    int count;
+    GsDOBJ3 *model_object = animation_state->objects;
+    int object_index;
+    int object_count;
 
-    for (index = 0; index < state->active_count; index++, object++) {
-        if (object->id == -1 || object->id == id) {
+    for (object_index = 0; object_index < animation_state->active_count; object_index++, model_object++) {
+        if (model_object->id == -1 || model_object->id == object_id) {
             break;
         }
     }
-    if (index >= state->object_count) {
-        object = 0;
+    if (object_index >= animation_state->object_count) {
+        model_object = 0;
         goto done;
     }
-    if (object->id == -1) {
-        count = state->active_count;
-        if (index >= count) {
-            state->active_count = count + 1;
-            object = &state->objects[count];
+    if (model_object->id == -1) {
+        object_count = animation_state->active_count;
+        if (object_index >= object_count) {
+            animation_state->active_count = object_count + 1;
+            model_object = &animation_state->objects[object_count];
         }
-        object->id = id;
-        object->attribute = 0;
-        GsInitCoordinate2(0, object->coord2);
+        model_object->id = object_id;
+        model_object->attribute = 0;
+        GsInitCoordinate2(0, model_object->coord2);
     }
 done:
-    return object;
+    return model_object;
 }
 
 // FUNCTION: HP.BIN:0x80091100
-GsDOBJ3 *func_80091100(BpAnimationState *state, unsigned long id)
+GsDOBJ3 *HpRemoveAnimationObject(BpAnimationState *animation_state, unsigned long object_id)
 {
-    GsDOBJ3 *object = state->objects;
-    int index;
+    GsDOBJ3 *model_object = animation_state->objects;
+    int object_index;
 
-    for (index = 0; index < state->active_count; index++, object++) {
-        if (object->id == id) {
+    for (object_index = 0; object_index < animation_state->active_count; object_index++, model_object++) {
+        if (model_object->id == object_id) {
             break;
         }
     }
-    if (index < state->active_count) {
-        object->id = -1;
-        if (index == state->active_count - 1) {
+    if (object_index < animation_state->active_count) {
+        model_object->id = -1;
+        if (object_index == animation_state->active_count - 1) {
             do {
-                state->active_count--;
-                object--;
-            } while (object->id == -1);
+                animation_state->active_count--;
+                model_object--;
+            } while (model_object->id == -1);
         }
-        return object;
+        return model_object;
     }
     return 0;
 }
 
 // FUNCTION: HP.BIN:0x8009119C
-void func_8009119C(BpAnimationState *state, const int *indices,
+void HpSwapAnimationObjects(BpAnimationState *animation_state, const int *indices,
                    unsigned long source_id, int target_index)
 {
-    int count = (int)state->objects->pmd[3];
-    int index;
+    int object_count = (int)animation_state->objects->pmd[3];
+    int object_index;
     int source_index;
-    GsDOBJ3 *source;
-    GsDOBJ3 *target;
-    GsDOBJ3 saved;
+    GsDOBJ3 *source_model_object;
+    GsDOBJ3 *target_model_object;
+    GsDOBJ3 saved_model_object;
 
-    for (index = 0; index < count; index++, indices++) {
+    for (object_index = 0; object_index < object_count; object_index++, indices++) {
         if (target_index == *indices) {
             break;
         }
     }
-    if (index < count) {
-        target = &state->objects[index];
-        source = state->objects;
-        for (source_index = 0; source_index < state->active_count;
-             source_index++, source++) {
-            if (source_id == source->id) {
+    if (object_index < object_count) {
+        target_model_object = &animation_state->objects[object_index];
+        source_model_object = animation_state->objects;
+        for (source_index = 0; source_index < animation_state->active_count;
+             source_index++, source_model_object++) {
+            if (source_id == source_model_object->id) {
                 break;
             }
         }
-        if (source_index == state->active_count) {
-            source = 0;
+        if (source_index == animation_state->active_count) {
+            source_model_object = 0;
         }
-        saved = *target;
-        target->attribute = source->attribute;
-        target->coord2 = source->coord2;
-        target->id = source->id;
-        source->attribute = saved.attribute;
-        source->coord2 = saved.coord2;
-        source->id = saved.id;
+        saved_model_object = *target_model_object;
+        target_model_object->attribute = source_model_object->attribute;
+        target_model_object->coord2 = source_model_object->coord2;
+        target_model_object->id = source_model_object->id;
+        source_model_object->attribute = saved_model_object.attribute;
+        source_model_object->coord2 = saved_model_object.coord2;
+        source_model_object->id = saved_model_object.id;
     }
 }
 
 // FUNCTION: HP.BIN:0x800912C8
-int func_800912C8(unsigned int *entry)
+int HpRelocatePointerTable(unsigned int *entry)
 {
-    int result = 0;
+    int relocation_status = 0;
     unsigned int base = (unsigned int)entry;
-    BpRelocationHeader *header = (BpRelocationHeader *)entry;
-    int count = header->count;
+    BpRelocationHeader *relocation_header = (BpRelocationHeader *)entry;
+    int pointer_count = relocation_header->count;
 
-    if (header->type == 2) {
+    if (relocation_header->type == 2) {
         entry += 2;
-        for (; count != 0; count--, entry++) {
+        for (; pointer_count != 0; pointer_count--, entry++) {
             *entry = base + *entry;
         }
-        result = -1;
-        header->type = -header->type;
+        relocation_status = -1;
+        relocation_header->type = -relocation_header->type;
     }
-    return result;
+    return relocation_status;
 }
 
 // FUNCTION: HP.BIN:0x8009131C
-BpAnimationFrame *func_8009131C(unsigned int frame_index, BpAnimationFrame *frame,
-                                BpAnimationState *state, const int *coordinate_indices,
-                                unsigned long *pmd, int mode)
+BpAnimationFrame *HpApplyAlternateAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *animation_state, const int *coordinate_indices,
+                                unsigned long *pmd, int animation_mode)
 {
-    unsigned int count = frame->command_count;
-    unsigned int i;
+    unsigned int command_count = frame->command_count;
+    unsigned int command_index;
 
     if (frame->start <= frame_index) {
         frame++;
-        for (i = 0; i < count; i++) {
-            frame = func_800913C0(frame, state, coordinate_indices, pmd, mode);
+        for (command_index = 0; command_index < command_count; command_index++) {
+            frame = func_800913C0(frame, animation_state, coordinate_indices, pmd, animation_mode);
         }
     }
     return frame;
@@ -13208,46 +13435,46 @@ void func_8005AF44(int course, int enabled, int flag, int state, int flags)
     BpMenuEntry *entry;
 
     D_80099488 = 0;
-    func_8005B84C(0, 0);
+    HpUpdateRunAccumulator(0, 0);
     D_8009948C = 0;
-    func_8005B8EC(2);
+    HpSetRunMode(2);
     i = 0;
-    D_8009336C = 0;
+    gHpScratchOffset = 0;
     do {
-        ot = &D_8009A724[i * 2];
+        ot = &gHpOrderingTables[i * 2];
         offset = i * 8;
-        func_800631F0(ot, *(GsOT_TAG **)((unsigned char *)&D_8009A74C + offset), 11);
-        func_800631F0(&D_8009A724[i * 2 + 1], *(GsOT_TAG **)((unsigned char *)&D_8009A750 + offset), 11);
+        HpInitializeOrderingTable(ot, *(GsOT_TAG **)((unsigned char *)&gHpFirstOrderingTableTags + offset), 11);
+        HpInitializeOrderingTable(&gHpOrderingTables[i * 2 + 1], *(GsOT_TAG **)((unsigned char *)&gHpSecondOrderingTableTags + offset), 11);
         i++;
     } while (i < 1);
-    func_8005BABC(0);
+    HpConfigureViewports(0);
     for (i = 0; i < 1; i++) {
         selector = 0;
         if (i != 0) {
             selector = i != 2;
         }
-        config = (BpInputEntry *)D_8009BABC + selector;
+        config = (BpInputEntry *)gHpSelection + selector;
         character = config->value;
         tuning = config->mode;
         option = -1;
         if (i != 0) {
             character = ~character;
         }
-        func_80063700(&D_8009949C[i], i, character, tuning, option,
+        HpConfigureRider(&D_8009949C[i], i, character, tuning, option,
                       (unsigned char *)&D_8009949C[i] + 0x80,
                       (unsigned char *)&D_8009949C[i] + 0x380,
                       (unsigned char *)&D_8009949C[i] + 0xd80);
         if (i == 0) {
-            D_800994F7 = 0x80;
+            D_8009949C[0].unknown_5b = 0x80;
         }
     }
     i = 0;
     loop_enabled = enabled;
-    D_80099498 = D_80099494;
+    D_80099498 = gHpPlayerCompanion;
     do {
-        func_80063C48((HpRideResource *)(&D_8009B878)[i], (&D_80099494)[i],
+        func_80063C48((HpRideResource *)(&gHpPlayers)[i], (&gHpPlayerCompanion)[i],
                       loop_enabled, 0x31, 0, flags);
-        func_8005F200((HpRideResource *)(&D_8009B878)[i], (HpStartRecord *)&D_8009949C[i], 0, 0);
+        HpInitializeRiderState((HpRideResource *)(&gHpPlayers)[i], (HpStartRecord *)&D_8009949C[i], 0, 0);
         i++;
     } while (i < 1);
 
@@ -13262,30 +13489,30 @@ void func_8005AF44(int course, int enabled, int flag, int state, int flags)
     D_8009A778 = -1;
     D_8009BAF0 = 0;
 
-    ((unsigned char *)&D_8009A780.tag)[3] = 3;
-    D_8009A780.code = 0x60;
-    D_8009A780.r0 = 0;
-    D_8009A780.g0 = 0;
-    D_8009A780.b0 = 0;
-    D_8009A780.code |= 2;
-    D_8009A780.x0 = -D_80058E10 / 2;
-    D_8009A780.y0 = -D_80058E18 / 2;
-    D_8009A780.w = D_80058E10;
-    D_8009A780.h = D_80058E18;
-    SetDrawMode(&D_8009A7A0, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    D_8009BAB8 = 0;
+    ((unsigned char *)&gHpAdditiveFadeTile.tag)[3] = 3;
+    gHpAdditiveFadeTile.code = 0x60;
+    gHpAdditiveFadeTile.r0 = 0;
+    gHpAdditiveFadeTile.g0 = 0;
+    gHpAdditiveFadeTile.b0 = 0;
+    gHpAdditiveFadeTile.code |= 2;
+    gHpAdditiveFadeTile.x0 = -gScreenWidth / 2;
+    gHpAdditiveFadeTile.y0 = -gScreenHeight / 2;
+    gHpAdditiveFadeTile.w = gScreenWidth;
+    gHpAdditiveFadeTile.h = gScreenHeight;
+    SetDrawMode(&gHpAdditiveDrawMode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    gHpSubtractiveIntensity = 0;
 
-    ((unsigned char *)&D_8009A790.tag)[3] = 3;
-    D_8009A790.code = 0x60;
-    D_8009A790.r0 = 0;
-    D_8009A790.g0 = 0;
-    D_8009A790.b0 = 0;
-    D_8009A790.code |= 2;
-    D_8009A790.x0 = -D_80058E10 / 2;
-    D_8009A790.y0 = -D_80058E18 / 2;
-    D_8009A790.w = D_80058E10;
-    D_8009A790.h = D_80058E18;
-    SetDrawMode(&D_8009A7AC, 0, 0, GetTPage(0, 2, 0, 0), 0);
+    ((unsigned char *)&gHpSubtractiveFadeTile.tag)[3] = 3;
+    gHpSubtractiveFadeTile.code = 0x60;
+    gHpSubtractiveFadeTile.r0 = 0;
+    gHpSubtractiveFadeTile.g0 = 0;
+    gHpSubtractiveFadeTile.b0 = 0;
+    gHpSubtractiveFadeTile.code |= 2;
+    gHpSubtractiveFadeTile.x0 = -gScreenWidth / 2;
+    gHpSubtractiveFadeTile.y0 = -gScreenHeight / 2;
+    gHpSubtractiveFadeTile.w = gScreenWidth;
+    gHpSubtractiveFadeTile.h = gScreenHeight;
+    SetDrawMode(&gHpSubtractiveDrawMode, 0, 0, GetTPage(0, 2, 0, 0), 0);
 
     for (i = 5; i >= 0; i--) {
         D_8009BC48[i] = 0;
@@ -13295,22 +13522,22 @@ void func_8005AF44(int course, int enabled, int flag, int state, int flags)
     D_8009BC48[5] = D_8009187C;
     D_8009BC48[3] = D_80091884;
     D_8009BC48[4] = D_8009188C;
-    D_8009BAC4 = 0x12;
+    gHpSceneDepthLimit = 0x12;
 
-    D_80099470.vx = 0x1000;
-    D_80099470.vy = 0x1000;
-    D_80099470.vz = 0x1000;
-    scale_value = 0x1000 >> D_80093368;
+    gHpScreenScale.vx = 0x1000;
+    gHpScreenScale.vy = 0x1000;
+    gHpScreenScale.vz = 0x1000;
+    scale_value = 0x1000 >> gHpObjectDepthShift;
     D_8009A770 = flag;
-    D_8009A7B8 = state;
+    gHpPlayerViewFlags = state;
     D_80099478.vx = scale_value;
     D_80099478.vy = scale_value;
     D_80099478.vz = scale_value;
     do {
-        if (((HpRideResource *)(&D_8009B878)[i])->record->kind == 5) {
-            D_80099480[i] = 0xc00;
+        if (((HpRideResource *)(&gHpPlayers)[i])->record->kind == 5) {
+            gHpObjectScales[i] = 0xc00;
         } else {
-            D_80099480[i] = 0x1000;
+            gHpObjectScales[i] = 0x1000;
         }
         i++;
     } while (i < 1);
@@ -13328,22 +13555,22 @@ void func_8005ED78(void)
     int distance, angle, degrees;
     SVECTOR movement, other_movement;
     int partner[1];
-    int limit = ((HpResetState *)D_8009B878)->value_5260;
+    int limit = ((HpResetState *)gHpPlayers)->value_5260;
 
     for (i = 0; i < 1; i++) {
         partner[i] = -1;
     }
     for (i = 0; i < 1; i++) {
-        player = (HpCollisionPlayer *)(&D_8009B878)[i];
+        player = (HpCollisionPlayer *)(&gHpPlayers)[i];
         position = &player->position;
         previous = &player->previous;
         for (j = 0; j < 1; j++) {
             if (i == j || partner[j] >= 0) continue;
-            other = (HpCollisionPlayer *)(&D_8009B878)[j];
+            other = (HpCollisionPlayer *)(&gHpPlayers)[j];
             distance = position->vy - other->position.vy;
             if (distance < 0) distance = -distance;
             if (distance < limit &&
-                func_800712E4((BpPlayer *)player, previous, position,
+                HpMeasureSegmentOffset((BpPlayer *)player, previous, position,
                               &other->position, 60)) {
                 partner[i] = j;
                 partner[j] = i;
@@ -13354,9 +13581,9 @@ void func_8005ED78(void)
     for (i = 0; i < 1; i++) {
         j = partner[i];
         if (j < 0) continue;
-        if (((HpRideResource *)(&D_8009B878)[i])->record->pose >= 0) continue;
-        player = (HpCollisionPlayer *)(&D_8009B878)[i];
-        other = (HpCollisionPlayer *)(&D_8009B878)[j];
+        if (((HpRideResource *)(&gHpPlayers)[i])->record->pose >= 0) continue;
+        player = (HpCollisionPlayer *)(&gHpPlayers)[i];
+        other = (HpCollisionPlayer *)(&gHpPlayers)[j];
         movement.vx = player->position.vx - player->previous.vx;
         movement.vy = player->position.vy - player->previous.vy;
         movement.vz = player->position.vz - player->previous.vz;
@@ -13381,9 +13608,9 @@ void func_8005ED78(void)
         angle = degrees + player->parameters[5];
         angle = angle < 0 ? 0 : angle;
         angle = angle > 90 ? 90 : angle;
-        D_8009BA70 = angle;
+        gHpPlayerHeading = angle;
         func_80072198((BpPlayer *)player, &movement, &other_movement, 70);
-        D_8009BA70 = 0;
+        gHpPlayerHeading = 0;
         angle = ratan2(player->velocity.vx, player->velocity.vz);
         if (!player->reverse) {
             angle = (angle - 0x800) << 20 >> 20;
@@ -13397,7 +13624,7 @@ static __inline__ int hp_result_score(int course, int value, int difference, int
 {
     int result;
     value += 2500;
-    value += (D_80093834[course] - difference) / 20;
+    value += (gHpCourseTargetTimes[course] - difference) / 20;
     if (penalty != 0) value -= penalty * 10;
     else value += 500;
     if (value < 0) value = 0;
@@ -13411,8 +13638,8 @@ int func_8005F768(HpResultState *state)
     int selected = 0;
     int i = 0;
     int distance = state->history3;
-    int first = D_8009BABC[0];
-    int second = D_8009BABC[1];
+    int first = gHpSelection[0];
+    int second = gHpSelection[1];
     HpScoreEntry *entry = state->entries;
     int differences[4];
     char text[2][64];
@@ -13436,11 +13663,11 @@ int func_8005F768(HpResultState *state)
     offset = selected * sizeof(HpScoreEntry);
     out = text[0];
     do {
-        func_8006B6B4((HpTrickNameState *)((unsigned char *)state->entries + offset), out, i);
+        HpFormatTrickName((HpTrickNameState *)((unsigned char *)state->entries + offset), out, i);
         out += 64;
         i++;
     } while (i < 2);
-    score = hp_result_score(D_8009BABC[10], total, distance, state->penalty);
+    score = hp_result_score(gHpSelection[10], total, distance, state->penalty);
     i = 0;
     delta = differences;
     do {
@@ -13449,7 +13676,7 @@ int func_8005F768(HpResultState *state)
         i++;
         delta++;
     } while (i < 3);
-    result = func_80089368(first, second, func_8006A41C(), best, text[0], text[1]);
+    result = HpUpdateHalfpipeRecords(first, second, func_8006A41C(), best, text[0], text[1]);
     if (result < 3) {
         if (result < 1) {
             if (result == 0) result = 2;
@@ -13462,7 +13689,7 @@ int func_8005F768(HpResultState *state)
 // FUNCTION: HP.BIN:0x8005FA30
 void func_8005FA30(unsigned char *name)
 {
-    HpCleanupResource *resource = D_8009B878;
+    HpCleanupResource *resource = gHpPlayers;
     int i = 0;
 
     do {
@@ -13488,7 +13715,7 @@ void func_80060A04(HpSlopeOwner *player, int angle, int threshold)
     if (player->reverse != 0) {
         angle = -angle;
     }
-    pitch = func_8005FEE8(&state->state.motion, (angle * 3600) >> 12, pitch);
+    pitch = HpSmoothMotionAngle(&state->state.motion, (angle * 3600) >> 12, pitch);
     selected = state->state.motion.selected + 1;
     point = state->state.motion.samples;
     if (selected < 4) {
@@ -13516,7 +13743,7 @@ void func_80060A04(HpSlopeOwner *player, int angle, int threshold)
         heading = rotation;
     }
     heading = (heading << 20) >> 20;
-    state->state.transform.matrix = D_80058E20;
+    state->state.transform.matrix = gIdentityMatrix;
     rotation = pitch;
     rotation = (rotation << 12) / 3600;
     if (((HpRideResource *)player)->velocity.vy < 0 && player->moving != 0) {
@@ -13579,7 +13806,7 @@ int func_80068940(HpSamplePlayer *player, BpPlayerSample *sample)
         player->start.surface.mode = sample->mode;
     } else {
         /* In start samples, secondary_pitch holds the start index. */
-        func_80068BEC(&player->start, sample->secondary_pitch, sample->dx, 0, sample->dz);
+        HpPlacePlayerOnSurface(&player->start, sample->secondary_pitch, sample->dx, 0, sample->dz);
         player->rotation.vx = sample->pitch;
         player->rotation.vy = sample->heading;
         player->rotation.vz = 0;
@@ -13626,15 +13853,15 @@ int func_8006AC24(GsOT *ot, int *timer, int paused, HpSurfacePlayer *player,
     for (i = 0; i < 3; i++) {
         index = index < player->location.related[i] ? player->location.related[i] : index;
     }
-    entry = &D_8009B858[index];
+    entry = &gHpRenderEntries[index];
     for (i = 0; i < 3; i++) {
         index = index < entry->related[i] ? entry->related[i] : index;
     }
-    entry = &D_8009B858[index];
+    entry = &gHpRenderEntries[index];
     for (i = 0; i < 3; i++) {
         index = index < entry->related[i] ? entry->related[i] : index;
     }
-    entry = &D_8009B858[index];
+    entry = &gHpRenderEntries[index];
     angle = ratan2(position->vx - ((int *)entry->unknown_00)[0],
                    position->vz - ((int *)entry->unknown_00)[2]);
     angle -= camera->rotation.vy;
@@ -13658,7 +13885,7 @@ int func_8006AC24(GsOT *ot, int *timer, int paused, HpSurfacePlayer *player,
     angle = (angle << 20) >> 20;
 
     coord = object->coord2;
-    coord->coord = D_80058E20;
+    coord->coord = gIdentityMatrix;
     RotMatrixZ(angle, &coord->coord);
     RotMatrixX(0x288, &coord->coord);
     coord->flg = 0;
@@ -13683,7 +13910,7 @@ int func_8006AC24(GsOT *ot, int *timer, int paused, HpSurfacePlayer *player,
     coord->flg = 0;
     GsGetLs(coord, &matrix);
     GsSetLsMatrix(&matrix);
-    GsSortObject4(object, ot, shift, (u_long *)(D_8009336C * 4 + 0x1F800000));
+    GsSortObject4(object, ot, shift, (u_long *)(gHpScratchOffset * 4 + 0x1F800000));
 
     if (!paused) {
         if (show == -1) {
@@ -13712,9 +13939,9 @@ void func_8006B008(GsOT *ot, HpScoreRecord *entry, int *state, int direction, in
         value = 0;
     }
     if (*state >= 0) {
-        D_80058ACC = func_8007AD8C(tag, D_80058ACC, value, state, shift);
+        gPacketCursor = func_8007AD8C(tag, gPacketCursor, value, state, shift);
     }
-    if (D_8009BA84 != 0) {
+    if (gHpHudPolygonFrame != 0) {
         func_8006B0A8(ot, entry);
     }
 }
@@ -13751,11 +13978,11 @@ void func_8006B0A8(GsOT *ot, HpScoreRecord *entry)
         sprintf(lines[i], D_80092294, labels.names[i], values[i]);
     }
     for (i = 0; i < 14; i++) {
-        func_8008F614(&ot->org[3], D_8009BA88, lines[i], x, y, 0);
+        HpDrawTextAt(&ot->org[3], gHpDigitFont, lines[i], x, y, 0);
         y += 8;
     }
     sprintf(lines[0], D_8009229C, trick->lip == 0 ? D_800922A4 : D_800922AC);
-    func_8008F614(&ot->org[3], D_8009BA88, lines[0], x, y, 0);
+    HpDrawTextAt(&ot->org[3], gHpDigitFont, lines[0], x, y, 0);
 }
 
 // FUNCTION: HP.BIN:0x8006BB10
@@ -13774,7 +14001,7 @@ int func_8006BB10(int unused, HpResetState *player, int shift, int limit)
     point = screen;
     visible = 0;
     PushMatrix();
-    SetRotMatrix(&D_80058EE0);
+    SetRotMatrix(&gViewMatrix);
     depth = RotTransPers(&point, (long *)&screen, &p, &flag);
     depth >>= shift;
     if (flag >= 0) {
@@ -13851,12 +14078,12 @@ static __inline__ void draw_choice_highlight(GsOT *ot, short left, short top,
     highlight.r0 = D_80093E1A;
     highlight.g0 = D_80093E1A;
     highlight.b0 = D_80093E1A;
-    *(TILE *)D_80058ACC = highlight;
-    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
-    ot->org->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(TILE);
+    *(TILE *)gPacketCursor = highlight;
+    ((GsOT_TAG *)gPacketCursor)->p = ot->org->p;
+    ot->org->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(TILE);
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    func_800904FC(ot->org, &mode);
+    HpAppendDrawModeCopy(ot->org, &mode);
 }
 
 int func_80073D84(GsOT *ot, char *prompt, int x, int y, unsigned int buttons,
@@ -13868,16 +14095,16 @@ int func_80073D84(GsOT *ot, char *prompt, int x, int y, unsigned int buttons,
     int result;
     unsigned int pressed;
 
-    func_8008F9D0(D_8009BA94, 0, 0x54, 0x54, 0x70);
+    HpSetFontStyle(gHpHudFont, 0, 0x54, 0x54, 0x70);
     choices = D_80092A44;
     if (!*prompt) {
         D_80093E1C = 0;
     }
-    func_8008F6A8(&ot->org[3], D_8009BA94, prompt, x, y, 0);
-    width = strlen(choices) * ((HpHudFontInit *)D_8009B898)[D_8009BA94].sprite.w / 2;
+    func_8008F6A8(&ot->org[3], gHpHudFont, prompt, x, y, 0);
+    width = strlen(choices) * ((HpHudFontInit *)gHpFonts)[gHpHudFont].sprite.w / 2;
     y++;
     result = 1;
-    func_8008F6A8(&ot->org[3], D_8009BA94, choices, -1, y, 0);
+    func_8008F6A8(&ot->org[3], gHpHudFont, choices, -1, y, 0);
 
     pressed = (buttons ^ previous) & buttons;
     if (pressed & 0x840) {
@@ -13893,9 +14120,9 @@ int func_80073D84(GsOT *ot, char *prompt, int x, int y, unsigned int buttons,
     }
 
     left = D_80093E1C;
-    top = y * ((HpHudFontInit *)D_8009B898)[D_8009BA94].sprite.h - (D_80058E18 >> 1);
+    top = y * ((HpHudFontInit *)gHpFonts)[gHpHudFont].sprite.h - (gScreenHeight >> 1);
     w = width;
-    h = ((HpHudFontInit *)D_8009B898)[D_8009BA94].sprite.h;
+    h = ((HpHudFontInit *)gHpFonts)[gHpHudFont].sprite.h;
     draw_choice_highlight(ot, left, top, w, h);
     return result;
 }
@@ -13919,8 +14146,8 @@ int func_80076B28(GsOT_TAG *tag, int value, int x, int y, int requested, int fil
 {
     short digits[16];
     int i;
-    int width = D_8009B898[D_8009BA88].width;
-    SPRT *sprite = &((HpHudFontInit *)D_8009B898)[D_8009BA88].sprite;
+    int width = gHpFonts[gHpDigitFont].width;
+    SPRT *sprite = &((HpHudFontInit *)gHpFonts)[gHpDigitFont].sprite;
     int places;
     int empty;
     int padding;
@@ -13963,7 +14190,7 @@ int func_80076B28(GsOT_TAG *tag, int value, int x, int y, int requested, int fil
         if (digits[i] >= 0) {
             saved_u = sprite->u0;
             sprite->u0 += sprite->w * digits[i];
-            func_80090478(tag, sprite);
+            HpAppendSpriteCopy(tag, sprite);
             sprite->u0 = saved_u;
             count++;
             sprite->x0 += width;
@@ -13972,7 +14199,7 @@ int func_80076B28(GsOT_TAG *tag, int value, int x, int y, int requested, int fil
             sprite->x0 += width;
         }
     }
-    func_8008F408(tag, D_8009BA88);
+    func_8008F408(tag, gHpDigitFont);
     sprite->v0 = saved_v;
     return count;
 }
@@ -13980,19 +14207,19 @@ int func_80076B28(GsOT_TAG *tag, int value, int x, int y, int requested, int fil
 // FUNCTION: HP.BIN:0x80076D14
 void func_80076D14(GsOT_TAG *tag, int value, int mode, int x, int y)
 {
-    POLY_GT4 *polygon = (POLY_GT4 *)D_80058ACC;
-    int du = D_8009AA84.u1 - D_8009AA84.u0;
-    int dv = D_8009AA84.v2 - D_8009AA84.sdk_unnamed_2;
-    unsigned char u = D_8009AA84.u0;
-    unsigned char v = D_8009AA84.sdk_unnamed_2;
-    int width = D_8009AA80[3].vx;
-    int height = D_8009AA80[3].vy;
+    POLY_GT4 *polygon = (POLY_GT4 *)gPacketCursor;
+    int du = gHpGaugeQuad.u1 - gHpGaugeQuad.u0;
+    int dv = gHpGaugeQuad.v2 - gHpGaugeQuad.sdk_unnamed_2;
+    unsigned char u = gHpGaugeQuad.u0;
+    unsigned char v = gHpGaugeQuad.sdk_unnamed_2;
+    int width = gHpDigitSizes[3].vx;
+    int height = gHpDigitSizes[3].vy;
     int right, bottom;
     unsigned char left_u, right_u;
     unsigned int address;
     unsigned long ot_word;
 
-    *polygon = D_8009AA84;
+    *polygon = gHpGaugeQuad;
     x -= width / 2;
     y -= height;
     if (value < 1) value = 1;
@@ -14049,7 +14276,7 @@ void func_80076D14(GsOT_TAG *tag, int value, int mode, int x, int y)
     ((PrimitiveTag *)polygon)->address = tag->p;
     ot_word = *(unsigned long *)tag;
     polygon++;
-    D_80058ACC = (PACKET *)polygon;
+    gPacketCursor = (PACKET *)polygon;
     *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
 }
 
@@ -14061,38 +14288,38 @@ void func_80077C3C(GsOT *ot, int x, int y, unsigned int first_time,
     GsOT_TAG *tag = ot->org + 3;
 
     *(HpPointsSuffix *)suffix = *(HpPointsSuffix *)D_80092A6C;
-    func_800776B0(ot, x, y, first_time);
+    HpDrawTimeText(ot, x, y, first_time);
     y += 9;
-    func_800776B0(ot, x, y, second_time);
+    HpDrawTimeText(ot, x, y, second_time);
     y += 9;
     func_80076B28(tag, score, x, y, 5, -1);
     x += 40;
-    func_8008F614(ot->org + 3, D_8009BA88, suffix, x, y, 0);
+    HpDrawTextAt(ot->org + 3, gHpDigitFont, suffix, x, y, 0);
 }
 
 // FUNCTION: HP.BIN:0x800780F0
 void func_800780F0(GsOT *ot, char *text, int column, int row, int wrap)
 {
     GsOT_TAG *tag = &ot->org[3];
-    int font = D_8009BA94;
-    SPRT *sprite = &((HpHudFontInit *)D_8009B898)[font].sprite;
-    DR_MODE *draw_mode = &((HpHudFontInit *)D_8009B898)[font].mode;
-    int advance_x = D_8009B898[font].width;
-    int advance_y = D_8009B898[font].height;
+    int font = gHpHudFont;
+    SPRT *sprite = &((HpHudFontInit *)gHpFonts)[font].sprite;
+    DR_MODE *draw_mode = &((HpHudFontInit *)gHpFonts)[font].mode;
+    int advance_x = gHpFonts[font].width;
+    int advance_y = gHpFonts[font].height;
     int x;
     int y;
 
     if (column < 0)
         x = -strlen(text) * sprite->w;
     else
-        x = column * sprite->w - (D_80058E10 >> 1);
+        x = column * sprite->w - (gScreenWidth >> 1);
 
     y = 0;
     if (row >= 0)
-        y = row * sprite->h - (D_80058E18 >> 1);
+        y = row * sprite->h - (gScreenHeight >> 1);
 
     func_80078248(tag, sprite, (unsigned char *)text, x, y, advance_x, advance_y, wrap);
-    func_800904FC(tag, draw_mode);
+    HpAppendDrawModeCopy(tag, draw_mode);
 }
 
 // FUNCTION: HP.BIN:0x80078248
@@ -14119,11 +14346,11 @@ int func_80078248(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
         sprite->v0 = v;
 
         if (wrap) {
-            if (sprite->x0 >= (D_80058E10 >> 1)) {
+            if (sprite->x0 >= (gScreenWidth >> 1)) {
                 sprite->x0 = x;
                 sprite->y0 += advance_y;
-                if (sprite->y0 >= (D_80058E18 >> 1)) {
-                    sprite->y0 = -(D_80058E18 >> 1);
+                if (sprite->y0 >= (gScreenHeight >> 1)) {
+                    sprite->y0 = -(gScreenHeight >> 1);
                 }
             }
         }
@@ -14135,7 +14362,7 @@ int func_80078248(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
 // FUNCTION: HP.BIN:0x800783C8
 void func_800783C8(GsOT_TAG *tag, SPRT *sprite)
 {
-    POLY_FT4 *primitive = (POLY_FT4 *)D_80058ACC;
+    POLY_FT4 *primitive = (POLY_FT4 *)gPacketCursor;
     int x = sprite->x0;
     int y = sprite->y0;
     int u = sprite->u0;
@@ -14171,7 +14398,7 @@ void func_800783C8(GsOT_TAG *tag, SPRT *sprite)
 
     ((PrimitiveTag *)primitive)->address = tag->p;
     tag->p = (unsigned long)primitive;
-    D_80058ACC += sizeof(*primitive);
+    gPacketCursor += sizeof(*primitive);
 }
 
 // FUNCTION: HP.BIN:0x8007854C
@@ -14186,7 +14413,7 @@ void func_8007854C(unsigned char red, unsigned char green, unsigned char blue, i
     int accumulated;
     int outer_latitude;
 
-    D_8009AAB8 = func_8001F1A0(0x500);
+    gHpSkyVertices = AllocateFromHeapStart(0x500);
     ring = 0;
     D_8009AABC.r = red;
     D_8009AABC.g = green;
@@ -14199,9 +14426,9 @@ void func_8007854C(unsigned char red, unsigned char green, unsigned char blue, i
         column = 0;
         do {
             angle = heading + column * 0x100;
-            D_8009AAB8[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
-            D_8009AAB8[ring * 16 + column].vy = rsin(latitude);
-            D_8009AAB8[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
+            gHpSkyVertices[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
+            gHpSkyVertices[ring * 16 + column].vy = rsin(latitude);
+            gHpSkyVertices[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
             column++;
         } while (column < 16);
         ring++;
@@ -14213,9 +14440,9 @@ void func_8007854C(unsigned char red, unsigned char green, unsigned char blue, i
         column = 0;
         do {
             angle = heading + column * 0x100;
-            D_8009AAB8[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
-            D_8009AAB8[ring * 16 + column + 48].vy = rsin(second_latitude);
-            D_8009AAB8[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
+            gHpSkyVertices[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
+            gHpSkyVertices[ring * 16 + column + 48].vy = rsin(second_latitude);
+            gHpSkyVertices[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
             column++;
         } while (column < 16);
         ring++;
@@ -14256,10 +14483,10 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
         switch (D_80095A28) {
         case 0:
             if (frame < 5)
-                packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -40, &textures.entries[D_80095A28], frame << 11, 0);
             else
-                packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -40, &textures.entries[D_80095A28], ((8 - frame) << 13) / 3 + 4096, 0);
             break;
         case 1:
@@ -14268,7 +14495,7 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
             packet = (PACKET *)func_8007BAC8((unsigned long *)tag, (POLY_FT4 *)packet,
                 offset * offset, -32, D_80095A2C, -104);
             offset = timings.entries[D_80095A28].enter - frame - 4;
-            packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+            packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                 0, -offset * offset - 24, &textures.entries[D_80095A28],
                 (frame << 12) / timings.entries[D_80095A28].enter, 0);
             break;
@@ -14276,7 +14503,7 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
         case 4:
             packet = (PACKET *)func_8007BD1C((unsigned long *)tag, (POLY_FT4 *)packet,
                 D_80095A2C, frame);
-            packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+            packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                 0, -40, &textures.entries[D_80095A28],
                 (frame << 12) / timings.entries[D_80095A28].enter, (timings.entries[D_80095A28].enter - frame) * 386);
             break;
@@ -14284,7 +14511,7 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
             packet = (PACKET *)func_8007C0B4((unsigned long *)tag, (POLY_FT4 *)packet,
                 D_80095A2C, frame);
             offset = timings.entries[D_80095A28].enter - frame - 2;
-            packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+            packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                 0, -offset * offset - 36, &textures.entries[D_80095A28],
                 (timings.entries[D_80095A28].enter - frame) * 368 + 4096, 0);
             break;
@@ -14294,7 +14521,7 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
                 offset * offset, -32, -D_80095A2C, -104);
             offset = frame * frame - (timings.entries[D_80095A28].enter - 1) *
                                      (timings.entries[D_80095A28].enter - 1);
-            packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+            packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                 0, offset - 40, &textures.entries[D_80095A28], 4096, 0);
             break;
         }
@@ -14307,7 +14534,7 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
         case 4:
         case 5:
             if (frame < timings.entries[D_80095A28].hold) {
-                packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -40, &textures.entries[D_80095A28], 4096, 0);
                 packet = (PACKET *)func_8007BAC8((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -32, D_80095A2C, -104);
@@ -14315,7 +14542,7 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
                 frame -= timings.entries[D_80095A28].hold;
                 if (frame < timings.entries[D_80095A28].exit) {
                     offset = frame * frame;
-                    packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                         offset, -40, &textures.entries[D_80095A28], 4096, 0);
                     packet = (PACKET *)func_8007BAC8((unsigned long *)tag, (POLY_FT4 *)packet,
                         -offset, -32, D_80095A2C, -104);
@@ -14326,12 +14553,12 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
             break;
         case 0:
             if (frame < timings.entries[D_80095A28].hold) {
-                packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -40, &textures.entries[D_80095A28], 4096, 0);
             } else {
                 frame -= timings.entries[D_80095A28].hold;
                 if (frame < timings.entries[D_80095A28].exit)
-                    packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                         frame * frame, -40, &textures.entries[D_80095A28], 4096, 0);
                 else
                     *timer = -1;
@@ -14340,10 +14567,10 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
         case 6:
             if (frame < timings.entries[D_80095A28].hold) {
                 if (frame < 8)
-                    packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                         0, (frame - 3) * (frame - 3) - 56, &textures.entries[D_80095A28], 4096, 0);
                 else
-                    packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                         0, -40, &textures.entries[D_80095A28], 4096, 0);
                 packet = (PACKET *)func_8007BAC8((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -32, -D_80095A2C, -104);
@@ -14354,7 +14581,7 @@ PACKET *func_8007AD8C(GsOT_TAG *tag, PACKET *packet, int score, int *timer, int 
                         -frame * frame, -32, -D_80095A2C, -104);
                 if (frame < 30) {
                     offset = frame * frame;
-                    packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                         0, offset - 40, &textures.entries[D_80095A28], 4096, 0);
                 } else {
                     *timer = -1;
@@ -14530,20 +14757,20 @@ PACKET *func_8007C4E8(GsOT_TAG *tag, PACKET *packet, int mode, int *state, int p
     }
 
     if (frame < 5) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
             6, (5 - frame) * 223 / 5 - 63, -47, &banners.entries[index]);
     } else if ((frame -= 5) < 11) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
-            D_80095A10[frame], -63, -47, &banners.entries[index]);
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
+            gHpBannerSpacing[frame], -63, -47, &banners.entries[index]);
     } else if ((frame -= 11) < 20) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
             0, -63, -47, &banners.entries[index]);
     } else {
         frame -= 20;
         switch (effect) {
         case 0:
             if (frame < 5) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                     6, -frame * 223 / 5 - 63, -47, &banners.entries[index]);
             } else {
                 *state = -1;
@@ -14552,24 +14779,24 @@ PACKET *func_8007C4E8(GsOT_TAG *tag, PACKET *packet, int mode, int *state, int p
         case 1:
             if (frame < 17) {
                 if (frame < 5 && group != 2) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                         6, -frame * 223 / 5 - 63, -47, &banners.entries[index]);
                 }
                 offset = 12 - frame;
                 y = -offset * offset * 3 / 4;
                 if (mode != 13) {
-                    packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                         0, y - 5, &banners.entries[2], frame * 4096 / 17, 0);
                 } else {
-                    packet = (PACKET *)func_8007B6F0((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)HpAppendScaledRotatedQuad((unsigned long *)tag, (POLY_FT4 *)packet,
                         0, y - 5, &icons.entries[D_8009BC08], frame * 4096 / 17, 0);
                 }
             } else if ((frame -= 17) < 193) {
                 if (mode != 13) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                         0, -63, -44, &banners.entries[2]);
                 } else {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                         0, -icons.entries[D_8009BC08].w / 2, -44, &icons.entries[D_8009BC08]);
                 }
             } else {
@@ -14579,7 +14806,7 @@ PACKET *func_8007C4E8(GsOT_TAG *tag, PACKET *packet, int mode, int *state, int p
         case 2:
             if (frame < 11) {
                 offset = frame * frame - 100;
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -63, offset - 44, &banners.entries[3]);
                 if (group != 2) {
                     int top = -32;
@@ -14589,7 +14816,7 @@ PACKET *func_8007C4E8(GsOT_TAG *tag, PACKET *packet, int mode, int *state, int p
             } else if ((frame -= 11) < 34) {
                 offset = (frame - D_8009AAC4 + 1) * (frame - D_8009AAC4 + 1)
                        - times.entries[D_8009AAC0] * times.entries[D_8009AAC0];
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -63, offset - 44, &banners.entries[3]);
                 if (group < 2) {
                     int top = -32;
@@ -14601,7 +14828,7 @@ PACKET *func_8007C4E8(GsOT_TAG *tag, PACKET *packet, int mode, int *state, int p
                     D_8009AAC4 = times.entries[D_8009AAC0] + frame;
                 }
             } else if ((frame -= 34) < 165) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -63, -44, &banners.entries[3]);
             } else {
                 *state = -1;
@@ -14609,21 +14836,21 @@ PACKET *func_8007C4E8(GsOT_TAG *tag, PACKET *packet, int mode, int *state, int p
             break;
         case 3:
             if (frame < 5) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                     6, (5 - frame) * 223 / 5 - 63, -44, &banners.entries[4]);
                 if (group != 2) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                         6, -frame * 223 / 5 - 63, -47, &banners.entries[index]);
                 }
             } else if ((frame -= 5) < 11) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
-                    D_80095A10[frame], -63, -44, &banners.entries[4]);
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
+                    gHpBannerSpacing[frame], -63, -44, &banners.entries[4]);
                 if (group != 2) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                         6, -(frame + 5) * 223 / 5 - 63, -47, &banners.entries[index]);
                 }
             } else if ((frame -= 11) < 194) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)tag, (POLY_FT4 *)packet,
                     0, -63, -44, &banners.entries[4]);
             } else {
                 *state = -1;
@@ -14677,23 +14904,23 @@ void func_8007E12C(unsigned int preset)
         preset = 0;
     }
 
-    D_8009944C = 0x1000;
-    D_8009944E = 0x4000;
-    D_80099450 = 0x8000;
-    D_80099452 = 0x2000;
-    D_8009945C = 0x200;
-    D_8009945E = 0x400;
-    D_80099460 = 0x100;
-    D_80099466 = 4;
-    D_80099468 = 1;
-    D_8009946A = 0x800;
+    gHpUpMask = 0x1000;
+    gHpDownMask = 0x4000;
+    gHpLeftMask = 0x8000;
+    gHpRightMask = 0x2000;
+    gHpBit9Mask = 0x200;
+    gHpBit10Mask = 0x400;
+    gHpSelectMask = 0x100;
+    gHpL1Mask = 4;
+    gHpL2Mask = 1;
+    gHpStartMask = 0x800;
 
-    D_8009945A = D_80095A8C[preset][0];
-    D_80099456 = D_80095A8C[preset][1];
-    D_80099454 = D_80095A8C[preset][2];
-    D_80099458 = D_80095A8C[preset][3];
-    D_80099462 = D_80095A8C[preset][4];
-    D_80099464 = D_80095A8C[preset][5];
+    gHpCircleMask = gHpPathLayouts[preset][0];
+    gHpCrossMask = gHpPathLayouts[preset][1];
+    gHpTriangleMask = gHpPathLayouts[preset][2];
+    gHpSquareMask = gHpPathLayouts[preset][3];
+    gHpR1Mask = gHpPathLayouts[preset][4];
+    gHpR2Mask = gHpPathLayouts[preset][5];
 }
 
 // FUNCTION: HP.BIN:0x8007E23C
@@ -14705,7 +14932,7 @@ void func_8007E23C(BpPathRow *rows)
         D_8009AAEC[i] = 0;
         D_8009AB0C[i] = 0;
     }
-    D_8009AAE8 = rows;
+    gHpPathRows = rows;
 }
 
 // FUNCTION: HP.BIN:0x8007E294
@@ -14724,9 +14951,9 @@ int func_8007E294(int side, short row, int x, int z, int unused_5, short heading
 
     /* Both paths use the stored coordinates unchanged, even on a reversed course. */
     if (reverse) {
-        movement = func_8007EA4C(D_8009AAEC[side], D_8009AB0C[side], x, z);
+        movement = HpCalculateHeading(D_8009AAEC[side], D_8009AB0C[side], x, z);
     } else {
-        movement = func_8007EA4C(D_8009AAEC[side], D_8009AB0C[side], x, z);
+        movement = HpCalculateHeading(D_8009AAEC[side], D_8009AB0C[side], x, z);
     }
     D_8009AAEC[side] = x;
     D_8009AB0C[side] = z;
@@ -14750,10 +14977,10 @@ int func_8007E294(int side, short row, int x, int z, int unused_5, short heading
 
     if (HP_PATH_CONTROLS(row)->offset_x[side] || HP_PATH_CONTROLS(row)->offset_z[side]) {
         if (reverse)
-            dx = x - (-D_8009AAE8[row].x[side] - HP_PATH_CONTROLS(row)->offset_x[side]);
+            dx = x - (-gHpPathRows[row].x[side] - HP_PATH_CONTROLS(row)->offset_x[side]);
         else
-            dx = x - (D_8009AAE8[row].x[side] + HP_PATH_CONTROLS(row)->offset_x[side]);
-        dz = z - (D_8009AAE8[row].z[side] + HP_PATH_CONTROLS(row)->offset_z[side]);
+            dx = x - (gHpPathRows[row].x[side] + HP_PATH_CONTROLS(row)->offset_x[side]);
+        dz = z - (gHpPathRows[row].z[side] + HP_PATH_CONTROLS(row)->offset_z[side]);
         dx *= dx;
         dz *= dz;
         distance = dx + dz;
@@ -14773,13 +15000,13 @@ int func_8007E294(int side, short row, int x, int z, int unused_5, short heading
         buttons |= 0x80;
 
     if (reverse) {
-        angles[0] = func_8007EA4C(x, z, -D_8009AAE8[row].x[side], D_8009AAE8[row].z[side]);
+        angles[0] = HpCalculateHeading(x, z, -gHpPathRows[row].x[side], gHpPathRows[row].z[side]);
         next = HP_PATH_CONTROLS(row)->next[side];
-        angles[1] = func_8007EA4C(x, z, -D_8009AAE8[next].x[side], D_8009AAE8[next].z[side]);
+        angles[1] = HpCalculateHeading(x, z, -gHpPathRows[next].x[side], gHpPathRows[next].z[side]);
     } else {
-        angles[0] = func_8007EA4C(x, z, D_8009AAE8[row].x[side], D_8009AAE8[row].z[side]);
+        angles[0] = HpCalculateHeading(x, z, gHpPathRows[row].x[side], gHpPathRows[row].z[side]);
         next = HP_PATH_CONTROLS(row)->next[side];
-        angles[1] = func_8007EA4C(x, z, D_8009AAE8[next].x[side], D_8009AAE8[next].z[side]);
+        angles[1] = HpCalculateHeading(x, z, gHpPathRows[next].x[side], gHpPathRows[next].z[side]);
     }
     error = __builtin_abs(angles[0] - heading);
     if (error > 0x600)
@@ -14897,10 +15124,10 @@ int func_8008F270(int value, char *buffer, int width, char pad)
 // FUNCTION: HP.BIN:0x8008F408
 void func_8008F408(GsOT_TAG *tag, int font)
 {
-    *(DR_MODE *)D_80058ACC = ((HpHudFontInit *)D_8009B898)[font].mode;
-    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-    tag->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(DR_MODE);
+    *(DR_MODE *)gPacketCursor = ((HpHudFontInit *)gHpFonts)[font].mode;
+    ((GsOT_TAG *)gPacketCursor)->p = tag->p;
+    tag->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(DR_MODE);
 }
 
 // FUNCTION: HP.BIN:0x8008F7F4
@@ -14908,14 +15135,14 @@ void func_8008F7F4(void)
 {
     int i;
 
-    D_8009B894 = 0;
+    gHpFontCount = 0;
     for (i = 0; i < 8; i++) {
-        D_8009B898[i].width = 0;
-        D_8009B898[i].height = 0;
-        D_8009B898[i].texture_x = -1;
-        D_8009B898[i].texture_y = -1;
-        D_8009B898[i].clut_x = -1;
-        D_8009B898[i].clut_y = -1;
+        gHpFonts[i].width = 0;
+        gHpFonts[i].height = 0;
+        gHpFonts[i].texture_x = -1;
+        gHpFonts[i].texture_y = -1;
+        gHpFonts[i].clut_x = -1;
+        gHpFonts[i].clut_y = -1;
     }
 }
 
@@ -14927,8 +15154,8 @@ int func_8008F868(u_long *tim, short width, short height, short advance_x,
     int index;
     int y;
 
-    if (D_8009B894 < 8) {
-        font = (BpFont *)&D_8009B898[D_8009B894];
+    if (gHpFontCount < 8) {
+        font = (BpFont *)&gHpFonts[gHpFontCount];
         func_8009056C(tim, &font->sprite, &font->draw_mode, abr);
         font->sprite.w = width;
         font->sprite.h = height;
@@ -14936,18 +15163,18 @@ int func_8008F868(u_long *tim, short width, short height, short advance_x,
         tim++;
         if ((*tim >> 3) & 1) {
             tim++;
-            ((int *)font->unknown_24)[2] = ((unsigned short *)tim)[2];
-            ((int *)font->unknown_24)[3] = ((unsigned short *)tim)[3];
+            (*(long *)&font->clut_x) = ((unsigned short *)tim)[2];
+            (*(long *)&font->clut_y) = ((unsigned short *)tim)[3];
             tim += *tim / 4;
         } else {
             tim++;
         }
-        ((int *)font->unknown_24)[0] = ((unsigned short *)tim)[2];
-        index = D_8009B894++;
+        (*(long *)&font->texture_x) = ((unsigned short *)tim)[2];
+        index = gHpFontCount++;
         y = ((unsigned short *)tim)[3];
         font->advance_x = advance_x;
         font->advance_y = advance_y;
-        ((int *)font->unknown_24)[1] = y;
+        (*(long *)&font->texture_y) = y;
     } else {
         index = -1;
     }
@@ -14957,22 +15184,22 @@ int func_8008F868(u_long *tim, short width, short height, short advance_x,
 // FUNCTION: HP.BIN:0x8008FF70
 void func_8008FF70(void)
 {
-    D_8009944C = 0x1000;
-    D_8009944E = 0x4000;
-    D_80099450 = 0x8000;
-    D_80099452 = 0x2000;
-    D_80099454 = 0x10;
-    D_80099456 = 0x40;
-    D_80099458 = 0x80;
-    D_8009945A = 0x20;
-    D_8009945C = 0x200;
-    D_8009945E = 0x400;
-    D_80099460 = 0x100;
-    D_80099462 = 8;
-    D_80099464 = 2;
-    D_80099466 = 4;
-    D_80099468 = 1;
-    D_8009946A = 0x800;
+    gHpUpMask = 0x1000;
+    gHpDownMask = 0x4000;
+    gHpLeftMask = 0x8000;
+    gHpRightMask = 0x2000;
+    gHpTriangleMask = 0x10;
+    gHpCrossMask = 0x40;
+    gHpSquareMask = 0x80;
+    gHpCircleMask = 0x20;
+    gHpBit9Mask = 0x200;
+    gHpBit10Mask = 0x400;
+    gHpSelectMask = 0x100;
+    gHpR1Mask = 8;
+    gHpR2Mask = 2;
+    gHpL1Mask = 4;
+    gHpL2Mask = 1;
+    gHpStartMask = 0x800;
 }
 
 // FUNCTION: HP.BIN:0x8005AB6C
@@ -14984,52 +15211,52 @@ int func_8005AB6C(FileLoadState *state)
     CardAudioSettings *audio;
     FileLoadState *assets;
 
-    func_8001BF08();
-    D_8009BABC = &ending_selection_view.selection;
-    D_8009B880 = (CardGameSettings *)((char *)&ending_selection_view + 0x2c);
-    audio = (CardAudioSettings *)((char *)&ending_selection_view + 0x46);
-    D_8009BAB0 = &audio->cd_volume;
-    D_8009BA74 = (int *)((char *)&ending_selection_view + 0x50);
-    D_80047D14 = 0;
-    D_8009B870 = (CardGameRecord *)((char *)&ending_selection_view + 0x59c) + D_800570DC;
+    ResetSerialConnection();
+    gHpSelection = &gGameState.players[0].rider;
+    D_8009B880 = (CardGameSettings *)((char *)&gGameState + 0x2c);
+    audio = (CardAudioSettings *)((char *)&gGameState + 0x46);
+    gHpAudioSettings = &audio->cd_volume;
+    D_8009BA74 = (int *)((char *)&gGameState + 0x50);
+    gSavePending = 0;
+    D_8009B870 = (CardGameRecord *)((char *)&gGameState + 0x59c) + gGameState.selection;
     SpuSetKey(0, 0x800000);
     assets = 0;
-    if (((HpSelectionView *)D_8009BABC)->mode == 0) {
+    if (((HpSelectionView *)gHpSelection)->mode == 0) {
         state->file_5c = 0;
     }
-    func_80012770(320, 240);
+    ConfigureDisplay(320, 240);
     D_8009BAAC = (HpResourceSnapshot *)state->unknown_04;
-    saved_record = ((HpSelectionView *)D_8009BABC)->record;
-    switch (((HpSelectionView *)D_8009BABC)->mode) {
+    saved_record = ((HpSelectionView *)gHpSelection)->record;
+    switch (((HpSelectionView *)gHpSelection)->mode) {
     case 0:
     case 5:
-        ((HpSelectionView *)D_8009BABC)->record = 14;
+        ((HpSelectionView *)gHpSelection)->record = 14;
         break;
     case 1:
-        ((HpSelectionView *)D_8009BABC)->record = D_80047CF8[((HpSelectionView *)D_8009BABC)->course];
+        ((HpSelectionView *)gHpSelection)->record = gCdTrackOrder[((HpSelectionView *)gHpSelection)->course];
         break;
     case 2:
     case 3:
     case 4:
-        selection = (HpSelectionView *)D_8009BABC;
+        selection = (HpSelectionView *)gHpSelection;
         if (saved_record != 10) {
-            selection->record = D_80047CF8[saved_record];
+            selection->record = gCdTrackOrder[saved_record];
         } else {
             selection->record = 0;
         }
         break;
     case 7:
-        ((HpSelectionView *)D_8009BABC)->record = 15;
+        ((HpSelectionView *)gHpSelection)->record = 15;
         break;
     case 8:
-        ((HpSelectionView *)D_8009BABC)->record = 20;
+        ((HpSelectionView *)gHpSelection)->record = 20;
         break;
     default:
-        ((HpSelectionView *)D_8009BABC)->record = 0;
+        ((HpSelectionView *)gHpSelection)->record = 0;
         break;
     }
     result = func_800621D8(state, 0);
-    ((HpSelectionView *)D_8009BABC)->record = saved_record;
+    ((HpSelectionView *)gHpSelection)->record = saved_record;
     if (result < 5) {
         if (result > 1) goto process;
     } else if (result == 5) {
@@ -15037,27 +15264,27 @@ int func_8005AB6C(FileLoadState *state)
     }
     goto fallback;
 process:
-    switch (((HpSelectionView *)D_8009BABC)->mode) {
+    switch (((HpSelectionView *)gHpSelection)->mode) {
     case 0:
-        ((HpSelectionView *)D_8009BABC)->mode = 1;
-        func_80015C8C(0xdc9, 0x800000, 12, 192);
-        func_8001EC78(assets->file_13);
+        ((HpSelectionView *)gHpSelection)->mode = 1;
+        PlayPitchedSample(0xdc9, 0x800000, 12, 192);
+        UploadTim(assets->file_13);
         DrawSync(0);
-        func_8001EC78(assets->file_14);
+        UploadTim(assets->file_14);
         DrawSync(0);
-        func_8005AEB8(state);
-        return func_8001C67C((unsigned int *)state, 2);
+        HpReleaseLoadedFiles(state);
+        return InitializeCourseSelection((unsigned int *)state, 2);
     case 1:
-        func_80015C8C(0xdc9, 0x800000, 12, 192);
-        ((HpSelectionView *)D_8009BABC)->mode = 0;
+        PlayPitchedSample(0xdc9, 0x800000, 12, 192);
+        ((HpSelectionView *)gHpSelection)->mode = 0;
         ++*D_8009BA74;
         if (result == 2) {
-            func_8005AEB8(state);
-            result = func_8001C67C((unsigned int *)state, 1);
+            HpReleaseLoadedFiles(state);
+            result = InitializeCourseSelection((unsigned int *)state, 1);
             state->file_5c = 0;
             return result;
         }
-        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        QueueModeAssets((ModeAssetLoadState *)state, result == 4);
         return 6;
     case 2: goto load_next;
     case 3: goto load_next;
@@ -15068,21 +15295,21 @@ process:
     case 8: goto load_next;
     }
 load_next:
-    func_8001C208((ModeAssetLoadState *)state, 0);
+    QueueModeAssets((ModeAssetLoadState *)state, 0);
     goto finish;
 fallback:
-    func_8001BF08();
-    func_8001C130(state, 1);
+    ResetSerialConnection();
+    QueueFileSet(state, 1);
 finish:
-    func_8001827C();
+    ShowCardMessage();
     return 3;
 }
 
 // FUNCTION: HP.BIN:0x8005B474
 int func_8005B474(void)
 {
-    int character = D_8009BABC[0];
-    int course = D_8009BABC[10];
+    int character = gHpSelection[0];
+    int course = gHpSelection[10];
     CVECTOR color;
     int i;
     int allocation_offset;
@@ -15094,20 +15321,20 @@ int func_8005B474(void)
 
     color = D_80091894;
     i = 0;
-    player = &D_8009B878;
+    player = &gHpPlayers;
     allocation_offset = 0;
     do {
         void *companion;
         int side;
 
-        *player = func_8001F1A0(sizeof(HpRideResource));
-        companion = func_8001F1A0(0x1B8);
-        *(void **)((unsigned char *)&D_80099494 + allocation_offset) = companion;
+        *player = AllocateFromHeapStart(sizeof(HpRideResource));
+        companion = AllocateFromHeapStart(0x1B8);
+        *(void **)((unsigned char *)&gHpPlayerCompanion + allocation_offset) = companion;
         if (*player == 0) return 0;
         if (companion == 0) return 0;
 
-        (*player)->allocation = func_800798D0(1, D_8009BABC[10] == 6 ? &color : 0);
-        func_8007A394((*player)->allocation);
+        (*player)->allocation = HpAllocateTrail(1, gHpSelection[10] == 6 ? &color : 0);
+        HpResetTrail((*player)->allocation);
         ((BpAnimationState *)((*player)->unknown_0000 + 0x1E4))->object_buffer =
             (GsDOBJ3 *)(D_8009949C->unknown_0080 + i * sizeof(HpRider));
         ((BpAnimationState *)((*player)->unknown_0000 + 0x1E4))->coordinates =
@@ -15119,10 +15346,10 @@ int func_8005B474(void)
         if (i == 0) {
             special = character == 6;
         } else {
-            value = D_8009BABC[5];
+            value = gHpSelection[5];
             special = value == 6;
         }
-        func_800643D8((*player)->unknown_0000 + 0x1E4,
+        HpSetupRiderAnimation((*player)->unknown_0000 + 0x1E4,
                       &((HpRotationOwner *)*player)->slope_coordinate, side, -special);
         player++;
         allocation_offset += sizeof(void *);
@@ -15135,27 +15362,27 @@ int func_8005B474(void)
     do {
         GsOT_TAG *tags;
 
-        tags = func_8001F1A0(allocation_size);
-        *(GsOT_TAG **)((unsigned char *)&D_8009A74C + tag_offset) = tags;
+        tags = AllocateFromHeapStart(allocation_size);
+        *(GsOT_TAG **)((unsigned char *)&gHpFirstOrderingTableTags + tag_offset) = tags;
         if (tags == 0) return 0;
-        tags = func_8001F1A0(allocation_size);
-        *(GsOT_TAG **)((unsigned char *)&D_8009A750 + tag_offset) = tags;
+        tags = AllocateFromHeapStart(allocation_size);
+        *(GsOT_TAG **)((unsigned char *)&gHpSecondOrderingTableTags + tag_offset) = tags;
         if (tags == 0) return 0;
         i++;
         tag_offset += 2 * sizeof(GsOT_TAG *);
     } while (i < 1);
 
-    D_8009A76C = func_8001F1A0(20 * sizeof(*D_8009A76C));
-    if (D_8009A76C == 0) return 0;
+    gHpRunWorkspace = AllocateFromHeapStart(20 * sizeof(*gHpRunWorkspace));
+    if (gHpRunWorkspace == 0) return 0;
 
     {
         int course_index = (short)course;
         int color_index = course_index * 2;
 
-        D_8009A77C = course;
-        func_8007854C(D_80093774[color_index].r, D_80093774[color_index].g,
-                      D_80093774[color_index].b, value = D_800937F0[course_index].vx,
-                      D_800937F0[course_index].vy);
+        gHpCourseColorIndex = course;
+        func_8007854C(gHpCourseColors[course_index].sky.r, gHpCourseColors[course_index].sky.g,
+                      gHpCourseColors[course_index].sky.b, value = gHpPlayerSetupModes[course_index].heading,
+                      gHpPlayerSetupModes[course_index].pitch);
     }
     return -1;
 }
@@ -15214,28 +15441,28 @@ int func_8005BCB0(int mode, int end_frame)
         volume = 0;
         fade_start = end_frame - 255 / fade_step;
         phase = end_frame;
-        primary = (HpRunPlayer *)D_8009B878;
+        primary = (HpRunPlayer *)gHpPlayers;
         if (fade_start == end_frame)
             fade_start = end_frame - 1;
 
-        D_80099484 = mode;
-        func_80015C8C(0x5ce, 0x100000, 0x21, 0);
+        gHpGameplayMode = mode;
+        PlayPitchedSample(0x5ce, 0x100000, 0x21, 0);
         func_8007D814(4, 0);
-        D_80093830 = primary->times[0] + *D_8009B850;
-        D_8009A760[0] = func_8001F1A0(120000);
-        if (D_8009A760[0])
-            D_8009A760[1] = func_8001F1A0(120000);
-        func_8001BCB4(-1, 2);
+        gHpRunAccumulator = primary->times[0] + *gHpCourseValues;
+        gHpPacketBuffers[0] = AllocateFromHeapStart(120000);
+        if (gHpPacketBuffers[0])
+            gHpPacketBuffers[1] = AllocateFromHeapStart(120000);
+        ExchangeSerialByte(-1, 2);
         if (end_frame == 0)
-            D_80099484 = 2;
+            gHpGameplayMode = 2;
 
         /* The first word in each saved pose holds the controller bits. */
-        if (D_80099484 == 2) {
+        if (gHpGameplayMode == 2) {
             state = 0;
-            func_80072D20((HpTransitionPlayer *)primary, 0, 4);
+            HpRunPlayerSequence((HpTransitionPlayer *)primary, 0, 4);
             index = 0;
             do {
-                player = (HpRunPlayer *)(&D_8009B878)[index];
+                player = (HpRunPlayer *)(&gHpPlayers)[index];
                 run = player->run + 1;
                 player->run = run;
                 player->times[(short)run] = 0;
@@ -15245,12 +15472,12 @@ int func_8005BCB0(int mode, int end_frame)
             } while (index < 1);
         } else {
             state = 3;
-            if (D_80099484 != 8)
-                func_8005FC04((HpCleanupResource *)primary, 5);
-            func_80072D20((HpTransitionPlayer *)primary, 0, 3);
+            if (gHpGameplayMode != 8)
+                HpSetCameraState((HpCleanupResource *)primary, 5);
+            HpRunPlayerSequence((HpTransitionPlayer *)primary, 0, 3);
             index = 0;
             do {
-                player = (HpRunPlayer *)(&D_8009B878)[index];
+                player = (HpRunPlayer *)(&gHpPlayers)[index];
                 for (frame_or_time = 0; frame_or_time < 3; frame_or_time++)
                     player->poses[frame_or_time].position.vx = 0;
                 index++;
@@ -15260,8 +15487,8 @@ int func_8005BCB0(int mode, int end_frame)
         D_80099498->previous_mode = D_80099498->mode;
         can_pause = -(unsigned int)(state != 3);
         resume_state = state;
-        if (D_8009BABC[11] >= 0)
-            func_80017074(D_8009BABC[11], 2);
+        if (gHpSelection[11] >= 0)
+            PlayCdAudioTrack(gHpSelection[11], 2);
 
         while (!D_80099488) {
             {
@@ -15270,28 +15497,28 @@ int func_8005BCB0(int mode, int end_frame)
 
                 work = 0;
                 buffer = GsGetActiveBuff();
-                GsSetWorkBase(D_8009A760[buffer]);
-                ot = &D_8009A724[buffer];
+                GsSetWorkBase(gHpPacketBuffers[buffer]);
+                ot = &gHpOrderingTables[buffer];
                 do {
-                    (&D_8009BA6C)[work] = &ot[work * 2];
+                    (&gHpActiveOrderingTable)[work] = &ot[work * 2];
                     ClearOTagR((u_long *)ot[work * 2].org, 0x800);
                     work++;
                 } while ((int)work < 1);
             }
 
             previous_buttons = buttons;
-            buttons = func_80075360();
-            work = func_80075414(buttons);
+            buttons = HpReadBothControllers();
+            work = HpIgnoreButtons(buttons);
             previous_buttons2 = buttons2;
             buttons2 = work;
 
             /* Modes 6 through 8 replay the recorded inputs. */
-            if (D_80099484 < 9) {
+            if (gHpGameplayMode < 9) {
                 index = 0;
-                if (D_80099484 <= 5)
+                if (gHpGameplayMode <= 5)
                     goto use_controller;
                 do {
-                    player = (HpRunPlayer *)(&D_8009B878)[index];
+                    player = (HpRunPlayer *)(&gHpPlayers)[index];
                     frame_or_time = player->frame;
                     index++;
                     player->poses[0].position.vx = (unsigned short)player->input_history[frame_or_time];
@@ -15299,7 +15526,7 @@ int func_8005BCB0(int mode, int end_frame)
             } else {
                 index = 0;
             use_controller:
-                players = &D_8009B878;
+                players = &gHpPlayers;
                 do {
                     player = (HpRunPlayer *)*players;
                     if (index == 0 || !player->playback) {
@@ -15313,42 +15540,42 @@ int func_8005BCB0(int mode, int end_frame)
                 } while (index < 1);
             }
 
-            draw_ot = D_8009BA6C;
+            draw_ot = gHpActiveOrderingTable;
             if (D_8009BAF0 != 0) {
-                D_8009A780.r0 = D_8009BAF0;
-                D_8009A780.g0 = D_8009BAF0;
-                D_8009A780.b0 = D_8009BAF0;
-                *(TILE *)D_80058ACC = D_8009A780;
-                ((GsOT_TAG *)D_80058ACC)->p = draw_ot->org[3].p;
-                draw_ot->org[3].p = (unsigned long)D_80058ACC;
-                D_80058ACC += sizeof(TILE);
-                func_800904FC(&draw_ot->org[3], &D_8009A7A0);
+                gHpAdditiveFadeTile.r0 = D_8009BAF0;
+                gHpAdditiveFadeTile.g0 = D_8009BAF0;
+                gHpAdditiveFadeTile.b0 = D_8009BAF0;
+                *(TILE *)gPacketCursor = gHpAdditiveFadeTile;
+                ((GsOT_TAG *)gPacketCursor)->p = draw_ot->org[3].p;
+                draw_ot->org[3].p = (unsigned long)gPacketCursor;
+                gPacketCursor += sizeof(TILE);
+                HpAppendDrawModeCopy(&draw_ot->org[3], &gHpAdditiveDrawMode);
             }
-            draw_ot = D_8009BA6C;
+            draw_ot = gHpActiveOrderingTable;
             shade = primary->shade;
             if (shade != 0) {
-                D_8009A780.r0 = shade;
-                D_8009A780.g0 = shade;
-                D_8009A780.b0 = shade;
-                *(TILE *)D_80058ACC = D_8009A780;
-                ((GsOT_TAG *)D_80058ACC)->p = draw_ot->org[3].p;
-                draw_ot->org[3].p = (unsigned long)D_80058ACC;
-                D_80058ACC += sizeof(TILE);
-                func_800904FC(&draw_ot->org[3], &D_8009A7A0);
+                gHpAdditiveFadeTile.r0 = shade;
+                gHpAdditiveFadeTile.g0 = shade;
+                gHpAdditiveFadeTile.b0 = shade;
+                *(TILE *)gPacketCursor = gHpAdditiveFadeTile;
+                ((GsOT_TAG *)gPacketCursor)->p = draw_ot->org[3].p;
+                draw_ot->org[3].p = (unsigned long)gPacketCursor;
+                gPacketCursor += sizeof(TILE);
+                HpAppendDrawModeCopy(&draw_ot->org[3], &gHpAdditiveDrawMode);
             }
-            if (D_80099484 == 2) {
+            if (gHpGameplayMode == 2) {
                 if (buttons & 0x20) {
-                    if (D_8009BAB0[1] && ((buttons ^ previous_buttons) & buttons & 1)) {
-                        D_8009BA84 = -(unsigned int)(D_8009BA84 == 0);
+                    if (gHpAudioSettings[1] && ((buttons ^ previous_buttons) & buttons & 1)) {
+                        gHpHudPolygonFrame = -(unsigned int)(gHpHudPolygonFrame == 0);
                     }
-                    if (D_8009BAB0[0] && ((buttons ^ previous_buttons) & buttons & 2)) {
+                    if (gHpAudioSettings[0] && ((buttons ^ previous_buttons) & buttons & 2)) {
                         D_8009A770 = -(unsigned short)(D_8009A770 != -1);
                     }
                 }
             } else {
                 index = 0;
                 if (D_8009BAF0 == 0) {
-                    if (D_80099484 == 8) {
+                    if (gHpGameplayMode == 8) {
                         index = -(((buttons ^ previous_buttons) & buttons & 0x8f0) != 0);
                     } else if ((((buttons ^ previous_buttons) & buttons & 0x800) != 0) ||
                                (((buttons2 ^ previous_buttons2) & buttons2 & 0x800) != 0)) {
@@ -15364,7 +15591,7 @@ int func_8005BCB0(int mode, int end_frame)
                 }
                 if (fade_start <= primary->frame) {
                     if (primary->frame == fade_start) {
-                        func_8001742C(4);
+                        FadeCdAudio(4);
                     }
                     limit = D_8009BAF0 + fade_step;
                     limit = limit > 255 ? 255 : limit;
@@ -15374,12 +15601,12 @@ int func_8005BCB0(int mode, int end_frame)
                     }
                 }
             }
-            if (D_8009BC10 && state == 0 && D_80099498->mode != 3) {
+            if (gHpFirstControllerState && state == 0 && D_80099498->mode != 3) {
                 state = 2;
                 resume_state = 0;
                 menu_result = -1;
                 pause_controller = -1;
-                func_8005F9B4();
+                HpPauseGameplayAudio();
             }
             switch (state) {
             case 0:
@@ -15392,17 +15619,17 @@ int func_8005BCB0(int mode, int end_frame)
                         pause_controller = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x800) != 0);
                     }
                     if (state - 1U < 2) {
-                        func_80016860(0x16, 0x80);
-                        func_8005F9B4();
+                        QueueSample(0x16, 0x80);
+                        HpPauseGameplayAudio();
                     }
                 }
 
                 for (index = 0; index < 1; index++) {
-                    player = (HpRunPlayer *)(&D_8009B878)[index];
+                    player = (HpRunPlayer *)(&gHpPlayers)[index];
                     camera = player->camera;
                     if (index != 0) {
-                        frame_or_time = D_8009BA9C;
-                        D_8009BA9C = 0;
+                        frame_or_time = gHpRunFrameOrTime;
+                        gHpRunFrameOrTime = 0;
                     }
                     work = (unsigned short)player->active;
                     switch (camera->mode) {
@@ -15415,22 +15642,22 @@ int func_8005BCB0(int mode, int end_frame)
                         if (player->view > 0)
                             goto normal_motion;
                         player->active = 0;
-                        func_80074FF0((HpFramePlayer *)player, 0, -1);
+                        HpUpdateRespawnState((HpFramePlayer *)player, 0, -1);
                         break;
                     default:
                     normal_motion:
                         if (((BpViewState *)camera)->unknown_06 != 0) {
-                            func_8005FC04((HpCleanupResource *)player, camera->previous_mode);
+                            HpSetCameraState((HpCleanupResource *)player, camera->previous_mode);
                             ((BpViewState *)camera)->unknown_06 = 0;
                         }
                         camera->previous_mode = camera->mode;
                         func_80065104(player, 0, 0);
                         if (player->value_5220 != 0)
-                            func_800749E0((HpImpactPlayer *)player, 60, (VECTOR *)&player->poses[0].position.vy);
+                            HpUpdateImpactCamera((HpImpactPlayer *)player, 60, (VECTOR *)&player->poses[0].position.vy);
                         break;
                     }
                     if (index != 0)
-                        D_8009BA9C = frame_or_time;
+                        gHpRunFrameOrTime = frame_or_time;
                     player->active = work;
                     player->rotation.vy = (int)((unsigned int)player->rotation.vy << 20) >> 20;
                     player->pitch = (int)((unsigned int)player->pitch << 20) >> 20;
@@ -15442,7 +15669,7 @@ int func_8005BCB0(int mode, int end_frame)
                 if (((buttons ^ previous_buttons) & buttons & 0x800) ||
                     ((buttons2 ^ previous_buttons2) & buttons2 & 0x800)) {
                     state = resume_state;
-                    func_8005F9EC();
+                    HpResumeGameplayAudio();
                     pause_controller = -1;
                 }
                 pressed = (buttons ^ previous_buttons) & buttons & 0x100;
@@ -15452,17 +15679,17 @@ int func_8005BCB0(int mode, int end_frame)
                 }
                 break;
             case 2:
-                func_8008F9D0(D_8009BA94, 0, 0x80, 0x80, 0x80);
-                func_8008F6A8(D_8009BA6C->org + 3, D_8009BA94, D_80091898, -1, 13, 0);
+                HpSetFontStyle(gHpHudFont, 0, 0x80, 0x80, 0x80);
+                func_8008F6A8(gHpActiveOrderingTable->org + 3, gHpHudFont, D_80091898, -1, 13, 0);
                 /* X is loaded as an unsigned halfword before the signed argument conversion. */
                 if (pause_controller == -1) {
-                    scratch = (unsigned short)D_8009185C;
-                    menu_result = func_800740E4(D_8009BA6C, D_8009BC48, 6, (short)scratch,
-                                               D_8009185E, buttons, previous_buttons);
+                    scratch = (unsigned short)gHpPauseMenuX;
+                    menu_result = func_800740E4(gHpActiveOrderingTable, D_8009BC48, 6, (short)scratch,
+                                               gHpPauseMenuY, buttons, previous_buttons);
                 } else if (pause_controller == 0) {
-                    scratch = (unsigned short)D_8009185C;
+                    scratch = (unsigned short)gHpPauseMenuX;
                     menu_result = func_800740E4(0, D_8009BC48, 6, (short)scratch,
-                                               D_8009185E, buttons2, previous_buttons2);
+                                               gHpPauseMenuY, buttons2, previous_buttons2);
                 }
                 switch (menu_result) {
                 case 3:
@@ -15479,11 +15706,11 @@ int func_8005BCB0(int mode, int end_frame)
                 case 1:
                 case 2:
                 default:
-                    func_80073BC4();
+                    HpResetTransitionCounter();
                     menu_result = -1;
                     pause_controller = -1;
                     state = resume_state;
-                    func_8005F9EC();
+                    HpResumeGameplayAudio();
                     break;
                 case -1:
                     break;
@@ -15491,14 +15718,14 @@ int func_8005BCB0(int mode, int end_frame)
                 break;
             }
 
-            func_8005F0CC(D_80099484, 0);
+            HpInitializePlayerHud(gHpGameplayMode, 0);
             index = 0;
-            func_8005E6EC((HpCleanupResource *)primary, primary->render_index);
-            func_8005EACC();
+            HpUpdatePlayerSound((HpCleanupResource *)primary, primary->render_index);
+            HpInitializeCourseHeading();
 
             /* The nearby player list skips the current player. */
             do {
-                player = (HpRunPlayer *)(&D_8009B878)[index];
+                player = (HpRunPlayer *)(&gHpPlayers)[index];
                 frame_or_time = 0;
                 do {
                     limit = 30;
@@ -15507,10 +15734,10 @@ int func_8005BCB0(int mode, int end_frame)
                         nearby = (BpNearbyPlayer *)((unsigned char *)player +
                                                     (0x7fc + (short)work * sizeof(*nearby)));
                         value = player->poses[1].index;
-                        if (value == ((HpRunPlayer *)(&D_8009B878)[frame_or_time])->poses[1].index) {
+                        if (value == ((HpRunPlayer *)(&gHpPlayers)[frame_or_time])->poses[1].index) {
                             limit = 3;
                             nearby->player = frame_or_time;
-                        } else if (value == ((HpRunPlayer *)(&D_8009B878)[frame_or_time])->poses[1].index + 1) {
+                        } else if (value == ((HpRunPlayer *)(&gHpPlayers)[frame_or_time])->poses[1].index + 1) {
                             limit = 7;
                             nearby->player = frame_or_time;
                         }
@@ -15527,7 +15754,7 @@ int func_8005BCB0(int mode, int end_frame)
                 index++;
             } while (index < 1);
 
-            switch (D_80099484) {
+            switch (gHpGameplayMode) {
             case 2:
                 limit = ((primary->speed * 36 / 10) * 17) / 11;
                 if (limit < (primary->motion.speed >> 1)) {
@@ -15537,27 +15764,27 @@ int func_8005BCB0(int mode, int end_frame)
                     idle_frames = 150;
                 }
                 if (idle_frames == 0) {
-                    func_80068E60(-1);
+                    HpQueueAvailableVoice(-1);
                     idle_frames = 150;
                 }
                 if (D_8009948C >= 0)
-                    D_80093830 = func_8005F664(D_80093830, D_8009948C * 33);
+                    gHpRunAccumulator = func_8005F664(gHpRunAccumulator, D_8009948C * 33);
 
                 /* Only the primary countdown advances in this single-player loop. */
                 limit = 1;
                 for (index = 0; index < limit; index++) {
-                    player = (HpRunPlayer *)(&D_8009B878)[index];
+                    player = (HpRunPlayer *)(&gHpPlayers)[index];
                     run_count = player->run;
                     if (run_count > 0) {
                         current_run = run_count;
-                        scratch = D_80093830;
+                        scratch = gHpRunAccumulator;
                         if (run_count > 3)
                             current_run = 3;
                         frame_or_time = scratch - player->times[current_run];
                         if (frame_or_time >= 0) {
                             player->remaining = frame_or_time;
                             if (frame_or_time / 1000 == 10 && previous_remaining / 1000 != 10)
-                                func_80068E60(0x38);
+                                HpQueueAvailableVoice(0x38);
                             (&delays.primary)[index] = 30;
                         } else {
                             if (state == resume_state) {
@@ -15591,16 +15818,16 @@ int func_8005BCB0(int mode, int end_frame)
                             event->enabled = 0;
                             if ((short)previous_buttons == -1)
                                 primary->value_07d4 = 0;
-                            func_80068E60((short)previous_buttons);
+                            HpQueueAvailableVoice((short)previous_buttons);
                         }
                     }
                     index++;
                 } while (index < 10);
 
-                scratch = D_8009BABC[10];
+                scratch = gHpSelection[10];
                 index = primary->poses[0].index;
                 if (scratch == 2 || scratch == 9) {
-                    if (index >= D_80093730[scratch * 2] && index <= D_80093732[scratch * 2])
+                    if (index >= gHpMenuRanges[scratch].first && index <= gHpMenuRanges[scratch].last)
                         volume++;
                     else
                         volume -= 5;
@@ -15612,9 +15839,9 @@ int func_8005BCB0(int mode, int end_frame)
                     volume = 0;
                 }
                 if (state == resume_state) {
-                    func_80015D84(0x100000, (short)volume);
+                    SetVoiceVolume(0x100000, (short)volume);
                 } else {
-                    func_80015D84(0x100000, 0);
+                    SetVoiceVolume(0x100000, 0);
                 }
                 break;
             case 6:
@@ -15628,28 +15855,28 @@ int func_8005BCB0(int mode, int end_frame)
                 if (end_frame <= primary->frame) {
                     D_80099488 = 3;
                 }
-                func_8008F9D0(D_8009BA94, 0, 0x40, 0x40, 0x80);
-                func_8008F9D0(D_8009BA94, 0, 0x80, 0x80, 0x80);
+                HpSetFontStyle(gHpHudFont, 0, 0x40, 0x40, 0x80);
+                HpSetFontStyle(gHpHudFont, 0, 0x80, 0x80, 0x80);
                 if ((primary->frame & 0x30) != 0) {
-                    func_8008F9D0(D_8009BA94, 0, 0x40, 0x40, 0x80);
-                    func_80075FE0(D_8009BA6C);
-                    func_8008F6A8(D_8009BA6C->org + 3, D_8009BA94, D_800918A0, -1, 14, 0);
-                    func_8008F9D0(D_8009BA94, 0, 0x80, 0x80, 0x80);
+                    HpSetFontStyle(gHpHudFont, 0, 0x40, 0x40, 0x80);
+                    HpDrawFinalHudIcon(gHpActiveOrderingTable);
+                    func_8008F6A8(gHpActiveOrderingTable->org + 3, gHpHudFont, D_800918A0, -1, 14, 0);
+                    HpSetFontStyle(gHpHudFont, 0, 0x80, 0x80, 0x80);
                 }
             }
-            func_8005D170(state, resume_state, -1);
+            HpRenderGameplayFrame(state, resume_state, -1);
             index = -1;
             if (*(short *)((unsigned char *)primary->record + 0x66) == 0)
                 D_80099488 = 5;
-            if (D_8005AB5C == index) {
+            if (gSerialLinkState == index) {
                 D_80099488 = 3;
-                func_8001E414();
+                ResetCounters();
             }
         }
 
-        if (D_80099484 == 6)
+        if (gHpGameplayMode == 6)
             D_80099488 = 8;
-        func_8001742C(4);
+        FadeCdAudio(4);
         SpuSetKey(0, 0x1880ff);
         switch (D_80099488) {
         case 5:
@@ -15659,19 +15886,19 @@ int func_8005BCB0(int mode, int end_frame)
         case 4:
         case 6:
         case 7:
-            func_8007D940(0);
+            HpStopNoiseVoices(0);
             /* This caller also clears a2. The two-player routine ignores it. */
-            ((void (*)())func_80073A24)((HpFinishPlayer *)primary, (HpFinishPlayer *)0, 0);
+            ((void (*)())HpRunPlayerTransition)((HpFinishPlayer *)primary, (HpFinishPlayer *)0, 0);
             do {
                 GsOT *ot;
                 int buffer;
 
                 previous_buttons = 0;
                 buffer = GsGetActiveBuff();
-                GsSetWorkBase(D_8009A760[buffer]);
-                ot = &D_8009A724[buffer];
+                GsSetWorkBase(gHpPacketBuffers[buffer]);
+                ot = &gHpOrderingTables[buffer];
                 do {
-                    (&D_8009BA6C)[previous_buttons] = &ot[previous_buttons * 2];
+                    (&gHpActiveOrderingTable)[previous_buttons] = &ot[previous_buttons * 2];
                     ClearOTagR((u_long *)ot[previous_buttons * 2].org, 0x800);
                     previous_buttons++;
                 } while ((int)previous_buttons < 1);
@@ -15692,17 +15919,17 @@ int func_8005BCB0(int mode, int end_frame)
             break;
         }
 
-        if (D_80099484 == 2)
-            func_800748F4(&primary->scores[primary->score_index]);
+        if (gHpGameplayMode == 2)
+            HpResetRunScore(&primary->scores[primary->score_index]);
         DrawSync(0);
-        func_8001F378(D_8009A760[0]);
-        func_8001F378(D_8009A760[1]);
-        func_8001728C();
+        FreeHeapBlock(gHpPacketBuffers[0]);
+        FreeHeapBlock(gHpPacketBuffers[1]);
+        StopCdAudio();
         SpuSetKey(0, 0x7f0000);
         if (D_80099488 == 5) {
             index = 0;
             do {
-                HpRunPlayer *finished = (HpRunPlayer *)(&D_8009B878)[index];
+                HpRunPlayer *finished = (HpRunPlayer *)(&gHpPlayers)[index];
                 index++;
                 finished->finish_frame = finished->frame;
             } while (index < 1);
@@ -15710,10 +15937,10 @@ int func_8005BCB0(int mode, int end_frame)
         if (result == -1) {
             result = func_8005F768((HpResultState *)primary);
         } else if (result == -2) {
-            result = func_8005F960((HpRideResource *)primary);
+            result = HpOpenPlayerMenu((HpRideResource *)primary);
         }
-        func_8001728C();
-        func_80015F98();
+        StopCdAudio();
+        ReleaseSoundFlag();
         SpuSetKey(0, 0x7f80ff);
         return result;
     }
@@ -15735,15 +15962,15 @@ void func_8005E808(GsOT *ot, HpCleanupResource *resource, int from, int to)
         index = 0;
     }
     penalty = player->penalty;
-    if (player->camera->mode == 1 || ((HpSelectionView *)D_8009BABC)->mode == 6) {
-        player->position = func_8006A94C(ot, player->move_left, player->position, 0, 0);
+    if (player->camera->mode == 1 || ((HpSelectionView *)gHpSelection)->mode == 6) {
+        player->position = HpSlideHudIcon(ot, player->move_left, player->position, 0, 0);
     } else {
         player->position = 200;
     }
 
     func_8006B9E4(ot, 2, hud->unknown_1c, different, hud->mode);
-    func_8006BFBC(ot, &hud->frame, different, player->count);
-    func_8006BA70(ot, hud->unknown_0c, different);
+    HpDrawAnimatedValue(ot, &hud->frame, different, player->count);
+    HpDrawAnimatedBackground(ot, hud->unknown_0c, different);
     if (D_8009A770 != 0) {
         value = 120;
         func_8006B2BC(ot, &player->records[index], hud->unknown_44, different, value);
@@ -15755,10 +15982,10 @@ void func_8005E808(GsOT *ot, HpCleanupResource *resource, int from, int to)
             if (value < 0) {
                 value = -value;
             }
-            func_8006C04C(ot, &hud->rotation_counter, different, value, hud->rotation_direction);
+            HpDrawSlidingCounter(ot, &hud->rotation_counter, different, value, hud->rotation_direction);
         }
         value = -1;
-        func_8006BCD0(ot, player->times, player->run, player->records,
+        HpDrawRunSplits(ot, player->times, player->run, player->records,
                       player->score_index, 0, 0, value, penalty);
     }
 }
@@ -15772,7 +15999,7 @@ unsigned int func_8005F664(unsigned int time, int elapsed)
     int previous;
 
     for (; index < 1; index++) {
-        player = (HpCheckpointView *)(&D_8009B878)[index];
+        player = (HpCheckpointView *)(&gHpPlayers)[index];
         run = player->run;
         previous = player->previous_run;
         if (run < 4) {
@@ -15792,7 +16019,7 @@ unsigned int func_8005F664(unsigned int time, int elapsed)
             if (index == 0) {
                 if (previous) {
                     player->times[run] = elapsed;
-                    time += D_8009B850[run - 1];
+                    time += gHpCourseValues[run - 1];
                 } else {
                     D_80099488 = 5;
                 }
@@ -15849,7 +16076,7 @@ void func_80060704(HpControlPlayer *control, int unused, int frozen)
         } else {
             sample = sample < -800 ? -800 : sample;
         }
-        pitch = func_8005FEE8(&state->motion, sample, pitch);
+        pitch = HpSmoothMotionAngle(&state->motion, sample, pitch);
 
         selected = state->motion.selected + 1;
         current = state->motion.samples;
@@ -15875,7 +16102,7 @@ void func_80060704(HpControlPlayer *control, int unused, int frozen)
         height = -state->motion.height;
     }
 
-    state->transform.matrix = D_80058E20;
+    state->transform.matrix = gIdentityMatrix;
     sample = (pitch * 4096) / 3600;
     matrix = &state->transform.matrix;
     RotMatrixX(sample, matrix);
@@ -15908,7 +16135,7 @@ int func_80061080(HpCleanupResource *resource, int frozen)
 
     if (((HpViewOwner *)resource)->record->pose >= 0) {
         angle = 0;
-        func_80060E58((HpRampOwner *)resource);
+        HpResetPlayerPose((HpRampOwner *)resource);
         goto finish;
     }
     work.value = state->timer;
@@ -15931,7 +16158,7 @@ int func_80061080(HpCleanupResource *resource, int frozen)
             state->saved_height_086 = state->height;
             mode = 1;
         } else {
-            func_8005FC04(resource, mode);
+            HpSetCameraState(resource, mode);
             work.value = -1;
         }
         state->timer = work.value;
@@ -15948,7 +16175,7 @@ int func_80061080(HpCleanupResource *resource, int frozen)
         /* Scope the transform separately to preserve register allocation. */
         do {
             work.state = ((HpViewOwner *)resource)->state;
-            work.state->coordinate.coord = D_80058E20;
+            work.state->coordinate.coord = gIdentityMatrix;
             RotMatrixX(1024, &work.state->coordinate.coord);
             work.state->coordinate.coord.t[1] = -1000;
             work.state->coordinate.super = 0;
@@ -15971,7 +16198,7 @@ int func_80061080(HpCleanupResource *resource, int frozen)
         work.value = ((HpViewOwner *)resource)->pitch;
         ((HpViewOwner *)resource)->target_pitch = (int)((unsigned int)((HpViewOwner *)resource)->target_pitch << 20) >> 20;
         ((HpViewOwner *)resource)->pitch = ((HpViewOwner *)resource)->target_pitch;
-        state->active = func_800600D8((HpSlopeOwner *)resource, state->active, frozen);
+        state->active = HpUpdateMotionTransform((HpSlopeOwner *)resource, state->active, frozen);
         ((HpViewOwner *)resource)->pitch = work.value;
         break;
     case 0:
@@ -16090,30 +16317,30 @@ int func_800621D8(FileLoadState *state, int mode)
     SetDispMask(1);
     duration = 0x1b8;
     if (mode < 0) {
-        D_8009A864 = D_80047D58[-mode];
+        D_8009A864 = ((int *)&gCourseScoreLimits[28])[-mode];
     }
-    settings = D_8009BABC;
-    volume = D_8009BAB0;
+    settings = gHpSelection;
+    volume = gHpAudioSettings;
     first = settings[0x12];
     second = settings[0x13];
     volume[0] = 0;
     volume[1] = 0;
     first = first != 0;
     second = -(second != 0);
-    D_80093998 = first;
-    D_80093994 = second;
+    gHpRiderCourseIndex = first;
+    gHpCourseEffectIndex = second;
 
     success = func_800628DC(state, settings);
     success &= func_8005B474();
-    success &= func_80075984();
-    success &= func_800766C4();
-    func_80080094();
-    func_8006493C();
-    func_8007541C();
-    func_80076030();
+    success &= HpAllocateHudSprites();
+    success &= HpAllocateDigitSprites();
+    HpSaveCoursePalette();
+    HpLoadCourseSoundBanks();
+    HpInitializeHudSprites();
+    HpInitializeDigitSprites();
 
     if (success != 0) {
-        func_80063270(D_8009A7E4, D_8009B858, D_8009A7E8->coordinate_count);
+        func_80063270(gHpSceneModel, gHpRenderEntries, gHpSceneCoordinates->coordinate_count);
         if (mode == 0) {
             mode = 4;
         } else if (mode > 0) {
@@ -16129,35 +16356,35 @@ int func_800621D8(FileLoadState *state, int mode)
 
     if ((unsigned int)mode < 2) goto finished;
     if ((unsigned int)(mode - 10) < 2) goto finished;
-    resources = &D_8009B878;
+    resources = &gHpPlayers;
     for (;;) {
         if ((unsigned int)(mode - 12) < 2) goto finished;
-        course = ((HpSelectionView *)D_8009BABC)->course;
+        course = ((HpSelectionView *)gHpSelection)->course;
         special = -(course == 1);
         if (course == 6) special = -1;
         if (course == 15) special = -1;
-        func_800625FC(D_8009BABC, mode, 0, special);
-        func_8008EBCC(D_8009BC60, 400);
-        func_80079384(300);
+        HpInitializeCourseSession(gHpSelection, mode, 0, special);
+        HpInitializeClipping(gHpCameraClipParameter, 400);
+        HpInitializeRandomPoints(300);
         if (mode < 6) {
             if (mode >= 2) mode = func_8005BCB0(2, 0);
         }
         if (mode >= 6 && (mode < 9 || (special = -1, mode == 9))) {
-            func_800625FC(D_8009BABC, mode, -1, special);
-            saved_record = ((HpSelectionView *)D_8009BABC)->record;
+            HpInitializeCourseSession(gHpSelection, mode, -1, special);
+            saved_record = ((HpSelectionView *)gHpSelection)->record;
             switch (mode) {
             case 6:
             case 7:
-                duration = ((HpRunPlayer *)D_8009B878)->finish_frame;
-                ((HpSelectionView *)D_8009BABC)->record = 16;
+                duration = ((HpRunPlayer *)gHpPlayers)->finish_frame;
+                ((HpSelectionView *)gHpSelection)->record = 16;
                 break;
             case 8:
                 duration = 1800;
                 index = rand();
-                func_8005FC04(D_8009B878, -((index & 1) == 0) & 5);
+                HpSetCameraState(gHpPlayers, -((index & 1) == 0) & 5);
                 break;
             case 9:
-                duration = ((HpRunPlayer *)D_8009B878)->finish_frame;
+                duration = ((HpRunPlayer *)gHpPlayers)->finish_frame;
                 break;
             }
 
@@ -16167,7 +16394,7 @@ int func_800621D8(FileLoadState *state, int mode)
                 ((HpRunPlayer *)cursor[index])->frame = 0;
                 index++;
             } while (index < 1);
-            ((HpRunPlayer *)D_8009B878)->view = -1;
+            ((HpRunPlayer *)gHpPlayers)->view = -1;
             mode = func_8005BCB0(mode, duration);
             switch (initial_mode) {
             case 7:
@@ -16175,13 +16402,13 @@ int func_800621D8(FileLoadState *state, int mode)
                 break;
             case 8:
             case 9:
-                mode = -(((HpRunPlayer *)D_8009B878)->frame < duration) & 13;
+                mode = -(((HpRunPlayer *)gHpPlayers)->frame < duration) & 13;
                 break;
             }
-            ((HpSelectionView *)D_8009BABC)->record = saved_record;
+            ((HpSelectionView *)gHpSelection)->record = saved_record;
         }
 
-        func_800798A8();
+        HpFreeRandomPoints();
         if ((unsigned int)mode < 2) goto finished;
         if ((unsigned int)(mode - 10) < 2) break;
     }
@@ -16189,10 +16416,10 @@ int func_800621D8(FileLoadState *state, int mode)
 finished:
     VSync(0);
     SpuSetKey(0, 0x7f80ff);
-    func_8005B6F0();
-    func_80062F28();
-    func_80076724();
-    func_800759CC();
+    HpFreePlayerResources();
+    HpFreeSceneObjects();
+    HpFreeDigitSprites();
+    HpFreeHudSprites();
 
     switch (mode) {
     case 1: duration = 2; break;
@@ -16231,46 +16458,46 @@ int func_800628DC(FileLoadState *state, short *settings)
     DVECTOR first_icon_clut = { 0x300, 0x1f0 };
     DVECTOR second_icon_clut = { 0x300, 0x1f7 };
     RECT rect;
-    int flip_first = -(D_80010CE4[first] != 0);
-    int flip_second = -(D_80010CE4[riders[1].values[0]] != 0);
+    int flip_first = -(gCourseFileVariants[first] != 0);
+    int flip_second = -(gCourseFileVariants[riders[1].values[0]] != 0);
     void *textures;
 
     textures = ((AssetLoadState *)state)->assets[6];
     do {
-        func_8001EFE4(textures, image_clut.vx, image_clut.vy,
+        UploadPackedTextureAt(textures, image_clut.vx, image_clut.vy,
                       image_position.vx, image_position.vy);
     } while (0);
     DrawSync(0);
-    func_8001F378(((AssetLoadState *)state)->assets[6]);
+    FreeHeapBlock(((AssetLoadState *)state)->assets[6]);
 
     textures = ((AssetLoadState *)state)->assets[5];
     ((AssetLoadState *)state)->assets[6] = 0;
-    func_8008ABA8(textures);
+    HpRelocateRelativeTable(textures);
     if (first != 5) {
-        func_8001ED74(((void **)textures)[first_texture],
+        UploadTimAt(((void **)textures)[first_texture],
                       first_clut.vx, first_clut.vy,
                       first_position.vx, first_position.vy);
         DrawSync(0);
         if (first_icon < 4) {
-            func_8001ED74(((void **)textures)[first_icon],
+            UploadTimAt(((void **)textures)[first_icon],
                           first_icon_clut.vx, first_icon_clut.vy,
                           first_icon_position.vx, first_icon_position.vy);
             DrawSync(0);
         }
     }
     if (second != 5) {
-        func_8001ED74(((void **)textures)[second_texture],
+        UploadTimAt(((void **)textures)[second_texture],
                       second_clut.vx, second_clut.vy,
                       second_position.vx, second_position.vy);
         DrawSync(0);
         if (second_icon < 4) {
-            func_8001ED74(((void **)textures)[second_icon],
+            UploadTimAt(((void **)textures)[second_icon],
                           second_icon_clut.vx, second_icon_clut.vy,
                           second_icon_position.vx, second_icon_position.vy);
             DrawSync(0);
         }
     }
-    func_8001F378(((AssetLoadState *)state)->assets[5]);
+    FreeHeapBlock(((AssetLoadState *)state)->assets[5]);
     ((AssetLoadState *)state)->assets[5] = 0;
 
     /* Texture 23 uses the palette and pixels kept in high RAM. */
@@ -16289,40 +16516,40 @@ int func_800628DC(FileLoadState *state, short *settings)
         rect.y = first_position.vy;
         LoadImage(&rect, (u_long *)0x801F2000);
     }
-    func_80064764(flip_first, flip_second);
+    HpFlipRiderTextures(flip_first, flip_second);
 
-    D_8009A7F0 = (unsigned long *)((AssetLoadState *)state)->assets[2];
-    func_8008ABA8((HpRelativeTableHeader *)D_8009A7F0);
+    gHpRiderModel = (unsigned long *)((AssetLoadState *)state)->assets[2];
+    HpRelocateRelativeTable((HpRelativeTableHeader *)gHpRiderModel);
     D_8009A7F4 = (BpAnimationHeader **)((AssetLoadState *)state)->assets[3];
     if (D_8009A7F4) {
-        func_8008ABA8((HpRelativeTableHeader *)D_8009A7F4);
+        HpRelocateRelativeTable((HpRelativeTableHeader *)D_8009A7F4);
     }
-    D_8009A7DC = (BpAnimationHeader **)((AssetLoadState *)state)->assets[4];
-    if (D_8009A7DC) {
-        func_8008ABA8((HpRelativeTableHeader *)D_8009A7DC);
+    gHpAnimationSource = (BpAnimationHeader **)((AssetLoadState *)state)->assets[4];
+    if (gHpAnimationSource) {
+        HpRelocateRelativeTable((HpRelativeTableHeader *)gHpAnimationSource);
     }
 
     /* The relocation header occupies slot zero of each animation table. */
-    D_8009A7D8 = D_8009A7F4;
-    if (D_8009A7D8) {
-        count = ((HpRelativeTableHeader *)D_8009A7D8)->count;
+    gHpAnimationTable = D_8009A7F4;
+    if (gHpAnimationTable) {
+        count = ((HpRelativeTableHeader *)gHpAnimationTable)->count;
         for (i = 1; i <= count; i++) {
-            func_800912C8(&D_8009A7D8[i]->flags);
+            HpRelocatePointerTable(&gHpAnimationTable[i]->flags);
         }
     }
-    if (D_8009A7DC) {
-        count = ((HpRelativeTableHeader *)D_8009A7DC)->count;
+    if (gHpAnimationSource) {
+        count = ((HpRelativeTableHeader *)gHpAnimationSource)->count;
         for (i = 1; i <= count; i++) {
-            func_800912C8(&D_8009A7DC[i]->flags);
+            HpRelocatePointerTable(&gHpAnimationSource[i]->flags);
         }
     }
 
     D_8009A7E0 = (HpModelResources *)((AssetLoadState *)state)->assets[1];
-    func_8008ABA8((HpRelativeTableHeader *)D_8009A7E0);
-    D_8009A7E4 = D_8009A7E0->model;
-    D_8009A7E8 = D_8009A7E0->coordinates;
+    HpRelocateRelativeTable((HpRelativeTableHeader *)D_8009A7E0);
+    gHpSceneModel = D_8009A7E0->model;
+    gHpSceneCoordinates = D_8009A7E0->coordinates;
     D_8009A7EC = D_8009A7E0->data;
-    func_80070524((unsigned char *)D_8009A7E8, D_8009A7EC);
+    HpBindCourseGeometry((unsigned char *)gHpSceneCoordinates, D_8009A7EC);
 
     /* More model pointers follow the HpModelResources prefix. */
     D_8009A7FC = ((void **)D_8009A7E0)[6];
@@ -16336,27 +16563,27 @@ int func_800628DC(FileLoadState *state, short *settings)
     do {
         switch (course) {
         case 3: case 4:
-            D_8009A860 = ((void **)D_8009A7E0)[4];
-            D_8009BA8C = 0;
+            gHpCourseEffectModel = ((void **)D_8009A7E0)[4];
+            gHpCourseTextureData = 0;
             break;
         case 9:
-            D_8009BA8C = ((void **)D_8009A7E0)[4];
-            D_8009A860 = 0;
+            gHpCourseTextureData = ((void **)D_8009A7E0)[4];
+            gHpCourseEffectModel = 0;
             break;
         case 13:
-            D_8009BA8C = ((void **)D_8009A7E0)[27];
-            D_8009A860 = 0;
+            gHpCourseTextureData = ((void **)D_8009A7E0)[27];
+            gHpCourseEffectModel = 0;
             break;
         default:
-            D_8009A860 = 0;
-            D_8009BA8C = 0;
+            gHpCourseEffectModel = 0;
+            gHpCourseTextureData = 0;
             break;
         }
     } while (0);
-    if (D_8009A860) {
-        GsMapModelingData((u_long *)&D_8009A860->unknown_04);
+    if (gHpCourseEffectModel) {
+        GsMapModelingData((u_long *)&gHpCourseEffectModel->unknown_04);
     }
-    return func_80062EB0();
+    return HpAllocateSceneObjects();
 }
 
 // FUNCTION: HP.BIN:0x80063C48
@@ -16406,7 +16633,7 @@ void func_80063C48(HpRideResource *data, void *companion, int reverse, int score
         r->surfaces[i].word_50 = 0;
     }
 
-    course = D_8009BABC[10];
+    course = gHpSelection[10];
     table_x = D_80091B08;
     table_z = D_80091BC8;
     if (side != 0)
@@ -16416,9 +16643,9 @@ void func_80063C48(HpRideResource *data, void *companion, int reverse, int score
 
     x = table_x.course[course][column];
     z = table_z.course[course][column];
-    if (D_80093994 == -1)
+    if (gHpCourseEffectIndex == -1)
         x = -x;
-    func_80068BEC(r, 1, x, 0, z);
+    HpPlacePlayerOnSurface(r, 1, x, 0, z);
     r->surfaces[1] = r->surfaces[0];
 
     r->coordinate.coord.t[0] = 0;
@@ -16427,9 +16654,9 @@ void func_80063C48(HpRideResource *data, void *companion, int reverse, int score
     r->coordinate.flg = 0;
     camera = companion;
     r->camera = camera;
-    D_8009BC60 = 0;
+    gHpCameraClipParameter = 0;
     GsInitCoordinate2(0, &camera->camera.coordinate);
-    func_8005FC04((HpCleanupResource *)r, 0);
+    HpSetCameraState((HpCleanupResource *)r, 0);
     GsSetRefView2(&camera->camera.view);
     func_8005FA78(&camera->start.state.motion, 0, 0, 0, 0, 0);
     camera->view.unknown_06 = 0;
@@ -16438,7 +16665,7 @@ void func_80063C48(HpRideResource *data, void *companion, int reverse, int score
     camera->view.previous_state = camera->view.state;
 
     surface_index = r->surfaces[0].surface;
-    value_0732 = D_8009BA90;
+    value_0732 = gHpSecondCourseTrigger;
     do {
         camera->start.x = 0;
         camera->start.y = 0;
@@ -16446,7 +16673,7 @@ void func_80063C48(HpRideResource *data, void *companion, int reverse, int score
         camera->start.state.saved_height = surface_index;
     } while (0);
     r->motion.value_50 = 0;
-    value_0730 = D_8009BA80;
+    value_0730 = gHpFirstCourseTrigger;
     r->motion.angle = 0;
     r->value_0732 = value_0732;
     r->motion.value = 0;
@@ -16539,87 +16766,87 @@ void func_80063C48(HpRideResource *data, void *companion, int reverse, int score
     r->moves[0].timeout = 15;
     r->moves[0].step_count = 1;
     r->moves[0].id = 23;
-    r->moves[0].masks[0] = D_80099466;
+    r->moves[0].masks[0] = gHpL1Mask;
 
     r->moves[1].timeout = 15;
     r->moves[1].step_count = 2;
     r->moves[1].id = 24;
-    r->moves[1].masks[0] = D_80099466;
-    r->moves[1].masks[1] = D_80099468;
+    r->moves[1].masks[0] = gHpL1Mask;
+    r->moves[1].masks[1] = gHpL2Mask;
 
     r->moves[2].timeout = 15;
     r->moves[2].step_count = 2;
     r->moves[2].id = 25;
-    r->moves[2].masks[0] = D_8009944C;
-    r->moves[2].masks[1] = D_80099462;
+    r->moves[2].masks[0] = gHpUpMask;
+    r->moves[2].masks[1] = gHpR1Mask;
 
     r->moves[3].timeout = 15;
     r->moves[3].step_count = 2;
     r->moves[3].id = 26;
-    r->moves[3].masks[0] = D_8009944C;
-    r->moves[3].masks[1] = D_80099464;
+    r->moves[3].masks[0] = gHpUpMask;
+    r->moves[3].masks[1] = gHpR2Mask;
 
     r->moves[4].timeout = 15;
     r->moves[4].step_count = 2;
     r->moves[4].id = 28;
-    r->moves[4].masks[0] = D_8009944E;
-    r->moves[4].masks[1] = D_80099462;
+    r->moves[4].masks[0] = gHpDownMask;
+    r->moves[4].masks[1] = gHpR1Mask;
 
     r->moves[5].timeout = 15;
     r->moves[5].step_count = 2;
     r->moves[5].id = 29;
-    r->moves[5].masks[0] = D_8009944E;
-    r->moves[5].masks[1] = D_80099464;
+    r->moves[5].masks[0] = gHpDownMask;
+    r->moves[5].masks[1] = gHpR2Mask;
 
     r->moves[6].timeout = 15;
     r->moves[6].step_count = 2;
     r->moves[6].id = 27;
-    r->moves[6].masks[0] = D_8009944E;
-    r->moves[6].masks[1] = D_80099468;
+    r->moves[6].masks[0] = gHpDownMask;
+    r->moves[6].masks[1] = gHpL2Mask;
 
     r->moves[7].timeout = 15;
     r->moves[7].step_count = 3;
     r->moves[7].id = 30;
-    r->moves[7].masks[0] = D_8009944C;
-    r->moves[7].masks[1] = D_80099462;
-    r->moves[7].masks[2] = D_80099468;
+    r->moves[7].masks[0] = gHpUpMask;
+    r->moves[7].masks[1] = gHpR1Mask;
+    r->moves[7].masks[2] = gHpL2Mask;
 
     r->moves[8].timeout = 15;
     r->moves[8].step_count = 3;
     r->moves[8].id = 31;
-    r->moves[8].masks[0] = D_8009944C;
-    r->moves[8].masks[1] = D_80099464;
-    r->moves[8].masks[2] = D_80099468;
+    r->moves[8].masks[0] = gHpUpMask;
+    r->moves[8].masks[1] = gHpR2Mask;
+    r->moves[8].masks[2] = gHpL2Mask;
 
     r->moves[9].timeout = 15;
     r->moves[9].step_count = 3;
     r->moves[9].id = 32;
-    r->moves[9].masks[0] = D_8009944E;
-    r->moves[9].masks[1] = D_80099462;
-    r->moves[9].masks[2] = D_80099466;
+    r->moves[9].masks[0] = gHpDownMask;
+    r->moves[9].masks[1] = gHpR1Mask;
+    r->moves[9].masks[2] = gHpL1Mask;
 
     r->moves[10].timeout = 15;
     r->moves[10].step_count = 3;
     r->moves[10].id = 33;
-    r->moves[10].masks[0] = D_8009944E;
-    r->moves[10].masks[1] = D_80099462;
-    r->moves[10].masks[2] = D_80099468;
+    r->moves[10].masks[0] = gHpDownMask;
+    r->moves[10].masks[1] = gHpR1Mask;
+    r->moves[10].masks[2] = gHpL2Mask;
 
     r->moves[11].timeout = 15;
     r->moves[11].step_count = 3;
     r->moves[11].id = 34;
-    r->moves[11].masks[0] = D_8009944C;
-    r->moves[11].masks[1] = D_8009944C;
-    r->moves[11].masks[2] = D_80099462;
+    r->moves[11].masks[0] = gHpUpMask;
+    r->moves[11].masks[1] = gHpUpMask;
+    r->moves[11].masks[2] = gHpR1Mask;
 
     r->moves[12].timeout = 15;
     r->moves[12].step_count = 3;
     r->moves[12].id = 35;
-    r->moves[12].masks[0] = D_8009944E;
-    r->moves[12].masks[1] = D_8009944E;
-    r->moves[12].masks[2] = D_80099464;
+    r->moves[12].masks[0] = gHpDownMask;
+    r->moves[12].masks[1] = gHpDownMask;
+    r->moves[12].masks[2] = gHpR2Mask;
 
-    r->profile = D_800938A8;
+    r->profile = gHpRiderProfiles;
     r->value_0ce0 = 0;
     r->value_0ce2 = 0;
     r->value_0ce4 = -1;
@@ -16655,7 +16882,7 @@ void func_80063C48(HpRideResource *data, void *companion, int reverse, int score
     r->value_0d5c = 0;
     r->record = 0;
     r->initial_reverse = initial_reverse;
-    func_80063B0C(r, reverse);
+    HpResetPlayerState(r, reverse);
 }
 
 // FUNCTION: HP.BIN:0x80064D50
@@ -16670,22 +16897,22 @@ int func_80064D50(int *values, int mode)
     int handling_factor;
 
     if (mode == 1) {
-        handling = D_80093A91[index * 10];
-        values[15] = D_80093A94[index * 10] * 4096 / 360;
-        speed = (D_80093A8E[index * 10] * 40960 / 36) * 11 / 17;
+        handling = gHpRiderTuning[index].scale[2];
+        values[15] = gHpRiderTuning[index].angle[2] * 4096 / 360;
+        speed = (gHpRiderTuning[index].speed[2] * 40960 / 36) * 11 / 17;
         kind = 1;
     } else if (mode < 2) {
         goto normal;
     } else if (mode < 4) {
-        handling = D_80093A90[index * 10];
-        values[15] = D_80093A93[index * 10] * 4096 / 360;
-        speed = (D_80093A8D[index * 10] * 40960 / 36) * 11 / 17;
+        handling = gHpRiderTuning[index].scale[1];
+        values[15] = gHpRiderTuning[index].angle[1] * 4096 / 360;
+        speed = (gHpRiderTuning[index].speed[1] * 40960 / 36) * 11 / 17;
         kind = 2;
     } else {
 normal:
-        handling = D_80093A8F[index * 10];
-        values[15] = D_80093A92[index * 10] * 4096 / 360;
-        speed = (D_80093A8C[index * 10] * 40960 / 36) * 11 / 17;
+        handling = gHpRiderTuning[index].scale[0];
+        values[15] = gHpRiderTuning[index].angle[0] * 4096 / 360;
+        speed = (gHpRiderTuning[index].speed[0] * 40960 / 36) * 11 / 17;
         kind = 0;
     }
     handling_factor = (handling + 4) * 0xf000 / 324000;
@@ -16704,7 +16931,7 @@ normal:
     values[5] = speed * 2 / 3;
     values[6] = speed * 5 / 6;
     values[7] = speed * 11 / 12;
-    values[16] = D_80093A95[index * 10];
+    values[16] = gHpRiderTuning[index].adjustment;
     values[19] = kind;
     return mode;
 }
@@ -16792,10 +17019,10 @@ void func_80068F20(HpScorePlayer *player, HpScore *output)
     if (output->score.reverse == 0 && output->score.rotation_bonus[0] == 0 && player->reverse != 0)
         output->score.unknown_08[0] = 40;
     value = player->record_index - 1;
-    func_80069C30((HpScoreInput *)output, &D_8009A86C, (HpScoreInput *)(player->records + value * 0x34));
-    func_80069E90(&output->score, &D_8009A86C, -(motion->reduced_score == 0));
-    if (motion->reduced_score != 0) func_80069338(&output->score);
-    func_800693C8(&output->score);
+    HpCalculateHalfpipeScore((HpScoreInput *)output, &gHpFirstScoreRecord, (HpScoreInput *)(player->records + value * 0x34));
+    HpCalculateTrickBonuses(&output->score, &gHpFirstScoreRecord, -(motion->reduced_score == 0));
+    if (motion->reduced_score != 0) HpCombineTrickBonuses(&output->score);
+    HpSumTrickBonuses(&output->score);
 }
 
 // FUNCTION: HP.BIN:0x8006A1C4
@@ -16803,32 +17030,32 @@ int func_8006A1C4(GsOT *unused, unsigned int flags)
 {
     int first, second, third, fourth, fifth, total;
     int raw, value;
-    value = D_8009A87C.values[0];
+    value = gHpSecondTimeMetric;
     value /= 20;
     first = value > 100 ? 100 : value;
-    raw = D_8009A87C.values[1];
+    raw = gHpSecondScoreMetric;
     raw = raw > 7000 ? 7000 : raw;
-    raw += D_8009A880;
+    raw += gHpSecondBonusMetric;
     fourth = raw / 95;
     fourth = fourth > 100 ? 100 : fourth;
     {
-        short *score = &D_8009A87E;
+        short *score = &gHpSecondScoreMetric;
         *score = *score > 7000 ? 7000 : *score;
     }
-    raw = D_8009A882;
+    raw = gHpSecondStyleMetric;
     second = raw / 8;
     second = second > 100 ? 100 : second;
-    third = D_8009A868 * 10;
+    third = gHpScoreState * 10;
     third = third > 100 ? 100 : third;
-    third -= D_8009A884;
+    third -= gHpSecondPenaltyMetric;
     third = third < 0 ? 0 : third;
     fifth = (first + fourth + second + third) / 4;
     fifth = fifth > 100 ? 100 : fifth;
-    fifth -= (D_8009A888 + D_8009A889 + D_8009A88A + D_8009A88B) * 3;
+    fifth -= (gHpSecondScoreFlag2 + gHpSecondScoreFlag3 + gHpSecondScoreFlag4 + gHpSecondScoreFlag5) * 3;
     fifth = fifth < 0 ? 0 : fifth;
     flags = ~flags;
     total = first + second + third + fourth + fifth;
-    D_80058ACC = func_800866C4((unsigned long *)&D_8009BA6C->org[3], D_80058ACC,
+    gPacketCursor = HpAppendScorePanel((unsigned long *)&gHpActiveOrderingTable->org[3], gPacketCursor,
                               (short)first, (short)second, (short)third,
                               (short)fourth, (short)fifth, (short)total,
                               60, 50, flags >> 31);
@@ -16847,26 +17074,26 @@ int func_8006A41C(void)
     int first, second, third, fourth, fifth;
     int raw;
 
-    first = hp_score_first(D_8009A87C.values[0]);
-    raw = D_8009A87E;
+    first = hp_score_first(gHpSecondTimeMetric);
+    raw = gHpSecondScoreMetric;
     raw = raw > 7000 ? 7000 : raw;
-    raw += D_8009A880;
+    raw += gHpSecondBonusMetric;
     fourth = raw / 95;
     fourth = fourth > 100 ? 100 : fourth;
     {
-        short *score = &D_8009A87E;
+        short *score = &gHpSecondScoreMetric;
         *score = *score > 7000 ? 7000 : *score;
     }
-    raw = D_8009A882;
+    raw = gHpSecondStyleMetric;
     second = raw / 8;
     second = second > 100 ? 100 : second;
-    third = D_8009A868 * 10;
+    third = gHpScoreState * 10;
     third = third > 100 ? 100 : third;
-    third -= D_8009A884;
+    third -= gHpSecondPenaltyMetric;
     third = third < 0 ? 0 : third;
     fifth = (first + fourth + second + third) / 4;
     fifth = fifth > 100 ? 100 : fifth;
-    fifth -= (D_8009A888 + D_8009A889 + D_8009A88A + D_8009A88B) * 3;
+    fifth -= (gHpSecondScoreFlag2 + gHpSecondScoreFlag3 + gHpSecondScoreFlag4 + gHpSecondScoreFlag5) * 3;
     fifth = fifth < 0 ? 0 : fifth;
     return first + second + third + fourth + fifth;
 }
@@ -16890,8 +17117,8 @@ void func_8006B2BC(GsOT *ot, HpScoreRecord *record, void *position, int paused, 
     int x, y;
 
     tag = &ot->org[3];
-    sprite = &D_8009B898[D_8009BA94].sprite;
-    height = D_8009B898[D_8009BA94].height;
+    sprite = &gHpFonts[gHpHudFont].sprite;
+    height = gHpFonts[gHpHudFont].height;
     saved_r = sprite->r0;
     saved_g = sprite->g0;
     saved_b = sprite->b0;
@@ -16908,9 +17135,9 @@ void func_8006B2BC(GsOT *ot, HpScoreRecord *record, void *position, int paused, 
             intensity = 0;
         }
 
-        func_8008F9D0(D_8009BA94, -1, 128, 128, 128);
+        HpSetFontStyle(gHpHudFont, -1, 128, 128, 128);
         for (i = 0; i < 2; i++) {
-            widths[i] = func_8006B6B4((HpTrickNameState *)record, text[i], i);
+            widths[i] = HpFormatTrickName((HpTrickNameState *)record, text[i], i);
         }
         if (widths[0] + widths[1] >= 34) {
             lines = 2;
@@ -16934,7 +17161,7 @@ void func_8006B2BC(GsOT *ot, HpScoreRecord *record, void *position, int paused, 
             sprite->r0 = intensity;
             sprite->g0 = intensity;
             sprite->b0 = intensity;
-            func_8008F614(&ot->org[3], D_8009BA94, text[i], x, y, 0);
+            HpDrawTextAt(&ot->org[3], gHpHudFont, text[i], x, y, 0);
 
             SetTile(&tile);
             tile.code |= 2;
@@ -16947,13 +17174,13 @@ void func_8006B2BC(GsOT *ot, HpScoreRecord *record, void *position, int paused, 
             tile.b0 = intensity;
             tile.h = height;
 
-            *(TILE *)D_80058ACC = tile;
-            ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-            tag->p = (unsigned long)D_80058ACC;
-            D_80058ACC += sizeof(TILE);
-            func_800904FC(tag, &draw_mode);
+            *(TILE *)gPacketCursor = tile;
+            ((GsOT_TAG *)gPacketCursor)->p = tag->p;
+            tag->p = (unsigned long)gPacketCursor;
+            gPacketCursor += sizeof(TILE);
+            HpAppendDrawModeCopy(tag, &draw_mode);
         }
-        func_8008F9D0(D_8009BA94, 0, saved_r, saved_g, saved_b);
+        HpSetFontStyle(gHpHudFont, 0, saved_r, saved_g, saved_b);
         if (paused == 0) {
             if (*(int *)position < duration) {
                 (*(int *)position)++;
@@ -16997,7 +17224,7 @@ void func_8006C3B4(HpForceOwner *owner)
     first = 0;
     previous_buttons = player->previous.kind;
     second = 0;
-    func_80071A10();
+    HpClearCollisionCache();
     previous = &player->previous;
     current = &player->current;
     alternate = &player->alternate;
@@ -17008,10 +17235,10 @@ void func_8006C3B4(HpForceOwner *owner)
 
         /* Search lists whose endpoints bracket the previous surface. */
         value = previous->surface;
-        for (offset = 0; offset < D_8009A8D4; offset++) {
-            if (D_8009A8D8[offset]->index <= value &&
-                value <= D_8009A8D8[offset][D_8009A8E0[offset] - 1].index) {
-                segment = func_8006CCA8((BpPlayer *)player, D_8009A8D8[offset],
+        for (offset = 0; offset < gHpCoursePointListCount; offset++) {
+            if (gHpCoursePointLists[offset]->index <= value &&
+                value <= gHpCoursePointLists[offset][gHpCoursePointCounts[offset] - 1].index) {
+                segment = HpFindCourseSegment((BpPlayer *)player, gHpCoursePointLists[offset],
                                       (VECTOR *)&previous->x, offset, value);
                 if (segment >= 0) {
                     player->course = offset;
@@ -17020,11 +17247,11 @@ void func_8006C3B4(HpForceOwner *owner)
                 }
             }
         }
-        if (offset >= D_8009A8D4)
+        if (offset >= gHpCoursePointListCount)
             goto update;
 
-        first = &D_8009A8D8[player->course][player->segment].position;
-        second = &D_8009A8D8[player->course][player->segment + 1].position;
+        first = &gHpCoursePointLists[player->course][player->segment].position;
+        second = &gHpCoursePointLists[player->course][player->segment + 1].position;
         angle = ratan2(second->vx - first->vx, second->vz - first->vz);
 
         /* Wrap the heading difference to a signed 12-bit angle. */
@@ -17037,13 +17264,13 @@ void func_8006C3B4(HpForceOwner *owner)
         value = value < 0 ? -value : value;
         value = value > 0x400 ? 0x800 - value : value;
         if (value >= 0x155) {
-            mode = func_8007000C(first, second, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+            mode = HpProjectOntoSegment(first, second, (VECTOR *)&previous->x, (VECTOR *)&current->x);
         } else if (player->course_button == 0) {
             pressed = (buttons ^ previous_buttons) & buttons;
-            if ((pressed & D_80099466) || (pressed & D_80099462)) {
-                mode = func_8007000C(first, second, (VECTOR *)&previous->x, (VECTOR *)&current->x);
+            if ((pressed & gHpL1Mask) || (pressed & gHpR1Mask)) {
+                mode = HpProjectOntoSegment(first, second, (VECTOR *)&previous->x, (VECTOR *)&current->x);
                 if (mode == 3) {
-                    if (pressed & D_80099466) {
+                    if (pressed & gHpL1Mask) {
                         mode = 1;
                         player->course_button = 1;
                     } else {
@@ -17057,8 +17284,8 @@ void func_8006C3B4(HpForceOwner *owner)
         player->course_timer = 0;
         player->balance = offset;
     } else {
-        first = &D_8009A8D8[player->course][player->segment].position;
-        second = &D_8009A8D8[player->course][player->segment + 1].position;
+        first = &gHpCoursePointLists[player->course][player->segment].position;
+        second = &gHpCoursePointLists[player->course][player->segment + 1].position;
         angle = ratan2(second->vx - first->vx, second->vz - first->vz);
     }
 update:
@@ -17083,20 +17310,20 @@ update:
                 if (offset < 0) value -= 2;
                 else value += 2;
             }
-            if (buttons & D_80099450) {
+            if (buttons & gHpLeftMask) {
                 value--;
                 if (offset < 0) offset += value;
                 else goto left;
-            } else if (buttons & D_80099452) {
+            } else if (buttons & gHpRightMask) {
                 value++;
                 if (offset > 0) offset += value;
                 else goto right;
             } else {
                 if (value == 0) {
-                    if (previous_buttons & D_80099450) {
+                    if (previous_buttons & gHpLeftMask) {
 left:
                         value = -1;
-                    } else if (previous_buttons & D_80099452) {
+                    } else if (previous_buttons & gHpRightMask) {
 right:
                         value = 1;
                     }
@@ -17107,14 +17334,14 @@ right:
         }
 
         player->course_angle = angle;
-        value = func_80070268(first, second, (VECTOR *)&current->x, (VECTOR *)&current->x, speed);
+        value = HpComputeProjectedHeading(first, second, (VECTOR *)&current->x, (VECTOR *)&current->x, speed);
         player->speed = speed;
         player->velocity.vx = (speed >> 6) * (rsin(value) >> 6);
         player->velocity.vz = (speed >> 6) * (rcos(value) >> 6);
 
-        func_8006F444((VECTOR *)&current->x, current->surface, current, 0);
+        HpFindConnectedSurface((VECTOR *)&current->x, current->surface, current, 0);
         if (current->surface >= 0) {
-            value = func_8006F444((VECTOR *)&current->x, current->surface, alternate, 1);
+            value = HpFindConnectedSurface((VECTOR *)&current->x, current->surface, alternate, 1);
             if (alternate->surface >= 0) {
                 if (current->mode != 0) {
                     offset = player->force.vy;
@@ -17151,7 +17378,7 @@ falling:
         }
 
         if (current->x == second->vx && current->z == second->vz) {
-            if (current->mode == 0 && player->segment < D_8009A8E0[player->course] - 2)
+            if (current->mode == 0 && player->segment < gHpCoursePointCounts[player->course] - 2)
                 player->segment++;
             else mode = 0;
         } else if (current->mode == 0) {
@@ -17179,7 +17406,7 @@ normal:
 
     player->saved_state = player->state;
     player->current.surface = current->surface;
-    player->entry = D_8009B858 + current->surface;
+    player->entry = gHpRenderEntries + current->surface;
     player->related[0] = player->entry->related[0];
     player->related[1] = player->entry->related[1];
     player->related[2] = player->entry->related[2];
@@ -17214,7 +17441,7 @@ int func_8006DADC(VECTOR *position, int surface_index, BpSurfaceState *surface, 
     int hit;
 
     world = *position;
-    entry = (BpSceneModelView *)D_8009B858 + surface_index;
+    entry = (BpSceneModelView *)gHpRenderEntries + surface_index;
     normal = surface->normal;
     vertices = &surface->offset;
     if (alternate == 0) {
@@ -17575,21 +17802,21 @@ unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *start, VECTOR *end, i
     } else {
         ratan2(movement.vx, movement.vz);
     }
-    distance = func_8008ED0C(movement.vx, movement.vz) * 0x1a5e0 / 0x29a04;
-    if (distance < D_8009A8FC && alternate <= 0) {
-        D_8009A8FC = distance;
+    distance = HpGetFixedPlanarLength(movement.vx, movement.vz) * 0x1a5e0 / 0x29a04;
+    if (distance < gHpCollisionState && alternate <= 0) {
+        gHpCollisionState = distance;
     }
 
     for (i = 0; i < count; i++) {
         unsigned short *cursor = &segments[i];
 
-        segment = &((HpBoundarySegment *)D_8009A8EC)[*cursor];
-        if (D_80093994 != -1) {
-            point_a = &((HpBoundaryPoint *)D_8009A8E8)[segment->first];
-            point_b = &((HpBoundaryPoint *)D_8009A8E8)[segment->second];
+        segment = &((HpBoundarySegment *)gHpCourseEdges)[*cursor];
+        if (gHpCourseEffectIndex != -1) {
+            point_a = &((HpBoundaryPoint *)gHpCourseVertices)[segment->first];
+            point_b = &((HpBoundaryPoint *)gHpCourseVertices)[segment->second];
         } else {
-            point_a = &((HpBoundaryPoint *)D_8009A8E8)[segment->second];
-            point_b = &((HpBoundaryPoint *)D_8009A8E8)[segment->first];
+            point_a = &((HpBoundaryPoint *)gHpCourseVertices)[segment->second];
+            point_b = &((HpBoundaryPoint *)gHpCourseVertices)[segment->first];
         }
         surface = segment->surface;
 
@@ -17597,21 +17824,21 @@ unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *start, VECTOR *end, i
         if (result == 0 && segment->first == segment->second) {
             if (contact->timer == 0 || contact->segment != *cursor) {
                 hit = segment->first;
-                for (index = 0; index < D_8009A90C; index++) {
-                    if (hit == D_8009A910[index]) {
+                for (index = 0; index < gHpCollisionCacheCount; index++) {
+                    if (hit == gHpCollisionCache[index]) {
                         break;
                     }
                 }
-                if (index < D_8009A90C) {
+                if (index < gHpCollisionCacheCount) {
                     continue;
                 }
 
                 first.vx = point_a->x;
                 first.vy = height;
                 first.vz = point_a->z;
-                hit = func_800712E4((BpPlayer *)player, start, end, &first, surface);
-                seen = D_8009A910 + D_8009A90C;
-                D_8009A90C++;
+                hit = HpMeasureSegmentOffset((BpPlayer *)player, start, end, &first, surface);
+                seen = gHpCollisionCache + gHpCollisionCacheCount;
+                gHpCollisionCacheCount++;
                 *seen = segment->first;
                 if (hit != 0) {
                     contact->timer = 300;
@@ -17634,7 +17861,7 @@ unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *start, VECTOR *end, i
             second.vx = point_b->x;
             second.vy = 0;
             second.vz = point_b->z;
-            hit = func_80071BA4(&first, &second, start, end, &intersection);
+            hit = HpIntersectWorldEdges(&first, &second, start, end, &intersection);
             if (hit != -1 && (hit != -2 || surface != 17)) break;
 
             limit = 0;
@@ -17678,7 +17905,7 @@ unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *start, VECTOR *end, i
                 first.vz = second.vz - first.vz;
                 edge.vx = first.vx;
                 edge.vz = first.vz;
-                func_80072B00((BpPlayer *)player, &movement, &edge, surface);
+                HpDeflectPlayerVelocity((BpPlayer *)player, &movement, &edge, surface);
                 result = surface;
                 break;
             case 18:
@@ -17692,11 +17919,11 @@ unsigned int func_800706BC(HpCoursePlayer *player, VECTOR *start, VECTOR *end, i
     }
 
     if (result == 0) {
-        int remaining = D_8009A8F8;
+        int remaining = gHpCollisionCooldown;
         ((HpInitializationResource *)player)->value_5220 = blocked;
         ((HpInitializationResource *)player)->impact = impact;
         if (remaining != 0 && alternate <= 0) {
-            D_8009A8F8 = remaining - 1;
+            gHpCollisionCooldown = remaining - 1;
         }
     }
     return result;
@@ -17732,13 +17959,13 @@ void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
     history = (HpTriggerHistory *)resource->indices;
 
     for (i = 0; i < count; i++) {
-        edge = &D_8009A8EC[indices[i]];
-        if (D_80093994 != -1) {
-            a = &D_8009A8E8[edge->first];
-            b = &D_8009A8E8[edge->second];
+        edge = &gHpCourseEdges[indices[i]];
+        if (gHpCourseEffectIndex != -1) {
+            a = &gHpCourseVertices[edge->first];
+            b = &gHpCourseVertices[edge->second];
         } else {
-            a = &D_8009A8E8[edge->second];
-            b = &D_8009A8E8[edge->first];
+            a = &gHpCourseVertices[edge->second];
+            b = &gHpCourseVertices[edge->first];
         }
 
         kind = edge->surface;
@@ -17753,7 +17980,7 @@ void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
             end.vx = b->x;
             end.vy = 0;
             end.vz = b->z;
-            crossing = func_80071BA4(&start, &end, previous, position, &hit);
+            crossing = HpIntersectWorldEdges(&start, &end, previous, position, &hit);
             if (crossing == -1) {
                 switch (kind) {
                 case 0x34:
@@ -17782,14 +18009,14 @@ void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
                             resource->value_0930 = -1;
                         } else {
                             score_index = resource->score_index++;
-                            func_800748F4(&resource->scores[score_index]);
+                            HpResetRunScore(&resource->scores[score_index]);
                             resource->scores[score_index].score.origin_x = previous->vx;
                             resource->scores[score_index].score.origin_z = previous->vz;
                             resource->scores[score_index].score.unknown_26 = 0;
                             resource->value_07d8 = 0;
                             *(int *)resource->unknown_07dc = 0;
                             if (view == 0 && volume != 0 && motion->reduced_score == 0) {
-                                func_80068E60(-1);
+                                HpQueueAvailableVoice(-1);
                             }
                         }
                     }
@@ -17812,7 +18039,7 @@ void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
                     if (view > 0) {
                         break;
                     }
-                    switch (D_8009BABC[10]) {
+                    switch (gHpSelection[10]) {
                     case 2:
                         if (history->collected_count < 5) {
                             crossing = indices[i];
@@ -17826,7 +18053,7 @@ void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
                                 history->collected_count++;
                             }
                             if (view == 0 && volume != 0 && history->collected_count == 5) {
-                                func_80068E60(0x2f);
+                                HpQueueAvailableVoice(0x2f);
                             }
                         }
                         j = 0x20;
@@ -17842,27 +18069,27 @@ void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
                         break;
                     }
                     if (j >= 0) {
-                        func_80016860(j, resource->sound);
+                        QueueSample(j, resource->sound);
                     }
                     break;
                 case 0x35:
                     if (view > 0) {
                         break;
                     }
-                    D_8009A900 = -1;
-                    D_8009A8FC = 0x1000;
+                    gHpLastCollisionIndex = -1;
+                    gHpCollisionState = 0x1000;
                     break;
                 case 0x36:
                     if (view != 0 || volume == 0) {
                         break;
                     }
-                    if (D_8009A908[D_8009A904].value < D_8009A8FC && D_8009A900 != 0 &&
-                        D_8009A908[D_8009A904].active != 0) {
-                        func_80068E60(D_8009A908[D_8009A904].unknown_02);
+                    if (gHpCourseStatus[gHpCollisionFlags].value < gHpCollisionState && gHpLastCollisionIndex != 0 &&
+                        gHpCourseStatus[gHpCollisionFlags].active != 0) {
+                        HpQueueAvailableVoice(gHpCourseStatus[gHpCollisionFlags].unknown_02);
                     }
-                    D_8009A908[D_8009A904].active = 0;
-                    if (++D_8009A904 >= 2) {
-                        D_8009A904 = 1;
+                    gHpCourseStatus[gHpCollisionFlags].active = 0;
+                    if (++gHpCollisionFlags >= 2) {
+                        gHpCollisionFlags = 1;
                     }
                     break;
                 case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
@@ -17881,16 +18108,16 @@ void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
                     if (view > 0) {
                         break;
                     }
-                    D_8009A904--;
-                    if (D_8009A904 < 0) {
-                        D_8009A904 = 0;
+                    gHpCollisionFlags--;
+                    if (gHpCollisionFlags < 0) {
+                        gHpCollisionFlags = 0;
                     }
                     break;
                 case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f:
-                    resource->value_0730 = D_8009BA80;
+                    resource->value_0730 = gHpFirstCourseTrigger;
                     break;
                 case 0x21: case 0x22: case 0x23: case 0x24:
-                    resource->value_0732 = D_8009BA90;
+                    resource->value_0732 = gHpSecondCourseTrigger;
                     break;
                 }
             }
@@ -17901,8 +18128,8 @@ void func_80070BF4(HpCoursePlayer *player, VECTOR *previous, VECTOR *position)
     if (resource->surfaces[0].mode == 0) {
         resource->motion.angle = func_80064D50(&resource->motion.value, resource->motion.value_50);
     }
-    if (D_8009A8F8 != 0 && view <= 0) {
-        D_8009A8F8--;
+    if (gHpCollisionCooldown != 0 && view <= 0) {
+        gHpCollisionCooldown--;
     }
 }
 
@@ -17982,7 +18209,7 @@ void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
     switch (surface) {
     case 5: case 7: case 29: case 34: case 35:
         category = 1;
-        if (D_8009BABC[10] == 5) {
+        if (gHpSelection[10] == 5) {
             sample = 30;
             break;
         }
@@ -18012,17 +18239,17 @@ void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
         break;
     }
 
-    if (sample >= 0 && D_8009A8F8 == 0) {
+    if (sample >= 0 && gHpCollisionCooldown == 0) {
         if (secondary_view == 0 && mode != 3) {
-            func_80016860(sample, owner->volume);
-            D_8009A8F8 = 15;
+            QueueSample(sample, owner->volume);
+            gHpCollisionCooldown = 15;
         }
         sample = -1;
     }
 
     scaled_speed = ((length * 36 / 10) * 17) / 0xb000;
     degrees = work * 90 / 1024;
-    effective_degrees = D_8009BA70;
+    effective_degrees = gHpPlayerHeading;
     if (effective_degrees == 0) effective_degrees = degrees;
     {
         int score = (scaled_speed - 40) * 75 + (effective_degrees - 15) * 100;
@@ -18114,7 +18341,7 @@ void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
                 owner->collisions++;
             }
         }
-        if (owner->volume) func_80016860(7, owner->volume);
+        if (owner->volume) QueueSample(7, owner->volume);
         work = -10;
         break;
     case 4:
@@ -18137,11 +18364,11 @@ void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
             }
         }
     impact_sound:
-        if (owner->volume) func_80016860(8, owner->volume);
+        if (owner->volume) QueueSample(8, owner->volume);
         break;
     }
     if (secondary_view == 0 && volume != 0 && mode != 3 && work >= 0) {
-        func_80068EA4(work, kind);
+        HpQueuePlayerVoice(work, kind);
     }
 
     response->y = 0;
@@ -18163,11 +18390,11 @@ void func_80072198(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
         owner->speed = length;
     } while (0);
 
-    if (sample >= 0 && D_8009A8F8 == 0 && secondary_view == 0 && mode != 3) {
-        func_80016860(sample, owner->volume);
-        D_8009A8F8 = 15;
+    if (sample >= 0 && gHpCollisionCooldown == 0 && secondary_view == 0 && mode != 3) {
+        QueueSample(sample, owner->volume);
+        gHpCollisionCooldown = 15;
     }
-    if (secondary_view < 1) D_8009A900 = 0;
+    if (secondary_view < 1) gHpLastCollisionIndex = 0;
     response->pending = -1;
 }
 
@@ -18197,25 +18424,25 @@ int func_80073500(HpRunPlayer *player, HpRunPlayer *second)
     ((HpInitializationResource *)player)->value_07d0 = 0;
     player->velocity.vx /= 2;
     player->velocity.vz /= 2;
-    func_80068E60(42);
+    HpQueueAvailableVoice(42);
     frame = 30;
     ((HpResetState *)player)->value_0754 = 0;
     ((HpResetState *)player)->value_001a = 0;
     player->sound = 0;
     do {
-        func_8005B7B4();
-        buttons = func_80075360();
-        other_buttons = func_80075414(buttons);
+        HpBeginRenderFrame();
+        buttons = HpReadBothControllers();
+        other_buttons = HpIgnoreButtons(buttons);
         if (cooldown != 0) {
             cooldown--;
             buttons = 0;
             other_buttons = 0;
         } else {
             if (*airborne == 0) {
-                buttons = D_80099450 | D_80099458;
+                buttons = gHpLeftMask | gHpSquareMask;
                 frame--;
             } else {
-                buttons = D_80099458;
+                buttons = gHpSquareMask;
             }
             other_buttons = buttons;
         }
@@ -18223,36 +18450,36 @@ int func_80073500(HpRunPlayer *player, HpRunPlayer *second)
         if (second != 0) ((HpInputPlayer *)second)->buttons = other_buttons;
         func_80065104(player, 0, 0);
         if (second != 0) func_80065104(second, 0, 0);
-        func_8005F0CC(2, 0);
-        func_8005E6EC((HpCleanupResource *)player, player->render_index);
-        func_8005D170(5, 5, -1);
+        HpInitializePlayerHud(2, 0);
+        HpUpdatePlayerSound((HpCleanupResource *)player, player->render_index);
+        HpRenderGameplayFrame(5, 5, -1);
     } while (frame != 0);
-    func_8007D940(0);
+    HpStopNoiseVoices(0);
     player->remaining = -1;
     result = -1;
     frame = 120;
-    ot = &D_8009BA6C;
-    players = &D_8009B878;
-    D_8009BAB8 = 0;
+    ot = &gHpActiveOrderingTable;
+    players = &gHpPlayers;
+    gHpSubtractiveIntensity = 0;
     do {
-        func_8005B7B4();
-        buttons = func_80075360();
-        func_80075414(buttons);
+        HpBeginRenderFrame();
+        buttons = HpReadBothControllers();
+        HpIgnoreButtons(buttons);
         value = func_8006A1C4(*ot, display_mode);
         if (result < 0) result = value;
-        func_8005B9E4(*ot, D_8009BAB8);
+        HpDrawSubtractiveFade(*ot, gHpSubtractiveIntensity);
         for (value = 0; value < 1; value++) {
-            func_800731F4((HpTransitionPlayer *)players[value], 36, 2, 0);
+            HpStepPlayerSequence((HpTransitionPlayer *)players[value], 36, 2, 0);
         }
-        func_8005F0CC(2, 0);
-        func_8005D170(5, 5, -1);
-        value = D_8009BAB8 + 5;
+        HpInitializePlayerHud(2, 0);
+        HpRenderGameplayFrame(5, 5, -1);
+        value = gHpSubtractiveIntensity + 5;
         if (value >= 96) {
             value = 96;
             display_mode = 0;
             frame--;
         }
-        D_8009BAB8 = value;
+        gHpSubtractiveIntensity = value;
     } while (frame > 0);
     if (result >= 251) {
         sound = 13;
@@ -18275,21 +18502,21 @@ int func_80073500(HpRunPlayer *player, HpRunPlayer *second)
     work[0].offset = 0;
     work[0].selected = 0;
     work[0].mode = 1;
-    func_80015C8C(1486, 0x100000, sound, volume);
-    func_80068EA4(sample, *D_8009BABC);
-    final_players = &D_8009B878;
+    PlayPitchedSample(1486, 0x100000, sound, volume);
+    HpQueuePlayerVoice(sample, *gHpSelection);
+    final_players = &gHpPlayers;
     frame = -1;
-    final_ot = &D_8009BA6C;
+    final_ot = &gHpActiveOrderingTable;
     D_8009BAF0 = 0;
     do {
         previous = buttons;
         entry = final_players;
-        func_8005B7B4();
-        buttons = func_80075360();
-        func_80075414(buttons);
-        func_8005B90C(*final_ot, D_8009BAF0);
+        HpBeginRenderFrame();
+        buttons = HpReadBothControllers();
+        HpIgnoreButtons(buttons);
+        HpDrawAdditiveFade(*final_ot, D_8009BAF0);
         func_8006A1C4(*final_ot, display_mode);
-        func_8005B9E4(*final_ot, D_8009BAB8);
+        HpDrawSubtractiveFade(*final_ot, gHpSubtractiveIntensity);
         for (value = 0; value < 1; value++) {
             row = &work[value];
             if (((HpFinishPlayer *)entry[value])->animation == row->animations[0] &&
@@ -18298,19 +18525,19 @@ int func_80073500(HpRunPlayer *player, HpRunPlayer *second)
                 row->selected = 1;
                 row->mode = 2;
             }
-            func_800731F4((HpTransitionPlayer *)entry[value],
+            HpStepPlayerSequence((HpTransitionPlayer *)entry[value],
                           row->animations[row->selected], row->mode, 0);
         }
-        func_8005F0CC(2, 0);
-        func_8005D170(5, 5, -1);
-        if (((buttons ^ previous) & buttons & D_8009946A) != 0) {
+        HpInitializePlayerHud(2, 0);
+        HpRenderGameplayFrame(5, 5, -1);
+        if (((buttons ^ previous) & buttons & gHpStartMask) != 0) {
             frame = frame > 0 ? 0 : frame;
         }
         if (frame == 0) {
-            value = D_8009BAB8 - 5;
-            if (D_8009BAB8 != 0) {
-                if (value > 0) D_8009BAB8 = value;
-                else D_8009BAB8 = 0;
+            value = gHpSubtractiveIntensity - 5;
+            if (gHpSubtractiveIntensity != 0) {
+                if (value > 0) gHpSubtractiveIntensity = value;
+                else gHpSubtractiveIntensity = 0;
             } else {
                 value = D_8009BAF0 + 5;
                 if (value < 256) D_8009BAF0 = value;
@@ -18318,7 +18545,7 @@ int func_80073500(HpRunPlayer *player, HpRunPlayer *second)
             }
         }
         if (D_8009BAF0 != 0 && volume != 0) {
-            func_80015D84(0x100000, volume);
+            SetVoiceVolume(0x100000, volume);
             volume -= 3;
             if (volume < 0) volume = 0;
         }
@@ -18359,12 +18586,12 @@ static __inline__ void draw_menu_highlight(GsOT *ot, short left, short top,
     highlight.r0 = D_80093E1A;
     highlight.g0 = D_80093E1A;
     highlight.b0 = D_80093E1A;
-    *(TILE *)D_80058ACC = highlight;
-    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
-    ot->org->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(TILE);
+    *(TILE *)gPacketCursor = highlight;
+    ((GsOT_TAG *)gPacketCursor)->p = ot->org->p;
+    ot->org->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(TILE);
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    func_800904FC(ot->org, &mode);
+    HpAppendDrawModeCopy(ot->org, &mode);
 }
 
 int func_800740E4(GsOT *owner, char **items, unsigned short count,
@@ -18377,63 +18604,63 @@ int func_800740E4(GsOT *owner, char **items, unsigned short count,
     int i;
     int draw_y;
 
-    width = D_8009B898[D_8009BA94].sprite.w * 32;
+    width = gHpFonts[gHpHudFont].sprite.w * 32;
     row = y;
-    height = D_8009B898[D_8009BA94].sprite.h;
-    if (items[D_8009AA10] == 0) {
+    height = gHpFonts[gHpHudFont].sprite.h;
+    if (items[gHpTransitionCounter] == 0) {
         for (i = 0; i < (short)count; i++) {
             if (items[i] != 0) break;
         }
-        D_8009AA10 = i;
+        gHpTransitionCounter = i;
     }
     if (((buttons ^ previous) & buttons & 0x40) != 0) {
-        result = D_8009AA10;
-        if (owner != 0) func_80016860(18, 128);
+        result = gHpTransitionCounter;
+        if (owner != 0) QueueSample(18, 128);
     } else if (((buttons ^ previous) & buttons & 0x8b0) != 0) {
         result = -2;
     } else {
         result = -1;
         if (((buttons ^ previous) & buttons & 0x1000) != 0) {
-            if (owner != 0) func_80016860(17, 128);
+            if (owner != 0) QueueSample(17, 128);
             do {
-                D_8009AA10--;
-                if (D_8009AA10 < 0) D_8009AA10 = (short)count - 1;
-            } while (items[D_8009AA10] == 0);
+                gHpTransitionCounter--;
+                if (gHpTransitionCounter < 0) gHpTransitionCounter = (short)count - 1;
+            } while (items[gHpTransitionCounter] == 0);
         }
         if (((buttons ^ previous) & buttons & 0x4000) != 0) {
-            if (owner != 0) func_80016860(17, 128);
+            if (owner != 0) QueueSample(17, 128);
             do {
-                D_8009AA10++;
-                if (D_8009AA10 == (short)count) D_8009AA10 = 0;
-            } while (items[D_8009AA10] == 0);
+                gHpTransitionCounter++;
+                if (gHpTransitionCounter == (short)count) gHpTransitionCounter = 0;
+            } while (items[gHpTransitionCounter] == 0);
         }
     }
-    if (items[D_8009AA10] == 0) {
+    if (items[gHpTransitionCounter] == 0) {
         for (i = 0; i < (short)count; i++) {
             if (items[i] != 0) break;
         }
-        D_8009AA10 = i;
+        gHpTransitionCounter = i;
     }
     if (owner != 0) {
-        func_8008F9D0(D_8009BA94, 0, 128, 128, 128);
+        HpSetFontStyle(gHpHudFont, 0, 128, 128, 128);
         i = 0;
         if (i < (short)count) {
             draw_y = 0;
             do {
                 if (items[i] != 0) {
-                    if (i == D_8009AA10) {
-                        func_8008F9D0(D_8009BA94, 0, 0, 255, 0);
-                        func_8008F6A8(owner->org + 3, D_8009BA94, items[i], x, row + draw_y, 0);
+                    if (i == gHpTransitionCounter) {
+                        HpSetFontStyle(gHpHudFont, 0, 0, 255, 0);
+                        func_8008F6A8(owner->org + 3, gHpHudFont, items[i], x, row + draw_y, 0);
                         if (x < 0) {
                             short left = -width / 2;
-                            short top = (row + draw_y) * height - (D_80058E18 >> 1);
+                            short top = (row + draw_y) * height - (gScreenHeight >> 1);
                             draw_menu_highlight(owner, left, top, width, height);
                         } else {
-                            func_8008F6A8(owner->org + 3, D_8009BA94, D_80092A50, x - 2, row + draw_y, 0);
+                            func_8008F6A8(owner->org + 3, gHpHudFont, D_80092A50, x - 2, row + draw_y, 0);
                         }
-                        func_8008F9D0(D_8009BA94, 0, 128, 128, 128);
+                        HpSetFontStyle(gHpHudFont, 0, 128, 128, 128);
                     } else {
-                        func_8008F6A8(owner->org + 3, D_8009BA94, items[i], x, row + draw_y, 0);
+                        func_8008F6A8(owner->org + 3, gHpHudFont, items[i], x, row + draw_y, 0);
                     }
                     draw_y++;
                 }
@@ -18448,7 +18675,7 @@ int func_800740E4(GsOT *owner, char **items, unsigned short count,
 void func_80074748(HpCleanupResource *resource, short *settings, HpReplayState *saved)
 {
     HpReplayState *state = &((HpReplayPlayer *)resource)->replay;
-    int course = D_8009BABC[10];
+    int course = gHpSelection[10];
     int i;
     int offset;
     int j;
@@ -18458,7 +18685,7 @@ void func_80074748(HpCleanupResource *resource, short *settings, HpReplayState *
     ((HpReplayPlayer *)resource)->frame = 0;
     bzero((unsigned char *)state, sizeof(*state));
     *(int *)state = 0;
-    state->character = D_80093994;
+    state->character = gHpCourseEffectIndex;
     state->course = course;
     state->settings[0] = settings[0];
     state->settings[1] = settings[1];
@@ -18469,12 +18696,12 @@ void func_80074748(HpCleanupResource *resource, short *settings, HpReplayState *
     i = 0;
     offset = 0x14;
     do {
-        func_800748F4((BpRunScore *)((unsigned char *)state + offset));
+        HpResetRunScore((BpRunScore *)((unsigned char *)state + offset));
         i++;
         offset += sizeof(BpRunScore);
     } while (i < 49);
-    func_800748F4(&((HpReplayPlayer *)resource)->current);
-    lengths = D_8009B850;
+    HpResetRunScore(&((HpReplayPlayer *)resource)->current);
+    lengths = gHpCourseValues;
     i = 0;
     ((HpReplayPlayer *)resource)->scores = state->scores;
     do {
@@ -18485,7 +18712,7 @@ void func_80074748(HpCleanupResource *resource, short *settings, HpReplayState *
         i++;
     } while (i < 4);
     if (saved != 0 && saved->signature != 0 &&
-        saved->course == D_8009BABC[10] && saved->character == D_80093994) {
+        saved->course == gHpSelection[10] && saved->character == gHpCourseEffectIndex) {
         *state = *saved;
     }
 }
@@ -18517,26 +18744,26 @@ void func_80074B20(HpRunPlayer *base, int side)
     changed = (unsigned int)player->poses[0].position.vx ^ (unsigned int)player->poses[1].position.vx;
     camera = player->camera;
     player->speed = SquareRoot12(work + component * component);
-    func_80061504((HpForceOwner *)player);
+    HpApplySurfaceDisplacement((HpForceOwner *)player);
     /* This call site passes two unused zero stack arguments. */
-    ((void (*)())func_800618C0)(
+    ((void (*)())HpLimitPlayerSpeed)(
         (HpSpeedOwner *)player, player->poses[1].mode, -1,
-        changed & ((unsigned int)D_80099456 << (side << 4)), 0, 0);
+        changed & ((unsigned int)gHpCrossMask << (side << 4)), 0, 0);
     func_8006C3B4((HpForceOwner *)player);
     work = player->reverse + 7;
     player->playback.animation.word_4e0 = work;
-    func_80064AC8(&player->playback, work, 2, 0);
+    HpStartAnimation(&player->playback, work, 2, 0);
     adjust = &player->poses[1].mode;
     position = ((HpMotionPlayer *)player)->position;
     switch (camera->previous_mode) {
     case 1:
-        func_80060CE8((HpMotionPlayer *)player, (int *)&player->impact_position.vx);
+        HpSetAlternatePlayerRelativeTranslation((HpMotionPlayer *)player, (int *)&player->impact_position.vx);
         break;
     case 5:
-        func_80060D34((HpMotionPlayer *)player, (int *)&player->impact_position.vx);
+        HpSetPlayerRelativeView((HpMotionPlayer *)player, (int *)&player->impact_position.vx);
         break;
     default:
-        func_80060C9C((HpMotionPlayer *)player, (int *)&player->impact_position.vx);
+        HpSetPlayerRelativeTranslation((HpMotionPlayer *)player, (int *)&player->impact_position.vx);
         break;
     }
     ((HpViewState *)camera)->view.super->flg = 0;
@@ -18550,33 +18777,33 @@ void func_80074B20(HpRunPlayer *base, int side)
         }
     }
     if (player->timer == 0) {
-        func_80063B0C(player, player->reverse);
-        func_8005FC04((HpCleanupResource *)player, 4);
+        HpResetPlayerState(player, player->reverse);
+        HpSetCameraState((HpCleanupResource *)player, 4);
         do {
-            for (work = 0; D_8009AA18.entries[work * 6] >= 0; work++) {
-                if (player->saved_pose == D_8009AA18.entries[work * 6]) {
+            for (work = 0; gHpCourseStartSelection.entries[work * 6] >= 0; work++) {
+                if (player->saved_pose == gHpCourseStartSelection.entries[work * 6]) {
                     break;
                 }
             }
-            entry = (BpRespawnStart *)(work * sizeof(*entry) + (unsigned int)D_8009AA18.entries);
+            entry = (BpRespawnStart *)(work * sizeof(*entry) + (unsigned int)gHpCourseStartSelection.entries);
             selected = work;
             if (entry->course >= 0) {
                 destination = entry->start;
                 if (destination < 0) {
                     destination = player->saved_pose;
                 }
-                func_80068BEC(player, destination, entry->x, 0, entry->z);
-                heading = ((BpRespawnStart *)D_8009AA18.entries)[work].heading;
+                HpPlacePlayerOnSurface(player, destination, entry->x, 0, entry->z);
+                heading = ((BpRespawnStart *)gHpCourseStartSelection.entries)[work].heading;
                 if (player->reverse != 0) {
                     player->rotation.vy = heading + 0x800;
                 } else {
                     player->rotation.vy = heading;
                 }
-                player->direction = (signed char)((BpRespawnStart *)D_8009AA18.entries)[work].mode;
+                player->direction = (signed char)((BpRespawnStart *)gHpCourseStartSelection.entries)[work].mode;
                 break;
             }
             destination = player->saved_pose;
-            func_80068BEC(player, destination, 0, 0, 0);
+            HpPlacePlayerOnSurface(player, destination, 0, 0, 0);
         } while (0);
         player->playback.animation.word_4e4 = -1;
         player->playback.animation.word_4e0 = player->reverse + 0x24;
@@ -18601,8 +18828,8 @@ void func_80074B20(HpRunPlayer *base, int side)
                 player->record_index++;
             }
         }
-        func_80074FF0((HpFramePlayer *)player, side, selected);
-        func_8007A394(player->effects);
+        HpUpdateRespawnState((HpFramePlayer *)player, side, selected);
+        HpResetTrail(player->effects);
     } else {
         history_count = player->history_count;
         if (history_count < 7500) {
@@ -18630,14 +18857,14 @@ void func_80076F30(GsOT *ot, int x, int y, unsigned int time)
 
     y -= 4;
     tag = ot->org + 3;
-    size = D_8009AA80;
-    sprite = D_8009AA78;
+    size = gHpDigitSizes;
+    sprite = gHpDigitSprites;
     width = size->vx;
     digit_u = sprite->u0;
     separator_u = digit_u + sprite->w * 10;
-    D_8009AA78->r0 = 0x60;
-    D_8009AA78->g0 = 0x80;
-    D_8009AA78->b0 = 0x60;
+    gHpDigitSprites->r0 = 0x60;
+    gHpDigitSprites->g0 = 0x80;
+    gHpDigitSprites->b0 = 0x60;
     value = (time / 60000) % 10;
     HpDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
     x += width;
@@ -18654,10 +18881,10 @@ void func_80076F30(GsOT *ot, int x, int y, unsigned int time)
     sprite->u0 = digit_u;
     value = time % 1000;
     HpDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
-    func_800904FC(tag, D_8009AA7C);
-    D_8009AA78->r0 = 0x80;
-    D_8009AA78->g0 = 0x80;
-    D_8009AA78->b0 = 0x80;
+    HpAppendDrawModeCopy(tag, gHpDigitDrawModes);
+    gHpDigitSprites->r0 = 0x80;
+    gHpDigitSprites->g0 = 0x80;
+    gHpDigitSprites->b0 = 0x80;
 }
 
 // FUNCTION: HP.BIN:0x80078778
@@ -18693,7 +18920,7 @@ void func_80078778(GsOT *ot, void *buffer, int distance)
 
     /* Keep the camera rotation and remove its translation for the dome. */
     do {
-        matrix = D_80058EE0;
+        matrix = gViewMatrix;
         matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
         matrix_address = (unsigned long)&matrix;
     } while (0);
@@ -18735,7 +18962,7 @@ void func_80078778(GsOT *ot, void *buffer, int distance)
         state = &scratch->state;
         state->center = INVALID_SXY;
         state->tag = tag;
-        state->next = D_80058ACC;
+        state->next = gPacketCursor;
         pole_flag = &state->flag;
     } while (0);
     __asm__ volatile ("cfc2 %0, $31\n\tnop"
@@ -18756,7 +18983,7 @@ void func_80078778(GsOT *ot, void *buffer, int distance)
     state->vertex = 0;
     state->column = 0;
     do {
-        vertex = D_8009AAB8 + state->vertex;
+        vertex = gHpSkyVertices + state->vertex;
         __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                           : "=r" (transfer) : "0" (vertex), "m" (*vertex)
                           : "$2", "$14", "$15", "memory");
@@ -18813,7 +19040,7 @@ void func_80078778(GsOT *ot, void *buffer, int distance)
     do {
         state->column = 0;
         do {
-            vertex = D_8009AAB8 + state->vertex;
+            vertex = gHpSkyVertices + state->vertex;
             __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                               : "=r" (transfer) : "0" (vertex), "m" (*vertex)
                               : "$2", "$14", "$15", "memory");
@@ -18878,7 +19105,7 @@ void func_80078778(GsOT *ot, void *buffer, int distance)
         state->column = 0;
         state->v_end = ((state->row + 1) * 255) / 7;
         do {
-            vertex = D_8009AAB8 + state->vertex;
+            vertex = gHpSkyVertices + state->vertex;
             __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                               : "=r" (transfer) : "0" (vertex), "m" (*vertex)
                               : "$2", "$14", "$15", "memory");
@@ -18957,7 +19184,7 @@ void func_80078778(GsOT *ot, void *buffer, int distance)
         state->row++;
     } while (state->row < 7);
 
-    D_80058ACC = state->next;
+    gPacketCursor = state->next;
     if (projection > 0) {
         GsSetProjection(projection);
     }
@@ -19032,7 +19259,7 @@ void func_8007D814(int unused, int mode)
         voice.volume.right = 0;
         voice.volmode.left = 0;
         voice.volmode.right = 0;
-        voice.pitch = D_80092BA8[mode];
+        voice.pitch = gHpSoundPitch[mode];
         voice.a_mode = 1;
         voice.s_mode = 1;
         voice.r_mode = 3;
@@ -19041,8 +19268,8 @@ void func_8007D814(int unused, int mode)
         voice.sr = 0;
         voice.rr = 0;
         voice.sl = 15;
-        voice.addr = sound_transfer_banks[0].transfer_start +
-            sound_transfer_banks[0].offsets[D_80092BBC[mode]];
+        voice.addr = gSoundTransferBanks[0].transfer_start +
+            gSoundTransferBanks[0].offsets[gHpSoundSample[mode]];
         SpuSetKeyOnWithAttr(&voice);
     }
 
@@ -19182,7 +19409,7 @@ int func_8006ED40(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
         edge = 0;
         if (mode == 1) {
             do {
-                if (func_80071E98(vertices[edge], vertices[edge + 1], start, end, &intersection) == -1) {
+                if (HpIntersectShortEdges(vertices[edge], vertices[edge + 1], start, end, &intersection) == -1) {
                     dx = vertices[edge]->vx - vertices[edge + 1]->vx;
                     dz = vertices[edge]->vz - vertices[edge + 1]->vz;
                     distance = dx * dx + dz * dz;
@@ -19196,7 +19423,7 @@ int func_8006ED40(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
             } while (edge < 3);
         } else {
             do {
-                if (func_80071E98(vertices[edge + 1], vertices[edge], start, end, &intersection) == -1) {
+                if (HpIntersectShortEdges(vertices[edge + 1], vertices[edge], start, end, &intersection) == -1) {
                     dx = vertices[edge]->vx - vertices[edge + 1]->vx;
                     dz = vertices[edge]->vz - vertices[edge + 1]->vz;
                     distance = dx * dx + dz * dz;
@@ -19255,10 +19482,10 @@ int func_8006CDB8(HpCoursePlayer *player, int damping)
     position.vx = old_position.vx + direction.vx;
     position.vy = old_position.vy + direction.vy;
     position.vz = old_position.vz + direction.vz;
-    height = func_8006F444(&position, previous->surface, current, 0);
+    height = HpFindConnectedSurface(&position, previous->surface, current, 0);
     result = -1;
     if (current->surface < 0) {
-        func_8006E9E8((BpPlayer *)player, &old_position, &position, previous->surface, 0);
+        HpCheckEntryCollision((BpPlayer *)player, &old_position, &position, previous->surface, 0);
         *current = *previous;
         result = 0;
     }
@@ -19267,7 +19494,7 @@ int func_8006CDB8(HpCoursePlayer *player, int damping)
         collision = -1;
         current->y += (height - position.vy) / 2;
         func_8006F538((HpPoseState *)current, &position);
-        height = func_8006F444(&position, current->surface, current, 0);
+        height = HpFindConnectedSurface(&position, current->surface, current, 0);
         if (current->surface < 0) {
             height = previous_height;
             if (position.vy <= height) height = position.vy;
@@ -19305,7 +19532,7 @@ int func_8006CDB8(HpCoursePlayer *player, int damping)
             }
         }
     }
-    if (collision != -2) result = func_8006FDC0((BpPlayer *)player, previous, current);
+    if (collision != -2) result = HpCheckSurfaceTransition((BpPlayer *)player, previous, current);
     else result = 0;
     if (result != 0 || collision == -2) {
         *current = *previous;
@@ -19322,7 +19549,7 @@ int func_8006CDB8(HpCoursePlayer *player, int damping)
             short *z = &D_80093BE6;
             short *x = z - 1;
             HpRenderEntry *saved_entry = player->entry;
-            player->entry = &D_8009B858[index];
+            player->entry = &gHpRenderEntries[index];
             do {
                 first = *from;
                 first.vx += *x;
@@ -19350,7 +19577,7 @@ int func_8006CDB8(HpCoursePlayer *player, int damping)
             short *z = &D_80093BE6;
             short *x = z - 1;
             HpRenderEntry *saved_entry = player->entry;
-            player->entry = &D_8009B858[index];
+            player->entry = &gHpRenderEntries[index];
             do {
                 first = *from;
                 first.vx += *x;
@@ -19442,7 +19669,7 @@ int func_8006CDB8(HpCoursePlayer *player, int damping)
     func_80070BF4(player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
     if (previous->surface != current->surface) {
         player->current.surface = current->surface;
-        player->entry = &D_8009B858[current->surface];
+        player->entry = &gHpRenderEntries[current->surface];
         player->related[0] = player->entry->related[0];
         player->related[1] = player->entry->related[1];
         player->related[2] = player->entry->related[2];
@@ -19475,14 +19702,14 @@ int func_8007D964(int speed, short angle, int active, int mode, int boost)
     int bend;
     unsigned int level;
 
-    __builtin_memcpy(noise_scale, D_80092BD0, sizeof(noise_scale));
-    __builtin_memcpy(noise_base, D_80092BE4, sizeof(noise_base));
-    __builtin_memcpy(noise_volume, D_80092BF8, sizeof(noise_volume));
-    __builtin_memcpy(voice_volume, D_80092C0C, sizeof(voice_volume));
+    __builtin_memcpy(noise_scale, gHpNoiseScale, sizeof(noise_scale));
+    __builtin_memcpy(noise_base, gHpNoiseBase, sizeof(noise_base));
+    __builtin_memcpy(noise_volume, gHpNoiseVolume, sizeof(noise_volume));
+    __builtin_memcpy(voice_volume, gHpVoiceVolume, sizeof(voice_volume));
     if (speed > 224) speed = 224;
     absolute_angle = __builtin_abs(angle);
     direction = absolute_angle;
-    level = (unsigned char)card_audio_settings.music_volume;
+    level = (unsigned char)gCardAudioSettings.music_volume;
     result = 0;
     if (active) {
         sine = (rsin(direction) >> 5) + 32;
@@ -19505,9 +19732,9 @@ int func_8007D964(int speed, short angle, int active, int mode, int boost)
         D_8009AACC -= D_8009AACC / 4;
         if (D_8009AACC < 0) D_8009AACC = 0;
     }
-    attr.pitch = D_80092BA8[mode];
+    attr.pitch = gHpSoundPitch[mode];
     attr.voice = 0x200000;
-    if (D_800478D0 == 0) volume = (int)(level * (D_8009AACC * voice_volume[mode])) >> 12;
+    if (gSoundLock == 0) volume = (int)(level * (D_8009AACC * voice_volume[mode])) >> 12;
     else volume = 0;
     if (volume > 0x3fff) volume = 0x3fff;
     attr.volume.right = attr.volume.left = volume;
@@ -19518,7 +19745,7 @@ int func_8007D964(int speed, short angle, int active, int mode, int boost)
         if (mode != 2) {
             SpuSetKey(0, 0x200000);
             attr.mask = 0x93;
-            attr.addr = sound_transfer_banks[0].transfer_start + sound_transfer_banks[0].offsets[D_80092BBC[mode]];
+            attr.addr = gSoundTransferBanks[0].transfer_start + gSoundTransferBanks[0].offsets[gHpSoundSample[mode]];
             SpuSetKeyOnWithAttr(&attr);
         } else {
             SpuSetKey(0, 0x200000);
@@ -19540,7 +19767,7 @@ int func_8007D964(int speed, short angle, int active, int mode, int boost)
     previous_noise = D_8009AAD4;
     volume += noise_step;
     D_8009AAD4 = (previous_noise + volume) / 2;
-    volume = D_800478D0 ? 0 : (int)(level * (D_8009AAD8 * noise_volume[mode])) >> 13;
+    volume = gSoundLock ? 0 : (int)(level * (D_8009AAD8 * noise_volume[mode])) >> 13;
     if (volume > 0x3fff) volume = 0x3fff;
     attr.volume.right = attr.volume.left = volume;
     SpuSetVoiceAttr(&attr);
@@ -19578,7 +19805,7 @@ int func_800876F0(void)
     RenderBuffer *env;
 
     title = D_800930BC;
-    func_80012868(buffers, 0x8000);
+    InitializeRenderBuffers(buffers, 0x8000);
     *(unsigned long **)buffers[0].unknown_70 = tables[0];
     *(unsigned long **)buffers[1].unknown_70 = tables[1];
 
@@ -19603,7 +19830,7 @@ int func_800876F0(void)
 
     frame = 0;
     buttons = -1;
-    buffer = (D_8005AB3C + 1) % 2;
+    buffer = (gMenuBuffer + 1) % 2;
     if (result < 0) {
         unsigned long address_mask = 0xFFFFFF;
         SpriteTexture *start = textures.entries;
@@ -19611,8 +19838,8 @@ int func_800876F0(void)
         do {
             next_state = state;
             previous = buttons;
-            buttons = func_80075360();
-            buttons |= func_80075414(buttons);
+            buttons = HpReadBothControllers();
+            buttons |= HpIgnoreButtons(buttons);
             pressed = buttons ^ (previous & buttons);
 
             switch (state) {
@@ -19621,17 +19848,17 @@ int func_800876F0(void)
                 if (elapsed >= 0) {
                     show_title = 1;
                     if (elapsed == 0) {
-                        func_80015B70(23, 128);
+                        PlaySample(23, 128);
                         shake = 10;
                     }
                     if (elapsed < 30) {
                         title_scale = 4096 - ((frame - 30) * (frame - 30) - 225) * 48;
                     }
                     if (frame >= 45) {
-                        func_80015B70(24, 128);
+                        PlaySample(24, 128);
                         next_state = 1;
                         shake = 14;
-                        func_80017074(18, 2);
+                        PlayCdAudioTrack(18, 2);
                     }
                 } else {
                     title_scale = -1;
@@ -19643,13 +19870,13 @@ int func_800876F0(void)
             }
             case 1:
                 if (pressed & 0x40) {
-                    func_80015B70(18, 128);
+                    PlaySample(18, 128);
                     result = selection;
                 } else if ((pressed & 0x1000) && selection > 0) {
-                    func_80015B70(17, 128);
+                    PlaySample(17, 128);
                     selection--;
                 } else if ((pressed & 0x4000) && selection < 2) {
-                    func_80015B70(17, 128);
+                    PlaySample(17, 128);
                     selection++;
                 }
                 offset_y = 0;
@@ -19726,7 +19953,7 @@ int func_800876F0(void)
 
             if (title_scale > 0) {
                 int draw_y;
-                *(POLY_FT4 **)env->unknown_78 = func_8007B6F0(
+                *(POLY_FT4 **)env->unknown_78 = HpAppendScaledRotatedQuad(
                     *(unsigned long **)env->unknown_70 + 2, *(POLY_FT4 **)env->unknown_78,
                     112, title_offset + (draw_y = title_y + 120), &title, title_scale, 0);
             }
@@ -19775,24 +20002,24 @@ int func_800876F0(void)
             {
                 PACKET *packet = *(PACKET **)env->unknown_78;
                 GsOT_TAG *tag = (GsOT_TAG *)(*(unsigned long **)env->unknown_70 + 2);
-                int phase = D_80047DC0;
+                int phase = gMenuPulsePhase;
                 SpriteTexture *texture;
                 int draw_y;
 
-                textures = D_8009309C;
+                textures = gHpTransitionTiles;
                 draw_y = 48;
                 texture = start;
 
 draw_menu_texture:
                 {
                     packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                        func_80012950)((unsigned long *)tag, (SPRT *)packet,
+                        AppendShadedSprite)((unsigned long *)tag, (SPRT *)packet,
                                        240, draw_y + offset_y, texture, 128);
-                    packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet, texture->tpage);
+                    packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet, texture->tpage);
                     if ((int)texture == highlighted * 10 + (int)start) {
                         int pulse;
                         int y_offset;
-                        packet = func_8008A778(tag, packet, (dx = texture->w / 2 + 240),
+                        packet = HpDrawSpacedIcons(tag, packet, (dx = texture->w / 2 + 240),
                             draw_y + texture->h / 2 + (y_offset = offset_y - 8),
                             texture->w - (pulse = (phase % 16) / 2 - 22));
                     }
@@ -19808,7 +20035,7 @@ draw_menu_texture:
                 }
                 *(PACKET **)env->unknown_78 = packet;
             }
-            *(PACKET **)env->unknown_78 = func_8001DE20(
+            *(PACKET **)env->unknown_78 = DrawSpriteGrid(
                 (GsOT_TAG *)(*(unsigned long **)env->unknown_70 + 1),
                 *(PACKET **)env->unknown_78, 0, 0, 0, offset_y);
             DrawSync(0);
@@ -19817,7 +20044,7 @@ draw_menu_texture:
             PutDrawEnv(&env->draw);
             DrawOTag(*(unsigned long **)env->unknown_70);
             buffer = (buffer + 1) % 2;
-            D_80047DC0++;
+            gMenuPulsePhase++;
             state = next_state;
             frame++;
             particle_frame++;
@@ -19825,10 +20052,10 @@ draw_menu_texture:
     }
 
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = buffer;
-    func_8001728C();
+    FreeHeapBlock(buffers[0].allocation);
+    FreeHeapBlock(buffers[1].allocation);
+    gDisplayBuffer = buffer;
+    StopCdAudio();
     return result;
 }
 
@@ -19844,22 +20071,22 @@ void func_8008836C(int selection, int mode)
     unsigned int current;
     RenderBuffer *buffer;
 
-    func_80012868(buffers, 0x4000);
+    InitializeRenderBuffers(buffers, 0x4000);
     buttons = -1;
-    index = D_8004534C;
+    index = gDisplayBuffer;
     *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
     *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
     state[0] = 1;
     state[3] = 0;
     state[1] = selection;
     do {
-        current = func_8001B320(0, 0);
+        current = ReadController(0, 0);
         pressed = buttons;
         buttons = current;
         buffer = &buffers[index];
         pressed = bp_menu_prepare_buffer(buffer, pressed, buttons);
         ClearOTag(*(u_long **)buffer->unknown_70, 3);
-        *(PACKET **)buffer->unknown_78 = func_800884D0(
+        *(PACKET **)buffer->unknown_78 = HpDrawHalfpipeMenu(
             *(u_long **)buffer->unknown_70, *(SPRT **)buffer->unknown_78,
             pressed, state, 0, 0);
         DrawSync(0);
@@ -19868,12 +20095,12 @@ void func_8008836C(int selection, int mode)
         PutDrawEnv(&buffer->draw);
         DrawOTag(*(u_long **)buffer->unknown_70);
         index = (index + 1) % 2;
-        D_80047DC0++;
+        gMenuPulsePhase++;
     } while (state[0] >= 0);
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = index;
+    FreeHeapBlock(buffers[0].allocation);
+    FreeHeapBlock(buffers[1].allocation);
+    gDisplayBuffer = index;
 }
 
 // FUNCTION: HP.BIN:0x800895BC
@@ -19896,14 +20123,14 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
     unsigned char *saved_name;
 
     repeat = 0;
-    texture = D_800931EC;
-    func_80012868(buffers, 0x2000);
+    texture = gHpHalfpipeResultTexture;
+    InitializeRenderBuffers(buffers, 0x2000);
     /* Keep the ordering tables and the saved name address in one setup block. */
     do {
         *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
         *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
         column = 0;
-        saved_name = (unsigned char *)card_game_settings.values;
+        saved_name = (unsigned char *)gGameState.settings.values;
     } while (0);
     /* A saved name starts with the cursor on the finish option. */
     if (saved_name[0]) {
@@ -19921,24 +20148,24 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
     finish = -1;
     flash = 0;
     buttons = -1;
-    buffer_index = D_8004534C;
+    buffer_index = gDisplayBuffer;
 
     do {
         unsigned int previous = buttons;
 
-        buttons = func_8001B320(0, 0);
+        buttons = ReadController(0, 0);
         pressed = buttons ^ (previous & buttons);
         if (!(buttons & 0xa000)) repeat = 0;
         if (finish < 0) {
             if (((buttons & 0x2000) && repeat < 2) || (pressed & 0x2000)) {
-                func_80015B70(19, 128);
+                PlaySample(19, 128);
                 motion = 16;
                 previous_glyph = glyph;
                 glyph = (glyph + 1) % 48;
                 repeat = repeat ? 12 : 24;
             }
             if (((buttons & 0x8000) && repeat < 2) || (pressed & 0x8000)) {
-                func_80015B70(19, 128);
+                PlaySample(19, 128);
                 motion = -16;
                 previous_glyph = glyph;
                 glyph = (glyph + 47) % 48;
@@ -19955,10 +20182,10 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
                     }
                 }
                 if (glyph == 47) {
-                    func_80015B70(22, 128);
+                    PlaySample(22, 128);
                     flash = 32;
                 } else {
-                    func_80015B70(20, 128);
+                    PlaySample(20, 128);
                 }
                 ++column;
             }
@@ -19966,7 +20193,7 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
             finish = 1;
         }
         if ((pressed & 0x30) && column > 0 && finish < 0 && column < 4) {
-            func_80015B70(21, 128);
+            PlaySample(21, 128);
             --column;
             timers[column] = -1;
             finish = -1;
@@ -19976,19 +20203,19 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
         env = &buffers[buffer_index];
         *(PACKET **)env->unknown_78 = env->allocation;
         ClearOTag(*(unsigned long **)env->unknown_70, 3);
-        *(PACKET **)env->unknown_78 = (PACKET *)func_80012950(
+        *(PACKET **)env->unknown_78 = (PACKET *)AppendShadedSprite(
             *(unsigned long **)env->unknown_70 + 1, *(SPRT **)env->unknown_78,
             16, 16, &texture, 128);
-        *(PACKET **)env->unknown_78 = (PACKET *)func_80012B6C(
+        *(PACKET **)env->unknown_78 = (PACKET *)AppendTexturePage(
             *(unsigned long **)env->unknown_70 + 1, *(DR_TPAGE **)env->unknown_78, texture.tpage);
-        *(PACKET **)env->unknown_78 = func_800885D8(
+        *(PACKET **)env->unknown_78 = HpDrawRecordPanel(
             *(unsigned long **)env->unknown_70 + 1, *(PACKET **)env->unknown_78,
             0, 0, rank, flash * 255 / 32);
 
         /* Pulse the cursor through red, green and blue. */
         if (finish < 0) {
-            amount = __builtin_abs((D_80047DC0 + 16) % 32 - 16);
-            switch ((unsigned short)((D_80047DC0 >> 5) % 3)) {
+            amount = __builtin_abs((gMenuPulsePhase + 16) % 32 - 16);
+            switch ((unsigned short)((gMenuPulsePhase >> 5) % 3)) {
             case 0:
                 color.r = amount * 12;
                 color.g = amount * 4;
@@ -20005,7 +20232,7 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
                 color.b = amount * 12;
                 break;
             }
-            *(PACKET **)env->unknown_78 = func_8001DD60(
+            *(PACKET **)env->unknown_78 = AppendGridTile(
                 *(unsigned long **)env->unknown_70 + 2, *(TILE_16 **)env->unknown_78,
                 rank, column, &color);
         }
@@ -20019,7 +20246,7 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
             old_tint = color.b;
             color.r = amount * 6;
             color.g = color.b = old_tint;
-            *(PACKET **)env->unknown_78 = func_8001DB10(
+            *(PACKET **)env->unknown_78 = DrawTriangleImage(
                 *(unsigned long **)env->unknown_70 + 2, *(PACKET **)env->unknown_78,
                 (TriangleImage *)resource, 160, 120, previous_glyph, 4096, &color);
             if (motion > 0) {
@@ -20043,7 +20270,7 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
             color.r = color.g = color.b = 96;
         }
         if (finish < 0) {
-            *(PACKET **)env->unknown_78 = func_8001DB10(
+            *(PACKET **)env->unknown_78 = DrawTriangleImage(
                 *(unsigned long **)env->unknown_70 + 2, *(PACKET **)env->unknown_78,
                 (TriangleImage *)resource, 160 + amount, 120, glyph, 4096, &color);
         }
@@ -20060,16 +20287,16 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
                     draw_x = (amount * 16 - 32) * (16 - timers[amount]) / 16 + 160;
                     draw_y = ((rank + 1) * 22 - 52) * (16 - timers[amount]) / 16 + 120;
                     scale = timers[amount] * 224 + 512;
-                    *(PACKET **)env->unknown_78 = func_8001DB10(
+                    *(PACKET **)env->unknown_78 = DrawTriangleImage(
                         *(unsigned long **)env->unknown_70 + 2, *(PACKET **)env->unknown_78,
                         (TriangleImage *)resource, draw_x, draw_y, selected[amount], scale, &color);
                     if (--timers[amount] == -1) {
                         if (selected[amount] < 47) {
-                            ((unsigned char *)name)[amount] = D_80047D6C[selected[amount]];
+                            ((unsigned char *)name)[amount] = gNameAlphabet[selected[amount]];
                         }
                         if (amount == 3) {
                             flash = 32;
-                            func_80015B70(22, 128);
+                            PlaySample(22, 128);
                         } else {
                             flash = 16;
                         }
@@ -20077,7 +20304,7 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
                 } else {
                     color.r = color.g = color.b = timers[amount] * 6;
                     scale = (16 - timers[amount]) * 320 + 4096;
-                    *(PACKET **)env->unknown_78 = func_8001DB10(
+                    *(PACKET **)env->unknown_78 = DrawTriangleImage(
                         *(unsigned long **)env->unknown_70 + 2, *(PACKET **)env->unknown_78,
                         (TriangleImage *)resource, 160, 120, selected[amount], scale, &color);
                     --timers[amount];
@@ -20091,26 +20318,26 @@ int func_800895BC(SelectionRecord *resource, unsigned int *name, int rank)
         PutDrawEnv(&env->draw);
         DrawOTag(*(unsigned long **)env->unknown_70);
         buffer_index = (buffer_index + 1) % 2;
-        ++D_80047DC0;
+        ++gMenuPulsePhase;
         if (finish > 0) --finish;
         if (flash > 0) --flash;
         if (repeat > 0) --repeat;
     } while (finish != 0);
 
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = buffer_index;
+    FreeHeapBlock(buffers[0].allocation);
+    FreeHeapBlock(buffers[1].allocation);
+    gDisplayBuffer = buffer_index;
     return 0;
 }
 
 // FUNCTION: HP.BIN:0x8008F6A8
 void func_8008F6A8(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
 {
-    SPRT *sprite = &D_8009B898[font].sprite;
-    DR_MODE *draw_mode = &D_8009B898[font].mode;
-    int width = D_8009B898[font].width;
-    int height = D_8009B898[font].height;
+    SPRT *sprite = &gHpFonts[font].sprite;
+    DR_MODE *draw_mode = &gHpFonts[font].mode;
+    int width = gHpFonts[font].width;
+    int height = gHpFonts[font].height;
     int screen_x;
     int screen_y;
 
@@ -20118,16 +20345,16 @@ void func_8008F6A8(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
         screen_x = strlen(text);
         screen_x = -(screen_x >> 1) * sprite->w;
     } else {
-        screen_x = x * sprite->w - (D_80058E10 >> 1);
+        screen_x = x * sprite->w - (gScreenWidth >> 1);
     }
     if (y < 0) {
         screen_y = 0;
     } else {
-        screen_y = y * sprite->h - (D_80058E18 >> 1);
+        screen_y = y * sprite->h - (gScreenHeight >> 1);
     }
-    func_8008F4A4(tag, sprite, (unsigned char *)text, screen_x, screen_y,
+    HpAppendSpriteGlyphs(tag, sprite, (unsigned char *)text, screen_x, screen_y,
                   width, height, wrap);
-    func_800904FC(tag, draw_mode);
+    HpAppendDrawModeCopy(tag, draw_mode);
 }
 
 // FUNCTION: HP.BIN:0x80090038
@@ -20357,7 +20584,7 @@ void *func_80090944(void *command, BpAnimationState *state,
     unsigned int opcode = (word >> 16) & 15;
     unsigned int flags = (word >> 20) & 15;
     unsigned int length = word >> 24;
-    GsDOBJ3 *found = func_80090F2C(state, id);
+    GsDOBJ3 *found = HpFindActiveObject(state, id);
     GsDOBJ3 *object = found;
     GsCOORD2PARAM *parameters;
     MATRIX *matrix;
@@ -20431,23 +20658,23 @@ void *func_80090944(void *command, BpAnimationState *state,
             if (parent == 0 || parent == 0xffff) {
                 object->coord2->super = 0;
             } else {
-                object->coord2->super = func_80090F2C(state, parent)->coord2;
+                object->coord2->super = HpFindActiveObject(state, parent)->coord2;
             }
         }
         break;
     case 2:
-        func_8009119C(state, coordinate_indices, id, *(unsigned short *)data);
+        HpSwapAnimationObjects(state, coordinate_indices, id, *(unsigned short *)data);
         break;
     case 8:
         switch (flags) {
         case 0:
             if (found == 0) {
-                func_80091034(state, id);
+                HpActivateAnimationObject(state, id);
             }
             break;
         case 1:
             if (found != 0) {
-                func_80091100(state, id);
+                HpRemoveAnimationObject(state, id);
             }
             break;
         }
@@ -20500,7 +20727,7 @@ void *func_800913C0(void *command, BpAnimationState *state,
     unsigned int operation = (header >> 16) & 15;
     unsigned int flags = (header >> 20) & 15;
     unsigned int length = header >> 24;
-    GsDOBJ3 *found = func_80090F2C(state, id);
+    GsDOBJ3 *found = HpFindActiveObject(state, id);
     GsDOBJ3 *object = found;
     MATRIX *matrix;
     GsCOORD2PARAM *parameters;
@@ -20574,23 +20801,23 @@ void *func_800913C0(void *command, BpAnimationState *state,
             if (parent_id == 0 || parent_id == 0xffff) {
                 object->coord2->super = 0;
             } else {
-                object->coord2->super = func_80090F2C(state, parent_id)->coord2;
+                object->coord2->super = HpFindActiveObject(state, parent_id)->coord2;
             }
         }
         break;
     case 2:
-        func_8009119C(state, coordinate_indices, id, *(unsigned short *)cursor);
+        HpSwapAnimationObjects(state, coordinate_indices, id, *(unsigned short *)cursor);
         break;
     case 8:
         switch (flags) {
         case 0:
             if (found == 0) {
-                func_80091034(state, id);
+                HpActivateAnimationObject(state, id);
             }
             break;
         case 1:
             if (found != 0) {
-                func_80091100(state, id);
+                HpRemoveAnimationObject(state, id);
             }
             break;
         }
@@ -20633,17 +20860,17 @@ int func_80080AB0(HpViewOwner *owner)
     view = &camera->camera.view;
 
     /* Script ranges include both endpoints. */
-    for (; index < D_8009B530; index++) {
-        if (D_8009B534[index].first_frame <= frame &&
-                frame <= D_8009B534[index].last_frame) {
+    for (; index < gHpCameraRecordCount; index++) {
+        if (gHpCameraRecords[index].first_frame <= frame &&
+                frame <= gHpCameraRecords[index].last_frame) {
             break;
         }
     }
-    if (index >= D_8009B530) {
+    if (index >= gHpCameraRecordCount) {
         goto finish;
     }
 
-    entry = &D_8009B534[index];
+    entry = &gHpCameraRecords[index];
     if (entry->frame == -1) {
         camera->motion.timer = frame;
         camera->state.saved_pose = frame;
@@ -20655,68 +20882,68 @@ int func_80080AB0(HpViewOwner *owner)
     /* The viewpoint is relative to the rider. Held shots save world coordinates. */
     switch (entry->position_mode) {
     case 0:
-        view->vpx = D_8009B540 * entry->x - position->vx;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
         view->vpy = entry->y - position->vy;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = entry->z - position->vz;
         break;
     case 1:
-        view->vpx = D_8009B540 * entry->x - position->vx;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
         view->vpy = entry->y - 150;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = entry->z;
         break;
     case 2:
-        view->vpx = D_8009B540 * entry->x;
+        view->vpx = gHpCameraMode * entry->x;
         view->vpy = entry->y - position->vy;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = entry->z;
         break;
     case 3:
-        view->vpx = D_8009B540 * entry->x;
+        view->vpx = gHpCameraMode * entry->x;
         view->vpy = entry->y - 150;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = entry->z - position->vz;
         break;
     case 4:
-        view->vpx = D_8009B540 * entry->x - position->vx;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
         view->vpy = entry->y - position->vy;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = entry->z;
         break;
     case 5:
-        view->vpx = D_8009B540 * entry->x;
+        view->vpx = gHpCameraMode * entry->x;
         view->vpy = entry->y - position->vy;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = entry->z - position->vz;
         break;
     case 6:
-        view->vpx = D_8009B540 * entry->x - position->vx;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
         view->vpy = entry->y - 150;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = entry->z - position->vz;
         break;
     case 7:
-        view->vpx = D_8009B540 * entry->x;
+        view->vpx = gHpCameraMode * entry->x;
         view->vpy = entry->y - 150;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = entry->z;
         break;
     case 8:
         if (frame < 9) {
-            view->vpx = (position->vx - D_8009B540 * entry->target_x) * entry->x;
+            view->vpx = (position->vx - gHpCameraMode * entry->target_x) * entry->x;
             view->vpy = (position->vy - entry->target_y) * entry->y;
-            D_8009B538 = 0;
+            gHpCameraFrame = 0;
             view->vpz = (position->vz - entry->target_z) * entry->z;
             D_8009B518 = view->vpx + position->vx;
             D_8009B51C = view->vpy + position->vy;
             D_8009B520 = view->vpz + position->vz;
         } else {
             view->vpx = D_8009B518 - position->vx;
-            view->vpy = (D_8009B51C - position->vy) + D_8009B538 * -40;
+            view->vpy = (D_8009B51C - position->vy) + gHpCameraFrame * -40;
             view->vpz = D_8009B520 - position->vz;
-            if (D_8009B538 < 60) {
-                D_8009B538++;
+            if (gHpCameraFrame < 60) {
+                gHpCameraFrame++;
             }
         }
         view->vrx = 0;
@@ -20725,52 +20952,52 @@ int func_80080AB0(HpViewOwner *owner)
         D_8009B528 = 0;
         break;
     case 9:
-        view->vpx = (D_8009B540 * entry->target_x - position->vx) / entry->x;
+        view->vpx = (gHpCameraMode * entry->target_x - position->vx) / entry->x;
         view->vpy = (entry->target_y - position->vy) / entry->y;
         z_divisor = entry->z;
         z_delta = entry->target_z - position->vz;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vrx = 0;
         view->vry = 0;
         view->vrz = 0;
         view->vpz = z_delta / z_divisor;
         break;
     case 10:
-        view->vpx = D_8009B538 * (D_8009B540 * entry->x);
-        view->vpy = D_8009B538 * entry->y - 550;
-        view->vpz = D_8009B538 * entry->z;
-        D_8009B538++;
+        view->vpx = gHpCameraFrame * (gHpCameraMode * entry->x);
+        view->vpy = gHpCameraFrame * entry->y - 550;
+        view->vpz = gHpCameraFrame * entry->z;
+        gHpCameraFrame++;
         break;
     case 18:
-        view->vpx = D_8009B540 * entry->x - position->vx;
-        view->vpy = (entry->y - position->vy) + D_8009B538 * -10;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
+        view->vpy = (entry->y - position->vy) + gHpCameraFrame * -10;
         view->vpz = entry->z - position->vz;
-        D_8009B538++;
+        gHpCameraFrame++;
         break;
     case 25:
-        view->vpx = (D_8009B540 * entry->x - position->vx) + ((rcos(D_8009B53C * 18) * 4000) / 4096);
+        view->vpx = (gHpCameraMode * entry->x - position->vx) + ((rcos(gHpCameraRecordIndex * 18) * 4000) / 4096);
         view->vpy = entry->y - position->vy;
-        view->vpz = (entry->z - position->vz) - ((rsin(D_8009B53C << 5) * 4000) / 4096);
-        D_8009B538 = 0;
+        view->vpz = (entry->z - position->vz) - ((rsin(gHpCameraRecordIndex << 5) * 4000) / 4096);
+        gHpCameraFrame = 0;
         break;
     case 26:
-        view->vpx = (D_8009B540 * entry->x * rcos(D_8009B53C * 36)) / 4096;
+        view->vpx = (gHpCameraMode * entry->x * rcos(gHpCameraRecordIndex * 36)) / 4096;
         view->vpy = entry->y;
-        view->vpz = (entry->z * rsin(D_8009B53C * 12)) / 4096;
-        D_8009B538 = 0;
+        view->vpz = (entry->z * rsin(gHpCameraRecordIndex * 12)) / 4096;
+        gHpCameraFrame = 0;
         break;
     case 27:
-        view->vpx = D_8009B540 * entry->x + ((rcos(D_8009B53C) * 3000) / 4096);
+        view->vpx = gHpCameraMode * entry->x + ((rcos(gHpCameraRecordIndex) * 3000) / 4096);
         view->vpy = entry->y;
-        view->vpz = entry->z - ((rsin(D_8009B53C) * 3000) / 4096);
-        D_8009B538 = 0;
+        view->vpz = entry->z - ((rsin(gHpCameraRecordIndex) * 3000) / 4096);
+        gHpCameraFrame = 0;
         break;
     case 30:
-        view->vpx = (D_8009B540 * entry->x - position->vx) + D_8009B540 * entry->target_x * D_8009B538;
-        view->vpy = (entry->y - position->vy) + entry->target_y * D_8009B538;
-        view->vpz = (entry->z - position->vz) + entry->target_z * D_8009B538;
-        if (D_8009B538 < 121) {
-            D_8009B538++;
+        view->vpx = (gHpCameraMode * entry->x - position->vx) + gHpCameraMode * entry->target_x * gHpCameraFrame;
+        view->vpy = (entry->y - position->vy) + entry->target_y * gHpCameraFrame;
+        view->vpz = (entry->z - position->vz) + entry->target_z * gHpCameraFrame;
+        if (gHpCameraFrame < 121) {
+            gHpCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
@@ -20780,27 +21007,27 @@ int func_80080AB0(HpViewOwner *owner)
         /* Pick a new shot when the rider crosses back from either wall. */
         if (frame == 1) {
             D_8009B52C = score % 4;
-            D_8009B538 = 0;
+            gHpCameraFrame = 0;
         }
         if ((previous->vx < -2999) && (-3000 < position->vx)) {
-            D_8009B538 = 0;
+            gHpCameraFrame = 0;
             D_8009B528 = 1;
-            D_8009B52C = D_8009B53C % 5;
+            D_8009B52C = gHpCameraRecordIndex % 5;
         }
         if ((2999 < previous->vx) && (position->vx < 3000)) {
-            D_8009B538 = 0;
+            gHpCameraFrame = 0;
             D_8009B528 = -1;
-            D_8009B52C = D_8009B53C % 5;
+            D_8009B52C = gHpCameraRecordIndex % 5;
         }
         if (D_8009B52C == 0) {
             view->vpx = D_8009B528 * entry->x - position->vx;
             D_8009B518 = view->vpx + position->vx;
             if (height - position->vy <= 1000) {
-                if (D_8009B538 <= 0) {
+                if (gHpCameraFrame <= 0) {
                     view->vpy = height - position->vy + entry->y;
                     view->vpz = entry->z;
                     D_8009B524 = frame;
-                    D_8009B538 = 0;
+                    gHpCameraFrame = 0;
                     D_8009B51C = view->vpy + position->vy;
                     D_8009B520 = view->vpz + position->vz;
                     camera->motion.timer = frame;
@@ -20811,7 +21038,7 @@ int func_80080AB0(HpViewOwner *owner)
                     camera->motion.timer = D_8009B524 + 1;
                     camera->state.saved_pose = D_8009B524 + 1;
                     if (frame - D_8009B524 > 5) {
-                        D_8009B538 = 0;
+                        gHpCameraFrame = 0;
                         camera->motion.timer = frame;
                         camera->state.saved_pose = frame;
                     }
@@ -20821,17 +21048,17 @@ int func_80080AB0(HpViewOwner *owner)
                 view->vpz = D_8009B520 - position->vz;
                 camera->motion.timer = D_8009B524 + 1;
                 camera->state.saved_pose = D_8009B524 + 1;
-                D_8009B538++;
+                gHpCameraFrame++;
             }
         } else if (D_8009B52C == 2) {
             view->vpx = D_8009B528 * 6000 - position->vx;
             D_8009B518 = view->vpx + position->vx;
             if (height - position->vy <= 1000) {
-                if (D_8009B538 <= 0) {
+                if (gHpCameraFrame <= 0) {
                     view->vpy = height - position->vy - 3000;
                     view->vpz = entry->z;
                     D_8009B524 = frame;
-                    D_8009B538 = 0;
+                    gHpCameraFrame = 0;
                     D_8009B51C = view->vpy + position->vy;
                     D_8009B520 = view->vpz + position->vz;
                     camera->motion.timer = frame;
@@ -20842,7 +21069,7 @@ int func_80080AB0(HpViewOwner *owner)
                     camera->motion.timer = D_8009B524 + 1;
                     camera->state.saved_pose = D_8009B524 + 1;
                     if (frame - D_8009B524 > 5) {
-                        D_8009B538 = 0;
+                        gHpCameraFrame = 0;
                         camera->motion.timer = frame;
                         camera->state.saved_pose = frame;
                     }
@@ -20852,17 +21079,17 @@ int func_80080AB0(HpViewOwner *owner)
                 view->vpz = D_8009B520 - position->vz;
                 camera->motion.timer = D_8009B524 + 1;
                 camera->state.saved_pose = D_8009B524 + 1;
-                D_8009B538++;
+                gHpCameraFrame++;
             }
         } else if (D_8009B52C == 1) {
             view->vpx = D_8009B528 * 3000 - position->vx;
             D_8009B518 = view->vpx + position->vx;
             if (height - position->vy <= 1000) {
-                if (D_8009B538 <= 0) {
+                if (gHpCameraFrame <= 0) {
                     view->vpy = height - position->vy + entry->y;
                     view->vpz = entry->z;
                     D_8009B524 = frame;
-                    D_8009B538 = 0;
+                    gHpCameraFrame = 0;
                     D_8009B51C = view->vpy + position->vy;
                     D_8009B520 = view->vpz + position->vz;
                     camera->motion.timer = frame;
@@ -20873,7 +21100,7 @@ int func_80080AB0(HpViewOwner *owner)
                     camera->motion.timer = D_8009B524 + 1;
                     camera->state.saved_pose = D_8009B524 + 1;
                     if (frame - D_8009B524 > 5) {
-                        D_8009B538 = 0;
+                        gHpCameraFrame = 0;
                         camera->motion.timer = frame;
                         camera->state.saved_pose = frame;
                     }
@@ -20883,16 +21110,16 @@ int func_80080AB0(HpViewOwner *owner)
                 view->vpz = D_8009B520 - position->vz;
                 camera->motion.timer = D_8009B524 + 1;
                 camera->state.saved_pose = D_8009B524 + 1;
-                D_8009B538++;
+                gHpCameraFrame++;
             }
         } else if (D_8009B52C == 3) {
             if (height - position->vy <= 1000) {
-                if (D_8009B538 <= 0) {
+                if (gHpCameraFrame <= 0) {
                     view->vpx = -position->vx;
                     view->vpy = height - position->vy - 3000;
                     view->vpz = -2000;
                     D_8009B524 = frame;
-                    D_8009B538 = 0;
+                    gHpCameraFrame = 0;
                     D_8009B518 = view->vpx + position->vx;
                     D_8009B51C = view->vpy + position->vy;
                     D_8009B520 = view->vpz + position->vz;
@@ -20900,36 +21127,36 @@ int func_80080AB0(HpViewOwner *owner)
                     camera->state.saved_pose = frame;
                 } else {
                     int camera_y;
-                    view->vpx = D_8009B518 - (D_8009B518 - position->vx) / 80 * D_8009B538 - position->vx;
+                    view->vpx = D_8009B518 - (D_8009B518 - position->vx) / 80 * gHpCameraFrame - position->vx;
                     camera_y = D_8009B51C + (position->vy - height) / 2;
-                    view->vpy = camera_y - (camera_y - position->vy) / 100 * D_8009B538 - position->vy - D_8009B538 * 20;
+                    view->vpy = camera_y - (camera_y - position->vy) / 100 * gHpCameraFrame - position->vy - gHpCameraFrame * 20;
                     view->vpz = D_8009B520 - position->vz;
                     camera->motion.timer = D_8009B524 + 1;
                     camera->state.saved_pose = D_8009B524 + 1;
                     if (frame - D_8009B524 > 5) {
-                        D_8009B538 = 0;
+                        gHpCameraFrame = 0;
                         camera->motion.timer = frame + 1;
                         camera->state.saved_pose = frame + 1;
                     }
                 }
             } else {
                 int camera_y;
-                view->vpx = D_8009B518 - (D_8009B518 - position->vx) / 80 * D_8009B538 - position->vx;
+                view->vpx = D_8009B518 - (D_8009B518 - position->vx) / 80 * gHpCameraFrame - position->vx;
                 camera_y = D_8009B51C + (position->vy - height) / 2;
-                view->vpy = camera_y - (camera_y - position->vy) / 100 * D_8009B538 - position->vy - D_8009B538 * 25;
+                view->vpy = camera_y - (camera_y - position->vy) / 100 * gHpCameraFrame - position->vy - gHpCameraFrame * 25;
                 view->vpz = D_8009B520 - position->vz;
                 camera->motion.timer = D_8009B524 + 1;
                 camera->state.saved_pose = D_8009B524 + 1;
-                if (D_8009B538 < 70) D_8009B538++;
+                if (gHpCameraFrame < 70) gHpCameraFrame++;
             }
         } else {
             if (height - position->vy <= 1000) {
-                if (D_8009B538 <= 0) {
+                if (gHpCameraFrame <= 0) {
                     view->vpx = -position->vx;
                     view->vpy = 1000;
                     view->vpz = -6000;
                     D_8009B524 = frame;
-                    D_8009B538 = 0;
+                    gHpCameraFrame = 0;
                     camera->motion.timer = frame + 3;
                     camera->state.saved_pose = frame + 3;
                 } else {
@@ -20939,17 +21166,17 @@ int func_80080AB0(HpViewOwner *owner)
                     camera->motion.timer = D_8009B524;
                     camera->state.saved_pose = D_8009B524;
                     if (frame - D_8009B524 > 4) {
-                        D_8009B538 = 0;
+                        gHpCameraFrame = 0;
                         camera->motion.timer = D_8009B524;
                         camera->state.saved_pose = D_8009B524;
                     }
                 }
             } else if (position->vy < previous->vy) {
-                int travel = D_8009B538 * 100;
+                int travel = gHpCameraFrame * 100;
                 view->vpx = D_8009B528 * travel - position->vx;
-                view->vpy = D_8009B538 * 40 + 1000;
-                view->vpz = D_8009B538 * 200 - 6000;
-                if (D_8009B538 < 41) D_8009B538++;
+                view->vpy = gHpCameraFrame * 40 + 1000;
+                view->vpz = gHpCameraFrame * 200 - 6000;
+                if (gHpCameraFrame < 41) gHpCameraFrame++;
                 D_8009B518 = view->vpx + position->vx;
                 D_8009B51C = view->vpy + position->vy;
                 D_8009B520 = view->vpz + position->vz;
@@ -20963,7 +21190,7 @@ int func_80080AB0(HpViewOwner *owner)
             }
         }
         if (frame < 5) {
-            D_8009B538 = 0;
+            gHpCameraFrame = 0;
             view->vpx = -1086 - position->vx;
             view->vpy = 540 - position->vy;
             view->vpz = -4639 - position->vz;
@@ -20995,26 +21222,26 @@ int func_80080AB0(HpViewOwner *owner)
         case 0:
             {
                 int offset = (-8398 - position->vx);
-                view->vpx = offset + D_8009B538 * 90;
+                view->vpx = offset + gHpCameraFrame * 90;
             }
             {
                 int offset = 18068 - position->vy;
-                view->vpy = offset - D_8009B538 * 49;
+                view->vpy = offset - gHpCameraFrame * 49;
             }
             view->vpz = -31966 - position->vz;
-            if (D_8009B538 < 70) D_8009B538++;
+            if (gHpCameraFrame < 70) gHpCameraFrame++;
             break;
         case 1:
             {
                 int offset = -1212 - position->vx;
-                view->vpx = offset - D_8009B538 * 87;
+                view->vpx = offset - gHpCameraFrame * 87;
             }
             view->vpy = 15748 - position->vy;
             {
                 int offset = -34081 - position->vz;
-                view->vpz = offset + D_8009B538 * 29;
+                view->vpz = offset + gHpCameraFrame * 29;
             }
-            if (D_8009B538 < 70) D_8009B538++;
+            if (gHpCameraFrame < 70) gHpCameraFrame++;
             break;
         }
         D_8009B528 = 0;
@@ -21031,7 +21258,7 @@ follow_frame:
         camera->state.saved_pose = frame;
         break;
 choose_camera:
-        switch ((short)((short)((short)D_80099444 / 2) % 2)) {
+        switch ((short)((short)((short)gHpCameraInitCount / 2) % 2)) {
         case 0:
             D_8009B52C = 0;
             view->vpx = -8398 - position->vx;
@@ -21051,7 +21278,7 @@ choose_camera:
         }
         break;
     case 50:
-        switch ((short)((short)D_80099444 % 7)) {
+        switch ((short)((short)gHpCameraInitCount % 7)) {
         case 0:
             if (frame < 4) {
                 view->vpx = -1022 - position->vx;
@@ -21167,21 +21394,21 @@ choose_camera:
                 }
                 camera->motion.timer = 2;
                 camera->state.saved_pose = 2;
-                D_8009B538 = 4;
+                gHpCameraFrame = 4;
             } else if (frame < 4) {
-                if (D_8009B538 < 60) {
-                    view->vpx = -(-position->vx / 60 * (60 - D_8009B538)) - position->vx;
+                if (gHpCameraFrame < 60) {
+                    view->vpx = -(-position->vx / 60 * (60 - gHpCameraFrame)) - position->vx;
                     {
                         int delta = 7000 - position->vy;
-                        view->vpy = delta - delta / 60 * (60 - D_8009B538);
+                        view->vpy = delta - delta / 60 * (60 - gHpCameraFrame);
                     }
                     {
                         int delta = -48000 - position->vz;
-                        view->vpz = delta - delta / 60 * (60 - D_8009B538);
+                        view->vpz = delta - delta / 60 * (60 - gHpCameraFrame);
                     }
-                    camera->motion.timer = D_8009B538 / 5;
-                    camera->state.saved_pose = D_8009B538 / 5;
-                    D_8009B538++;
+                    camera->motion.timer = gHpCameraFrame / 5;
+                    camera->state.saved_pose = gHpCameraFrame / 5;
+                    gHpCameraFrame++;
                 } else {
                     view->vpx = -position->vx;
                     view->vpy = 7000 - position->vy;
@@ -21190,18 +21417,18 @@ choose_camera:
                     camera->state.saved_pose = 11;
                 }
             } else {
-                view->vpx = -(-position->vx / 70 * (D_8009B538 - 60)) - position->vx;
+                view->vpx = -(-position->vx / 70 * (gHpCameraFrame - 60)) - position->vx;
                 {
                     int delta = 7000 - position->vy;
-                    view->vpy = delta - delta / 70 * (D_8009B538 - 60);
+                    view->vpy = delta - delta / 70 * (gHpCameraFrame - 60);
                 }
                 {
                     int delta = -48000 - position->vz;
-                    view->vpz = delta - delta / 70 * (D_8009B538 - 60);
+                    view->vpz = delta - delta / 70 * (gHpCameraFrame - 60);
                 }
                 camera->motion.timer = frame;
                 camera->state.saved_pose = frame;
-                if (D_8009B538 < 125) D_8009B538++;
+                if (gHpCameraFrame < 125) gHpCameraFrame++;
             }
             break;
         case 6:
@@ -21213,42 +21440,42 @@ choose_camera:
                     camera->motion.timer = 0;
                     camera->state.saved_pose = 0;
                 } else {
-                    view->vpx = -(-position->vx / 80 * D_8009B538) - position->vx;
+                    view->vpx = -(-position->vx / 80 * gHpCameraFrame) - position->vx;
                     {
                         int delta = -5563 - position->vy;
-                        view->vpy = delta - delta / 80 * D_8009B538;
+                        view->vpy = delta - delta / 80 * gHpCameraFrame;
                     }
                     {
                         int delta = -1822 - position->vz;
-                        view->vpz = delta - delta / 80 * D_8009B538;
+                        view->vpz = delta - delta / 80 * gHpCameraFrame;
                     }
                     D_8009B518 = view->vpx + position->vx;
                     D_8009B51C = view->vpy + position->vy;
                     D_8009B520 = view->vpz + position->vz;
                     camera->motion.timer = frame;
                     camera->state.saved_pose = frame;
-                    if (D_8009B538 < 75) D_8009B538++;
+                    if (gHpCameraFrame < 75) gHpCameraFrame++;
                 }
             } else {
-                view->vpx = D_8009B518 - (D_8009B518 - 2026) / 40 * (D_8009B538 - 75) - position->vx;
-                view->vpy = D_8009B51C - (D_8009B51C - 10070) / 40 * (D_8009B538 - 75) - position->vy;
-                view->vpz = D_8009B520 - (D_8009B520 + 30529) / 40 * (D_8009B538 - 75) - position->vz;
-                if (D_8009B538 < 115) D_8009B538++;
+                view->vpx = D_8009B518 - (D_8009B518 - 2026) / 40 * (gHpCameraFrame - 75) - position->vx;
+                view->vpy = D_8009B51C - (D_8009B51C - 10070) / 40 * (gHpCameraFrame - 75) - position->vy;
+                view->vpz = D_8009B520 - (D_8009B520 + 30529) / 40 * (gHpCameraFrame - 75) - position->vz;
+                if (gHpCameraFrame < 115) gHpCameraFrame++;
             }
             break;
         }
         break;
     case 51:
-        switch ((short)((short)D_80099444 % 7)) {
+        switch ((short)((short)gHpCameraInitCount % 7)) {
         case 1:
             view->vpx = -2000 - position->vx;
             view->vpy = 0;
             if (frame >= 9) {
                 {
                     int delta = -65050 - position->vz;
-                    view->vpz = delta - delta / 100 * (D_8009B538 / 2 + 80);
+                    view->vpz = delta - delta / 100 * (gHpCameraFrame / 2 + 80);
                 }
-                if (D_8009B538 < 31) D_8009B538++;
+                if (gHpCameraFrame < 31) gHpCameraFrame++;
             } else {
                 {
                     int delta = -65050 - position->vz;
@@ -21331,13 +21558,13 @@ choose_camera:
                 }
                 {
                     int delta = 13375 - position->vy;
-                    view->vpy = delta - delta / 50 * 30 + D_8009B538 * 80;
+                    view->vpy = delta - delta / 50 * 30 + gHpCameraFrame * 80;
                 }
                 {
                     int delta = -39457 - position->vz;
-                    view->vpz = delta - delta / 50 * (D_8009B538 + 30);
+                    view->vpz = delta - delta / 50 * (gHpCameraFrame + 30);
                 }
-                if (D_8009B538 < 41) D_8009B538++;
+                if (gHpCameraFrame < 41) gHpCameraFrame++;
             }
             camera->motion.timer = frame;
             camera->state.saved_pose = frame;
@@ -21351,27 +21578,27 @@ choose_camera:
                     camera->motion.timer = 0;
                     camera->state.saved_pose = 0;
                 } else {
-                    view->vpx = -(-position->vx / 80 * D_8009B538) - position->vx;
+                    view->vpx = -(-position->vx / 80 * gHpCameraFrame) - position->vx;
                     {
                         int delta = -5499 - position->vy;
-                        view->vpy = delta - delta / 80 * D_8009B538;
+                        view->vpy = delta - delta / 80 * gHpCameraFrame;
                     }
                     {
                         int delta = -1174 - position->vz;
-                        view->vpz = delta - delta / 80 * D_8009B538;
+                        view->vpz = delta - delta / 80 * gHpCameraFrame;
                     }
                     D_8009B518 = view->vpx + position->vx;
                     D_8009B51C = view->vpy + position->vy;
                     D_8009B520 = view->vpz + position->vz;
                     camera->motion.timer = frame;
                     camera->state.saved_pose = frame;
-                    if (D_8009B538 < 75) D_8009B538++;
+                    if (gHpCameraFrame < 75) gHpCameraFrame++;
                 }
             } else {
-                view->vpx = D_8009B518 - (D_8009B518 + 2000) / 30 * (D_8009B538 - 75) - position->vx;
-                view->vpy = D_8009B51C - (D_8009B51C - 23379) / 30 * (D_8009B538 - 75) - position->vy;
-                view->vpz = D_8009B520 - (D_8009B520 + 44527) / 30 * (D_8009B538 - 75) - position->vz;
-                if (D_8009B538 < 105) D_8009B538++;
+                view->vpx = D_8009B518 - (D_8009B518 + 2000) / 30 * (gHpCameraFrame - 75) - position->vx;
+                view->vpy = D_8009B51C - (D_8009B51C - 23379) / 30 * (gHpCameraFrame - 75) - position->vy;
+                view->vpz = D_8009B520 - (D_8009B520 + 44527) / 30 * (gHpCameraFrame - 75) - position->vz;
+                if (gHpCameraFrame < 105) gHpCameraFrame++;
             }
             break;
         case 6:
@@ -21401,59 +21628,59 @@ choose_camera:
         }
         break;
     case 167:
-        view->vpx = D_8009B540 * entry->x - position->vx;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
         view->vpy = entry->y - position->vy;
         view->vpz = entry->z - position->vz;
-        view->vrx = D_8009B540 * entry->target_x;
+        view->vrx = gHpCameraMode * entry->target_x;
         view->vry = entry->target_y - position->vy;
         view->vrz = entry->target_z;
-        if (D_8009B538 < 101) {
-            D_8009B538++;
+        if (gHpCameraFrame < 101) {
+            gHpCameraFrame++;
         }
         break;
     case 168:
         {
-            int world_x = D_8009B540 * entry->x;
+            int world_x = gHpCameraMode * entry->x;
             view->vpx = (world_x + ((world_x - position->vx) / 50) * -20) - position->vx;
         }
         view->vpy = entry->y;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = (entry->z + ((entry->z - position->vz) / 50) * -20) - position->vz;
         break;
     case 169:
         if (frame < 170) {
-            view->vpx = (D_8009B540 * entry->x * rcos(D_8009B53C * 36)) / 4096;
+            view->vpx = (gHpCameraMode * entry->x * rcos(gHpCameraRecordIndex * 36)) / 4096;
             view->vpy = entry->y;
-            view->vpz = (entry->z * rsin(D_8009B53C * 12)) / 4096;
+            view->vpz = (entry->z * rsin(gHpCameraRecordIndex * 12)) / 4096;
             D_8009B518 = view->vpx + position->vx;
             D_8009B51C = view->vpy + position->vy;
             D_8009B520 = view->vpz + position->vz;
             camera->motion.timer = frame;
             camera->state.saved_pose = frame;
-            D_8009B538 = 0;
+            gHpCameraFrame = 0;
         } else {
             view->vpx = D_8009B518 - position->vx;
-            view->vpy = (D_8009B51C - position->vy) + D_8009B538 * -30;
+            view->vpy = (D_8009B51C - position->vy) + gHpCameraFrame * -30;
             view->vpz = D_8009B520 - position->vz;
-            if (D_8009B538 < 51) {
-                D_8009B538++;
+            if (gHpCameraFrame < 51) {
+                gHpCameraFrame++;
             }
             camera->motion.timer = 170;
             camera->state.saved_pose = 170;
         }
         break;
     case 171:
-        view->vpx = D_8009B540 * entry->x - position->vx;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
         view->vpy = entry->y - position->vy;
         view->vpz = entry->z - position->vz;
         view->vrx = 0;
         view->vry = 0;
-        view->vrz = 4000 - ((rsin(D_8009B53C * 48) * 4000) / 4096);
-        D_8009B538 = 0;
+        view->vrz = 4000 - ((rsin(gHpCameraRecordIndex * 48) * 4000) / 4096);
+        gHpCameraFrame = 0;
         break;
     case 172:
         if (frame < 10) {
-            view->vpx = D_8009B540 * entry->x;
+            view->vpx = gHpCameraMode * entry->x;
             view->vpy = entry->y - position->vy;
             view->vpz = entry->z - position->vz;
             D_8009B518 = view->vpx + position->vx;
@@ -21464,20 +21691,20 @@ choose_camera:
             view->vpy = D_8009B51C - position->vy;
             view->vpz = D_8009B520 - position->vz;
         }
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 173:
         {
-            int world_x = D_8009B540 * entry->x;
+            int world_x = gHpCameraMode * entry->x;
             view->vpx = (world_x + ((world_x - position->vx) / 50) * -30) - position->vx;
         }
         view->vpy = ((entry->y + ((entry->y - position->vy) / 50) * -30) - position->vy ) - 1000;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = (entry->z + ((entry->z - position->vz) / 50) * -30) - position->vz;
         break;
     case 174:
         if (frame < 37) {
-            view->vpx = D_8009B540 * entry->x;
+            view->vpx = gHpCameraMode * entry->x;
             view->vpy = entry->y - 150;
             view->vpz = entry->z - position->vz;
             D_8009B518 = view->vpx + position->vx;
@@ -21488,15 +21715,15 @@ choose_camera:
             view->vpy = D_8009B51C - position->vy;
             view->vpz = D_8009B520 - position->vz;
         }
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 175:
         if (77 < frame) goto hold_position;
-        view->vpx = D_8009B538 * (D_8009B540 * entry->x) + 300;
-        view->vpy = D_8009B538 * entry->y - 750;
-        view->vpz = D_8009B538 * entry->z - 300;
-        if (D_8009B538 < 151) {
-            D_8009B538++;
+        view->vpx = gHpCameraFrame * (gHpCameraMode * entry->x) + 300;
+        view->vpy = gHpCameraFrame * entry->y - 750;
+        view->vpz = gHpCameraFrame * entry->z - 300;
+        if (gHpCameraFrame < 151) {
+            gHpCameraFrame++;
         }
         D_8009B518 = view->vpx + position->vx;
         D_8009B51C = view->vpy + position->vy;
@@ -21504,7 +21731,7 @@ choose_camera:
         break;
     case 176:
         if (frame < 14) {
-            view->vpx = D_8009B540 * entry->x;
+            view->vpx = gHpCameraMode * entry->x;
             view->vpy = entry->y - 150;
             view->vpz = entry->z - position->vz;
             D_8009B518 = view->vpx + position->vx;
@@ -21519,11 +21746,11 @@ choose_camera:
             camera->motion.timer = 13;
             camera->state.saved_pose = 13;
         }
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 177:
         if (frame < 19) {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = entry->y - 150;
             view->vpz = entry->z;
             D_8009B518 = view->vpx + position->vx;
@@ -21538,7 +21765,7 @@ choose_camera:
             camera->motion.timer = 19;
             camera->state.saved_pose = 19;
         }
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 180:
         if (height - position->vy > 800) {
@@ -21546,35 +21773,35 @@ choose_camera:
             view->vpz = (entry->target_x * rcos(entry->target_z)) / 4096;
             view->vpy = entry->target_y - 150;
         } else {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = entry->y - position->vy;
             view->vpz = entry->z - position->vz;
         }
-        view->vrx = ((speed * 5 / 4096) * rcos(D_8009B53C * 48)) / 4096;
-        view->vry = (((speed * 5 / 4096) * rsin(D_8009B53C * 36)) / 4096) - 150;
-        view->vrz = ((speed * 5 / 4096) * rsin(D_8009B53C << 5)) / 4096;
-        D_8009B538 = 0;
+        view->vrx = ((speed * 5 / 4096) * rcos(gHpCameraRecordIndex * 48)) / 4096;
+        view->vry = (((speed * 5 / 4096) * rsin(gHpCameraRecordIndex * 36)) / 4096) - 150;
+        view->vrz = ((speed * 5 / 4096) * rsin(gHpCameraRecordIndex << 5)) / 4096;
+        gHpCameraFrame = 0;
         break;
     case 181:
         if (position->vy <= entry->y) {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = 0;
             view->vpz = entry->z - position->vz;
         } else {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = entry->y - position->vy;
             view->vpz = entry->z - position->vz;
         }
         view->vrx = 0;
-        view->vry = D_8009B538 * 120 - 7350;
-        view->vrz = ((720 - D_8009B538 * 12) * speed / 4096) * rcos(D_8009B53C * 30) / 4096;
-        if (D_8009B538 < 60) {
-            D_8009B538++;
+        view->vry = gHpCameraFrame * 120 - 7350;
+        view->vrz = ((720 - gHpCameraFrame * 12) * speed / 4096) * rcos(gHpCameraRecordIndex * 30) / 4096;
+        if (gHpCameraFrame < 60) {
+            gHpCameraFrame++;
         }
         break;
     case 182:
         if (frame < entry->frame) {
-            view->vpx = D_8009B540 * entry->x;
+            view->vpx = gHpCameraMode * entry->x;
             view->vpy = entry->y - position->vy;
             view->vpz = entry->z - position->vz;
             D_8009B518 = view->vpx + position->vx;
@@ -21585,57 +21812,57 @@ choose_camera:
             view->vpy = D_8009B51C - position->vy;
             view->vpz = D_8009B520 - position->vz;
         }
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 183:
-        view->vpx = D_8009B540 * entry->x - position->vx;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
         view->vpy = entry->y - position->vy;
         view->vpz = entry->z - position->vz;
-        view->vrx = D_8009B540 * entry->target_x * D_8009B538;
-        view->vry = entry->target_y * D_8009B538 - 150;
-        view->vrz = entry->target_z * D_8009B538;
-        if ((frame < 20) && (D_8009B538 < 150)) {
-            D_8009B538++;
+        view->vrx = gHpCameraMode * entry->target_x * gHpCameraFrame;
+        view->vry = entry->target_y * gHpCameraFrame - 150;
+        view->vrz = entry->target_z * gHpCameraFrame;
+        if ((frame < 20) && (gHpCameraFrame < 150)) {
+            gHpCameraFrame++;
         }
-        if ((frame == 146) && (D_8009B538 < 50)) {
-            D_8009B538++;
+        if ((frame == 146) && (gHpCameraFrame < 50)) {
+            gHpCameraFrame++;
         }
         if (170 < frame) {
-            if (D_8009B538 < 150) {
-                D_8009B538++;
+            if (gHpCameraFrame < 150) {
+                gHpCameraFrame++;
             }
             break;
         }
         break;
     case 185:
         {
-            int world_x = D_8009B540 * entry->x;
+            int world_x = gHpCameraMode * entry->x;
             view->vpx = (world_x + ((world_x - position->vx) / 100) * -70) - position->vx;
         }
         view->vpy = (entry->y + ((entry->y - position->vy) / 100) * -70) - position->vy;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = (entry->z + ((entry->z - position->vz) / 100) * -70) - position->vz;
         break;
     case 186:
         {
-            int world_x = D_8009B540 * entry->x;
-            view->vpx = (world_x - ((world_x - position->vx) / 100) * D_8009B538) - position->vx;
+            int world_x = gHpCameraMode * entry->x;
+            view->vpx = (world_x - ((world_x - position->vx) / 100) * gHpCameraFrame) - position->vx;
         }
-        view->vpy = (entry->y - ((entry->y - position->vy) / 100) * D_8009B538) - position->vy;
-        view->vpz = (entry->z - ((entry->z - position->vz) / 100) * D_8009B538) - position->vz;
-        if (D_8009B538 < 80) {
-            D_8009B538++;
+        view->vpy = (entry->y - ((entry->y - position->vy) / 100) * gHpCameraFrame) - position->vy;
+        view->vpz = (entry->z - ((entry->z - position->vz) / 100) * gHpCameraFrame) - position->vz;
+        if (gHpCameraFrame < 80) {
+            gHpCameraFrame++;
         }
         break;
     case 187:
         if (position->vz <= -76000) {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = entry->y - position->vy;
             view->vpz = entry->z - position->vz;
             camera->motion.timer = 58;
             camera->state.saved_pose = 58;
         } else {
-            view->vpx = D_8009B540 * entry->target_x - position->vx;
+            view->vpx = gHpCameraMode * entry->target_x - position->vx;
             view->vpy = entry->target_y - position->vy;
             view->vpz = entry->target_z - position->vz;
             camera->motion.timer = 54;
@@ -21644,31 +21871,31 @@ choose_camera:
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 188:
         if (position->vy <= entry->y) {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = 1000;
             view->vpz = entry->z - position->vz;
         } else {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             {
                 int height_offset = position->vy - 1000;
                 view->vpy = entry->y - height_offset;
             }
             view->vpz = entry->z - position->vz;
         }
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 189:
-        view->vpx = D_8009B540 * 3000;
+        view->vpx = gHpCameraMode * 3000;
         view->vpy = 0;
         view->vpz = 0;
         switch (frame) {
         case 35:
-            if (position->vx > D_8009B540 * 15000) {
-                view->vpx = D_8009B540 * 13253 - position->vx;
+            if (position->vx > gHpCameraMode * 15000) {
+                view->vpx = gHpCameraMode * 13253 - position->vx;
                 view->vpy = 62651 - position->vy;
                 view->vpz = -161907 - position->vz;
                 camera->motion.timer = 36;
@@ -21678,9 +21905,9 @@ choose_camera:
             }
             break;
         case 36:
-            if (position->vx > D_8009B540 * 18650) {
+            if (position->vx > gHpCameraMode * 18650) {
                 view->vry = -450;
-                view->vpx = D_8009B540 * 13253 - position->vx;
+                view->vpx = gHpCameraMode * 13253 - position->vx;
                 view->vpy = 62651 - position->vy;
                 view->vpz = -161907 - position->vz;
                 camera->motion.timer = 36;
@@ -21690,10 +21917,10 @@ choose_camera:
             }
             break;
         case 37:
-            if (position->vx <= D_8009B540 * 20690) {
+            if (position->vx <= gHpCameraMode * 20690) {
                 view->vry = -450;
             } else {
-                view->vpx = D_8009B540 * 13253 - position->vx;
+                view->vpx = gHpCameraMode * 13253 - position->vx;
                 view->vpy = 62651 - position->vy;
                 view->vpz = -161907 - position->vz;
                 camera->motion.timer = 36;
@@ -21701,95 +21928,95 @@ choose_camera:
             }
             break;
         }
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 190:
         {
-            int world_x = D_8009B540 * entry->x;
-            view->vpx = (world_x - ((world_x - position->vx) / 70) * (70 - D_8009B538)) - position->vx;
+            int world_x = gHpCameraMode * entry->x;
+            view->vpx = (world_x - ((world_x - position->vx) / 70) * (70 - gHpCameraFrame)) - position->vx;
         }
-        view->vpy = (entry->y - ((entry->y - position->vy) / 70) * (70 - D_8009B538)) - position->vy;
-        view->vpz = (entry->z - ((entry->z - position->vz) / 70) * (70 - D_8009B538)) - position->vz;
-        view->vrx = D_8009B540 * entry->target_x;
-        view->vry = entry->target_y + D_8009B538 * 20 - 150;
+        view->vpy = (entry->y - ((entry->y - position->vy) / 70) * (70 - gHpCameraFrame)) - position->vy;
+        view->vpz = (entry->z - ((entry->z - position->vz) / 70) * (70 - gHpCameraFrame)) - position->vz;
+        view->vrx = gHpCameraMode * entry->target_x;
+        view->vry = entry->target_y + gHpCameraFrame * 20 - 150;
         view->vrz = entry->target_z;
-        if (D_8009B538 < 70) {
-            D_8009B538++;
+        if (gHpCameraFrame < 70) {
+            gHpCameraFrame++;
         }
         break;
     case 191:
-        view->vpx = D_8009B540 * entry->x - position->vx;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
         view->vpy = entry->y - position->vy;
         view->vpz = entry->z - position->vz;
-        view->vrx = D_8009B540 * entry->target_x;
-        view->vry = D_8009B538 * entry->target_y - 150;
+        view->vrx = gHpCameraMode * entry->target_x;
+        view->vry = gHpCameraFrame * entry->target_y - 150;
         view->vrz = entry->target_z;
-        if (D_8009B538 < 80) {
-            D_8009B538++;
+        if (gHpCameraFrame < 80) {
+            gHpCameraFrame++;
         }
         break;
     case 192:
         {
-            int world_x = D_8009B540 * entry->x;
+            int world_x = gHpCameraMode * entry->x;
             view->vpx = (world_x + ((world_x - position->vx) / 50) * -30) - position->vx;
         }
         view->vpy = (entry->y + ((entry->y - position->vy) / 50) * -30) - position->vy;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         view->vpz = (entry->z + ((entry->z - position->vz) / 50) * -30) - position->vz;
         break;
     case 193:
         if (frame < 154) {
             if (reverse == 0) {
-                view->vpx = D_8009B540 * 3000 + ((entry->x * rsin((yaw * rcos(D_8009B53C * 12)) / 4096)) / 4096);
-                view->vpz = entry->x * rcos(yaw * rcos(D_8009B53C * 12) / 4096) / 4096 + 100;
+                view->vpx = gHpCameraMode * 3000 + ((entry->x * rsin((yaw * rcos(gHpCameraRecordIndex * 12)) / 4096)) / 4096);
+                view->vpz = entry->x * rcos(yaw * rcos(gHpCameraRecordIndex * 12) / 4096) / 4096 + 100;
                 view->vpy = entry->y - 150;
             } else {
-                view->vpx = D_8009B540 * 3000 + ((entry->x * rsin(((yaw * rcos(D_8009B53C * 12)) / 4096) + 2047)) / 4096);
-                view->vpz = entry->x * rcos(yaw * rcos(D_8009B53C * 12) / 4096 + 2047) / 4096 + 100;
+                view->vpx = gHpCameraMode * 3000 + ((entry->x * rsin(((yaw * rcos(gHpCameraRecordIndex * 12)) / 4096) + 2047)) / 4096);
+                view->vpz = entry->x * rcos(yaw * rcos(gHpCameraRecordIndex * 12) / 4096 + 2047) / 4096 + 100;
                 view->vpy = entry->y - 150;
             }
-            view->vrx = (((entry->target_x * speed) / 4096) * rcos(D_8009B53C * 48)) / 4096;
-            view->vry = ((((entry->target_x * speed) / 4096) * rsin(D_8009B53C * 36)) / 4096) - 150;
-            view->vrz = (((entry->target_z * speed) / 4096) * rsin(D_8009B53C << 5)) / 4096;
-            D_8009B538 = 0;
+            view->vrx = (((entry->target_x * speed) / 4096) * rcos(gHpCameraRecordIndex * 48)) / 4096;
+            view->vry = ((((entry->target_x * speed) / 4096) * rsin(gHpCameraRecordIndex * 36)) / 4096) - 150;
+            view->vrz = (((entry->target_z * speed) / 4096) * rsin(gHpCameraRecordIndex << 5)) / 4096;
+            gHpCameraFrame = 0;
             D_8009B518 = position->vx + view->vpx;
             D_8009B51C = position->vy + view->vpy;
             D_8009B520 = position->vz + view->vpz;
             break;
         }
-        view->vpx = (D_8009B518 - ((D_8009B518 + D_8009B540 * 234724) / 50) * D_8009B538) - position->vx;
-        view->vpy = (D_8009B51C - (((D_8009B51C - 267511) / 50) * D_8009B538)) - position->vy;
-        view->vpz = (D_8009B520 - (((D_8009B520 + 226176) / 50) * D_8009B538)) - position->vz;
-        if (D_8009B538 < 50) {
-            D_8009B538++;
+        view->vpx = (D_8009B518 - ((D_8009B518 + gHpCameraMode * 234724) / 50) * gHpCameraFrame) - position->vx;
+        view->vpy = (D_8009B51C - (((D_8009B51C - 267511) / 50) * gHpCameraFrame)) - position->vy;
+        view->vpz = (D_8009B520 - (((D_8009B520 + 226176) / 50) * gHpCameraFrame)) - position->vz;
+        if (gHpCameraFrame < 50) {
+            gHpCameraFrame++;
         }
-        view->vrx = (((entry->target_x * speed) / 4096) * rcos(D_8009B53C * 48)) / 4096;
-        view->vry = (((((entry->target_x - D_8009B538 / 2) * speed) / 4096) * rsin(D_8009B53C * 36)) / 4096) - 150;
-        view->vrz = (((entry->target_z * speed) / 4096) * rsin(D_8009B53C << 5)) / 4096;
+        view->vrx = (((entry->target_x * speed) / 4096) * rcos(gHpCameraRecordIndex * 48)) / 4096;
+        view->vry = (((((entry->target_x - gHpCameraFrame / 2) * speed) / 4096) * rsin(gHpCameraRecordIndex * 36)) / 4096) - 150;
+        view->vrz = (((entry->target_z * speed) / 4096) * rsin(gHpCameraRecordIndex << 5)) / 4096;
         camera->motion.timer = frame;
         camera->state.saved_pose = frame;
         break;
     case 194:
         if (position->vy <= entry->y) {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = 0;
             view->vpz = entry->z - position->vz;
         } else {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = entry->y - position->vy;
             view->vpz = entry->z - position->vz;
         }
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 195:
         {
-            int world_x = D_8009B540 * entry->x;
-            view->vpx = (world_x - ((world_x - position->vx) / entry->target_x) * D_8009B538) - position->vx;
+            int world_x = gHpCameraMode * entry->x;
+            view->vpx = (world_x - ((world_x - position->vx) / entry->target_x) * gHpCameraFrame) - position->vx;
         }
-        view->vpy = (entry->y - ((entry->y - position->vy) / entry->target_x) * D_8009B538) - position->vy;
-        view->vpz = (entry->z - ((entry->z - position->vz) / entry->target_x) * D_8009B538) - position->vz;
-        if (D_8009B538 < entry->target_y) {
-            D_8009B538++;
+        view->vpy = (entry->y - ((entry->y - position->vy) / entry->target_x) * gHpCameraFrame) - position->vy;
+        view->vpz = (entry->z - ((entry->z - position->vz) / entry->target_x) * gHpCameraFrame) - position->vz;
+        if (gHpCameraFrame < entry->target_y) {
+            gHpCameraFrame++;
         } else {
             view->vrx = 0;
         }
@@ -21798,51 +22025,51 @@ choose_camera:
         break;
     /* Three consecutive 45-frame intervals share the interpolation clock. */
     case 196:
-        if (45 < D_8009B538 - 90U) {
-            D_8009B538 = 90;
+        if (45 < gHpCameraFrame - 90U) {
+            gHpCameraFrame = 90;
         }
         {
-            int world_x = D_8009B540 * entry->x;
-            view->vpx = (world_x - ((world_x - D_8009B540 * entry->target_x) / 45) * (D_8009B538 % 45)) - position->vx;
+            int world_x = gHpCameraMode * entry->x;
+            view->vpx = (world_x - ((world_x - gHpCameraMode * entry->target_x) / 45) * (gHpCameraFrame % 45)) - position->vx;
         }
-        view->vpy = (entry->y - ((entry->y - entry->target_y) / 45) * (D_8009B538 % 45)) - position->vy;
-        view->vpz = (entry->z - ((entry->z - entry->target_z) / 45) * (D_8009B538 % 45)) - position->vz;
-        if (D_8009B538 < 134) {
-            D_8009B538++;
+        view->vpy = (entry->y - ((entry->y - entry->target_y) / 45) * (gHpCameraFrame % 45)) - position->vy;
+        view->vpz = (entry->z - ((entry->z - entry->target_z) / 45) * (gHpCameraFrame % 45)) - position->vz;
+        if (gHpCameraFrame < 134) {
+            gHpCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
         break;
     case 197:
-        if (45 < D_8009B538 - 45U) {
-            D_8009B538 = 45;
+        if (45 < gHpCameraFrame - 45U) {
+            gHpCameraFrame = 45;
         }
         {
-            int world_x = D_8009B540 * entry->x;
-            view->vpx = (world_x - ((world_x - D_8009B540 * entry->target_x) / 45) * (D_8009B538 % 45)) - position->vx;
+            int world_x = gHpCameraMode * entry->x;
+            view->vpx = (world_x - ((world_x - gHpCameraMode * entry->target_x) / 45) * (gHpCameraFrame % 45)) - position->vx;
         }
-        view->vpy = (entry->y - ((entry->y - entry->target_y) / 45) * (D_8009B538 % 45)) - position->vy;
-        view->vpz = (entry->z - ((entry->z - entry->target_z) / 45) * (D_8009B538 % 45)) - position->vz;
-        if (D_8009B538 < 89) {
-            D_8009B538++;
+        view->vpy = (entry->y - ((entry->y - entry->target_y) / 45) * (gHpCameraFrame % 45)) - position->vy;
+        view->vpz = (entry->z - ((entry->z - entry->target_z) / 45) * (gHpCameraFrame % 45)) - position->vz;
+        if (gHpCameraFrame < 89) {
+            gHpCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
         break;
     case 198:
-        if (45 < (unsigned int)D_8009B538) {
-            D_8009B538 = 0;
+        if (45 < (unsigned int)gHpCameraFrame) {
+            gHpCameraFrame = 0;
         }
         {
-            int world_x = D_8009B540 * entry->x;
-            view->vpx = (world_x - ((world_x - D_8009B540 * entry->target_x) / 45) * (D_8009B538 % 45)) - position->vx;
+            int world_x = gHpCameraMode * entry->x;
+            view->vpx = (world_x - ((world_x - gHpCameraMode * entry->target_x) / 45) * (gHpCameraFrame % 45)) - position->vx;
         }
-        view->vpy = (entry->y - ((entry->y - entry->target_y) / 45) * (D_8009B538 % 45)) - position->vy;
-        view->vpz = (entry->z - ((entry->z - entry->target_z) / 45) * (D_8009B538 % 45)) - position->vz;
-        if (D_8009B538 < 44) {
-            D_8009B538++;
+        view->vpy = (entry->y - ((entry->y - entry->target_y) / 45) * (gHpCameraFrame % 45)) - position->vy;
+        view->vpz = (entry->z - ((entry->z - entry->target_z) / 45) * (gHpCameraFrame % 45)) - position->vz;
+        if (gHpCameraFrame < 44) {
+            gHpCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
@@ -21850,36 +22077,36 @@ choose_camera:
         break;
     case 199:
         if (position->vy <= entry->y) {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = 2000;
-            D_8009B538 = 0;
+            gHpCameraFrame = 0;
             view->vpz = entry->z - position->vz;
         } else {
-            view->vpx = (D_8009B540 * entry->x - position->vx) + D_8009B540 * entry->target_x * D_8009B538;
-            view->vpy = (entry->y - position->vy) + entry->target_y * D_8009B538 + 2000;
-            view->vpz = (entry->z - position->vz) + entry->target_z * D_8009B538;
-            if (D_8009B538 < 80) {
-                D_8009B538++;
+            view->vpx = (gHpCameraMode * entry->x - position->vx) + gHpCameraMode * entry->target_x * gHpCameraFrame;
+            view->vpy = (entry->y - position->vy) + entry->target_y * gHpCameraFrame + 2000;
+            view->vpz = (entry->z - position->vz) + entry->target_z * gHpCameraFrame;
+            if (gHpCameraFrame < 80) {
+                gHpCameraFrame++;
             }
         }
-        view->rz = ((rsin(D_8009B53C * 30) * 30) / 4096) << 12;
+        view->rz = ((rsin(gHpCameraRecordIndex * 30) * 30) / 4096) << 12;
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
         break;
     case 201:
         if (frame < 81) {
-            view->vpx = D_8009B540 * entry->x;
+            view->vpx = gHpCameraMode * entry->x;
             view->vpy = entry->y;
-            D_8009B538 = 0;
+            gHpCameraFrame = 0;
             view->vpz = entry->z - position->vz;
             break;
         }
-        view->vpx = D_8009B540 * entry->x;
-        view->vpy = entry->y + D_8009B538 * -100;
-        view->vpz = (entry->z - position->vz) + D_8009B538 * -80;
-        if (D_8009B538 < 120) {
-            D_8009B538++;
+        view->vpx = gHpCameraMode * entry->x;
+        view->vpy = entry->y + gHpCameraFrame * -100;
+        view->vpz = (entry->z - position->vz) + gHpCameraFrame * -80;
+        if (gHpCameraFrame < 120) {
+            gHpCameraFrame++;
             break;
         }
         break;
@@ -21887,46 +22114,46 @@ choose_camera:
         view->vpx = entry->x - position->vx;
         view->vpy = entry->y - position->vy;
         view->vpz = entry->z - position->vz;
-        view->rz = ((rcos(D_8009B538 * 48) * 30) / 4096) << 12;
-        D_8009B538 = 1;
+        view->rz = ((rcos(gHpCameraFrame * 48) * 30) / 4096) << 12;
+        gHpCameraFrame = 1;
         break;
     case 203:
         if (position->vy < entry->y) {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = entry->target_y;
             view->vpz = entry->z;
             D_8009B520 = position->vz;
         } else {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = (entry->y - position->vy) + entry->target_y;
             view->vpz = (D_8009B520 - position->vz) + entry->z;
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 204:
         if (position->vx < -400) {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = entry->y - position->vy;
             view->vpz = entry->z - position->vz;
         } else {
-            view->vpx = D_8009B540 * entry->target_x - position->vx;
+            view->vpx = gHpCameraMode * entry->target_x - position->vx;
             view->vpy = entry->target_y - position->vy;
             view->vpz = entry->target_z - position->vz;
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 205:
-        view->vpx = (entry->x + D_8009B538 * -10) * D_8009B540 - (((D_8009B540 * 3000 + D_8009B538 * -6) * rcos(D_8009B538 * 30)) / 4096);
+        view->vpx = (entry->x + gHpCameraFrame * -10) * gHpCameraMode - (((gHpCameraMode * 3000 + gHpCameraFrame * -6) * rcos(gHpCameraFrame * 30)) / 4096);
         view->vpy = entry->y;
         view->vpz = entry->z + 300;
-        if (D_8009B538 < 400) {
-            D_8009B538++;
+        if (gHpCameraFrame < 400) {
+            gHpCameraFrame++;
         }
         break;
     case 206:
@@ -21935,19 +22162,19 @@ choose_camera:
         } else {
             view->vpy = entry->y - position->vy - 150;
         }
-        view->vpx = D_8009B540 * entry->x - position->vx;
-        D_8009B538 = 0;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
+        gHpCameraFrame = 0;
         view->vpz = entry->z - position->vz;
         break;
     case 207:
         if (position->vy - height < -400) {
-            view->vpx = D_8009B540 * entry->target_x;
+            view->vpx = gHpCameraMode * entry->target_x;
             view->vpy = entry->target_y;
             view->vpz = entry->target_z;
             camera->motion.timer = frame;
             camera->state.saved_pose = frame;
         } else {
-            view->vpx = D_8009B540 * entry->x - position->vx;
+            view->vpx = gHpCameraMode * entry->x - position->vx;
             view->vpy = entry->y - position->vy;
             view->vpz = entry->z - position->vz;
             camera->motion.timer = (int)entry->frame;
@@ -21956,65 +22183,65 @@ choose_camera:
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_8009B538 = 0;
+        gHpCameraFrame = 0;
         break;
     case 208:
-        view->vpx = D_8009B540 * entry->x;
-        view->vpy = (entry->y - position->vy) + D_8009B538 * 60;
-        view->vpz = (entry->z - position->vz) + D_8009B538 * -100;
-        if (D_8009B538 < 100) {
-            D_8009B538++;
+        view->vpx = gHpCameraMode * entry->x;
+        view->vpy = (entry->y - position->vy) + gHpCameraFrame * 60;
+        view->vpz = (entry->z - position->vz) + gHpCameraFrame * -100;
+        if (gHpCameraFrame < 100) {
+            gHpCameraFrame++;
         }
         break;
     case 209:
         {
-            int world_x = D_8009B540 * entry->x;
-            view->vpx = (world_x - ((world_x - position->vx) / 100) * D_8009B538) - position->vx;
+            int world_x = gHpCameraMode * entry->x;
+            view->vpx = (world_x - ((world_x - position->vx) / 100) * gHpCameraFrame) - position->vx;
         }
-        view->vpy = (entry->y - ((entry->y - position->vy) / 100) * D_8009B538) - position->vy;
-        view->vpz = (entry->z - ((entry->z - position->vz) / 100) * D_8009B538) - position->vz;
-        if (D_8009B538 < 80) {
-            D_8009B538++;
+        view->vpy = (entry->y - ((entry->y - position->vy) / 100) * gHpCameraFrame) - position->vy;
+        view->vpz = (entry->z - ((entry->z - position->vz) / 100) * gHpCameraFrame) - position->vz;
+        if (gHpCameraFrame < 80) {
+            gHpCameraFrame++;
         }
         break;
     case 210:
-        view->vpx = (D_8009B540 * 300 + ((rsin(D_8009B538 * 40) * 2000) / 4096) * rsin(entry->z * D_8009B538 + D_8009B53C)) / 4096;
-        orbit_z = ((rcos(D_8009B538 * 40) * 2000) / 4096) * rcos(entry->z * D_8009B538 + D_8009B53C);
+        view->vpx = (gHpCameraMode * 300 + ((rsin(gHpCameraFrame * 40) * 2000) / 4096) * rsin(entry->z * gHpCameraFrame + gHpCameraRecordIndex)) / 4096;
+        orbit_z = ((rcos(gHpCameraFrame * 40) * 2000) / 4096) * rcos(entry->z * gHpCameraFrame + gHpCameraRecordIndex);
         view->vpz = (orbit_z + 300) / 4096 + 4000;
         view->vpy = entry->y - 150;
-        D_8009B538++;
+        gHpCameraFrame++;
         break;
     case 211:
-        view->vpx = D_8009B540 * entry->x - position->vx;
-        view->vpy = (entry->y - position->vy) + D_8009B538 * 40;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
+        view->vpy = (entry->y - position->vy) + gHpCameraFrame * 40;
         view->vpz = entry->z - position->vz;
-        if (D_8009B538 < 151) {
-            D_8009B538++;
+        if (gHpCameraFrame < 151) {
+            gHpCameraFrame++;
         }
         break;
     case 213:
         if (frame < 23) {
-            view->vpx = D_8009B540 * entry->x;
-            view->vpy = entry->y * D_8009B538 - 300;
+            view->vpx = gHpCameraMode * entry->x;
+            view->vpy = entry->y * gHpCameraFrame - 300;
             view->vpz = entry->z - position->vz;
             D_8009B518 = position->vx + view->vpx;
             D_8009B51C = position->vy + view->vpy;
             D_8009B520 = position->vz + view->vpz;
-            if (D_8009B538 < 100) {
-                D_8009B538++;
+            if (gHpCameraFrame < 100) {
+                gHpCameraFrame++;
             }
             camera->motion.timer = frame;
             camera->state.saved_pose = frame;
         } else {
-            int elapsed = D_8009B538 - 100;
+            int elapsed = gHpCameraFrame - 100;
             {
                 int movement = elapsed * 40;
-                view->vpx = (D_8009B518 - position->vx) - D_8009B540 * movement;
+                view->vpx = (D_8009B518 - position->vx) - gHpCameraMode * movement;
             }
             view->vpy = D_8009B51C - position->vy;
             view->vpz = (D_8009B520 - position->vz) + elapsed * -60;
-            if (D_8009B538 < 200) {
-                D_8009B538++;
+            if (gHpCameraFrame < 200) {
+                gHpCameraFrame++;
             }
             camera->motion.timer = 23;
             camera->state.saved_pose = 23;
@@ -22022,48 +22249,48 @@ choose_camera:
         break;
     case 214:
         {
-            int swing = 3000 * rcos(D_8009B53C * 20);
-            view->vpx = D_8009B540 * entry->x - D_8009B540 * swing / 4096;
+            int swing = 3000 * rcos(gHpCameraRecordIndex * 20);
+            view->vpx = gHpCameraMode * entry->x - gHpCameraMode * swing / 4096;
         }
         view->vpy = entry->y;
-        D_8009B538++;
+        gHpCameraFrame++;
         view->vpz = entry->z;
         break;
     case 215:
-        view->vpx = (D_8009B540 * entry->x - position->vx) + ((rcos(D_8009B53C << 3) * 1500) / 4096);
+        view->vpx = (gHpCameraMode * entry->x - position->vx) + ((rcos(gHpCameraRecordIndex << 3) * 1500) / 4096);
         view->vpy = entry->y - position->vy;
-        view->vpz = (entry->z - position->vz) - (((rcos(D_8009B53C * 12) * 375) << 2) / 4096);
-        D_8009B538 = 0;
+        view->vpz = (entry->z - position->vz) - (((rcos(gHpCameraRecordIndex * 12) * 375) << 2) / 4096);
+        gHpCameraFrame = 0;
         break;
     case 216:
-        view->vpx = (D_8009B540 * entry->x - position->vx) + ((rsin(D_8009B53C * 28) * 6000) / 4096);
+        view->vpx = (gHpCameraMode * entry->x - position->vx) + ((rsin(gHpCameraRecordIndex * 28) * 6000) / 4096);
         view->vpy = entry->y - position->vy;
-        view->vpz = (entry->z - position->vz) - (((rcos(D_8009B53C * 18) * 625) << 2) / 4096);
-        D_8009B538 = 0;
+        view->vpz = (entry->z - position->vz) - (((rcos(gHpCameraRecordIndex * 18) * 625) << 2) / 4096);
+        gHpCameraFrame = 0;
         break;
     case 217:
-        view->vpx = D_8009B540 * entry->x - position->vx;
-        view->vpy = (entry->y - position->vy) + D_8009B538;
-        view->vpz = entry->z * D_8009B538;
-        if (D_8009B538 < 201 && frame != 20) {
-            D_8009B538++;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
+        view->vpy = (entry->y - position->vy) + gHpCameraFrame;
+        view->vpz = entry->z * gHpCameraFrame;
+        if (gHpCameraFrame < 201 && frame != 20) {
+            gHpCameraFrame++;
         }
         break;
     case 218:
-        view->vpx = D_8009B538 * (D_8009B540 * entry->x) + 300;
-        view->vpy = D_8009B538 * entry->y - 750;
-        view->vpz = D_8009B538 * entry->z - 300;
-        if (D_8009B538 < 151) {
-            D_8009B538++;
+        view->vpx = gHpCameraFrame * (gHpCameraMode * entry->x) + 300;
+        view->vpy = gHpCameraFrame * entry->y - 750;
+        view->vpz = gHpCameraFrame * entry->z - 300;
+        if (gHpCameraFrame < 151) {
+            gHpCameraFrame++;
         }
         break;
     case 219:
-        if (D_8009B538 < 121) {
-            int time_squared = D_8009B538 * D_8009B538;
-            view->vpx = time_squared * D_8009B540 * entry->x;
+        if (gHpCameraFrame < 121) {
+            int time_squared = gHpCameraFrame * gHpCameraFrame;
+            view->vpx = time_squared * gHpCameraMode * entry->x;
             view->vpy = time_squared * entry->y - 150;
             view->vpz = time_squared * entry->z - 300;
-            D_8009B538++;
+            gHpCameraFrame++;
             D_8009B518 = position->vx + view->vpx;
             D_8009B51C = position->vy + view->vpy;
             D_8009B520 = position->vz + view->vpz;
@@ -22075,60 +22302,60 @@ hold_position:
         view->vpz = D_8009B520 - position->vz;
         break;
     case 220:
-        view->vpx = (D_8009B540 * entry->x - position->vx) + D_8009B538 * -50;
-        view->vpy = (entry->y - position->vy) + D_8009B538 * 100;
-        view->vpz = (entry->z - (((entry->z - position->vz) / 50) * D_8009B538)) - position->vz;
-        D_8009B538++;
+        view->vpx = (gHpCameraMode * entry->x - position->vx) + gHpCameraFrame * -50;
+        view->vpy = (entry->y - position->vy) + gHpCameraFrame * 100;
+        view->vpz = (entry->z - (((entry->z - position->vz) / 50) * gHpCameraFrame)) - position->vz;
+        gHpCameraFrame++;
         break;
     case 221:
-        view->vpx = D_8009B540 * entry->x - position->vx;
-        view->vpy = (entry->y - position->vy) + D_8009B538 * 100;
-        view->vpz = (entry->z - ((entry->z - position->vz) / 50) * D_8009B538) - position->vz;
-        if (D_8009B538 < 101) {
-            D_8009B538++;
+        view->vpx = gHpCameraMode * entry->x - position->vx;
+        view->vpy = (entry->y - position->vy) + gHpCameraFrame * 100;
+        view->vpz = (entry->z - ((entry->z - position->vz) / 50) * gHpCameraFrame) - position->vz;
+        if (gHpCameraFrame < 101) {
+            gHpCameraFrame++;
         }
         break;
     case 222:
-        view->vpx = D_8009B540 * -3000 + D_8009B538 * 5;
-        view->vpy = ((entry->y - ((entry->y - position->vy) / 200) * D_8009B538) - position->vy) - 200;
-        view->vpz = (entry->z - (((entry->z - position->vz) / 60) * D_8009B538)) - position->vz;
-        D_8009B538++;
+        view->vpx = gHpCameraMode * -3000 + gHpCameraFrame * 5;
+        view->vpy = ((entry->y - ((entry->y - position->vy) / 200) * gHpCameraFrame) - position->vy) - 200;
+        view->vpz = (entry->z - (((entry->z - position->vz) / 60) * gHpCameraFrame)) - position->vz;
+        gHpCameraFrame++;
     }
 
     /* Unhandled target modes keep the reference point set by the shot. */
     switch (entry->target_mode) {
     case 0:
-        view->vrx = D_8009B540 * entry->target_x - position->vx;
+        view->vrx = gHpCameraMode * entry->target_x - position->vx;
         view->vry = entry->target_y - position->vy;
         view->vrz = entry->target_z - position->vz;
         break;
     case 7:
-        view->vrx = D_8009B540 * entry->target_x;
+        view->vrx = gHpCameraMode * entry->target_x;
         view->vry = entry->target_y - 150;
         view->vrz = entry->target_z;
         break;
     case 12:
-        view->vrx = entry->target_x * speed / 4096 * rcos(D_8009B53C * 48) / 4096;
-        view->vry = entry->target_y * speed / 4096 * rsin(D_8009B53C * 36) / 4096 - 150;
-        view->vrz = entry->target_z * speed / 4096 * rsin(D_8009B53C * 32) / 4096;
+        view->vrx = entry->target_x * speed / 4096 * rcos(gHpCameraRecordIndex * 48) / 4096;
+        view->vry = entry->target_y * speed / 4096 * rsin(gHpCameraRecordIndex * 36) / 4096 - 150;
+        view->vrz = entry->target_z * speed / 4096 * rsin(gHpCameraRecordIndex * 32) / 4096;
         break;
     case 13:
-        view->vrx = entry->target_x * speed / 4096 * rcos(D_8009B53C * 48) / 4096;
+        view->vrx = entry->target_x * speed / 4096 * rcos(gHpCameraRecordIndex * 48) / 4096;
         {
-            int offset = entry->target_x * speed / 4096 * rsin(D_8009B53C * 36) / 4096 - 150;
+            int offset = entry->target_x * speed / 4096 * rsin(gHpCameraRecordIndex * 36) / 4096 - 150;
             view->vry = entry->target_y + offset;
         }
-        view->vrz = entry->target_z * speed / 4096 * rsin(D_8009B53C * 32) / 4096;
+        view->vrz = entry->target_z * speed / 4096 * rsin(gHpCameraRecordIndex * 32) / 4096;
         break;
     case 14:
-        view->vrx = entry->target_x * speed / 4096 * rcos(D_8009B53C * 48) / 4096;
-        view->vry = entry->target_y * speed / 4096 * rsin(D_8009B53C * 36) / 4096 - 150;
-        view->vrz = entry->target_z + entry->target_x * speed / 4096 * rsin(D_8009B53C * 32) / 4096;
+        view->vrx = entry->target_x * speed / 4096 * rcos(gHpCameraRecordIndex * 48) / 4096;
+        view->vry = entry->target_y * speed / 4096 * rsin(gHpCameraRecordIndex * 36) / 4096 - 150;
+        view->vrz = entry->target_z + entry->target_x * speed / 4096 * rsin(gHpCameraRecordIndex * 32) / 4096;
         break;
     case 15:
-        view->vrx = entry->target_x * speed / 4096 * rcos(D_8009B53C * 48) / 4096;
-        view->vry = entry->target_y * speed / 4096 * rsin(D_8009B53C * 36) / 4096 - 450;
-        view->vrz = entry->target_z * speed / 4096 * rsin(D_8009B53C * 32) / 4096;
+        view->vrx = entry->target_x * speed / 4096 * rcos(gHpCameraRecordIndex * 48) / 4096;
+        view->vry = entry->target_y * speed / 4096 * rsin(gHpCameraRecordIndex * 36) / 4096 - 450;
+        view->vrz = entry->target_z * speed / 4096 * rsin(gHpCameraRecordIndex * 32) / 4096;
         break;
     }
 
@@ -22139,7 +22366,7 @@ hold_position:
     index++;
 
 finish:
-    D_8009B53C++;
+    gHpCameraRecordIndex++;
     return index;
 }
 
@@ -22157,9 +22384,9 @@ void func_80063270(HpModelHeader *data, HpRenderEntry *entries, int count)
     int i;
 
     for (i = 0; i < count; entry++, i++) {
-        GsInitCoordinate2(0, &D_8009BA78[i]);
+        GsInitCoordinate2(0, &gHpSceneCoordinateArray[i]);
         scratch.entry = entry;
-        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)D_8009BA78);
+        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)gHpSceneCoordinateArray);
         coordinate->coord.t[0] = scratch.entry->position[0];
         coordinate->coord.t[1] = entry->position[1];
         coordinate->coord.t[2] = entry->position[2];
@@ -22173,7 +22400,7 @@ void func_80063270(HpModelHeader *data, HpRenderEntry *entries, int count)
     model_count = data->object_count;
     tmd = (BpModelObject *)(data + 1);
     for (; model < model_count; model++) {
-        GsLinkObject4((unsigned long)(tmd + model), &D_8009B874[model], 0);
+        GsLinkObject4((unsigned long)(tmd + model), &gHpSceneObjects[model], 0);
     }
     entry = (BpSceneModelView *)entries;
     for (model = 0; (int)model < count; entry++, model++) {
@@ -22181,56 +22408,56 @@ void func_80063270(HpModelHeader *data, HpRenderEntry *entries, int count)
             switch (i) {
             case 0:
                 scratch.index = entry->objects[0].index;
-                object = &D_8009B874[scratch.index - 1];
+                object = &gHpSceneObjects[scratch.index - 1];
                 entry->objects[0].object = object;
                 break;
             case 1:
                 scratch.index = entry->objects[1].index;
-                object = &D_8009B874[scratch.index - 1];
+                object = &gHpSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[1].object = object;
                 break;
             case 2:
                 scratch.index = entry->objects[2].index;
-                object = &D_8009B874[scratch.index - 1];
+                object = &gHpSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[2].object = object;
                 break;
             case 3:
                 scratch.index = entry->objects[3].index;
-                object = &D_8009B874[scratch.index - 1];
+                object = &gHpSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[3].object = object;
                 break;
             case 4:
                 scratch.index = entry->objects[4].index;
-                object = &D_8009B874[scratch.index - 1];
+                object = &gHpSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[4].object = object;
                 break;
             case 5:
                 scratch.index = entry->objects[5].index;
-                object = &D_8009B874[scratch.index - 1];
+                object = &gHpSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[5].object = object;
                 break;
             }
             if (scratch.index) {
-                object->coord2 = &D_8009BA78[model];
+                object->coord2 = &gHpSceneCoordinateArray[model];
                 object->attribute = 0;
             }
         }
     }
-    if (D_80093994 == -1) {
-        func_8006C1A0(D_8009BABC[10], -1);
+    if (gHpCourseEffectIndex == -1) {
+        HpOrientCourseVectors(gHpSelection[10], -1);
         entry = (BpSceneModelView *)entries;
         i = 0;
-        func_800746EC();
-        func_8007F834(D_8009A7E0);
+        HpInitializeCourseTables();
+        HpPrepareModelResources(D_8009A7E0);
         for (; i < count; entry++, i++) {
-            coordinate = &D_8009BA78[i];
+            coordinate = &gHpSceneCoordinateArray[i];
             coordinate->coord.t[0] = entry->position[0];
             coordinate->coord.t[1] = entry->position[1];
             coordinate->coord.t[2] = entry->position[2];
             coordinate->flg = 0;
         }
     } else {
-        func_8006C1A0(D_8009BABC[10], 0);
+        HpOrientCourseVectors(gHpSelection[10], 0);
     }
 }
 
@@ -22326,7 +22553,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
   control->previous_action_time = control->action_time;
   rider->rotation.vx = 0;
   rider->rotation.vz = 0;
-  func_8008FE2C(&rider->rotation);
+  HpSetRotationAngles(&rider->rotation);
   animation = 0x24;
   previous_animation = playback->animation.word_4e0;
   if (previous_animation > 43) previous_animation -= 42;
@@ -22339,20 +22566,20 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
     move_group = group;
   }
   /* The input reader receives the selected move in a1 as well. */
-  move_id = ((int (*)(HpMovePlayer *, int))func_8006942C)(
+  move_id = ((int (*)(HpMovePlayer *, int))HpDetectMoveInput)(
       (HpMovePlayer *)rider, ((HpRideUpdate *)rider)->tricks.slots[move_slot].fallback);
   flags->reverse =
        -(unsigned short)((int)((HpRideUpdate *)rider)->reverse !=
                 ((HpRideUpdate *)rider)->initial_reverse);
-  if (((input & D_80099458) == 0) && (1U < (unsigned short)((HpRideUpdate *)rider)->jump_state - 1U)) {
+  if (((input & gHpSquareMask) == 0) && (1U < (unsigned short)((HpRideUpdate *)rider)->jump_state - 1U)) {
     if (*airborne == 0) {
-      if (input & D_8009944C) {
+      if (input & gHpUpMask) {
         if (((HpRideUpdate *)rider)->damping >= 0) {
           ((HpRideUpdate *)rider)->damping += 1;
         } else {
           ((HpRideUpdate *)rider)->damping = 1;
         }
-      } else if (input & D_8009944E) {
+      } else if (input & gHpDownMask) {
         if (((HpRideUpdate *)rider)->damping <= 0) {
           ((HpRideUpdate *)rider)->damping -= 1;
         } else {
@@ -22366,14 +22593,14 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
     ((HpRideUpdate *)rider)->damping = 0;
   }
   if (((((HpRideUpdate *)rider)->jump_state == 2) && (control->jump_time != 0)) &&
-     ((input & D_80099456) == 0)) {
+     ((input & gHpCrossMask) == 0)) {
     ((HpRideUpdate *)rider)->jump_state = 3;
     ((HpRideUpdate *)rider)->jump_started = 0;
   }
   switch (((HpRideUpdate *)rider)->jump_state) {
   case 2:
     if (control->jump_time != 0) {
-      if (input & D_80099456) {
+      if (input & gHpCrossMask) {
         control->jump_time++;
       } else {
         ((HpRideUpdate *)rider)->jump_state = 3;
@@ -22386,14 +22613,14 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
   case 3:
     if (*previous_airborne == 0) {
       if (((short)jump_flag == 0) && (speed < 0x8fc9)) {
-        func_80062044((HpDirectionalForceOwner *)rider, 0);
-        func_80062044((HpDirectionalForceOwner *)rider, 0);
+        HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)rider, 0);
+        HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)rider, 0);
       }
       if (((HpRideUpdate *)rider)->jump_started == 0) {
-        func_80061E4C((HpVerticalForceOwner *)rider, 0);
+        HpApplyAcceleration((HpVerticalForceOwner *)rider, 0);
         ((HpRideUpdate *)rider)->jump_started = -1;
         if (player_mode <= 0) {
-          func_80016860(3, volume);
+          QueueSample(3, volume);
         }
       }
       *airborne = 2;
@@ -22401,27 +22628,27 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
          (control->roll_input != 0)) {
         work = D_80093A84[rand() % 3];
         if ((player_mode == 0) && (volume != 0)) {
-          func_80068EA4(work, (unsigned int)character);
+          HpQueuePlayerVoice(work, (unsigned int)character);
         }
       }
     }
     break;
   case 4:
     if (((short)jump_flag == 0) && (speed < 0x8fc9)) {
-      func_80062044((HpDirectionalForceOwner *)rider, 0);
-      func_80062044((HpDirectionalForceOwner *)rider, 0);
+      HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)rider, 0);
+      HpApplyAlternateDirectionalForce((HpDirectionalForceOwner *)rider, 0);
     }
-    func_80061E4C((HpVerticalForceOwner *)rider, 1);
+    HpApplyAcceleration((HpVerticalForceOwner *)rider, 1);
     *airborne = 1;
     ((HpRideUpdate *)rider)->jump_state = 0;
     if (player_mode <= 0) {
-      func_80016860(3, volume);
+      QueueSample(3, volume);
     }
     break;
   }
 
   /* Update motion before accumulating held inputs for a jump. */
-  func_80061504((HpForceOwner *)rider);
+  HpApplySurfaceDisplacement((HpForceOwner *)rider);
   /* Start with reverse braking disabled. The unsigned comparison treats
      either sign of the rider adjustment as enabled. */
   work = 0;
@@ -22429,8 +22656,8 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
     work = -(unsigned int)(flags->reverse != 0);
   }
   /* The speed update also receives both forwarded stack arguments. */
-  ((void (*)(HpSpeedOwner *, int, int, unsigned int, int, int))func_800618C0)(
-      (HpSpeedOwner *)rider, *airborne, work, (input ^ previous_input) & D_80099456, mode, input_flags);
+  ((void (*)(HpSpeedOwner *, int, int, unsigned int, int, int))HpLimitPlayerSpeed)(
+      (HpSpeedOwner *)rider, *airborne, work, (input ^ previous_input) & gHpCrossMask, mode, input_flags);
   if ((*airborne == 0) && ((action_work = ((HpRideUpdate *)rider)->course_mode) == 3)) {
     int course_angle;
     work = ((HpRideUpdate *)rider)->balance;
@@ -22440,7 +22667,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
       course_angle = -work;
     }
     if (course_angle > 0x355) {
-      func_80061EB0((HpDirectionalForceOwner *)rider, 0);
+      HpApplyDirectionalForce((HpDirectionalForceOwner *)rider, 0);
       ((HpRideUpdate *)rider)->course_mode = 0;
       if (((HpRideUpdate *)rider)->control.action_time == 0) {
         ((HpRideUpdate *)rider)->control.action_time = 3;
@@ -22451,35 +22678,35 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
         }
       }
       if (rider->sound != '\0') {
-        func_80016860(7, rider->sound);
+        QueueSample(7, rider->sound);
       }
     }
   }
   func_8006C3B4((HpForceOwner *)rider);
-  func_8006969C((HpInputPlayer *)rider, 0);
-  if ((((HpRideUpdate *)rider)->jump_state == 2) && ((input & D_80099456) != 0)) {
-    if ((input & D_80099452) && (previous_input & D_80099452)) {
+  HpUpdateInputOffsets((HpInputPlayer *)rider, 0);
+  if ((((HpRideUpdate *)rider)->jump_state == 2) && ((input & gHpCrossMask) != 0)) {
+    if ((input & gHpRightMask) && (previous_input & gHpRightMask)) {
       if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
         control->spin_input++;
       }
     } else if (0 < control->spin_input) {
       control->spin_input = 0;
     }
-    if ((input & D_80099450) && (previous_input & D_80099450)) {
+    if ((input & gHpLeftMask) && (previous_input & gHpLeftMask)) {
       if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
         control->spin_input--;
       }
     } else if (control->spin_input < 0) {
       control->spin_input = 0;
     }
-    if ((input & D_8009944C) && (previous_input & D_8009944C)) {
+    if ((input & gHpUpMask) && (previous_input & gHpUpMask)) {
       if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
         control->roll_input++;
       }
     } else if (0 < control->roll_input) {
       control->roll_input = 0;
     }
-    if ((input & D_8009944E) && (previous_input & D_8009944E)) {
+    if ((input & gHpDownMask) && (previous_input & gHpDownMask)) {
       if (((BpRiderTuningValues *)tuning)->word_28 < speed) {
         control->roll_input--;
       }
@@ -22496,7 +22723,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
     turn_frames = 0;
     brake_frames = 0;
     if (*airborne == 0) {
-      if (input & D_80099458) {
+      if (input & gHpSquareMask) {
         work = func_80061B30((HpRideResource *)rider, ((BpRiderTuningValues *)tuning)->word_34,
                                 ((BpRiderTuningValues *)tuning)->word_38);
         if (((HpRideUpdate *)rider)->reverse ? work : !work) {
@@ -22515,17 +22742,17 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
       }
     }
   } else {
-    if (input & D_80099458) {
+    if (input & gHpSquareMask) {
       if (turn_frames > 0) {
-        if (input & D_80099452) {
+        if (input & gHpRightMask) {
           end_frame = 6;
         }
-      } else if (turn_frames < 0 && (input & D_80099450)) {
+      } else if (turn_frames < 0 && (input & gHpLeftMask)) {
         end_frame = 6;
       }
       turn_frames = 0;
-      if (((HpRideUpdate *)rider)->lean >= 0 && (input & D_80099452) &&
-          !(previous_input & D_80099450)) {
+      if (((HpRideUpdate *)rider)->lean >= 0 && (input & gHpRightMask) &&
+          !(previous_input & gHpLeftMask)) {
         if (brake_frames > 0) {
           turn = brake_frames * D_800920D0;
           turn = turn > 0x71 ? 0x71 : turn;
@@ -22534,8 +22761,8 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
       } else if (brake_frames > 0) {
         brake_frames = 0;
       }
-      if (((HpRideUpdate *)rider)->lean <= 0 && (input & D_80099450) &&
-          !(previous_input & D_80099452)) {
+      if (((HpRideUpdate *)rider)->lean <= 0 && (input & gHpLeftMask) &&
+          !(previous_input & gHpRightMask)) {
         if (brake_frames < 0) {
           turn = brake_frames * D_800920D0;
           turn = turn < -0x71 ? -0x71 : turn;
@@ -22546,15 +22773,15 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
       }
     } else {
       if (brake_frames > 0) {
-        if (input & D_80099452) {
+        if (input & gHpRightMask) {
           end_frame = 6;
         }
-      } else if (brake_frames < 0 && (input & D_80099450)) {
+      } else if (brake_frames < 0 && (input & gHpLeftMask)) {
         end_frame = 6;
       }
       brake_frames = 0;
-      if (((HpRideUpdate *)rider)->lean >= 0 && (input & D_80099452) &&
-          !(previous_input & D_80099450)) {
+      if (((HpRideUpdate *)rider)->lean >= 0 && (input & gHpRightMask) &&
+          !(previous_input & gHpLeftMask)) {
         if (turn_frames > 0) {
           turn = turn_frames * D_800920CC;
           rider_limit = ((BpRiderTuningValues *)tuning)->word_28;
@@ -22581,8 +22808,8 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
       } else if (turn_frames > 0) {
         turn_frames = 0;
       }
-      if (((HpRideUpdate *)rider)->lean <= 0 && (input & D_80099450) &&
-          !(previous_input & D_80099452)) {
+      if (((HpRideUpdate *)rider)->lean <= 0 && (input & gHpLeftMask) &&
+          !(previous_input & gHpRightMask)) {
         if (turn_frames < 0) {
           turn = turn_frames * D_800920CC;
           rider_limit = ((BpRiderTuningValues *)tuning)->word_28;
@@ -22685,7 +22912,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
     ((HpRideUpdate *)rider)->slope_rotation.vx =
          (short)(((int)((HpRideUpdate *)rider)->slope_rotation.vx << 0x14) >> 0x14);
     if ((*airborne == 0) && (((HpRideUpdate *)rider)->course_mode == 0)) {
-      if (input & D_80099458) {
+      if (input & gHpSquareMask) {
         func_80061B30((HpRideResource *)rider, ((BpRiderTuningValues *)tuning)->word_34, ((BpRiderTuningValues *)tuning)->word_38);
       } else {
         func_80061B30((HpRideResource *)rider, ((BpRiderTuningValues *)tuning)->word_2c, ((BpRiderTuningValues *)tuning)->word_30);
@@ -22694,9 +22921,9 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
 
   }
   work = ((HpRideUpdate *)rider)->lean;
-  if ((input & D_80099450) && work <= 0) {
+  if ((input & gHpLeftMask) && work <= 0) {
     work--;
-  } else if ((input & D_80099452) && work >= 0) {
+  } else if ((input & gHpRightMask) && work >= 0) {
     work++;
   } else if (work != 0) {
     work = work > 0 ? work - 1 : work + 1;
@@ -22719,7 +22946,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
   roll_step = (turn - rider->rotation.vy) * 0x100000 >> 0x14;
   if (*airborne == 0) {
     if ((((HpRideUpdate *)rider)->course_button == 0) &&
-       (((input ^ previous_input) & input & (unsigned int)D_80099456) != 0)) {
+       (((input ^ previous_input) & input & (unsigned int)gHpCrossMask) != 0)) {
       ((HpRideUpdate *)rider)->jump_state = 1;
     }
     if (roll_step < -0x400 || roll_step > 0x400) {
@@ -22746,7 +22973,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
     if ((*previous_airborne != 0) && (*airborne == 0)) {
       /* Record the signed landing angle relative to the direction of travel. */
       work = rider->rotation.vy;
-      if (D_8009BC0C == 1) work = -work;
+      if (gHpScoreRecordCount == 1) work = -work;
       work = work < 0 ? work + 0x800 : work;
       if (rider->velocity.vz != 0) {
         action_work = ratan2(rider->velocity.vy, -rider->velocity.vz);
@@ -22767,7 +22994,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
             }
           }
           if (rider->sound != 0) {
-            func_80016860(7, rider->sound);
+            QueueSample(7, rider->sound);
           }
           crashed = -1;
         }
@@ -22793,7 +23020,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
               }
             }
             if (rider->sound != '\0') {
-              func_80016860(7, rider->sound);
+              QueueSample(7, rider->sound);
             }
             crashed = -1;
           }
@@ -22832,7 +23059,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
             }
           }
           if (rider->sound != 0) {
-            func_80016860(7, rider->sound);
+            QueueSample(7, rider->sound);
           }
           crashed = -1;
         }
@@ -22845,7 +23072,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
       }
 
       /* The scorer leaves the result of func_800693C8 in v0. */
-      score->direction = D_8009BC0C;
+      score->direction = gHpScoreRecordCount;
       score->score.total = ((int (*)(HpScorePlayer *, HpScore *))func_80068F20)(
           (HpScorePlayer *)rider, score);
       if (((HpRideUpdate *)rider)->recording != 0) {
@@ -22875,12 +23102,12 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
           score->score.unknown_26 = 0;
         }
         if (score->score.unknown_26 == -1 && player_mode == 0 && (work = volume) != 0) {
-          func_80069A4C((HpSoundState *)score);
-          if (score->score.total >= 900) func_80015B70(26, work);
+          HpQueueTrickSound((HpSoundState *)score);
+          if (score->score.total >= 900) PlaySample(26, work);
         }
-        func_8006A0B4(&D_8009A86C, &D_8009A87C);
-        D_8009A868++;
-        if (action_work >= 0 && player_mode == 0) func_800166DC(action_work);
+        HpCopyScoreRecord(&gHpFirstScoreRecord, (HpClearRecord *)&gHpSecondTimeMetric);
+        gHpScoreState++;
+        if (action_work >= 0 && player_mode == 0) QueueVoiceCommand(action_work);
         flags->popup_timer = 90;
         flags->value_08 = 64512;
         if (((int)rider->score_index <
@@ -22924,7 +23151,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
       work = work > 255 ? 255 : work;
       if ((player_mode <= 0) && (volume != 0)) {
         /* The caller passes the full clamped value in a1. */
-        ((int (*)(int, int))func_80016860)(((BpRiderTuningValues *)tuning)->mode_group, work);
+        ((int (*)(int, int))QueueSample)(((BpRiderTuningValues *)tuning)->mode_group, work);
       }
     }
     if ((((HpRideUpdate *)rider)->impact != 0) &&
@@ -23083,13 +23310,13 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
       case 1:
         animation = 10;
         if (player_mode == 0 && volume != 0 && previous_animation == 10 && playback->animation.word_4e4 == 20) {
-          func_80068EA4(54, character);
+          HpQueuePlayerVoice(54, character);
         }
         break;
       case 2:
         animation = 11;
         if (player_mode == 0 && volume != 0 && previous_animation == 11 && playback->animation.word_4e4 == 20) {
-          func_80068EA4(54, character);
+          HpQueuePlayerVoice(54, character);
         }
         break;
       case 3:
@@ -23097,7 +23324,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
         if (*airborne == 0 && control->action_time == 1) {
           animation = 15;
           if (player_mode == 0 && volume != 0 && playback->animation.word_4e4 == 1) {
-            func_80068EA4(-12, character);
+            HpQueuePlayerVoice(-12, character);
           }
         } else {
           animation = control->action == 3 ? 9 : 14;
@@ -23122,7 +23349,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
     }
     if (control->turn_timer != 0) {
       if (control->turn_timer > 0) {
-        if (((input ^ previous_input) & input & D_80099450) != 0) {
+        if (((input ^ previous_input) & input & gHpLeftMask) != 0) {
           control->turn_timer = 0;
           control->turn_direction = 0;
           if (*airborne != 0 && player->tricks.slots[move_slot].fallback != 0) {
@@ -23145,12 +23372,12 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
               }
             }
             if (player->sound != 0) {
-              func_80016860(7, player->sound);
+              QueueSample(7, player->sound);
             }
           }
         }
       } else {
-        if (((input ^ previous_input) & input & D_80099452) != 0) {
+        if (((input ^ previous_input) & input & gHpRightMask) != 0) {
           control->turn_timer = 0;
           control->turn_direction = 0;
           if (*airborne != 0 && player->tricks.slots[move_slot].fallback != 0) {
@@ -23173,7 +23400,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
               }
             }
             if (player->sound != 0) {
-              func_80016860(7, player->sound);
+              QueueSample(7, player->sound);
             }
           }
         }
@@ -23189,7 +23416,7 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
           animation = move_id;
           if ((player_mode == 0) && (volume != 0)) {
             work = rand() % 3 + 0x31;
-            func_80068EA4(work, (unsigned int)character);
+            HpQueuePlayerVoice(work, (unsigned int)character);
           }
         } else {
           animation = 6;
@@ -23230,13 +23457,13 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
           action_work = 0;
           if (player->tricks.slots[move_slot].override == 0) {
             work = current_move;
-            for (alias_index = 0; D_80093A00[alias_index].id != 0; alias_index++) {
-              if (D_80093A00[alias_index].alias == move_id) {
-                if (D_80093A00[alias_index].id == work) {
+            for (alias_index = 0; gHpMoveAliases[alias_index].id != 0; alias_index++) {
+              if (gHpMoveAliases[alias_index].alias == move_id) {
+                if (gHpMoveAliases[alias_index].id == work) {
                   player->tricks.slots[move_slot].override = move_id;
                   action_work = -1;
                   if (player_mode == 0 && volume != 0) {
-                    func_80068EA4(rand() % 2 + 52, character);
+                    HpQueuePlayerVoice(rand() % 2 + 52, character);
                   }
                 }
                 break;
@@ -23249,16 +23476,16 @@ void func_80065104(HpRunPlayer *rider, int mode, int input_flags)
             if (player->tricks.slots[1].fallback == 0) {
               player->tricks.slots[1].fallback = move_id;
               if (player_mode == 0 && volume != 0) {
-                func_80068EA4(rand() % 3 + 49, character);
+                HpQueuePlayerVoice(rand() % 3 + 49, character);
               }
             } else if (player->tricks.slots[1].override == 0) {
               work = player->tricks.slots[1].fallback;
-              for (alias_index = 0; D_80093A00[alias_index].id != 0; alias_index++) {
-                if (D_80093A00[alias_index].alias == move_id) {
-                  if (D_80093A00[alias_index].id == work) {
+              for (alias_index = 0; gHpMoveAliases[alias_index].id != 0; alias_index++) {
+                if (gHpMoveAliases[alias_index].alias == move_id) {
+                  if (gHpMoveAliases[alias_index].id == work) {
                     player->tricks.slots[1].override = move_id;
                     if (player_mode == 0 && volume != 0) {
-                      func_80068EA4(rand() % 2 + 52, character);
+                      HpQueuePlayerVoice(rand() % 2 + 52, character);
                     }
                   }
                   break;
@@ -23338,21 +23565,21 @@ finish_move:
       case 0:
       case 3:
       case 4:
-        if (((input ^ previous_input) & input & D_80099466) && player->course_button != 4) {
+        if (((input ^ previous_input) & input & gHpL1Mask) && player->course_button != 4) {
           player->course_button = 1;
         }
-        if (((input ^ previous_input) & input & D_80099462) && player->course_button != 3) {
+        if (((input ^ previous_input) & input & gHpR1Mask) && player->course_button != 3) {
           player->course_button = 2;
         }
         break;
       case 1:
-        if ((input ^ previous_input) & input & D_80099462) {
+        if ((input ^ previous_input) & input & gHpR1Mask) {
           player->course_button = 3;
         }
         break;
       case 2:
       default:
-        if ((input ^ previous_input) & input & D_80099466) {
+        if ((input ^ previous_input) & input & gHpL1Mask) {
           player->course_button = 4;
         }
         break;
@@ -23378,19 +23605,19 @@ finish_move:
       action_work = -1;
     }
     if (work != 0) {
-      func_80068EA4(work, (unsigned int)character);
+      HpQueuePlayerVoice(work, (unsigned int)character);
     }
-    func_80068E60(action_work);
+    HpQueueAvailableVoice(action_work);
   }
   if ((unsigned int)animation < 2) animation = 2;
 
   /* The high and low halfwords carry the two body angles. */
-  angles = func_80061CE4((HpSlopeHistoryOwner *)player);
+  angles = HpGetPlayerSlope((HpSlopeHistoryOwner *)player);
   body_pitch = (int)angles >> 0x10;
   adjustment = (int)(short)angles;
   if ((*airborne == 0) && (player->course_mode == 3)) {
     work = 0;
-    if (((input ^ previous_input) & input & (unsigned int)D_80099466) != 0) {
+    if (((input ^ previous_input) & input & (unsigned int)gHpL1Mask) != 0) {
       playback->animation.word_4e0 = 1;
       work = 0x58;
       if (player->side == 0) {
@@ -23404,7 +23631,7 @@ finish_move:
         animation = 0x16;
         end_frame = 0;
         player->reverse = 42;
-        func_80064AC8(playback, 0x16, 1, playback->animation.frame_counts[22]);
+        HpStartAnimation(playback, 0x16, 1, playback->animation.frame_counts[22]);
         playback_mode = 3;
         stance_state = 4;
         playback->animation.word_4e0 = 22;
@@ -23412,7 +23639,7 @@ finish_move:
       player->course_button = stance_state;
       player->course_mode = 1;
     }
-    if (((input ^ previous_input) & input & (unsigned int)D_80099462) != 0) {
+    if (((input ^ previous_input) & input & (unsigned int)gHpR1Mask) != 0) {
       playback->animation.word_4e0 = 1;
       work = 0x59;
       if (player->side == 0) {
@@ -23426,7 +23653,7 @@ finish_move:
         animation = 0x40;
         end_frame = 0;
         player->reverse = 0;
-        func_80064AC8(playback, 0x40, 1, playback->animation.frame_counts[64]);
+        HpStartAnimation(playback, 0x40, 1, playback->animation.frame_counts[64]);
         playback_mode = 3;
         stance_state = 3;
         playback->animation.word_4e0 = 64;
@@ -23476,7 +23703,7 @@ finish_move:
       break;
     }
     body_pitch = 0;
-    func_80069A18((HpMotionPlayer *)player);
+    HpResetMotionHistory((HpMotionPlayer *)player);
   }
   switch (animation) {
   case 0x24:
@@ -23515,7 +23742,7 @@ finish_move:
         player->reverse = 0;
       }
     }
-    if ((input & (player->balance < 0 ? D_80099452 : D_80099450)) ||
+    if ((input & (player->balance < 0 ? gHpRightMask : gHpLeftMask)) ||
         player->course_timer == 0) {
       if (((playback->animation.word_4e8 == 3) &&
           (0 < playback->animation.word_4dc)) ||
@@ -23535,7 +23762,7 @@ finish_move:
     }
     end_frame = 0;
   }
-  func_80064AC8(playback, animation, playback_mode, end_frame);
+  HpStartAnimation(playback, animation, playback_mode, end_frame);
   if ((animation != -1) && (playback_mode != 0)) {
     playback->animation.word_4e0 = animation;
   }
@@ -23548,7 +23775,7 @@ finish_move:
   }
   player->rotation.vx = pitch;
   player->rotation.vz = roll;
-  func_80068A54((HpRotationOwner *)player);
+  HpUpdatePlayerCoordinates((HpRotationOwner *)player);
   work = player->course_button;
   player->rotation.vx = pitch;
   player->rotation.vz = roll;
@@ -23607,7 +23834,7 @@ update_action:
     if (playback->animation.word_4dc == -1) {
       player->jump_state = 2;
       control->jump_time = 1;
-    } else if (((previous_input ^ input) & previous_input & (unsigned int)D_80099456) != 0) {
+    } else if (((previous_input ^ input) & previous_input & (unsigned int)gHpCrossMask) != 0) {
       player->jump_state = 4;
     }
     break;
@@ -23631,12 +23858,12 @@ update_action:
     }
     break;
   }
-  if (((input & D_80099460) != 0) && ((input & D_8009946A) != 0)) {
-    D_8009B854 = 0;
-    D_8009BAA0 = 0;
-    D_8009BB00 = 0;
+  if (((input & gHpSelectMask) != 0) && ((input & gHpStartMask) != 0)) {
+    gHpAnimationFlags = 0;
+    gHpRecordFrame = 0;
+    gHpRecordCounter = 0;
   }
-  func_8005FE9C(player->motion, position);
+  HpPushPositionSample(player->motion, position);
   player->body_pitch = body_pitch;
   player->body_roll = adjustment;
   player->move_slot = move_slot;

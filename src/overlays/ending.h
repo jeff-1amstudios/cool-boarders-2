@@ -3,17 +3,9 @@
 
 #include "main.h"
 
-int func_8005AB6C(FileLoadState *state);
+int EndingRunEndingOverlay(FileLoadState *state);
 
-typedef struct EndingRecord {
-    unsigned short value;
-    unsigned short unknown_02;
-    short flag;
-    unsigned char data[2][2][34];
-    short state;
-    int word_90;
-    short values[10];
-} EndingRecord;
+typedef GameCourseRecord EndingRecord;
 
 typedef struct EndingSaveView {
     short selection[2];

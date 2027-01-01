@@ -65,4 +65,37 @@ typedef struct RaceMovePair {
     short id, value;
 } RaceMovePair;
 
+/* Table records shared by the race overlays. */
+typedef struct BpCourseScale {
+    int maximum;
+    int divisor;
+} BpCourseScale;
+
+typedef struct BpRiderProfile {
+    unsigned char bytes[16];
+} BpRiderProfile;
+
+typedef struct BpCourseRecordList {
+    int count;
+    void *records;
+} BpCourseRecordList;
+
+typedef struct BpRiderTuningEntry {
+    unsigned char speed[3];
+    unsigned char scale[3];
+    unsigned char angle[3];
+    signed char adjustment;
+} BpRiderTuningEntry;
+
+typedef struct BpCameraRecord {
+    short first, last;
+    unsigned char mode;
+    signed char aim;
+    unsigned char unknown_06[2];
+    int x, y, z;
+    int target_x, target_y, target_z;
+    short section;
+    short unknown_22;
+} BpCameraRecord;
+
 #endif

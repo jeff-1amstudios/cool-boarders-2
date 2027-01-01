@@ -2,632 +2,579 @@
 #include "bp.h"
 #include "sbc1.h"
 
-extern void func_8001BF08(void);
-extern void func_80012770(int width, int height);
+extern void ResetSerialConnection(void);
+extern void ConfigureDisplay(int width, int height);
 extern int func_800631B4(FileLoadState *state, int mode);
-extern void func_8005AEA8(FileLoadState *state);
-extern void func_80015C8C(int pitch, unsigned long voices, int sample, int volume);
-extern int func_8001EC78(void *data);
-extern void func_8001C67C(unsigned int *state, int mode);
-extern int func_8001C208(ModeAssetLoadState *state, short selection);
-extern int func_8001C130(FileLoadState *state, short mode);
-extern EndingSelectionView ending_selection_view;
-extern short D_800570DC;
-extern short D_80047CF8[10];
-extern CardGameSettings *D_800A326C;
-extern CardAudioSettings *D_800A34AC;
-extern VsSelectionStateView *D_800A34B8;
-extern int *D_800A346C;
-extern CardGameRecord *D_800A3250;
-extern VsPlaybackRecord *D_800A34A8;
+extern void VsReleaseLoadedFiles(FileLoadState *state);
+extern void PlayPitchedSample(int pitch, unsigned long voices, int sample, int volume);
+extern int UploadTim(void *data);
+extern void InitializeCourseSelection(unsigned int *state, int mode);
+extern int QueueModeAssets(ModeAssetLoadState *state, short selection);
+extern int QueueFileSet(FileLoadState *state, short mode);
+extern short gCdTrackOrder[10];
+extern CardGameSettings *gVsGameSettings;
+extern CardAudioSettings *gVsAudioSettings;
+extern VsSelectionStateView *gVsSelection;
+extern int *gVsRunSettings;
+extern CardGameRecord *gVsCurrentGameRecord;
+extern VsPlaybackRecord *gVsOverlayData;
 
-extern int func_8001F378(void *allocation);
-extern int D_800570E0;
+extern int FreeHeapBlock(void *allocation);
 
-extern void func_8007A7B0(void *allocation);
-extern void func_800796F0(void);
-extern VsResourceAllocation *D_800A3260[2];
-extern void *D_8009D6C4[2];
-extern VsAllocationPair D_800A2140[2];
-extern int *D_800A2174;
-extern PACKET *D_800A2168[2];
-extern GsOT D_800A20F0[2][2];
-extern GsOT *D_800A3460[2];
-extern GsOT D_8009D668[2];
-extern GsOT *D_800A34A0;
+extern void VsFreeTrail(void *allocation);
+extern void VsFreeSkyRings(void);
+extern VsResourceAllocation *gVsPlayers[2];
+extern void *gVsPlayerBuffers[2];
+extern VsAllocationPair gVsAllocationPairs[2];
+extern int *gVsRunWorkspace;
+extern PACKET *gVsPacketBuffers[2];
+extern GsOT gVsOrderingTables[2][2];
+extern GsOT *gVsActiveOrderingTable[2];
+extern GsOT gVsSharedOrderingTables[2];
+extern GsOT *gVsActiveSharedOrderingTable;
 
-extern unsigned int D_80097A88;
+extern unsigned int gVsRunAccumulator;
 
-extern int D_8009D6BC;
-extern int D_8009D6C0;
+extern int gVsRunTimer;
+extern int gVsRunVSyncInterval;
 
-extern PACKET *D_80058ACC;
-extern TILE D_800A2188;
-extern DR_MODE D_800A21A8;
-extern void func_80094654(GsOT_TAG *tag, DR_MODE *mode);
+extern PACKET *gPacketCursor;
+extern TILE gVsAdditiveFadeTile;
+extern DR_MODE gVsAdditiveDrawMode;
+extern void VsAppendDrawModeCopy(GsOT_TAG *tag, DR_MODE *mode);
 
-extern TILE D_800A2198;
-extern DR_MODE D_800A21B4;
+extern TILE gVsSubtractiveFadeTile;
+extern DR_MODE gVsSubtractiveDrawMode;
 
 
-extern int D_80058E10;
-extern int D_80058E18;
-extern short D_800A2150;
-extern short D_800A2152;
-extern short D_800A2154;
-extern short D_800A2156;
-extern short D_800A2158;
-extern short D_800A215A;
-extern short D_800A215C;
-extern short D_800A215E;
-extern short D_800A2160;
-extern short D_800A2162;
-extern short D_800A2164;
-extern short D_800A2166;
-extern short D_8009D698;
-extern short D_8009D69A;
-extern short D_8009D69C;
-extern short D_8009D69E;
-extern short D_8009D6A0;
-extern short D_8009D6A2;
+extern int gScreenWidth;
+extern int gScreenHeight;
+extern short gVsFirstViewX;
+extern short gVsFirstViewY;
+extern short gVsSecondViewX;
+extern short gVsSecondViewY;
+extern short gVsFirstClipX;
+extern short gVsFirstClipY;
+extern short gVsViewWidth;
+extern short gVsViewHeight;
+extern short gVsSecondClipX;
+extern short gVsSecondClipY;
+extern short gVsSecondClipWidth;
+extern short gVsSecondClipHeight;
+extern short gVsSharedViewX;
+extern short gVsSharedViewY;
+extern short gVsSharedClipX;
+extern short gVsSharedClipY;
+extern short gVsSharedClipWidth;
+extern short gVsSharedClipHeight;
 
-extern unsigned short D_8009D63C;
-extern int D_800A3234;
-extern short D_800A2184;
-extern unsigned char D_800979C8[];
-extern unsigned char D_800979C9[];
-extern unsigned char D_800979CA[];
-extern void func_8005F2A4(GsOT *ot, VsResourceAllocation *resource, int first, int second);
-extern int func_8005DB44(GsOT *ot, int player, int first, int second, int mode);
-extern void func_8005E0D4(GsOT *ot, int player, RECT *clip,
+extern int gVsPlayerViewMode;
+extern short gVsCourseColorIndex;
+extern void VsDrawPlayerHud(GsOT *ot, VsResourceAllocation *resource, int first, int second);
+extern int VsRenderPlayerView(GsOT *ot, int player, int first, int second, int mode);
+extern void VsAppendViewportTile(GsOT *ot, int player, RECT *clip,
                            unsigned char red, unsigned char green, unsigned char blue);
-extern void func_80016748(void);
-extern void func_80016AEC(void);
+extern void ProcessVoiceQueue(void);
+extern void FlushSoundQueue(void);
 
-extern void func_8005EFFC(GsOT *, VsResourceAllocation *, int, int);
-extern void func_800609AC(VsResourceAllocation *);
-extern void func_80060A18(VsResourceAllocation *, int);
+extern void VsDrawRunHud(GsOT *, VsResourceAllocation *, int, int);
+extern void VsResetViewTimer(VsResourceAllocation *);
+extern void VsSetCameraState(VsResourceAllocation *, int);
 extern int func_80061FBC(VsResourceAllocation *, int);
-extern void func_8005E238(GsOT *, short *, void *, int, int);
-extern int func_8005E194(int, int);
+extern void VsDrawScene(GsOT *, short *, void *, int, int);
+extern int VsResolvePlayerMode(int, int);
 extern void func_80078B0C(GsOT *ot, void *buffer, int distance);
 extern void func_800797E4(GsOT *ot, int x, int y, int z, int one, void *scratch, int different);
 extern void func_80060174(void *, void *, void *);
-extern void func_8005E9F8(GsOT *, VsResourceAllocation *, int);
+extern void VsDrawPlayerObjects(GsOT *, VsResourceAllocation *, int);
 extern int func_8006BF30(GsOT *ot, VsDonorPlayer *player, int shift, int limit);
 extern void func_8006C034(GsOT *, int *, int, int, int, int);
-extern void func_8005EC34(GsOT *, VsResourceAllocation *);
-extern int D_800975C0;
-extern int D_800975C4;
-extern unsigned short D_8009D630;
-extern SVECTOR D_8009D648;
-extern int D_800A21C0;
-extern unsigned char D_8009FBE0[];
-extern unsigned char D_8009D6D0[];
+extern void VsDrawPlayerEffects(GsOT *, VsResourceAllocation *);
+extern int gVsObjectDepthShift;
+extern int gVsScratchOffset;
+extern SVECTOR gVsScreenScale;
+extern int gVsPlayerViewFlags;
 
-extern int D_800A2170;
-extern int D_800A21D8;
-extern MATRIX D_80058E20;
-extern VsRenderEntry *D_800A323C;
-extern int D_800A34C0;
+extern int gVsSceneDrawCount;
+extern int gVsHighlightedSceneIndex;
+extern MATRIX gIdentityMatrix;
+extern VsRenderEntry *gVsRenderEntries;
+extern int gVsSceneDepthLimit;
 extern void func_8005E388(GsOT *ot, short *state, void *position,
                           int index, int fifth, int sixth, int seventh,
                           int mode, int ninth);
 
-extern long D_8009D658;
-extern void func_8005EEA0(VsResourceAllocation *player);
-extern void func_8006AE68(GsOT *ot, VsResourceAllocation *player, unsigned int shift);
+extern void VsUpdateObjectAttributes(VsResourceAllocation *player);
+extern void VsDrawSurfaceMarker(GsOT *ot, VsResourceAllocation *player, unsigned int shift);
 
-extern int D_80097BEC;
+extern int gVsCourseEffectIndex;
 extern void func_800808D8(GsOT *ot, int kind, short active, int unused,
                           int *position, int shift, u_long *scratch);
 
 extern int func_8007DCF8(int value, short angle, int active, int mode, int extra);
 
-extern int D_8009D6A4;
-extern int func_8006AE00(GsOT *, int, int, int, int);
-extern void func_8006BDB0(GsOT *, int, int *, int, int);
-extern void func_8006BD58(GsOT *, int, int *, int, int);
-extern void func_8006C46C(GsOT *, int *, int, int, int);
+extern int gVsRunHudValue;
+extern int VsSlideHudIcon(GsOT *, int, int, int, int);
+extern void VsDrawVersusAnnouncement(GsOT *, int, int *, int, int);
+extern void VsDrawPlayerMessage(GsOT *, int, int *, int, int);
+extern void VsDrawSlidingCounter(GsOT *, int *, int, int, int);
 extern void func_8006C0F0(GsOT *, int *, int, VsHudRecord *, int, int, int, int, int);
-extern void func_8006B4BC(GsOT *, VsHudRecord *, int *, int, int, int);
-extern void func_8006BEFC(GsOT *, int, int, int, int);
+extern void VsDrawScoreEntry(GsOT *, VsHudRecord *, int *, int, int, int);
+extern void VsDrawHudGauge(GsOT *, int, int, int, int);
 
-extern void func_8006BD1C(GsOT *, void *, int);
-extern void func_8006BE68(GsOT *, int *, int, int *);
-extern void func_8006BE2C(GsOT *, int *, int);
-extern void func_8006AD2C(GsOT *, unsigned int, int, int);
-extern void func_8006C5C0(GsOT *, int, int, int, int);
-extern void func_8006AD80(GsOT *, int);
-extern int D_8009D660;
-extern int D_8009D6B4;
+extern void VsDrawAnimatedBanner(GsOT *, void *, int);
+extern void VsDrawValueTransition(GsOT *, int *, int, int *);
+extern void VsDrawMenuTransition(GsOT *, int *, int);
+extern void VsDrawHudDigits(GsOT *, unsigned int, int, int);
+extern void VsDrawPlayerComparison(GsOT *, int, int, int, int);
+extern void VsDrawConditionalHudIcon(GsOT *, int);
+extern int gVsResourceState;
+extern int gVsGameplayMode;
 
-extern int func_8006ABE4(GsOT *ot, VsResourceAllocation *player, int active, int x, int y);
+extern int VsDrawDistanceIndicator(GsOT *ot, VsResourceAllocation *player, int active, int x, int y);
 
-extern int D_80097A8C[];
 
-extern int func_80065E98(int *position, int mode);
-extern void func_80064300(VsSpawnPlayerView *player);
-extern void func_8006088C(VsSurfaceState *surface, short mode, int value, int x, int y, int z);
-extern int func_8007EC94(short side, short first, short second, VECTOR *position, short reverse);
-extern void func_8007A728(VsEffects *effects);
-extern int func_80069CAC(VsSpawnPlayerView *player, int entry, short x, short y, short z);
-extern void func_80064684(VsSpawnPlayerView *player, int mode, int direction);
+extern int VsApplyRiderTuning(int *position, int mode);
+extern void VsInitializePlayerCamera(VsSpawnPlayerView *player);
+extern void VsInitializeMotionState(VsSurfaceState *surface, short mode, int value, int x, int y, int z);
+extern int VsGetPathPosition(short side, short first, short second, VECTOR *position, short reverse);
+extern void VsResetTrail(VsEffects *effects);
+extern int VsPlacePlayerOnSurface(VsSpawnPlayerView *player, int entry, short x, short y, short z);
+extern void VsSetStartPosition(VsSpawnPlayerView *player, int mode, int direction);
 extern void func_80064BF0(void *player, int forward_order);
 
-extern int *D_800A3230;
-extern int D_8009D6B0;
-extern int D_800A21C4[];
+extern int *gVsCourseValues;
+extern int gVsHudAlternatingFrame;
 
-extern int D_8009D664;
-extern int func_8008B3E4(int selection, int *option, int active);
+extern int gVsResourceCounter;
+extern int VsRunCourseMenu(int selection, int *option, int active);
 
-extern int func_80015F68(void);
-extern void func_800172B8(void);
+extern int AcquireSoundFlag(void);
+extern void PauseCdAudio(void);
 
-extern int func_80015F98(void);
-extern void func_800173C0();
+extern int ReleaseSoundFlag(void);
+extern void ResumeCdAudio();
 
-extern long D_800A34BC;
-extern long D_800A34C4;
+extern long gVsGeomOffsetX;
+extern long gVsGeomOffsetY;
 
 extern void func_80093B7C(VECTOR *input, VECTOR *output);
-extern long func_80092E0C(short x, short z);
+extern long VsGetPlanarLength(short x, short z);
 
-extern VECTOR D_80095AA4;
+extern VECTOR gVsDefaultPoseRotation;
 
-extern int D_80095AD4;
-extern int D_80095AD8;
-extern int D_80095ADC;
-extern void func_8006F9E8(BpSurfaceState *surface, VECTOR *position);
+extern int gVsSurfaceForceY;
+extern int gVsSlowSurfaceForceY;
+extern int gVsAlternateSurfaceForceY;
+extern void VsGetSurfacePosition(BpSurfaceState *surface, VECTOR *position);
 
-extern int func_80070050(BpSurfaceState *surface, int heading);
+extern int VsCalculateSlopeAlongHeading(BpSurfaceState *surface, int heading);
 
-extern int D_80095AE0;
-extern int D_80095AE4;
+extern int gVsBaseAcceleration;
+extern int gVsAlternateAcceleration;
 
-extern void func_80093E5C(SVECTOR *source, SVECTOR *destination);
+extern void VsRotateShortVector(SVECTOR *source, SVECTOR *destination);
 
-extern short D_80010CE4[];
-extern GsF_LIGHT D_800A3428[3];
-extern short D_800A3268;
-extern void *D_800A2270;
-extern int D_80097B80;
-extern void func_80064048(int selection);
-extern void func_80064090(int selection);
-extern void func_80094950(GsF_LIGHT *, GsF_LIGHT *, GsF_LIGHT *);
-extern void func_80074C70(VsResultEntry *entry);
-extern void func_80070A20(void);
-extern void func_80065E90(int);
-extern void func_8006AAA0(int);
-extern void func_80073F34(void);
-extern void func_80074A10(int);
-extern void func_800756D4(void);
-extern void func_80080498(short mode);
-extern void func_80080610(BpModelHeader *model, short course, short skip, short reverse);
-extern void func_8007F618(short);
-extern void func_800166A4(void);
-extern void func_80016804(void);
+extern GsF_LIGHT gVsCourseLights[3];
+extern short gVsCoursePaletteIndex;
+extern void *gVsCourseEffectModel;
+extern int gVsCourseModelInitialized;
+extern void VsSelectRecordPath(int selection);
+extern void VsConfigureCourseLighting(int selection);
+extern void VsSetSceneLights(GsF_LIGHT *, GsF_LIGHT *, GsF_LIGHT *);
+extern void VsResetRunScore(VsResultEntry *entry);
+extern void VsResetCourseCollision(void);
+extern void VsAnimationNoOp(int);
+extern void VsInitializeHudPolygon(int);
+extern void VsResetTransitionCounter(void);
+extern void VsSelectCourseTables(int);
+extern void VsResetInputState(void);
+extern void VsLoadCoursePalette(short mode);
+extern void VsLinkCourseModel(BpModelHeader *model, short course, short skip, short reverse);
+extern void VsOrientCourseMesh(short);
+extern void ResetVoiceQueue(void);
+extern void ResetSoundQueue(void);
 
-extern void *func_8001F1A0(unsigned int size);
-extern VsAllocationCounts *D_800A21EC;
-extern VsAllocationEntries *D_800A21F0;
-extern GsDOBJ2 *D_800A3254;
-extern GsCOORDINATE2 *D_800A3470;
-extern VsSnapshot *D_800A21F8;
-extern VsSnapshot *D_800A2200;
-extern VsSnapshot *D_800A2204;
-extern VsSnapshot *D_800A2208;
+extern void *AllocateFromHeapStart(unsigned int size);
+extern VsAllocationCounts *gVsAllocationCounts;
+extern VsAllocationEntries *gVsAllocationEntries;
+extern GsDOBJ2 *gVsSceneObjects;
+extern GsCOORDINATE2 *gVsSceneCoordinateArray;
+extern VsSnapshot *gVsFirstSnapshotSource;
+extern VsSnapshot *gVsSecondSnapshotSource;
+extern VsSnapshot *gVsFirstSnapshot;
+extern VsSnapshot *gVsSecondSnapshot;
 
-extern unsigned int D_800A3238;
-extern unsigned int D_800A3498;
-extern unsigned int D_800A34A4;
-extern unsigned int D_800A34F8;
-extern unsigned int D_800A3490;
-extern unsigned int D_800A3494;
-extern char *D_800A3474;
-extern char D_80095B58[30];
+extern unsigned int gVsAnimationFlags;
+extern unsigned int gVsRecordFrame;
+extern unsigned int gVsRecordIndex;
+extern unsigned int gVsRecordCounter;
+extern unsigned int gVsRecordOffset;
+extern unsigned int gVsRunFrameOrTime;
+extern char *gVsActiveRecordPath;
+extern char gVsRecordPath[30];
 
-extern BpLightingTable D_80095B78;
-extern int D_800A3658;
+extern BpLightingTable gVsCourseLighting;
+extern int gVsSpecialAttributesEnabled;
 
-extern int D_800A3650;
+extern int gVsCameraClipParameter;
 
-extern BpStartOffsets D_80095C50;
-extern BpStartOffsets D_80095D10;
+extern BpStartOffsets gVsStartOffsetsX;
+extern BpStartOffsets gVsStartOffsetsZ;
 
-extern VsObjectCourseValues D_80095DD0;
-extern VsObjectSpeeds D_80095DF0;
-extern VsObjectLimits D_80096070;
-extern VsObjectPercentages D_800961B0;
-extern VsObjectEntry D_80097B00[];
-extern int D_80097BF0;
-extern void func_800654E4(VsSetupState *setup, void *second, int player, int mode);
+extern VsObjectCourseValues gVsRiderCourseValues;
+extern VsObjectSpeeds gVsRiderSpeeds;
+extern VsObjectLimits gVsRiderLimits;
+extern VsObjectPercentages gVsRiderPercentages;
+extern int gVsRiderCourseIndex;
+extern void VsSetupRiderAnimation(VsSetupState *setup, void *second, int player, int mode);
 
-extern VsSetupStream **D_800A21E0;
-extern VsSetupStream **D_800A21E4;
-extern unsigned char D_80097AB4[];
-extern unsigned char D_80097AE4[];
-extern unsigned char D_80097B84[];
+extern VsSetupStream **gVsPrimarySetupStreams;
+extern VsSetupStream **gVsAlternateSetupStreams;
 extern void func_80094884(VsSetupState *, int, int, int, int, VsSnapshot *);
 extern void func_800656DC(BpAnimationState *, GsCOORDINATE2 *, int, int, int);
 
-extern RECT D_800961C4;
-extern RECT D_800961CC;
-extern RECT D_800961D4;
-extern RECT D_800961DC;
-extern void func_800139C4(unsigned char *buffer);
-extern void func_80013A20(unsigned char *data);
+extern RECT gVsFirstRiderImage;
+extern RECT gVsSecondRiderImage;
+extern RECT gVsFirstRiderDetail;
+extern RECT gVsSecondRiderDetail;
+extern void ReverseByteBlocks(unsigned char *buffer);
+extern void ReverseNibbleBlocks(unsigned char *data);
 
-extern VsCharacterBanks D_800961E4;
-extern VsCourseBanks D_800961F4;
-extern void func_80065BEC(int course_bank, int character_bank);
+extern VsCharacterBanks gVsCharacterSoundBanks;
+extern VsCourseBanks gVsCourseSoundBanks;
+extern void VsLoadSoundBanks(int course_bank, int character_bank);
 
-extern void func_80015FC8(void);
-extern void func_80016010();
-extern int func_80016220(void);
+extern void ResetSoundPlayback(void);
+extern void BeginSoundBankLoad();
+extern int PollSoundBankLoad(void);
 
-extern BpAnimationFrame *func_800949F8(unsigned int frame_index, BpAnimationFrame *frame,
+extern BpAnimationFrame *VsApplyAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
-extern BpAnimationFrame *func_80095474(unsigned int frame_index, BpAnimationFrame *frame,
+extern BpAnimationFrame *VsApplyAlternateAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                        BpAnimationState *state, const int *coordinate_indices,
                                        unsigned long *pmd, int mode);
 
-extern unsigned char D_80097CE4[];
-extern unsigned char D_80097CE5[];
-extern unsigned char D_80097CE6[];
-extern unsigned char D_80097CE7[];
-extern unsigned char D_80097CE8[];
-extern unsigned char D_80097CE9[];
-extern unsigned char D_80097CEA[];
-extern unsigned char D_80097CEB[];
-extern unsigned char D_80097CEC[];
-extern signed char D_80097CED[];
 
-extern unsigned short D_8009D62C;
-extern unsigned short D_8009D634;
 extern void func_8006624C(VsInputHistoryPlayer *player, int mode, int frozen);
 
 extern int func_8006DF8C(VECTOR *position, int surface_index, BpSurfaceState *surface, int alternate);
 
-extern int func_8006F8F4(VECTOR *position, int start, BpSurfaceState *surface, int mode);
+extern int VsFindConnectedSurface(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
-extern int func_80016A24(unsigned long voice_bit, int sample_index);
+extern int QueueVoiceSample(unsigned long voice_bit, int sample_index);
 
-extern int D_80097BF4[13];
-extern unsigned short D_80097C28[16];
-extern unsigned short D_80097C48[8];
-extern void func_8006A398(BpScore *score);
-extern int func_8006A428(BpScore *score);
+extern int gVsTrickScoreTable[13];
+extern unsigned short gVsHeightBonuses[16];
+extern unsigned short gVsHeadingBonuses[8];
+extern void VsCombineTrickBonuses(BpScore *score);
+extern int VsSumTrickBonuses(BpScore *score);
 
-extern BpMoveAlias D_80097C58[];
-extern unsigned short D_8009D63E;
-extern unsigned short D_8009D640;
-extern unsigned short D_8009D642;
-extern unsigned short D_8009D644;
 
-extern unsigned short D_8009D628;
-extern unsigned short D_8009D62A;
-extern unsigned short D_8009D62E;
-extern unsigned short D_8009D632;
-extern int func_8006A938(BpResetEntry *entry, int amount,
+extern int VsAdjustInputOffset(BpResetEntry *entry, int amount,
     unsigned int positive, unsigned int negative, unsigned int held);
 
-extern POLY_FT4 D_800A2278;
-extern char D_80096278[9];
-extern char D_800A22A0[9];
-extern int D_800A22B0;
-extern int D_800A347C;
+extern POLY_FT4 gVsHudPolygon;
+extern char gVsHudTimeTemplate[9];
+extern char gVsHudTimeText[9];
+extern int gVsHudPolygonState;
+extern int gVsHudPolygonFrame;
 
-extern int func_80092E64(short x, short z);
-extern int func_80076CBC(GsOT_TAG *ot, int value, int x, int y);
-extern void func_80075E20(GsOT_TAG *ot, int x, int y);
+extern int VsGetFixedPlanarLength(short x, short z);
+extern int VsDrawDistanceDigits(GsOT_TAG *ot, int value, int x, int y);
+extern void VsDrawDistanceIcon(GsOT_TAG *ot, int x, int y);
 
-extern int func_80076B00(GsOT_TAG *ot, int value, int x, int y, int digits);
+extern int VsDrawFixedDigits(GsOT_TAG *ot, int value, int x, int y, int digits);
 
-extern int D_80097D70;
-extern int D_80097D74;
-extern void func_80076324(GsOT *ot);
+extern int gVsHudIconVisible;
+extern int gVsHudIconTimer;
+extern void VsDrawStatusIcon(GsOT *ot);
 
-extern void func_800762CC(GsOT *ot, int x, int y);
+extern void VsDrawPositionedIcon(GsOT *ot, int x, int y);
 
-extern SVECTOR D_80096284;
-extern MATRIX D_80058EE0;
+extern SVECTOR gVsMarkerVertex;
+extern MATRIX gViewMatrix;
 
-extern PACKET *func_80086A58(GsOT_TAG *tag, PACKET *packet, int alternate,
+extern PACKET *VsAppendVersusScore(GsOT_TAG *tag, PACKET *packet, int alternate,
                               int value, int *state, int flags);
-extern void func_8006B56C(GsOT *ot, VsHudRecord *record);
+extern void VsDrawScoreDetails(GsOT *ot, VsHudRecord *record);
 
-extern VsScoreLabels D_80096334;
-extern char D_8009636C[7];
-extern int D_800A3480;
-extern void func_8009376C(GsOT_TAG *ot, int font, char *text, int x, int y, int mode);
+extern VsScoreLabels gVsScoreLabels;
+extern char gVsScoreLineFormat[7];
+extern int gVsDigitFont;
+extern void VsDrawTextAt(GsOT_TAG *ot, int font, char *text, int x, int y, int mode);
 
-extern char D_8009642C[10];
-extern char D_80096438[10];
-extern char D_80096444[4];
-extern char D_80096448[5];
-extern char *D_80097D78[13];
-extern char *D_80097DAC[6];
+extern char gVsFakiePrefix[10];
+extern char gVsBacksidePrefix[10];
+extern char gVsDegreesFormat[4];
+extern char gVsTrickConnector[5];
+extern char *gVsTrickNames[13];
+extern char *gVsTrickSuffixes[6];
 
-extern PACKET *func_8007A7D0(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+extern PACKET *VsAppendAnimatedBanner(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
-extern int D_800A3600;
-extern PACKET *func_8007C87C(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
+extern int gVsMessageVariant;
+extern PACKET *VsAppendAnimatedMessage(GsOT_TAG *tag, PACKET *packet, int value, int *state, int shift);
 
-extern PACKET *func_80086D60(GsOT_TAG *tag, PACKET *packet, int value,
+extern PACKET *VsAppendVersusAnnouncement(GsOT_TAG *tag, PACKET *packet, int value,
                               int *state, int flags, int extra);
-extern PACKET *func_8007D2E0(GsOT_TAG *tag, PACKET *packet, int value,
+extern PACKET *VsAppendFlagBanner(GsOT_TAG *tag, PACKET *packet, int value,
                               int *state, int flags, int extra);
 
-extern PACKET *func_8008C48C(GsOT_TAG *tag, PACKET *packet, int *state, int shift);
+extern PACKET *VsAppendMenuTransition(GsOT_TAG *tag, PACKET *packet, int *state, int shift);
 
-extern PACKET *func_8008B1F8(GsOT_TAG *tag, PACKET *packet, int *value,
+extern PACKET *VsAppendValueTransition(GsOT_TAG *tag, PACKET *packet, int *value,
                            int *state, int shift, int active);
 
-extern PACKET *func_8007AF08(GsOT_TAG *tag, PACKET *packets, int *data, int different);
+extern PACKET *VsAppendAnimatedBackground(GsOT_TAG *tag, PACKET *packets, int *data, int different);
 
-extern void func_800770A8(GsOT_TAG *tag, int value, int mode, int x, int y);
+extern void VsDrawGaugeQuads(GsOT_TAG *tag, int value, int mode, int x, int y);
 
-extern void func_800780C0(GsOT *ot, int x, int y, int value, int frame);
+extern void VsDrawAnimatedDigits(GsOT *ot, int x, int y, int value, int frame);
 
-extern char D_8009646C[6];
-extern int D_800A348C;
-extern void func_80093B28(int font, int translucent, unsigned char red,
+extern char gVsCounterFormat[6];
+extern int gVsHudFont;
+extern void VsSetFontStyle(int font, int translucent, unsigned char red,
                           unsigned char green, unsigned char blue);
 
 extern int func_8007D718(int selection, int value);
 extern PACKET *func_80086B48(GsOT_TAG *tag, PACKET *packet, int different, int first, int second);
 
-extern int D_800A22B8;
-extern int D_800A22BC;
-extern BpCoursePoint *D_800A22C0[2];
-extern int D_800A22C8[2];
-extern BpCoursePoint D_80097DC8[2];
-extern BpCoursePoint D_80097DF0[5];
-extern BpCoursePoint D_80097E54[6];
-extern BpCoursePoint D_80097ECC[3];
-extern BpCoursePoint D_80097F08[4];
-extern BpCoursePoint D_80097F58[2];
+extern int gVsCoursePointTolerance;
+extern int gVsCoursePointListCount;
+extern BpCoursePoint *gVsCoursePointLists[2];
+extern int gVsCoursePointCounts[2];
+extern BpCoursePoint gVsCoursePointsA[2];
+extern BpCoursePoint gVsCoursePointsB[5];
+extern BpCoursePoint gVsCoursePointsC[6];
+extern BpCoursePoint gVsCoursePointsD[3];
+extern BpCoursePoint gVsCoursePointsE[4];
+extern BpCoursePoint gVsCoursePointsF[2];
 
-extern int func_800704BC(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
+extern int VsProjectOntoSegment(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
 
 extern int func_8006F1F0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
                          SVECTOR *hit_start, SVECTOR *hit_end, int mode);
-extern void func_80072FB0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
+extern void VsDeflectPlayerVelocity(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 extern void func_80072648(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
-extern unsigned char *D_800A22D0;
-extern unsigned char *D_800A22D4;
-extern unsigned short D_800A22D8;
-extern unsigned short D_800A22DC;
+extern unsigned char *gVsCourseVertices;
+extern unsigned char *gVsCourseEdges;
+extern unsigned short gVsCourseVertexCount;
+extern unsigned short gVsCourseEdgeCount;
 
-extern VsCourseRecord D_80097F80[][2];
-extern int D_800A22E0;
-extern int D_800A22E4;
-extern int D_800A22E8;
-extern int D_800A22EC;
-extern VsCourseRecord *D_800A22F0;
-extern int D_800A3468;
-extern int D_800A3478;
-extern int D_800A3488;
-extern void func_80071EC0(void);
+extern VsCourseRecord gVsCourseStatusTable[][2];
+extern int gVsCollisionCooldown;
+extern int gVsCollisionState;
+extern int gVsLastCollisionIndex;
+extern int gVsCollisionFlags;
+extern VsCourseRecord *gVsCourseStatus;
+extern int gVsPlayerHeading;
+extern int gVsFirstCourseTrigger;
+extern int gVsSecondCourseTrigger;
+extern void VsClearCollisionCache(void);
 
-extern int func_80016860(int sample_index, unsigned char volume);
+extern int QueueSample(int sample_index, unsigned char volume);
 
-extern int D_800A22F4;
-extern int D_800A22F8[64];
+extern int gVsCollisionCacheCount;
+extern int gVsCollisionCache[64];
 
 extern int func_80092FD8(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                   SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 
-extern unsigned int func_800756F4(void);
-extern unsigned int func_800757A8(unsigned int buttons);
-extern void func_800734F8(VsFinishPlayer *player, int animation, int active, int mode);
-extern void func_80080554(short mode);
-extern void func_80093F84(SVECTOR *rotation);
+extern unsigned int VsReadBothControllers(void);
+extern unsigned int VsGetSecondPlayerButtons(unsigned int buttons);
+extern void VsStepFinishSequence(VsFinishPlayer *player, int animation, int active, int mode);
+extern void VsUpdateCoursePalette(short mode);
+extern void VsSetRotationAngles(SVECTOR *rotation);
 extern void func_8006C868(VsSurfaceMotionPlayer *player);
 
-extern unsigned char D_800A34B4;
-extern unsigned short D_8009D646;
+extern unsigned char gVsFinishFade;
 extern int rand(void);
 
-extern int D_800A23F8;
+extern int gVsTransitionCounter;
 
-extern short D_80097FF8;
-extern short D_80097FFA;
+extern short gVsOverlayPanelEnabled;
+extern short gVsOverlayPanelPhase;
 
-extern short D_80098000[10][348];
-extern int D_80099B30[16][3];
-extern BpCourseStartSelection D_800A2400;
+extern int gVsCourseValueTables[16][3];
+extern BpCourseStartSelection gVsCourseStartSelection;
 
-extern void func_80075520();
+extern void VsUpdateRecoveryPose();
 
-extern unsigned int D_800A2408;
-extern int D_800A3604;
-extern int D_800A3608;
+extern unsigned int gVsControllerState;
+extern int gVsFirstControllerState;
+extern int gVsSecondControllerState;
 
-extern unsigned int func_8001B320(int port, unsigned char *state);
-extern unsigned char D_800A240C[];
+extern unsigned int ReadController(int port, unsigned char *state);
 
-extern SPRT *D_800A2458;
-extern void func_80075BE4(int index, int texture_x, int texture_y,
+extern SPRT *gVsHudSprites;
+extern void VsConfigureHudSprite(int index, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int x, int y, int blend);
 
-extern DR_MODE *D_800A245C;
+extern DR_MODE *gVsHudDrawModes;
 
-extern void func_800945D0(GsOT_TAG *tag, SPRT *sprite);
+extern void VsAppendSpriteCopy(GsOT_TAG *tag, SPRT *sprite);
 
-extern void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y);
-extern void func_8001EC68(int value);
-extern int func_800768C8(short texture_x, short texture_y, short clut_x, short clut_y,
+extern void InitializeTextureState(int texture_x, int texture_y, int clut_x, short clut_y);
+extern void SetTextureMode(int value);
+extern int VsRegisterSpriteFont(short texture_x, short texture_y, short clut_x, short clut_y,
                          unsigned short width, unsigned short height,
                          unsigned short display_width, unsigned short display_height, int mode);
-extern void func_8007664C(int index, int texture_x, int texture_y, int clut_x,
+extern void VsConfigureDigitSprite(int index, int texture_x, int texture_y, int clut_x,
                           int clut_y, int width, int height,
                           int display_width, int display_height, int mode);
-extern void func_8007678C(POLY_GT4 *polygon, int texture_x, int texture_y,
+extern void VsConfigureTexturedQuad(POLY_GT4 *polygon, int texture_x, int texture_y,
                           int clut_x, int clut_y, int width, int height,
                           int display_width, int display_height);
-extern POLY_GT4 D_800A246C;
+extern POLY_GT4 gVsGaugeQuad;
 
-extern SPRT *D_800A2460;
-extern DR_MODE *D_800A2464;
-extern DVECTOR *D_800A2468;
+extern SPRT *gVsDigitSprites;
+extern DR_MODE *gVsDigitDrawModes;
+extern DVECTOR *gVsDigitSizes;
 
-extern int D_800A3280;
-extern VsHudFontInit D_800A3288[8];
+extern int gVsFontCount;
+extern VsHudFontInit gVsFonts[8];
 
-extern void func_80093560(GsOT_TAG *tag, int font);
+extern void VsAppendFontDrawMode(GsOT_TAG *tag, int font);
 
 #include "vs_time_digits.h"
 #include "vs_digits.h"
 #include "vs_variable_digits.h"
 
-extern char D_80096ADC[4];
+extern char gVsPointsSuffix[4];
 
-extern int func_800785DC(GsOT_TAG *tag, VsHudFontInit *font, char *text,
+extern int VsAppendQuadGlyphs(GsOT_TAG *tag, VsHudFontInit *font, char *text,
                           int x, int y, int width, int height, int mode);
 
-extern void func_8007875C(GsOT_TAG *tag, SPRT *sprite);
+extern void VsAppendSpriteAsQuad(GsOT_TAG *tag, SPRT *sprite);
 
-extern SVECTOR *D_800A24A0;
-extern unsigned char D_800A24A4;
-extern unsigned char D_800A24A5;
-extern unsigned char D_800A24A6;
+extern SVECTOR *gVsSkyVertices;
+extern unsigned char gVsSkyRed;
+extern unsigned char gVsSkyGreen;
+extern unsigned char gVsSkyBlue;
 
-extern int D_800A3244;
-extern BpRandomPoint *D_800A3458;
+extern int gVsRandomPointCount;
+extern BpRandomPoint *gVsRandomPoints;
 
-extern CVECTOR D_800A34B0;
+extern CVECTOR gVsTrailDefaultColor;
 
-extern SpriteTexture D_80096AE0;
-extern short D_80099BF0[11];
-extern POLY_FT4 *func_80013654(unsigned long *ot, POLY_FT4 *packet,
+extern SpriteTexture gVsBannerTexture;
+extern short gVsBannerSpacing[11];
+extern POLY_FT4 *AppendShearedSprite(unsigned long *ot, POLY_FT4 *packet,
                               int spacing, int x, int y, SpriteTexture *texture);
-extern POLY_FT4 *func_8007AC5C(GsOT_TAG *ot, POLY_FT4 *packet, int frame);
-extern POLY_FT4 *func_8007AA80(GsOT_TAG *ot, POLY_FT4 *packet, int x, int scale);
+extern POLY_FT4 *VsAppendBannerParticles(GsOT_TAG *ot, POLY_FT4 *packet, int frame);
+extern POLY_FT4 *VsAppendSpinningQuad(GsOT_TAG *ot, POLY_FT4 *packet, int x, int scale);
 
-extern DVECTOR D_800A3500[4][16];
+extern DVECTOR gVsBannerParticleOffsets[4][16];
 
-extern BackgroundTextures D_80096AEC;
-extern BackgroundTextures D_80096B00;
-extern SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite,
+extern BackgroundTextures gVsBackgroundTextures;
+extern BackgroundTextures gVsAlternateBackgroundTextures;
+extern SPRT *AppendShadedSprite(unsigned long *ordering_table, SPRT *sprite,
                          short x, short y, SpriteTexture *texture, unsigned char shade);
-extern DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
+extern DR_TPAGE *AppendTexturePage(unsigned long *ordering_table, DR_TPAGE *packet,
                             unsigned int tpage);
 
-extern VsPopupTextures D_80096B14;
-extern VsPopupTimings D_80096B5C;
-extern int D_80099C08;
-extern int D_80099C0C;
-extern PACKET *func_8007BA84(GsOT_TAG *, PACKET *, int, int, SpriteTexture *, int, int);
-extern PACKET *func_8007BE5C(GsOT_TAG *, PACKET *, int, int, int, int);
+extern VsPopupTextures gVsPopupTextures;
+extern VsPopupTimings gVsPopupTimings;
+extern int gVsPopupPhase;
+extern int gVsPopupScore;
+extern PACKET *VsAppendScaledRotatedQuad(GsOT_TAG *, PACKET *, int, int, SpriteTexture *, int, int);
+extern PACKET *VsAppendClippedRatingDigits(GsOT_TAG *, PACKET *, int, int, int, int);
 extern POLY_FT4 *func_8007C0B0(GsOT_TAG *, POLY_FT4 *, int, int);
 extern POLY_FT4 *func_8007C448(unsigned long *tag, POLY_FT4 *packet, int value, int frame);
 
-extern VsResultTextures D_80096BA4;
-extern VsResultVariants D_80096BE0;
-extern VsResultBounce D_80096C00;
-extern short D_800A24A8;
-extern short D_800A24AC;
-extern PACKET *func_8007D1BC(GsOT_TAG *, PACKET *, int, SpriteTexture *, int);
+extern VsResultTextures gVsResultMessageTextures;
+extern VsResultVariants gVsResultVariants;
+extern VsResultBounce gVsResultBounce;
+extern short gVsMessageBounceIndex;
+extern short gVsMessageBounceTimer;
+extern PACKET *VsAppendStretchedQuad(GsOT_TAG *, PACKET *, int, SpriteTexture *, int);
 
-extern SpriteTexture D_80096C08;
-extern PACKET *func_8007D4CC(GsOT_TAG *tag, PACKET *packet, int x, int y, int extra);
+extern SpriteTexture gVsFlagBannerTexture;
+extern PACKET *VsAppendBannerNumber(GsOT_TAG *tag, PACKET *packet, int x, int y, int extra);
 
-extern char D_80096C14[4];
+extern char gVsBannerSuffix[4];
 
-extern SoundTransferBank sound_transfer_banks[2];
-extern const int D_80096C18[];
-extern const int D_80096C2C[];
-extern int D_800A24B0;
-extern int D_800A24B4;
-extern int D_800A24B8;
-extern int D_800A24BC;
-extern int D_800A24C0;
+extern int gVsNoisePitch;
+extern int gVsSmoothedSoundLevel;
+extern int gVsNoiseMode;
+extern int gVsNoiseClock;
+extern int gVsSmoothedVolume;
 
-extern int D_80099C60;
-extern int D_80099C64;
-extern short D_80099C68;
-extern int D_800A24C8;
+extern int gVsFadeInDuration;
+extern int gVsFadeOutDuration;
+extern short gVsFadeTargetVolume;
+extern int gVsFadeElapsed;
 
-extern void func_80015D84(unsigned long voices, int volume);
+extern void SetVoiceVolume(unsigned long voices, int volume);
 
-extern unsigned short D_80099C6C[5][6];
-extern unsigned short D_8009D636;
-extern unsigned short D_8009D638;
-extern unsigned short D_8009D63A;
 
-extern BpPathRow *D_800A24D0;
-extern int D_800A24D4[8];
-extern int D_800A24F4[8];
+extern BpPathRow *gVsPathRows;
+extern int gVsPreviousPathX[8];
+extern int gVsPreviousPathZ[8];
 
-extern int func_8007EDE0(int x1, int z1, int x2, int z2);
+extern int VsCalculateHeading(int x1, int z1, int x2, int z2);
 
-extern BpScrollingQuad D_800A2540[4];
-extern DR_TWIN D_800A2660[2];
-extern DR_TWIN D_800A2678[2];
+extern BpScrollingQuad gVsScrollingQuads[4];
+extern DR_TWIN gVsSecondaryTextureWindows[2];
+extern DR_TWIN gVsTextureWindows[2];
 
-extern BpQuadTemplate D_80096CA0;
-extern BpQuadTemplate D_80096CD0;
+extern BpQuadTemplate gVsQuadVertices;
+extern BpQuadTemplate gVsQuadNormals;
 
-extern void func_8007FC18(BpModelHeader *model);
-extern void func_800802D0(BpCoordinateHeader *coordinates);
-extern void func_80080314(VsRelativeVectorHeader *data);
+extern void VsPrepareModelObjects(BpModelHeader *model);
+extern void VsPrepareModelCoordinates(BpCoordinateHeader *coordinates);
+extern void VsPrepareRelativeVectors(VsRelativeVectorHeader *data);
 
-extern short D_80099CA8;
-extern u_long D_800A2690[];
+extern short gVsCourseScrollTimer;
+extern u_long gVsCourseScrollBuffer[];
 
-extern u_long D_800A27D8[];
-extern u_long D_800A2818[];
+extern u_long gVsSavedCoursePalette[];
 
-extern long D_800A2858[2];
-extern long D_800A2860[2];
-extern long D_800A2868[2];
-extern long D_800A2870[2];
-extern long D_800A2878[2];
-extern long D_800A2880[2];
-extern short D_800A28E8[2];
-extern short D_800A28FC[2];
-extern GsCOORDINATE2 D_800A2888;
-extern GsDOBJ2 D_800A28D8;
-extern SVECTOR D_800A28EC;
-extern short D_800A28EE;
-extern short D_800A28F4;
-extern short D_800A28F6;
-extern short D_800A28F8;
+extern long gVsCourseRotationX[2];
+extern long gVsCourseRotationY[2];
+extern long gVsCourseRotationZ[2];
+extern long gVsCoursePositionX[2];
+extern long gVsCoursePositionY[2];
+extern long gVsCoursePositionZ[2];
+extern short gVsCourseModelScales[2];
+extern short gVsCourseModelFrames[2];
+extern GsCOORDINATE2 gVsCourseModelCoordinate;
+extern GsDOBJ2 gVsCourseModelObject;
+extern SVECTOR gVsCourseModelRotation;
+extern short gVsCourseModelYaw;
+extern short gVsCourseModelRoll;
+extern short gVsCourseModelAngle;
 
-extern short D_80099CAA;
-extern u_long D_800A2900[];
+extern short gVsUpperScrollTimer;
+extern u_long gVsUpperScrollBuffer[];
 
-extern short D_80099CAC;
-extern u_long D_800A2C00[];
+extern short gVsLowerScrollTimer;
+extern u_long gVsLowerScrollBuffer[];
 
-extern unsigned int D_800A2538;
-extern short D_800A253C;
+extern unsigned int gVsTextureCycleTimer;
+extern short gVsTextureFrame;
 
-extern int D_800A2F20;
-extern int D_800A2F24;
-extern short D_800A2F28;
-extern short D_8009D624;
-extern VsCameraScriptKey *D_800A2F1C;
-extern int D_800A2F18;
-extern unsigned int D_8009D5A4[][2];
-extern unsigned int D_8009D5A8[][2];
+extern int gVsCameraFrame;
+extern int gVsCameraRecordIndex;
+extern short gVsCameraMode;
+extern short gVsCameraInitCount;
+extern VsCameraScriptKey *gVsCameraRecordAddress;
+extern int gVsCameraRecordCount;
 
-extern void func_80012868(RenderBuffer *buffers, unsigned int size);
-extern int func_80015B70(int sample, int volume);
-extern void *func_80086F9C(u_long *ot, void *cursor, unsigned int pressed,
+extern void InitializeRenderBuffers(RenderBuffer *buffers, unsigned int size);
+extern int PlaySample(int sample, int volume);
+extern void *VsDrawEventMenu(u_long *ot, void *cursor, unsigned int pressed,
                            BpMenuState *state, int fifth, int sixth);
-extern short D_8004534C;
-extern unsigned short D_80047DC0;
+extern short gDisplayBuffer;
+extern unsigned short gMenuPulsePhase;
 
-extern unsigned char *func_80012C30(u_long *ot, unsigned char *packet, RECT *texture,
+extern unsigned char *DrawString(u_long *ot, unsigned char *packet, RECT *texture,
     unsigned short clut, int x, int y, unsigned char *text, CVECTOR *color, unsigned short mode);
-extern unsigned char *func_8008751C(u_long *ot, unsigned char *packet, int value, int selection,
+extern unsigned char *VsDrawMenuValue(u_long *ot, unsigned char *packet, int value, int selection,
     int delay, int mode, int x, int y);
 extern unsigned char *func_8008778C(u_long *ot, unsigned char *packet, int selection, int x,
                             int y, int scale, int mode, int fade);
@@ -635,94 +582,83 @@ extern unsigned char *func_80087DE8(u_long *ot, unsigned char *packet, int selec
                             int y, int scale, int mode, int fade);
 extern unsigned char *func_80088474(u_long *ot, unsigned char *packet, int selection, int x,
                             int y, int scale, int mode, int shade);
-extern DR_TPAGE *func_800892B8(unsigned long *ordering_table, SPRT_16 *sprite,
+extern DR_TPAGE *VsDrawSpacedIcons(unsigned long *ordering_table, SPRT_16 *sprite,
                                  int x, int y, int spacing);
-extern SpriteTexture D_80097110;
-extern RECT D_8009711C;
-extern CVECTOR D_80097124;
-extern unsigned char *D_80047DC4[];
+extern SpriteTexture gVsEventMenuTexture;
+extern RECT gVsEventMenuFont;
+extern CVECTOR gVsEventMenuColor;
 
-extern VsResultVariants D_80097174;
-extern VsStatusIcons D_80097194;
-extern VsStatusPages D_800971B0;
-extern VsRankingTextures D_800971C0;
-extern SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite,
+extern VsResultVariants gVsRecordLabels;
+extern VsStatusIcons gVsStatusIcons;
+extern VsStatusPages gVsStatusPages;
+extern VsRankingTextures gVsRankingTextures;
+extern SPRT_16 *AppendSprite16(unsigned long *ordering_table, SPRT_16 *sprite,
                             short x, short y, Sprite16Texture *texture, unsigned char shade);
 
-extern SpriteTexture D_80097238;
+extern SpriteTexture gVsNumberTexture;
 
-extern VsMarkerTextures D_80097244;
+extern VsMarkerTextures gVsMarkerTextures;
 
-extern BpResultTextures D_800972AC;
-extern BpResultPositions D_80097308;
+extern BpResultTextures gVsResultTextures;
+extern BpResultPositions gVsResultPositions;
 
 extern PACKET *func_8008B7A8(GsOT_TAG *tag, PACKET *packet, int x, int y,
                       int offset_x, int offset_y, int submenu, int selection,
                       int *value, int active, int phase);
-extern PACKET *func_8001DE20(GsOT_TAG *tag, PACKET *packet, int x, int y,
+extern PACKET *DrawSpriteGrid(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y);
 
-extern BpMenuResults D_80097330;
-extern void func_80017074(int track, int mode);
-extern short D_8005AB3C;
-extern void func_8001728C(void);
+extern BpMenuResults gVsCourseMenuResults;
+extern void PlayCdAudioTrack(int track, int mode);
+extern short gMenuBuffer;
+extern void StopCdAudio(void);
 
-extern SpriteTexture D_80097434;
-extern PACKET *func_8008C758(GsOT_TAG *tag, PACKET *packet, int x, int y,
+extern SpriteTexture gVsTransitionTexture;
+extern PACKET *VsAppendTransitionTiles(GsOT_TAG *tag, PACKET *packet, int x, int y,
                             int offset_x, int offset_y, int mode, int phase);
 
-extern BpMenuTextures D_80097440;
+extern BpMenuTextures gVsTransitionTiles;
 
 extern DR_OFFSET *func_8008D970(u_long *ordering_table, void *cursor,
                         int value, int mode, unsigned int frame);
 
-extern int D_800A3270;
-extern int D_800A3274;
-extern int D_800A3278;
-extern int D_800A327C;
+extern int gVsClipLeft;
+extern int gVsClipTop;
+extern int gVsClipRight;
+extern int gVsClipBottom;
 
-extern int D_800A3240;
-extern int D_800A3630;
-extern EVECTOR D_800A2F40[];
+extern int gVsClipNearLimit;
+extern int gVsClipDistance;
+extern EVECTOR gVsClipWorkspace[];
 
-extern void func_800946C4(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
+extern void VsLoadTimSprite(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr);
 
-extern SVECTOR D_800A3248;
-extern SVECTOR D_800A34F0;
-extern MATRIX D_800A3610;
+extern SVECTOR gVsCachedRotation;
+extern SVECTOR gVsRotation;
+extern MATRIX gVsInverseRotationMatrix;
 
-extern MATRIX D_800A34C8;
+extern MATRIX gVsRotationMatrix;
 
-extern GsF_LIGHT D_800A3200[3];
+extern GsF_LIGHT gVsSceneLights[3];
 
 extern void *func_80094A9C(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
-extern void *func_80095518(void *command, BpAnimationState *state,
+extern void *VsExecuteAlternateAnimationCommand(void *command, BpAnimationState *state,
                             const int *coordinate_indices, unsigned long *pmd, int mode);
 
-extern int func_80070718(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
+extern int VsComputeProjectedHeading(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
 extern unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *previous, VECTOR *position, int height);
 extern void func_800710A4(VsCoursePlayer *player, VECTOR *previous, VECTOR *position);
 extern int func_8006D26C(VsDonorCoursePlayer *player, int high_clearance);
 
-extern unsigned char D_8009D750[];
 extern CVECTOR D_800959DC;
 extern GsOT_TAG *D_8009D690;
 extern GsOT_TAG *D_8009D694;
-extern unsigned char D_800979CC[];
-extern unsigned char D_800979CD[];
-extern unsigned char D_800979CE[];
-extern short D_80097A48[];
-extern short D_80097A4A[];
 
-extern int D_8005AB5C;
-extern volatile short D_800959B4;
-extern short D_800959B6;
+extern int gSerialLinkState;
 extern char D_800959E0[7];
 extern char D_800959E8[31];
-extern short D_80097990;
-extern short D_80097992;
 extern int D_8009D6A8;
 extern int D_8009D6AC;
 extern int D_8009D6B8;
@@ -731,84 +667,83 @@ extern short D_800A2178;
 extern BpMenuEntry *D_800A217C;
 extern unsigned char D_800A34E8;
 extern char *D_800A3638[6];
-extern void func_8001742C(int fade_step);
-extern unsigned char func_8001BCB4(int countdown, unsigned char value);
-extern void func_8001E414(void);
-extern void func_8005D8BC(int first, int second, int mode);
+extern void FadeCdAudio(int fade_step);
+extern unsigned char ExchangeSerialByte(int countdown, unsigned char value);
+extern void ResetCounters(void);
+extern void VsRenderGameplayFrame(int first, int second, int mode);
 extern int func_8005F440(VsResourceAllocation *player);
 extern void func_8005F5EC(void);
 extern void func_8005F894(void);
-extern void func_8005FBF0(int mode, int active);
-extern int func_800601C0(int total, int time);
+extern void VsInitializePlayerHud(int mode, int active);
+extern int VsAdjustPlayerTime(int total, int time);
 extern void func_80060400(VsResourceAllocation *first, VsResourceAllocation *second, int result);
-extern int func_80060680(void);
-extern int func_80060738(VsTimingPlayerView *player);
-extern void func_800607C8(void);
-extern void func_80060800(void);
-extern int func_80069F20(int sample_index);
+extern int VsOpenCourseMenu(void);
+extern int VsOpenCheckpointMenu(VsTimingPlayerView *player);
+extern void VsPauseGameplayAudio(void);
+extern void VsResumeGameplayAudio(void);
+extern int VsQueueAvailableVoice(int sample_index);
 extern int func_80073804(VsResourceAllocation *first, VsResourceAllocation *second);
 extern int func_80074454(GsOT *ot, void *menu, int count, int x, int y, unsigned int buttons, unsigned int previous);
 extern void func_80074EB4(VsImpactPlayer *player, int mode);
-extern void func_80076374(GsOT *ot);
-extern void func_8007DBA8(int unused, int mode);
-extern void func_8007DCD4(int value);
-extern void func_80093800(GsOT_TAG *tag, int font, unsigned char *text,
+extern void VsDrawFinalHudIcon(GsOT *ot);
+extern void VsConfigureNoiseVoices(int unused, int mode);
+extern void VsStopNoiseVoices(int value);
+extern void VsDrawTextGrid(GsOT_TAG *tag, int font, unsigned char *text,
                    int column, int row, int wrap);
 
 extern SVECTOR D_8009D650;
-extern int func_8005ED74(VECTOR *, MATRIX *, VECTOR *);
+extern int VsTestViewPlane(VECTOR *, MATRIX *, VECTOR *);
 extern void func_8008EE8C(GsDOBJ2 *, GsOT *, int, u_long *);
 #include "vs_render.h"
 
-extern unsigned int func_8005BA10(unsigned int value, int mode);
-extern void func_8005BAB0(int value);
-extern void func_8005BC80(int mode);
-extern void func_800642D8(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+extern unsigned int VsUpdateRunAccumulator(unsigned int value, int mode);
+extern void VsSetRunMode(int value);
+extern void VsConfigureViewports(int mode);
+extern void VsInitializeOrderingTable(GsOT *ot, GsOT_TAG *tags, unsigned long length);
 extern void func_80064D2C(VsDonorPlayer *base, void *camera, int reverse,
                    int entry_count, int side, int active);
-extern void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, int reset_position);
+extern void VsInitializeRiderState(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, int reset_position);
 extern BpMenuEntry D_800975C8[];
 extern int D_800A2180;
 extern char D_800959C8[9];
 extern char D_800959D4[7];
 
-extern int func_8005FCF4(int selection, int score, int elapsed, int value);
+extern int VsCalculateRunScore(int selection, int score, int elapsed, int value);
 
-extern void func_8001E468(int bank, int category, int row);
+extern void IncrementCategoryCounter(int bank, int category, int row);
 
-extern int D_80047D58[];
 extern int D_800A2274;
 extern int func_800638B4(FileLoadState *files, VsDonorSettings *settings);
 extern int func_8005B5A8(void);
-extern int func_80075D18(void);
-extern int func_80076A58(void);
-extern void func_80080428(void);
-extern void func_80065ACC(void);
-extern void func_800757B0(void);
-extern void func_800763C4(void);
-extern void func_800658B8(unsigned char *state, int alternate, int mode);
+extern int VsAllocateHudSprites(void);
+extern int VsAllocateDigitSprites(void);
+extern void VsSaveCoursePalette(void);
+extern void VsLoadCourseSoundBanks(void);
+extern void VsInitializeHudSprites(void);
+extern void VsInitializeDigitSprites(void);
+extern void VsSetupPlayerAnimations(unsigned char *state, int alternate, int mode);
 extern void func_80064358(void *data, BpRenderEntry *entries, int count);
-extern void func_80063600(short *settings, int mode, int active, int fourth);
-extern void func_80092D24(int near_limit, int distance);
-extern void func_80079718(int count);
+extern void VsInitializeCourseSession(short *settings, int mode, int active, int fourth);
+extern void VsInitializeClipping(int near_limit, int distance);
+extern void VsInitializeRandomPoints(int count);
 extern int func_8005BECC(int mode, int frame_limit);
-extern void func_80079C3C(void);
-extern void func_8005B87C(void);
-extern void func_80063FF0(void);
-extern void func_80076AB8(void);
-extern void func_80075D60(void);
-extern GsCOORDINATE2 *func_800657A4(BpAnimationState *state, GsCOORDINATE2 *parent,
+extern void VsFreeRandomPoints(void);
+extern void VsFreePlayerResources(void);
+extern void VsFreeSceneObjects(void);
+extern void VsFreeDigitSprites(void);
+extern void VsFreeHudSprites(void);
+extern GsCOORDINATE2 *VsBuildAnimationHierarchy(BpAnimationState *state, GsCOORDINATE2 *parent,
                                     int offset, int extent);
 
 extern char D_80096374[2];
-extern int func_8006BB1C(BpScore *score, char *text, int moves);
+extern int VsFormatScoreLine(BpScore *score, char *text, int moves);
 
-extern void func_80075E6C(GsOT *ot, int offset);
+extern void VsDrawOffsetIcon(GsOT *ot, int offset);
 
-extern void func_80077BB4(GsOT *ot, int x, int y, int value, int mode);
-extern void func_800772C4(GsOT *ot, int x, int y, unsigned int time);
-extern void func_80077A44(GsOT *ot, int x, int y, unsigned int time);
-extern void func_80075EDC(GsOT *ot, int x, int y, int mode);
+extern void VsDrawScoreDigits(GsOT *ot, int x, int y, int value, int mode);
+extern void VsDrawTimeSprites(GsOT *ot, int x, int y, unsigned int time);
+extern void VsDrawTimeText(GsOT *ot, int x, int y, unsigned int time);
+extern void VsDrawSplitIcon(GsOT *ot, int x, int y, int mode);
 
 extern int D_80097FFC;
 extern char D_80096AB4[9];
@@ -816,22 +751,16 @@ extern char D_80096AC0[2];
 
 #include "vs_menu.h"
 
-extern VsValueScale D_80099C10[];
-extern int D_80099C3C;
-extern int D_80099C44;
-extern int D_80099C54;
-extern int D_80099C5C;
-extern int func_8007D840(int value, int divisor);
-extern int func_8007D8CC(int value, int divisor);
-extern int func_8007D964(int value, int divisor);
-extern int func_8007D9F8(int value, int divisor);
+extern int VsScaleCourseFiveProgress(int value, int divisor);
+extern int VsScaleCourseSixProgress(int value, int divisor);
+extern int VsScaleCourseEightProgress(int value, int divisor);
+extern int VsScaleCourseNineProgress(int value, int divisor);
 
 extern VsSoundTable D_80096C40;
 extern VsSoundTable D_80096C54;
 extern VsSoundTable D_80096C68;
 extern VsSoundTable D_80096C7C;
-extern unsigned short D_800478D0;
-extern CardAudioSettings card_audio_settings;
+extern unsigned short gSoundLock;
 
 extern int abs(int value);
 extern VsSteeringChances D_80096C90;
@@ -847,14 +776,14 @@ extern short D_800A2F0C;
 
 extern VsGaugeRects D_80097100;
 
-extern int D_8005803C;
-extern int D_80058040;
-extern int D_8005AB58;
-extern int D_80058038;
-extern int D_80058024;
-extern int D_8005A7A8;
+extern int gModelBlendMode;
+extern int gModelAttributeBit5;
+extern int gTriangleSubdivisionEnabled;
+extern int gModelAttributeBit6;
+extern int gModelAttributeBit8;
+extern int gModelAttributeBit30;
 extern DR_MODE D_800A2F30;
-extern short func_8008F960(short x, short y);
+extern short VsGetClipCode(short x, short y);
 extern PACKET *func_800917FC(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *normals,
                       PACKET *packet, int count, int shift, GsOT *ot, BpGT3Scratch *scratch);
 extern POLY_G3 *func_80091170(BpG3Primitive *primitive, SVECTOR *vertices, SVECTOR *normals,
@@ -894,17 +823,17 @@ extern VsTriggerSamples D_800967C4;
 extern int D_80096214;
 extern int D_80096218;
 extern short D_80097CDC[3];
-extern void func_80060D4C(BpMotionState *state, int *position);
-extern int func_80062B0C(VsPlayerHeadingView *player, int turn_step, int divisor);
-extern void func_80069F64(int sample_index, int category);
-extern void func_8006AA6C(BpMotionPlayer *player);
+extern void VsPushPositionSample(BpMotionState *state, int *position);
+extern int VsAdjustVelocityHeading(VsPlayerHeadingView *player, int turn_step, int divisor);
+extern void VsQueuePlayerVoice(int sample_index, int category);
+extern void VsResetMotionHistory(BpMotionPlayer *player);
 
 
 extern int func_80074CD4(VsPlaybackResetView *player);
 extern void *D_800A3484;
 extern BpModelResources *D_800A21E8;
-extern int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y);
-extern int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int UploadTimAt(void *data, int clut_x, int clut_y, int image_x, int image_y);
+extern int UploadPackedTextureAt(void *data, int clut_x, int clut_y, int image_x, int image_y);
 extern VsDonorResourceArchive *D_800A21FC;
 extern VsDonorGeometryHeader *D_800A21F4;
 extern unsigned long *D_800A220C;
@@ -915,30 +844,25 @@ extern short D_80097DC6;
 extern BpRecordColors D_80097128;
 extern BackgroundTextures D_80097130;
 extern unsigned char D_80097144[3];
-extern unsigned char D_80097145;
-extern unsigned int D_80057670[];
-extern unsigned char *func_8001DFCC(u_long *ot, unsigned char *packet, short x, short y,
+extern unsigned char *DrawBeveledPanel(u_long *ot, unsigned char *packet, short x, short y,
     short width, int height, int border, CVECTOR *color, unsigned int shade, unsigned int flags);
-extern unsigned char *func_80088EE0(unsigned long *ordering_table, unsigned char *packet,
+extern unsigned char *VsDrawMenuText(unsigned long *ordering_table, unsigned char *packet,
     int x, int y, unsigned char *text);
 extern BpRecordColors D_80097148;
 extern BackgroundTextures D_80097150;
-extern unsigned int D_80057694[];
 extern CVECTOR D_80097164;
 extern SpriteTexture D_80097168;
-extern unsigned int D_800576B8[];
-extern int D_80047D14;
-extern int func_8001DA98(unsigned int *records, unsigned int value);
-extern int func_8001DAD4(unsigned int *records, unsigned int value);
-extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
-extern short D_800570F0;
+extern int gSavePending;
+extern int FindAscendingRank(unsigned int *records, unsigned int value);
+extern int FindDescendingRank(unsigned int *records, unsigned int value);
+extern int AllocateAndReadDiscFile(char *filename, SelectionRecord **destination, int allocator);
 extern unsigned int D_800A3258;
 extern char D_8009724C[18];
 extern char D_80097260[17];
-extern void func_80015E18(unsigned long voices, int sample);
-extern int func_80089B40(unsigned short bits);
-extern int func_80086DE0(int event, int selection, int value, int mode);
-extern unsigned int func_8008D74C(int mode, int value);
+extern void PlaySampleOnVoices(unsigned long voices, int sample);
+extern int VsCountSetBits(unsigned short bits);
+extern int VsRunEventMenu(int event, int selection, int value, int mode);
+extern unsigned int VsRunModelPreview(int mode, int value);
 extern int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
                   int course, unsigned int *results);
 extern int func_8008A7B8(int kind, SelectionRecord *model, unsigned int frame, int course,
@@ -946,13 +870,11 @@ extern int func_8008A7B8(int kind, SelectionRecord *model, unsigned int frame, i
 extern SpriteTexture D_80097274;
 extern RECT D_80097280;
 extern CVECTOR D_80097288;
-extern unsigned char D_80047D6C[49];
-extern unsigned char *func_8001DB10(u_long *ot, unsigned char *packet, TriangleImage *font,
+extern unsigned char *DrawTriangleImage(u_long *ot, unsigned char *packet, TriangleImage *font,
     int x, int y, int letter, int scale, CVECTOR *color);
-extern unsigned char *func_8001DD60(u_long *ot, TILE_16 *tile, int row,
+extern unsigned char *AppendGridTile(u_long *ot, TILE_16 *tile, int row,
     int column, CVECTOR *color);
 extern BpResultMenuChoices D_8009728C;
-extern short D_800570E8;
 extern void func_80060844(const unsigned char *name);
 extern DisplayTextureSet4 D_80097340;
 extern DisplayTextureSet4 D_80097368;
@@ -960,26 +882,23 @@ extern BpMessageTextures D_80097390;
 extern BpScoreLabelPositions D_800973CC;
 extern DisplayTextureSet4 D_800973FC;
 extern BpScoreHeadingPositions D_80097424;
-extern int D_80057FE0[2][4];
-extern int D_80058004[2][4];
+extern int gCategoryCounters[2][4];
+extern int gSessionCategoryCounters[2][4];
 extern PACKET *func_8008C264(GsOT_TAG *tag, PACKET *packet, int x, int y,
                       int scale, CVECTOR *color, int value);
 extern int func_8008C954(int mode);
 extern DisplayTextureSet4 D_80097460;
 extern SpriteTexture D_80097488;
 extern BpResultBarLimits D_80097494;
-extern SPRT *func_8008DC30(u_long *ordering_table, SPRT *cursor);
-extern SPRT *func_8008DD08(u_long *ordering_table, SPRT *cursor, int selection);
-extern SPRT *func_8008E02C(u_long *ordering_table, SPRT *cursor);
+extern SPRT *VsAppendPreviewSprite(u_long *ordering_table, SPRT *cursor);
+extern SPRT *VsAppendPreviewSelection(u_long *ordering_table, SPRT *cursor, int selection);
+extern SPRT *VsAppendPreviewIcons(u_long *ordering_table, SPRT *cursor);
 extern void *func_8008E1FC(u_long *ordering_table, void *cursor, short x, short y,
                     short width, CVECTOR *colors);
 extern BpBarHeights D_800974A8;
 
-extern CardGameRecord D_80057664[10];
 
-extern unsigned short D_800570EE;
 
-extern CardGameSettings D_800570F4;
 
 extern u_long *RCpolyFT3(POLY_FT3 *packet, DIVPOLYGON3 *divp);
 
@@ -1028,13 +947,16 @@ extern char text_80096410[];
 extern char text_80096404[];
 
 // DATA: VS.BIN:0x800959B0 size=0x4
-// REUSE: BP.BIN:0x800958C8
+// REUSE: BP.BIN:0x800958C8 as gVsPauseOptionCount
 
-// DATA: VS.BIN:0x800959B4 size=0x4
-// REUSE: BP.BIN:0x800958CC
+// DATA: VS.BIN:0x800959B4 size=0x2
+volatile short gVsPauseMenuX = 16;
+
+// DATA: VS.BIN:0x800959B6 size=0x2
+short gVsPauseMenuY = 6;
 
 // DATA: VS.BIN:0x800959B8 size=0x10
-// REUSE: BP.BIN:0x800958D0
+// REUSE: BP.BIN:0x800958D0 as gVsEffectCourseIds
 
 // DATA: VS.BIN:0x800959C8 size=0x9
 char D_800959C8[9] = "Continue";
@@ -1043,7 +965,9 @@ char D_800959C8[9] = "Continue";
 char D_800959D4[7] = "Retire";
 
 // DATA: VS.BIN:0x800959DC size=0x4
-CVECTOR D_800959DC = { 112, 112, 116, 0 };
+CVECTOR D_800959DC = {
+112, 112, 116, 0
+};
 
 // DATA: VS.BIN:0x800959E0 size=0x7
 char D_800959E0[7] = "pause!";
@@ -1052,28 +976,30 @@ char D_800959E0[7] = "pause!";
 char D_800959E8[31] = "Press X Button or Start Button";
 
 // DATA: VS.BIN:0x80095AA4 size=0x10
-VECTOR D_80095AA4 = { 1024, 0, 0, 0 };
+VECTOR gVsDefaultPoseRotation = {
+1024, 0, 0, 0
+};
 
 // DATA: VS.BIN:0x80095AD4 size=0x4
-int D_80095AD4 = 94208;
+int gVsSurfaceForceY = 94208;
 
 // DATA: VS.BIN:0x80095AD8 size=0x4
-int D_80095AD8 = 94208;
+int gVsSlowSurfaceForceY = 94208;
 
 // DATA: VS.BIN:0x80095ADC size=0x4
-int D_80095ADC = 122880;
+int gVsAlternateSurfaceForceY = 122880;
 
 // DATA: VS.BIN:0x80095AE0 size=0x4
-int D_80095AE0 = 1474560;
+int gVsBaseAcceleration = 1474560;
 
 // DATA: VS.BIN:0x80095AE4 size=0x4
-int D_80095AE4 = 614400;
+int gVsAlternateAcceleration = 614400;
 
 // DATA: VS.BIN:0x80095B58 size=0x1E
-char D_80095B58[30] = "d:\\cb2data\\record\\rec_cb2.uep";
+char gVsRecordPath[30] = "d:\\cb2data\\record\\rec_cb2.uep";
 
 // DATA: VS.BIN:0x80095B78 size=0xC0
-BpLightingTable D_80095B78 = {
+BpLightingTable gVsCourseLighting = {
     {
         { { 128, 128, 128, 0 }, { 32, 32, 32, 0 }, { 64, 64, 64, 0 } },
         { { 128, 128, 128, 0 }, { 32, 32, 32, 0 }, { 64, 64, 64, 0 } },
@@ -1095,7 +1021,7 @@ BpLightingTable D_80095B78 = {
 };
 
 // DATA: VS.BIN:0x80095C50 size=0xC0
-BpStartOffsets D_80095C50 = {
+BpStartOffsets gVsStartOffsetsX = {
     {
         { 290, 0, -230 },
         { 280, 0, -260 },
@@ -1117,7 +1043,7 @@ BpStartOffsets D_80095C50 = {
 };
 
 // DATA: VS.BIN:0x80095D10 size=0xC0
-BpStartOffsets D_80095D10 = {
+BpStartOffsets gVsStartOffsetsZ = {
     {
         { 50, 50, 50 },
         { -30, -30, -30 },
@@ -1139,10 +1065,12 @@ BpStartOffsets D_80095D10 = {
 };
 
 // DATA: VS.BIN:0x80095DD0 size=0x20
-VsObjectCourseValues D_80095DD0 = { { 145, 130, 134, 155, 83, 176, 207, 157, 217, 185, 0, 0, 0, 0, 0, 0 } };
+VsObjectCourseValues gVsRiderCourseValues = {
+{ 145, 130, 134, 155, 83, 176, 207, 157, 217, 185, 0, 0, 0, 0, 0, 0 }
+};
 
 // DATA: VS.BIN:0x80095DF0 size=0x280
-VsObjectSpeeds D_80095DF0 = {
+VsObjectSpeeds gVsRiderSpeeds = {
     {
         {
             { 128000, 128000, 124000, 125000, 132000, 134000, 136000, 118000 },
@@ -1172,7 +1100,7 @@ VsObjectSpeeds D_80095DF0 = {
 };
 
 // DATA: VS.BIN:0x80096070 size=0x140
-VsObjectLimits D_80096070 = {
+VsObjectLimits gVsRiderLimits = {
     {
         {
             { 1, 1, 1, 1, 1, 1, 1, 1 },
@@ -1202,25 +1130,39 @@ VsObjectLimits D_80096070 = {
 };
 
 // DATA: VS.BIN:0x800961B0 size=0x14
-VsObjectPercentages D_800961B0 = { { 120, 120, 125, 120, 100, 100, 100, 100, 100, 100 } };
+VsObjectPercentages gVsRiderPercentages = {
+{ 120, 120, 125, 120, 100, 100, 100, 100, 100, 100 }
+};
 
 // DATA: VS.BIN:0x800961C4 size=0x8
-RECT D_800961C4 = { 512, 0, 64, 64 };
+RECT gVsFirstRiderImage = {
+512, 0, 64, 64
+};
 
 // DATA: VS.BIN:0x800961CC size=0x8
-RECT D_800961CC = { 512, 64, 64, 64 };
+RECT gVsSecondRiderImage = {
+512, 64, 64, 64
+};
 
 // DATA: VS.BIN:0x800961D4 size=0x8
-RECT D_800961D4 = { 512, 128, 32, 32 };
+RECT gVsFirstRiderDetail = {
+512, 128, 32, 32
+};
 
 // DATA: VS.BIN:0x800961DC size=0x8
-RECT D_800961DC = { 544, 128, 32, 32 };
+RECT gVsSecondRiderDetail = {
+544, 128, 32, 32
+};
 
 // DATA: VS.BIN:0x800961E4 size=0xE
-VsCharacterBanks D_800961E4 = { { 19, 19, 19, 19, 19, 19, 19 } };
+VsCharacterBanks gVsCharacterSoundBanks = {
+{ 19, 19, 19, 19, 19, 19, 19 }
+};
 
 // DATA: VS.BIN:0x800961F4 size=0x20
-VsCourseBanks D_800961F4 = { { 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 27, 27, 27, 64, 63, 62 } };
+VsCourseBanks gVsCourseSoundBanks = {
+{ 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 27, 27, 27, 64, 63, 62 }
+};
 
 // DATA: VS.BIN:0x80096214 size=0x4
 int D_80096214 = 1;
@@ -1229,10 +1171,12 @@ int D_80096214 = 1;
 int D_80096218 = 5;
 
 // DATA: VS.BIN:0x80096278 size=0x9
-char D_80096278[9] = "-'-- ---";
+char gVsHudTimeTemplate[9] = "-'-- ---";
 
 // DATA: VS.BIN:0x80096284 size=0x8
-SVECTOR D_80096284 = { -96, 0, -96, 0 };
+SVECTOR gVsMarkerVertex = {
+-96, 0, -96, 0
+};
 
 // DATA: VS.BIN:0x8009628C size=0x9
 char text_8009628C[] = "TOTAL   ";
@@ -1277,7 +1221,7 @@ char text_8009631C[] = "ALLEYOOP";
 char text_80096328[] = "To Fakie";
 
 // DATA: VS.BIN:0x80096334 size=0x38
-VsScoreLabels D_80096334 = {
+VsScoreLabels gVsScoreLabels = {
     {
         text_8009628C, text_80096298, text_800962A4, text_800962B0, text_800962BC, text_800962C8,
         text_800962D4, text_800962E0, text_800962EC, text_800962F8, text_80096304, text_80096310,
@@ -1286,7 +1230,7 @@ VsScoreLabels D_80096334 = {
 };
 
 // DATA: VS.BIN:0x8009636C size=0x7
-char D_8009636C[7] = "%s=%4d";
+char gVsScoreLineFormat[7] = "%s=%4d";
 
 // DATA: VS.BIN:0x80096374 size=0x2
 char D_80096374[2] = " ";
@@ -1343,22 +1287,26 @@ char text_80096418[] = "BackFlip ";
 char text_80096424[] = "Flip ";
 
 // DATA: VS.BIN:0x8009642C size=0xA
-char D_8009642C[10] = "Fakie to ";
+char gVsFakiePrefix[10] = "Fakie to ";
 
 // DATA: VS.BIN:0x80096438 size=0xA
-char D_80096438[10] = "BackSide ";
+char gVsBacksidePrefix[10] = "BackSide ";
 
 // DATA: VS.BIN:0x80096444 size=0x4
-char D_80096444[4] = "%d ";
+char gVsDegreesFormat[4] = "%d ";
 
 // DATA: VS.BIN:0x80096448 size=0x5
-char D_80096448[5] = " to ";
+char gVsTrickConnector[5] = " to ";
 
 // DATA: VS.BIN:0x8009646C size=0x6
-char D_8009646C[6] = { 37, 52, 100, 127, 32, 0 };
+char gVsCounterFormat[6] = {
+37, 52, 100, 127, 32, 0
+};
 
 // DATA: VS.BIN:0x800967C4 size=0x6
-VsTriggerSamples D_800967C4 = { { 31, 32, 33 } };
+VsTriggerSamples D_800967C4 = {
+{ 31, 32, 33 }
+};
 
 // DATA: VS.BIN:0x80096944 size=0x1E
 VsResponseTable D_80096944 = {
@@ -1389,19 +1337,25 @@ char D_80096AB4[9] = "Yes  No ";
 char D_80096AC0[2] = ">";
 
 // DATA: VS.BIN:0x80096ADC size=0x4
-char D_80096ADC[4] = "pts";
+char gVsPointsSuffix[4] = "pts";
 
 // DATA: VS.BIN:0x80096AE0 size=0xA
-SpriteTexture D_80096AE0 = { 128, 0, 127, 31, 29503, 21 };
+SpriteTexture gVsBannerTexture = {
+128, 0, 127, 31, 29503, 21
+};
 
 // DATA: VS.BIN:0x80096AEC size=0x14
-BackgroundTextures D_80096AEC = { { { 176, 48, 48, 16, 29872, 5 }, { 128, 48, 48, 16, 29872, 5 } } };
+BackgroundTextures gVsBackgroundTextures = {
+{ { 176, 48, 48, 16, 29872, 5 }, { 128, 48, 48, 16, 29872, 5 } }
+};
 
 // DATA: VS.BIN:0x80096B00 size=0x14
-BackgroundTextures D_80096B00 = { { { 0, 112, 39, 23, 29881, 5 }, { 192, 72, 39, 23, 29873, 5 } } };
+BackgroundTextures gVsAlternateBackgroundTextures = {
+{ { 0, 112, 39, 23, 29881, 5 }, { 192, 72, 39, 23, 29873, 5 } }
+};
 
 // DATA: VS.BIN:0x80096B14 size=0x46
-VsPopupTextures D_80096B14 = {
+VsPopupTextures gVsPopupTextures = {
     {
         { 80, 96, 48, 16, 29874, 5 },
         { 128, 16, 64, 16, 29875, 5 },
@@ -1414,7 +1368,7 @@ VsPopupTextures D_80096B14 = {
 };
 
 // DATA: VS.BIN:0x80096B5C size=0x2A
-VsPopupTimings D_80096B5C = {
+VsPopupTimings gVsPopupTimings = {
     {
         { 8, 20, 20 },
         { 12, 20, 20 },
@@ -1427,7 +1381,7 @@ VsPopupTimings D_80096B5C = {
 };
 
 // DATA: VS.BIN:0x80096BA4 size=0x3C
-VsResultTextures D_80096BA4 = {
+VsResultTextures gVsResultMessageTextures = {
     {
         { 128, 32, 127, 31, 29553, 21 },
         { 128, 64, 127, 31, 29561, 21 },
@@ -1439,7 +1393,7 @@ VsResultTextures D_80096BA4 = {
 };
 
 // DATA: VS.BIN:0x80096BE0 size=0x1E
-VsResultVariants D_80096BE0 = {
+VsResultVariants gVsResultVariants = {
     {
         { 0, 144, 32, 32, 29751, 23 },
         { 32, 144, 32, 32, 29752, 23 },
@@ -1448,37 +1402,55 @@ VsResultVariants D_80096BE0 = {
 };
 
 // DATA: VS.BIN:0x80096C00 size=0x8
-VsResultBounce D_80096C00 = { { 0, 4, 6, 8 } };
+VsResultBounce gVsResultBounce = {
+{ 0, 4, 6, 8 }
+};
 
 // DATA: VS.BIN:0x80096C08 size=0xA
-SpriteTexture D_80096C08 = { 128, 128, 127, 16, 29554, 21 };
+SpriteTexture gVsFlagBannerTexture = {
+128, 128, 127, 16, 29554, 21
+};
 
 // DATA: VS.BIN:0x80096C14 size=0x4
-char D_80096C14[4] = "ces";
+char gVsBannerSuffix[4] = "ces";
 
 // DATA: VS.BIN:0x80096C18 size=0x14
-int sound_pitch[5] = { 1486, 2000, 1486, 1486, 1486 };
+const int gVsNoisePitches[5] = {
+1486, 2000, 1486, 1486, 1486
+};
 
 // DATA: VS.BIN:0x80096C2C size=0x14
-int sound_sample[5] = { 4, 5, 6, 37, 35 };
+const int gVsNoiseSampleIndices[5] = {
+4, 5, 6, 37, 35
+};
 
 // DATA: VS.BIN:0x80096C40 size=0x14
-VsSoundTable D_80096C40 = { { 7, 8, 8, 7, 7 } };
+VsSoundTable D_80096C40 = {
+{ 7, 8, 8, 7, 7 }
+};
 
 // DATA: VS.BIN:0x80096C54 size=0x14
-VsSoundTable D_80096C54 = { { 50, 56, 56, 50, 50 } };
+VsSoundTable D_80096C54 = {
+{ 50, 56, 56, 50, 50 }
+};
 
 // DATA: VS.BIN:0x80096C68 size=0x14
-VsSoundTable D_80096C68 = { { 18, 5, 32, 18, 18 } };
+VsSoundTable D_80096C68 = {
+{ 18, 5, 32, 18, 18 }
+};
 
 // DATA: VS.BIN:0x80096C7C size=0x14
-VsSoundTable D_80096C7C = { { 32, 64, 32, 32, 32 } };
+VsSoundTable D_80096C7C = {
+{ 32, 64, 32, 32, 32 }
+};
 
 // DATA: VS.BIN:0x80096C90 size=0x10
-VsSteeringChances D_80096C90 = { { 50, 60, 50, 30, 30, 40, 20, 70 } };
+VsSteeringChances D_80096C90 = {
+{ 50, 60, 50, 30, 30, 40, 20, 70 }
+};
 
 // DATA: VS.BIN:0x80096CA0 size=0x30
-BpQuadTemplate D_80096CA0 = {
+BpQuadTemplate gVsQuadVertices = {
     {
         {
             { 9953, -10731, -2540 },
@@ -1496,7 +1468,7 @@ BpQuadTemplate D_80096CA0 = {
 };
 
 // DATA: VS.BIN:0x80096CD0 size=0x30
-BpQuadTemplate D_80096CD0 = {
+BpQuadTemplate gVsQuadNormals = {
     {
         { { -14, 114, -229 }, { -7, 108, -232 }, { -4, 76, -244 }, { 0, 73, -245 } },
         { { -4, 76, -244 }, { 0, 73, -245 }, { -1, 42, -252 }, { -1, 43, -252 } }
@@ -1504,40 +1476,60 @@ BpQuadTemplate D_80096CD0 = {
 };
 
 // DATA: VS.BIN:0x80097100 size=0x10
-VsGaugeRects D_80097100 = { { { -6, -49, 12, 135 }, { -146, -6, 135, 12 } } };
+VsGaugeRects D_80097100 = {
+{ { -6, -49, 12, 135 }, { -146, -6, 135, 12 } }
+};
 
 // DATA: VS.BIN:0x80097110 size=0xA
-SpriteTexture D_80097110 = { 176, 192, 80, 24, 29683, 23 };
+SpriteTexture gVsEventMenuTexture = {
+176, 192, 80, 24, 29683, 23
+};
 
 // DATA: VS.BIN:0x8009711C size=0x8
-RECT D_8009711C = { 320, 256, 8, 12 };
+RECT gVsEventMenuFont = {
+320, 256, 8, 12
+};
 
 // DATA: VS.BIN:0x80097124 size=0x4
-CVECTOR D_80097124 = { 128, 128, 128, 32 };
+CVECTOR gVsEventMenuColor = {
+128, 128, 128, 32
+};
 
 // DATA: VS.BIN:0x80097128 size=0x8
-BpRecordColors D_80097128 = { { { 0, 64, 128, 0 }, { 64, 64, 64, 0 } } };
+BpRecordColors D_80097128 = {
+{ { 0, 64, 128, 0 }, { 64, 64, 64, 0 } }
+};
 
 // DATA: VS.BIN:0x80097130 size=0x14
-BackgroundTextures D_80097130 = { { { 192, 112, 64, 16, 29684, 23 }, { 80, 208, 96, 16, 29685, 23 } } };
+BackgroundTextures D_80097130 = {
+{ { 192, 112, 64, 16, 29684, 23 }, { 80, 208, 96, 16, 29685, 23 } }
+};
 
 // DATA: VS.BIN:0x80097144 size=0x3
 unsigned char D_80097144[3] = "S1";
 
 // DATA: VS.BIN:0x80097148 size=0x8
-BpRecordColors D_80097148 = { { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } } };
+BpRecordColors D_80097148 = {
+{ { 64, 128, 0, 0 }, { 64, 64, 64, 0 } }
+};
 
 // DATA: VS.BIN:0x80097150 size=0x14
-BackgroundTextures D_80097150 = { { { 192, 128, 64, 16, 29684, 23 }, { 0, 192, 96, 16, 29685, 23 } } };
+BackgroundTextures D_80097150 = {
+{ { 192, 128, 64, 16, 29684, 23 }, { 0, 192, 96, 16, 29685, 23 } }
+};
 
 // DATA: VS.BIN:0x80097164 size=0x4
-CVECTOR D_80097164 = { 96, 48, 0, 0 };
+CVECTOR D_80097164 = {
+96, 48, 0, 0
+};
 
 // DATA: VS.BIN:0x80097168 size=0xA
-SpriteTexture D_80097168 = { 192, 144, 64, 16, 29684, 23 };
+SpriteTexture D_80097168 = {
+192, 144, 64, 16, 29684, 23
+};
 
 // DATA: VS.BIN:0x80097174 size=0x1E
-VsResultVariants D_80097174 = {
+VsResultVariants gVsRecordLabels = {
     {
         { 208, 80, 24, 16, 29686, 55 },
         { 232, 80, 24, 16, 29686, 55 },
@@ -1546,7 +1538,7 @@ VsResultVariants D_80097174 = {
 };
 
 // DATA: VS.BIN:0x80097194 size=0x1C
-VsStatusIcons D_80097194 = {
+VsStatusIcons gVsStatusIcons = {
     {
         { 208, 48, 29691 },
         { 192, 48, 29690 },
@@ -1559,10 +1551,12 @@ VsStatusIcons D_80097194 = {
 };
 
 // DATA: VS.BIN:0x800971B0 size=0xE
-VsStatusPages D_800971B0 = { { 23, 23, 23, 23, 23, 23, 23 } };
+VsStatusPages gVsStatusPages = {
+{ 23, 23, 23, 23, 23, 23, 23 }
+};
 
 // DATA: VS.BIN:0x800971C0 size=0x78
-VsRankingTextures D_800971C0 = {
+VsRankingTextures gVsRankingTextures = {
     {
         { 0, 48, 96, 24, 29682, 23 },
         { 96, 48, 96, 24, 29682, 23 },
@@ -1580,10 +1574,14 @@ VsRankingTextures D_800971C0 = {
 };
 
 // DATA: VS.BIN:0x80097238 size=0xA
-SpriteTexture D_80097238 = { 216, 96, 24, 16, 29750, 23 };
+SpriteTexture gVsNumberTexture = {
+216, 96, 24, 16, 29750, 23
+};
 
 // DATA: VS.BIN:0x80097244 size=0x8
-VsMarkerTextures D_80097244 = { { { 240, 64, 29629 }, { 192, 80, 29630 } } };
+VsMarkerTextures gVsMarkerTextures = {
+{ { 240, 64, 29629 }, { 192, 80, 29630 } }
+};
 
 // DATA: VS.BIN:0x8009724C size=0x12
 char D_8009724C[18] = "\\ETC\\NENTRY.NEP;1";
@@ -1592,19 +1590,27 @@ char D_8009724C[18] = "\\ETC\\NENTRY.NEP;1";
 char D_80097260[17] = "\\ETC\\SPBRD.TMD;1";
 
 // DATA: VS.BIN:0x80097274 size=0xA
-SpriteTexture D_80097274 = { 176, 192, 80, 24, 29683, 23 };
+SpriteTexture D_80097274 = {
+176, 192, 80, 24, 29683, 23
+};
 
 // DATA: VS.BIN:0x80097280 size=0x8
-RECT D_80097280 = { 320, 256, 8, 12 };
+RECT D_80097280 = {
+320, 256, 8, 12
+};
 
 // DATA: VS.BIN:0x80097288 size=0x4
-CVECTOR D_80097288 = { 128, 128, 128, 32 };
+CVECTOR D_80097288 = {
+128, 128, 128, 32
+};
 
 // DATA: VS.BIN:0x8009728C size=0x20
-BpResultMenuChoices D_8009728C = { { { 0 }, { 2, 1 }, { 3, 2 }, { 3, 3 } } };
+BpResultMenuChoices D_8009728C = {
+{ { 0 }, { 2, 1 }, { 3, 2 }, { 3, 3 } }
+};
 
 // DATA: VS.BIN:0x800972AC size=0x5A
-BpResultTextures D_800972AC = {
+BpResultTextures gVsResultTextures = {
     {
         { 196, 232, 56, 24, 29621, 21 },
         { 64, 212, 56, 40, 29624, 22 },
@@ -1619,10 +1625,14 @@ BpResultTextures D_800972AC = {
 };
 
 // DATA: VS.BIN:0x80097308 size=0x28
-BpResultPositions D_80097308 = { { { 60, 24 }, { 80, 52 }, { 40, 96 }, { 40, 128 }, { 40, 160 } } };
+BpResultPositions gVsResultPositions = {
+{ { 60, 24 }, { 80, 52 }, { 40, 96 }, { 40, 128 }, { 40, 160 } }
+};
 
 // DATA: VS.BIN:0x80097330 size=0x10
-BpMenuResults D_80097330 = { { 0, -1, 1, 2 } };
+BpMenuResults gVsCourseMenuResults = {
+{ 0, -1, 1, 2 }
+};
 
 // DATA: VS.BIN:0x80097340 size=0x28
 DisplayTextureSet4 D_80097340 = {
@@ -1672,13 +1682,17 @@ DisplayTextureSet4 D_800973FC = {
 };
 
 // DATA: VS.BIN:0x80097424 size=0x10
-BpScoreHeadingPositions D_80097424 = { { { 102, 64 }, { 158, 64 } } };
+BpScoreHeadingPositions D_80097424 = {
+{ { 102, 64 }, { 158, 64 } }
+};
 
 // DATA: VS.BIN:0x80097434 size=0xA
-SpriteTexture D_80097434 = { 128, 64, 127, 31, 29561, 21 };
+SpriteTexture gVsTransitionTexture = {
+128, 64, 127, 31, 29561, 21
+};
 
 // DATA: VS.BIN:0x80097440 size=0x1E
-BpMenuTextures D_80097440 = {
+BpMenuTextures gVsTransitionTiles = {
     {
         { 196, 232, 56, 24, 29621, 21 },
         { 104, 224, 56, 24, 29622, 23 },
@@ -1697,19 +1711,25 @@ DisplayTextureSet4 D_80097460 = {
 };
 
 // DATA: VS.BIN:0x80097488 size=0xA
-SpriteTexture D_80097488 = { 0, 224, 104, 24, 29566, 23 };
+SpriteTexture D_80097488 = {
+0, 224, 104, 24, 29566, 23
+};
 
 // DATA: VS.BIN:0x80097494 size=0x12
-BpResultBarLimits D_80097494 = { { { 4, 10, 10 }, { 7, 6, 5 }, { 9, 3, 2 } } };
+BpResultBarLimits D_80097494 = {
+{ { 4, 10, 10 }, { 7, 6, 5 }, { 9, 3, 2 } }
+};
 
 // DATA: VS.BIN:0x800974A8 size=0x14
-BpBarHeights D_800974A8 = { { 15, 16, 17, 18, 20, 22, 26, 30, 36, 42 } };
+BpBarHeights D_800974A8 = {
+{ 15, 16, 17, 18, 20, 22, 26, 30, 36, 42 }
+};
 
 // DATA: VS.BIN:0x800975C0 size=0x4
-int D_800975C0 = 1;
+int gVsObjectDepthShift = 1;
 
 // DATA: VS.BIN:0x800975C4 size=0x4
-int D_800975C4 = 0;
+int gVsScratchOffset = 0;
 
 // DATA: VS.BIN:0x800975C8 size=0x3C0
 BpMenuEntry D_800975C8[160] = {
@@ -1876,11 +1896,11 @@ BpMenuEntry D_800975C8[160] = {
 };
 
 // DATA: VS.BIN:0x80097988 size=0x40
-// REUSE: BP.BIN:0x80097940
+// REUSE: BP.BIN:0x80097940 as gVsMenuRanges
 
 // DATA: VS.BIN:0x800979C8 size=0x80
-RaceCourseColors race_course_colors[16] = {
-    { { 255, 255, 255, 0 }, { 33, 85, 181, 0 } },
+RaceCourseColors gVsCourseColors[16] = {
+{ { 255, 255, 255, 0 }, { 33, 85, 181, 0 } },
     { { 31, 20, 49, 0 }, { 41, 33, 49, 0 } },
     { { 255, 255, 255, 0 }, { 135, 170, 195, 0 } },
     { { 255, 255, 255, 0 }, { 42, 89, 176, 0 } },
@@ -1899,46 +1919,54 @@ RaceCourseColors race_course_colors[16] = {
 };
 
 // DATA: VS.BIN:0x80097A48 size=0x40
-// REUSE: BP.BIN:0x80097A00
+// REUSE: BP.BIN:0x80097A00 as gVsPlayerSetupModes
 
 // DATA: VS.BIN:0x80097A88 size=0x4
-unsigned int D_80097A88 = 0;
+unsigned int gVsRunAccumulator = 0;
 
 // DATA: VS.BIN:0x80097A8C size=0x28
-int course_target_times[10] = { 115000, 120000, 113000, 134000, 71000, 150000, 128000, 115000, 126000, 65000 };
+int gVsCourseTargetTimes[10] = {
+115000, 120000, 113000, 134000, 71000, 150000, 128000, 115000, 126000, 65000
+};
 
 // DATA: VS.BIN:0x80097AB4 size=0x30
-// REUSE: BP.BIN:0x80097A6C
+// REUSE: BP.BIN:0x80097A6C as gVsPrimaryCoordinateIndices
 
 // DATA: VS.BIN:0x80097AE4 size=0x1C
-// REUSE: BP.BIN:0x80097A9C
+// REUSE: BP.BIN:0x80097A9C as gVsAlternateCoordinateIndices
 
 // DATA: VS.BIN:0x80097B00 size=0x80
-// REUSE: BP.BIN:0x80097AB8
+// REUSE: BP.BIN:0x80097AB8 as gVsRiderProfiles
 
 // DATA: VS.BIN:0x80097B80 size=0x4
-int D_80097B80 = 0;
+int gVsCourseModelInitialized = 0;
 
 // DATA: VS.BIN:0x80097B84 size=0x65
-// REUSE: BP.BIN:0x80097B3C
+// REUSE: BP.BIN:0x80097B3C as gVsAnimationIndices
 
 // DATA: VS.BIN:0x80097BEC size=0x4
-int D_80097BEC = 0;
+int gVsCourseEffectIndex = 0;
 
 // DATA: VS.BIN:0x80097BF0 size=0x4
-int D_80097BF0 = 0;
+int gVsRiderCourseIndex = 0;
 
 // DATA: VS.BIN:0x80097BF4 size=0x34
-int D_80097BF4[13] = { 50, 100, 100, 100, 80, 100, 80, 130, 140, 150, 135, 130, 125 };
+int gVsTrickScoreTable[13] = {
+50, 100, 100, 100, 80, 100, 80, 130, 140, 150, 135, 130, 125
+};
 
 // DATA: VS.BIN:0x80097C28 size=0x20
-unsigned short D_80097C28[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 25 };
+unsigned short gVsHeightBonuses[16] = {
+0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 25
+};
 
 // DATA: VS.BIN:0x80097C48 size=0x10
-unsigned short D_80097C48[8] = { 150, 100, 80, 40, 30, 20, 10, 0 };
+unsigned short gVsHeadingBonuses[8] = {
+150, 100, 80, 40, 30, 20, 10, 0
+};
 
 // DATA: VS.BIN:0x80097C58 size=0x18
-// REUSE: BP.BIN:0x80097C10
+// REUSE: BP.BIN:0x80097C10 as gVsMoveAliases
 
 // DATA: VS.BIN:0x80097C70 size=0x6C
 RaceMovePair move_values[27] = {
@@ -1972,34 +2000,38 @@ RaceMovePair move_values[27] = {
 };
 
 // DATA: VS.BIN:0x80097CDC size=0x6
-short D_80097CDC[3] = { 15, 16, 17 };
+short D_80097CDC[3] = {
+15, 16, 17
+};
 
 // DATA: VS.BIN:0x80097CE4 size=0x8C
-// REUSE: BP.BIN:0x80097C9C
+// REUSE: BP.BIN:0x80097C9C as gVsRiderTuning
 
 // DATA: VS.BIN:0x80097D70 size=0x4
-int D_80097D70 = 0;
+int gVsHudIconVisible = 0;
 
 // DATA: VS.BIN:0x80097D74 size=0x4
-int D_80097D74 = 10;
+int gVsHudIconTimer = 10;
 
 // DATA: VS.BIN:0x80097D78 size=0x34
-char *D_80097D78[13] = {
+char *gVsTrickNames[13] = {
     text_800963FC, text_800963F4, text_800963E8, text_800963DC, text_800963D0, text_800963C4,
     text_800963BC, text_800963B4, text_800963A4, text_8009639C, text_80096390, text_80096384,
     text_80096378
 };
 
 // DATA: VS.BIN:0x80097DAC size=0x18
-char *D_80097DAC[6] = {
+char *gVsTrickSuffixes[6] = {
     text_80096424, text_80096418, text_80096410, text_80096410, text_80096404, text_80096404
 };
 
 // DATA: VS.BIN:0x80097DC8 size=0x28
-BpCoursePoint D_80097DC8[2] = { { 54, { 89060, 0, -172740, 0 } }, { 59, { 108806, 0, -154820, 0 } } };
+BpCoursePoint gVsCoursePointsA[2] = {
+{ 54, { 89060, 0, -172740, 0 } }, { 59, { 108806, 0, -154820, 0 } }
+};
 
 // DATA: VS.BIN:0x80097DF0 size=0x64
-BpCoursePoint D_80097DF0[5] = {
+BpCoursePoint gVsCoursePointsB[5] = {
     { 57, { 5740, 0, -204160, 0 } },
     { 60, { -3680, 0, -211020, 0 } },
     { 61, { -8480, 0, -212460, 0 } },
@@ -2008,7 +2040,7 @@ BpCoursePoint D_80097DF0[5] = {
 };
 
 // DATA: VS.BIN:0x80097E54 size=0x78
-BpCoursePoint D_80097E54[6] = {
+BpCoursePoint gVsCoursePointsC[6] = {
     { 123, { -20120, 0, -390820, 0 } },
     { 125, { -14760, 0, -384320, 0 } },
     { 126, { -9300, 0, -382980, 0 } },
@@ -2018,14 +2050,14 @@ BpCoursePoint D_80097E54[6] = {
 };
 
 // DATA: VS.BIN:0x80097ECC size=0x3C
-BpCoursePoint D_80097ECC[3] = {
+BpCoursePoint gVsCoursePointsD[3] = {
     { 102, { 31840, 0, -134260, 0 } },
     { 103, { 33060, 0, -139500, 0 } },
     { 104, { 37980, 0, -141500, 0 } }
 };
 
 // DATA: VS.BIN:0x80097F08 size=0x50
-BpCoursePoint D_80097F08[4] = {
+BpCoursePoint gVsCoursePointsE[4] = {
     { 51, { -83740, 0, -86300, 0 } },
     { 52, { -88800, 0, -91160, 0 } },
     { 53, { -91020, 0, -94080, 0 } },
@@ -2033,10 +2065,12 @@ BpCoursePoint D_80097F08[4] = {
 };
 
 // DATA: VS.BIN:0x80097F58 size=0x28
-BpCoursePoint D_80097F58[2] = { { 129, { -140660, 0, -223940, 0 } }, { 138, { -140660, 0, -248640, 0 } } };
+BpCoursePoint gVsCoursePointsF[2] = {
+{ 129, { -140660, 0, -223940, 0 } }, { 138, { -140660, 0, -248640, 0 } }
+};
 
 // DATA: VS.BIN:0x80097F80 size=0x78
-VsCourseRecord D_80097F80[10][2] = {
+VsCourseRecord gVsCourseStatusTable[10][2] = {
     { { -1, -1, 0 }, { -1, -1, 0 } },
     { { 50, -1, -1 }, { -1, -1, 0 } },
     { { 50, -1, -1 }, { -1, -1, 0 } },
@@ -2050,16 +2084,16 @@ VsCourseRecord D_80097F80[10][2] = {
 };
 
 // DATA: VS.BIN:0x80097FF8 size=0x2
-short D_80097FF8 = -1;
+short gVsOverlayPanelEnabled = -1;
 
 // DATA: VS.BIN:0x80097FFC size=0x4
 int D_80097FFC = 0;
 
 // DATA: VS.BIN:0x80098000 size=0x1B30
-// REUSE: BP.BIN:0x80097FC0
+// REUSE: BP.BIN:0x80097FC0 as gVsCourseStartTables
 
 // DATA: VS.BIN:0x80099B30 size=0xC0
-int D_80099B30[16][3] = {
+int gVsCourseValueTables[16][3] = {
     { 65000, 35000, 75000 },
     { 50000, 50000, 85000 },
     { 70000, 61000, 47000 },
@@ -2079,64 +2113,119 @@ int D_80099B30[16][3] = {
 };
 
 // DATA: VS.BIN:0x80099BF0 size=0x16
-short D_80099BF0[11] = { 1, -6, -2, 2, 4, 2, -1, -2, 0, 1, 0 };
+short gVsBannerSpacing[11] = {
+1, -6, -2, 2, 4, 2, -1, -2, 0, 1, 0
+};
 
 // DATA: VS.BIN:0x80099C08 size=0x4
-int D_80099C08 = 0;
+int gVsPopupPhase = 0;
 
 // DATA: VS.BIN:0x80099C0C size=0x4
-int D_80099C0C = 0;
+int gVsPopupScore = 0;
 
 // DATA: VS.BIN:0x80099C10 size=0x50
-// REUSE: BP.BIN:0x80099BD0
+// REUSE: BP.BIN:0x80099BD0 as gVsCourseProgressLimits
 
 // DATA: VS.BIN:0x80099C60 size=0x4
-int D_80099C60 = -1;
+int gVsFadeInDuration = -1;
 
 // DATA: VS.BIN:0x80099C64 size=0x4
-int D_80099C64 = -1;
+int gVsFadeOutDuration = -1;
 
 // DATA: VS.BIN:0x80099C68 size=0x2
-short D_80099C68 = 0;
+short gVsFadeTargetVolume = 0;
 
 // DATA: VS.BIN:0x80099C6C size=0x3C
-// REUSE: BP.BIN:0x80099C2C
+// REUSE: BP.BIN:0x80099C2C as gVsPathLayouts
 
 // DATA: VS.BIN:0x80099CA8 size=0x2
-short D_80099CA8 = 0;
+short gVsCourseScrollTimer = 0;
 
 // DATA: VS.BIN:0x80099CAC size=0x2
-short D_80099CAC = 0;
+short gVsLowerScrollTimer = 0;
 
 // DATA: VS.BIN:0x80099CB0 size=0x38F4
-// REUSE: BP.BIN:0x80099C70
+// REUSE: BP.BIN:0x80099C70 as gVsCourseCameraRecords
 
 // DATA: VS.BIN:0x8009D5A4 size=0x80
-// REUSE: BP.BIN:0x8009D564
+// REUSE: BP.BIN:0x8009D564 as gVsCameraRecordLists
 
 // DATA: VS.BIN:0x8009D624 size=0x2
-short D_8009D624 = 0;
+short gVsCameraInitCount = 0;
 
-// DATA: VS.BIN:0x8009D628 size=0x20
-// REUSE: BP.BIN:0x8009D628
+// DATA: VS.BIN:0x8009D628 size=0x2
+unsigned short gVsUpMask = 0x1000;
+
+// DATA: VS.BIN:0x8009D62A size=0x2
+unsigned short gVsDownMask = 0x4000;
+
+// DATA: VS.BIN:0x8009D62C size=0x2
+unsigned short gVsLeftMask = 0x8000;
+
+// DATA: VS.BIN:0x8009D62E size=0x2
+unsigned short gVsRightMask = 0x2000;
+
+// DATA: VS.BIN:0x8009D630 size=0x2
+unsigned short gVsTriangleMask = 0x0010;
+
+// DATA: VS.BIN:0x8009D632 size=0x2
+unsigned short gVsCrossMask = 0x0040;
+
+// DATA: VS.BIN:0x8009D634 size=0x2
+unsigned short gVsSquareMask = 0x0080;
+
+// DATA: VS.BIN:0x8009D636 size=0x2
+unsigned short gVsCircleMask = 0x0020;
+
+// DATA: VS.BIN:0x8009D638 size=0x2
+unsigned short gVsBit9Mask = 0x0200;
+
+// DATA: VS.BIN:0x8009D63A size=0x2
+unsigned short gVsBit10Mask = 0x0400;
+
+// DATA: VS.BIN:0x8009D63C size=0x2
+unsigned short gVsSelectMask = 0x0100;
+
+// DATA: VS.BIN:0x8009D63E size=0x2
+unsigned short gVsR1Mask = 0x0008;
+
+// DATA: VS.BIN:0x8009D640 size=0x2
+unsigned short gVsR2Mask = 0x0002;
+
+// DATA: VS.BIN:0x8009D642 size=0x2
+unsigned short gVsL1Mask = 0x0004;
+
+// DATA: VS.BIN:0x8009D644 size=0x2
+unsigned short gVsL2Mask = 0x0001;
+
+// DATA: VS.BIN:0x8009D646 size=0x2
+unsigned short gVsStartMask = 0x0800;
 
 // DATA: VS.BIN:0x8009D648 size=0x8
-SVECTOR D_8009D648 = { 0 };
+SVECTOR gVsScreenScale = {
+0
+};
 
 // DATA: VS.BIN:0x8009D650 size=0x8
-SVECTOR D_8009D650 = { 0 };
+SVECTOR D_8009D650 = {
+0
+};
 
 // DATA: VS.BIN:0x8009D658 size=0x8
-long rider_scale[2] = { 0 };
+long gVsObjectScales[2] = {
+0
+};
 
 // DATA: VS.BIN:0x8009D660 size=0x4
-int D_8009D660 = 0;
+int gVsResourceState = 0;
 
 // DATA: VS.BIN:0x8009D664 size=0x4
-int D_8009D664 = 0;
+int gVsResourceCounter = 0;
 
 // DATA: VS.BIN:0x8009D668 size=0x28
-GsOT D_8009D668[2] = { 0 };
+GsOT gVsSharedOrderingTables[2] = {
+0
+};
 
 // DATA: VS.BIN:0x8009D690 size=0x4
 GsOT_TAG *D_8009D690 = 0;
@@ -2145,16 +2234,16 @@ GsOT_TAG *D_8009D690 = 0;
 GsOT_TAG *D_8009D694 = 0;
 
 // DATA: VS.BIN:0x8009D698 size=0x2
-short D_8009D698 = 0;
+short gVsSharedViewX = 0;
 
 // DATA: VS.BIN:0x8009D69C size=0x2
-short D_8009D69C = 0;
+short gVsSharedClipX = 0;
 
 // DATA: VS.BIN:0x8009D6A0 size=0x2
-short D_8009D6A0 = 0;
+short gVsSharedClipWidth = 0;
 
 // DATA: VS.BIN:0x8009D6A4 size=0x4
-int D_8009D6A4 = 0;
+int gVsRunHudValue = 0;
 
 // DATA: VS.BIN:0x8009D6A8 size=0x4
 int D_8009D6A8 = 0;
@@ -2163,61 +2252,71 @@ int D_8009D6A8 = 0;
 int D_8009D6AC = 0;
 
 // DATA: VS.BIN:0x8009D6B0 size=0x4
-int D_8009D6B0 = 0;
+int gVsHudAlternatingFrame = 0;
 
 // DATA: VS.BIN:0x8009D6B4 size=0x4
-int D_8009D6B4 = 0;
+int gVsGameplayMode = 0;
 
 // DATA: VS.BIN:0x8009D6B8 size=0x4
 int D_8009D6B8 = 0;
 
 // DATA: VS.BIN:0x8009D6BC size=0x4
-int D_8009D6BC = 0;
+int gVsRunTimer = 0;
 
 // DATA: VS.BIN:0x8009D6C0 size=0x4
-int D_8009D6C0 = 0;
+int gVsRunVSyncInterval = 0;
 
 // DATA: VS.BIN:0x8009D6C4 size=0x8
-void *D_8009D6C4[2] = { 0 };
+void *gVsPlayerBuffers[2] = {
+0
+};
 
 // DATA: VS.BIN:0x8009D6CC size=0x4
 short *D_8009D6CC = 0;
 
 // DATA: VS.BIN:0x8009D6D0 size=0x4A20
-BpRider vs_riders[4] = { 0 };
+BpRider gVsRiders[4] = {
+0
+};
 
 // DATA: VS.BIN:0x800A20F0 size=0x50
-GsOT D_800A20F0[2][2] = { 0 };
+GsOT gVsOrderingTables[2][2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2140 size=0x10
-VsAllocationPair D_800A2140[2] = { 0 };
+VsAllocationPair gVsAllocationPairs[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2150 size=0x2
-short D_800A2150 = 0;
+short gVsFirstViewX = 0;
 
 // DATA: VS.BIN:0x800A2154 size=0x2
-short D_800A2154 = 0;
+short gVsSecondViewX = 0;
 
 // DATA: VS.BIN:0x800A2158 size=0x2
-short D_800A2158 = 0;
+short gVsFirstClipX = 0;
 
 // DATA: VS.BIN:0x800A215C size=0x2
-short D_800A215C = 0;
+short gVsViewWidth = 0;
 
 // DATA: VS.BIN:0x800A2160 size=0x2
-short D_800A2160 = 0;
+short gVsSecondClipX = 0;
 
 // DATA: VS.BIN:0x800A2164 size=0x2
-short D_800A2164 = 0;
+short gVsSecondClipWidth = 0;
 
 // DATA: VS.BIN:0x800A2168 size=0x8
-PACKET *D_800A2168[2] = { 0 };
+PACKET *gVsPacketBuffers[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2170 size=0x4
-int D_800A2170 = 0;
+int gVsSceneDrawCount = 0;
 
 // DATA: VS.BIN:0x800A2174 size=0x4
-int *D_800A2174 = 0;
+int *gVsRunWorkspace = 0;
 
 // DATA: VS.BIN:0x800A2178 size=0x2
 short D_800A2178 = 0;
@@ -2229,274 +2328,350 @@ BpMenuEntry *D_800A217C = 0;
 int D_800A2180 = 0;
 
 // DATA: VS.BIN:0x800A2184 size=0x2
-short D_800A2184 = 0;
+short gVsCourseColorIndex = 0;
 
 // DATA: VS.BIN:0x800A2188 size=0x10
-TILE D_800A2188 = { 0 };
+TILE gVsAdditiveFadeTile = {
+0
+};
 
 // DATA: VS.BIN:0x800A2198 size=0x10
-TILE D_800A2198 = { 0 };
+TILE gVsSubtractiveFadeTile = {
+0
+};
 
 // DATA: VS.BIN:0x800A21A8 size=0xC
-DR_MODE D_800A21A8 = { 0 };
+DR_MODE gVsAdditiveDrawMode = {
+0
+};
 
 // DATA: VS.BIN:0x800A21B4 size=0xC
-DR_MODE D_800A21B4 = { 0 };
+DR_MODE gVsSubtractiveDrawMode = {
+0
+};
 
 // DATA: VS.BIN:0x800A21C0 size=0x4
-int D_800A21C0 = 0;
+int gVsPlayerViewFlags = 0;
 
 // DATA: VS.BIN:0x800A21C4 size=0x14
-int slots_A21C4[5] = { 0 };
+int gVsCheckpointTimes[5] = {
+0
+};
 
 // DATA: VS.BIN:0x800A21D8 size=0x4
-int D_800A21D8 = 0;
+int gVsHighlightedSceneIndex = 0;
 
 // DATA: VS.BIN:0x800A21E0 size=0x4
-VsSetupStream **D_800A21E0 = 0;
+VsSetupStream **gVsPrimarySetupStreams = 0;
 
 // DATA: VS.BIN:0x800A21E4 size=0x4
-VsSetupStream **D_800A21E4 = 0;
+VsSetupStream **gVsAlternateSetupStreams = 0;
 
 // DATA: VS.BIN:0x800A21E8 size=0x4
 BpModelResources *D_800A21E8 = 0;
 
 // DATA: VS.BIN:0x800A21EC size=0x4
-VsAllocationCounts *D_800A21EC = 0;
+VsAllocationCounts *gVsAllocationCounts = 0;
 
 // DATA: VS.BIN:0x800A21F0 size=0x4
-VsAllocationEntries *D_800A21F0 = 0;
+VsAllocationEntries *gVsAllocationEntries = 0;
 
 // DATA: VS.BIN:0x800A21F4 size=0x4
 VsDonorGeometryHeader *D_800A21F4 = 0;
 
 // DATA: VS.BIN:0x800A21F8 size=0x4
-VsSnapshot *D_800A21F8 = 0;
+VsSnapshot *gVsFirstSnapshotSource = 0;
 
 // DATA: VS.BIN:0x800A21FC size=0x4
 VsDonorResourceArchive *D_800A21FC = 0;
 
 // DATA: VS.BIN:0x800A2200 size=0x4
-VsSnapshot *D_800A2200 = 0;
+VsSnapshot *gVsSecondSnapshotSource = 0;
 
 // DATA: VS.BIN:0x800A2204 size=0x4
-VsSnapshot *D_800A2204 = 0;
+VsSnapshot *gVsFirstSnapshot = 0;
 
 // DATA: VS.BIN:0x800A2208 size=0x4
-VsSnapshot *D_800A2208 = 0;
+VsSnapshot *gVsSecondSnapshot = 0;
 
 // DATA: VS.BIN:0x800A220C size=0x4
 unsigned long *D_800A220C = 0;
 
 // DATA: VS.BIN:0x800A2210 size=0x10
-GsDOBJ2 D_800A2210 = { 0 };
+GsDOBJ2 D_800A2210 = {
+0
+};
 
 // DATA: VS.BIN:0x800A2220 size=0x50
-GsCOORDINATE2 D_800A2220 = { 0 };
+GsCOORDINATE2 D_800A2220 = {
+0
+};
 
 // DATA: VS.BIN:0x800A2270 size=0x4
-void *D_800A2270 = 0;
+void *gVsCourseEffectModel = 0;
 
 // DATA: VS.BIN:0x800A2274 size=0x4
 int D_800A2274 = 0;
 
 // DATA: VS.BIN:0x800A2278 size=0x28
-POLY_FT4 D_800A2278 = { 0 };
+POLY_FT4 gVsHudPolygon = {
+0
+};
 
 // DATA: VS.BIN:0x800A22A0 size=0x9
-char D_800A22A0[9] = { 0 };
+char gVsHudTimeText[9] = {
+0
+};
 
 // DATA: VS.BIN:0x800A22B0 size=0x4
-int D_800A22B0 = 0;
+int gVsHudPolygonState = 0;
 
 // DATA: VS.BIN:0x800A22B8 size=0x4
-int D_800A22B8 = 0;
+int gVsCoursePointTolerance = 0;
 
 // DATA: VS.BIN:0x800A22BC size=0x4
-int D_800A22BC = 0;
+int gVsCoursePointListCount = 0;
 
 // DATA: VS.BIN:0x800A22C0 size=0x8
-BpCoursePoint *D_800A22C0[2] = { 0 };
+BpCoursePoint *gVsCoursePointLists[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A22C8 size=0x8
-int D_800A22C8[2] = { 0 };
+int gVsCoursePointCounts[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A22D0 size=0x4
-unsigned char *D_800A22D0 = 0;
+unsigned char *gVsCourseVertices = 0;
 
 // DATA: VS.BIN:0x800A22D4 size=0x4
-unsigned char *D_800A22D4 = 0;
+unsigned char *gVsCourseEdges = 0;
 
 // DATA: VS.BIN:0x800A22D8 size=0x2
-unsigned short D_800A22D8 = 0;
+unsigned short gVsCourseVertexCount = 0;
 
 // DATA: VS.BIN:0x800A22DC size=0x2
-unsigned short D_800A22DC = 0;
+unsigned short gVsCourseEdgeCount = 0;
 
 // DATA: VS.BIN:0x800A22E0 size=0x4
-int D_800A22E0 = 0;
+int gVsCollisionCooldown = 0;
 
 // DATA: VS.BIN:0x800A22E4 size=0x4
-int D_800A22E4 = 0;
+int gVsCollisionState = 0;
 
 // DATA: VS.BIN:0x800A22E8 size=0x4
-int D_800A22E8 = 0;
+int gVsLastCollisionIndex = 0;
 
 // DATA: VS.BIN:0x800A22EC size=0x4
-int D_800A22EC = 0;
+int gVsCollisionFlags = 0;
 
 // DATA: VS.BIN:0x800A22F0 size=0x4
-VsCourseRecord *D_800A22F0 = 0;
+VsCourseRecord *gVsCourseStatus = 0;
 
 // DATA: VS.BIN:0x800A22F4 size=0x4
-int D_800A22F4 = 0;
+int gVsCollisionCacheCount = 0;
 
 // DATA: VS.BIN:0x800A22F8 size=0x100
-int D_800A22F8[64] = { 0 };
+int gVsCollisionCache[64] = {
+0
+};
 
 // DATA: VS.BIN:0x800A23F8 size=0x4
-int D_800A23F8 = 0;
+int gVsTransitionCounter = 0;
 
 // DATA: VS.BIN:0x800A2400 size=0x8
-BpCourseStartSelection D_800A2400 = { 0, 135360 };
+BpCourseStartSelection gVsCourseStartSelection = {
+0, 135360
+};
 
 // DATA: VS.BIN:0x800A2408 size=0x4
-unsigned int D_800A2408 = 0;
+unsigned int gVsControllerState = 0;
 
 // DATA: VS.BIN:0x800A240C size=0x48
-RacePadState race_pad_state[2] = { 0 };
+RacePadState gVsControllerBuffers[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2458 size=0x4
-SPRT *D_800A2458 = 0;
+SPRT *gVsHudSprites = 0;
 
 // DATA: VS.BIN:0x800A245C size=0x4
-DR_MODE *D_800A245C = 0;
+DR_MODE *gVsHudDrawModes = 0;
 
 // DATA: VS.BIN:0x800A2460 size=0x4
-SPRT *D_800A2460 = 0;
+SPRT *gVsDigitSprites = 0;
 
 // DATA: VS.BIN:0x800A2464 size=0x4
-DR_MODE *D_800A2464 = 0;
+DR_MODE *gVsDigitDrawModes = 0;
 
 // DATA: VS.BIN:0x800A2468 size=0x4
-DVECTOR *D_800A2468 = 0;
+DVECTOR *gVsDigitSizes = 0;
 
 // DATA: VS.BIN:0x800A246C size=0x34
-POLY_GT4 D_800A246C = { 0 };
+POLY_GT4 gVsGaugeQuad = {
+0
+};
 
 // DATA: VS.BIN:0x800A24A0 size=0x4
-SVECTOR *D_800A24A0 = 0;
+SVECTOR *gVsSkyVertices = 0;
 
 // DATA: VS.BIN:0x800A24A4 size=0x1
-unsigned char D_800A24A4 = 0;
+unsigned char gVsSkyRed = 0;
 
 // DATA: VS.BIN:0x800A24A8 size=0x2
-short D_800A24A8 = 0;
+short gVsMessageBounceIndex = 0;
 
 // DATA: VS.BIN:0x800A24AC size=0x2
-short D_800A24AC = 0;
+short gVsMessageBounceTimer = 0;
 
 // DATA: VS.BIN:0x800A24B0 size=0x4
-int D_800A24B0 = 0;
+int gVsNoisePitch = 0;
 
 // DATA: VS.BIN:0x800A24B4 size=0x4
-int D_800A24B4 = 0;
+int gVsSmoothedSoundLevel = 0;
 
 // DATA: VS.BIN:0x800A24B8 size=0x4
-int D_800A24B8 = 0;
+int gVsNoiseMode = 0;
 
 // DATA: VS.BIN:0x800A24BC size=0x4
-int D_800A24BC = 0;
+int gVsNoiseClock = 0;
 
 // DATA: VS.BIN:0x800A24C0 size=0x4
-int D_800A24C0 = 0;
+int gVsSmoothedVolume = 0;
 
 // DATA: VS.BIN:0x800A24C8 size=0x4
-int D_800A24C8 = 0;
+int gVsFadeElapsed = 0;
 
 // DATA: VS.BIN:0x800A24D0 size=0x4
-BpPathRow *D_800A24D0 = 0;
+BpPathRow *gVsPathRows = 0;
 
 // DATA: VS.BIN:0x800A24D4 size=0x20
-int D_800A24D4[8] = { 0 };
+int gVsPreviousPathX[8] = {
+0
+};
 
 // DATA: VS.BIN:0x800A24F4 size=0x20
-int D_800A24F4[8] = { 0 };
+int gVsPreviousPathZ[8] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2514 size=0x10
-short D_800A2514[8] = { 0 };
+short D_800A2514[8] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2524 size=0x10
-short D_800A2524[8] = { 0 };
+short D_800A2524[8] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2538 size=0x4
-unsigned int D_800A2538 = 0;
+unsigned int gVsTextureCycleTimer = 0;
 
 // DATA: VS.BIN:0x800A253C size=0x2
-short D_800A253C = 0;
+short gVsTextureFrame = 0;
 
 // DATA: VS.BIN:0x800A2540 size=0x120
-BpScrollingQuad D_800A2540[4] = { 0 };
+BpScrollingQuad gVsScrollingQuads[4] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2660 size=0x18
-DR_TWIN D_800A2660[2] = { 0 };
+DR_TWIN gVsSecondaryTextureWindows[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2678 size=0x18
-DR_TWIN D_800A2678[2] = { 0 };
+DR_TWIN gVsTextureWindows[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2690 size=0x148
-u_long D_800A2690[82] = { 0 };
+u_long gVsCourseScrollBuffer[82] = {
+0
+};
 
 // DATA: VS.BIN:0x800A27D8 size=0x40
-u_long D_800A27D8[16] = { 0 };
+u_long gVsSavedCoursePalette[16] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2818 size=0x40
-u_long pixel_buffer[16] = { 0 };
+u_long gVsCoursePalette[16] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2858 size=0x8
-long D_800A2858[2] = { 0 };
+long gVsCourseRotationX[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2860 size=0x8
-long D_800A2860[2] = { 0 };
+long gVsCourseRotationY[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2868 size=0x8
-long D_800A2868[2] = { 0 };
+long gVsCourseRotationZ[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2870 size=0x8
-long D_800A2870[2] = { 0 };
+long gVsCoursePositionX[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2878 size=0x8
-long D_800A2878[2] = { 0 };
+long gVsCoursePositionY[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2880 size=0x8
-long D_800A2880[2] = { 0 };
+long gVsCoursePositionZ[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2888 size=0x50
-GsCOORDINATE2 D_800A2888 = { 0 };
+GsCOORDINATE2 gVsCourseModelCoordinate = {
+0
+};
 
 // DATA: VS.BIN:0x800A28D8 size=0x10
-GsDOBJ2 D_800A28D8 = { 0 };
+GsDOBJ2 gVsCourseModelObject = {
+0
+};
 
 // DATA: VS.BIN:0x800A28E8 size=0x4
-short D_800A28E8[2] = { 0 };
+short gVsCourseModelScales[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A28EC size=0x8
-SVECTOR D_800A28EC = { 0 };
+SVECTOR gVsCourseModelRotation = {
+0
+};
 
 // DATA: VS.BIN:0x800A28F4 size=0x2
-short D_800A28F4 = 0;
+short gVsCourseModelYaw = 0;
 
 // DATA: VS.BIN:0x800A28F8 size=0x2
-short D_800A28F8 = 0;
+short gVsCourseModelAngle = 0;
 
 // DATA: VS.BIN:0x800A28FC size=0x4
-short D_800A28FC[2] = { 0 };
+short gVsCourseModelFrames[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2900 size=0x300
-u_long D_800A2900[192] = { 0 };
+u_long gVsUpperScrollBuffer[192] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2C00 size=0x300
-u_long D_800A2C00[192] = { 0 };
+u_long gVsLowerScrollBuffer[192] = {
+0
+};
 
 // DATA: VS.BIN:0x800A2F00 size=0x4
 int D_800A2F00 = 0;
@@ -2517,208 +2692,236 @@ short D_800A2F10 = 0;
 short D_800A2F14 = 0;
 
 // DATA: VS.BIN:0x800A2F18 size=0x4
-int D_800A2F18 = 0;
+int gVsCameraRecordCount = 0;
 
 // DATA: VS.BIN:0x800A2F1C size=0x4
-VsCameraScriptKey *D_800A2F1C = 0;
+VsCameraScriptKey *gVsCameraRecordAddress = 0;
 
 // DATA: VS.BIN:0x800A2F20 size=0x4
-int D_800A2F20 = 0;
+int gVsCameraFrame = 0;
 
 // DATA: VS.BIN:0x800A2F24 size=0x4
-int D_800A2F24 = 0;
+int gVsCameraRecordIndex = 0;
 
 // DATA: VS.BIN:0x800A2F28 size=0x2
-short D_800A2F28 = 0;
+short gVsCameraMode = 0;
 
 // DATA: VS.BIN:0x800A2F30 size=0xC
-DR_MODE D_800A2F30 = { 0 };
+DR_MODE D_800A2F30 = {
+0
+};
 
 // DATA: VS.BIN:0x800A2F40 size=0x2C0
-EVECTOR D_800A2F40[16] = { 0 };
+EVECTOR gVsClipWorkspace[16] = {
+0
+};
 
 // DATA: VS.BIN:0x800A3200 size=0x30
-GsF_LIGHT D_800A3200[3] = { 0 };
+GsF_LIGHT gVsSceneLights[3] = {
+0
+};
 
 // DATA: VS.BIN:0x800A3230 size=0x4
-int *D_800A3230 = 0;
+int *gVsCourseValues = 0;
 
 // DATA: VS.BIN:0x800A3234 size=0x4
-int D_800A3234 = 0;
+int gVsPlayerViewMode = 0;
 
 // DATA: VS.BIN:0x800A3238 size=0x4
-unsigned int D_800A3238 = 0;
+unsigned int gVsAnimationFlags = 0;
 
 // DATA: VS.BIN:0x800A323C size=0x4
-VsRenderEntry *D_800A323C = 0;
+VsRenderEntry *gVsRenderEntries = 0;
 
 // DATA: VS.BIN:0x800A3240 size=0x4
-int D_800A3240 = 0;
+int gVsClipNearLimit = 0;
 
 // DATA: VS.BIN:0x800A3244 size=0x4
-int D_800A3244 = 0;
+int gVsRandomPointCount = 0;
 
 // DATA: VS.BIN:0x800A3248 size=0x8
-SVECTOR D_800A3248 = { 0 };
+SVECTOR gVsCachedRotation = {
+0
+};
 
 // DATA: VS.BIN:0x800A3250 size=0x4
-CardGameRecord *D_800A3250 = 0;
+CardGameRecord *gVsCurrentGameRecord = 0;
 
 // DATA: VS.BIN:0x800A3254 size=0x4
-GsDOBJ2 *D_800A3254 = 0;
+GsDOBJ2 *gVsSceneObjects = 0;
 
 // DATA: VS.BIN:0x800A3258 size=0x4
 unsigned int D_800A3258 = 0;
 
 // DATA: VS.BIN:0x800A3260 size=0x8
-VsResourceAllocation *D_800A3260[2] = { 0 };
+VsResourceAllocation *gVsPlayers[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A3268 size=0x2
-short D_800A3268 = 0;
+short gVsCoursePaletteIndex = 0;
 
 // DATA: VS.BIN:0x800A326C size=0x4
-CardGameSettings *D_800A326C = 0;
+CardGameSettings *gVsGameSettings = 0;
 
 // DATA: VS.BIN:0x800A3270 size=0x4
-int D_800A3270 = 0;
+int gVsClipLeft = 0;
 
 // DATA: VS.BIN:0x800A3274 size=0x4
-int D_800A3274 = 0;
+int gVsClipTop = 0;
 
 // DATA: VS.BIN:0x800A3278 size=0x4
-int D_800A3278 = 0;
+int gVsClipRight = 0;
 
 // DATA: VS.BIN:0x800A327C size=0x4
-int D_800A327C = 0;
+int gVsClipBottom = 0;
 
 // DATA: VS.BIN:0x800A3280 size=0x4
-int D_800A3280 = 0;
+int gVsFontCount = 0;
 
 // DATA: VS.BIN:0x800A3288 size=0x1A0
-VsHudFontInit D_800A3288[8] = { 0 };
+VsHudFontInit gVsFonts[8] = {
+0
+};
 
 // DATA: VS.BIN:0x800A3428 size=0x30
-GsF_LIGHT D_800A3428[3] = { 0 };
+GsF_LIGHT gVsCourseLights[3] = {
+0
+};
 
 // DATA: VS.BIN:0x800A3458 size=0x4
-BpRandomPoint *D_800A3458 = 0;
+BpRandomPoint *gVsRandomPoints = 0;
 
 // DATA: VS.BIN:0x800A3460 size=0x8
-GsOT *D_800A3460[2] = { 0 };
+GsOT *gVsActiveOrderingTable[2] = {
+0
+};
 
 // DATA: VS.BIN:0x800A3468 size=0x4
-int D_800A3468 = 0;
+int gVsPlayerHeading = 0;
 
 // DATA: VS.BIN:0x800A346C size=0x4
-int *D_800A346C = 0;
+int *gVsRunSettings = 0;
 
 // DATA: VS.BIN:0x800A3470 size=0x4
-GsCOORDINATE2 *D_800A3470 = 0;
+GsCOORDINATE2 *gVsSceneCoordinateArray = 0;
 
 // DATA: VS.BIN:0x800A3474 size=0x4
-char *D_800A3474 = 0;
+char *gVsActiveRecordPath = 0;
 
 // DATA: VS.BIN:0x800A3478 size=0x4
-int D_800A3478 = 0;
+int gVsFirstCourseTrigger = 0;
 
 // DATA: VS.BIN:0x800A347C size=0x4
-int D_800A347C = 0;
+int gVsHudPolygonFrame = 0;
 
 // DATA: VS.BIN:0x800A3480 size=0x4
-int D_800A3480 = 0;
+int gVsDigitFont = 0;
 
 // DATA: VS.BIN:0x800A3484 size=0x4
 void *D_800A3484 = 0;
 
 // DATA: VS.BIN:0x800A3488 size=0x4
-int D_800A3488 = 0;
+int gVsSecondCourseTrigger = 0;
 
 // DATA: VS.BIN:0x800A348C size=0x4
-int D_800A348C = 0;
+int gVsHudFont = 0;
 
 // DATA: VS.BIN:0x800A3490 size=0x4
-unsigned int D_800A3490 = 0;
+unsigned int gVsRecordOffset = 0;
 
 // DATA: VS.BIN:0x800A3494 size=0x4
-unsigned int D_800A3494 = 0;
+unsigned int gVsRunFrameOrTime = 0;
 
 // DATA: VS.BIN:0x800A3498 size=0x4
-unsigned int D_800A3498 = 0;
+unsigned int gVsRecordFrame = 0;
 
 // DATA: VS.BIN:0x800A34A0 size=0x4
-GsOT *D_800A34A0 = 0;
+GsOT *gVsActiveSharedOrderingTable = 0;
 
 // DATA: VS.BIN:0x800A34A4 size=0x4
-unsigned int D_800A34A4 = 0;
+unsigned int gVsRecordIndex = 0;
 
 // DATA: VS.BIN:0x800A34A8 size=0x4
-VsPlaybackRecord *D_800A34A8 = 0;
+VsPlaybackRecord *gVsOverlayData = 0;
 
 // DATA: VS.BIN:0x800A34AC size=0x4
-CardAudioSettings *D_800A34AC = 0;
+CardAudioSettings *gVsAudioSettings = 0;
 
 // DATA: VS.BIN:0x800A34B0 size=0x4
-CVECTOR D_800A34B0 = { 0 };
+CVECTOR gVsTrailDefaultColor = {
+0
+};
 
 // DATA: VS.BIN:0x800A34B4 size=0x1
-unsigned char D_800A34B4 = 0;
+unsigned char gVsFinishFade = 0;
 
 // DATA: VS.BIN:0x800A34B8 size=0x4
-VsSelectionStateView *D_800A34B8 = 0;
+VsSelectionStateView *gVsSelection = 0;
 
 // DATA: VS.BIN:0x800A34BC size=0x4
-long D_800A34BC = 0;
+long gVsGeomOffsetX = 0;
 
 // DATA: VS.BIN:0x800A34C0 size=0x4
-int D_800A34C0 = 0;
+int gVsSceneDepthLimit = 0;
 
 // DATA: VS.BIN:0x800A34C4 size=0x4
-long D_800A34C4 = 0;
+long gVsGeomOffsetY = 0;
 
 // DATA: VS.BIN:0x800A34C8 size=0x20
-MATRIX D_800A34C8 = { 0 };
+MATRIX gVsRotationMatrix = {
+0
+};
 
 // DATA: VS.BIN:0x800A34E8 size=0x1
 unsigned char D_800A34E8 = 0;
 
 // DATA: VS.BIN:0x800A34F0 size=0x8
-SVECTOR D_800A34F0 = { 0 };
+SVECTOR gVsRotation = {
+0
+};
 
 // DATA: VS.BIN:0x800A34F8 size=0x4
-unsigned int D_800A34F8 = 0;
+unsigned int gVsRecordCounter = 0;
 
 // DATA: VS.BIN:0x800A3500 size=0x100
-DVECTOR D_800A3500[4][16] = { 0 };
+DVECTOR gVsBannerParticleOffsets[4][16] = {
+0
+};
 
 // DATA: VS.BIN:0x800A3600 size=0x4
-int D_800A3600 = 0;
+int gVsMessageVariant = 0;
 
 // DATA: VS.BIN:0x800A3604 size=0x4
-int D_800A3604 = 0;
+int gVsFirstControllerState = 0;
 
 // DATA: VS.BIN:0x800A3608 size=0x4
-int D_800A3608 = 0;
+int gVsSecondControllerState = 0;
 
 // DATA: VS.BIN:0x800A360C size=0x4
 unsigned long *D_800A360C = 0;
 
 // DATA: VS.BIN:0x800A3610 size=0x20
-MATRIX D_800A3610 = { 0 };
+MATRIX gVsInverseRotationMatrix = {
+0
+};
 
 // DATA: VS.BIN:0x800A3630 size=0x4
-int D_800A3630 = 0;
+int gVsClipDistance = 0;
 
 // DATA: VS.BIN:0x800A3638 size=0x18
-char *D_800A3638[6] = { 0 };
+char *D_800A3638[6] = {
+0
+};
 
 // DATA: VS.BIN:0x800A3650 size=0x4
-int D_800A3650 = 0;
+int gVsCameraClipParameter = 0;
 
 // DATA: VS.BIN:0x800A3658 size=0x4
-int D_800A3658 = 0;
+int gVsSpecialAttributesEnabled = 0;
 
 // FUNCTION: VS.BIN:0x8005AB6C
-int func_8005AB6C(FileLoadState *state)
+int VsRunVersusOverlay(FileLoadState *file_load_state)
 {
     short record;
     int result;
@@ -2726,47 +2929,47 @@ int func_8005AB6C(FileLoadState *state)
     unsigned char *base;
     CardGameRecord *records;
 
-    func_8001BF08();
-    base = (unsigned char *)&ending_selection_view;
-    D_800A326C = (CardGameSettings *)(base + 0x2c);
-    D_800A34AC = (CardAudioSettings *)(base + 0x46);
-    D_800A34B8 = (VsSelectionStateView *)base;
-    D_800A346C = (int *)(base + 0x50);
+    ResetSerialConnection();
+    base = (unsigned char *)&gGameState;
+    gVsGameSettings = (CardGameSettings *)(base + 0x2c);
+    gVsAudioSettings = (CardAudioSettings *)(base + 0x46);
+    gVsSelection = (VsSelectionStateView *)base;
+    gVsRunSettings = (int *)(base + 0x50);
     records = (CardGameRecord *)(base + 0x59c);
-    D_800A3250 = records + D_800570DC;
+    gVsCurrentGameRecord = records + gGameState.selection;
     SpuSetKey(0, 0x800000);
     /* The reference uses a zero base for the two asset loads below. */
     assets = 0;
-    if (D_800A34B8->mode == 0)
-        state->file_5c = 0;
-    func_80012770(320, 240);
-    D_800A34A8 = (void *)state->unknown_04;
-    record = D_800A34B8->record;
-    switch (D_800A34B8->mode) {
+    if (gVsSelection->mode == 0)
+        file_load_state->file_5c = 0;
+    ConfigureDisplay(320, 240);
+    gVsOverlayData = (void *)file_load_state->unknown_04;
+    record = gVsSelection->record;
+    switch (gVsSelection->mode) {
     case 0:
     case 5:
-        D_800A34B8->record = 14;
+        gVsSelection->record = 14;
         break;
     case 1:
-        D_800A34B8->record = D_80047CF8[D_800A34B8->selection];
+        gVsSelection->record = gCdTrackOrder[gVsSelection->selection];
         break;
     case 2:
     case 3:
     case 4:
-        D_800A34B8->record = record != 10 ? D_80047CF8[record] : 0;
+        gVsSelection->record = record != 10 ? gCdTrackOrder[record] : 0;
         break;
     case 7:
-        D_800A34B8->record = 15;
+        gVsSelection->record = 15;
         break;
     case 8:
-        D_800A34B8->record = 20;
+        gVsSelection->record = 20;
         break;
     default:
-        D_800A34B8->record = 0;
+        gVsSelection->record = 0;
         break;
     }
-    result = func_800631B4(state, 0);
-    D_800A34B8->record = record;
+    result = func_800631B4(file_load_state, 0);
+    gVsSelection->record = record;
     if (result < 5) {
         if (result >= 2)
             goto menu;
@@ -2776,30 +2979,30 @@ int func_8005AB6C(FileLoadState *state)
     goto fallback;
 
 menu:
-    switch (D_800A34B8->mode) {
+    switch (gVsSelection->mode) {
     case 0:
-        D_800A34B8->mode = 1;
-        func_80015C8C(0xdc9, 0x800000, 12, 192);
-        func_8001EC78(assets->file_13);
+        gVsSelection->mode = 1;
+        PlayPitchedSample(0xdc9, 0x800000, 12, 192);
+        UploadTim(assets->file_13);
         DrawSync(0);
-        func_8001EC78(assets->file_14);
+        UploadTim(assets->file_14);
         DrawSync(0);
-        func_8005AEA8(state);
-        func_8001C67C((unsigned int *)state, 2);
+        VsReleaseLoadedFiles(file_load_state);
+        InitializeCourseSelection((unsigned int *)file_load_state, 2);
         /* This transition leaves the return value unspecified. */
         return;
     case 1:
-        func_80015C8C(0xdc9, 0x800000, 12, 192);
-        D_800A34B8->mode = 0;
-        ++*D_800A346C;
+        PlayPitchedSample(0xdc9, 0x800000, 12, 192);
+        gVsSelection->mode = 0;
+        ++*gVsRunSettings;
         if (result == 2) {
-            func_8005AEA8(state);
-            func_8001C67C((unsigned int *)state, 1);
-            state->file_5c = 0;
+            VsReleaseLoadedFiles(file_load_state);
+            InitializeCourseSelection((unsigned int *)file_load_state, 1);
+            file_load_state->file_5c = 0;
             /* This transition leaves the return value unspecified. */
             return;
         }
-        func_8001C208((ModeAssetLoadState *)state, result == 4);
+        QueueModeAssets((ModeAssetLoadState *)file_load_state, result == 4);
         return 6;
     case 2:
         goto select_mode;
@@ -2817,385 +3020,385 @@ menu:
         goto select_mode;
     }
 select_mode:
-    func_8001C208((ModeAssetLoadState *)state, 0);
+    QueueModeAssets((ModeAssetLoadState *)file_load_state, 0);
     return 3;
 
 fallback:
-    func_8001BF08();
-    func_8001C130(state, 1);
+    ResetSerialConnection();
+    QueueFileSet(file_load_state, 1);
     return 3;
 }
 
 // FUNCTION: VS.BIN:0x8005AEA8
-void func_8005AEA8(FileLoadState *state)
+void VsReleaseLoadedFiles(FileLoadState *file_load_state)
 {
     void *allocation;
     void **entry;
-    int index;
+    int file_index;
 
-    if (D_800570E0 < 2 && (index = 2, D_800570E0 >= 0)) {
-        entry = (void **)&state->file_5c;
+    if (gGameState.mode < 2 && (file_index = 2, gGameState.mode >= 0)) {
+        entry = (void **)&file_load_state->file_5c;
         do {
             allocation = *entry;
-            if (allocation != 0 && (unsigned int)allocation < (unsigned int)state->unknown_04) {
-                func_8001F378(allocation);
+            if (allocation != 0 && (unsigned int)allocation < (unsigned int)file_load_state->unknown_04) {
+                FreeHeapBlock(allocation);
             }
-            index++;
+            file_index++;
             entry++;
-        } while (index < 16);
+        } while (file_index < 16);
     }
 }
 
 // FUNCTION: VS.BIN:0x8005B87C
-void func_8005B87C(void)
+void VsFreePlayerResources(void)
 {
-    int i;
+    int allocation_pair_index;
     VsResourceAllocation **objects;
     void **allocations;
 
-    i = 0;
-    objects = D_800A3260;
-    allocations = D_8009D6C4;
+    allocation_pair_index = 0;
+    objects = gVsPlayers;
+    allocations = gVsPlayerBuffers;
     do {
-        ++i;
-        func_8007A7B0((*objects)->resource);
-        func_8001F378(*allocations++);
-        func_8001F378(*objects++);
-    } while (i < 2);
-    i = 0;
+        ++allocation_pair_index;
+        VsFreeTrail((*objects)->resource);
+        FreeHeapBlock(*allocations++);
+        FreeHeapBlock(*objects++);
+    } while (allocation_pair_index < 2);
+    allocation_pair_index = 0;
     do {
-        func_8001F378(D_800A2140[i].first);
-        func_8001F378(D_800A2140[i].second);
-        ++i;
-    } while (i < 2);
-    func_8001F378(D_800A2174);
-    func_800796F0();
+        FreeHeapBlock(gVsAllocationPairs[allocation_pair_index].first);
+        FreeHeapBlock(gVsAllocationPairs[allocation_pair_index].second);
+        ++allocation_pair_index;
+    } while (allocation_pair_index < 2);
+    FreeHeapBlock(gVsRunWorkspace);
+    VsFreeSkyRings();
 }
 
 // FUNCTION: VS.BIN:0x8005B948
-void func_8005B948(void)
+void VsBeginRenderFrame(void)
 {
     int active;
-    GsOT *ot;
-    GsOT **current;
-    int i;
+    GsOT *ordering_table;
+    GsOT **current_ordering_table;
+    int buffer_index;
 
     active = GsGetActiveBuff();
-    GsSetWorkBase(D_800A2168[active]);
-    i = 0;
-    current = D_800A3460;
-    for (; i < 2; i++) {
-        ot = &D_800A20F0[i][active];
-        current[i] = ot;
-        ClearOTagR((u_long *)ot->org, 0x800);
+    GsSetWorkBase(gVsPacketBuffers[active]);
+    buffer_index = 0;
+    current_ordering_table = gVsActiveOrderingTable;
+    for (; buffer_index < 2; buffer_index++) {
+        ordering_table = &gVsOrderingTables[buffer_index][active];
+        current_ordering_table[buffer_index] = ordering_table;
+        ClearOTagR((u_long *)ordering_table->org, 0x800);
     }
-    D_800A34A0 = &D_8009D668[active];
-    ClearOTagR((u_long *)D_800A34A0->org, 0x10);
+    gVsActiveSharedOrderingTable = &gVsSharedOrderingTables[active];
+    ClearOTagR((u_long *)gVsActiveSharedOrderingTable->org, 0x10);
 }
 
 // FUNCTION: VS.BIN:0x8005BA10
-unsigned int func_8005BA10(unsigned int value, int mode)
+unsigned int VsUpdateRunAccumulator(unsigned int amount, int update_mode)
 {
-    switch (mode) {
+    switch (update_mode) {
     case 0:
-        D_80097A88 = value;
+        gVsRunAccumulator = amount;
         break;
     case 1:
-        if (D_80097A88 < ~value)
-            D_80097A88 += value;
+        if (gVsRunAccumulator < ~amount)
+            gVsRunAccumulator += amount;
         break;
     }
-    return D_80097A88;
+    return gVsRunAccumulator;
 }
 
 // FUNCTION: VS.BIN:0x8005BA68
-void func_8005BA68(void)
+void VsStartRunTimer(void)
 {
-    if (D_8009D6BC < 0) {
-        D_8009D6BC = 0;
+    if (gVsRunTimer < 0) {
+        gVsRunTimer = 0;
     }
 }
 
 // FUNCTION: VS.BIN:0x8005BA8C
-void func_8005BA8C(void)
+void VsAdvanceRunTimer(void)
 {
-    if (D_8009D6BC >= 0) {
-        D_8009D6BC++;
+    if (gVsRunTimer >= 0) {
+        gVsRunTimer++;
     }
 }
 
 // FUNCTION: VS.BIN:0x8005BAB0
-void func_8005BAB0(int value)
+void VsSetRunMode(int vsync_interval)
 {
-    if (value >= 0 && value != 1) {
-        D_8009D6C0 = value;
+    if (vsync_interval >= 0 && vsync_interval != 1) {
+        gVsRunVSyncInterval = vsync_interval;
     }
 }
 
 // FUNCTION: VS.BIN:0x8005BAD0
-void func_8005BAD0(GsOT *ot, unsigned char intensity)
+void VsDrawAdditiveFade(GsOT *ordering_table, unsigned char intensity)
 {
     if (intensity != 0) {
-        D_800A2188.r0 = intensity;
-        D_800A2188.g0 = intensity;
-        D_800A2188.b0 = intensity;
-        *(TILE *)D_80058ACC = D_800A2188;
-        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-        ot->org[3].p = (unsigned long)D_80058ACC;
-        D_80058ACC += sizeof(TILE);
-        func_80094654(&ot->org[3], &D_800A21A8);
+        gVsAdditiveFadeTile.r0 = intensity;
+        gVsAdditiveFadeTile.g0 = intensity;
+        gVsAdditiveFadeTile.b0 = intensity;
+        *(TILE *)gPacketCursor = gVsAdditiveFadeTile;
+        ((GsOT_TAG *)gPacketCursor)->p = ordering_table->org[3].p;
+        ordering_table->org[3].p = (unsigned long)gPacketCursor;
+        gPacketCursor += sizeof(TILE);
+        VsAppendDrawModeCopy(&ordering_table->org[3], &gVsAdditiveDrawMode);
     }
 }
 
 // FUNCTION: VS.BIN:0x8005BBA8
-void func_8005BBA8(GsOT *ot, unsigned char intensity)
+void VsDrawSubtractiveFade(GsOT *ordering_table, unsigned char intensity)
 {
     if (intensity != 0) {
-        D_800A2198.r0 = intensity;
-        D_800A2198.g0 = intensity;
-        D_800A2198.b0 = intensity;
-        *(TILE *)D_80058ACC = D_800A2198;
-        ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-        ot->org[3].p = (unsigned long)D_80058ACC;
-        D_80058ACC += sizeof(TILE);
-        func_80094654(&ot->org[3], &D_800A21B4);
+        gVsSubtractiveFadeTile.r0 = intensity;
+        gVsSubtractiveFadeTile.g0 = intensity;
+        gVsSubtractiveFadeTile.b0 = intensity;
+        *(TILE *)gPacketCursor = gVsSubtractiveFadeTile;
+        ((GsOT_TAG *)gPacketCursor)->p = ordering_table->org[3].p;
+        ordering_table->org[3].p = (unsigned long)gPacketCursor;
+        gPacketCursor += sizeof(TILE);
+        VsAppendDrawModeCopy(&ordering_table->org[3], &gVsSubtractiveDrawMode);
     }
 }
 
 // FUNCTION: VS.BIN:0x8005BC80
-void func_8005BC80(int mode)
+void VsConfigureViewports(int split_mode)
 {
-    switch (mode) {
+    switch (split_mode) {
     case 1:
-        D_800A2150 = D_80058E10 / 4;
-        D_800A2152 = D_80058E18 / 2;
-        D_800A2154 = D_80058E10 * 3 / 4;
-        D_800A2156 = D_80058E18 / 2;
-        D_800A2158 = 0;
-        D_800A215A = 0;
-        D_800A215C = D_80058E10 / 2;
-        D_800A215E = D_80058E18;
-        D_800A2160 = D_80058E10 / 2;
-        D_800A2162 = 0;
-        D_800A2164 = D_80058E10 / 2;
-        D_800A2166 = D_80058E18;
+        gVsFirstViewX = gScreenWidth / 4;
+        gVsFirstViewY = gScreenHeight / 2;
+        gVsSecondViewX = gScreenWidth * 3 / 4;
+        gVsSecondViewY = gScreenHeight / 2;
+        gVsFirstClipX = 0;
+        gVsFirstClipY = 0;
+        gVsViewWidth = gScreenWidth / 2;
+        gVsViewHeight = gScreenHeight;
+        gVsSecondClipX = gScreenWidth / 2;
+        gVsSecondClipY = 0;
+        gVsSecondClipWidth = gScreenWidth / 2;
+        gVsSecondClipHeight = gScreenHeight;
         break;
     case 2:
-        D_800A2150 = D_80058E10 / 2;
-        D_800A2152 = D_80058E18 / 4;
-        D_800A2154 = D_80058E10 / 2;
-        D_800A2156 = D_80058E18 * 3 / 4;
-        D_800A2158 = 0;
-        D_800A215A = 0;
-        D_800A215C = D_80058E10;
-        D_800A215E = D_80058E18 / 2;
-        D_800A2160 = 0;
-        D_800A2162 = D_80058E18 / 2;
-        D_800A2164 = D_80058E10;
-        D_800A2166 = D_80058E18 / 2;
+        gVsFirstViewX = gScreenWidth / 2;
+        gVsFirstViewY = gScreenHeight / 4;
+        gVsSecondViewX = gScreenWidth / 2;
+        gVsSecondViewY = gScreenHeight * 3 / 4;
+        gVsFirstClipX = 0;
+        gVsFirstClipY = 0;
+        gVsViewWidth = gScreenWidth;
+        gVsViewHeight = gScreenHeight / 2;
+        gVsSecondClipX = 0;
+        gVsSecondClipY = gScreenHeight / 2;
+        gVsSecondClipWidth = gScreenWidth;
+        gVsSecondClipHeight = gScreenHeight / 2;
         break;
     default:
-        D_800A2158 = 0;
-        D_800A215A = 0;
-        D_800A2150 = D_80058E10 / 2;
-        D_800A2152 = D_80058E18 / 2;
-        D_800A215C = D_80058E10;
-        D_800A215E = D_80058E18;
+        gVsFirstClipX = 0;
+        gVsFirstClipY = 0;
+        gVsFirstViewX = gScreenWidth / 2;
+        gVsFirstViewY = gScreenHeight / 2;
+        gVsViewWidth = gScreenWidth;
+        gVsViewHeight = gScreenHeight;
         break;
     }
-    D_8009D69C = 0;
-    D_8009D69E = 0;
-    D_8009D698 = D_80058E10 / 2;
-    D_8009D69A = D_80058E18 / 2;
-    D_8009D6A0 = D_80058E10;
-    D_8009D6A2 = D_80058E18;
+    gVsSharedClipX = 0;
+    gVsSharedClipY = 0;
+    gVsSharedViewX = gScreenWidth / 2;
+    gVsSharedViewY = gScreenHeight / 2;
+    gVsSharedClipWidth = gScreenWidth;
+    gVsSharedClipHeight = gScreenHeight;
 }
 
 // FUNCTION: VS.BIN:0x8005D8BC
-void func_8005D8BC(int first, int second, int mode)
+void VsRenderGameplayFrame(int current_mode, int next_mode, int render_mode)
 {
-    unsigned int held0 = *(unsigned int *)(D_800A3260[0]->unknown_00 + 0x80);
-    unsigned int old0 = *(unsigned int *)(D_800A3260[0]->unknown_00 + 0xd8);
-    unsigned int held1 = *(unsigned int *)(D_800A3260[1]->unknown_00 + 0x80);
-    unsigned int old1 = *(unsigned int *)(D_800A3260[1]->unknown_00 + 0xd8);
-    int player;
+    unsigned int held0 = *(unsigned int *)(gVsPlayers[0]->unknown_00 + 0x80);
+    unsigned int old0 = *(unsigned int *)(gVsPlayers[0]->unknown_00 + 0xd8);
+    unsigned int held1 = *(unsigned int *)(gVsPlayers[1]->unknown_00 + 0x80);
+    unsigned int old1 = *(unsigned int *)(gVsPlayers[1]->unknown_00 + 0xd8);
+    int player_index;
     int results[2];
     RECT *clip;
     int color;
-    GsOT *table;
+    GsOT *ordering_table;
 
-    if (first == second) {
-        if (((held0 ^ old0) & held0 & D_8009D63C) ||
-            ((held1 ^ old1) & held1 & D_8009D63C)) {
-            if (D_800A3234 == 2)
-                D_800A3234 = 1;
+    if (current_mode == next_mode) {
+        if (((held0 ^ old0) & held0 & gVsSelectMask) ||
+            ((held1 ^ old1) & held1 & gVsSelectMask)) {
+            if (gVsPlayerViewMode == 2)
+                gVsPlayerViewMode = 1;
             else
-                D_800A3234 = 2;
-            func_8005BC80(D_800A3234);
+                gVsPlayerViewMode = 2;
+            VsConfigureViewports(gVsPlayerViewMode);
         }
     }
-    player = 0;
-    func_8005F2A4(D_800A34A0, D_800A3260[0], first, second);
-    results[0] = func_8005DB44(D_800A3460[0], 0, first, second, mode);
-    results[1] = func_8005DB44(D_800A3460[1], 1, first, second, mode);
-    VSync(D_8009D6C0);
+    player_index = 0;
+    VsDrawPlayerHud(gVsActiveSharedOrderingTable, gVsPlayers[0], current_mode, next_mode);
+    results[0] = VsRenderPlayerView(gVsActiveOrderingTable[0], 0, current_mode, next_mode, render_mode);
+    results[1] = VsRenderPlayerView(gVsActiveOrderingTable[1], 1, current_mode, next_mode, render_mode);
+    VSync(gVsRunVSyncInterval);
     ResetGraph(1);
     GsSwapDispBuff();
-    while (player < 2) {
-        GsSetOffset(*(short *)((char *)&D_800A2150 + player * 4), *(short *)((char *)&D_800A2152 + player * 4));
-        clip = (RECT *)(&D_800A2158 + player * 4);
+    while (player_index < 2) {
+        GsSetOffset(*(short *)((char *)&gVsFirstViewX + player_index * 4), *(short *)((char *)&gVsFirstViewY + player_index * 4));
+        clip = (RECT *)(&gVsFirstClipX + player_index * 4);
         GsSetClip(clip);
-        if (results[player] == -1) {
-            color = D_800A2184 * 8;
-            func_8005E0D4(D_800A3460[player], player, clip, D_800979C8[color], D_800979C9[color], D_800979CA[color]);
+        if (results[player_index] == -1) {
+            color = gVsCourseColorIndex * 8;
+            VsAppendViewportTile(gVsActiveOrderingTable[player_index], player_index, clip, ((unsigned char *)gVsCourseColors)[color], (&gVsCourseColors[0].clear.g)[color], (&gVsCourseColors[0].clear.b)[color]);
         } else {
-            func_8005E0D4(D_800A3460[player], player, clip, 0, 0, 0);
+            VsAppendViewportTile(gVsActiveOrderingTable[player_index], player_index, clip, 0, 0, 0);
         }
-        table = D_800A3460[player];
-        player++;
-        DrawOTag((unsigned long *)(table->org + 0x7ff));
+        ordering_table = gVsActiveOrderingTable[player_index];
+        player_index++;
+        DrawOTag((unsigned long *)(ordering_table->org + 0x7ff));
     }
-    GsSetOffset(D_8009D698, D_8009D69A);
-    GsSetClip((RECT *)&D_8009D69C);
-    DrawOTag((unsigned long *)(D_800A34A0->org + 0xf));
-    func_80016748();
-    func_80016AEC();
+    GsSetOffset(gVsSharedViewX, gVsSharedViewY);
+    GsSetClip((RECT *)&gVsSharedClipX);
+    DrawOTag((unsigned long *)(gVsActiveSharedOrderingTable->org + 0xf));
+    ProcessVoiceQueue();
+    FlushSoundQueue();
 }
 
 // FUNCTION: VS.BIN:0x8005DB44
-int func_8005DB44(GsOT *ot, int player, int first, int second, int mode)
+int VsRenderPlayerView(GsOT *ordering_table, int player_index, int current_mode, int next_mode, int render_mode)
 {
-    VsResourceAllocation *current = D_800A3260[player];
-    short *state = *(short **)(current->unknown_00 + 0x6d8);
+    VsResourceAllocation *current_resource_allocation = gVsPlayers[player_index];
+    short *state = *(short **)(current_resource_allocation->unknown_00 + 0x6d8);
     int action = state[0];
-    int depth = D_800975C0 + 3;
-    int different = -(first != second);
-    int busy = *(int *)(current->unknown_00 + 0x738);
-    unsigned char *transform = current->unknown_00 + 0x28;
-    int result;
+    int depth = gVsObjectDepthShift + 3;
+    int mode_changed = -(current_mode != next_mode);
+    int busy = *(int *)(current_resource_allocation->unknown_00 + 0x738);
+    unsigned char *transform = current_resource_allocation->unknown_00 + 0x28;
+    int resolved_mode;
     unsigned char *markers;
-    int i, stride, slot;
-    VsResourceAllocation *other;
+    int player_index_2, stride, slot;
+    VsResourceAllocation *other_resource_allocation;
     int angle;
     VsRenderScratch scratch;
     unsigned char *work;
 
-    func_8005EFFC(ot, current, first, second);
-    if (first == second && second != 3) {
-        i = 0;
-        if (*(short *)(current->unknown_00 + 0x4906) == 0) {
-            if (((*(unsigned int *)(current->unknown_00 + 0x80) ^
-                  *(unsigned int *)(current->unknown_00 + 0xd8)) &
-                  *(unsigned int *)(current->unknown_00 + 0x80) & D_8009D630) != 0) {
-                if (second == 0 && (unsigned int)(action - 3) >= 2)
-                    i = -(busy == 0);
-            } else if (second == 5) {
-                if (action == 1) i = -1;
-            } else if (*(short *)(current->unknown_00 + 0x4908) != 0) {
-                if (state[2] != action && busy == 0) i = -1;
+    VsDrawRunHud(ordering_table, current_resource_allocation, current_mode, next_mode);
+    if (current_mode == next_mode && next_mode != 3) {
+        player_index_2 = 0;
+        if (*(short *)(current_resource_allocation->unknown_00 + 0x4906) == 0) {
+            if (((*(unsigned int *)(current_resource_allocation->unknown_00 + 0x80) ^
+                  *(unsigned int *)(current_resource_allocation->unknown_00 + 0xd8)) &
+                  *(unsigned int *)(current_resource_allocation->unknown_00 + 0x80) & gVsTriangleMask) != 0) {
+                if (next_mode == 0 && (unsigned int)(action - 3) >= 2)
+                    player_index_2 = -(busy == 0);
+            } else if (next_mode == 5) {
+                if (action == 1) player_index_2 = -1;
+            } else if (*(short *)(current_resource_allocation->unknown_00 + 0x4908) != 0) {
+                if (state[2] != action && busy == 0) player_index_2 = -1;
             } else if (busy != 0) {
-                if (*(int *)(current->unknown_00 + 0x73c) == 0) {
+                if (*(int *)(current_resource_allocation->unknown_00 + 0x73c) == 0) {
                     state[2] = action;
-                    if (action == 1) i = -1;
+                    if (action == 1) player_index_2 = -1;
                 }
-            } else if (*(int *)(current->unknown_00 + 0x73c) != 0 && state[2] != action) {
-                i = -1;
+            } else if (*(int *)(current_resource_allocation->unknown_00 + 0x73c) != 0 && state[2] != action) {
+                player_index_2 = -1;
             }
-        } else if (*(short *)(current->unknown_00 + 0x4908) == 0) {
+        } else if (*(short *)(current_resource_allocation->unknown_00 + 0x4908) == 0) {
             state[2] = action;
-            if (action == 1) i = -1;
+            if (action == 1) player_index_2 = -1;
         }
-        if (i == -1 && *(short *)(*(unsigned char **)((unsigned char *)current + 0x4920) + 0x64) < 0) {
-            func_800609AC(current);
+        if (player_index_2 == -1 && *(short *)(*(unsigned char **)((unsigned char *)current_resource_allocation + 0x4920) + 0x64) < 0) {
+            VsResetViewTimer(current_resource_allocation);
             action = state[0];
         }
-        func_80060A18(current, action);
+        VsSetCameraState(current_resource_allocation, action);
     }
-    func_80061FBC(current, different);
-    func_8005E238(ot, state, transform + 4, 1, *(int *)(state + 0xd2));
-    GsScaleScreen(&D_8009D648);
-    result = func_8005E194(D_800A34B8->selection, *(short *)(transform + 0x14));
-    if (result == -1) {
+    func_80061FBC(current_resource_allocation, mode_changed);
+    VsDrawScene(ordering_table, state, transform + 4, 1, *(int *)(state + 0xd2));
+    GsScaleScreen(&gVsScreenScale);
+    resolved_mode = VsResolvePlayerMode(gVsSelection->selection, *(short *)(transform + 0x14));
+    if (resolved_mode == -1) {
         scratch.value = 150;
-        if (second != 3) scratch.value = -1;
-        func_80078B0C(ot, (void *)(D_800975C4 * 4 + 0x1f800000), scratch.value);
+        if (next_mode != 3) scratch.value = -1;
+        func_80078B0C(ordering_table, (void *)(gVsScratchOffset * 4 + 0x1f800000), scratch.value);
     }
-    if (D_800A21C0 != 0) {
+    if (gVsPlayerViewFlags != 0) {
         if (action != 3 && action != 5) {
-            func_800797E4(ot,
+            func_800797E4(ordering_table,
                 *(int *)(transform + 0x5c) - *(int *)(transform + 0xb4),
                 *(int *)(transform + 0x60) - *(int *)(transform + 0xb8),
                 *(int *)(transform + 0x64) - *(int *)(transform + 0xbc),
-                1, (void *)(D_800975C4 * 4 + 0x1f800000), first != second);
+                1, (void *)(gVsScratchOffset * 4 + 0x1f800000), current_mode != next_mode);
         } else {
-            func_800797E4(ot, 0, 0, 0, 1, (void *)(D_800975C4 * 4 + 0x1f800000), 0);
+            func_800797E4(ordering_table, 0, 0, 0, 1, (void *)(gVsScratchOffset * 4 + 0x1f800000), 0);
         }
     }
-    i = 0;
-    markers = current->unknown_00 + 0x7fc;
+    player_index_2 = 0;
+    markers = current_resource_allocation->unknown_00 + 0x7fc;
     stride = 0;
     slot = 0;
     do {
-        other = D_800A3260[i];
-        if (*(int *)(other->unknown_00 + 0xcc4) != 0) {
-            if (i == player) {
+        other_resource_allocation = gVsPlayers[player_index_2];
+        if (*(int *)(other_resource_allocation->unknown_00 + 0xcc4) != 0) {
+            if (player_index_2 == player_index) {
                 if (action == 1 && state[4] < 0 && busy == 0 &&
-                    *(short *)(current->unknown_00 + 0x4906) != 3)
+                    *(short *)(current_resource_allocation->unknown_00 + 0x4906) != 3)
                     goto next;
-                *(int *)(other->unknown_00 + 0x1a0) = 0;
-                *(int *)(other->unknown_00 + 0x1a4) = 0;
-                *(int *)(other->unknown_00 + 0x1a8) = 0;
+                *(int *)(other_resource_allocation->unknown_00 + 0x1a0) = 0;
+                *(int *)(other_resource_allocation->unknown_00 + 0x1a4) = 0;
+                *(int *)(other_resource_allocation->unknown_00 + 0x1a8) = 0;
             } else {
-                if (mode == 0) goto next;
-                *(int *)(other->unknown_00 + 0x1a0) = *(int *)(other->unknown_00 + 0x2c) - *(int *)(transform + 4);
-                *(int *)(other->unknown_00 + 0x1a4) = *(int *)(other->unknown_00 + 0x30) - *(int *)(transform + 8);
-                *(int *)(other->unknown_00 + 0x1a8) = *(int *)(other->unknown_00 + 0x34) - *(int *)(transform + 12);
+                if (render_mode == 0) goto next;
+                *(int *)(other_resource_allocation->unknown_00 + 0x1a0) = *(int *)(other_resource_allocation->unknown_00 + 0x2c) - *(int *)(transform + 4);
+                *(int *)(other_resource_allocation->unknown_00 + 0x1a4) = *(int *)(other_resource_allocation->unknown_00 + 0x30) - *(int *)(transform + 8);
+                *(int *)(other_resource_allocation->unknown_00 + 0x1a8) = *(int *)(other_resource_allocation->unknown_00 + 0x34) - *(int *)(transform + 12);
             }
-            if (i != player) {
-                work = D_8009FBE0;
+            if (player_index_2 != player_index) {
+                work = ((unsigned char *)&gVsRiders[2].active);
                 work += stride;
-                func_80060174(other->unknown_00 + 0x1e4, work, other->unknown_00 + 0xc60);
-                *(unsigned char **)((unsigned char *)other + 0x4920) = work;
+                func_80060174(other_resource_allocation->unknown_00 + 0x1e4, work, other_resource_allocation->unknown_00 + 0xc60);
+                *(unsigned char **)((unsigned char *)other_resource_allocation + 0x4920) = work;
             }
-            func_8005E9F8(ot, other, i);
-            if (second == 0) {
-                if (i == player) goto clear;
-                if (func_8006BF30(ot, (void *)other, depth, -32) == 0) {
-                    if (i <= player) work = markers + slot;
-                    else work = markers + (i - 1) * 8;
-                    angle = ratan2(*(int *)(other->unknown_00 + 0x84) - *(int *)(transform + 0x5c),
-                                   *(int *)(other->unknown_00 + 0x8c) - *(int *)(transform + 0x64));
+            VsDrawPlayerObjects(ordering_table, other_resource_allocation, player_index_2);
+            if (next_mode == 0) {
+                if (player_index_2 == player_index) goto clear;
+                if (func_8006BF30(ordering_table, (void *)other_resource_allocation, depth, -32) == 0) {
+                    if (player_index_2 <= player_index) work = markers + slot;
+                    else work = markers + (player_index_2 - 1) * 8;
+                    angle = ratan2(*(int *)(other_resource_allocation->unknown_00 + 0x84) - *(int *)(transform + 0x5c),
+                                   *(int *)(other_resource_allocation->unknown_00 + 0x8c) - *(int *)(transform + 0x64));
                     scratch.angle = (*(int *)(state + 0x8c) - angle) << 20 >> 20;
-                    func_8006C034(ot, (int *)work, different, *(short *)(work + 4),
+                    func_8006C034(ordering_table, (int *)work, mode_changed, *(short *)(work + 4),
                         scratch.angle,
-                        *(short *)((unsigned char *)other + 0x491c));
+                        *(short *)((unsigned char *)other_resource_allocation + 0x491c));
                 }
             }
-            if (i != player) {
-                work = D_8009D6D0;
+            if (player_index_2 != player_index) {
+                work = ((unsigned char *)gVsRiders);
                 work += stride;
-                func_80060174(other->unknown_00 + 0x1e4, work, other->unknown_00 + 0xc60);
-                *(unsigned char **)((unsigned char *)other + 0x4920) = work;
+                func_80060174(other_resource_allocation->unknown_00 + 0x1e4, work, other_resource_allocation->unknown_00 + 0xc60);
+                *(unsigned char **)((unsigned char *)other_resource_allocation + 0x4920) = work;
             }
 clear:
-            *(int *)(other->unknown_00 + 0x1a0) = 0;
-            *(int *)(other->unknown_00 + 0x1a4) = 0;
-            *(int *)(other->unknown_00 + 0x1a8) = 0;
+            *(int *)(other_resource_allocation->unknown_00 + 0x1a0) = 0;
+            *(int *)(other_resource_allocation->unknown_00 + 0x1a4) = 0;
+            *(int *)(other_resource_allocation->unknown_00 + 0x1a8) = 0;
         }
 next:
         stride += 0x1288;
-        i++;
+        player_index_2++;
         slot += 8;
-    } while (i < 2);
-    func_8005EC34(ot, current);
-    return result;
+    } while (player_index_2 < 2);
+    VsDrawPlayerEffects(ordering_table, current_resource_allocation);
+    return resolved_mode;
 }
 
 // FUNCTION: VS.BIN:0x8005E0D4
-void func_8005E0D4(GsOT *ot, int player, RECT *clip,
+void VsAppendViewportTile(GsOT *ordering_table, int player_index, RECT *clip,
                    unsigned char red, unsigned char green, unsigned char blue)
 {
-    TILE *tile = (TILE *)D_80058ACC;
+    TILE *tile = (TILE *)gPacketCursor;
 
     ((GsOT_TAG *)tile)->num = 3;
     tile->code = 0x60;
@@ -3206,166 +3409,166 @@ void func_8005E0D4(GsOT *ot, int player, RECT *clip,
     tile->y0 = -clip->h / 2;
     tile->w = clip->w;
     tile->h = clip->h;
-    ((GsOT_TAG *)tile)->p = ot->org[0x7FF].p;
-    ot->org[0x7FF].p = (unsigned long)tile;
-    D_80058ACC = (PACKET *)(tile + 1);
+    ((GsOT_TAG *)tile)->p = ordering_table->org[0x7FF].p;
+    ordering_table->org[0x7FF].p = (unsigned long)tile;
+    gPacketCursor = (PACKET *)(tile + 1);
 }
 
 // FUNCTION: VS.BIN:0x8005E194
-int func_8005E194(int mode, int player_mode)
+int VsResolvePlayerMode(int course_id, int player_mode)
 {
-    int result = -1;
+    int resolved_mode = -1;
 
-    switch (mode) {
+    switch (course_id) {
     case 0:
-        if ((unsigned int)(player_mode - 0x71) < 0x11) result = 0;
+        if ((unsigned int)(player_mode - 0x71) < 0x11) resolved_mode = 0;
         break;
     case 7:
-        if ((unsigned int)(player_mode - 0x30) < 5) result = 0;
+        if ((unsigned int)(player_mode - 0x30) < 5) resolved_mode = 0;
         break;
     case 8:
-        if ((unsigned int)(player_mode - 100) < 6) result = 0;
+        if ((unsigned int)(player_mode - 100) < 6) resolved_mode = 0;
         break;
     case 9:
         if ((unsigned int)(player_mode - 4) < 0x30 ||
             (unsigned int)(player_mode - 0x39) < 0x10 ||
-            (unsigned int)(player_mode - 0x50) < 0x73) result = 0;
+            (unsigned int)(player_mode - 0x50) < 0x73) resolved_mode = 0;
         break;
     }
-    return result;
+    return resolved_mode;
 }
 
 // FUNCTION: VS.BIN:0x8005E238
-void func_8005E238(GsOT *ot, short *state, void *position, int mode, int data)
+void VsDrawScene(GsOT *ordering_table, short *view_state, void *position, int near_depth, int scene_entry_index)
 {
     int related;
-    int index;
+    int related_index;
     int empty = -1;
 
-    D_800A2170 = 0;
-    for (index = 19; index >= 0; index--) {
-        ((int *)D_800A2174)[index] = empty;
+    gVsSceneDrawCount = 0;
+    for (related_index = 19; related_index >= 0; related_index--) {
+        ((int *)gVsRunWorkspace)[related_index] = empty;
     }
-    index = 0;
-    GsSetLightMatrix(&D_80058E20);
-    D_800A21D8 = -1;
+    related_index = 0;
+    GsSetLightMatrix(&gIdentityMatrix);
+    gVsHighlightedSceneIndex = -1;
     do {
-        related = D_800A323C[(int)data].related[index];
+        related = gVsRenderEntries[(int)scene_entry_index].related[related_index];
         if (related >= 0) {
-            func_8005E388(ot, state, position, related, -1, 0, 1, 0, 0);
+            func_8005E388(ordering_table, view_state, position, related, -1, 0, 1, 0, 0);
         }
-        index++;
-    } while (index < 3);
-    D_800A21D8 = (int)data;
-    func_8005E388(ot, state, position, (int)data, -1, 0, D_800A34C0, mode, 2);
+        related_index++;
+    } while (related_index < 3);
+    gVsHighlightedSceneIndex = (int)scene_entry_index;
+    func_8005E388(ordering_table, view_state, position, (int)scene_entry_index, -1, 0, gVsSceneDepthLimit, near_depth, 2);
 }
 
 // FUNCTION: VS.BIN:0x8005E9F8
-void func_8005E9F8(GsOT *ot, VsResourceAllocation *player, int index)
+void VsDrawPlayerObjects(GsOT *ordering_table, VsResourceAllocation *player, int scale_index)
 {
     MATRIX local_screen;
     MATRIX local_world;
-    MATRIX saved;
+    MATRIX saved_matrix;
     VECTOR scale;
-    VECTOR temporary;
-    int count = ((VsRenderView *)player)->object_count;
+    VECTOR object_scale;
+    int object_count = ((VsRenderView *)player)->object_count;
     GsDOBJ3 *objects = ((VsRenderView *)player)->objects;
     int forward = ((VsRenderView *)player)->forward_order;
-    int shift;
-    int i;
+    int depth_shift;
+    int object_index;
     int offset;
-    GsDOBJ3 *object;
+    GsDOBJ3 *model_object;
     SVECTOR rotation;
-    int value;
+    int reverse_index;
     int invalid;
 
-    saved = ((VsRenderView *)player)->coordinate.coord;
-    shift = D_800975C0 + 3;
-    memset_800449E8((unsigned char *)&temporary, 0, sizeof(temporary));
-    temporary.vx = (&D_8009D658)[index];
-    temporary.vy = (&D_8009D658)[index];
-    temporary.vz = (&D_8009D658)[index];
-    i = 0;
-    scale = temporary;
+    saved_matrix = ((VsRenderView *)player)->coordinate.coord;
+    depth_shift = gVsObjectDepthShift + 3;
+    memset_800449E8((unsigned char *)&object_scale, 0, sizeof(object_scale));
+    object_scale.vx = (gVsObjectScales)[scale_index];
+    object_scale.vy = (gVsObjectScales)[scale_index];
+    object_scale.vz = (gVsObjectScales)[scale_index];
+    object_index = 0;
+    scale = object_scale;
     ScaleMatrix(&((VsRenderView *)player)->coordinate.coord, &scale);
-    func_8005EEA0(player);
-    if (count > 0) {
+    VsUpdateObjectAttributes(player);
+    if (object_count > 0) {
         offset = 0;
         do {
-            object = (GsDOBJ3 *)((unsigned char *)objects + offset);
+            model_object = (GsDOBJ3 *)((unsigned char *)objects + offset);
             if (forward == 0) {
-                value = count - 1;
-                value -= i;
-                invalid = value * 24;
-                object = (GsDOBJ3 *)((unsigned char *)objects + invalid);
+                reverse_index = object_count - 1;
+                reverse_index -= object_index;
+                invalid = reverse_index * 24;
+                model_object = (GsDOBJ3 *)((unsigned char *)objects + invalid);
             }
-            value = object->id;
+            reverse_index = model_object->id;
             invalid = -1;
-            if (value != invalid && object->pmd != 0) {
-                object->attribute = 0;
-                GsGetLws(object->coord2, &local_world, &local_screen);
+            if (reverse_index != invalid && model_object->pmd != 0) {
+                model_object->attribute = 0;
+                GsGetLws(model_object->coord2, &local_world, &local_screen);
                 GsSetLsMatrix(&local_screen);
-                GsSortObject3(object, ot, shift);
+                GsSortObject3(model_object, ordering_table, depth_shift);
             }
-            i++;
+            object_index++;
             offset += sizeof(GsDOBJ3);
-        } while (i < count);
+        } while (object_index < object_count);
     }
     GsGetLs(&((VsRenderView *)player)->coordinate, &local_screen);
     GsSetLsMatrix(&local_screen);
-    ot->org += 4;
-    func_8006AE68(ot, player, shift);
-    ot->org -= 4;
-    ((VsRenderView *)player)->coordinate.coord = saved;
+    ordering_table->org += 4;
+    VsDrawSurfaceMarker(ordering_table, player, depth_shift);
+    ordering_table->org -= 4;
+    ((VsRenderView *)player)->coordinate.coord = saved_matrix;
 }
 
 // FUNCTION: VS.BIN:0x8005EC34
-void func_8005EC34(GsOT *ot, VsResourceAllocation *player)
+void VsDrawPlayerEffects(GsOT *ordering_table, VsResourceAllocation *player)
 {
     int offset = 0;
     int kind = -1;
     int flags = 0;
-    int shift = D_800975C0 + 3;
+    int depth_shift = gVsObjectDepthShift + 3;
     VsMotion *motion = (VsMotion *)((unsigned char *)player + 0x28);
-    int mode = motion->mode;
+    int effect_mode = motion->mode;
     int *position = &motion->x;
 
-    switch (D_800A34B8->selection) {
+    switch (gVsSelection->selection) {
     case 3:
-        if ((unsigned int)(mode - 99) < 12) {
+        if ((unsigned int)(effect_mode - 99) < 12) {
             kind = 0;
         } else {
             offset = 8;
-            if (mode < 148) break;
+            if (effect_mode < 148) break;
             kind = 1;
         }
         flags = -1;
         offset = 8;
         break;
     case 4:
-        if (mode == 83) {
+        if (effect_mode == 83) {
             kind = 0;
             flags = -1;
             offset = 48;
         }
         break;
     }
-    if ((unsigned int)(D_800A34B8->mode - 1) < 2 && kind >= 0) {
-        ot->org += offset;
-        func_800808D8(ot, kind, (short)flags >> 15, (short)D_80097BEC,
-                      position, shift, (void *)(D_800975C4 * 4 + 0x1F800000));
-        ot->org -= offset;
+    if ((unsigned int)(gVsSelection->mode - 1) < 2 && kind >= 0) {
+        ordering_table->org += offset;
+        func_800808D8(ordering_table, kind, (short)flags >> 15, (short)gVsCourseEffectIndex,
+                      position, depth_shift, (void *)(gVsScratchOffset * 4 + 0x1F800000));
+        ordering_table->org -= offset;
     }
 }
 
 // FUNCTION: VS.BIN:0x8005ED74
-int func_8005ED74(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
+int VsTestViewPlane(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
 {
     int x, y, z;
     VECTOR difference;
-    int dx, dy, dz;
-    int nx, ny, nz;
-    int offset, first, second;
+    int delta_x, delta_y, delta_z;
+    int normal_x, normal_y, normal_z;
+    int offset, first_plane_distance, second_plane_distance;
 
     if (origin) {
         x = origin->vx;
@@ -3376,174 +3579,174 @@ int func_8005ED74(VECTOR *origin, MATRIX *matrix, VECTOR *normal)
         y = 0;
         z = 0;
     }
-    nx = normal->vx;
-    ny = normal->vy;
-    nz = normal->vz;
-    dx = x - nx;
-    dy = y - ny;
-    dz = z - nz;
-    offset = -(dx * nx + dy * ny + dz * nz);
-    first = x * nx + y * ny + z * nz + offset;
-    second = matrix->t[0] * nx + matrix->t[1] * ny + matrix->t[2] * nz + offset;
-    difference.vx = dx;
-    difference.vy = dy;
-    difference.vz = dz;
-    if ((first > 0 && second >= 0) || (first < 0 && second <= 0)) {
+    normal_x = normal->vx;
+    normal_y = normal->vy;
+    normal_z = normal->vz;
+    delta_x = x - normal_x;
+    delta_y = y - normal_y;
+    delta_z = z - normal_z;
+    offset = -(delta_x * normal_x + delta_y * normal_y + delta_z * normal_z);
+    first_plane_distance = x * normal_x + y * normal_y + z * normal_z + offset;
+    second_plane_distance = matrix->t[0] * normal_x + matrix->t[1] * normal_y + matrix->t[2] * normal_z + offset;
+    difference.vx = delta_x;
+    difference.vy = delta_y;
+    difference.vz = delta_z;
+    if ((first_plane_distance > 0 && second_plane_distance >= 0) || (first_plane_distance < 0 && second_plane_distance <= 0)) {
         return -1;
     }
     return 0;
 }
 
 // FUNCTION: VS.BIN:0x8005EEA0
-void func_8005EEA0(VsResourceAllocation *player)
+void VsUpdateObjectAttributes(VsResourceAllocation *player)
 {
     int scratch[2];
-    GsDOBJ3 *object = ((VsResetView *)player)->render.objects;
-    int count = ((VsResetView *)player)->render.object_count;
-    int i = 0;
+    GsDOBJ3 *model_object = ((VsResetView *)player)->render.objects;
+    int object_count = ((VsResetView *)player)->render.object_count;
+    int object_index = 0;
     GsCOORDINATE2 *coordinate;
 
     ((VsResetView *)player)->render.coordinate.flg = 0;
     ((VsResetView *)player)->reset_c60 = 0;
-    if (count > 0) {
+    if (object_count > 0) {
         do {
-            coordinate = (object++)->coord2;
+            coordinate = (model_object++)->coord2;
             coordinate->flg = 0;
-        } while (++i < count);
+        } while (++object_index < object_count);
     }
 }
 
 // FUNCTION: VS.BIN:0x8005EEE0
-void func_8005EEE0(VsPlayerHeadingView *view, int value)
+void VsUpdatePlayerSound(VsPlayerHeadingView *player_heading_view, int sound_distance)
 {
-    int mode = view->mode;
-    int extra = view->value_724;
-    int active = -(unsigned int)(view->state_96 == 0);
+    int mode = player_heading_view->mode;
+    int extra = player_heading_view->value_724;
+    int active = -(unsigned int)(player_heading_view->state_96 == 0);
     int angle;
 
-    angle = ratan2(-view->motion_x, -view->motion_z) - view->heading;
+    angle = ratan2(-player_heading_view->motion_x, -player_heading_view->motion_z) - player_heading_view->heading;
     angle = (angle << 20) >> 20;
-    switch (D_800A34B8->selection) {
+    switch (gVsSelection->selection) {
     case 3:
     case 5:
     case 9:
-        if (view->state_148 == -1 && active == -1) {
+        if (player_heading_view->state_148 == -1 && active == -1) {
             mode = 4;
         }
         break;
     }
-    if ((unsigned int)(*view->surface - 3) < 2) {
+    if ((unsigned int)(*player_heading_view->surface - 3) < 2) {
         active = 0;
     }
-    func_8007DCF8(value, (short)angle, active, mode, extra);
+    func_8007DCF8(sound_distance, (short)angle, active, mode, extra);
 }
 
 // FUNCTION: VS.BIN:0x8005EFFC
-void func_8005EFFC(GsOT *ot, VsResourceAllocation *resource, int first, int second)
+void VsDrawRunHud(GsOT *ordering_table, VsResourceAllocation *resource_allocation, int current_mode, int next_mode)
 {
-    VsHudPlayerView *player = (VsHudPlayerView *)resource;
-    int flags = -(unsigned int)(first != second);
-    VsHudDisplayView *display = &player->display;
-    VsHudSlideView *slide = &player->slide;
-    int index = player->record_count - 1;
-    VsHudMotionView *motion = &player->motion;
-    int x;
-    int y;
+    VsHudPlayerView *hud_player_view = (VsHudPlayerView *)resource_allocation;
+    int flags = -(unsigned int)(current_mode != next_mode);
+    VsHudDisplayView *display = &hud_player_view->display;
+    VsHudSlideView *slide = &hud_player_view->slide;
+    int index = hud_player_view->record_count - 1;
+    VsHudMotionView *motion = &hud_player_view->motion;
+    int screen_x;
+    int screen_y;
     unsigned int value;
     int rotation;
     int magnitude;
 
     if (index < 0) index = 0;
-    x = 0;
-    if (*player->surface == 1 || D_800A34B8->mode == 6) {
-        y = D_800A3234;
-        if (y == 2) {
-            y = 28;
+    screen_x = 0;
+    if (*hud_player_view->surface == 1 || gVsSelection->mode == 6) {
+        screen_y = gVsPlayerViewMode;
+        if (screen_y == 2) {
+            screen_y = 28;
         } else {
-            y = -10;
-            x = -64;
+            screen_y = -10;
+            screen_x = -64;
         }
-        slide->position = func_8006AE00(ot, slide->direction, slide->position, x, y);
+        slide->position = VsSlideHudIcon(ordering_table, slide->direction, slide->position, screen_x, screen_y);
     } else {
-        player->slide.position = 200;
+        hud_player_view->slide.position = 200;
     }
-    func_8006BDB0(ot, -D_800A3234, &display->second_state, flags, display->second_value);
-    func_8006BD58(ot, display->first_value, &display->first_state, flags, player->value_491c);
-    if (second != 3) {
+    VsDrawVersusAnnouncement(ordering_table, -gVsPlayerViewMode, &display->second_state, flags, display->second_value);
+    VsDrawPlayerMessage(ordering_table, display->first_value, &display->first_state, flags, hud_player_view->value_491c);
+    if (next_mode != 3) {
         rotation = motion->rotation;
         if (rotation != 0) {
             magnitude = rotation * 180;
             if (magnitude < 0) magnitude = -magnitude;
-            func_8006C46C(ot, &display->rotation_state, flags, magnitude, display->rotation_value);
+            VsDrawSlidingCounter(ordering_table, &display->rotation_state, flags, magnitude, display->rotation_value);
         }
-        x = 80;
-        if (D_800A3234 == 2) {
-            x = 0;
-            y = 0;
+        screen_x = 80;
+        if (gVsPlayerViewMode == 2) {
+            screen_x = 0;
+            screen_y = 0;
         } else {
-            y = -36;
+            screen_y = -36;
         }
-        magnitude = D_8009D6A4;
-        value = magnitude == 4 ? (int)player->value_cd6 : (int)motion->value;
-        func_8006C0F0(ot, (int *)player->state_e10, player->value_cb6, player->records,
-                      player->record_count, x, y, magnitude, value);
-        if (D_8009D6A4 == 1 && display->record_state >= 0) {
+        magnitude = gVsRunHudValue;
+        value = magnitude == 4 ? (int)hud_player_view->value_cd6 : (int)motion->value;
+        func_8006C0F0(ordering_table, (int *)hud_player_view->state_e10, hud_player_view->value_cb6, hud_player_view->records,
+                      hud_player_view->record_count, screen_x, screen_y, magnitude, value);
+        if (gVsRunHudValue == 1 && display->record_state >= 0) {
             display->record_state = -1;
         }
-        func_8006B4BC(ot, player->records + index, &display->record_state,
-                      display->record_value, flags, D_800A3234);
-        x = 72;
-        if (D_800A3234 == 2) {
-            x = -8;
-            y = -40;
+        VsDrawScoreEntry(ordering_table, hud_player_view->records + index, &display->record_state,
+                      display->record_value, flags, gVsPlayerViewMode);
+        screen_x = 72;
+        if (gVsPlayerViewMode == 2) {
+            screen_x = -8;
+            screen_y = -40;
         } else {
-            y = 16;
+            screen_y = 16;
         }
-        func_8006BEFC(ot, player->value_491c, 1, x, y);
+        VsDrawHudGauge(ordering_table, hud_player_view->value_491c, 1, screen_x, screen_y);
     }
 }
 
 // FUNCTION: VS.BIN:0x8005F2A4
-void func_8005F2A4(GsOT *ot, VsResourceAllocation *resource, int first, int second)
+void VsDrawPlayerHud(GsOT *ordering_table, VsResourceAllocation *resource_allocation, int current_mode, int next_mode)
 {
-    int x = 0;
-    int y = 0;
-    int flags = -(unsigned int)(first != second);
-    int value0 = ((VsHudSummaryView *)D_800A3260[0])->value_3c;
-    int value1 = ((VsHudSummaryView *)D_800A3260[1])->value_3c;
-    int time0 = ((VsHudSummaryView *)D_800A3260[0])->time;
-    int time1 = ((VsHudSummaryView *)D_800A3260[1])->time;
+    int screen_x = 0;
+    int screen_y = 0;
+    int flags = -(unsigned int)(current_mode != next_mode);
+    int value0 = ((VsHudSummaryView *)gVsPlayers[0])->value_3c;
+    int value1 = ((VsHudSummaryView *)gVsPlayers[1])->value_3c;
+    int time0 = ((VsHudSummaryView *)gVsPlayers[0])->time;
+    int time1 = ((VsHudSummaryView *)gVsPlayers[1])->time;
     int time;
 
-    func_8006BD1C(ot, &((VsHudSummaryView *)resource)->state_7c8, flags);
-    func_8006BE68(ot, &((VsHudSummaryView *)resource)->state_7f0, flags, &D_8009D660);
-    func_8006BDB0(ot, 1, &((VsHudSummaryView *)resource)->state_7e0, flags, 0);
-    func_8006BE2C(ot, &((VsHudSummaryView *)resource)->state_7ec, flags);
-    if (second != 3) {
-        if (((VsHudSummaryView *)resource)->time >= 0) {
+    VsDrawAnimatedBanner(ordering_table, &((VsHudSummaryView *)resource_allocation)->state_7c8, flags);
+    VsDrawValueTransition(ordering_table, &((VsHudSummaryView *)resource_allocation)->state_7f0, flags, &gVsResourceState);
+    VsDrawVersusAnnouncement(ordering_table, 1, &((VsHudSummaryView *)resource_allocation)->state_7e0, flags, 0);
+    VsDrawMenuTransition(ordering_table, &((VsHudSummaryView *)resource_allocation)->state_7ec, flags);
+    if (next_mode != 3) {
+        if (((VsHudSummaryView *)resource_allocation)->time >= 0) {
             time = time0;
             if (time1 < time) time = time1;
-            if (D_800A3234 == 2) {
-                y = 92;
-                x = 120;
+            if (gVsPlayerViewMode == 2) {
+                screen_y = 92;
+                screen_x = 120;
             }
-            func_8006AD2C(ot, time, x, y);
+            VsDrawHudDigits(ordering_table, time, screen_x, screen_y);
         }
-        func_8006C5C0(ot, value0, value1, ((VsHudSummaryView *)resource)->course->value, D_800A3234);
+        VsDrawPlayerComparison(ordering_table, value0, value1, ((VsHudSummaryView *)resource_allocation)->course->value, gVsPlayerViewMode);
     } else {
-        if (D_8009D6B4 < 8) {
-            if (D_8009D6B4 >= 6)
-                func_8006AD80(ot, flags);
+        if (gVsGameplayMode < 8) {
+            if (gVsGameplayMode >= 6)
+                VsDrawConditionalHudIcon(ordering_table, flags);
         }
     }
 }
 
 // FUNCTION: VS.BIN:0x8005FBF0
-void func_8005FBF0(int mode, int active)
+void VsInitializePlayerHud(int hud_mode, int active)
 {
-    unsigned int i = 0;
-    GsOT **tables = D_800A3460;
-    VsResourceAllocation **players = D_800A3260;
+    unsigned int index = 0;
+    GsOT **ordering_tables = gVsActiveOrderingTable;
+    VsResourceAllocation **players = gVsPlayers;
     VsResourceAllocation *player;
     int x, y, enabled;
     unsigned int table;
@@ -3554,44 +3757,44 @@ void func_8005FBF0(int mode, int active)
         table = 0;
         player = *players;
         enabled = 0;
-        if (i < 2) {
-            if (D_800A3234 == 1) {
+        if (index < 2) {
+            if (gVsPlayerViewMode == 1) {
                 x = 8;
-                if (i == 0)
+                if (index == 0)
                     x = 24;
             } else {
                 x = 88;
                 y = -56;
             }
-            table = i != 0;
-            if (mode == 2 && *((VsHudPlayerView *)player)->surface != 3)
+            table = index != 0;
+            if (hud_mode == 2 && *((VsHudPlayerView *)player)->surface != 3)
                 enabled = active;
         }
         players++;
-        i++;
+        index++;
         *(int *)(player->unknown_00 + 0x1e0) =
-            func_8006ABE4(tables[table], player, enabled, x, y);
-    } while ((int)i < 2);
+            VsDrawDistanceIndicator(ordering_tables[table], player, enabled, x, y);
+    } while ((int)index < 2);
 }
 
 // FUNCTION: VS.BIN:0x8005FCF4
-int func_8005FCF4(int index, int value, int difference, int penalty)
+int VsCalculateRunScore(int course_index, int base_score, int difference, int penalty)
 {
-    int result;
+    int run_score;
 
-    value += 2500;
-    value += (D_80097A8C[index] - difference) / 20;
+    base_score += 2500;
+    base_score += (gVsCourseTargetTimes[course_index] - difference) / 20;
     if (penalty != 0)
-        result = value - penalty * 10;
+        run_score = base_score - penalty * 10;
     else
-        result = value + 500;
-    if (result < 0)
-        result = 0;
-    return result;
+        run_score = base_score + 500;
+    if (run_score < 0)
+        run_score = 0;
+    return run_score;
 }
 
 // FUNCTION: VS.BIN:0x8005FD5C
-void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, int reset_position)
+void VsInitializeRiderState(VsSpawnPlayerView *spawn_player_view, VsSpawn *spawn, int reset_motion, int reset_position)
 {
     VECTOR position;
     VECTOR velocity;
@@ -3602,28 +3805,28 @@ void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, 
     int *track;
     int heading;
     int speed;
-    int i;
+    int related_index;
     int track_value;
 
     entry = spawn->entry;
-    player->spawn = spawn;
-    table = D_800A323C;
-    surface = player->surface;
-    track = &player->track_position;
-    player->value_c38 = spawn->value_54;
-    player->spawn_index = spawn->index;
-    player->spawn_kind = spawn->kind;
-    heading = (player->forward_order != 0) << 11;
-    player->spawn_flags = spawn->flags;
+    spawn_player_view->spawn = spawn;
+    table = gVsRenderEntries;
+    surface = spawn_player_view->surface;
+    track = &spawn_player_view->track_position;
+    spawn_player_view->value_c38 = spawn->value_54;
+    spawn_player_view->spawn_index = spawn->index;
+    spawn_player_view->spawn_kind = spawn->kind;
+    heading = (spawn_player_view->forward_order != 0) << 11;
+    spawn_player_view->spawn_flags = spawn->flags;
     render = &table[entry];
     track_value = spawn->track_position;
-    player->value_720 = 0;
-    player->value_724 = 0;
-    player->value_72c = 0;
-    player->track_position = track_value;
-    player->mode = func_80065E98(track, 0);
-    func_80064300(player);
-    func_8006088C(surface, 0, 0, 0, 0, 0);
+    spawn_player_view->value_720 = 0;
+    spawn_player_view->value_724 = 0;
+    spawn_player_view->value_72c = 0;
+    spawn_player_view->track_position = track_value;
+    spawn_player_view->mode = VsApplyRiderTuning(track, 0);
+    VsInitializePlayerCamera(spawn_player_view);
+    VsInitializeMotionState(surface, 0, 0, 0, 0, 0);
     surface->value_06 = 0;
     surface->value_08 = -1;
     surface->value_02 = 0;
@@ -3632,20 +3835,20 @@ void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, 
     surface->value_1a8 = 0;
     surface->value_1ac = 0;
     surface->value_1b0 = 0;
-    func_80060174(player->render_data, spawn, &player->reset_c60);
-    player->active = 1;
+    func_80060174(spawn_player_view->render_data, spawn, &spawn_player_view->reset_c60);
+    spawn_player_view->active = 1;
     if (reset_position == -1) {
         int largest = -1;
         long x, z;
         long base_x;
         speed = 0;
-        for (i = 0; i < 3; i++) {
-            int value = render->related[i];
+        for (related_index = 0; related_index < 3; related_index++) {
+            int value = render->related[related_index];
             if (value < largest) value = largest;
             largest = value;
         }
-        i = spawn->variant;
-        heading = (short)func_8007EC94(i, entry, largest, &position, (short)D_80097BEC);
+        related_index = spawn->variant;
+        heading = (short)VsGetPathPosition(related_index, entry, largest, &position, (short)gVsCourseEffectIndex);
         x = position.vx;
         base_x = ((VECTOR *)render)->vx;
         z = position.vz;
@@ -3656,8 +3859,8 @@ void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, 
         velocity.vx = -(speed >> 6) * (rsin(heading) >> 6);
         velocity.vy = 0;
         velocity.vz = -(speed >> 6) * (rcos(heading) >> 6);
-        if (player->motion[0].state == 0) velocity.vy = player->velocity.vy;
-        if (player->forward_order != 0) heading = (heading + 0x800) << 20 >> 20;
+        if (spawn_player_view->motion[0].state == 0) velocity.vy = spawn_player_view->velocity.vy;
+        if (spawn_player_view->forward_order != 0) heading = (heading + 0x800) << 20 >> 20;
     } else {
         speed = 0;
         position.vx = 0;
@@ -3666,49 +3869,49 @@ void func_8005FD5C(VsSpawnPlayerView *player, VsSpawn *spawn, int reset_motion, 
         velocity = position;
     }
     if (reset_motion == -1) {
-        VsSpawnPlayerView *cursor;
-        int j;
-        func_8007A728(player->effects);
-        player->motion[3].position.vy = 0x800;
-        player->motion[3].mode = -1;
-        player->motion[3].unknown_00 = 0;
-        player->motion[3].position.vx = 0;
-        player->motion[3].position.vz = 0;
-        player->motion[3].state = 2;
-        player->motion[3].value_4c = 0;
-        player->motion[3].value_18 = 0;
-        player->motion[3].value_54 = 0;
-        player->motion[3].value_50 = 0;
-        j = 0;
+        VsSpawnPlayerView *spawn_player_view_cursor;
+        int inner_index;
+        VsResetTrail(spawn_player_view->effects);
+        spawn_player_view->motion[3].position.vy = 0x800;
+        spawn_player_view->motion[3].mode = -1;
+        spawn_player_view->motion[3].unknown_00 = 0;
+        spawn_player_view->motion[3].position.vx = 0;
+        spawn_player_view->motion[3].position.vz = 0;
+        spawn_player_view->motion[3].state = 2;
+        spawn_player_view->motion[3].value_4c = 0;
+        spawn_player_view->motion[3].value_18 = 0;
+        spawn_player_view->motion[3].value_54 = 0;
+        spawn_player_view->motion[3].value_50 = 0;
+        inner_index = 0;
         do {
-            cursor = (VsSpawnPlayerView *)((unsigned char *)player + j * 0x58);
-            cursor->motion[0].unknown_00 = 0;
-            cursor->motion[0].position.vx = 0;
-            cursor->motion[0].position.vy = 0x800;
-            cursor->motion[0].position.vz = 0;
-            cursor->motion[0].mode = -1;
-            cursor->motion[0].state = 2;
-            cursor->motion[0].value_4c = 0;
-            cursor->motion[0].value_18 = 0;
-            cursor->motion[0].value_54 = 0;
-            cursor->motion[0].value_50 = 0;
-            j++;
-        } while (j < 3);
+            spawn_player_view_cursor = (VsSpawnPlayerView *)((unsigned char *)spawn_player_view + inner_index * 0x58);
+            spawn_player_view_cursor->motion[0].unknown_00 = 0;
+            spawn_player_view_cursor->motion[0].position.vx = 0;
+            spawn_player_view_cursor->motion[0].position.vy = 0x800;
+            spawn_player_view_cursor->motion[0].position.vz = 0;
+            spawn_player_view_cursor->motion[0].mode = -1;
+            spawn_player_view_cursor->motion[0].state = 2;
+            spawn_player_view_cursor->motion[0].value_4c = 0;
+            spawn_player_view_cursor->motion[0].value_18 = 0;
+            spawn_player_view_cursor->motion[0].value_54 = 0;
+            spawn_player_view_cursor->motion[0].value_50 = 0;
+            inner_index++;
+        } while (inner_index < 3);
         if (spawn->placement < 0) {
-            func_80069CAC(player, spawn->entry, (short)position.vx, (short)position.vy, (short)position.vz);
-            player->motion[1] = player->motion[0];
+            VsPlacePlayerOnSurface(spawn_player_view, spawn->entry, (short)position.vx, (short)position.vy, (short)position.vz);
+            spawn_player_view->motion[1] = spawn_player_view->motion[0];
         } else {
             int direction = 1;
-            short remainder = player->spawn->index;
+            short remainder = spawn_player_view->spawn->index;
             remainder %= 2;
             if (remainder != 0) direction = -1;
-            func_80064684(player, D_800A34B8->selection, direction);
+            VsSetStartPosition(spawn_player_view, gVsSelection->selection, direction);
         }
     }
-    func_80064BF0(player, player->forward_order);
-    player->heading = heading;
-    player->saved_speed = speed;
-    player->velocity = velocity;
+    func_80064BF0(spawn_player_view, spawn_player_view->forward_order);
+    spawn_player_view->heading = heading;
+    spawn_player_view->saved_speed = speed;
+    spawn_player_view->velocity = velocity;
 }
 
 // FUNCTION: VS.BIN:0x80060174
@@ -3726,97 +3929,97 @@ void func_80060174(void *destination, void *object, void *progress)
 }
 
 // FUNCTION: VS.BIN:0x800601C0
-int func_800601C0(int total, int time)
+int VsAdjustPlayerTime(int remaining_time, int time)
 {
     int second_player = 0;
     int first_player = 0;
-    int i = 0;
-    int *bonuses = D_800A3230;
-    VsResourceAllocation **players = D_800A3260;
-    VsTimingPlayerView *player;
+    int player_index = 0;
+    int *bonuses = gVsCourseValues;
+    VsResourceAllocation **players = gVsPlayers;
+    VsTimingPlayerView *timing_player_view;
     int checkpoint;
     int previous;
-    int j;
+    int checkpoint_time_index;
     int last_checkpoint;
     int last_time;
 
     do {
-        player = (VsTimingPlayerView *)players[i];
-        checkpoint = player->checkpoint;
-        previous = player->previous_checkpoint;
+        timing_player_view = (VsTimingPlayerView *)players[player_index];
+        checkpoint = timing_player_view->checkpoint;
+        previous = timing_player_view->previous_checkpoint;
         if (checkpoint < 4) {
-            player->checkpoint_times[checkpoint] = time;
-            if (player->player_kind == 1)
-                D_800A21C4[checkpoint] = time;
+            timing_player_view->checkpoint_times[checkpoint] = time;
+            if (timing_player_view->player_kind == 1)
+                gVsCheckpointTimes[checkpoint] = time;
         }
         if (checkpoint >= 2 && checkpoint > previous) {
-            if (D_8009D6B0 >= checkpoint) {
+            if (gVsHudAlternatingFrame >= checkpoint) {
                 if (checkpoint < 4)
-                    player->timing_state = 0;
+                    timing_player_view->timing_state = 0;
             }
-            if (D_8009D6B0 < checkpoint && checkpoint < 4) {
-                total += bonuses[checkpoint - 1];
-                D_8009D6B0 = checkpoint;
-                j = 0;
+            if (gVsHudAlternatingFrame < checkpoint && checkpoint < 4) {
+                remaining_time += bonuses[checkpoint - 1];
+                gVsHudAlternatingFrame = checkpoint;
+                checkpoint_time_index = 0;
                 do {
-                    ((VsTimingPlayerView *)D_800A3260[j])->progress_state = 0;
-                    j++;
-                } while (j < 2);
+                    ((VsTimingPlayerView *)gVsPlayers[checkpoint_time_index])->progress_state = 0;
+                    checkpoint_time_index++;
+                } while (checkpoint_time_index < 2);
             }
-            if ((unsigned int)i < 2 && checkpoint >= 4)
-                player->finished_time = player->elapsed_time;
+            if ((unsigned int)player_index < 2 && checkpoint >= 4)
+                timing_player_view->finished_time = timing_player_view->elapsed_time;
         } else {
-            if (player->timing_state == 0)
-                player->timing_state = -1;
+            if (timing_player_view->timing_state == 0)
+                timing_player_view->timing_state = -1;
         }
-        i++;
-    } while (i < 2);
+        player_index++;
+    } while (player_index < 2);
 
     last_checkpoint = 0;
     last_time = 0;
-    i = 0;
+    player_index = 0;
     do {
-        player = (VsTimingPlayerView *)D_800A3260[i];
-        if (player->player_kind == 1)
-            first_player = i;
-        if (player->timing_state == 0) {
-            j = player->checkpoint - 1;
-            player->time_difference = player->checkpoint_times[j] - D_800A21C4[j];
-            if (player->player_kind == 2) {
-                last_checkpoint = j;
-                last_time = player->checkpoint_times[j];
-                second_player = i;
+        timing_player_view = (VsTimingPlayerView *)gVsPlayers[player_index];
+        if (timing_player_view->player_kind == 1)
+            first_player = player_index;
+        if (timing_player_view->timing_state == 0) {
+            checkpoint_time_index = timing_player_view->checkpoint - 1;
+            timing_player_view->time_difference = timing_player_view->checkpoint_times[checkpoint_time_index] - gVsCheckpointTimes[checkpoint_time_index];
+            if (timing_player_view->player_kind == 2) {
+                last_checkpoint = checkpoint_time_index;
+                last_time = timing_player_view->checkpoint_times[checkpoint_time_index];
+                second_player = player_index;
             }
         }
-        i++;
-    } while (i < 2);
+        player_index++;
+    } while (player_index < 2);
     if (last_checkpoint != 0) {
-        VsTimingPlayerView *player = (VsTimingPlayerView *)D_800A3260[first_player];
-        player->time_difference = D_800A21C4[last_checkpoint] - last_time;
-        player->timing_state = 0;
-        if (player->time_difference == 0) {
-            VsTimingPlayerView *player = (VsTimingPlayerView *)D_800A3260[second_player];
-            player->time_difference = 0;
-            player->timing_state = 0;
+        VsTimingPlayerView *timing_player_view_2 = (VsTimingPlayerView *)gVsPlayers[first_player];
+        timing_player_view_2->time_difference = gVsCheckpointTimes[last_checkpoint] - last_time;
+        timing_player_view_2->timing_state = 0;
+        if (timing_player_view_2->time_difference == 0) {
+            VsTimingPlayerView *timing_player_view_3 = (VsTimingPlayerView *)gVsPlayers[second_player];
+            timing_player_view_3->time_difference = 0;
+            timing_player_view_3->timing_state = 0;
         }
     }
-    return total;
+    return remaining_time;
 }
 
 // FUNCTION: VS.BIN:0x80060680
-int func_80060680(void)
+int VsOpenCourseMenu(void)
 {
-    int active = D_800A34B8->mode != 3;
+    int active = gVsSelection->mode != 3;
     int result;
     int *option;
 
-    if (((VsTimingPlayerView *)D_800A3260[0])->player_kind ==
-        ((VsTimingPlayerView *)D_800A3260[1])->player_kind) {
-        *(long *)&D_8009D664 = -1;
+    if (((VsTimingPlayerView *)gVsPlayers[0])->player_kind ==
+        ((VsTimingPlayerView *)gVsPlayers[1])->player_kind) {
+        *(long *)&gVsResourceCounter = -1;
     }
-    option = &D_8009D660;
-    result = func_8008B3E4(D_800A34B8->selection, option, active);
-    ((VsSelectionOptionView *)D_800A34B8)->option = *option;
+    option = &gVsResourceState;
+    result = VsRunCourseMenu(gVsSelection->selection, option, active);
+    ((VsSelectionOptionView *)gVsSelection)->option = *option;
     if (result != 1) {
         if (result < 2) {
             if (result == 0) {
@@ -3832,17 +4035,17 @@ int func_80060680(void)
 }
 
 // FUNCTION: VS.BIN:0x80060738
-int func_80060738(VsTimingPlayerView *player)
+int VsOpenCheckpointMenu(VsTimingPlayerView *timing_player_view)
 {
-    VsSelectionStateView *settings = D_800A34B8;
+    VsSelectionStateView *settings = gVsSelection;
     int active = settings->mode != 3;
     int result;
     int *option;
 
-    player->finished_time = player->elapsed_time;
-    option = &D_8009D660;
-    result = func_8008B3E4(settings->selection, option, active);
-    ((VsSelectionOptionView *)D_800A34B8)->option = *option;
+    timing_player_view->finished_time = timing_player_view->elapsed_time;
+    option = &gVsResourceState;
+    result = VsRunCourseMenu(settings->selection, option, active);
+    ((VsSelectionOptionView *)gVsSelection)->option = *option;
     if (result != 1) {
         if (result < 2) {
             if (result == 0) {
@@ -3858,40 +4061,40 @@ int func_80060738(VsTimingPlayerView *player)
 }
 
 // FUNCTION: VS.BIN:0x800607C8
-void func_800607C8(void)
+void VsPauseGameplayAudio(void)
 {
-    func_80015F68();
-    func_800172B8();
+    AcquireSoundFlag();
+    PauseCdAudio();
     SpuSetKey(0, 0x780FF);
 }
 
 // FUNCTION: VS.BIN:0x80060800
-void func_80060800(void)
+void VsResumeGameplayAudio(void)
 {
     int selected;
 
-    func_80015F98();
-    selected = D_800A34B8->record;
+    ReleaseSoundFlag();
+    selected = gVsSelection->record;
     if (selected >= 0) {
-        func_800173C0(selected, 2);
+        ResumeCdAudio(selected, 2);
     }
 }
 
 // FUNCTION: VS.BIN:0x8006088C
-void func_8006088C(VsSurfaceState *surface, short mode, int value, int x, int y, int z)
+void VsInitializeMotionState(VsSurfaceState *surface, short motion_mode, int heading, int x, int y, int z)
 {
-    int i;
+    int sample_index;
 
-    for (i = 0; i < 16; i++) {
-        ((BpMotionState *)surface)->history_a[i] = 0;
-        ((BpMotionState *)surface)->history_b[i] = 0;
+    for (sample_index = 0; sample_index < 16; sample_index++) {
+        ((BpMotionState *)surface)->history_a[sample_index] = 0;
+        ((BpMotionState *)surface)->history_b[sample_index] = 0;
     }
     ((BpMotionState *)surface)->angle_buffer = ((BpMotionState *)surface)->angles;
-    for (i = 3; i >= 0; i--) {
-        ((BpMotionState *)surface)->angles[i] = 0;
+    for (sample_index = 3; sample_index >= 0; sample_index--) {
+        ((BpMotionState *)surface)->angles[sample_index] = 0;
     }
-    ((BpMotionState *)surface)->mode = mode;
-    ((BpMotionState *)surface)->value = value;
+    ((BpMotionState *)surface)->mode = motion_mode;
+    ((BpMotionState *)surface)->value = heading;
     ((BpMotionState *)surface)->samples[0].x = x;
     ((BpMotionState *)surface)->samples[0].y = y;
     ((BpMotionState *)surface)->samples[0].z = z;
@@ -3900,8 +4103,8 @@ void func_8006088C(VsSurfaceState *surface, short mode, int value, int x, int y,
     ((BpMotionState *)surface)->samples[0].rotation.vz = 0;
     ((BpMotionState *)surface)->samples[0].active = 1;
     ((BpMotionState *)surface)->negative_height = -((BpMotionState *)surface)->height;
-    for (i = 1; i < 4; i++) {
-        ((BpMotionState *)surface)->samples[i] = ((BpMotionState *)surface)->samples[0];
+    for (sample_index = 1; sample_index < 4; sample_index++) {
+        ((BpMotionState *)surface)->samples[sample_index] = ((BpMotionState *)surface)->samples[0];
     }
     ((BpMotionState *)surface)->selected = -1;
     ((BpMotionState *)surface)->timer = -10;
@@ -3912,33 +4115,33 @@ void func_8006088C(VsSurfaceState *surface, short mode, int value, int x, int y,
     ((BpMotionState *)surface)->word_198 = 0;
     ((BpMotionState *)surface)->word_19c = 0;
     ((BpMotionState *)surface)->word_1a0 = 0;
-    ReadGeomOffset(&D_800A34BC, &D_800A34C4);
+    ReadGeomOffset(&gVsGeomOffsetX, &gVsGeomOffsetY);
 }
 
 // FUNCTION: VS.BIN:0x800609AC
-void func_800609AC(VsResourceAllocation *allocation)
+void VsResetViewTimer(VsResourceAllocation *allocation)
 {
-    VsSpawnPlayerView *player = (VsSpawnPlayerView *)allocation;
-    VsSurfaceHeadingView *surface = (VsSurfaceHeadingView *)player->surface;
-    int state = surface->state;
+    VsSpawnPlayerView *spawn_player_view = (VsSpawnPlayerView *)allocation;
+    VsSurfaceHeadingView *surface = (VsSurfaceHeadingView *)spawn_player_view->surface;
+    int camera_state = surface->state;
     int heading;
 
-    switch (state) {
+    switch (camera_state) {
     case 0:
-        state = 1;
+        camera_state = 1;
         break;
     case 2:
-        state = 6;
+        camera_state = 6;
         break;
     case 1:
     case 5:
     case 6:
-        state = 0;
+        camera_state = 0;
         break;
     }
-    surface->state = state;
-    heading = player->heading;
-    if (player->forward_order != 0) {
+    surface->state = camera_state;
+    heading = spawn_player_view->heading;
+    if (spawn_player_view->forward_order != 0) {
         heading += 0x800;
     }
     surface->heading = heading;
@@ -3946,176 +4149,176 @@ void func_800609AC(VsResourceAllocation *allocation)
 }
 
 // FUNCTION: VS.BIN:0x80060A18
-void func_80060A18(VsResourceAllocation *allocation, int mode)
+void VsSetCameraState(VsResourceAllocation *allocation, int camera_mode)
 {
-    VsPlayerCameraView *player = (VsPlayerCameraView *)allocation;
-    VsCameraModeView *state = player->camera;
-    int primary = -(player->secondary_view < 1);
+    VsPlayerCameraView *player_camera_view = (VsPlayerCameraView *)allocation;
+    VsCameraModeView *camera_mode_view = player_camera_view->camera;
+    int primary = -(player_camera_view->secondary_view < 1);
     int height;
 
-    switch (mode) {
+    switch (camera_mode) {
     case 5:
-        state = player->camera;
-        state->camera_mode = 5;
-        state->projection = 600;
-        state->height = 400;
-        state->distance = 200;
-        state->view.vpx = player->x;
-        state->view.vpy = (player->y + player->target_y) >> 1;
-        state->view.vpz = player->z;
-        state->view.vrx = 0;
-        state->view.vry = 0;
-        state->view.vrz = 0;
-        state->view.rz = 0;
-        state->view.super = 0;
+        camera_mode_view = player_camera_view->camera;
+        camera_mode_view->camera_mode = 5;
+        camera_mode_view->projection = 600;
+        camera_mode_view->height = 400;
+        camera_mode_view->distance = 200;
+        camera_mode_view->view.vpx = player_camera_view->x;
+        camera_mode_view->view.vpy = (player_camera_view->y + player_camera_view->target_y) >> 1;
+        camera_mode_view->view.vpz = player_camera_view->z;
+        camera_mode_view->view.vrx = 0;
+        camera_mode_view->view.vry = 0;
+        camera_mode_view->view.vrz = 0;
+        camera_mode_view->view.rz = 0;
+        camera_mode_view->view.super = 0;
         if (primary == -1) {
-            GsSetProjection(state->projection);
+            GsSetProjection(camera_mode_view->projection);
         }
-        state->rotation.vx = 0;
-        state->rotation.vy = 0;
-        state->rotation.vz = 0;
+        camera_mode_view->rotation.vx = 0;
+        camera_mode_view->rotation.vy = 0;
+        camera_mode_view->rotation.vz = 0;
         height = 250;
-        if (D_800A3234 == 1) {
+        if (gVsPlayerViewMode == 1) {
             height = 400;
         }
-        state->height = height;
-        state->negative_height = -height;
+        camera_mode_view->height = height;
+        camera_mode_view->negative_height = -height;
         break;
     case 2:
-        state->camera_mode = 2;
-        state->projection = 150;
-        state->height = 400;
-        state->distance = 200;
-        state->view.vpz = 585;
-        state->view.super = &state->camera_coordinate;
-        state->view.vpx = 0;
-        state->view.vpy = 0;
-        state->view.vrx = 0;
-        state->view.vry = 0;
-        state->view.vrz = 0;
-        state->view.rz = 0;
+        camera_mode_view->camera_mode = 2;
+        camera_mode_view->projection = 150;
+        camera_mode_view->height = 400;
+        camera_mode_view->distance = 200;
+        camera_mode_view->view.vpz = 585;
+        camera_mode_view->view.super = &camera_mode_view->camera_coordinate;
+        camera_mode_view->view.vpx = 0;
+        camera_mode_view->view.vpy = 0;
+        camera_mode_view->view.vrx = 0;
+        camera_mode_view->view.vry = 0;
+        camera_mode_view->view.vrz = 0;
+        camera_mode_view->view.rz = 0;
         if (primary == -1) {
-            GsSetProjection(state->projection);
+            GsSetProjection(camera_mode_view->projection);
         }
-        state->rotation.vx = 0;
-        state->rotation.vy = 0;
-        state->rotation.vz = 0;
+        camera_mode_view->rotation.vx = 0;
+        camera_mode_view->rotation.vy = 0;
+        camera_mode_view->rotation.vz = 0;
         height = 250;
-        if (D_800A3234 == 1) {
+        if (gVsPlayerViewMode == 1) {
             height = 400;
         }
-        state->height = height;
-        state->negative_height = -height;
+        camera_mode_view->height = height;
+        camera_mode_view->negative_height = -height;
         break;
     case 1:
-        state->camera_mode = 1;
-        state->projection = 150;
-        state->height = 250;
-        state->distance = 250;
-        state->view.vrz = -585;
-        state->view.super = &state->camera_coordinate;
-        state->view.vpx = 0;
-        state->view.vpy = 0;
-        state->view.vpz = 0;
-        state->view.vrx = 0;
-        state->view.vry = 0;
-        state->view.rz = 0;
+        camera_mode_view->camera_mode = 1;
+        camera_mode_view->projection = 150;
+        camera_mode_view->height = 250;
+        camera_mode_view->distance = 250;
+        camera_mode_view->view.vrz = -585;
+        camera_mode_view->view.super = &camera_mode_view->camera_coordinate;
+        camera_mode_view->view.vpx = 0;
+        camera_mode_view->view.vpy = 0;
+        camera_mode_view->view.vpz = 0;
+        camera_mode_view->view.vrx = 0;
+        camera_mode_view->view.vry = 0;
+        camera_mode_view->view.rz = 0;
         if (primary == -1) {
-            GsSetProjection(state->projection);
+            GsSetProjection(camera_mode_view->projection);
         }
         return;
     case 0:
-        state->projection = 150;
-        state->height = 400;
-        state->distance = 200;
-        state->view.vpz = 585;
-        state->view.super = &state->camera_coordinate;
-        state->camera_mode = 0;
-        state->view.vpx = 0;
-        state->view.vpy = 0;
-        state->view.vrx = 0;
-        state->view.vry = 0;
-        state->view.vrz = 0;
-        state->view.rz = 0;
+        camera_mode_view->projection = 150;
+        camera_mode_view->height = 400;
+        camera_mode_view->distance = 200;
+        camera_mode_view->view.vpz = 585;
+        camera_mode_view->view.super = &camera_mode_view->camera_coordinate;
+        camera_mode_view->camera_mode = 0;
+        camera_mode_view->view.vpx = 0;
+        camera_mode_view->view.vpy = 0;
+        camera_mode_view->view.vrx = 0;
+        camera_mode_view->view.vry = 0;
+        camera_mode_view->view.vrz = 0;
+        camera_mode_view->view.rz = 0;
         if (primary == -1) {
-            GsSetProjection(state->projection);
+            GsSetProjection(camera_mode_view->projection);
         }
         height = 250;
-        if (D_800A3234 == 1) {
+        if (gVsPlayerViewMode == 1) {
             height = 400;
         }
-        state->height = height;
-        state->negative_height = -height;
+        camera_mode_view->height = height;
+        camera_mode_view->negative_height = -height;
         break;
     case 6:
-        state->camera_mode = 6;
-        state->projection = 250;
-        state->height = 400;
-        state->distance = 200;
-        state->view.vpz = 1170;
-        state->view.super = &state->camera_coordinate;
-        state->view.vpx = 0;
-        state->view.vpy = 0;
-        state->view.vrx = 0;
-        state->view.vry = 0;
-        state->view.vrz = 0;
-        state->view.rz = 0;
+        camera_mode_view->camera_mode = 6;
+        camera_mode_view->projection = 250;
+        camera_mode_view->height = 400;
+        camera_mode_view->distance = 200;
+        camera_mode_view->view.vpz = 1170;
+        camera_mode_view->view.super = &camera_mode_view->camera_coordinate;
+        camera_mode_view->view.vpx = 0;
+        camera_mode_view->view.vpy = 0;
+        camera_mode_view->view.vrx = 0;
+        camera_mode_view->view.vry = 0;
+        camera_mode_view->view.vrz = 0;
+        camera_mode_view->view.rz = 0;
         if (primary == -1) {
-            GsSetProjection(state->projection);
+            GsSetProjection(camera_mode_view->projection);
         }
         height = 250;
-        if (D_800A3234 == 1) {
+        if (gVsPlayerViewMode == 1) {
             height = 400;
         }
-        state->height = height;
-        state->negative_height = -height;
+        camera_mode_view->height = height;
+        camera_mode_view->negative_height = -height;
         break;
     case 3:
-        state->camera_mode = 3;
-        state->projection = 150;
-        state->height = 400;
-        state->distance = 200;
-        state->view.vpz = 585;
-        state->view.super = &state->camera_coordinate;
-        state->view.vpx = 0;
-        state->view.vpy = 0;
-        state->view.vrx = 0;
-        state->view.vry = 0;
-        state->view.vrz = 0;
-        state->view.rz = 0;
+        camera_mode_view->camera_mode = 3;
+        camera_mode_view->projection = 150;
+        camera_mode_view->height = 400;
+        camera_mode_view->distance = 200;
+        camera_mode_view->view.vpz = 585;
+        camera_mode_view->view.super = &camera_mode_view->camera_coordinate;
+        camera_mode_view->view.vpx = 0;
+        camera_mode_view->view.vpy = 0;
+        camera_mode_view->view.vrx = 0;
+        camera_mode_view->view.vry = 0;
+        camera_mode_view->view.vrz = 0;
+        camera_mode_view->view.rz = 0;
         if (primary == -1) {
-            GsSetProjection(state->projection);
+            GsSetProjection(camera_mode_view->projection);
         }
         height = 250;
-        if (D_800A3234 == 1) {
+        if (gVsPlayerViewMode == 1) {
             height = 400;
         }
-        state->height = height;
-        state->negative_height = -height;
+        camera_mode_view->height = height;
+        camera_mode_view->negative_height = -height;
         break;
     case 4:
-        state->projection = 150;
-        state->height = 400;
-        state->distance = 200;
-        state->view.vpz = 585;
-        state->view.super = &state->camera_coordinate;
-        state->camera_mode = 0;
-        state->view.vpx = 0;
-        state->view.vpy = 0;
-        state->view.vrx = 0;
-        state->view.vry = 0;
-        state->view.vrz = 0;
-        state->view.rz = 0;
+        camera_mode_view->projection = 150;
+        camera_mode_view->height = 400;
+        camera_mode_view->distance = 200;
+        camera_mode_view->view.vpz = 585;
+        camera_mode_view->view.super = &camera_mode_view->camera_coordinate;
+        camera_mode_view->camera_mode = 0;
+        camera_mode_view->view.vpx = 0;
+        camera_mode_view->view.vpy = 0;
+        camera_mode_view->view.vrx = 0;
+        camera_mode_view->view.vry = 0;
+        camera_mode_view->view.vrz = 0;
+        camera_mode_view->view.rz = 0;
         if (primary == -1) {
-            GsSetProjection(state->projection);
+            GsSetProjection(camera_mode_view->projection);
         }
         height = 250;
-        if (D_800A3234 == 1) {
+        if (gVsPlayerViewMode == 1) {
             height = 400;
         }
-        state->negative_height = -height;
-        state->height = height;
-        state->camera_mode = 4;
+        camera_mode_view->negative_height = -height;
+        camera_mode_view->height = height;
+        camera_mode_view->camera_mode = 4;
         return;
     default:
         return;
@@ -4123,60 +4326,60 @@ void func_80060A18(VsResourceAllocation *allocation, int mode)
 }
 
 // FUNCTION: VS.BIN:0x80060D4C
-void func_80060D4C(BpMotionState *state, int *position)
+void VsPushPositionSample(BpMotionState *motion_state, int *position)
 {
     unsigned int selected;
 
-    selected = state->selected + 1;
+    selected = motion_state->selected + 1;
     selected &= -(unsigned int)((int)selected < 4);
-    state->selected = selected;
-    state->samples[selected].x = position[0];
-    state->samples[selected].y = position[1];
-    state->samples[selected].z = position[2];
+    motion_state->selected = selected;
+    motion_state->samples[selected].x = position[0];
+    motion_state->samples[selected].y = position[1];
+    motion_state->samples[selected].z = position[2];
 }
 
 // FUNCTION: VS.BIN:0x80060D98
-int func_80060D98(BpMotionState *state, int sample, int target)
+int VsSmoothMotionAngle(BpMotionState *motion_state, int sample, int target)
 {
-    short *history = state->angles;
-    int i;
+    short *history = motion_state->angles;
+    int sample_index;
     int delta;
-    int j;
+    int sample_delta;
     int difference;
     int adjusted;
 
     delta = history[0] - target;
-    for (i = 1; i < 4; i++) {
-        if (history[i] == target) {
+    for (sample_index = 1; sample_index < 4; sample_index++) {
+        if (history[sample_index] == target) {
             continue;
         }
-        j = history[i] - target;
+        sample_delta = history[sample_index] - target;
         if (delta == 0) {
-            delta = j;
-        } else if (delta * j < 0) {
+            delta = sample_delta;
+        } else if (delta * sample_delta < 0) {
             delta = 0;
             break;
         }
     }
     if (delta != 0) {
-        if (i != 4) {
-            for (j = 3; j >= 0; j--) {
-                history[j] = target;
+        if (sample_index != 4) {
+            for (sample_delta = 3; sample_delta >= 0; sample_delta--) {
+                history[sample_delta] = target;
             }
         } else if (delta > 0) {
-            for (i = 0; i < 4; i++) {
-                if (history[i] > sample) {
-                    for (j = i; j < 4; j++) {
-                        history[j] = sample;
+            for (sample_index = 0; sample_index < 4; sample_index++) {
+                if (history[sample_index] > sample) {
+                    for (sample_delta = sample_index; sample_delta < 4; sample_delta++) {
+                        history[sample_delta] = sample;
                     }
                     break;
                 }
             }
         } else {
-            for (i = 0; i < 4; i++) {
-                if (history[i] < sample) {
-                    for (j = i; j < 4; j++) {
-                        history[j] = sample;
+            for (sample_index = 0; sample_index < 4; sample_index++) {
+                if (history[sample_index] < sample) {
+                    for (sample_delta = sample_index; sample_delta < 4; sample_delta++) {
+                        history[sample_delta] = sample;
                     }
                     break;
                 }
@@ -4184,12 +4387,12 @@ int func_80060D98(BpMotionState *state, int sample, int target)
         }
     }
     delta = sample;
-    j = history[0];
-    for (i = 0; i < 3; i++) {
-        history[i] = history[i + 1];
+    sample_delta = history[0];
+    for (sample_index = 0; sample_index < 3; sample_index++) {
+        history[sample_index] = history[sample_index + 1];
     }
-    history[i] = delta;
-    delta = j;
+    history[sample_index] = delta;
+    delta = sample_delta;
     if (delta >= target) {
         difference = delta - target;
         if (difference > 5) {
@@ -4215,15 +4418,15 @@ int func_80060D98(BpMotionState *state, int sample, int target)
 }
 
 // FUNCTION: VS.BIN:0x80060F88
-int func_80060F88(VsPlayerCameraView *camera_player, int active, int frozen)
+int VsUpdateMotionTransform(VsPlayerCameraView *camera_player, int active, int frozen)
 {
-    VsPitchMotionPlayer *player = (VsPitchMotionPlayer *)camera_player;
-    VsPitchMotionState *state = &player->motion->motion;
-    unsigned int pitch = (unsigned short)state->mode;
-    int heading = state->value;
-    short *history = state->angle_buffer;
+    VsPitchMotionPlayer *pitch_motion_player = (VsPitchMotionPlayer *)camera_player;
+    VsPitchMotionState *pitch_motion_state = &pitch_motion_player->motion->motion;
+    unsigned int pitch = (unsigned short)pitch_motion_state->mode;
+    int heading = pitch_motion_state->value;
+    short *history = pitch_motion_state->angle_buffer;
     int position[3];
-    int i, j, sample, next_direction;
+    int sample_index, history_index, sample, next_direction;
     int *point;
 
     int selected, denominator, decay;
@@ -4231,16 +4434,16 @@ int func_80060F88(VsPlayerCameraView *camera_player, int active, int frozen)
     MATRIX *matrix;
 
     if (frozen == 0) {
-        selected = state->selected + 1;
-        point = &state->samples[0].x;
+        selected = pitch_motion_state->selected + 1;
+        point = &pitch_motion_state->samples[0].x;
         if (selected < 4) {
             point += selected * 6;
         }
-        position[0] = player->position[0] - point[0];
-        position[1] = player->position[1] - point[1];
-        position[2] = player->position[2] - point[2];
+        position[0] = pitch_motion_player->position[0] - point[0];
+        position[1] = pitch_motion_player->position[1] - point[1];
+        position[2] = pitch_motion_player->position[2] - point[2];
         func_80093B7C((void *)position, (void *)position);
-        denominator = func_80092E0C((short)position[0], (short)position[2]);
+        denominator = VsGetPlanarLength((short)position[0], (short)position[2]);
         if (position[2] > 0) {
             denominator = -denominator;
         }
@@ -4251,7 +4454,7 @@ int func_80060F88(VsPlayerCameraView *camera_player, int active, int frozen)
         } else {
             angle.value = 0;
         }
-        if (player->reverse != 0) {
+        if (pitch_motion_player->reverse != 0) {
             angle.value = -angle.value;
         }
         sample = (angle.value * 3600) >> 12;
@@ -4262,12 +4465,12 @@ int func_80060F88(VsPlayerCameraView *camera_player, int active, int frozen)
                 angle.value = 1;
             }
         }
-        for (i = 1; i < 4; i++) {
-            if (history[i] == (short)pitch) {
+        for (sample_index = 1; sample_index < 4; sample_index++) {
+            if (history[sample_index] == (short)pitch) {
                 continue;
             }
             next_direction = -1;
-            if ((short)pitch < history[i]) {
+            if ((short)pitch < history[sample_index]) {
                 next_direction = 1;
             }
             if (angle.value == 0) {
@@ -4278,24 +4481,24 @@ int func_80060F88(VsPlayerCameraView *camera_player, int active, int frozen)
             }
         }
         if (angle.value != 0) {
-            if (i != 4) {
-                for (j = 3; j >= 0; j--) {
-                    history[j] = pitch;
+            if (sample_index != 4) {
+                for (history_index = 3; history_index >= 0; history_index--) {
+                    history[history_index] = pitch;
                 }
             } else if (angle.value > 0) {
-                for (i = 0; i < 4; i++) {
-                    if (history[i] > sample) {
-                        for (j = i; j < 4; j++) {
-                            history[j] = sample;
+                for (sample_index = 0; sample_index < 4; sample_index++) {
+                    if (history[sample_index] > sample) {
+                        for (history_index = sample_index; history_index < 4; history_index++) {
+                            history[history_index] = sample;
                         }
                         break;
                     }
                 }
             } else {
-                for (i = 0; i < 4; i++) {
-                    if (history[i] < sample) {
-                        for (j = i; j < 4; j++) {
-                            history[j] = sample;
+                for (sample_index = 0; sample_index < 4; sample_index++) {
+                    if (history[sample_index] < sample) {
+                        for (history_index = sample_index; history_index < 4; history_index++) {
+                            history[history_index] = sample;
                         }
                         break;
                     }
@@ -4303,68 +4506,68 @@ int func_80060F88(VsPlayerCameraView *camera_player, int active, int frozen)
             }
         }
         angle.value = sample;
-        j = history[0];
-        for (i = 0; i < 3; i++) {
-            history[i] = history[i + 1];
+        history_index = history[0];
+        for (sample_index = 0; sample_index < 3; sample_index++) {
+            history[sample_index] = history[sample_index + 1];
         }
-        history[i] = angle.value;
-        angle.value = j;
-        if (state->word_1a0 != 0 && active != 0 && state->word_19c <= 8) {
-            i = 15;
-            j = 5;
+        history[sample_index] = angle.value;
+        angle.value = history_index;
+        if (pitch_motion_state->word_1a0 != 0 && active != 0 && pitch_motion_state->word_19c <= 8) {
+            sample_index = 15;
+            history_index = 5;
             if (active > 0) {
-                j = 15;
+                history_index = 15;
             }
         } else {
-            i = 5;
-            j = 5;
+            sample_index = 5;
+            history_index = 5;
         }
         if (angle.value >= (short)pitch) {
-            if (state->word_1a0 == -2) {
-                state->word_1a0 = 0;
+            if (pitch_motion_state->word_1a0 == -2) {
+                pitch_motion_state->word_1a0 = 0;
             }
-            if (angle.value - (short)pitch > i) {
-                pitch += j;
+            if (angle.value - (short)pitch > sample_index) {
+                pitch += history_index;
             } else {
                 pitch = angle.value;
             }
         } else {
-            if (state->word_1a0 == -1) {
-                state->word_1a0 = -2;
+            if (pitch_motion_state->word_1a0 == -1) {
+                pitch_motion_state->word_1a0 = -2;
             }
-            if ((short)pitch - angle.value > i) {
-                pitch -= j;
+            if ((short)pitch - angle.value > sample_index) {
+                pitch -= history_index;
             } else {
                 pitch = angle.value;
             }
         }
         if (active > 0) {
-            if (state->word_194 == 0) {
-                state->word_198 = 100;
-                state->word_19c = 10;
-                state->word_1a0 = -1;
-                state->word_194 = ~state->word_194;
-            } else if (state->word_19c != 0) {
-                state->word_19c--;
+            if (pitch_motion_state->word_194 == 0) {
+                pitch_motion_state->word_198 = 100;
+                pitch_motion_state->word_19c = 10;
+                pitch_motion_state->word_1a0 = -1;
+                pitch_motion_state->word_194 = ~pitch_motion_state->word_194;
+            } else if (pitch_motion_state->word_19c != 0) {
+                pitch_motion_state->word_19c--;
             } else {
-                decay = state->word_198;
+                decay = pitch_motion_state->word_198;
                 if (decay > 10) {
                     decay = 10;
                 }
-                state->word_198 -= decay;
+                pitch_motion_state->word_198 -= decay;
             }
-            if ((unsigned int)(state->word_19c - 7) < 2) {
+            if ((unsigned int)(pitch_motion_state->word_19c - 7) < 2) {
                 pitch += 60;
             }
-            if (state->word_19c == 0) {
+            if (pitch_motion_state->word_19c == 0) {
                 active--;
             }
         } else {
             active = 0;
-            state->word_194 = 0;
-            state->word_198 = 0;
-            state->word_19c = 0;
-            state->word_1a0 = 0;
+            pitch_motion_state->word_194 = 0;
+            pitch_motion_state->word_198 = 0;
+            pitch_motion_state->word_19c = 0;
+            pitch_motion_state->word_1a0 = 0;
         }
         if ((short)pitch > 800) {
             pitch = 800;
@@ -4372,85 +4575,85 @@ int func_80060F88(VsPlayerCameraView *camera_player, int active, int frozen)
         if ((short)pitch < -800) {
             pitch = -800;
         }
-        if (player->reverse == 0) {
-            angle.value = player->heading;
-            i = angle.value - heading;
+        if (pitch_motion_player->reverse == 0) {
+            angle.value = pitch_motion_player->heading;
+            sample_index = angle.value - heading;
         } else {
-            angle.value = player->heading - 2048;
-            i = angle.value - heading;
+            angle.value = pitch_motion_player->heading - 2048;
+            sample_index = angle.value - heading;
         }
-        i = (i << 20) >> 20;
-        if ((player->airborne != 0 && player->movement != 0) ||
-            (unsigned int)(i + 169) < 339) {
+        sample_index = (sample_index << 20) >> 20;
+        if ((pitch_motion_player->airborne != 0 && pitch_motion_player->movement != 0) ||
+            (unsigned int)(sample_index + 169) < 339) {
             heading = angle.value;
-        } else if (i > 0) {
+        } else if (sample_index > 0) {
             heading += 170;
         } else {
             heading -= 170;
         }
         heading = (heading << 20) >> 20;
     }
-    state->matrix = D_80058E20;
+    pitch_motion_state->matrix = gIdentityMatrix;
     sample = ((short)pitch << 12) / 3600;
-    if (player->reverse == 0) {
-        i = player->rotation_x;
+    if (pitch_motion_player->reverse == 0) {
+        sample_index = pitch_motion_player->rotation_x;
     } else {
-        i = -player->rotation_x;
+        sample_index = -pitch_motion_player->rotation_x;
     }
-    matrix = &state->matrix;
-    state->rotation.vx = sample + i;
-    state->rotation.vy = 0;
-    state->rotation.vz = 0;
+    matrix = &pitch_motion_state->matrix;
+    pitch_motion_state->rotation.vx = sample + sample_index;
+    pitch_motion_state->rotation.vy = 0;
+    pitch_motion_state->rotation.vz = 0;
     RotMatrixX(sample, matrix);
-    RotMatrixY(heading - player->rotation_y, matrix);
-    RotMatrixX(player->rotation_x, matrix);
-    RotMatrixY(player->rotation_y, matrix);
-    state->word_07c = 0;
-    state->word_034 = 0;
-    state->mode = pitch;
-    state->value = heading;
-    state->matrix.t[1] = -state->height - state->translation_y;
-    ((VsMotionExtended *)state)->saved_height = player->height;
+    RotMatrixY(heading - pitch_motion_player->rotation_y, matrix);
+    RotMatrixX(pitch_motion_player->rotation_x, matrix);
+    RotMatrixY(pitch_motion_player->rotation_y, matrix);
+    pitch_motion_state->word_07c = 0;
+    pitch_motion_state->word_034 = 0;
+    pitch_motion_state->mode = pitch;
+    pitch_motion_state->value = heading;
+    pitch_motion_state->matrix.t[1] = -pitch_motion_state->height - pitch_motion_state->translation_y;
+    ((VsMotionExtended *)pitch_motion_state)->saved_height = pitch_motion_player->height;
     return active;
 }
 
 // FUNCTION: VS.BIN:0x800615B4
-void func_800615B4(VsPlayerCameraView *camera_player, int progress, int frozen)
+void VsUpdateTrackingPose(VsPlayerCameraView *camera_player, int progress, int frozen)
 {
-    VsPlayerMotionView *player = (VsPlayerMotionView *)camera_player;
+    VsPlayerMotionView *player_motion_view = (VsPlayerMotionView *)camera_player;
     VECTOR delta;
     short saved_state;
     short airborne;
-    BpMotionState *state;
-    BpMotionSample *current;
-    BpMotionSample *next;
+    BpMotionState *motion_state;
+    BpMotionSample *current_motion_sample;
+    BpMotionSample *next_motion_sample;
     VECTOR *position;
     long slope;
     int heading;
     int height;
     int angle;
-    int index;
+    int sample_index;
     int bounded;
     int difference;
     int mode;
 
-    state = player->motion;
-    saved_state = player->state;
-    mode = (unsigned short)state->mode;
-    heading = state->value;
-    height = state->negative_height;
-    airborne = player->airborne;
-    position = &player->position;
+    motion_state = player_motion_view->motion;
+    saved_state = player_motion_view->state;
+    mode = (unsigned short)motion_state->mode;
+    heading = motion_state->value;
+    height = motion_state->negative_height;
+    airborne = player_motion_view->airborne;
+    position = &player_motion_view->position;
     if (!frozen) {
-        index = state->selected - 3;
-        if (index < 0) index = state->selected + 1;
-        current = &state->samples[state->selected];
-        next = &state->samples[index];
-        difference = current->x - next->x;
+        sample_index = motion_state->selected - 3;
+        if (sample_index < 0) sample_index = motion_state->selected + 1;
+        current_motion_sample = &motion_state->samples[motion_state->selected];
+        next_motion_sample = &motion_state->samples[sample_index];
+        difference = current_motion_sample->x - next_motion_sample->x;
         angle = difference * difference;
-        difference = current->z - next->z;
+        difference = current_motion_sample->z - next_motion_sample->z;
         angle = SquareRoot0(angle + difference * difference);
-        if (angle >= 11) angle = ratan2(current->y - next->y, angle);
+        if (angle >= 11) angle = ratan2(current_motion_sample->y - next_motion_sample->y, angle);
         else angle = 0;
         slope = angle * 3600 >> 12;
         if (slope > 0) {
@@ -4458,19 +4661,19 @@ void func_800615B4(VsPlayerCameraView *camera_player, int progress, int frozen)
         } else {
             slope = slope < -800 ? -800 : slope;
         }
-        mode = func_80060D98(state, slope, (short)mode);
-        index = state->selected + 1;
-        current = state->samples;
-        if (index < 4) current += index;
-        delta.vx = current->x - position->vx;
-        delta.vy = current->y - position->vy;
-        delta.vz = current->z - position->vz;
-        if (player->progress < progress) {
+        mode = VsSmoothMotionAngle(motion_state, slope, (short)mode);
+        sample_index = motion_state->selected + 1;
+        current_motion_sample = motion_state->samples;
+        if (sample_index < 4) current_motion_sample += sample_index;
+        delta.vx = current_motion_sample->x - position->vx;
+        delta.vy = current_motion_sample->y - position->vy;
+        delta.vz = current_motion_sample->z - position->vz;
+        if (player_motion_view->progress < progress) {
             slope = ratan2(delta.vx, delta.vz);
-        } else if (player->reverse == 0) {
-            slope = player->heading;
+        } else if (player_motion_view->reverse == 0) {
+            slope = player_motion_view->heading;
         } else {
-            slope = player->heading - 2048;
+            slope = player_motion_view->heading - 2048;
         }
         difference = slope - heading;
         difference = difference << 20 >> 20;
@@ -4479,62 +4682,62 @@ void func_800615B4(VsPlayerCameraView *camera_player, int progress, int frozen)
             else heading -= 91;
         } else heading = slope;
         heading = heading << 20 >> 20;
-        if (player->vertical_motion < 0 && airborne != 0) {
+        if (player_motion_view->vertical_motion < 0 && airborne != 0) {
             height += 10;
-            difference = -state->unknown_086;
+            difference = -motion_state->unknown_086;
             bounded = difference < height;
         } else {
             height -= 5;
-            difference = -state->height;
+            difference = -motion_state->height;
             bounded = height < difference;
         }
         if (bounded) height = difference;
     }
-    ((VsPitchMotionState *)state)->matrix = D_80058E20;
+    ((VsPitchMotionState *)motion_state)->matrix = gIdentityMatrix;
     slope = ((short)mode << 12) / 3600;
-    RotMatrixX(slope, &((VsPitchMotionState *)state)->matrix);
-    RotMatrixY(heading, &((VsPitchMotionState *)state)->matrix);
-    ((VsPitchMotionState *)state)->matrix.t[1] = height;
-    ((VsPitchMotionState *)state)->word_07c = 0;
-    ((VsPitchMotionState *)state)->word_034 = 0;
-    ((VsPitchMotionState *)state)->rotation.vx = slope;
-    ((VsPitchMotionState *)state)->rotation.vy = heading;
-    ((VsPitchMotionState *)state)->rotation.vz = 0;
-    state->mode = mode;
-    state->value = heading;
-    state->negative_height = height;
-    *(int *)(state + 1) = saved_state;
+    RotMatrixX(slope, &((VsPitchMotionState *)motion_state)->matrix);
+    RotMatrixY(heading, &((VsPitchMotionState *)motion_state)->matrix);
+    ((VsPitchMotionState *)motion_state)->matrix.t[1] = height;
+    ((VsPitchMotionState *)motion_state)->word_07c = 0;
+    ((VsPitchMotionState *)motion_state)->word_034 = 0;
+    ((VsPitchMotionState *)motion_state)->rotation.vx = slope;
+    ((VsPitchMotionState *)motion_state)->rotation.vy = heading;
+    ((VsPitchMotionState *)motion_state)->rotation.vz = 0;
+    motion_state->mode = mode;
+    motion_state->value = heading;
+    motion_state->negative_height = height;
+    *(int *)(motion_state + 1) = saved_state;
 }
 
 // FUNCTION: VS.BIN:0x80061940
-void func_80061940(VsPlayerMotionView *player, int pitch, int progress)
+void VsUpdatePitchedPose(VsPlayerMotionView *player_motion_view, int pitch, int progress)
 {
     VECTOR delta;
-    BpMotionState *state = player->motion;
-    short *saved_state = &player->state;
-    int mode = (unsigned short)state->mode;
-    int heading = state->value;
-    int height = state->negative_height;
-    BpMotionSample *next;
+    BpMotionState *motion_state = player_motion_view->motion;
+    short *saved_state = &player_motion_view->state;
+    int mode = (unsigned short)motion_state->mode;
+    int heading = motion_state->value;
+    int height = motion_state->negative_height;
+    BpMotionSample *next_motion_sample;
     int index;
     long target;
     int difference;
     int bounded;
 
-    if (player->reverse) pitch = -pitch;
-    mode = func_80060D98(state, pitch * 3600 >> 12, (short)mode);
-    index = state->selected + 1;
-    next = state->samples;
-    if (index < 4) next += index;
-    delta.vx = next->x - player->position.vx;
-    delta.vy = next->y - player->position.vy;
-    delta.vz = next->z - player->position.vz;
-    if (player->progress < progress) {
+    if (player_motion_view->reverse) pitch = -pitch;
+    mode = VsSmoothMotionAngle(motion_state, pitch * 3600 >> 12, (short)mode);
+    index = motion_state->selected + 1;
+    next_motion_sample = motion_state->samples;
+    if (index < 4) next_motion_sample += index;
+    delta.vx = next_motion_sample->x - player_motion_view->position.vx;
+    delta.vy = next_motion_sample->y - player_motion_view->position.vy;
+    delta.vz = next_motion_sample->z - player_motion_view->position.vz;
+    if (player_motion_view->progress < progress) {
         target = ratan2(delta.vx, delta.vz);
-    } else if (player->reverse == 0) {
-        target = player->heading;
+    } else if (player_motion_view->reverse == 0) {
+        target = player_motion_view->heading;
     } else {
-        target = player->heading - 2048;
+        target = player_motion_view->heading - 2048;
     }
     difference = target - heading;
     difference = difference << 20 >> 20;
@@ -4545,100 +4748,100 @@ void func_80061940(VsPlayerMotionView *player, int pitch, int progress)
         heading = target;
     }
     heading = heading << 20 >> 20;
-    ((BpMotionTransform *)state)->coordinate.coord = D_80058E20;
+    ((BpMotionTransform *)motion_state)->coordinate.coord = gIdentityMatrix;
     target = (short)mode;
     target = (target << 12) / 3600;
-    if (player->vertical_motion < 0 && player->airborne != 0) {
+    if (player_motion_view->vertical_motion < 0 && player_motion_view->airborne != 0) {
         height += 10;
-        difference = -state->unknown_086;
+        difference = -motion_state->unknown_086;
         bounded = difference < height;
     } else {
         height -= 5;
-        difference = -state->height;
+        difference = -motion_state->height;
         bounded = height < difference;
     }
     if (bounded) height = difference;
-    RotMatrixX(target, &((BpMotionTransform *)state)->coordinate.coord);
-    RotMatrixY(heading, &((BpMotionTransform *)state)->coordinate.coord);
-    ((BpMotionTransform *)state)->coordinate.coord.t[1] = height;
-    ((BpMotionTransform *)state)->coordinate.super = 0;
-    ((BpMotionTransform *)state)->coordinate.flg = 0;
-    ((BpMotionTransform *)state)->rotation.vx = target;
-    ((BpMotionTransform *)state)->rotation.vy = heading;
-    ((BpMotionTransform *)state)->rotation.vz = 0;
-    state->mode = mode;
-    state->value = heading;
-    state->negative_height = height;
-    ((BpMotionExtended *)state)->saved_height = *saved_state;
+    RotMatrixX(target, &((BpMotionTransform *)motion_state)->coordinate.coord);
+    RotMatrixY(heading, &((BpMotionTransform *)motion_state)->coordinate.coord);
+    ((BpMotionTransform *)motion_state)->coordinate.coord.t[1] = height;
+    ((BpMotionTransform *)motion_state)->coordinate.super = 0;
+    ((BpMotionTransform *)motion_state)->coordinate.flg = 0;
+    ((BpMotionTransform *)motion_state)->rotation.vx = target;
+    ((BpMotionTransform *)motion_state)->rotation.vy = heading;
+    ((BpMotionTransform *)motion_state)->rotation.vz = 0;
+    motion_state->mode = mode;
+    motion_state->value = heading;
+    motion_state->negative_height = height;
+    ((BpMotionExtended *)motion_state)->saved_height = *saved_state;
 }
 
 // FUNCTION: VS.BIN:0x80061BD8
-void func_80061BD8(BpMotionPlayer *player, int *position)
+void VsSetPlayerRelativeTranslation(BpMotionPlayer *motion_player, int *position)
 {
-    BpMotionTransform *transform = (BpMotionTransform *)player->motion;
+    BpMotionTransform *transform = (BpMotionTransform *)motion_player->motion;
     int z;
     int player_z;
 
-    transform->coordinate.coord.t[0] = position[0] - player->position[0];
-    transform->coordinate.coord.t[1] = position[1] - player->position[1] - player->motion->height;
+    transform->coordinate.coord.t[0] = position[0] - motion_player->position[0];
+    transform->coordinate.coord.t[1] = position[1] - motion_player->position[1] - motion_player->motion->height;
     z = position[2];
-    player_z = player->position[2];
+    player_z = motion_player->position[2];
     transform->coordinate.super = 0;
     transform->coordinate.flg = 0;
     transform->coordinate.coord.t[2] = z - player_z;
 }
 
 // FUNCTION: VS.BIN:0x80061C24
-void func_80061C24(BpMotionPlayer *player, int *position)
+void VsSetAlternatePlayerRelativeTranslation(BpMotionPlayer *motion_player, int *position)
 {
-    BpMotionTransform *transform = (BpMotionTransform *)player->motion;
+    BpMotionTransform *transform = (BpMotionTransform *)motion_player->motion;
     int z;
     int player_z;
 
-    transform->coordinate.coord.t[0] = position[0] - player->position[0];
-    transform->coordinate.coord.t[1] = position[1] - player->position[1] - player->motion->height;
+    transform->coordinate.coord.t[0] = position[0] - motion_player->position[0];
+    transform->coordinate.coord.t[1] = position[1] - motion_player->position[1] - motion_player->motion->height;
     z = position[2];
-    player_z = player->position[2];
+    player_z = motion_player->position[2];
     transform->coordinate.super = 0;
     transform->coordinate.flg = 0;
     transform->coordinate.coord.t[2] = z - player_z;
 }
 
 // FUNCTION: VS.BIN:0x80061C70
-void func_80061C70(BpMotionPlayer *player, int *position)
+void VsSetPlayerRelativeView(BpMotionPlayer *motion_player, int *position)
 {
-    BpCameraState *camera = (BpCameraState *)player->motion;
+    BpCameraState *camera = (BpCameraState *)motion_player->motion;
 
-    camera->view.vpx = camera->position[0] - player->position[0];
-    camera->view.vpy = camera->position[1] - player->position[1];
-    camera->view.vpz = camera->position[2] - player->position[2];
-    camera->view.vrx = position[0] - player->position[0];
-    camera->view.vry = position[1] - player->position[1] - 150;
-    camera->view.vrz = position[2] - player->position[2];
+    camera->view.vpx = camera->position[0] - motion_player->position[0];
+    camera->view.vpy = camera->position[1] - motion_player->position[1];
+    camera->view.vpz = camera->position[2] - motion_player->position[2];
+    camera->view.vrx = position[0] - motion_player->position[0];
+    camera->view.vry = position[1] - motion_player->position[1] - 150;
+    camera->view.vrz = position[2] - motion_player->position[2];
 }
 
 // FUNCTION: VS.BIN:0x80061CF4
-void func_80061CF4(BpMotionPlayer *player)
+void VsApplyPosePitch(BpMotionPlayer *motion_player)
 {
-    BpPoseState *state = (BpPoseState *)player->motion;
-    GsCOORDINATE2 *coordinate = &state->transform.coordinate;
+    BpPoseState *pose_state = (BpPoseState *)motion_player->motion;
+    GsCOORDINATE2 *coordinate = &pose_state->transform.coordinate;
 
-    coordinate->coord = D_80058E20;
+    coordinate->coord = gIdentityMatrix;
     RotMatrixX(0x400, &coordinate->coord);
     coordinate->coord.t[1] = -1000;
     coordinate->super = 0;
     coordinate->flg = 0;
-    state->saved_height = player->height;
+    pose_state->saved_height = motion_player->height;
 }
 
 // FUNCTION: VS.BIN:0x80061D94
-void func_80061D94(VsPosePlayer *player)
+void VsResetPlayerPose(VsPosePlayer *pose_player)
 {
     VECTOR position;
     VECTOR rotation;
-    BpPoseState *state = (BpPoseState *)player->player.motion;
-    int amount = player->pose->amount;
-    short *height = &player->player.height;
+    BpPoseState *pose_state = (BpPoseState *)pose_player->player.motion;
+    int amount = pose_player->pose->amount;
+    short *height = &pose_player->player.height;
     int threshold = 70;
     int delta;
     int angle;
@@ -4647,12 +4850,12 @@ void func_80061D94(VsPosePlayer *player)
 
     memset_800449E8((unsigned char *)&rotation, 0, sizeof(rotation));
     rotation.vx = 0;
-    rotation.vy = -state->height;
+    rotation.vy = -pose_state->height;
     rotation.vz = 0;
     position = rotation;
-    rotation = D_80095AA4;
-    state->transform.coordinate.coord = D_80058E20;
-    coordinate = &state->transform.coordinate;
+    rotation = gVsDefaultPoseRotation;
+    pose_state->transform.coordinate.coord = gIdentityMatrix;
+    coordinate = &pose_state->transform.coordinate;
     if (amount > threshold) {
         delta = amount - 70;
         angle = 100;
@@ -4674,44 +4877,44 @@ void func_80061D94(VsPosePlayer *player)
     coordinate->coord.t[2] = position.vz;
     coordinate->super = 0;
     coordinate->flg = 0;
-    state->transform.rotation.vx = rotation.vx;
-    state->transform.rotation.vy = rotation.vy;
-    state->transform.rotation.vz = rotation.vz;
-    *(int *)((unsigned char *)state + 0x24) = 0;
-    state->saved_height = *height;
+    pose_state->transform.rotation.vx = rotation.vx;
+    pose_state->transform.rotation.vy = rotation.vy;
+    pose_state->transform.rotation.vz = rotation.vz;
+    *(int *)((unsigned char *)pose_state + 0x24) = 0;
+    pose_state->saved_height = *height;
 }
 
 // FUNCTION: VS.BIN:0x8006246C
-void func_8006246C(VsSurfaceMotionPlayer *player)
+void VsApplySurfaceDisplacement(VsSurfaceMotionPlayer *surface_motion_player)
 {
     VECTOR projected;
     BpSurfaceState original;
     BpSurfaceState moved;
     VECTOR delta;
-    int slow = player->slow;
-    int mode = player->surface.mode;
-    int alternate = player->alternate_surface.word_18;
+    int slow = surface_motion_player->slow;
+    int surface_mode = surface_motion_player->surface.mode;
+    int alternate = surface_motion_player->alternate_surface.word_18;
 
-    switch (mode) {
+    switch (surface_mode) {
     case 1:
     case 2:
         delta.vx = 0;
-        delta.vy = D_80095ADC;
+        delta.vy = gVsAlternateSurfaceForceY;
         delta.vz = 0;
         break;
     case 0:
     default:
         delta.vx = 0;
-        if (player->vertical_speed > 0xA000)
-            delta.vy = D_80095AD4;
+        if (surface_motion_player->vertical_speed > 0xA000)
+            delta.vy = gVsSurfaceForceY;
         else
-            delta.vy = D_80095AD8;
+            delta.vy = gVsSlowSurfaceForceY;
         delta.vz = 0;
     }
     delta.vx = ((delta.vx << 4) >> 4) / 900;
     delta.vy = ((delta.vy << 4) >> 4) / 900;
     delta.vz = ((delta.vz << 4) >> 4) / 900;
-    if (mode == 0) {
+    if (surface_mode == 0) {
         original.kind = 0;
         original.x = 0;
         original.y = 0x800;
@@ -4733,15 +4936,15 @@ void func_8006246C(VsSurfaceMotionPlayer *player)
         moved.word_54 = 0;
         moved.word_50 = 0;
         if (alternate == 0)
-            original = player->surface;
+            original = surface_motion_player->surface;
         else
-            original = player->alternate_surface;
+            original = surface_motion_player->alternate_surface;
         moved = original;
         moved.x += delta.vx;
         moved.y += delta.vy;
         moved.z += delta.vz;
         if (original.height - moved.y < 0) {
-            func_8006F9E8(&moved, &projected);
+            VsGetSurfacePosition(&moved, &projected);
             delta.vx = projected.vx - original.x;
             delta.vy = projected.vy - original.y;
             delta.vz = projected.vz - original.z;
@@ -4754,31 +4957,31 @@ void func_8006246C(VsSurfaceMotionPlayer *player)
         delta.vx = delta.vx * 3 / 10;
         delta.vz = delta.vz * 3 / 10;
     }
-    player->motion_x += delta.vx;
-    player->motion_y += delta.vy;
-    player->motion_z += delta.vz;
+    surface_motion_player->motion_x += delta.vx;
+    surface_motion_player->motion_y += delta.vy;
+    surface_motion_player->motion_z += delta.vz;
 }
 
 // FUNCTION: VS.BIN:0x80062828
-void func_80062828(VsSpeedPlayer *player, int braking, int half_speed,
+void VsLimitPlayerSpeed(VsSpeedPlayer *speed_player, int braking, int half_speed,
                    int strong, int timer_mode, int scale)
 {
-    int limit = player->speed;
-    int slow = player->slope;
-    int percent = player->settings->speed_percent;
-    int active = player->active;
-    int mode = player->mode;
+    int limit = speed_player->speed;
+    int slow = speed_player->slope;
+    int percent = speed_player->settings->speed_percent;
+    int active = speed_player->active;
+    int mode = speed_player->mode;
     int decrement = 98;
     int x, z, speed;
-    int value;
+    int remaining_ticks;
     int new_x, new_z;
 
-    if (timer_mode == -1 && (value = player->boost_timer) > 0) {
-        value -= 3;
-        value = value < 0 ? 0 : value;
-        player->boost_timer = value;
-        value = 0x2E035;
-        if (value < limit)
+    if (timer_mode == -1 && (remaining_ticks = speed_player->boost_timer) > 0) {
+        remaining_ticks -= 3;
+        remaining_ticks = remaining_ticks < 0 ? 0 : remaining_ticks;
+        speed_player->boost_timer = remaining_ticks;
+        remaining_ticks = 0x2E035;
+        if (remaining_ticks < limit)
             speed = limit;
         else
             speed = 0x2E035;
@@ -4791,20 +4994,20 @@ void func_80062828(VsSpeedPlayer *player, int braking, int half_speed,
     } else if (slow < 0 && braking == 0) {
         limit = (limit * percent) / 100;
     }
-    value = player->velocity_x >> 6;
-    x = value * value;
-    value = player->velocity_z >> 6;
-    z = value * value;
+    remaining_ticks = speed_player->velocity_x >> 6;
+    x = remaining_ticks * remaining_ticks;
+    remaining_ticks = speed_player->velocity_z >> 6;
+    z = remaining_ticks * remaining_ticks;
     speed = SquareRoot12(x + z);
     if (active != 0) {
         switch (mode) {
         case 3:
         case 4:
             limit = 0;
-            value = !strong;
-            if (value == 0) value = 4;
-            else value = 1;
-            decrement = (player->deceleration * value) / 100;
+            remaining_ticks = !strong;
+            if (remaining_ticks == 0) remaining_ticks = 4;
+            else remaining_ticks = 1;
+            decrement = (speed_player->deceleration * remaining_ticks) / 100;
             break;
         case 0:
         default:
@@ -4813,14 +5016,14 @@ void func_80062828(VsSpeedPlayer *player, int braking, int half_speed,
         case 1:
         case 2:
             limit = 0;
-            decrement = player->deceleration / 100;
+            decrement = speed_player->deceleration / 100;
             break;
         }
     }
     if (limit <= speed || braking != 0) {
         if (speed - limit >= 0x5C1) {
-            player->acceleration_x = 0;
-            player->acceleration_z = 0;
+            speed_player->acceleration_x = 0;
+            speed_player->acceleration_z = 0;
             if (half_speed != 0)
                 limit = speed + decrement * -8;
             else
@@ -4831,36 +5034,36 @@ void func_80062828(VsSpeedPlayer *player, int braking, int half_speed,
         speed >>= 6;
         limit >>= 6;
         if (speed > 0 && limit > 0) {
-            new_x = player->velocity_x * limit / speed;
-            new_z = player->velocity_z * limit / speed;
-            player->velocity_x = new_x;
-            player->velocity_z = new_z;
+            new_x = speed_player->velocity_x * limit / speed;
+            new_z = speed_player->velocity_z * limit / speed;
+            speed_player->velocity_x = new_x;
+            speed_player->velocity_z = new_z;
         }
     }
 }
 
 // FUNCTION: VS.BIN:0x80062B0C
-int func_80062B0C(VsPlayerHeadingView *player, int turn_step, int divisor)
+int VsAdjustVelocityHeading(VsPlayerHeadingView *player_heading_view, int turn_step, int divisor)
 {
-    long motion_x = player->motion_x;
+    long motion_x = player_heading_view->motion_x;
     int difference = motion_x >> 6;
     int speed = difference * difference;
-    long motion_z = player->motion_z;
-    short heading = player->heading;
+    long motion_z = player_heading_view->motion_z;
+    short heading = player_heading_view->heading;
     int magnitude;
     int folded;
-    int temporary;
+    int signed_heading;
 
     difference = motion_z >> 6;
     speed += difference * difference;
     speed = SquareRoot12(speed);
     motion_z = ratan2(-motion_x, -motion_z);
-    temporary = (unsigned short)heading;
-    temporary <<= 16;
-    temporary >>= 16;
-    temporary = motion_z - temporary;
-    temporary <<= 20;
-    difference = temporary >> 20;
+    signed_heading = (unsigned short)heading;
+    signed_heading <<= 16;
+    signed_heading >>= 16;
+    signed_heading = motion_z - signed_heading;
+    signed_heading <<= 20;
+    difference = signed_heading >> 20;
     magnitude = __builtin_abs(difference);
     folded = magnitude;
     if (magnitude > 0x400)
@@ -4881,88 +5084,88 @@ int func_80062B0C(VsPlayerHeadingView *player, int turn_step, int divisor)
     }
     motion_x = -(speed * rsin(motion_z));
     motion_z = -(speed * rcos(motion_z));
-    player->motion_x = motion_x >> 12;
-    player->motion_z = motion_z >> 12;
+    player_heading_view->motion_x = motion_x >> 12;
+    player_heading_view->motion_z = motion_z >> 12;
     return -(magnitude < 0x400);
 }
 
 // FUNCTION: VS.BIN:0x80062CC0
-unsigned int func_80062CC0(VsPlayerSlopeView *player)
+unsigned int VsGetPlayerSlope(VsPlayerSlopeView *player_slope_view)
 {
-    int index;
+    int history_index;
     BpSurfaceState *surface;
     int heading;
     int *history_a;
     int *history_b;
-    int first;
-    int second;
-    int i;
+    int first_slope;
+    int second_slope;
+    int sample_index;
     int value_a;
     int value_b;
     int *cursor_a;
     int *cursor_b;
 
-    index = player->history_index % 16;
-    if (player->alternate_surface.word_18 == 0)
-        surface = &player->surface;
+    history_index = player_slope_view->history_index % 16;
+    if (player_slope_view->alternate_surface.word_18 == 0)
+        surface = &player_slope_view->surface;
     else
-        surface = &player->alternate_surface;
-    heading = (player->heading << 20) >> 20;
-    history_a = player->motion->history_a;
-    history_b = player->motion->history_b;
-    first = (short)func_80070050(surface, heading);
-    second = (short)func_80070050(surface, ((heading - 1024) << 20) >> 20);
+        surface = &player_slope_view->alternate_surface;
+    heading = (player_slope_view->heading << 20) >> 20;
+    history_a = player_slope_view->motion->history_a;
+    history_b = player_slope_view->motion->history_b;
+    first_slope = (short)VsCalculateSlopeAlongHeading(surface, heading);
+    second_slope = (short)VsCalculateSlopeAlongHeading(surface, ((heading - 1024) << 20) >> 20);
     if (surface->mode == 0) {
-        history_a[index] = first;
-        history_b[index] = second;
+        history_a[history_index] = first_slope;
+        history_b[history_index] = second_slope;
     } else {
-        history_b[index] = 0;
+        history_b[history_index] = 0;
     }
-    first = 0;
-    second = 0;
-    i = 0;
+    first_slope = 0;
+    second_slope = 0;
+    sample_index = 0;
     cursor_b = history_b;
     cursor_a = history_a;
     do {
         value_b = *cursor_b++;
         value_a = *cursor_a++;
-        i++;
-        first += value_a;
-        second += value_b;
-    } while (i < 16);
-    first /= 16;
-    second /= 16;
-    second = (second << 20) >> 20;
-    first = (first << 20) >> 20;
-    return (first << 16) | (second & 0xFFFF);
+        sample_index++;
+        first_slope += value_a;
+        second_slope += value_b;
+    } while (sample_index < 16);
+    first_slope /= 16;
+    second_slope /= 16;
+    second_slope = (second_slope << 20) >> 20;
+    first_slope = (first_slope << 20) >> 20;
+    return (first_slope << 16) | (second_slope & 0xFFFF);
 }
 
 // FUNCTION: VS.BIN:0x80062E28
-void func_80062E28(VsPlayerImpulseView *player, int alternate)
+void VsApplyAcceleration(VsPlayerImpulseView *player_impulse_view, int alternate)
 {
     int impulse;
 
     if (alternate != 0)
-        impulse = -D_80095AE4;
+        impulse = -gVsAlternateAcceleration;
     else
-        impulse = -D_80095AE0;
-    player->acceleration_y += (impulse * (player->parameters->scale >> 6)) / 64;
+        impulse = -gVsBaseAcceleration;
+    player_impulse_view->acceleration_y += (impulse * (player_impulse_view->parameters->scale >> 6)) / 64;
 }
 
 // FUNCTION: VS.BIN:0x80062E8C
-void func_80062E8C(VsPlayerDirectionalImpulseView *player, int mode)
+void VsApplyDirectionalForce(VsPlayerDirectionalImpulseView *player_directional_impulse_view, int force_direction)
 {
     int impulse;
     int x;
     int z;
-    SVECTOR offset;
+    SVECTOR vector_offset;
 
     impulse = 0x64000;
-    if (player->direction == 0)
+    if (player_directional_impulse_view->direction == 0)
         impulse = -0x64000;
     x = 0;
     z = 0;
-    switch (mode) {
+    switch (force_direction) {
     case 0:
         z = (impulse >> 4) / 900;
         break;
@@ -4976,29 +5179,29 @@ void func_80062E8C(VsPlayerDirectionalImpulseView *player, int mode)
         x = (impulse >> 4) / 900;
         break;
     }
-    offset.vx = x;
-    offset.vy = 0;
-    offset.vz = z;
-    func_80093E5C(&offset, &offset);
-    player->acceleration_x += offset.vx * 0x3840;
-    player->acceleration_y += offset.vy * 0x3840;
-    player->acceleration_z += offset.vz * 0x3840;
+    vector_offset.vx = x;
+    vector_offset.vy = 0;
+    vector_offset.vz = z;
+    VsRotateShortVector(&vector_offset, &vector_offset);
+    player_directional_impulse_view->acceleration_x += vector_offset.vx * 0x3840;
+    player_directional_impulse_view->acceleration_y += vector_offset.vy * 0x3840;
+    player_directional_impulse_view->acceleration_z += vector_offset.vz * 0x3840;
 }
 
 // FUNCTION: VS.BIN:0x80063020
-void func_80063020(VsPlayerDirectionalImpulseView *player, int mode)
+void VsApplyAlternateDirectionalForce(VsPlayerDirectionalImpulseView *player_directional_impulse_view, int force_direction)
 {
     int impulse;
     int x;
     int z;
-    SVECTOR offset;
+    SVECTOR vector_offset;
 
     impulse = 0x64000;
-    if (player->direction == 0)
+    if (player_directional_impulse_view->direction == 0)
         impulse = -0x64000;
     x = 0;
     z = 0;
-    switch (mode) {
+    switch (force_direction) {
     case 0:
         z = (impulse >> 4) / 900;
         break;
@@ -5012,17 +5215,17 @@ void func_80063020(VsPlayerDirectionalImpulseView *player, int mode)
         x = (impulse >> 4) / 900;
         break;
     }
-    offset.vx = x;
-    offset.vy = 0;
-    offset.vz = z;
-    func_80093E5C(&offset, &offset);
-    player->acceleration_x += offset.vx * 0x3840;
-    player->acceleration_y += offset.vy * 0x3840;
-    player->acceleration_z += offset.vz * 0x3840;
+    vector_offset.vx = x;
+    vector_offset.vy = 0;
+    vector_offset.vz = z;
+    VsRotateShortVector(&vector_offset, &vector_offset);
+    player_directional_impulse_view->acceleration_x += vector_offset.vx * 0x3840;
+    player_directional_impulse_view->acceleration_y += vector_offset.vy * 0x3840;
+    player_directional_impulse_view->acceleration_z += vector_offset.vz * 0x3840;
 }
 
 // FUNCTION: VS.BIN:0x80063600
-void func_80063600(short *settings, int mode, int active, int fourth)
+void VsInitializeCourseSession(short *settings, int session_mode, int active, int fourth)
 {
     int enabled;
     int selection;
@@ -5032,21 +5235,21 @@ void func_80063600(short *settings, int mode, int active, int fourth)
     int index;
     int letter;
     VsResourceAllocation **player;
-    VsResourceAllocation **base;
+    VsResourceAllocation **base_resource_allocation;
 
-    enabled = -(D_80010CE4[settings[0]] != 0);
+    enabled = -(gCourseFileVariants[settings[0]] != 0);
     selection = settings[10];
     load_mode = -1;
     if (active == 0) {
-        option = -(D_800A34AC->cd_volume != 0);
+        option = -(gVsAudioSettings->cd_volume != 0);
     } else {
         option = -1;
     }
-    second_option = -(D_800A34AC->effect_volume != 0);
-    func_80064048(selection);
-    func_80064090(selection);
-    func_80094950(&D_800A3428[0], &D_800A3428[1], &D_800A3428[2]);
-    switch (mode) {
+    second_option = -(gVsAudioSettings->effect_volume != 0);
+    VsSelectRecordPath(selection);
+    VsConfigureCourseLighting(selection);
+    VsSetSceneLights(&gVsCourseLights[0], &gVsCourseLights[1], &gVsCourseLights[2]);
+    switch (session_mode) {
     case 2:
     case 3:
     case 4:
@@ -5054,19 +5257,19 @@ void func_80063600(short *settings, int mode, int active, int fourth)
     case 7:
     case 8:
     case 9:
-        base = D_800A3260;
+        base_resource_allocation = gVsPlayers;
         index = 0;
         letter = 'U';
-        player = base;
+        player = base_resource_allocation;
         do {
             if (index == 0) {
-                func_80074AB8(*base, settings, 0);
-                (*base)->unknown_00[0xCC4] = letter;
-                (*base)->unknown_00[0xCC5] = 'S';
-                (*base)->unknown_00[0xCC6] = 'E';
-                (*base)->unknown_00[0xCC7] = 'R';
+                VsInitializeRunRecord(*base_resource_allocation, settings, 0);
+                (*base_resource_allocation)->unknown_00[0xCC4] = letter;
+                (*base_resource_allocation)->unknown_00[0xCC5] = 'S';
+                (*base_resource_allocation)->unknown_00[0xCC6] = 'E';
+                (*base_resource_allocation)->unknown_00[0xCC7] = 'R';
             } else {
-                func_80074AB8(*player, settings + 5, 0);
+                VsInitializeRunRecord(*player, settings + 5, 0);
                 (*player)->unknown_00[0xCC4] = 'C';
                 (*player)->unknown_00[0xCC5] = 'P';
                 (*player)->unknown_00[0xCC6] = letter;
@@ -5080,107 +5283,107 @@ void func_80063600(short *settings, int mode, int active, int fourth)
         load_mode = 0;
         break;
     }
-    func_80070A20();
+    VsResetCourseCollision();
     func_8005AF34(selection, enabled, option, fourth, load_mode);
-    func_80065E90(active);
-    func_8006AAA0(second_option);
-    func_80073F34();
-    func_80074A10(selection);
-    func_800756D4();
-    D_800A3268 = 0;
-    func_80080498(0);
+    VsAnimationNoOp(active);
+    VsInitializeHudPolygon(second_option);
+    VsResetTransitionCounter();
+    VsSelectCourseTables(selection);
+    VsResetInputState();
+    gVsCoursePaletteIndex = 0;
+    VsLoadCoursePalette(0);
     if (selection >= 5) goto finished;
     if (selection < 3) goto finished;
-    if (D_800A2270 != 0) {
-        func_80080610(D_800A2270, selection, *(short *)&D_80097B80,
-                      *(short *)&D_80097BEC);
-        D_80097B80 = 1;
+    if (gVsCourseEffectModel != 0) {
+        VsLinkCourseModel(gVsCourseEffectModel, selection, *(short *)&gVsCourseModelInitialized,
+                      *(short *)&gVsCourseEffectIndex);
+        gVsCourseModelInitialized = 1;
     }
 finished:
-    func_8007F618(*(short *)&D_80097BEC);
-    func_800166A4();
-    func_80016804();
+    VsOrientCourseMesh(*(short *)&gVsCourseEffectIndex);
+    ResetVoiceQueue();
+    ResetSoundQueue();
 }
 
 // FUNCTION: VS.BIN:0x80063ECC
-int func_80063ECC(void)
+int VsAllocateSceneObjects(void)
 {
-    unsigned short count = D_800A21F0->count;
-    D_800A3254 = func_8001F1A0(D_800A21EC->count << 4);
-    if (D_800A3254 == 0) return 0;
-    D_800A3470 = func_8001F1A0(count * 80);
-    if (D_800A3470 == 0) return 0;
-    D_800A2204 = func_8001F1A0(44000);
-    D_800A2208 = func_8001F1A0(44000);
-    *D_800A2204 = *D_800A21F8;
-    *D_800A2208 = *D_800A2200;
+    unsigned short count = gVsAllocationEntries->count;
+    gVsSceneObjects = AllocateFromHeapStart(gVsAllocationCounts->count << 4);
+    if (gVsSceneObjects == 0) return 0;
+    gVsSceneCoordinateArray = AllocateFromHeapStart(count * 80);
+    if (gVsSceneCoordinateArray == 0) return 0;
+    gVsFirstSnapshot = AllocateFromHeapStart(44000);
+    gVsSecondSnapshot = AllocateFromHeapStart(44000);
+    *gVsFirstSnapshot = *gVsFirstSnapshotSource;
+    *gVsSecondSnapshot = *gVsSecondSnapshotSource;
     return -1;
 }
 
 // FUNCTION: VS.BIN:0x80063FF0
-void func_80063FF0(void)
+void VsFreeSceneObjects(void)
 {
-    func_8001F378(D_800A3254);
-    func_8001F378(D_800A3470);
-    func_8001F378(D_800A2204);
-    func_8001F378(D_800A2208);
+    FreeHeapBlock(gVsSceneObjects);
+    FreeHeapBlock(gVsSceneCoordinateArray);
+    FreeHeapBlock(gVsFirstSnapshot);
+    FreeHeapBlock(gVsSecondSnapshot);
 }
 
 // FUNCTION: VS.BIN:0x80064048
-void func_80064048(int selection)
+void VsSelectRecordPath(int selection)
 {
-    char *record_path = D_80095B58;
+    char *record_path = gVsRecordPath;
 
-    D_800A3238 = 0;
-    D_800A3498 = 0;
-    D_800A34A4 = 0;
-    D_800A34F8 = 0;
-    D_800A3490 = 0;
-    D_800A3494 = 0;
-    D_800A3474 = record_path;
+    gVsAnimationFlags = 0;
+    gVsRecordFrame = 0;
+    gVsRecordIndex = 0;
+    gVsRecordCounter = 0;
+    gVsRecordOffset = 0;
+    gVsRunFrameOrTime = 0;
+    gVsActiveRecordPath = record_path;
 }
 
 // FUNCTION: VS.BIN:0x80064090
-void func_80064090(int course)
+void VsConfigureCourseLighting(int course)
 {
     GsFOGPARAM fog;
-    BpLightingTable table;
+    BpLightingTable lighting_table;
     BpLightColor *colors;
     int offset;
 
-    table = D_80095B78;
+    lighting_table = gVsCourseLighting;
 
-    D_800A3428[0].vx = 0;
-    D_800A3428[0].vy = 1;
-    D_800A3428[0].vz = -1;
-    offset = course * sizeof(table.colors[0]);
-    colors = (BpLightColor *)((unsigned char *)&table + offset);
-    D_800A3428[0].r = colors[0].r;
-    D_800A3428[0].g = colors[0].g;
-    D_800A3428[0].b = colors[0].b;
-    GsSetFlatLight(0, &D_800A3428[0]);
+    gVsCourseLights[0].vx = 0;
+    gVsCourseLights[0].vy = 1;
+    gVsCourseLights[0].vz = -1;
+    offset = course * sizeof(lighting_table.colors[0]);
+    colors = (BpLightColor *)((unsigned char *)&lighting_table + offset);
+    gVsCourseLights[0].r = colors[0].r;
+    gVsCourseLights[0].g = colors[0].g;
+    gVsCourseLights[0].b = colors[0].b;
+    GsSetFlatLight(0, &gVsCourseLights[0]);
 
-    D_800A3428[1].vx = -2;
-    D_800A3428[1].vy = 1;
-    D_800A3428[1].vz = 1;
-    D_800A3428[1].r = colors[1].r;
-    D_800A3428[1].g = colors[1].g;
-    D_800A3428[1].b = colors[1].b;
-    GsSetFlatLight(1, &D_800A3428[1]);
+    gVsCourseLights[1].vx = -2;
+    gVsCourseLights[1].vy = 1;
+    gVsCourseLights[1].vz = 1;
+    gVsCourseLights[1].r = colors[1].r;
+    gVsCourseLights[1].g = colors[1].g;
+    gVsCourseLights[1].b = colors[1].b;
+    GsSetFlatLight(1, &gVsCourseLights[1]);
 
-    D_800A3428[2].vx = 1;
-    D_800A3428[2].vy = 1;
-    D_800A3428[2].vz = 1;
-    D_800A3428[2].r = colors[2].r;
-    D_800A3428[2].g = colors[2].g;
-    D_800A3428[2].b = colors[2].b;
-    GsSetFlatLight(2, &D_800A3428[2]);
+    gVsCourseLights[2].vx = 1;
+    gVsCourseLights[2].vy = 1;
+    gVsCourseLights[2].vz = 1;
+    gVsCourseLights[2].r = colors[2].r;
+    gVsCourseLights[2].g = colors[2].g;
+    gVsCourseLights[2].b = colors[2].b;
+    GsSetFlatLight(2, &gVsCourseLights[2]);
 
     GsSetAmbient(colors[0].ambient | 0x400, colors[1].ambient | 0x400,
                  colors[2].ambient | 0x400);
 
     if (course == 6) {
-        D_800A3658 = 1;
+        gVsSpecialAttributesEnabled = 1;
         GsSetLightMode(1);
         fog.dqa = -0x1C00;
         fog.dqb = 0x147AE14;
@@ -5189,34 +5392,34 @@ void func_80064090(int course)
         fog.bfc = 0;
         GsSetFogParam(&fog);
     } else {
-        D_800A3658 = 0;
+        gVsSpecialAttributesEnabled = 0;
         GsSetLightMode(0);
     }
 }
 
 // FUNCTION: VS.BIN:0x800642D8
-void func_800642D8(GsOT *ot, GsOT_TAG *tags, unsigned long length)
+void VsInitializeOrderingTable(GsOT *ordering_table, GsOT_TAG *tags, unsigned long length)
 {
-    ot->org = tags;
-    ot->length = length;
-    ot->tag = tags + (1UL << length) - 1;
-    ot->offset = 0;
-    ot->point = 0;
+    ordering_table->org = tags;
+    ordering_table->length = length;
+    ordering_table->tag = tags + (1UL << length) - 1;
+    ordering_table->offset = 0;
+    ordering_table->point = 0;
 }
 
 // FUNCTION: VS.BIN:0x80064300
-void func_80064300(VsSpawnPlayerView *player)
+void VsInitializePlayerCamera(VsSpawnPlayerView *spawn_player_view)
 {
-    BpCameraState *camera = *(BpCameraState **)((unsigned char *)player + 0x6D8);
+    BpCameraState *camera = *(BpCameraState **)((unsigned char *)spawn_player_view + 0x6D8);
 
-    D_800A3650 = 0;
+    gVsCameraClipParameter = 0;
     GsInitCoordinate2(0, &((BpMotionTransform *)camera)->coordinate);
-    func_80060A18((VsResourceAllocation *)player, 0);
+    VsSetCameraState((VsResourceAllocation *)spawn_player_view, 0);
     GsSetRefView2(&camera->view);
 }
 
 // FUNCTION: VS.BIN:0x80064684
-void func_80064684(VsSpawnPlayerView *player, int course, int side)
+void VsSetStartPosition(VsSpawnPlayerView *spawn_player_view, int course, int side)
 {
     BpStartOffsets x_offsets;
     BpStartOffsets z_offsets;
@@ -5224,8 +5427,8 @@ void func_80064684(VsSpawnPlayerView *player, int course, int side)
     int x;
     short z;
 
-    x_offsets = D_80095C50;
-    z_offsets = D_80095D10;
+    x_offsets = gVsStartOffsetsX;
+    z_offsets = gVsStartOffsetsZ;
 
     if (side != 0)
         column = (side != -1) * 2;
@@ -5234,20 +5437,20 @@ void func_80064684(VsSpawnPlayerView *player, int course, int side)
 
     x = x_offsets.course[course][column];
     z = z_offsets.course[course][column];
-    if (D_80097BEC == -1)
+    if (gVsCourseEffectIndex == -1)
         x = -x;
 
-    func_80069CAC(player, 1, x, 0, z);
-    player->motion[1] = player->motion[0];
+    VsPlacePlayerOnSurface(spawn_player_view, 1, x, 0, z);
+    spawn_player_view->motion[1] = spawn_player_view->motion[0];
 }
 
 // FUNCTION: VS.BIN:0x800647E8
-void func_800647E8(VsObjectState *object, int player, int index, int kind,
-                   int value, int x, int y, int z)
+void VsConfigureRider(VsObjectState *object_state, int player_index, int rider_index, int kind,
+                   int rider_option, int x, int y, int z)
 {
     VsObjectTables tables;
     int course;
-    VsSetupState *setup;
+    VsSetupState *setup_state;
     VsObjectParameters *parameters;
     int reverse;
     int limit;
@@ -5255,54 +5458,54 @@ void func_800647E8(VsObjectState *object, int player, int index, int kind,
     unsigned short course_value;
     int percent;
 
-    tables.course = D_80095DD0;
-    tables.speeds = D_80095DF0;
-    tables.limits = D_80096070;
-    tables.percentages = D_800961B0;
-    course = D_800A34B8->selection;
-    parameters = &object->parameters;
-    setup = func_8001F1A0(0x4F4);
-    if (index >= 0) {
+    tables.course = gVsRiderCourseValues;
+    tables.speeds = gVsRiderSpeeds;
+    tables.limits = gVsRiderLimits;
+    tables.percentages = gVsRiderPercentages;
+    course = gVsSelection->selection;
+    parameters = &object_state->parameters;
+    setup_state = AllocateFromHeapStart(0x4F4);
+    if (rider_index >= 0) {
         reverse = 0;
     } else {
-        reverse = -index;
-        index = ~index;
+        reverse = -rider_index;
+        rider_index = ~rider_index;
     }
-    limit = tables.limits.values[D_80097BF0][course][index];
-    speed = tables.speeds.values[D_80097BF0][course][index];
-    object->value_66 = -1;
-    object->active = 1;
-    object->flag = 0xFF;
-    object->entry = &D_80097B00[index];
-    object->count = reverse + 1;
-    object->index = index;
-    object->reverse = reverse;
-    object->flag_5b = 0;
-    if (index == 5) kind = 12;
-    if (index == 6) kind = 13;
+    limit = tables.limits.values[gVsRiderCourseIndex][course][rider_index];
+    speed = tables.speeds.values[gVsRiderCourseIndex][course][rider_index];
+    object_state->value_66 = -1;
+    object_state->active = 1;
+    object_state->flag = 0xFF;
+    object_state->entry = &gVsRiderProfiles[rider_index];
+    object_state->count = reverse + 1;
+    object_state->index = rider_index;
+    object_state->reverse = reverse;
+    object_state->flag_5b = 0;
+    if (rider_index == 5) kind = 12;
+    if (rider_index == 6) kind = 13;
     parameters->kind = kind;
     parameters->value_44 = 0;
     parameters->value_48 = 0;
-    func_80065E98(&parameters->kind, 0);
+    VsApplyRiderTuning(&parameters->kind, 0);
     course_value = tables.course.course[course];
-    object->limit = limit;
-    object->course_value = course_value;
+    object_state->limit = limit;
+    object_state->course_value = course_value;
     percent = tables.percentages.course[course];
-    object->value_6c = 0;
-    object->value_62 = 0;
-    object->timer = 30;
-    object->speed = speed * percent / 100;
-    if (value != 0) object->value_64 = value;
-    else object->value_64 = 0xFFFF;
-    *(int *)((char *)setup + 0x10) = x;
-    *(int *)((char *)setup + 0x14) = y;
-    *(int *)((char *)setup + 0x18) = z;
-    func_800654E4(setup, 0, player, -(index == 6));
-    object->values = setup->values;
-    object->word_0c = setup->word_0c;
-    object->value = setup->value;
-    object->link = setup->link;
-    func_8001F378(setup);
+    object_state->value_6c = 0;
+    object_state->value_62 = 0;
+    object_state->timer = 30;
+    object_state->speed = speed * percent / 100;
+    if (rider_option != 0) object_state->value_64 = rider_option;
+    else object_state->value_64 = 0xFFFF;
+    *(int *)((char *)setup_state + 0x10) = x;
+    *(int *)((char *)setup_state + 0x14) = y;
+    *(int *)((char *)setup_state + 0x18) = z;
+    VsSetupRiderAnimation(setup_state, 0, player_index, -(rider_index == 6));
+    object_state->values = setup_state->values;
+    object_state->word_0c = setup_state->word_0c;
+    object_state->value = setup_state->value;
+    object_state->link = setup_state->link;
+    FreeHeapBlock(setup_state);
 }
 
 // FUNCTION: VS.BIN:0x80064BF0
@@ -5399,50 +5602,50 @@ void func_80064BF0(void *player, int forward_order)
 }
 
 // FUNCTION: VS.BIN:0x800654E4
-void func_800654E4(VsSetupState *setup, void *second, int player, int mode)
+void VsSetupRiderAnimation(VsSetupState *setup_state, void *animation_parent, int player_index, int animation_mode)
 {
     VsSnapshot *snapshot = 0;
     void *table;
     int start;
     int end;
-    int i;
+    int stream_index;
 
-    switch (player) {
-    case 0: snapshot = D_800A21F8; break;
-    case 1: snapshot = D_800A2200; break;
-    case 2: snapshot = D_800A2204; break;
-    case 3: snapshot = D_800A2208; break;
+    switch (player_index) {
+    case 0: snapshot = gVsFirstSnapshotSource; break;
+    case 1: snapshot = gVsSecondSnapshotSource; break;
+    case 2: snapshot = gVsFirstSnapshot; break;
+    case 3: snapshot = gVsSecondSnapshot; break;
     }
     start = 0;
-    if (mode == 0) {
-        table = D_80097AB4;
+    if (animation_mode == 0) {
+        table = (void *)gVsPrimaryCoordinateIndices;
         start = -120;
         end = 120;
-        for (i = 1; i < 101; i++)
-            ((VsSetupAnimationView *)setup)->streams[i] = D_800A21E0[i];
+        for (stream_index = 1; stream_index < 101; stream_index++)
+            ((VsSetupAnimationView *)setup_state)->streams[stream_index] = gVsPrimarySetupStreams[stream_index];
     } else {
-        table = D_80097AE4;
+        table = (void *)gVsAlternateCoordinateIndices;
         end = 100;
-        for (i = 1; i < 101; i++)
-            ((VsSetupAnimationView *)setup)->streams[i] = D_800A21E4[D_80097B84[i]];
+        for (stream_index = 1; stream_index < 101; stream_index++)
+            ((VsSetupAnimationView *)setup_state)->streams[stream_index] = gVsAlternateSetupStreams[gVsAnimationIndices[stream_index]];
     }
-    ((VsSetupAnimationView *)setup)->selected = -1;
-    ((VsSetupAnimationView *)setup)->previous = -1;
-    ((VsSetupAnimationView *)setup)->active = 1;
-    ((VsSetupAnimationView *)setup)->snapshot = snapshot;
-    ((VsSetupAnimationView *)setup)->table = table;
-    ((VsSetupAnimationView *)setup)->timer = 0;
-    func_80094884(setup, ((VsSetupAnimationView *)setup)->x, ((VsSetupAnimationView *)setup)->y, ((VsSetupAnimationView *)setup)->z, 32, ((VsSetupAnimationView *)setup)->snapshot);
-    for (i = 1; i < 101; i++) {
+    ((VsSetupAnimationView *)setup_state)->selected = -1;
+    ((VsSetupAnimationView *)setup_state)->previous = -1;
+    ((VsSetupAnimationView *)setup_state)->active = 1;
+    ((VsSetupAnimationView *)setup_state)->snapshot = snapshot;
+    ((VsSetupAnimationView *)setup_state)->table = table;
+    ((VsSetupAnimationView *)setup_state)->timer = 0;
+    func_80094884(setup_state, ((VsSetupAnimationView *)setup_state)->x, ((VsSetupAnimationView *)setup_state)->y, ((VsSetupAnimationView *)setup_state)->z, 32, ((VsSetupAnimationView *)setup_state)->snapshot);
+    for (stream_index = 1; stream_index < 101; stream_index++) {
         int limit;
-        int count = ((VsSetupAnimationView *)setup)->streams[i][1].count;
-        VsSetupStream *stream = ((VsSetupAnimationView *)setup)->streams[i];
-        ((VsSetupAnimationView *)setup)->counts[i] = count;
+        int count = ((VsSetupAnimationView *)setup_state)->streams[stream_index][1].count;
+        VsSetupStream *stream = ((VsSetupAnimationView *)setup_state)->streams[stream_index];
+        ((VsSetupAnimationView *)setup_state)->counts[stream_index] = count;
         limit = stream[2].next[1].count;
-        ((VsSetupAnimationView *)setup)->streams[i] += 2;
-        ((VsSetupAnimationView *)setup)->limits[i] = limit;
+        ((VsSetupAnimationView *)setup_state)->streams[stream_index] += 2;
+        ((VsSetupAnimationView *)setup_state)->limits[stream_index] = limit;
     }
-    func_800656DC((void *)setup, second, 1, start, end);
+    func_800656DC((void *)setup_state, animation_parent, 1, start, end);
 }
 
 // FUNCTION: VS.BIN:0x800656DC
@@ -5457,24 +5660,24 @@ void func_800656DC(BpAnimationState *state, GsCOORDINATE2 *parent, int animation
 
     if (i < count) {
         do {
-            frame = func_800949F8(i + start, frame, state, state->coordinate_indices,
+            frame = VsApplyAnimationFrame(i + start, frame, state, state->coordinate_indices,
                                   state->pmd, 0);
             i++;
         } while (i < count);
     }
 
-    coordinate = func_800657A4(state, parent, offset, extent);
+    coordinate = VsBuildAnimationHierarchy(state, parent, offset, extent);
     ((BpAnimationPlayback *)state)->root_coordinate = coordinate;
     ((BpAnimationPlayback *)state)->saved_y = (short)coordinate->coord.t[1];
 }
 
 // FUNCTION: VS.BIN:0x800657A4
-GsCOORDINATE2 *func_800657A4(BpAnimationState *state, GsCOORDINATE2 *parent,
+GsCOORDINATE2 *VsBuildAnimationHierarchy(BpAnimationState *animation_state, GsCOORDINATE2 *parent,
                             int offset, int extent)
 {
-    int count = state->active_count;
-    GsDOBJ3 *objects = state->objects;
-    int i = 0;
+    int object_count = animation_state->active_count;
+    GsDOBJ3 *objects = animation_state->objects;
+    int object_index = 0;
     GsDOBJ3 *entry;
     GsCOORDINATE2 *root;
     int roots;
@@ -5482,35 +5685,35 @@ GsCOORDINATE2 *func_800657A4(BpAnimationState *state, GsCOORDINATE2 *parent,
     unsigned int root_bits;
     unsigned int previous_flags;
 
-    if (i < count) {
+    if (object_index < object_count) {
         entry = objects;
         do {
             if (entry->coord2->super == 0) {
                 goto check_index;
             }
-            i++;
+            object_index++;
             entry++;
-        } while (i < count);
+        } while (object_index < object_count);
 
 check_index:
-        if (i < count) {
-            root = (i++ + objects)->coord2;
+        if (object_index < object_count) {
+            root = (object_index++ + objects)->coord2;
             root->super = parent;
             root->flg = 0;
             root->coord.t[1] += offset + extent;
 
             roots = 1;
-            if (i < count) {
-                unsigned long address = i * sizeof(*objects);
+            if (object_index < object_count) {
+                unsigned long address = object_index * sizeof(*objects);
                 address += (unsigned long)objects;
                 objects = (GsDOBJ3 *)address;
                 do {
                     if (objects->coord2->super == 0) {
                         roots++;
                     }
-                    i++;
+                    object_index++;
                     objects++;
-                } while (i < count);
+                } while (object_index < object_count);
             }
 
             if (roots <= 1) {
@@ -5518,122 +5721,122 @@ check_index:
             }
             root = 0;
             root_bits = (unsigned int)roots << 16;
-            previous_flags = D_800A3238;
+            previous_flags = gVsAnimationFlags;
             previous_flags |= 0x10;
             flags = previous_flags | root_bits;
-            D_800A3238 = flags;
+            gVsAnimationFlags = flags;
             goto done;
         }
     }
 
-    flags = D_800A3238;
+    flags = gVsAnimationFlags;
     root = 0;
     flags |= 2;
-    D_800A3238 = flags;
+    gVsAnimationFlags = flags;
 done:
     return root;
 }
 
 // FUNCTION: VS.BIN:0x800658B8
-void func_800658B8(unsigned char *state, int alternate, int mode)
+void VsSetupPlayerAnimations(unsigned char *player_data, int alternate, int animation_mode)
 {
-    int player = 3;
+    int player_index = 3;
 
     if (alternate == 0) {
-        player = 2;
+        player_index = 2;
     }
-    func_800654E4((VsSetupState *)(state + 0x1E4), state + 0xC60,
-                  player, mode);
+    VsSetupRiderAnimation((VsSetupState *)(player_data + 0x1E4), player_data + 0xC60,
+                  player_index, animation_mode);
 }
 
 // FUNCTION: VS.BIN:0x800658F4
-void func_800658F4(int flip_first, int flip_second)
+void VsFlipRiderTextures(int flip_first, int flip_second)
 {
-    RECT first_image = D_800961C4;
-    RECT second_image = D_800961CC;
-    RECT first_detail = D_800961D4;
-    RECT second_detail = D_800961DC;
+    RECT first_image = gVsFirstRiderImage;
+    RECT second_image = gVsSecondRiderImage;
+    RECT first_detail = gVsFirstRiderDetail;
+    RECT second_detail = gVsSecondRiderDetail;
     u_long pixels[2048];
 
     if (flip_first == -1) {
         StoreImage(&first_image, pixels);
         DrawSync(0);
-        func_800139C4((unsigned char *)pixels);
+        ReverseByteBlocks((unsigned char *)pixels);
         LoadImage(&first_image, pixels);
         DrawSync(0);
         StoreImage(&first_detail, pixels);
         DrawSync(0);
-        func_80013A20((unsigned char *)pixels);
+        ReverseNibbleBlocks((unsigned char *)pixels);
         LoadImage(&first_detail, pixels);
         DrawSync(0);
     }
     if (flip_second == -1) {
         StoreImage(&second_image, pixels);
         DrawSync(0);
-        func_800139C4((unsigned char *)pixels);
+        ReverseByteBlocks((unsigned char *)pixels);
         LoadImage(&second_image, pixels);
         DrawSync(0);
         StoreImage(&second_detail, pixels);
         DrawSync(0);
-        func_80013A20((unsigned char *)pixels);
+        ReverseNibbleBlocks((unsigned char *)pixels);
         LoadImage(&second_detail, pixels);
         DrawSync(0);
     }
 }
 
 // FUNCTION: VS.BIN:0x80065ACC
-void func_80065ACC(void)
+void VsLoadCourseSoundBanks(void)
 {
-    VsCharacterBanks characters = D_800961E4;
-    VsCourseBanks courses = D_800961F4;
+    VsCharacterBanks characters = gVsCharacterSoundBanks;
+    VsCourseBanks courses = gVsCourseSoundBanks;
 
-    func_80065BEC(courses.values[D_800A34B8->selection],
-                  characters.values[D_800A34B8->unknown_00[0]]);
-    func_80016804();
+    VsLoadSoundBanks(courses.values[gVsSelection->selection],
+                  characters.values[gVsSelection->unknown_00[0]]);
+    ResetSoundQueue();
 }
 
 // FUNCTION: VS.BIN:0x80065BEC
-void func_80065BEC(int first_bank, int second_bank)
+void VsLoadSoundBanks(int first_bank, int second_bank)
 {
-    func_80015FC8();
+    ResetSoundPlayback();
     VSync(3);
-    func_80016010(first_bank, second_bank, -1);
-    while (func_80016220() != 0) {
+    BeginSoundBankLoad(first_bank, second_bank, -1);
+    while (PollSoundBankLoad() != 0) {
         VSync(0);
     }
 }
 
 // FUNCTION: VS.BIN:0x80065C58
-void func_80065C58(BpAnimationPlayback *playback, int animation, int mode, int end_frame)
+void VsStartAnimation(BpAnimationPlayback *playback, int animation, int playback_mode, int end_frame)
 {
     unsigned int start = *(animation + playback->animation.first_frame_starts);
-    int index = playback->animation.word_4e4 - start;
+    int frame_index = playback->animation.word_4e4 - start;
     int count = *(animation + playback->animation.frame_counts);
     BpAnimationFrame **frames = (animation + playback->animation.animations)->frames;
     BpAnimationFrame *frame;
     int limit;
     int status = 0;
 
-    if (animation > 0 && mode != 0) {
+    if (animation > 0 && playback_mode != 0) {
         if (animation != playback->animation.word_4e0) {
-            index = count & -(mode == 3);
+            frame_index = count & -(playback_mode == 3);
         }
-        limit = index + 1;
+        limit = frame_index + 1;
 
-        switch (mode) {
+        switch (playback_mode) {
         case 2:
-            if (index < 0 || index >= count) {
-                index = 0;
+            if (frame_index < 0 || frame_index >= count) {
+                frame_index = 0;
             }
             /* Fall through. */
         case 1:
-            frame = frames[index];
-            if (index < 0) {
+            frame = frames[frame_index];
+            if (frame_index < 0) {
                 goto inactive;
             }
-            if (index < count) {
+            if (frame_index < count) {
                 if (end_frame == 0) {
-                    limit = index + 1;
+                    limit = frame_index + 1;
                 }
                 if (end_frame > 0) {
                     if (limit < end_frame) {
@@ -5642,34 +5845,34 @@ void func_80065C58(BpAnimationPlayback *playback, int animation, int mode, int e
                 } else {
                     limit = limit > count ? count : limit;
                 }
-                if (index < limit) {
+                if (frame_index < limit) {
                     do {
-                        frame = func_800949F8(index + start, frame, &playback->animation,
+                        frame = VsApplyAnimationFrame(frame_index + start, frame, &playback->animation,
                                               playback->animation.coordinate_indices,
                                               playback->animation.pmd, 2);
-                        index++;
-                    } while (index < limit);
+                        frame_index++;
+                    } while (frame_index < limit);
                 }
             }
-            if (index < 0) {
+            if (frame_index < 0) {
                 goto inactive;
             }
-            if (index < count) {
+            if (frame_index < count) {
                 status = -1;
             } else {
                 status = -2;
             }
             break;
         case 3:
-            index--;
-            frame = frames[index];
-            if (index >= 0 && index < count) {
-                func_80095474(index + start, frame, &playback->animation,
+            frame_index--;
+            frame = frames[frame_index];
+            if (frame_index >= 0 && frame_index < count) {
+                VsApplyAlternateAnimationFrame(frame_index + start, frame, &playback->animation,
                               playback->animation.coordinate_indices, playback->animation.pmd, 2);
             }
-            if (index < 2) {
+            if (frame_index < 2) {
                 status = -2;
-            } else if (index < count) {
+            } else if (frame_index < count) {
                 status = -1;
             } else {
 inactive:
@@ -5677,12 +5880,12 @@ inactive:
             }
             break;
         }
-        playback->animation.word_4e4 = index + start;
+        playback->animation.word_4e4 = frame_index + start;
     }
 
     playback->root_coordinate->coord.t[1] = playback->saved_y;
-    playback->animation.word_4e8 = mode;
-    if (mode == 0) {
+    playback->animation.word_4e8 = playback_mode;
+    if (playback_mode == 0) {
         playback->animation.word_4e8 = 1;
     }
     if (status == -1) {
@@ -5693,13 +5896,13 @@ inactive:
 }
 
 // FUNCTION: VS.BIN:0x80065E90
-void func_80065E90(int active)
+void VsAnimationNoOp(int active)
 {
     return;
 }
 
 // FUNCTION: VS.BIN:0x80065E98
-int func_80065E98(int *position, int mode)
+int VsApplyRiderTuning(int *position, int tuning_mode)
 {
     int kind = position[0];
     int acceleration = 0xC94E;
@@ -5708,23 +5911,23 @@ int func_80065E98(int *position, int mode)
     int handling;
     int category;
 
-    if (mode == 1) {
-        handling = D_80097CE9[kind * 10];
-        position[15] = D_80097CEC[kind * 10] * 0x1000 / 360;
-        speed = (D_80097CE6[kind * 10] * 0xA000 / 36) * 11 / 17;
+    if (tuning_mode == 1) {
+        handling = gVsRiderTuning[kind].scale[2];
+        position[15] = gVsRiderTuning[kind].angle[2] * 0x1000 / 360;
+        speed = (gVsRiderTuning[kind].speed[2] * 0xA000 / 36) * 11 / 17;
         category = 1;
     } else {
-        if (mode < 2) goto default_mode;
-        if (mode >= 4) goto default_mode;
-        handling = D_80097CE8[kind * 10];
-        position[15] = D_80097CEB[kind * 10] * 0x1000 / 360;
-        speed = (D_80097CE5[kind * 10] * 0xA000 / 36) * 11 / 17;
+        if (tuning_mode < 2) goto default_mode;
+        if (tuning_mode >= 4) goto default_mode;
+        handling = gVsRiderTuning[kind].scale[1];
+        position[15] = gVsRiderTuning[kind].angle[1] * 0x1000 / 360;
+        speed = (gVsRiderTuning[kind].speed[1] * 0xA000 / 36) * 11 / 17;
         category = 2;
         goto parameters_ready;
     default_mode:
-        handling = D_80097CE7[kind * 10];
-        position[15] = D_80097CEA[kind * 10] * 0x1000 / 360;
-        speed = (D_80097CE4[kind * 10] * 0xA000 / 36) * 11 / 17;
+        handling = gVsRiderTuning[kind].scale[0];
+        position[15] = gVsRiderTuning[kind].angle[0] * 0x1000 / 360;
+        speed = (gVsRiderTuning[kind].speed[0] * 0xA000 / 36) * 11 / 17;
         category = 0;
     }
 parameters_ready:
@@ -5743,131 +5946,131 @@ parameters_ready:
     position[5] = speed * 2 / 3;
     position[6] = speed * 5 / 6;
     position[7] = speed * 11 / 12;
-    position[16] = D_80097CED[kind * 10];
+    position[16] = gVsRiderTuning[kind].adjustment;
     position[19] = category;
-    return mode;
+    return tuning_mode;
 }
 
 // FUNCTION: VS.BIN:0x8006988C
-int func_8006988C(VsInputHistoryPlayer *player, int state)
+int VsUpdateInputAnimation(VsInputHistoryPlayer *input_history_player, int animation_step)
 {
-    int previous_mode = player->surfaces[1].mode;
-    unsigned int buttons = D_8009D62C | D_8009D634;
-    BpAnimationPlayback *playback = &player->playback;
-    int animation = player->direction + 0x24;
-    int index;
-    int i;
+    int previous_mode = input_history_player->surfaces[1].mode;
+    unsigned int buttons = gVsLeftMask | gVsSquareMask;
+    BpAnimationPlayback *playback = &input_history_player->playback;
+    int animation = input_history_player->direction + 0x24;
+    int input_history_index;
+    int surface_index;
 
-    player->surfaces[0].kind = buttons;
-    if (state < 30) {
-        if (state == 0) {
-            state = 1;
-            player->velocity_x /= 2;
-            player->velocity_z /= 2;
+    input_history_player->surfaces[0].kind = buttons;
+    if (animation_step < 30) {
+        if (animation_step == 0) {
+            animation_step = 1;
+            input_history_player->velocity_x /= 2;
+            input_history_player->velocity_z /= 2;
         }
-        func_8006624C(player, 0, 0);
+        func_8006624C(input_history_player, 0, 0);
         if (previous_mode == 0) {
-            state++;
+            animation_step++;
         }
     } else {
-        func_80065C58(playback, animation, 2, 0);
-        player->playback.animation.word_4e0 = animation;
+        VsStartAnimation(playback, animation, 2, 0);
+        input_history_player->playback.animation.word_4e0 = animation;
     }
-    index = player->input_count;
-    player->frame_count++;
-    if (index < 7500) {
-        player->input_count = index + 1;
-        player->input_history[index] = buttons;
+    input_history_index = input_history_player->input_count;
+    input_history_player->frame_count++;
+    if (input_history_index < 7500) {
+        input_history_player->input_count = input_history_index + 1;
+        input_history_player->input_history[input_history_index] = buttons;
     }
-    i = 2;
+    surface_index = 2;
     do {
-        player->surfaces[i] = player->surfaces[i - 1];
-        i--;
-    } while (i != 0);
-    return state;
+        input_history_player->surfaces[surface_index] = input_history_player->surfaces[surface_index - 1];
+        surface_index--;
+    } while (surface_index != 0);
+    return animation_step;
 }
 
 // FUNCTION: VS.BIN:0x800699F4
-void func_800699F4(VsSamplePlayer *player, BpPlayerSample *sample)
+void VsCapturePlayerSample(VsSamplePlayer *sample_player, BpPlayerSample *sample)
 {
-    sample->dx = player->surfaces[0].x - player->surfaces[1].x;
-    sample->dy = player->surfaces[0].y - player->surfaces[1].y;
-    sample->dz = player->surfaces[0].z - player->surfaces[1].z;
-    sample->pitch = player->body_rotation.vx;
-    sample->heading = player->body_rotation.vy;
-    sample->secondary_pitch = player->secondary_pitch;
-    sample->animation = player->playback.animation.word_4e0;
-    sample->mode = player->surfaces[0].mode;
+    sample->dx = sample_player->surfaces[0].x - sample_player->surfaces[1].x;
+    sample->dy = sample_player->surfaces[0].y - sample_player->surfaces[1].y;
+    sample->dz = sample_player->surfaces[0].z - sample_player->surfaces[1].z;
+    sample->pitch = sample_player->body_rotation.vx;
+    sample->heading = sample_player->body_rotation.vy;
+    sample->secondary_pitch = sample_player->secondary_pitch;
+    sample->animation = sample_player->playback.animation.word_4e0;
+    sample->mode = sample_player->surfaces[0].mode;
 }
 
 // FUNCTION: VS.BIN:0x80069A6C
-int func_80069A6C(VsSamplePlayer *player, BpPlayerSample *sample)
+int VsApplyPlayerSample(VsSamplePlayer *sample_player, BpPlayerSample *sample)
 {
     if ((unsigned short)sample->animation < 2) {
         return 0;
     }
 
     if (sample->mode != 0x80) {
-        player->surfaces[0].x += sample->dx;
-        player->surfaces[0].y += sample->dy;
-        player->surfaces[0].z += sample->dz;
-        player->body_rotation.vx = sample->pitch;
-        player->body_rotation.vy = sample->heading;
-        player->body_rotation.vz = 0;
-        player->secondary_pitch = sample->secondary_pitch;
-        player->playback.animation.word_4e0 = sample->animation;
-        player->surfaces[0].mode = sample->mode;
+        sample_player->surfaces[0].x += sample->dx;
+        sample_player->surfaces[0].y += sample->dy;
+        sample_player->surfaces[0].z += sample->dz;
+        sample_player->body_rotation.vx = sample->pitch;
+        sample_player->body_rotation.vy = sample->heading;
+        sample_player->body_rotation.vz = 0;
+        sample_player->secondary_pitch = sample->secondary_pitch;
+        sample_player->playback.animation.word_4e0 = sample->animation;
+        sample_player->surfaces[0].mode = sample->mode;
     } else {
-        func_80069CAC((VsSpawnPlayerView *)player, sample->secondary_pitch, sample->dx, 0, sample->dz);
-        player->body_rotation.vx = sample->pitch;
-        player->body_rotation.vy = sample->heading;
-        player->body_rotation.vz = 0;
-        player->secondary_pitch = 0;
-        player->playback.animation.word_4e0 = sample->animation;
-        player->surfaces[0].mode = 0;
+        VsPlacePlayerOnSurface((VsSpawnPlayerView *)sample_player, sample->secondary_pitch, sample->dx, 0, sample->dz);
+        sample_player->body_rotation.vx = sample->pitch;
+        sample_player->body_rotation.vy = sample->heading;
+        sample_player->body_rotation.vz = 0;
+        sample_player->secondary_pitch = 0;
+        sample_player->playback.animation.word_4e0 = sample->animation;
+        sample_player->surfaces[0].mode = 0;
     }
     return -1;
 }
 
 // FUNCTION: VS.BIN:0x80069B80
-void func_80069B80(VsPlayerCoordinates *player)
+void VsUpdatePlayerCoordinates(VsPlayerCoordinates *player_coordinates)
 {
-    long saved_y = player->secondary_coordinate.coord.t[1];
+    long saved_y = player_coordinates->secondary_coordinate.coord.t[1];
     MATRIX *matrix;
 
-    player->secondary_coordinate.coord = D_80058E20;
-    player->body_coordinate.coord = D_80058E20;
-    matrix = &player->body_coordinate.coord;
-    RotMatrixX(player->body_rotation.vx, matrix);
-    RotMatrixZ(player->body_rotation.vz, matrix);
-    RotMatrixY(player->body_rotation.vy, matrix);
-    matrix = &player->secondary_coordinate.coord;
-    RotMatrixY(player->body_rotation.vy - player->secondary_heading, matrix);
-    RotMatrixX(player->secondary_pitch, matrix);
-    RotMatrixY(player->secondary_heading - player->body_rotation.vy, matrix);
-    player->secondary_coordinate.coord.t[1] = saved_y;
-    player->secondary_coordinate.flg = 0;
-    player->body_coordinate.flg = 0;
+    player_coordinates->secondary_coordinate.coord = gIdentityMatrix;
+    player_coordinates->body_coordinate.coord = gIdentityMatrix;
+    matrix = &player_coordinates->body_coordinate.coord;
+    RotMatrixX(player_coordinates->body_rotation.vx, matrix);
+    RotMatrixZ(player_coordinates->body_rotation.vz, matrix);
+    RotMatrixY(player_coordinates->body_rotation.vy, matrix);
+    matrix = &player_coordinates->secondary_coordinate.coord;
+    RotMatrixY(player_coordinates->body_rotation.vy - player_coordinates->secondary_heading, matrix);
+    RotMatrixX(player_coordinates->secondary_pitch, matrix);
+    RotMatrixY(player_coordinates->secondary_heading - player_coordinates->body_rotation.vy, matrix);
+    player_coordinates->secondary_coordinate.coord.t[1] = saved_y;
+    player_coordinates->secondary_coordinate.flg = 0;
+    player_coordinates->body_coordinate.flg = 0;
 }
 
 // FUNCTION: VS.BIN:0x80069CAC
-int func_80069CAC(VsSpawnPlayerView *player, int start, short x, short y, short z)
+int VsPlacePlayerOnSurface(VsSpawnPlayerView *spawn_player_view, int start, short x, short y, short z)
 {
     BpSurfaceState query;
     VECTOR position;
     VECTOR offset_position;
     BpSurfaceState *surface;
     VsStartLocation *location;
-    VsRenderEntry *entry;
-    int result;
+    VsRenderEntry *render_entry;
+    int surface_status;
     int height;
 
-    entry = &D_800A323C[start];
+    render_entry = &gVsRenderEntries[start];
     memset_800449E8((unsigned char *)&offset_position, 0, sizeof(offset_position));
-    result = 0;
-    offset_position.vx = ((int *)entry->unknown_00)[0] + x;
-    offset_position.vy = ((int *)entry->unknown_00)[1] + y;
-    offset_position.vz = ((int *)entry->unknown_00)[2] + z;
+    surface_status = 0;
+    offset_position.vx = ((int *)render_entry->unknown_00)[0] + x;
+    offset_position.vy = ((int *)render_entry->unknown_00)[1] + y;
+    offset_position.vz = ((int *)render_entry->unknown_00)[2] + z;
     position = offset_position;
     query.y = 0x800;
     query.surface = -1;
@@ -5879,28 +6082,28 @@ int func_80069CAC(VsSpawnPlayerView *player, int start, short x, short y, short 
     query.word_18 = 0;
     query.word_54 = 0;
     query.word_50 = 0;
-    surface = &((BpStartPlayer *)player)->surface;
-    height = func_8006F8F4(&position, start, &query, 0);
+    surface = &((BpStartPlayer *)spawn_player_view)->surface;
+    height = VsFindConnectedSurface(&position, start, &query, 0);
     if (query.surface >= 0) {
         *surface = query;
-        ((BpStartPlayer *)player)->surface.surface = surface->surface;
-        location = (VsStartLocation *)player->unknown_000;
-        location->entry = &D_800A323C[surface->surface];
+        ((BpStartPlayer *)spawn_player_view)->surface.surface = surface->surface;
+        location = (VsStartLocation *)spawn_player_view->unknown_000;
+        location->entry = &gVsRenderEntries[surface->surface];
         location->related[0] = location->entry->related[0];
         location->related[1] = location->entry->related[1];
         location->related[2] = location->entry->related[2];
         location->x = ((int *)location->entry->unknown_00)[0];
         location->y = ((int *)location->entry->unknown_00)[1];
-        result = -1;
+        surface_status = -1;
         location->z = ((int *)location->entry->unknown_00)[2];
         surface->y = height;
         surface->mode = 0;
     }
-    return result;
+    return surface_status;
 }
 
 // FUNCTION: VS.BIN:0x80069EC0
-int func_80069EC0(unsigned long voice_bit)
+int VsIsVoiceActive(unsigned long voice_bit)
 {
     switch (SpuGetKeyStatus(voice_bit)) {
     case 0:
@@ -5914,7 +6117,7 @@ int func_80069EC0(unsigned long voice_bit)
 }
 
 // FUNCTION: VS.BIN:0x80069F20
-int func_80069F20(int sample_index)
+int VsQueueAvailableVoice(int sample_index)
 {
     int result = -1;
     int voice;
@@ -5923,13 +6126,13 @@ int func_80069F20(int sample_index)
         result = voice;
     }
     if (result == -1 && sample_index >= 0) {
-        func_80016A24(0x20000, sample_index);
+        QueueVoiceSample(0x20000, sample_index);
     }
     return result;
 }
 
 // FUNCTION: VS.BIN:0x80069F64
-void func_80069F64(int sample_index, int category)
+void VsQueuePlayerVoice(int sample_index, int category)
 {
     if (sample_index >= 0) {
         if (category == 5) {
@@ -5955,29 +6158,29 @@ void func_80069F64(int sample_index, int category)
         } else {
             sample_index += category * 10;
         }
-        func_80016A24(0x10000, sample_index);
+        QueueVoiceSample(0x10000, sample_index);
     }
 }
 
 // FUNCTION: VS.BIN:0x80069FF8
-int func_80069FF8(VsScorePlayer *player, BpScore *score)
+int VsCalculateTrickScore(VsScorePlayer *score_player, BpScore *score)
 {
-    BpScoreLimit *limit = &player->limit;
-    BpScoreMotion *motion = &player->motion;
-    int *position = player->position;
+    BpScoreLimit *limit = &score_player->limit;
+    BpScoreMotion *motion = &score_player->motion;
+    int *position = score_player->position;
     int value, angle, absolute_angle, slot, x, z;
     int result;
     VsScorePlayer *move_player;
 
-    if (player->motion.heading_active) {
-        angle = ratan2(player->velocity.vx, player->velocity.vz);
-        value = (int)((unsigned int)(player->rotation.vy - angle) << 20) >> 20;
+    if (score_player->motion.heading_active) {
+        angle = ratan2(score_player->velocity.vx, score_player->velocity.vz);
+        value = (int)((unsigned int)(score_player->rotation.vy - angle) << 20) >> 20;
         absolute_angle = value < 0 ? -value : value;
         value = absolute_angle;
         angle = value > 0x400 ? 0x800 - value : value;
         value = angle >> 7;
         /* Index 8 reads the first halfword of the following table. */
-        score->heading_bonus = *(unsigned short *)((unsigned long)D_80097C48 +
+        score->heading_bonus = *(unsigned short *)((unsigned long)gVsHeadingBonuses +
                                                    value * sizeof(unsigned short));
     } else {
         score->heading_bonus = 0;
@@ -5985,7 +6188,7 @@ int func_80069FF8(VsScorePlayer *player, BpScore *score)
 
     slot = 0;
     do {
-        angle = player->selections[slot].override;
+        angle = score_player->selections[slot].override;
         if (angle != 0) {
             value = angle;
             goto check_selection;
@@ -5995,12 +6198,12 @@ int func_80069FF8(VsScorePlayer *player, BpScore *score)
         score->move_index[slot] = result;
         goto score_move;
     fallback_selection:
-        value = player->selections[slot].fallback;
+        value = score_player->selections[slot].fallback;
     check_selection:
         score->move_index[slot] = -1;
         if (value >= 0) {
             result = 0;
-            move_player = player;
+            move_player = score_player;
             do {
                 if (value == move_player->moves[0].id) {
                     goto found_move;
@@ -6010,7 +6213,7 @@ int func_80069FF8(VsScorePlayer *player, BpScore *score)
             } while (result < 13);
     score_move:
             /* A missed ID reads the first word at the next table address. */
-            value = *(int *)((unsigned long)D_80097BF4 + result * sizeof(int));
+            value = *(int *)((unsigned long)gVsTrickScoreTable + result * sizeof(int));
             if (slot != 0) {
                 score->move_bonus[slot] = value + value / 2;
             } else {
@@ -6039,7 +6242,7 @@ int func_80069FF8(VsScorePlayer *player, BpScore *score)
         }
         value = (value - 50) / 5 + 5;
     }
-    score->height_bonus = D_80097C28[value];
+    score->height_bonus = gVsHeightBonuses[value];
 
     value = motion->first_rotation;
     score->rotations[0] = value;
@@ -6066,13 +6269,13 @@ int func_80069FF8(VsScorePlayer *player, BpScore *score)
         score->combined_bonus = bonus;
     }
     if (motion->reduced_score != 0) {
-        func_8006A398(score);
+        VsCombineTrickBonuses(score);
     }
-    return func_8006A428(score);
+    return VsSumTrickBonuses(score);
 }
 
 // FUNCTION: VS.BIN:0x8006A398
-void func_8006A398(BpScore *score)
+void VsCombineTrickBonuses(BpScore *score)
 {
     int move;
 
@@ -6095,7 +6298,7 @@ void func_8006A398(BpScore *score)
 }
 
 // FUNCTION: VS.BIN:0x8006A428
-int func_8006A428(BpScore *score)
+int VsSumTrickBonuses(BpScore *score)
 {
     return score->height_bonus + score->reverse + score->reverse_bonus
          + score->move_bonus[0] + score->move_bonus[1]
@@ -6105,30 +6308,30 @@ int func_8006A428(BpScore *score)
 }
 
 // FUNCTION: VS.BIN:0x8006A480
-int func_8006A480(VsMovePlayer *player)
+int VsDetectMoveInput(VsMovePlayer *move_player)
 {
     int allowed[4];
     int value;
-    int result = 0;
-    unsigned int input = player->input;
-    int clear_other_moves = -(player->airborne == 0);
-    unsigned int previous_input = player->previous_input;
-    int i;
+    int detected_move_id = 0;
+    unsigned int input = move_player->input;
+    int clear_other_moves = -(move_player->airborne == 0);
+    unsigned int previous_input = move_player->previous_input;
+    int move_index;
 
     {
         int empty = -1;
 
-        for (i = 3; i >= 0; i--) {
-            allowed[i] = empty;
+        for (move_index = 3; move_index >= 0; move_index--) {
+            allowed[move_index] = empty;
         }
     }
 
-    i = 0;
+    move_index = 0;
     if (!clear_other_moves) {
         unsigned int pressed = (input ^ previous_input) & input;
 
         do {
-            BpMoveInput *move = player->moves + i;
+            BpMoveInput *move = move_player->moves + move_index;
 
         check_step:
             value = move->masks[move->step];
@@ -6140,12 +6343,12 @@ int func_8006A480(VsMovePlayer *player)
                     clear_other_moves = -1;
                     value = 1;
                     alias = 0;
-                    result = move->id;
+                    detected_move_id = move->id;
                     move->state = -1;
-                    allowed[0] = result;
+                    allowed[0] = detected_move_id;
                     do {
-                        if (result == D_80097C58[alias].id) {
-                            allowed[value++] = D_80097C58[alias].alias;
+                        if (detected_move_id == gVsMoveAliases[alias].id) {
+                            allowed[value++] = gVsMoveAliases[alias].alias;
                         }
                         alias++;
                     } while (alias < 5);
@@ -6163,14 +6366,14 @@ int func_8006A480(VsMovePlayer *player)
                     unsigned int direction_mask;
 
                     move->step = step;
-                    direction_mask = D_8009D642 | D_8009D644 | D_8009D63E | D_8009D640;
+                    direction_mask = gVsL1Mask | gVsL2Mask | gVsR1Mask | gVsR2Mask;
                     if (!(value & direction_mask) && (move->masks[step] & direction_mask)) {
                         goto check_step;
                     }
                 }
             } else if (move->state == -1) {
                 if ((value & input) == value) {
-                    result = move->id;
+                    detected_move_id = move->id;
                     move->timer = 0;
                 } else {
                     move->timer = move->timeout + 1;
@@ -6184,24 +6387,24 @@ int func_8006A480(VsMovePlayer *player)
                 move->step = 0;
                 move->state = 0;
             }
-            i++;
-        } while (i < 13);
+            move_index++;
+        } while (move_index < 13);
 
         if (!clear_other_moves) {
-            return result;
+            return detected_move_id;
         }
-        i = 0;
+        move_index = 0;
     }
 
     {
         int index = 0;
 
         do {
-            BpMoveInput *move = player->moves + index;
+            BpMoveInput *move_2 = move_player->moves + index;
             int count;
             int *next;
 
-            value = move->id;
+            value = move_2->id;
             count = 0;
             next = allowed;
 
@@ -6215,45 +6418,45 @@ int func_8006A480(VsMovePlayer *player)
 
         check_match_count:
             if (count >= 4) {
-                move->timer = 0;
-                move->step = 0;
-                move->state = 0;
+                move_2->timer = 0;
+                move_2->step = 0;
+                move_2->state = 0;
             }
             index++;
-            i++;
-        } while (i < 13);
+            move_index++;
+        } while (move_index < 13);
     }
-    return result;
+    return detected_move_id;
 }
 
 // FUNCTION: VS.BIN:0x8006A6F0
-void func_8006A6F0(VsInputPlayer *player, unsigned int side)
+void VsUpdateInputOffsets(VsInputPlayer *input_player, unsigned int side)
 {
-    BpResetEntry *first_y = &player->entries[0][0];
-    BpResetEntry *second_y = &player->entries[0][1];
-    BpResetEntry *first_x = &player->entries[1][0];
-    BpResetEntry *second_x = &player->entries[1][1];
-    VsInputMotion *motion = &player->motion;
-    unsigned int buttons = player->buttons;
+    BpResetEntry *first_y = &input_player->entries[0][0];
+    BpResetEntry *second_y = &input_player->entries[0][1];
+    BpResetEntry *first_x = &input_player->entries[1][0];
+    BpResetEntry *second_x = &input_player->entries[1][1];
+    VsInputMotion *motion = &input_player->motion;
+    unsigned int buttons = input_player->buttons;
     unsigned int held;
     int x, y;
     int first, second;
     int original_first, original_second;
 
-    if (player->airborne == 0) {
-        held = buttons & ((unsigned int)D_8009D632 << (side << 4));
+    if (input_player->airborne == 0) {
+        held = buttons & ((unsigned int)gVsCrossMask << (side << 4));
     } else {
         held = 0;
     }
     {
         VsInputResults result_y = {0, 0};
         VsInputResults result_x = {0, 0};
-        result_y.first = func_8006A938(first_y, motion->y,
-            buttons & ((unsigned int)D_8009D62E << (side << 4)),
-            buttons & ((unsigned int)D_8009D62C << (side << 4)), held);
-        result_x.first = func_8006A938(first_x, motion->x,
-            buttons & ((unsigned int)D_8009D628 << (side << 4)),
-            buttons & ((unsigned int)D_8009D62A << (side << 4)), held);
+        result_y.first = VsAdjustInputOffset(first_y, motion->y,
+            buttons & ((unsigned int)gVsRightMask << (side << 4)),
+            buttons & ((unsigned int)gVsLeftMask << (side << 4)), held);
+        result_x.first = VsAdjustInputOffset(first_x, motion->x,
+            buttons & ((unsigned int)gVsUpMask << (side << 4)),
+            buttons & ((unsigned int)gVsDownMask << (side << 4)), held);
         if (held == 0) {
             y = motion->y;
             x = motion->x;
@@ -6263,12 +6466,12 @@ void func_8006A6F0(VsInputPlayer *player, unsigned int side)
             first = first_x->word_04 * motion->x;
             x = motion->x & (first >> 31);
         }
-        result_y.second = func_8006A938(second_y, y,
-            buttons & ((unsigned int)D_8009D62E << (side << 4)),
-            buttons & ((unsigned int)D_8009D62C << (side << 4)), held);
-        result_x.second = func_8006A938(second_x, x,
-            buttons & ((unsigned int)D_8009D628 << (side << 4)),
-            buttons & ((unsigned int)D_8009D62A << (side << 4)), held);
+        result_y.second = VsAdjustInputOffset(second_y, y,
+            buttons & ((unsigned int)gVsRightMask << (side << 4)),
+            buttons & ((unsigned int)gVsLeftMask << (side << 4)), held);
+        result_x.second = VsAdjustInputOffset(second_x, x,
+            buttons & ((unsigned int)gVsUpMask << (side << 4)),
+            buttons & ((unsigned int)gVsDownMask << (side << 4)), held);
         first = result_y.first < 0 ? -result_y.first : result_y.first;
         second = result_y.second < 0 ? -result_y.second : result_y.second;
         if (first >= second) {
@@ -6291,66 +6494,66 @@ void func_8006A6F0(VsInputPlayer *player, unsigned int side)
 }
 
 // FUNCTION: VS.BIN:0x8006A938
-int func_8006A938(BpResetEntry *entry, int amount, unsigned int positive_input,
+int VsAdjustInputOffset(BpResetEntry *reset_entry, int amount, unsigned int positive_input,
                   unsigned int negative_input, unsigned int held)
 {
-    int result = amount;
+    int adjusted_amount = amount;
     int saved_amount;
     int timer;
 
     if (held) {
-        if (entry->value_08 == 0) {
-            if (result != 0 && ((result > 0 && !positive_input) ||
-                                (result < 0 && !negative_input))) {
-                entry->word_00 = 30;
-                entry->word_04 = amount;
+        if (reset_entry->value_08 == 0) {
+            if (adjusted_amount != 0 && ((adjusted_amount > 0 && !positive_input) ||
+                                (adjusted_amount < 0 && !negative_input))) {
+                reset_entry->word_00 = 30;
+                reset_entry->word_04 = amount;
             }
 
-            saved_amount = entry->word_04;
+            saved_amount = reset_entry->word_04;
             if (saved_amount != 0 && ((saved_amount > 0 && negative_input) ||
                                       (saved_amount < 0 && positive_input))) {
-                entry->value_08 = -1;
+                reset_entry->value_08 = -1;
             }
         }
 
-        saved_amount = entry->word_04;
-        if (entry->value_08 != 0) {
-            entry->value_08 = ((saved_amount > 0 && positive_input) ||
+        saved_amount = reset_entry->word_04;
+        if (reset_entry->value_08 != 0) {
+            reset_entry->value_08 = ((saved_amount > 0 && positive_input) ||
                                (saved_amount < 0 && negative_input)) ? -2 : -1;
         }
     }
 
     if (!held) {
-        if (entry->word_00 <= 0) {
+        if (reset_entry->word_00 <= 0) {
             goto expired;
         }
-        if (entry->value_08 == -2) {
-            entry->value_0a = -1;
-            saved_amount = entry->word_04;
-            result = saved_amount + saved_amount / 2;
+        if (reset_entry->value_08 == -2) {
+            reset_entry->value_0a = -1;
+            saved_amount = reset_entry->word_04;
+            adjusted_amount = saved_amount + saved_amount / 2;
         }
     }
 
-    if (entry->word_00 > 0) {
-        timer = entry->word_00 - 1;
+    if (reset_entry->word_00 > 0) {
+        timer = reset_entry->word_00 - 1;
     } else {
     expired:
         timer = 0;
     }
-    entry->word_00 = timer;
+    reset_entry->word_00 = timer;
     if (!held || timer == 0) {
-        entry->word_00 = 0;
-        entry->value_08 = 0;
-        entry->word_04 = 0;
+        reset_entry->word_00 = 0;
+        reset_entry->value_08 = 0;
+        reset_entry->word_04 = 0;
     }
-    return result;
+    return adjusted_amount;
 }
 
 // FUNCTION: VS.BIN:0x8006AA6C
-void func_8006AA6C(BpMotionPlayer *player)
+void VsResetMotionHistory(BpMotionPlayer *motion_player)
 {
-    int i = 0;
-    BpMotionState *motion = player->motion;
+    int sample_index = 0;
+    BpMotionState *motion = motion_player->motion;
     int *history_b = motion->history_b;
     int *history_a = motion->history_a;
 
@@ -6358,96 +6561,96 @@ void func_8006AA6C(BpMotionPlayer *player)
         *history_a = 0;
         *history_b = 0;
         history_b++;
-        i++;
+        sample_index++;
         history_a++;
-    } while (i < 16);
+    } while (sample_index < 16);
 }
 
 // FUNCTION: VS.BIN:0x8006AAA0
-void func_8006AAA0(int mode)
+void VsInitializeHudPolygon(int hud_mode)
 {
     int texture_index = 4;
     int texture_stride;
-    int u;
+    int texture_u;
 
-    if (mode != 0) {
-        D_800A22B0 = -1;
+    if (hud_mode != 0) {
+        gVsHudPolygonState = -1;
     } else {
-        D_800A22B0 = 0;
+        gVsHudPolygonState = 0;
     }
 
-    __builtin_memcpy(D_800A22A0, D_80096278, sizeof(D_80096278));
-    D_800A347C = 0;
-    D_800A22A0[4] = '"';
+    __builtin_memcpy(gVsHudTimeText, gVsHudTimeTemplate, sizeof(gVsHudTimeTemplate));
+    gVsHudPolygonFrame = 0;
+    gVsHudTimeText[4] = '"';
 
-    SetPolyFT4(&D_800A2278);
-    D_800A2278.r0 = 128;
-    D_800A2278.g0 = 128;
-    D_800A2278.b0 = 128;
-    D_800A2278.clut = GetClut(816, 464);
-    D_800A2278.tpage = GetTPage(0, 2, 384, 256);
+    SetPolyFT4(&gVsHudPolygon);
+    gVsHudPolygon.r0 = 128;
+    gVsHudPolygon.g0 = 128;
+    gVsHudPolygon.b0 = 128;
+    gVsHudPolygon.clut = GetClut(816, 464);
+    gVsHudPolygon.tpage = GetTPage(0, 2, 384, 256);
 
     texture_stride = 24;
-    D_800A2278.v0 = 0;
-    D_800A2278.v1 = 0;
-    D_800A2278.v2 = 47;
-    D_800A2278.v3 = 47;
-    u = texture_index * texture_stride;
-    D_800A2278.u0 = u;
-    D_800A2278.u1 = u + 47;
-    D_800A2278.u2 = u;
-    D_800A2278.u3 = u + 47;
+    gVsHudPolygon.v0 = 0;
+    gVsHudPolygon.v1 = 0;
+    gVsHudPolygon.v2 = 47;
+    gVsHudPolygon.v3 = 47;
+    texture_u = texture_index * texture_stride;
+    gVsHudPolygon.u0 = texture_u;
+    gVsHudPolygon.u1 = texture_u + 47;
+    gVsHudPolygon.u2 = texture_u;
+    gVsHudPolygon.u3 = texture_u + 47;
 }
 
 // FUNCTION: VS.BIN:0x8006ABE4
-int func_8006ABE4(GsOT *ot, VsResourceAllocation *player, int active, int x, int y)
+int VsDrawDistanceIndicator(GsOT *ordering_table, VsResourceAllocation *player, int active, int screen_x, int screen_y)
 {
     VsSamplePlayer *motion = (VsSamplePlayer *)player;
-    GsOT_TAG *tags = ot->org + 4;
+    GsOT_TAG *tags = ordering_table->org + 4;
     int distance;
-    int value;
+    int display_distance;
     int draw_y;
 
-    draw_y = y + 80;
-    distance = func_80092E64((short)(motion->surfaces[1].x - motion->surfaces[2].x),
+    draw_y = screen_y + 80;
+    distance = VsGetFixedPlanarLength((short)(motion->surfaces[1].x - motion->surfaces[2].x),
                              (short)(motion->surfaces[1].z - motion->surfaces[2].z));
-    value = distance * 108000 / 170500;
-    value = value * 100 / 110;
-    value = value * 100 / 160;
+    display_distance = distance * 108000 / 170500;
+    display_distance = display_distance * 100 / 110;
+    display_distance = display_distance * 100 / 160;
     if (active != 0) {
-        func_80076CBC(tags, value, x, draw_y);
-        func_80075E20(tags, x + 24, draw_y);
+        VsDrawDistanceDigits(tags, display_distance, screen_x, draw_y);
+        VsDrawDistanceIcon(tags, screen_x + 24, draw_y);
     }
     return distance;
 }
 
 // FUNCTION: VS.BIN:0x8006AD2C
-void func_8006AD2C(GsOT *ot, unsigned int value, int first, int second)
+void VsDrawHudDigits(GsOT *ordering_table, unsigned int number, int x_offset, int y_offset)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    value /= 1000;
-    second -= 104;
-    if (value > 99) {
-        value = 99;
+    number /= 1000;
+    y_offset -= 104;
+    if (number > 99) {
+        number = 99;
     }
-    func_80076B00(tag, value, first, second, 2);
+    VsDrawFixedDigits(ordering_tag, number, x_offset, y_offset, 2);
 }
 
 // FUNCTION: VS.BIN:0x8006AD80
-void func_8006AD80(GsOT *ot, int different)
+void VsDrawConditionalHudIcon(GsOT *ordering_table, int mode_changed)
 {
-    if (D_80097D70 != 0) {
-        func_80076324(ot);
+    if (gVsHudIconVisible != 0) {
+        VsDrawStatusIcon(ordering_table);
     }
-    if (different == 0 && --D_80097D74 == 0) {
-        D_80097D74 = 10;
-        D_80097D70 = -(D_80097D70 == 0);
+    if (mode_changed == 0 && --gVsHudIconTimer == 0) {
+        gVsHudIconTimer = 10;
+        gVsHudIconVisible = -(gVsHudIconVisible == 0);
     }
 }
 
 // FUNCTION: VS.BIN:0x8006AE00
-int func_8006AE00(GsOT *ot, int move_left, int position, int x, int y)
+int VsSlideHudIcon(GsOT *ordering_table, int move_left, int position, int x, int y)
 {
     if (move_left != 0) {
         position -= 4;
@@ -6461,15 +6664,15 @@ int func_8006AE00(GsOT *ot, int move_left, int position, int x, int y)
     if (position > 160) {
         position = 160;
     }
-    func_800762CC(ot, position + x, y - 52);
+    VsDrawPositionedIcon(ordering_table, position + x, y - 52);
     return position;
 }
 
 // FUNCTION: VS.BIN:0x8006AE68
-void func_8006AE68(GsOT *ot, VsResourceAllocation *player, unsigned int shift)
+void VsDrawSurfaceMarker(GsOT *ordering_table, VsResourceAllocation *player, unsigned int depth_shift)
 {
-    SVECTOR v0, v1, v2, v3;
-    long p, flag;
+    SVECTOR vertex_0, vertex_1, vertex_2, vertex_3;
+    long depth_cue, gte_flags;
     BpSurfaceState *surface = &((VsSurfaceMotionPlayer *)player)->surface;
     int *position = &surface->x;
     int selected = ((VsSurfaceMotionPlayer *)player)->alternate_surface.word_18;
@@ -6477,23 +6680,23 @@ void func_8006AE68(GsOT *ot, VsResourceAllocation *player, unsigned int shift)
     long depth;
     int height;
 
-    memset_800449E8((unsigned char *)&v0, 0, sizeof(v0));
-    v0.vx = 96;
-    v0.vy = 0;
-    v0.vz = 96;
-    memset_800449E8((unsigned char *)&v1, 0, sizeof(v1));
-    v1.vx = 96;
-    v1.vy = 0;
-    v1.vz = -96;
-    memset_800449E8((unsigned char *)&v2, 0, sizeof(v2));
-    v2.vx = -96;
-    v2.vy = 0;
-    v2.vz = 96;
-    v3 = D_80096284;
+    memset_800449E8((unsigned char *)&vertex_0, 0, sizeof(vertex_0));
+    vertex_0.vx = 96;
+    vertex_0.vy = 0;
+    vertex_0.vz = 96;
+    memset_800449E8((unsigned char *)&vertex_1, 0, sizeof(vertex_1));
+    vertex_1.vx = 96;
+    vertex_1.vy = 0;
+    vertex_1.vz = -96;
+    memset_800449E8((unsigned char *)&vertex_2, 0, sizeof(vertex_2));
+    vertex_2.vx = -96;
+    vertex_2.vy = 0;
+    vertex_2.vz = 96;
+    vertex_3 = gVsMarkerVertex;
     PushMatrix();
-    SetRotMatrix(&D_80058EE0);
-    quad = (POLY_FT4 *)D_80058ACC;
-    *quad = D_800A2278;
+    SetRotMatrix(&gViewMatrix);
+    quad = (POLY_FT4 *)gPacketCursor;
+    *quad = gVsHudPolygon;
     if (surface->mode == 0) {
         height = position[1];
     } else if (selected == -1) {
@@ -6502,71 +6705,71 @@ void func_8006AE68(GsOT *ot, VsResourceAllocation *player, unsigned int shift)
         height = surface->height;
     }
     height -= position[1];
-    v0.vy = height;
-    v1.vy = height;
-    v2.vy = height;
-    v3.vy = height;
-    depth = RotTransPers4(&v0, &v1, &v2, &v3,
+    vertex_0.vy = height;
+    vertex_1.vy = height;
+    vertex_2.vy = height;
+    vertex_3.vy = height;
+    depth = RotTransPers4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,
                          (long *)&quad->x0, (long *)&quad->x1,
-                         (long *)&quad->x2, (long *)&quad->x3, &p, &flag);
-    if (flag >= 0) {
-        depth >>= shift;
+                         (long *)&quad->x2, (long *)&quad->x3, &depth_cue, &gte_flags);
+    if (gte_flags >= 0) {
+        depth >>= depth_shift;
         quad->code |= 2;
-        ((GsOT_TAG *)quad)->p = ot->org[depth].p;
-        ot->org[depth].p = (unsigned long)quad;
+        ((GsOT_TAG *)quad)->p = ordering_table->org[depth].p;
+        ordering_table->org[depth].p = (unsigned long)quad;
         quad++;
     }
-    D_80058ACC = (PACKET *)quad;
+    gPacketCursor = (PACKET *)quad;
     PopMatrix();
 }
 
 // FUNCTION: VS.BIN:0x8006B0D8
-int func_8006B0D8(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
-                  GsDOBJ2 *object, int previous_angle, int show, int shift)
+int VsDrawRotatingPlayerPreview(GsOT *ordering_table, int *timer, int paused, BpSurfacePlayer *surface_player,
+                  GsDOBJ2 *model_object, int previous_angle, int show, int depth_shift)
 {
-    GsRVIEW2 view;
+    GsRVIEW2 camera_view;
     MATRIX matrix;
     VECTOR scale;
-    VsPitchMotionPlayer *rider = (VsPitchMotionPlayer *)player;
+    VsPitchMotionPlayer *rider = (VsPitchMotionPlayer *)surface_player;
     BpViewState *camera = (BpViewState *)rider->motion;
-    VECTOR *position = &player->position;
+    VECTOR *position = &surface_player->position;
     int full_size = 0;
     int state = camera->state;
     int old_state = camera->unknown_02;
-    int index;
-    int i;
-    VsRenderEntry *entry;
+    int render_entry_index;
+    int related_index;
+    VsRenderEntry *render_entry;
     int angle;
-    GsCOORDINATE2 *coord;
+    GsCOORDINATE2 *coordinate;
     int size;
 
-    view.vpx = 0;
-    view.vpy = 0;
-    view.vpz = 0x249;
-    view.vrx = 0;
-    view.vry = 0;
-    view.vrz = 0;
-    view.rz = 0;
-    view.super = 0;
-    view.super->flg = 0;
+    camera_view.vpx = 0;
+    camera_view.vpy = 0;
+    camera_view.vpz = 0x249;
+    camera_view.vrx = 0;
+    camera_view.vry = 0;
+    camera_view.vrz = 0;
+    camera_view.rz = 0;
+    camera_view.super = 0;
+    camera_view.super->flg = 0;
     GsSetProjection(400);
-    GsSetRefView2(&view);
+    GsSetRefView2(&camera_view);
 
-    index = player->start;
-    for (i = 0; i < 3; i++) {
-        index = index < player->location.related[i] ? player->location.related[i] : index;
+    render_entry_index = surface_player->start;
+    for (related_index = 0; related_index < 3; related_index++) {
+        render_entry_index = render_entry_index < surface_player->location.related[related_index] ? surface_player->location.related[related_index] : render_entry_index;
     }
-    entry = &D_800A323C[index];
-    for (i = 0; i < 3; i++) {
-        index = index < entry->related[i] ? entry->related[i] : index;
+    render_entry = &gVsRenderEntries[render_entry_index];
+    for (related_index = 0; related_index < 3; related_index++) {
+        render_entry_index = render_entry_index < render_entry->related[related_index] ? render_entry->related[related_index] : render_entry_index;
     }
-    entry = &D_800A323C[index];
-    for (i = 0; i < 3; i++) {
-        index = index < entry->related[i] ? entry->related[i] : index;
+    render_entry = &gVsRenderEntries[render_entry_index];
+    for (related_index = 0; related_index < 3; related_index++) {
+        render_entry_index = render_entry_index < render_entry->related[related_index] ? render_entry->related[related_index] : render_entry_index;
     }
-    entry = &D_800A323C[index];
-    angle = ratan2(position->vx - ((int *)entry->unknown_00)[0],
-                   position->vz - ((int *)entry->unknown_00)[2]);
+    render_entry = &gVsRenderEntries[render_entry_index];
+    angle = ratan2(position->vx - ((int *)render_entry->unknown_00)[0],
+                   position->vz - ((int *)render_entry->unknown_00)[2]);
     angle -= ((BpMotionTransform *)camera)->rotation.vy;
     if (state == 1 || state == 5) {
         if (rider->reverse == 0) {
@@ -6578,21 +6781,21 @@ int func_8006B0D8(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
     }
     angle = (-angle << 20) >> 20;
     if (state != old_state) previous_angle = angle;
-    index = 91;
-    i = ((angle - previous_angle) << 20) >> 20;
-    if (i > index) {
-        angle = previous_angle + index;
-    } else if (i < -index) {
-        angle = previous_angle - index;
+    render_entry_index = 91;
+    related_index = ((angle - previous_angle) << 20) >> 20;
+    if (related_index > render_entry_index) {
+        angle = previous_angle + render_entry_index;
+    } else if (related_index < -render_entry_index) {
+        angle = previous_angle - render_entry_index;
     }
     angle = (angle << 20) >> 20;
 
-    coord = object->coord2;
-    coord->coord = D_80058E20;
-    RotMatrixZ(angle, &coord->coord);
-    RotMatrixX(0x288, &coord->coord);
-    coord->flg = 0;
-    GsGetLw(coord, &matrix);
+    coordinate = model_object->coord2;
+    coordinate->coord = gIdentityMatrix;
+    RotMatrixZ(angle, &coordinate->coord);
+    RotMatrixX(0x288, &coordinate->coord);
+    coordinate->flg = 0;
+    GsGetLw(coordinate, &matrix);
     GsSetLightMatrix(&matrix);
     if (*timer > 0) {
         size = *timer * 0x160;
@@ -6607,13 +6810,13 @@ int func_8006B0D8(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
     scale.vx = size;
     scale.vy = size;
     scale.vz = size;
-    ScaleMatrix(&coord->coord, &scale);
-    coord->coord.t[0] = 3;
-    coord->coord.t[1] = -80;
-    coord->flg = 0;
-    GsGetLs(coord, &matrix);
+    ScaleMatrix(&coordinate->coord, &scale);
+    coordinate->coord.t[0] = 3;
+    coordinate->coord.t[1] = -80;
+    coordinate->flg = 0;
+    GsGetLs(coordinate, &matrix);
     GsSetLsMatrix(&matrix);
-    GsSortObject4(object, ot, shift, (u_long *)(D_800975C4 * 4 + 0x1F800000));
+    GsSortObject4(model_object, ordering_table, depth_shift, (u_long *)(gVsScratchOffset * 4 + 0x1F800000));
 
     if (!paused) {
         if (show == -1) {
@@ -6631,12 +6834,12 @@ int func_8006B0D8(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
 }
 
 // FUNCTION: VS.BIN:0x8006B4BC
-void func_8006B4BC(GsOT *ot, VsHudRecord *record, int *state,
-                   int direction, int flags, int mode)
+void VsDrawScoreEntry(GsOT *ordering_table, VsHudRecord *hud_record, int *animation_counter,
+                   int direction, int flags, int score_mode)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
     /* The shared record layout is opaque; its word at 0x14 is signed. */
-    int value = ((int *)record)[5];
+    int value = ((int *)hud_record)[5];
     int alternate;
 
     if (direction < 0) {
@@ -6644,28 +6847,28 @@ void func_8006B4BC(GsOT *ot, VsHudRecord *record, int *state,
     } else if (direction == 0) {
         value = 0;
     }
-    alternate = mode ^ 1;
-    if (*state >= 0) {
-        D_80058ACC = func_80086A58(tag, D_80058ACC, alternate != 0,
-                                  value, state, flags);
+    alternate = score_mode ^ 1;
+    if (*animation_counter >= 0) {
+        gPacketCursor = VsAppendVersusScore(ordering_tag, gPacketCursor, alternate != 0,
+                                  value, animation_counter, flags);
     }
-    if (D_800A347C != 0) {
-        func_8006B56C(ot, record);
+    if (gVsHudPolygonFrame != 0) {
+        VsDrawScoreDetails(ordering_table, hud_record);
     }
 }
 
 // FUNCTION: VS.BIN:0x8006B56C
-void func_8006B56C(GsOT *ot, VsHudRecord *entry)
+void VsDrawScoreDetails(GsOT *ordering_table, VsHudRecord *entry)
 {
     VsScoreLabels labels;
     char lines[14][32];
     int values[14];
     BpScore *score = (BpScore *)entry;
-    int i;
-    int x;
-    int y;
+    int line_index;
+    int screen_x;
+    int screen_y;
 
-    labels = D_80096334;
+    labels = gVsScoreLabels;
     values[0] = score->total;
     values[1] = score->height_bonus;
     values[2] = score->reverse;
@@ -6680,19 +6883,19 @@ void func_8006B56C(GsOT *ot, VsHudRecord *entry)
     values[11] = score->distance_bonus;
     values[12] = score->unknown_07;
     values[13] = score->unknown_08[0];
-    x = -152;
-    y = -16;
-    for (i = 0; i < 14; i++) {
-        sprintf(lines[i], D_8009636C, labels.text[i], values[i]);
+    screen_x = -152;
+    screen_y = -16;
+    for (line_index = 0; line_index < 14; line_index++) {
+        sprintf(lines[line_index], gVsScoreLineFormat, labels.text[line_index], values[line_index]);
     }
-    for (i = 0; i < 12; i++) {
-        func_8009376C(ot->org + 3, D_800A3480, lines[i], x, y, 0);
-        y += 8;
+    for (line_index = 0; line_index < 12; line_index++) {
+        VsDrawTextAt(ordering_table->org + 3, gVsDigitFont, lines[line_index], screen_x, screen_y, 0);
+        screen_y += 8;
     }
 }
 
 // FUNCTION: VS.BIN:0x8006BB1C
-int func_8006BB1C(BpScore *score, char *text, int moves)
+int VsFormatScoreLine(BpScore *score, char *text, int moves)
 {
     int value;
     char buffer[16];
@@ -6701,10 +6904,10 @@ int func_8006BB1C(BpScore *score, char *text, int moves)
     if (moves == 0) {
         if (score->reverse != 0 &&
             (*(int *)score->rotations != 0 || score->move_index[0] >= 0)) {
-            __builtin_memcpy(text, D_8009642C, sizeof(D_8009642C));
+            __builtin_memcpy(text, gVsFakiePrefix, sizeof(gVsFakiePrefix));
         }
         if (score->reverse_bonus != 0) {
-            strcat(text, D_80096438);
+            strcat(text, gVsBacksidePrefix);
         }
         if (score->rotations[1] != 0) {
             value = (unsigned int)(int)score->rotations[1] >> 31;
@@ -6714,25 +6917,25 @@ int func_8006BB1C(BpScore *score, char *text, int moves)
                     value += 2;
                 }
             }
-            strcat(text, D_80097DAC[value]);
+            strcat(text, gVsTrickSuffixes[value]);
         }
         value = score->rotations[0];
         if (value != 0) {
             if (value < 0) {
                 value = -value;
             }
-            sprintf(buffer, D_80096444, value * 180);
+            sprintf(buffer, gVsDegreesFormat, value * 180);
             strcat(text, buffer);
         }
     } else {
         value = score->move_index[0];
         if (value >= 0) {
-            strcpy(text, D_80097D78[value]);
+            strcpy(text, gVsTrickNames[value]);
         }
         value = score->move_index[1];
         if (value >= 0) {
-            strcat(text, D_80096448);
-            strcat(text, D_80097D78[value]);
+            strcat(text, gVsTrickConnector);
+            strcat(text, gVsTrickNames[value]);
         }
     }
     value = strlen(text);
@@ -6747,57 +6950,57 @@ int func_8006BB1C(BpScore *score, char *text, int moves)
 }
 
 // FUNCTION: VS.BIN:0x8006BD1C
-void func_8006BD1C(GsOT *ot, void *data, int different)
+void VsDrawAnimatedBanner(GsOT *ordering_table, void *animation_counter, int mode_changed)
 {
-    D_80058ACC = func_8007A7D0(&ot->org[3], D_80058ACC, data, different);
+    gPacketCursor = VsAppendAnimatedBanner(&ordering_table->org[3], gPacketCursor, animation_counter, mode_changed);
 }
 
 // FUNCTION: VS.BIN:0x8006BD58
-void func_8006BD58(GsOT *ot, int value, int *state, int shift, int extra)
+void VsDrawPlayerMessage(GsOT *ordering_table, int message_id, int *animation_counter, int animation_paused, int extra)
 {
-    D_800A3600 = extra - 1;
-    D_80058ACC = func_8007C87C(&ot->org[3], D_80058ACC, value, state, shift);
+    gVsMessageVariant = extra - 1;
+    gPacketCursor = VsAppendAnimatedMessage(&ordering_table->org[3], gPacketCursor, message_id, animation_counter, animation_paused);
 }
 
 // FUNCTION: VS.BIN:0x8006BDB0
-void func_8006BDB0(GsOT *ot, int value, int *state, int flags, int extra)
+void VsDrawVersusAnnouncement(GsOT *ordering_table, int announcement_value, int *animation_counter, int flags, int extra)
 {
-    GsOT_TAG *tag = &ot->org[3];
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
 
-    if (value < 0) {
-        D_80058ACC = func_80086D60(tag, D_80058ACC, ~value, state, flags, extra);
+    if (announcement_value < 0) {
+        gPacketCursor = VsAppendVersusAnnouncement(ordering_tag, gPacketCursor, ~announcement_value, animation_counter, flags, extra);
     } else {
-        D_80058ACC = func_8007D2E0(tag, D_80058ACC, value, state, flags, extra);
+        gPacketCursor = VsAppendFlagBanner(ordering_tag, gPacketCursor, announcement_value, animation_counter, flags, extra);
     }
 }
 
 // FUNCTION: VS.BIN:0x8006BE2C
-void func_8006BE2C(GsOT *ot, int *state, int shift)
+void VsDrawMenuTransition(GsOT *ordering_table, int *animation_counter, int animation_paused)
 {
-    D_80058ACC = func_8008C48C(ot->org, D_80058ACC, state, shift);
+    gPacketCursor = VsAppendMenuTransition(ordering_table->org, gPacketCursor, animation_counter, animation_paused);
 }
 
 // FUNCTION: VS.BIN:0x8006BE68
-void func_8006BE68(GsOT *ot, int *state, int shift, int *value)
+void VsDrawValueTransition(GsOT *ordering_table, int *animation_counter, int animation_paused, int *announcement_value)
 {
-    VsSelectionStateView *settings = D_800A34B8;
-    GsOT_TAG *tag = ot->org;
-    PACKET *packet = D_80058ACC;
+    VsSelectionStateView *settings = gVsSelection;
+    GsOT_TAG *ordering_tag = ordering_table->org;
+    PACKET *packet = gPacketCursor;
     int active = settings->mode != 3;
 
-    D_80058ACC = func_8008B1F8(tag, packet, value, state, shift, active);
+    gPacketCursor = VsAppendValueTransition(ordering_tag, packet, announcement_value, animation_counter, animation_paused, active);
 }
 
 // FUNCTION: VS.BIN:0x8006BEC0
-void func_8006BEC0(GsOT *ot, void *data, int different)
+void VsDrawAnimatedBackground(GsOT *ordering_table, void *animation_counter, int mode_changed)
 {
-    D_80058ACC = func_8007AF08(&ot->org[3], D_80058ACC, data, different);
+    gPacketCursor = VsAppendAnimatedBackground(&ordering_table->org[3], gPacketCursor, animation_counter, mode_changed);
 }
 
 // FUNCTION: VS.BIN:0x8006BEFC
-void func_8006BEFC(GsOT *ot, int value, int mode, int x, int y)
+void VsDrawHudGauge(GsOT *ordering_table, int gauge_value, int gauge_mode, int screen_x, int screen_y)
 {
-    func_800770A8(&ot->org[3], value, mode, x - 132, y + 80);
+    VsDrawGaugeQuads(&ordering_table->org[3], gauge_value, gauge_mode, screen_x - 132, screen_y + 80);
 }
 
 // FUNCTION: VS.BIN:0x8006C034
@@ -6817,7 +7020,7 @@ void func_8006C034(GsOT *ot, int *state, int frozen, int duration, int angle, in
                 angle = 1024;
             }
             scale = scale * angle;
-            func_80075E6C(ot, scale / 1024);
+            VsDrawOffsetIcon(ot, scale / 1024);
         }
         if (frozen == 0) {
             ++*state;
@@ -6829,41 +7032,41 @@ void func_8006C034(GsOT *ot, int *state, int frozen, int duration, int angle, in
 }
 
 // FUNCTION: VS.BIN:0x8006C3DC
-void func_8006C3DC(GsOT *ot, int *state, int frozen, int value)
+void VsDrawAnimatedValue(GsOT *ordering_table, int *animation_counter, int frozen, int number)
 {
-    int frame = *state;
+    int frame = *animation_counter;
 
     if (frozen == 0) {
         ++frame;
     }
     frame %= 48;
-    func_800780C0(ot, -152, 88, value, frame / 6);
-    *state = frame;
+    VsDrawAnimatedDigits(ordering_table, -152, 88, number, frame / 6);
+    *animation_counter = frame;
 }
 
 // FUNCTION: VS.BIN:0x8006C46C
-void func_8006C46C(GsOT *ot, int *counter, int different, int value, int direction)
+void VsDrawSlidingCounter(GsOT *ordering_table, int *counter, int mode_changed, int counter_value, int direction)
 {
     char text[16];
     int clamped = 0;
-    int x;
-    int y = -32;
+    int screen_x;
+    int screen_y = -32;
 
     if (*counter > 0) {
-        x = *counter * -8 + 176;
-        if (x < 96) {
-            x = 96;
+        screen_x = *counter * -8 + 176;
+        if (screen_x < 96) {
+            screen_x = 96;
             clamped = -1;
         }
-        sprintf(text, D_8009646C, value);
-        func_80093B28(D_800A348C, 0, 96, 96, 0);
-        func_8009376C(&ot->org[3], D_800A348C, text, x, y, 0);
-        func_80093B28(D_800A348C, 0, 128, 128, 128);
+        sprintf(text, gVsCounterFormat, counter_value);
+        VsSetFontStyle(gVsHudFont, 0, 96, 96, 0);
+        VsDrawTextAt(&ordering_table->org[3], gVsHudFont, text, screen_x, screen_y, 0);
+        VsSetFontStyle(gVsHudFont, 0, 128, 128, 128);
     } else {
         *counter = 0;
     }
 
-    if (different == 0) {
+    if (mode_changed == 0) {
         if (direction == -1) {
             if (clamped == -1) {
                 *counter = 60;
@@ -6877,18 +7080,18 @@ void func_8006C46C(GsOT *ot, int *counter, int different, int value, int directi
 }
 
 // FUNCTION: VS.BIN:0x8006C5C0
-void func_8006C5C0(GsOT *ot, int first, int second, int unused, int mode)
+void VsDrawPlayerComparison(GsOT *ordering_table, int first_node, int second_node, int unused_argument, int comparison_mode)
 {
-    GsOT_TAG *tag = &ot->org[3];
-    int selection = D_800A34B8->selection;
-    int first_value = func_8007D718(selection, first);
-    int second_value = func_8007D718(selection, second);
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
+    int selection = gVsSelection->selection;
+    int first_value = func_8007D718(selection, first_node);
+    int second_value = func_8007D718(selection, second_node);
 
-    D_80058ACC = func_80086B48(tag, D_80058ACC, mode != 1, first_value, second_value);
+    gPacketCursor = func_80086B48(ordering_tag, gPacketCursor, comparison_mode != 1, first_value, second_value);
 }
 
 // FUNCTION: VS.BIN:0x8006C654
-void func_8006C654(int course, int direction)
+void VsOrientCourseVectors(int course, int direction)
 {
     int limit;
     int list;
@@ -6904,47 +7107,47 @@ void func_8006C654(int course, int direction)
         limit = 0x200;
         break;
     }
-    D_800A22B8 = limit;
+    gVsCoursePointTolerance = limit;
 
     switch (course) {
     case 3:
-        D_800A22C0[0] = D_80097DC8;
-        D_800A22C8[0] = 2;
-        D_800A22C8[1] = 0;
-        D_800A22BC = 1;
+        gVsCoursePointLists[0] = gVsCoursePointsA;
+        gVsCoursePointCounts[0] = 2;
+        gVsCoursePointCounts[1] = 0;
+        gVsCoursePointListCount = 1;
         break;
     case 5:
-        D_800A22C0[0] = D_80097DF0;
-        D_800A22C0[1] = D_80097E54;
-        D_800A22C8[1] = 6;
-        D_800A22C8[0] = course;
-        D_800A22BC = 2;
+        gVsCoursePointLists[0] = gVsCoursePointsB;
+        gVsCoursePointLists[1] = gVsCoursePointsC;
+        gVsCoursePointCounts[1] = 6;
+        gVsCoursePointCounts[0] = course;
+        gVsCoursePointListCount = 2;
         break;
     case 9:
-        D_800A22C0[0] = D_80097ECC;
-        D_800A22C8[0] = 3;
-        D_800A22C8[1] = 0;
-        D_800A22BC = 1;
+        gVsCoursePointLists[0] = gVsCoursePointsD;
+        gVsCoursePointCounts[0] = 3;
+        gVsCoursePointCounts[1] = 0;
+        gVsCoursePointListCount = 1;
         break;
     case 15:
-        D_800A22C0[0] = D_80097F08;
-        D_800A22C0[1] = D_80097F58;
-        D_800A22C8[0] = 4;
-        D_800A22C8[1] = 2;
-        D_800A22BC = 2;
+        gVsCoursePointLists[0] = gVsCoursePointsE;
+        gVsCoursePointLists[1] = gVsCoursePointsF;
+        gVsCoursePointCounts[0] = 4;
+        gVsCoursePointCounts[1] = 2;
+        gVsCoursePointListCount = 2;
         break;
     default:
-        D_800A22C8[0] = 0;
-        D_800A22C8[1] = 0;
-        D_800A22BC = 0;
+        gVsCoursePointCounts[0] = 0;
+        gVsCoursePointCounts[1] = 0;
+        gVsCoursePointListCount = 0;
         break;
     }
 
     if (direction == -1) {
-        for (list = 0; list < D_800A22BC; list++) {
-            for (point = 0; point < D_800A22C8[list]; point++) {
+        for (list = 0; list < gVsCoursePointListCount; list++) {
+            for (point = 0; point < gVsCoursePointCounts[list]; point++) {
                 BpCoursePoint *entry = (BpCoursePoint *)(
-                    (unsigned int)(point * sizeof(BpCoursePoint)) + (unsigned int)D_800A22C0[list]);
+                    (unsigned int)(point * sizeof(BpCoursePoint)) + (unsigned int)gVsCoursePointLists[list]);
                 long *x = &entry->position.vx;
                 *x = -*x;
             }
@@ -6953,17 +7156,17 @@ void func_8006C654(int course, int direction)
 }
 
 // FUNCTION: VS.BIN:0x8006D15C
-int func_8006D15C(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
-                  int list, int index)
+int VsFindCourseSegment(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
+                  int list, int course_index)
 {
-    int unused[2]; /* Preserves the reference stack frame. */
+    int unused_storage[2]; /* Preserves the reference stack frame. */
     int matched = -1;
     int segment = 0;
 
-    if (D_800A22C8[list] - 1 > 0) {
+    if (gVsCoursePointCounts[list] - 1 > 0) {
         do {
-            if (points[segment].index <= index && index <= points[segment + 1].index) {
-                matched = func_800704BC(&points[segment].position,
+            if (points[segment].index <= course_index && course_index <= points[segment + 1].index) {
+                matched = VsProjectOntoSegment(&points[segment].position,
                                       &points[segment + 1].position, position, 0);
                 if (matched != 0) {
                     break;
@@ -6972,7 +7175,7 @@ int func_8006D15C(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
                 matched = 0;
             }
             segment++;
-        } while (segment < D_800A22C8[list] - 1);
+        } while (segment < gVsCoursePointCounts[list] - 1);
     }
     if (matched == 0) {
         segment = -1;
@@ -6981,11 +7184,11 @@ int func_8006D15C(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
 }
 
 // FUNCTION: VS.BIN:0x8006EE98
-int func_8006EE98(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode)
+int VsCheckEntryCollision(BpPlayer *player, VECTOR *start_vector, VECTOR *end_vector, int entry_index, int collision_mode)
 {
-    VsRenderEntry *entry = &D_800A323C[entry_index];
-    BpCollisionEntries entries = {entry_index, entry->related[0], entry->related[1],
-                                 entry->related[2]};
+    VsRenderEntry *render_entry = &gVsRenderEntries[entry_index];
+    BpCollisionEntries entries = {entry_index, render_entry->related[0], render_entry->related[1],
+                                 render_entry->related[2]};
     SVECTOR local_start;
     SVECTOR local_end;
     SVECTOR hit_starts[4];
@@ -6995,7 +7198,7 @@ int func_8006EE98(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
     int surface;
     int best;
     int selected;
-    int i;
+    int candidate_slot;
     int distance;
     BpCollisionModel *model;
     BpCollisionGeometry *geometry;
@@ -7003,56 +7206,56 @@ int func_8006EE98(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
     best = -1;
     selected = -1;
     surface = 0;
-    i = 0;
+    candidate_slot = 0;
     do {
-        int candidate_index = *(int *)((char *)&entries + i * sizeof(int));
+        int candidate_index = *(int *)((char *)&entries + candidate_slot * sizeof(int));
 
         if (candidate_index >= 0) {
-            entry = &D_800A323C[candidate_index];
-            local_start.vx = start->vx - ((int *)entry->unknown_00)[0];
-            local_start.vy = start->vy - ((int *)entry->unknown_00)[1];
-            local_start.vz = start->vz - ((int *)entry->unknown_00)[2];
-            local_end.vx = end->vx - ((int *)entry->unknown_00)[0];
-            local_end.vy = end->vy - ((int *)entry->unknown_00)[1];
-            local_end.vz = end->vz - ((int *)entry->unknown_00)[2];
-            switch (mode) {
+            render_entry = &gVsRenderEntries[candidate_index];
+            local_start.vx = start_vector->vx - ((int *)render_entry->unknown_00)[0];
+            local_start.vy = start_vector->vy - ((int *)render_entry->unknown_00)[1];
+            local_start.vz = start_vector->vz - ((int *)render_entry->unknown_00)[2];
+            local_end.vx = end_vector->vx - ((int *)render_entry->unknown_00)[0];
+            local_end.vy = end_vector->vy - ((int *)render_entry->unknown_00)[1];
+            local_end.vz = end_vector->vz - ((int *)render_entry->unknown_00)[2];
+            switch (collision_mode) {
             case 0: {
                 SVECTOR *segment_start = &local_start;
 
-                geometry = (*(BpCollisionModel **)(entry->unknown_12 + 0xE))->geometry;
+                geometry = (*(BpCollisionModel **)(render_entry->unknown_12 + 0xE))->geometry;
                 distance = func_8006F1F0(geometry, segment_start, &local_end,
-                                         &hit_starts[i], &hit_ends[i], 1);
+                                         &hit_starts[candidate_slot], &hit_ends[candidate_slot], 1);
                 if (distance >= 0 && best < distance) {
                     best = distance;
-                    selected = i;
+                    selected = candidate_slot;
                 }
                 surface = *(short *)((char *)player + 0x730);
                 break;
             }
             case 1:
                 geometry = 0;
-                model = *(BpCollisionModel **)(entry->unknown_12 + 0x1A);
+                model = *(BpCollisionModel **)(render_entry->unknown_12 + 0x1A);
                 if (model != 0) {
                     geometry = model->geometry;
                 }
                 if (geometry != 0) {
                     distance = func_8006F1F0(geometry, &local_start, &local_end,
-                                             &hit_starts[i], &hit_ends[i], 0);
+                                             &hit_starts[candidate_slot], &hit_ends[candidate_slot], 0);
                     if (distance >= 0 && (best < 0 || distance < best)) {
                         best = distance;
-                        selected = i;
+                        selected = candidate_slot;
                     }
                     surface = *(short *)((char *)player + 0x732);
                 }
                 break;
             }
         }
-        i++;
-    } while (i < 4);
+        candidate_slot++;
+    } while (candidate_slot < 4);
     if (selected >= 0) {
-        movement.vx = end->vx - start->vx;
-        movement.vy = end->vy - start->vy;
-        movement.vz = end->vz - start->vz;
+        movement.vx = end_vector->vx - start_vector->vx;
+        movement.vy = end_vector->vy - start_vector->vy;
+        movement.vz = end_vector->vz - start_vector->vz;
         edge.vx = hit_ends[selected].vx - hit_starts[selected].vx;
         edge.vy = hit_ends[selected].vy - hit_starts[selected].vy;
         edge.vz = hit_ends[selected].vz - hit_starts[selected].vz;
@@ -7060,7 +7263,7 @@ int func_8006EE98(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
         case 6:
         case 30:
         case 76:
-            func_80072FB0(player, &movement, &edge, surface);
+            VsDeflectPlayerVelocity(player, &movement, &edge, surface);
             break;
         default:
             func_80072648(player, &movement, &edge, surface);
@@ -7073,10 +7276,10 @@ int func_8006EE98(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index,
 }
 
 // FUNCTION: VS.BIN:0x8006F808
-int func_8006F808(VsSurfacePlayer *player)
+int VsRefreshPlayerSurface(VsSurfacePlayer *surface_player)
 {
     BpSurfaceState query;
-    int result;
+    int surface_status;
     int surface;
 
     query.y = 0x800;
@@ -7089,69 +7292,69 @@ int func_8006F808(VsSurfacePlayer *player)
     query.word_18 = 0;
     query.word_54 = 0;
     query.word_50 = 0;
-    func_8006F8F4(&player->position, player->start, &query, 0);
+    VsFindConnectedSurface(&surface_player->position, surface_player->start, &query, 0);
     surface = query.surface;
     if (surface >= 0) {
-        player->surface = surface;
-        player->location.entry = &D_800A323C[surface];
-        player->location.related[0] = player->location.entry->related[0];
-        player->location.related[1] = player->location.entry->related[1];
-        player->location.related[2] = player->location.entry->related[2];
-        player->location.x = ((int *)player->location.entry->unknown_00)[0];
-        player->location.y = ((int *)player->location.entry->unknown_00)[1];
-        result = -1;
-        player->location.z = ((int *)player->location.entry->unknown_00)[2];
+        surface_player->surface = surface;
+        surface_player->location.entry = &gVsRenderEntries[surface];
+        surface_player->location.related[0] = surface_player->location.entry->related[0];
+        surface_player->location.related[1] = surface_player->location.entry->related[1];
+        surface_player->location.related[2] = surface_player->location.entry->related[2];
+        surface_player->location.x = ((int *)surface_player->location.entry->unknown_00)[0];
+        surface_player->location.y = ((int *)surface_player->location.entry->unknown_00)[1];
+        surface_status = -1;
+        surface_player->location.z = ((int *)surface_player->location.entry->unknown_00)[2];
     } else {
-        result = 0;
+        surface_status = 0;
     }
-    return result;
+    return surface_status;
 }
 
 // FUNCTION: VS.BIN:0x8006F8F4
-int func_8006F8F4(VECTOR *position, int start, BpSurfaceState *surface, int mode)
+int VsFindConnectedSurface(VECTOR *position, int start, BpSurfaceState *surface, int collision_mode)
 {
     VECTOR local_position;
-    VsRenderEntry *entry;
-    int result;
-    int i;
+    VsRenderEntry *render_entry;
+    int surface_result;
+    int neighbor_index;
 
-    entry = &D_800A323C[start];
+    render_entry = &gVsRenderEntries[start];
     local_position = *position;
-    result = func_8006DF8C(&local_position, start, surface, mode);
+    surface_result = func_8006DF8C(&local_position, start, surface, collision_mode);
     if (surface->surface < 0) {
-        for (i = 0; i < 3; i++) {
-            if (entry->related[2 - i] >= 0) {
-                result = func_8006DF8C(&local_position, entry->related[2 - i], surface, mode);
+        for (neighbor_index = 0; neighbor_index < 3; neighbor_index++) {
+            if (render_entry->related[2 - neighbor_index] >= 0) {
+                surface_result = func_8006DF8C(&local_position, render_entry->related[2 - neighbor_index], surface, collision_mode);
                 if (surface->surface >= 0) {
                     break;
                 }
             }
         }
     }
-    return result;
+    return surface_result;
 }
 
 // FUNCTION: VS.BIN:0x8006F9E8
-void func_8006F9E8(BpSurfaceState *surface, VECTOR *position)
+void VsGetSurfacePosition(BpSurfaceState *surface, VECTOR *position)
 {
-    VsRenderEntry *entry;
-    int nx, ny, nz;
+    VsRenderEntry *render_entry;
+    int normal_x, normal_y, normal_z;
     VECTOR squared;
     unsigned int length;
-    int magnitude, shift;
+    int magnitude, scale_shift;
     int square_z;
     int dot;
-    int dx, dy, dz;
+    int delta_x, delta_y, delta_z;
     int denominator;
 
-    entry = &D_800A323C[surface->surface];
-    nx = surface->normal[0];
-    ny = surface->normal[1];
-    nz = surface->normal[2];
+    render_entry = &gVsRenderEntries[surface->surface];
+    normal_x = surface->normal[0];
+    normal_y = surface->normal[1];
+    normal_z = surface->normal[2];
     memset_800449E8((unsigned char *)&squared, 0, sizeof(squared));
-    squared.vx = nx;
-    squared.vy = ny;
-    squared.vz = nz;
+    squared.vx = normal_x;
+    squared.vy = normal_y;
+    squared.vz = normal_z;
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
         "lwc2 $10, 4(%0)\n\t"
@@ -7164,9 +7367,9 @@ void func_8006F9E8(BpSurfaceState *surface, VECTOR *position)
         "swc2 $27, 8(%0)"
         : : "r" (&squared) : "memory");
     square_z = squared.vz;
-    dot = nx * (surface->offset.vx - (surface->x - ((int *)entry->unknown_00)[0]))
-        + ny * (surface->offset.vy - (surface->y - ((int *)entry->unknown_00)[1]))
-        + nz * (surface->offset.vz - (surface->z - ((int *)entry->unknown_00)[2]));
+    dot = normal_x * (surface->offset.vx - (surface->x - ((int *)render_entry->unknown_00)[0]))
+        + normal_y * (surface->offset.vy - (surface->y - ((int *)render_entry->unknown_00)[1]))
+        + normal_z * (surface->offset.vz - (surface->z - ((int *)render_entry->unknown_00)[2]));
     /* Preserve the arithmetic scheduling across this scope. */
     do {
         length = squared.vx + squared.vy + square_z;
@@ -7176,40 +7379,40 @@ void func_8006F9E8(BpSurfaceState *surface, VECTOR *position)
     } while (0);
 
     if (length >= 16) {
-        shift = 4;
+        scale_shift = 4;
         if (magnitude > 4096 && length > 4096)
-            shift = 8;
+            scale_shift = 8;
     } else {
-        shift = 0;
+        scale_shift = 0;
     }
-    dot >>= shift;
-    denominator = length >> shift;
-    dx = nx * dot / denominator;
-    dy = ny * dot / denominator;
-    dz = nz * dot / denominator;
-    position->vx = surface->x + dx;
-    position->vy = surface->y + dy;
-    position->vz = surface->z + dz;
+    dot >>= scale_shift;
+    denominator = length >> scale_shift;
+    delta_x = normal_x * dot / denominator;
+    delta_y = normal_y * dot / denominator;
+    delta_z = normal_z * dot / denominator;
+    position->vx = surface->x + delta_x;
+    position->vy = surface->y + delta_y;
+    position->vz = surface->z + delta_z;
 }
 
 // FUNCTION: VS.BIN:0x8006FC44
-void func_8006FC44(BpSurfaceState *surface, SVECTOR *delta, SVECTOR *result)
+void VsTransformSurfaceDelta(BpSurfaceState *surface, SVECTOR *delta, SVECTOR *transformed_delta)
 {
     BpSurfaceState moved;
     VECTOR origin;
     VECTOR projected;
     SVECTOR displacement;
     SVECTOR correction;
-    VsRenderEntry *entry = &D_800A323C[surface->surface];
+    VsRenderEntry *render_entry = &gVsRenderEntries[surface->surface];
 
     moved = *surface;
-    origin.vx = surface->offset.vx + ((int *)entry->unknown_00)[0];
-    origin.vy = surface->offset.vy + ((int *)entry->unknown_00)[1];
-    origin.vz = surface->offset.vz + ((int *)entry->unknown_00)[2];
+    origin.vx = surface->offset.vx + ((int *)render_entry->unknown_00)[0];
+    origin.vy = surface->offset.vy + ((int *)render_entry->unknown_00)[1];
+    origin.vz = surface->offset.vz + ((int *)render_entry->unknown_00)[2];
     moved.x = origin.vx + delta->vx;
     moved.y = origin.vy + delta->vy;
     moved.z = origin.vz + delta->vz;
-    func_8006F9E8(&moved, &projected);
+    VsGetSurfacePosition(&moved, &projected);
 
     displacement.vx = projected.vx - origin.vx;
     displacement.vy = projected.vy - origin.vy;
@@ -7217,45 +7420,45 @@ void func_8006FC44(BpSurfaceState *surface, SVECTOR *delta, SVECTOR *result)
     correction.vx = displacement.vx - delta->vx;
     correction.vy = displacement.vy - delta->vy;
     correction.vz = displacement.vz - delta->vz;
-    result->vx = displacement.vx + correction.vx;
-    result->vy = displacement.vy + correction.vy;
-    result->vz = displacement.vz + correction.vz;
+    transformed_delta->vx = displacement.vx + correction.vx;
+    transformed_delta->vy = displacement.vy + correction.vy;
+    transformed_delta->vz = displacement.vz + correction.vz;
 }
 
 // FUNCTION: VS.BIN:0x8006FDD8
-unsigned int func_8006FDD8(BpSurfaceState *surface)
+unsigned int VsCalculateSurfaceAngles(BpSurfaceState *surface)
 {
     SVECTOR sample;
     SVECTOR origin;
-    int nx, ny, nz;
-    VsRenderEntry *entry = &D_800A323C[surface->surface];
+    int normal_x, normal_y, normal_z;
+    VsRenderEntry *render_entry = &gVsRenderEntries[surface->surface];
     int height, height_x, height_z;
     int angle_x, angle_z;
 
-    nx = surface->normal[0];
-    ny = surface->normal[1];
-    nz = surface->normal[2];
+    normal_x = surface->normal[0];
+    normal_y = surface->normal[1];
+    normal_z = surface->normal[2];
     memset_800449E8((unsigned char *)&origin, 0, sizeof(origin));
-    origin.vx = surface->x - ((int *)entry->unknown_00)[0];
+    origin.vx = surface->x - ((int *)render_entry->unknown_00)[0];
     origin.vy = 0;
-    origin.vz = surface->z - ((int *)entry->unknown_00)[2];
+    origin.vz = surface->z - ((int *)render_entry->unknown_00)[2];
     sample = origin;
-    ny = ny ? ny : 1;
+    normal_y = normal_y ? normal_y : 1;
 
-    height = (nx * (surface->offset.vx - sample.vx) +
-              ny * surface->offset.vy +
-              nz * (surface->offset.vz - sample.vz)) / ny;
+    height = (normal_x * (surface->offset.vx - sample.vx) +
+              normal_y * surface->offset.vy +
+              normal_z * (surface->offset.vz - sample.vz)) / normal_y;
 
     sample.vx += 64;
-    height_x = (nx * (surface->offset.vx - sample.vx) +
-                ny * surface->offset.vy +
-                nz * (surface->offset.vz - sample.vz)) / ny;
+    height_x = (normal_x * (surface->offset.vx - sample.vx) +
+                normal_y * surface->offset.vy +
+                normal_z * (surface->offset.vz - sample.vz)) / normal_y;
 
     sample.vx -= 64;
     sample.vz += 64;
-    height_z = (nx * (surface->offset.vx - sample.vx) +
-                ny * surface->offset.vy +
-                nz * (surface->offset.vz - sample.vz)) / ny;
+    height_z = (normal_x * (surface->offset.vx - sample.vx) +
+                normal_y * surface->offset.vy +
+                normal_z * (surface->offset.vz - sample.vz)) / normal_y;
 
     angle_x = (ratan2(height_x - height, 64) << 20) >> 20;
     angle_z = ratan2(height_z - height, 64) << 20;
@@ -7263,14 +7466,14 @@ unsigned int func_8006FDD8(BpSurfaceState *surface)
 }
 
 // FUNCTION: VS.BIN:0x80070050
-int func_80070050(BpSurfaceState *surface, int heading)
+int VsCalculateSlopeAlongHeading(BpSurfaceState *surface, int heading)
 {
     SVECTOR sample;
     SVECTOR relative;
     int normal_y;
     int normal_x;
     int normal_z;
-    VsRenderEntry *entry;
+    VsRenderEntry *render_entry;
     int first_height;
     int second_height;
     int angle;
@@ -7278,11 +7481,11 @@ int func_80070050(BpSurfaceState *surface, int heading)
     normal_y = surface->normal[1];
     normal_x = surface->normal[0];
     normal_z = surface->normal[2];
-    entry = &D_800A323C[surface->surface];
+    render_entry = &gVsRenderEntries[surface->surface];
     memset_800449E8((unsigned char *)&relative, 0, sizeof(relative));
-    relative.vx = surface->x - ((int *)entry->unknown_00)[0];
+    relative.vx = surface->x - ((int *)render_entry->unknown_00)[0];
     relative.vy = 0;
-    relative.vz = surface->z - ((int *)entry->unknown_00)[2];
+    relative.vz = surface->z - ((int *)render_entry->unknown_00)[2];
     sample = relative;
     normal_y = normal_y ? normal_y : 1;
     first_height = (normal_x * (surface->offset.vx - sample.vx) +
@@ -7298,26 +7501,26 @@ int func_80070050(BpSurfaceState *surface, int heading)
 }
 
 // FUNCTION: VS.BIN:0x80070270
-int func_80070270(BpPlayer *player, BpSurfaceState *previous, BpSurfaceState *next)
+int VsCheckSurfaceTransition(BpPlayer *player, BpSurfaceState *previous_surface_state, BpSurfaceState *next_surface_state)
 {
-    int result = 0;
-    VECTOR *end = (VECTOR *)&next->x;
+    int surface_result = 0;
+    VECTOR *end_vector = (VECTOR *)&next_surface_state->x;
     BpSurfaceState *surface = &((VsSurfaceMotionPlayer *)player)->alternate_surface;
-    int entry_index = previous->surface;
-    VECTOR *start;
-    int previous_state = previous->word_50;
-    VsRenderEntry *entry = &D_800A323C[entry_index];
+    int entry_index = previous_surface_state->surface;
+    VECTOR *start_vector;
+    int previous_state = previous_surface_state->word_50;
+    VsRenderEntry *render_entry = &gVsRenderEntries[entry_index];
     int clearance = ((VsSurfaceCollisionPlayer *)player)->clearance;
     int tolerance;
     int height;
-    int i;
+    int neighbor_index;
     int low;
 
-    next->word_50 = 0;
+    next_surface_state->word_50 = 0;
     surface->y = 0x800;
     surface->surface = -1;
     surface->mode = 2;
-    tolerance = D_800A22B8;
+    tolerance = gVsCoursePointTolerance;
     surface->kind = 0;
     surface->x = 0;
     surface->z = 0;
@@ -7325,75 +7528,75 @@ int func_80070270(BpPlayer *player, BpSurfaceState *previous, BpSurfaceState *ne
     surface->word_18 = 0;
     surface->word_54 = 0;
     surface->word_50 = 0;
-    height = func_8006DF8C(end, entry_index, surface, 1);
-    start = (VECTOR *)&previous->x;
+    height = func_8006DF8C(end_vector, entry_index, surface, 1);
+    start_vector = (VECTOR *)&previous_surface_state->x;
     if (surface->surface < 0) {
-        for (i = 0; i < 3; i++) {
-            if (entry->related[i] >= 0) {
-                height = func_8006DF8C(end, entry->related[i], surface, 1);
+        for (neighbor_index = 0; neighbor_index < 3; neighbor_index++) {
+            if (render_entry->related[neighbor_index] >= 0) {
+                height = func_8006DF8C(end_vector, render_entry->related[neighbor_index], surface, 1);
                 if (surface->surface >= 0) {
                     break;
                 }
             }
         }
         if (surface->surface < 0) {
-            return result;
+            return surface_result;
         }
     }
-    if (surface->height < next->height) {
-        low = end->vy;
-        if (next->height < low) {
-            low = next->height;
+    if (surface->height < next_surface_state->height) {
+        low = end_vector->vy;
+        if (next_surface_state->height < low) {
+            low = next_surface_state->height;
         }
-        if (previous_state == -2 || start->vy < height) {
+        if (previous_state == -2 || start_vector->vy < height) {
             surface->word_18 = -1;
-            next->word_50 = -2;
+            next_surface_state->word_50 = -2;
         } else if (low - clearance > height + tolerance) {
-            next->word_50 = -1;
-        } else if (previous->word_50 == 0) {
-            result = func_8006EE98(player, start, end, entry_index, 1);
+            next_surface_state->word_50 = -1;
+        } else if (previous_surface_state->word_50 == 0) {
+            surface_result = VsCheckEntryCollision(player, start_vector, end_vector, entry_index, 1);
         } else {
-            if (height + tolerance < start->vy - clearance) {
-                result = -1;
+            if (height + tolerance < start_vector->vy - clearance) {
+                surface_result = -1;
                 ((VsSurfaceCollisionPlayer *)player)->velocity.vx = 0;
                 ((VsSurfaceCollisionPlayer *)player)->velocity.vy = 0;
                 ((VsSurfaceCollisionPlayer *)player)->velocity.vz = 0;
             }
-            next->word_50 = -1;
+            next_surface_state->word_50 = -1;
         }
     } else {
-        next->word_50 = -2;
+        next_surface_state->word_50 = -2;
     }
-    return result;
+    return surface_result;
 }
 
 // FUNCTION: VS.BIN:0x800704BC
-int func_800704BC(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection)
+int VsProjectOntoSegment(VECTOR *start_vector, VECTOR *end_vector, VECTOR *position, VECTOR *projection)
 {
     VECTOR segment;
-    VECTOR offset;
+    VECTOR vector_offset;
     VECTOR squares;
     long heading;
     long point_heading;
     long length;
     long distance;
-    int result;
+    int projection_status;
     int x;
     int z;
 
-    memset_800449E8((unsigned char *)&offset, 0, sizeof(VECTOR));
-    offset.vx = end->vx - start->vx;
-    offset.vy = end->vy - start->vy;
-    offset.vz = end->vz - start->vz;
-    segment = offset;
+    memset_800449E8((unsigned char *)&vector_offset, 0, sizeof(VECTOR));
+    vector_offset.vx = end_vector->vx - start_vector->vx;
+    vector_offset.vy = end_vector->vy - start_vector->vy;
+    vector_offset.vz = end_vector->vz - start_vector->vz;
+    segment = vector_offset;
     memset_800449E8((unsigned char *)&squares, 0, sizeof(VECTOR));
-    squares.vx = position->vx - start->vx;
-    squares.vy = position->vy - start->vy;
-    squares.vz = position->vz - start->vz;
-    offset = squares;
-    result = 0;
+    squares.vx = position->vx - start_vector->vx;
+    squares.vy = position->vy - start_vector->vy;
+    squares.vz = position->vz - start_vector->vz;
+    vector_offset = squares;
+    projection_status = 0;
     heading = ratan2(segment.vx, segment.vz);
-    point_heading = ratan2(offset.vx, offset.vz);
+    point_heading = ratan2(vector_offset.vx, vector_offset.vz);
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
         "lwc2 $10, 4(%0)\n\t"
@@ -7417,7 +7620,7 @@ int func_800704BC(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
         "swc2 $25, 0(%1)\n\t"
         "swc2 $26, 4(%1)\n\t"
         "swc2 $27, 8(%1)"
-        : : "r" (&offset), "r" (&squares) : "memory");
+        : : "r" (&vector_offset), "r" (&squares) : "memory");
     distance = SquareRoot0(squares.vx + squares.vz);
     distance = distance * (rcos(point_heading - heading) >> 6) >> 6;
     if (distance > 0 && distance < length) {
@@ -7425,22 +7628,22 @@ int func_800704BC(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
             if (projection != 0) {
                 x = distance * rsin(heading) >> 12;
                 z = distance * rcos(heading) >> 12;
-                projection->vx = start->vx + x;
-                projection->vz = start->vz + z;
+                projection->vx = start_vector->vx + x;
+                projection->vz = start_vector->vz + z;
             }
         } while (0);
-        result = 3;
+        projection_status = 3;
     }
-    return result;
+    return projection_status;
 }
 
 // FUNCTION: VS.BIN:0x80070718
-int func_80070718(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed)
+int VsComputeProjectedHeading(VECTOR *start_vector, VECTOR *end_vector, VECTOR *position, VECTOR *projection, int speed)
 {
     VECTOR segment;
-    VECTOR offset;
+    VECTOR vector_offset;
     VECTOR squares;
-    VECTOR *offset_ptr = &offset;
+    VECTOR *offset_ptr = &vector_offset;
     long heading;
     long point_heading;
     long length;
@@ -7450,17 +7653,17 @@ int func_80070718(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
     int z;
 
     memset_800449E8((unsigned char *)offset_ptr, 0, sizeof(VECTOR));
-    offset.vx = end->vx - start->vx;
-    offset.vy = end->vy - start->vy;
-    offset.vz = end->vz - start->vz;
-    segment = offset;
+    vector_offset.vx = end_vector->vx - start_vector->vx;
+    vector_offset.vy = end_vector->vy - start_vector->vy;
+    vector_offset.vz = end_vector->vz - start_vector->vz;
+    segment = vector_offset;
     memset_800449E8((unsigned char *)&squares, 0, sizeof(VECTOR));
-    squares.vx = position->vx - start->vx;
-    squares.vy = position->vy - start->vy;
-    squares.vz = position->vz - start->vz;
-    offset = squares;
+    squares.vx = position->vx - start_vector->vx;
+    squares.vy = position->vy - start_vector->vy;
+    squares.vz = position->vz - start_vector->vz;
+    vector_offset = squares;
     heading = ratan2(segment.vx, segment.vz);
-    point_heading = ratan2(offset.vx, offset.vz);
+    point_heading = ratan2(vector_offset.vx, vector_offset.vz);
     advance = (speed >> 4) / 30;
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
@@ -7487,8 +7690,8 @@ int func_80070718(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
     distance = distance * (rcos(point_heading - heading) >> 6) >> 6;
     distance += advance;
     if (distance <= 0) {
-        projection->vx = start->vx;
-        projection->vz = start->vz;
+        projection->vx = start_vector->vx;
+        projection->vz = start_vector->vz;
     } else {
         if (distance < length) {
             x = advance * rsin(heading) >> 12;
@@ -7496,69 +7699,69 @@ int func_80070718(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projecti
             projection->vx = position->vx + x;
             projection->vz = position->vz + z;
         } else {
-            projection->vx = end->vx;
-            projection->vz = end->vz;
+            projection->vx = end_vector->vx;
+            projection->vz = end_vector->vz;
         }
     }
     return heading;
 }
 
 // FUNCTION: VS.BIN:0x800709D4
-void func_800709D4(unsigned char *scene, VsGeometryHeader *geometry)
+void VsBindCourseGeometry(unsigned char *scene, VsGeometryHeader *geometry)
 {
-    D_800A323C = (VsRenderEntry *)(scene + 8);
-    D_800A22D0 = (unsigned char *)geometry + geometry->offset_08;
-    D_800A22D4 = (unsigned char *)geometry + geometry->offset_0c;
-    D_800A22D8 = geometry->count_04;
-    D_800A22DC = geometry->count_06;
+    gVsRenderEntries = (VsRenderEntry *)(scene + 8);
+    gVsCourseVertices = (unsigned char *)geometry + geometry->offset_08;
+    gVsCourseEdges = (unsigned char *)geometry + geometry->offset_0c;
+    gVsCourseVertexCount = geometry->count_04;
+    gVsCourseEdgeCount = geometry->count_06;
 }
 
 // FUNCTION: VS.BIN:0x80070A20
-void func_80070A20(void)
+void VsResetCourseCollision(void)
 {
-    int i;
-    VsCourseRecord *record;
+    int side_index;
+    VsCourseRecord *course_record;
 
-    i = 0;
-    D_800A22E0 = 0;
-    D_800A22F0 = D_80097F80[D_800A34B8->selection];
-    record = D_800A22F0;
+    side_index = 0;
+    gVsCollisionCooldown = 0;
+    gVsCourseStatus = gVsCourseStatusTable[gVsSelection->selection];
+    course_record = gVsCourseStatus;
     do {
-        i++;
-        record->active = ~record->value >> 31;
-        record++;
-    } while (i < 2);
-    D_800A22E4 = 0;
-    D_800A22E8 = -1;
-    D_800A22EC = 0;
-    D_800A3468 = 0;
-    switch (D_800A34B8->selection) {
+        side_index++;
+        course_record->active = ~course_record->value >> 31;
+        course_record++;
+    } while (side_index < 2);
+    gVsCollisionState = 0;
+    gVsLastCollisionIndex = -1;
+    gVsCollisionFlags = 0;
+    gVsPlayerHeading = 0;
+    switch (gVsSelection->selection) {
     case 0:
-        D_800A3478 = 1;
-        D_800A3488 = 1;
+        gVsFirstCourseTrigger = 1;
+        gVsSecondCourseTrigger = 1;
         break;
     case 1:
-        D_800A3478 = 1;
-        D_800A3488 = 4;
+        gVsFirstCourseTrigger = 1;
+        gVsSecondCourseTrigger = 4;
         break;
     case 10:
-        D_800A3478 = 3;
-        D_800A3488 = 3;
+        gVsFirstCourseTrigger = 3;
+        gVsSecondCourseTrigger = 3;
         break;
     case 14:
-        D_800A3478 = 76;
-        D_800A3488 = 76;
+        gVsFirstCourseTrigger = 76;
+        gVsSecondCourseTrigger = 76;
         break;
     default:
-        D_800A3478 = 1;
-        D_800A3488 = 4;
+        gVsFirstCourseTrigger = 1;
+        gVsSecondCourseTrigger = 4;
         break;
     }
-    func_80071EC0();
+    VsClearCollisionCache();
 }
 
 // FUNCTION: VS.BIN:0x80071794
-int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
+int VsMeasureSegmentOffset(VsEdgePlayer *edge_player, VECTOR *start_vector, VECTOR *end_vector,
                    VECTOR *position, unsigned int surface)
 {
     VECTOR from_start;
@@ -7583,9 +7786,9 @@ int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
     int angle_scale;
 
     memset_800449E8((unsigned char *)&response, 0, sizeof(response));
-    response.vx = end->vx - start->vx;
+    response.vx = end_vector->vx - start_vector->vx;
     response.vy = 0;
-    response.vz = end->vz - start->vz;
+    response.vz = end_vector->vz - start_vector->vz;
     segment = response;
     memset_800449E8((unsigned char *)&normal, 0, sizeof(normal));
     sign = -1;
@@ -7596,11 +7799,11 @@ int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
     squares = normal;
     result = 0;
     height = position->vy;
-    muted = player->muted;
+    muted = edge_player->muted;
     switch (surface) {
     case 0x39:
         limit = 0x300;
-        if (D_800A34B8->selection == 9) {
+        if (gVsSelection->selection == 9) {
             limit = 0x200;
             radius = 0x200;
             surface = 1;
@@ -7613,13 +7816,13 @@ int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
         limit = 0x100;
         radius = 0x100;
         height -= 0xd00;
-        if (D_800A34B8->selection == 9) surface = 1;
+        if (gVsSelection->selection == 9) surface = 1;
         break;
     case 0x3b:
         limit = 0x600;
         radius = 0x300;
         height -= 0x2800;
-        if (D_800A34B8->selection == 9) surface = 1;
+        if (gVsSelection->selection == 9) surface = 1;
         break;
     case 0x3c:
         limit = 0x80;
@@ -7629,14 +7832,14 @@ int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
     default:
         goto done;
     }
-    max_height = start->vy;
-    if (max_height < end->vy) max_height = end->vy;
+    max_height = start_vector->vy;
+    if (max_height < end_vector->vy) max_height = end_vector->vy;
     length = 0;
     if (max_height < height) {
         distance = limit + 1;
     } else {
-        distance = squares.vx * (position->vx - start->vx) +
-                   squares.vz * (position->vz - start->vz);
+        distance = squares.vx * (position->vx - start_vector->vx) +
+                   squares.vz * (position->vz - start_vector->vz);
         if (distance < 0) {
             sign = 1;
             distance = -distance;
@@ -7655,21 +7858,21 @@ int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
         if (length != 0) distance /= length;
     }
     if (distance > limit || length == 0) goto done;
-    from_start.vx = position->vx - start->vx;
+    from_start.vx = position->vx - start_vector->vx;
     from_start.vy = 0;
-    from_start.vz = position->vz - start->vz;
-    from_end.vx = position->vx - end->vx;
+    from_start.vz = position->vz - start_vector->vz;
+    from_end.vx = position->vx - end_vector->vx;
     from_end.vy = 0;
-    from_end.vz = position->vz - end->vz;
+    from_end.vz = position->vz - end_vector->vz;
     length = segment.vx * from_start.vx + segment.vz * from_start.vz;
     second_dot = segment.vx * from_end.vx + segment.vz * from_end.vz;
     initial_distance = distance;
     if ((length > 0 && second_dot > 0) ||
         (length < 0 && second_dot < 0)) {
-        squares.vx = position->vx - end->vx;
-        squares.vz = position->vz - end->vz;
-        distance = squares.vx * (position->vx - end->vx) +
-                   squares.vz * (position->vz - end->vz);
+        squares.vx = position->vx - end_vector->vx;
+        squares.vz = position->vz - end_vector->vz;
+        distance = squares.vx * (position->vx - end_vector->vx) +
+                   squares.vz * (position->vz - end_vector->vz);
         distance = distance < 0 ? -distance : distance;
         __asm__ volatile (
             "lwc2 $9, 0(%0)\n\t"
@@ -7685,10 +7888,10 @@ int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
         if (length != 0) distance /= length;
     }
     if (distance > limit) goto done;
-    squares.vx = position->vx - start->vx;
-    squares.vz = position->vz - start->vz;
-    start_distance = squares.vx * (position->vx - start->vx) +
-                squares.vz * (position->vz - start->vz);
+    squares.vx = position->vx - start_vector->vx;
+    squares.vz = position->vz - start_vector->vz;
+    start_distance = squares.vx * (position->vx - start_vector->vx) +
+                squares.vz * (position->vz - start_vector->vz);
     start_distance = start_distance < 0 ? -start_distance : start_distance;
     __asm__ volatile (
         "lwc2 $9, 0(%0)\n\t"
@@ -7726,44 +7929,44 @@ int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
             length = angle_scale / 1024 + 15;
         }
         if (surface != 0x3c) {
-            D_800A3468 = length;
-            func_80072648((BpPlayer *)player, &segment, &response, surface);
-            D_800A3468 = 0;
+            gVsPlayerHeading = length;
+            func_80072648((BpPlayer *)edge_player, &segment, &response, surface);
+            gVsPlayerHeading = 0;
         }
-    } else if (start_distance > limit && D_800A34B8->selection != 8) {
+    } else if (start_distance > limit && gVsSelection->selection != 8) {
         sample = 31;
     }
     if (sample >= 0 && muted == 0) {
-        func_80016860(sample, player->volume);
+        QueueSample(sample, edge_player->volume);
     }
 done:
     return result;
 }
 
 // FUNCTION: VS.BIN:0x80071EC0
-void func_80071EC0(void)
+void VsClearCollisionCache(void)
 {
     int *entry;
-    int i;
+    int cache_index;
     int empty;
 
-    D_800A22F4 = 0;
+    gVsCollisionCacheCount = 0;
     empty = -1;
-    i = 63;
-    entry = &D_800A22F8[63];
+    cache_index = 63;
+    entry = &gVsCollisionCache[63];
     do {
         *entry = empty;
-        i--;
+        cache_index--;
         entry--;
-    } while (i >= 0);
+    } while (cache_index >= 0);
 }
 
 // FUNCTION: VS.BIN:0x80071EF0
-int func_80071EF0(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+int VsIntersectBoundedEdges(SVECTOR *start_vector, SVECTOR *end_vector, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection)
 {
     SVECTOR maximum, minimum;
-    int dz, negative_dx, offset;
+    int delta_z, negative_dx, offset;
     int side_start, side_end;
 
     maximum.vx = edge_end->vx;
@@ -7782,71 +7985,71 @@ int func_80071EF0(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
     if (minimum.vz > edge_start->vz)
         minimum.vz = edge_start->vz;
 
-    dz = edge_end->vz - edge_start->vz;
+    delta_z = edge_end->vz - edge_start->vz;
     negative_dx = edge_start->vx - edge_end->vx;
-    offset = -(dz * edge_start->vx + negative_dx * edge_start->vz);
-    side_start = dz * start->vx + negative_dx * start->vz + offset;
-    side_end = dz * end->vx + negative_dx * end->vz + offset;
-    return func_80092FD8(start, end, side_start, side_end, &maximum, &minimum, intersection);
+    offset = -(delta_z * edge_start->vx + negative_dx * edge_start->vz);
+    side_start = delta_z * start_vector->vx + negative_dx * start_vector->vz + offset;
+    side_end = delta_z * end_vector->vx + negative_dx * end_vector->vz + offset;
+    return func_80092FD8(start_vector, end_vector, side_start, side_end, &maximum, &minimum, intersection);
 }
 
 // FUNCTION: VS.BIN:0x80072054
-int func_80072054(VECTOR *start, VECTOR *end, VECTOR *edge_start,
+int VsIntersectWorldEdges(VECTOR *start_vector, VECTOR *end_vector, VECTOR *edge_start,
                   VECTOR *edge_end, VECTOR *intersection)
 {
     long min_x, max_x, min_z, max_z;
     long edge_min_x, edge_max_x, edge_min_z, edge_max_z;
-    long first, second;
-    long dz, negative_dx, numerator, denominator, side_end;
+    long first_coordinate, second_coordinate;
+    long delta_z, negative_dx, numerator, denominator, side_end;
     long x, z;
     long base_x, edge_dz, side_start;
-    int result = 0;
+    int intersection_status = 0;
 
-    first = start->vx;
-    second = end->vx;
-    if (second < first) {
-        min_x = second;
-        max_x = first;
+    first_coordinate = start_vector->vx;
+    second_coordinate = end_vector->vx;
+    if (second_coordinate < first_coordinate) {
+        min_x = second_coordinate;
+        max_x = first_coordinate;
     } else {
-        min_x = first;
-        max_x = second;
+        min_x = first_coordinate;
+        max_x = second_coordinate;
     }
-    first = start->vz;
-    second = end->vz;
-    if (second < first) {
-        min_z = second;
-        max_z = first;
+    first_coordinate = start_vector->vz;
+    second_coordinate = end_vector->vz;
+    if (second_coordinate < first_coordinate) {
+        min_z = second_coordinate;
+        max_z = first_coordinate;
     } else {
-        min_z = first;
-        max_z = second;
+        min_z = first_coordinate;
+        max_z = second_coordinate;
     }
-    first = edge_start->vx;
-    second = edge_end->vx;
-    if (second < first) {
-        edge_min_x = second;
-        edge_max_x = first;
+    first_coordinate = edge_start->vx;
+    second_coordinate = edge_end->vx;
+    if (second_coordinate < first_coordinate) {
+        edge_min_x = second_coordinate;
+        edge_max_x = first_coordinate;
     } else {
-        edge_min_x = first;
-        edge_max_x = second;
+        edge_min_x = first_coordinate;
+        edge_max_x = second_coordinate;
     }
-    first = edge_start->vz;
-    second = edge_end->vz;
-    if (second < first) {
-        edge_min_z = second;
-        edge_max_z = first;
+    first_coordinate = edge_start->vz;
+    second_coordinate = edge_end->vz;
+    if (second_coordinate < first_coordinate) {
+        edge_min_z = second_coordinate;
+        edge_max_z = first_coordinate;
     } else {
-        edge_min_z = first;
-        edge_max_z = second;
+        edge_min_z = first_coordinate;
+        edge_max_z = second_coordinate;
     }
     if (min_x <= edge_max_x && edge_min_x <= max_x &&
         min_z <= edge_max_z && edge_min_z <= max_z) {
-        negative_dx = start->vx - end->vx;
-        dz = end->vz - start->vz;
+        negative_dx = start_vector->vx - end_vector->vx;
+        delta_z = end_vector->vz - start_vector->vz;
         base_x = edge_start->vx;
-        numerator = dz * (start->vx - base_x) +
-                    negative_dx * (start->vz - edge_start->vz);
+        numerator = delta_z * (start_vector->vx - base_x) +
+                    negative_dx * (start_vector->vz - edge_start->vz);
         edge_dz = edge_end->vz - edge_start->vz;
-        denominator = dz * (edge_end->vx - base_x) + negative_dx * edge_dz;
+        denominator = delta_z * (edge_end->vx - base_x) + negative_dx * edge_dz;
         if (denominator != 0) {
             x = (edge_end->vx - base_x) * numerator / denominator;
             z = edge_dz * numerator / denominator;
@@ -7859,78 +8062,78 @@ int func_80072054(VECTOR *start, VECTOR *end, VECTOR *edge_start,
             if (min_x <= numerator && numerator <= max_x && min_z <= z && z <= max_z &&
                 edge_min_x <= numerator && numerator <= edge_max_x &&
                 edge_min_z <= z && z <= edge_max_z) {
-                side_end = dz * (edge_end->vx - start->vx) +
-                           negative_dx * (edge_end->vz - start->vz);
+                side_end = delta_z * (edge_end->vx - start_vector->vx) +
+                           negative_dx * (edge_end->vz - start_vector->vz);
                 if ((side_start > 0 && side_end <= 0) ||
                     (side_start >= 0 && side_end < 0)) {
-                    result = -1;
+                    intersection_status = -1;
                 } else {
-                    result = -2;
+                    intersection_status = -2;
                 }
             }
         }
     }
-    return result;
+    return intersection_status;
 }
 
 // FUNCTION: VS.BIN:0x80072348
-int func_80072348(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+int VsIntersectShortEdges(SVECTOR *start_vector, SVECTOR *end_vector, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection)
 {
     int min_x, max_x, min_z, max_z;
     int edge_min_x, edge_max_x, edge_min_z, edge_max_z;
-    int first, second;
-    int dz, negative_dx, numerator, denominator, side_end;
+    int first_coordinate, second_coordinate;
+    int delta_z, negative_dx, numerator, denominator, side_end;
     int x, z;
     short base_x;
     int edge_dz, side_start;
-    int result = 0;
+    int intersection_status = 0;
 
-    first = start->vx;
-    second = end->vx;
-    if (second < first) {
-        min_x = second;
-        max_x = first;
+    first_coordinate = start_vector->vx;
+    second_coordinate = end_vector->vx;
+    if (second_coordinate < first_coordinate) {
+        min_x = second_coordinate;
+        max_x = first_coordinate;
     } else {
-        min_x = first;
-        max_x = second;
+        min_x = first_coordinate;
+        max_x = second_coordinate;
     }
-    first = start->vz;
-    second = end->vz;
-    if (second < first) {
-        min_z = second;
-        max_z = first;
+    first_coordinate = start_vector->vz;
+    second_coordinate = end_vector->vz;
+    if (second_coordinate < first_coordinate) {
+        min_z = second_coordinate;
+        max_z = first_coordinate;
     } else {
-        min_z = first;
-        max_z = second;
+        min_z = first_coordinate;
+        max_z = second_coordinate;
     }
-    first = edge_start->vx;
-    second = edge_end->vx;
-    if (second < first) {
-        edge_min_x = second;
-        edge_max_x = first;
+    first_coordinate = edge_start->vx;
+    second_coordinate = edge_end->vx;
+    if (second_coordinate < first_coordinate) {
+        edge_min_x = second_coordinate;
+        edge_max_x = first_coordinate;
     } else {
-        edge_min_x = first;
-        edge_max_x = second;
+        edge_min_x = first_coordinate;
+        edge_max_x = second_coordinate;
     }
-    first = edge_start->vz;
-    second = edge_end->vz;
-    if (second < first) {
-        edge_min_z = second;
-        edge_max_z = first;
+    first_coordinate = edge_start->vz;
+    second_coordinate = edge_end->vz;
+    if (second_coordinate < first_coordinate) {
+        edge_min_z = second_coordinate;
+        edge_max_z = first_coordinate;
     } else {
-        edge_min_z = first;
-        edge_max_z = second;
+        edge_min_z = first_coordinate;
+        edge_max_z = second_coordinate;
     }
     if (min_x <= edge_max_x && edge_min_x <= max_x &&
         min_z <= edge_max_z && edge_min_z <= max_z) {
-        negative_dx = start->vx - end->vx;
-        dz = end->vz - start->vz;
+        negative_dx = start_vector->vx - end_vector->vx;
+        delta_z = end_vector->vz - start_vector->vz;
         base_x = edge_start->vx;
-        numerator = dz * (start->vx - base_x) +
-                    negative_dx * (start->vz - edge_start->vz);
+        numerator = delta_z * (start_vector->vx - base_x) +
+                    negative_dx * (start_vector->vz - edge_start->vz);
         edge_dz = edge_end->vz - edge_start->vz;
-        denominator = dz * (edge_end->vx - base_x) + negative_dx * edge_dz;
+        denominator = delta_z * (edge_end->vx - base_x) + negative_dx * edge_dz;
         if (denominator != 0) {
             x = (edge_end->vx - base_x) * numerator / denominator;
             z = edge_dz * numerator / denominator;
@@ -7944,22 +8147,22 @@ int func_80072348(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
             if (min_x <= numerator && numerator <= max_x && min_z <= denominator && denominator <= max_z &&
                 edge_min_x <= numerator && numerator <= edge_max_x &&
                 edge_min_z <= denominator && denominator <= edge_max_z) {
-                side_end = dz * (edge_end->vx - start->vx) +
-                           negative_dx * (edge_end->vz - start->vz);
+                side_end = delta_z * (edge_end->vx - start_vector->vx) +
+                           negative_dx * (edge_end->vz - start_vector->vz);
                 if ((side_start > 0 && side_end <= 0) ||
                     (side_start >= 0 && side_end < 0)) {
-                    result = -1;
+                    intersection_status = -1;
                 } else {
-                    result = -2;
+                    intersection_status = -2;
                 }
             }
         }
     }
-    return result;
+    return intersection_status;
 }
 
 // FUNCTION: VS.BIN:0x80072FB0
-void func_80072FB0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
+void VsDeflectPlayerVelocity(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface)
 {
     short secondary_view;
     int edge_heading;
@@ -8002,102 +8205,102 @@ void func_80072FB0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surfa
     }
     ((VsEdgeMotionView *)player)->collision = -1;
     if (secondary_view <= 0) {
-        D_800A22E8 = 0;
+        gVsLastCollisionIndex = 0;
     }
 }
 
 // FUNCTION: VS.BIN:0x80073110
-void func_80073110(VsFinishPlayer *player, VsFinishPlayer *other, int mode)
+void VsRunFinishSequence(VsFinishPlayer *finish_player, VsFinishPlayer *other_finish_player, int sequence_mode)
 {
     unsigned int buttons = 0;
     unsigned int previous;
     int frame;
     int animation;
 
-    func_8007A728(player->effects);
-    if (other != 0) {
-        func_8007A728(other->effects);
+    VsResetTrail(finish_player->effects);
+    if (other_finish_player != 0) {
+        VsResetTrail(other_finish_player->effects);
     }
-    if (mode == 4) {
-        func_80016860(16, 128);
-        func_80069F20(0);
-        player->state_7c8 = 0;
+    if (sequence_mode == 4) {
+        QueueSample(16, 128);
+        VsQueueAvailableVoice(0);
+        finish_player->state_7c8 = 0;
         for (frame = 0; frame < 30; frame++) {
             previous = buttons;
-            func_8005B948();
-            buttons = func_800756F4();
-            func_800757A8(buttons);
-            player->buttons = buttons;
-            if (((buttons ^ previous) & buttons & (D_8009D63E << 16)) != 0) {
-                D_800A3494 = ~D_800A3494;
+            VsBeginRenderFrame();
+            buttons = VsReadBothControllers();
+            VsGetSecondPlayerButtons(buttons);
+            finish_player->buttons = buttons;
+            if (((buttons ^ previous) & buttons & (gVsR1Mask << 16)) != 0) {
+                gVsRunFrameOrTime = ~gVsRunFrameOrTime;
             }
             animation = 99;
-            if (player->alternate == 0) animation = 97;
-            if (D_800A34B8->mode != 3) animation = 97;
-            func_800734F8(player, animation, 1, 0);
-            if (other != 0) {
+            if (finish_player->alternate == 0) animation = 97;
+            if (gVsSelection->mode != 3) animation = 97;
+            VsStepFinishSequence(finish_player, animation, 1, 0);
+            if (other_finish_player != 0) {
                 animation = 99;
-                if (other->alternate == 0) animation = 97;
-                if (D_800A34B8->mode != 3) animation = 97;
-                func_800734F8(other, animation, 1, 0);
+                if (other_finish_player->alternate == 0) animation = 97;
+                if (gVsSelection->mode != 3) animation = 97;
+                VsStepFinishSequence(other_finish_player, animation, 1, 0);
             }
-            func_8005D8BC(mode, mode, 0);
+            VsRenderGameplayFrame(sequence_mode, sequence_mode, 0);
         }
         for (frame = 0; frame < 8; frame++) {
-            func_8005B948();
-            func_8005D8BC(mode, mode, 0);
+            VsBeginRenderFrame();
+            VsRenderGameplayFrame(sequence_mode, sequence_mode, 0);
         }
-        func_80016860(25, 128);
-        func_80069F20(1);
+        QueueSample(25, 128);
+        VsQueueAvailableVoice(1);
     }
-    func_80080554(D_800A3268);
-    func_80093F84(&player->rotation);
-    func_80062E8C((VsPlayerDirectionalImpulseView *)player, 0);
-    if (other != 0) {
-        func_80062E8C((VsPlayerDirectionalImpulseView *)other, 0);
+    VsUpdateCoursePalette(gVsCoursePaletteIndex);
+    VsSetRotationAngles(&finish_player->rotation);
+    VsApplyDirectionalForce((VsPlayerDirectionalImpulseView *)finish_player, 0);
+    if (other_finish_player != 0) {
+        VsApplyDirectionalForce((VsPlayerDirectionalImpulseView *)other_finish_player, 0);
     }
     for (frame = 0; frame < 30; frame++) {
         previous = buttons;
-        func_8005B948();
-        buttons = func_800756F4();
-        func_800757A8(buttons);
-        player->buttons = buttons;
-        if (((buttons ^ previous) & buttons & (D_8009D63E << 16)) != 0) {
-            D_800A3494 = ~D_800A3494;
+        VsBeginRenderFrame();
+        buttons = VsReadBothControllers();
+        VsGetSecondPlayerButtons(buttons);
+        finish_player->buttons = buttons;
+        if (((buttons ^ previous) & buttons & (gVsR1Mask << 16)) != 0) {
+            gVsRunFrameOrTime = ~gVsRunFrameOrTime;
         }
         if (frame < 20) {
             animation = 100;
-            if (player->alternate == 0) animation = 98;
-            if (D_800A34B8->mode != 3) animation = 98;
-            func_800734F8(player, animation, 1, -1);
-            if (other != 0) {
+            if (finish_player->alternate == 0) animation = 98;
+            if (gVsSelection->mode != 3) animation = 98;
+            VsStepFinishSequence(finish_player, animation, 1, -1);
+            if (other_finish_player != 0) {
                 animation = 100;
-                if (other->alternate == 0) animation = 98;
-                if (D_800A34B8->mode != 3) animation = 98;
-                func_800734F8(other, animation, 1, -1);
+                if (other_finish_player->alternate == 0) animation = 98;
+                if (gVsSelection->mode != 3) animation = 98;
+                VsStepFinishSequence(other_finish_player, animation, 1, -1);
             }
         } else {
-            func_800734F8(player, player->direction + 36, 1, -1);
-            if (other != 0) {
-                func_800734F8(other, other->direction + 36, 1, -1);
+            VsStepFinishSequence(finish_player, finish_player->direction + 36, 1, -1);
+            if (other_finish_player != 0) {
+                VsStepFinishSequence(other_finish_player, other_finish_player->direction + 36, 1, -1);
             }
         }
         {
-            int x = (player->velocity.vx >> 4) / 30 >> 6;
+            int x = (finish_player->velocity.vx >> 4) / 30 >> 6;
             int squared = x * x;
-            x = (player->velocity.vz >> 4) / 30 >> 6;
+            x = (finish_player->velocity.vz >> 4) / 30 >> 6;
             x = x * x;
             squared += x;
             squared = SquareRoot12(squared);
-            func_8005EEE0((VsPlayerHeadingView *)player, squared >> 12);
+            VsUpdatePlayerSound((VsPlayerHeadingView *)finish_player, squared >> 12);
         }
-        func_8005D8BC(mode, mode, 0);
+        VsRenderGameplayFrame(sequence_mode, sequence_mode, 0);
     }
-    func_800756D4();
+    VsResetInputState();
 }
 
 // FUNCTION: VS.BIN:0x800734F8
-void func_800734F8(VsFinishPlayer *player, int animation, int active, int mode)
+void VsStepFinishSequence(VsFinishPlayer *finish_player, int animation, int active, int sequence_mode)
 {
     BpSurfaceState query;
     int height;
@@ -8106,11 +8309,11 @@ void func_800734F8(VsFinishPlayer *player, int animation, int active, int mode)
     long saved_y;
     unsigned char *surface;
     VECTOR *position;
-    BpMotionState *motion = ((VsFinishAnimationPlayer *)player)->motion;
+    BpMotionState *motion = ((VsFinishAnimationPlayer *)finish_player)->motion;
 
-    ((VsFinishAnimationPlayer *)player)->motion_x = 0;
-    ((VsFinishAnimationPlayer *)player)->motion_y = 0;
-    ((VsFinishAnimationPlayer *)player)->motion_z = 0;
+    ((VsFinishAnimationPlayer *)finish_player)->motion_x = 0;
+    ((VsFinishAnimationPlayer *)finish_player)->motion_y = 0;
+    ((VsFinishAnimationPlayer *)finish_player)->motion_z = 0;
     query.x = 0;
     query.y = 0x800;
     query.z = 0;
@@ -8120,19 +8323,19 @@ void func_800734F8(VsFinishPlayer *player, int animation, int active, int mode)
     query.word_18 = 0;
     query.word_54 = 0;
     query.word_50 = 0;
-    func_80093F84(&((VsFinishAnimationPlayer *)player)->body_rotation);
-    func_8006F808((VsSurfacePlayer *)player);
-    position = &((VsFinishAnimationPlayer *)player)->position;
-    if (mode == -1) {
-        other_height = (((VsFinishAnimationPlayer *)player)->velocity.vx >> 4) / 30 >> 6;
+    VsSetRotationAngles(&((VsFinishAnimationPlayer *)finish_player)->body_rotation);
+    VsRefreshPlayerSurface((VsSurfacePlayer *)finish_player);
+    position = &((VsFinishAnimationPlayer *)finish_player)->position;
+    if (sequence_mode == -1) {
+        other_height = (((VsFinishAnimationPlayer *)finish_player)->velocity.vx >> 4) / 30 >> 6;
         height = other_height * other_height;
-        other_height = (((VsFinishAnimationPlayer *)player)->velocity.vz >> 4) / 30 >> 6;
+        other_height = (((VsFinishAnimationPlayer *)finish_player)->velocity.vz >> 4) / 30 >> 6;
         value = other_height * other_height;
-        ((VsFinishAnimationPlayer *)player)->speed = SquareRoot12(height + value);
-        func_8006246C((VsSurfaceMotionPlayer *)player);
-        func_8006C868((VsSurfaceMotionPlayer *)player);
+        ((VsFinishAnimationPlayer *)finish_player)->speed = SquareRoot12(height + value);
+        VsApplySurfaceDisplacement((VsSurfaceMotionPlayer *)finish_player);
+        func_8006C868((VsSurfaceMotionPlayer *)finish_player);
     } else {
-        height = func_8006DF8C(position, ((VsFinishAnimationPlayer *)player)->surface_index, &query, 0);
+        height = func_8006DF8C(position, ((VsFinishAnimationPlayer *)finish_player)->surface_index, &query, 0);
         query.x = 0;
         query.y = 0x800;
         query.z = 0;
@@ -8142,33 +8345,33 @@ void func_800734F8(VsFinishPlayer *player, int animation, int active, int mode)
         query.word_18 = 0;
         query.word_54 = 0;
         query.word_50 = 0;
-        other_height = func_8006DF8C(position, ((VsFinishAnimationPlayer *)player)->surface_index, &query, 1);
-        if (query.surface >= 0 && other_height < height && ((VsFinishAnimationPlayer *)player)->position.vy <= other_height)
+        other_height = func_8006DF8C(position, ((VsFinishAnimationPlayer *)finish_player)->surface_index, &query, 1);
+        if (query.surface >= 0 && other_height < height && ((VsFinishAnimationPlayer *)finish_player)->position.vy <= other_height)
             height = other_height;
         position->vy = height;
     }
-    func_80060D4C(motion, (int *)position);
-    func_80065C58(&((VsFinishAnimationPlayer *)player)->playback, animation, active, 0);
-    saved_y = ((VsFinishAnimationPlayer *)player)->secondary_coordinate.coord.t[1];
-    ((VsFinishAnimationPlayer *)player)->playback.animation.word_4e0 = animation;
-    ((VsFinishAnimationPlayer *)player)->body_coordinate.coord = D_80058E20;
-    ((VsFinishAnimationPlayer *)player)->secondary_coordinate.coord = D_80058E20;
-    RotMatrixY(((VsFinishAnimationPlayer *)player)->body_rotation.vy, &((VsFinishAnimationPlayer *)player)->body_coordinate.coord);
-    RotMatrixX(((VsFinishAnimationPlayer *)player)->secondary_rotation.vx, &((VsFinishAnimationPlayer *)player)->secondary_coordinate.coord);
-    ((VsFinishAnimationPlayer *)player)->secondary_coordinate.coord.t[1] = saved_y;
+    VsPushPositionSample(motion, (int *)position);
+    VsStartAnimation(&((VsFinishAnimationPlayer *)finish_player)->playback, animation, active, 0);
+    saved_y = ((VsFinishAnimationPlayer *)finish_player)->secondary_coordinate.coord.t[1];
+    ((VsFinishAnimationPlayer *)finish_player)->playback.animation.word_4e0 = animation;
+    ((VsFinishAnimationPlayer *)finish_player)->body_coordinate.coord = gIdentityMatrix;
+    ((VsFinishAnimationPlayer *)finish_player)->secondary_coordinate.coord = gIdentityMatrix;
+    RotMatrixY(((VsFinishAnimationPlayer *)finish_player)->body_rotation.vy, &((VsFinishAnimationPlayer *)finish_player)->body_coordinate.coord);
+    RotMatrixX(((VsFinishAnimationPlayer *)finish_player)->secondary_rotation.vx, &((VsFinishAnimationPlayer *)finish_player)->secondary_coordinate.coord);
+    ((VsFinishAnimationPlayer *)finish_player)->secondary_coordinate.coord.t[1] = saved_y;
     saved_y = 2;
-    surface = (unsigned char *)&((VsFinishAnimationPlayer *)player)->surfaces[0] + 0x30;
-    ((VsFinishAnimationPlayer *)player)->body_coordinate.flg = 0;
-    ((VsFinishAnimationPlayer *)player)->secondary_coordinate.flg = 0;
+    surface = (unsigned char *)&((VsFinishAnimationPlayer *)finish_player)->surfaces[0] + 0x30;
+    ((VsFinishAnimationPlayer *)finish_player)->body_coordinate.flg = 0;
+    ((VsFinishAnimationPlayer *)finish_player)->secondary_coordinate.flg = 0;
     for (; saved_y != 0; saved_y--, surface -= 0x58)
         *(BpSurfaceState *)(surface + 0x28) = *(BpSurfaceState *)(surface - 0x30);
 }
 
 // FUNCTION: VS.BIN:0x80073C50
-void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other, int result)
+void VsShowFinishResult(VsFinishSequencePlayer *finish_sequence_player, VsFinishSequencePlayer *other_finish_sequence_player, int result)
 {
     VsFinishSequenceAnimation animations[2];
-    int i;
+    int index;
     int sample;
     int timer;
     unsigned int buttons;
@@ -8177,13 +8380,13 @@ void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other
     unsigned int previous_other_buttons;
     VsResourceAllocation **players;
     VsFinishSequenceAnimation *entry;
-    VsFinishPlayer *current;
+    VsFinishPlayer *current_finish_player;
 
-    player->secondary_pitch = 0;
-    player->finish_flag = 0;
-    if (other) {
-        other->secondary_pitch = 0;
-        other->finish_flag = 0;
+    finish_sequence_player->secondary_pitch = 0;
+    finish_sequence_player->finish_flag = 0;
+    if (other_finish_sequence_player) {
+        other_finish_sequence_player->secondary_pitch = 0;
+        other_finish_sequence_player->finish_flag = 0;
     }
     for (timer = 0; timer < 2; timer++) {
         animations[timer].animations[0] = 94;
@@ -8192,12 +8395,12 @@ void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other
         animations[timer].selected = 0;
         animations[timer].mode = 1;
     }
-    player->finish_counter = 0;
-    other->finish_counter = 0;
+    finish_sequence_player->finish_counter = 0;
+    other_finish_sequence_player->finish_counter = 0;
     switch (result) {
     case -1:
-        player->finish_state = 10;
-        other->finish_state = 9;
+        finish_sequence_player->finish_state = 10;
+        other_finish_sequence_player->finish_state = 9;
         rand();
         sample = 9;
         animations[1].animations[0] = 90;
@@ -8205,8 +8408,8 @@ void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other
         animations[1].offset = 0;
         break;
     case -2:
-        player->finish_state = 9;
-        other->finish_state = 10;
+        finish_sequence_player->finish_state = 9;
+        other_finish_sequence_player->finish_state = 10;
         rand();
         sample = 7;
         animations[0].animations[0] = 90;
@@ -8216,8 +8419,8 @@ void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other
     case 0:
     default:
         sample = 8;
-        player->finish_state = 11;
-        other->finish_state = 11;
+        finish_sequence_player->finish_state = 11;
+        other_finish_sequence_player->finish_state = 11;
         break;
     }
     timer = 0;
@@ -8227,103 +8430,103 @@ void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other
     }
     other_buttons = 0;
     buttons = 0;
-    D_800A34B4 = 0;
-    func_80069F20(sample);
+    gVsFinishFade = 0;
+    VsQueueAvailableVoice(sample);
     do {
         previous_buttons = buttons;
         previous_other_buttons = other_buttons;
-        func_8005B948();
-        buttons = func_800756F4();
-        other_buttons = func_800757A8(buttons);
-        player->buttons = buttons;
-        if (other)
-            other->buttons = other_buttons;
-        players = D_800A3260;
-        func_8005BBA8(D_800A34A0, D_800A34B4);
-        for (i = 0; i < 40;) {
-            entry = (VsFinishSequenceAnimation *)((unsigned char *)animations + i);
+        VsBeginRenderFrame();
+        buttons = VsReadBothControllers();
+        other_buttons = VsGetSecondPlayerButtons(buttons);
+        finish_sequence_player->buttons = buttons;
+        if (other_finish_sequence_player)
+            other_finish_sequence_player->buttons = other_buttons;
+        players = gVsPlayers;
+        VsDrawSubtractiveFade(gVsActiveSharedOrderingTable, gVsFinishFade);
+        for (index = 0; index < 40;) {
+            entry = (VsFinishSequenceAnimation *)((unsigned char *)animations + index);
             if (((VsFinishAnimationPlayer *)*players)->playback.animation.word_4e0 == entry->animations[0] + entry->offset &&
                 ((VsFinishAnimationPlayer *)*players)->playback.animation.word_4dc == -1) {
                 entry->selected = 1;
                 entry->mode = 2;
             }
-            current = (VsFinishPlayer *)*players;
+            current_finish_player = (VsFinishPlayer *)*players;
             do {
                 players++;
-                i += 20;
-                func_800734F8(current, entry->animations[entry->selected] + animations[0].offset, entry->mode, 0);
+                index += 20;
+                VsStepFinishSequence(current_finish_player, entry->animations[entry->selected] + animations[0].offset, entry->mode, 0);
             } while (0);
         }
-        func_8005FBF0(2, -1);
-        func_8005EEE0((VsPlayerHeadingView *)player, player->camera_value);
-        func_8005D8BC(5, 5, -1);
-        if ((buttons ^ previous_buttons) & buttons & D_8009D646)
+        VsInitializePlayerHud(2, -1);
+        VsUpdatePlayerSound((VsPlayerHeadingView *)finish_sequence_player, finish_sequence_player->camera_value);
+        VsRenderGameplayFrame(5, 5, -1);
+        if ((buttons ^ previous_buttons) & buttons & gVsStartMask)
             timer = timer < 180 ? 180 : timer;
-        if ((other_buttons ^ previous_other_buttons) & other_buttons & D_8009D646)
+        if ((other_buttons ^ previous_other_buttons) & other_buttons & gVsStartMask)
             timer = timer < 180 ? 180 : timer;
         if (timer == 180)
-            player->finish_timer = 0;
+            finish_sequence_player->finish_timer = 0;
         timer++;
-    } while (player->finish_timer != -2);
+    } while (finish_sequence_player->finish_timer != -2);
 }
 
 // FUNCTION: VS.BIN:0x80073F34
-void func_80073F34(void)
+void VsResetTransitionCounter(void)
 {
-    D_800A23F8 = 0;
+    gVsTransitionCounter = 0;
 }
 
 // FUNCTION: VS.BIN:0x80073F44
-void func_80073F44(GsOT *ot, short x, short y, short width, short height)
+void VsDrawOverlayPanel(GsOT *ordering_table, short screen_x, short screen_y, short width, short height)
 {
     TILE tile;
-    DR_MODE mode;
+    DR_MODE draw_mode;
 
-    if (D_80097FF8) {
-        D_80097FFA += 10;
-        if (D_80097FFA > 255) {
-            D_80097FFA = 255;
-            D_80097FF8 = 0;
+    if (gVsOverlayPanelEnabled) {
+        gVsOverlayPanelPhase += 10;
+        if (gVsOverlayPanelPhase > 255) {
+            gVsOverlayPanelPhase = 255;
+            gVsOverlayPanelEnabled = 0;
         }
     } else {
-        D_80097FFA -= 10;
-        if (D_80097FFA < 0) {
-            D_80097FFA = 0;
-            D_80097FF8 = -1;
+        gVsOverlayPanelPhase -= 10;
+        if (gVsOverlayPanelPhase < 0) {
+            gVsOverlayPanelPhase = 0;
+            gVsOverlayPanelEnabled = -1;
         }
     }
 
     ((GsOT_TAG *)&tile)->num = 3;
     tile.code = 0x60;
-    tile.x0 = x;
-    tile.y0 = y;
+    tile.x0 = screen_x;
+    tile.y0 = screen_y;
     tile.w = width;
     tile.h = height;
     tile.code |= 2;
-    tile.r0 = D_80097FFA;
-    tile.g0 = D_80097FFA;
-    tile.b0 = D_80097FFA;
-    *(TILE *)D_80058ACC = tile;
-    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
-    ot->org->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(TILE);
+    tile.r0 = gVsOverlayPanelPhase;
+    tile.g0 = gVsOverlayPanelPhase;
+    tile.b0 = gVsOverlayPanelPhase;
+    *(TILE *)gPacketCursor = tile;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_table->org->p;
+    ordering_table->org->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(TILE);
 
-    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    func_80094654(ot->org, &mode);
+    SetDrawMode(&draw_mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    VsAppendDrawModeCopy(ordering_table->org, &draw_mode);
 }
 
 // FUNCTION: VS.BIN:0x80074A10
-void func_80074A10(int course)
+void VsSelectCourseTables(int course)
 {
-    D_800A2400.entries = D_80098000[course];
-    D_800A3230 = D_80099B30[course];
+    gVsCourseStartSelection.entries = gVsCourseStartTables[course];
+    gVsCourseValues = gVsCourseValueTables[course];
 }
 
 // FUNCTION: VS.BIN:0x80074A5C
-void func_80074A5C(void)
+void VsInitializeCourseTables(void)
 {
     int course = 0;
-    short *base = D_80098000[0];
+    short *base = gVsCourseStartTables[0];
     int offset = 0;
     short *entry;
     short *current;
@@ -8343,23 +8546,23 @@ void func_80074A5C(void)
 }
 
 // FUNCTION: VS.BIN:0x80074AB8
-void func_80074AB8(VsResourceAllocation *player, short *settings, VsPlaybackRecord *saved)
+void VsInitializeRunRecord(VsResourceAllocation *player, short *settings, VsPlaybackRecord *saved_playback_record)
 {
-    VsPlaybackRecord *record = &((VsPlaybackResetView *)player)->record;
-    int course = D_800A34B8->selection;
+    VsPlaybackRecord *playback_record = &((VsPlaybackResetView *)player)->record;
+    int course = gVsSelection->selection;
     short workspace[2];
-    int i;
+    int record_index;
     int offset;
-    int j;
+    int previous_index;
     int *bonuses;
     int *cursor;
     VsPlaybackRecord *row;
 
     ((VsPlaybackResetView *)player)->frame_count = 0;
     ((VsPlaybackResetView *)player)->history_count = 0;
-    bzero((unsigned char *)record, sizeof(*record));
+    bzero((unsigned char *)playback_record, sizeof(*playback_record));
     *(int *)((unsigned char *)player + 0xCC4) = 0;
-    ((VsPlaybackResetView *)player)->record.mode = D_80097BEC;
+    ((VsPlaybackResetView *)player)->record.mode = gVsCourseEffectIndex;
     ((VsPlaybackResetView *)player)->record.course = course;
     ((VsPlaybackResetView *)player)->record.character = settings[0];
     ((VsPlaybackResetView *)player)->record.option = settings[1];
@@ -8367,41 +8570,41 @@ void func_80074AB8(VsResourceAllocation *player, short *settings, VsPlaybackReco
     ((VsPlaybackResetView *)player)->record.value_10 = 0;
     ((VsPlaybackResetView *)player)->record.penalty = 0;
     ((VsPlaybackResetView *)player)->record.word_04 = 0;
-    i = 0;
+    record_index = 0;
     offset = 0x14;
     do {
-        func_80074C70((VsResultEntry *)((unsigned char *)record + offset));
-        i++;
+        VsResetRunScore((VsResultEntry *)((unsigned char *)playback_record + offset));
+        record_index++;
         offset += 0x34;
-    } while (i < 6);
-    func_80074C70(&((VsPlaybackResetView *)player)->current_entry);
-    bonuses = D_800A3230;
-    ((VsPlaybackResetView *)player)->entries = &record->entries[0];
-    i = 0;
+    } while (record_index < 6);
+    VsResetRunScore(&((VsPlaybackResetView *)player)->current_entry);
+    bonuses = gVsCourseValues;
+    ((VsPlaybackResetView *)player)->entries = &playback_record->entries[0];
+    record_index = 0;
     do {
-        record->cumulative[i] = 0;
-        j = 0;
-        if (i > 0) {
-            row = (VsPlaybackRecord *)((unsigned char *)record + i * 4);
+        playback_record->cumulative[record_index] = 0;
+        previous_index = 0;
+        if (record_index > 0) {
+            row = (VsPlaybackRecord *)((unsigned char *)playback_record + record_index * 4);
             cursor = bonuses;
             do {
                 row->cumulative[0] += *cursor++;
-                j++;
-            } while (j < i);
+                previous_index++;
+            } while (previous_index < record_index);
         }
-        i++;
-    } while (i < 4);
-    if (saved != 0 && saved->valid != 0 &&
-        saved->course == D_800A34B8->selection &&
-        saved->mode == D_80097BEC) {
-        *record = *saved;
+        record_index++;
+    } while (record_index < 4);
+    if (saved_playback_record != 0 && saved_playback_record->valid != 0 &&
+        saved_playback_record->course == gVsSelection->selection &&
+        saved_playback_record->mode == gVsCourseEffectIndex) {
+        *playback_record = *saved_playback_record;
     }
 }
 
 // FUNCTION: VS.BIN:0x80074C70
-void func_80074C70(VsResultEntry *entry)
+void VsResetRunScore(VsResultEntry *result_entry)
 {
-    BpRunScore *run = (BpRunScore *)entry;
+    BpRunScore *run = (BpRunScore *)result_entry;
     BpScore *score = &run->score;
 
     score->move_bonus[0] = 0;
@@ -8432,197 +8635,197 @@ void func_80074C70(VsResultEntry *entry)
 // FUNCTION: VS.BIN:0x80074CD4
 int func_80074CD4(VsPlaybackResetView *player)
 {
-    *D_800A34A8 = player->record;
+    *gVsOverlayData = player->record;
     return sizeof(VsPlaybackRecord);
 }
 
 // FUNCTION: VS.BIN:0x80074D24
 int func_80074D24(VsPlaybackResetView *player)
 {
-    player->record = *D_800A34A8;
+    player->record = *gVsOverlayData;
     return sizeof(VsPlaybackRecord);
 }
 
 // FUNCTION: VS.BIN:0x80074D74
-void func_80074D74(VsImpactPlayer *player, int impact, VECTOR *position)
+void VsUpdateImpactCamera(VsImpactPlayer *impact_player, int impact, VECTOR *position)
 {
-    VsImpactCameraState *camera = player->camera;
-    int sound_enabled = player->sound_enabled;
-    int secondary = player->secondary_view;
-    int category = player->spawn->variant;
-    short *height = &player->height;
+    VsImpactCameraState *camera = impact_player->camera;
+    int sound_enabled = impact_player->sound_enabled;
+    int secondary = impact_player->secondary_view;
+    int category = impact_player->spawn->variant;
+    short *height = &impact_player->height;
 
     if (camera->mode != 3) {
         if (camera->state == 1 || camera->state == 5) {
             camera->mode = 3;
         } else {
-            func_80060A18((VsResourceAllocation *)player, 3);
-            camera->height = player->height;
+            VsSetCameraState((VsResourceAllocation *)impact_player, 3);
+            camera->height = impact_player->height;
         }
-        player->saved_height = *height;
-        player->position = *position;
-        player->velocity.vx >>= 1;
-        player->rotation_x = 0;
-        player->impact = impact;
-        player->state_7c2 = 0;
-        player->velocity.vz >>= 1;
-        if (player->count_impacts != 0) {
-            player->impact_count++;
+        impact_player->saved_height = *height;
+        impact_player->position = *position;
+        impact_player->velocity.vx >>= 1;
+        impact_player->rotation_x = 0;
+        impact_player->impact = impact;
+        impact_player->state_7c2 = 0;
+        impact_player->velocity.vz >>= 1;
+        if (impact_player->count_impacts != 0) {
+            impact_player->impact_count++;
         }
         if (secondary == 0 && sound_enabled != 0) {
-            func_80069F64(14, category);
+            VsQueuePlayerVoice(14, category);
         }
     }
 }
 
 // FUNCTION: VS.BIN:0x80075384
-void func_80075384(VsFrameUpdatePlayer *player, int unused, int entry)
+void VsUpdateRespawnState(VsFrameUpdatePlayer *frame_update_player, int unused_argument, int entry)
 {
-    short secondary = player->secondary_view;
-    int sound_enabled = player->sound_enabled;
+    short secondary = frame_update_player->secondary_view;
+    int sound_enabled = frame_update_player->sound_enabled;
     int count;
-    int index;
+    int surface_index;
 
-    if (entry >= 0 && D_800A2400.entries[entry * 6] >= 0) {
-        func_80060A18((VsResourceAllocation *)player, 0);
-        player->rotation.vx = 0;
-        player->rotation.vz = 0;
-        func_80093F84(&player->rotation);
-        if (((signed char *)D_800A2400.entries)[entry * 12 + 5] != 0) {
-            func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
-            func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
-            func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
-            func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
+    if (entry >= 0 && gVsCourseStartSelection.entries[entry * 6] >= 0) {
+        VsSetCameraState((VsResourceAllocation *)frame_update_player, 0);
+        frame_update_player->rotation.vx = 0;
+        frame_update_player->rotation.vz = 0;
+        VsSetRotationAngles(&frame_update_player->rotation);
+        if (((signed char *)gVsCourseStartSelection.entries)[entry * 12 + 5] != 0) {
+            VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)frame_update_player, 0);
+            VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)frame_update_player, 0);
+            VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)frame_update_player, 0);
+            VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)frame_update_player, 0);
         }
         if (secondary == 0 && sound_enabled != 0) {
-            func_80069F20(-1);
+            VsQueueAvailableVoice(-1);
         }
     } else {
-        func_80075520(player);
+        VsUpdateRecoveryPose(frame_update_player);
     }
-    player->frame_state = 0;
+    frame_update_player->frame_state = 0;
     if (secondary <= 0) {
-        player->active = 0;
+        frame_update_player->active = 0;
     }
-    count = player->history_count;
+    count = frame_update_player->history_count;
     if (count < 7500) {
-        player->history_count = count + 1;
-        player->input_history[count] = player->surfaces[0].kind;
+        frame_update_player->history_count = count + 1;
+        frame_update_player->input_history[count] = frame_update_player->surfaces[0].kind;
     }
-    for (index = 2; index != 0; index--) {
-        player->surfaces[index] = player->surfaces[index - 1];
+    for (surface_index = 2; surface_index != 0; surface_index--) {
+        frame_update_player->surfaces[surface_index] = frame_update_player->surfaces[surface_index - 1];
     }
 }
 
 // FUNCTION: VS.BIN:0x80075520
-void func_80075520(VsManualControlPlayer *player, int side)
+void VsUpdateRecoveryPose(VsManualControlPlayer *manual_control_player, int side)
 {
-    VsManualControlMotion *motion = player->motion;
-    unsigned int buttons = player->buttons;
-    unsigned int previous_buttons = player->previous_buttons;
-    int shift;
+    VsManualControlMotion *motion = manual_control_player->motion;
+    unsigned int buttons = manual_control_player->buttons;
+    unsigned int previous_buttons = manual_control_player->previous_buttons;
+    int button_shift;
     int animation;
 
-    player->rotation.vx = 0;
-    player->rotation.vz = 0;
-    func_80093F84(&player->rotation);
-    shift = side << 4;
-    if (buttons & ((unsigned int)D_8009D62E << shift)) {
-        player->rotation.vy += 40;
+    manual_control_player->rotation.vx = 0;
+    manual_control_player->rotation.vz = 0;
+    VsSetRotationAngles(&manual_control_player->rotation);
+    button_shift = side << 4;
+    if (buttons & ((unsigned int)gVsRightMask << button_shift)) {
+        manual_control_player->rotation.vy += 40;
     }
-    if (buttons & ((unsigned int)D_8009D62C << shift)) {
-        player->rotation.vy -= 40;
+    if (buttons & ((unsigned int)gVsLeftMask << button_shift)) {
+        manual_control_player->rotation.vy -= 40;
     }
-    player->matrix = D_80058E20;
-    RotMatrixY(player->rotation.vy, &player->matrix);
-    animation = player->direction + 7;
-    player->reset_188 = 0;
-    player->playback.animation.word_4e0 = animation;
-    func_80062CC0((VsPlayerSlopeView *)player);
-    func_80065C58(&player->playback, animation, 2, 0);
-    func_800615B4((VsPlayerCameraView *)player, 0, 0);
+    manual_control_player->matrix = gIdentityMatrix;
+    RotMatrixY(manual_control_player->rotation.vy, &manual_control_player->matrix);
+    animation = manual_control_player->direction + 7;
+    manual_control_player->reset_188 = 0;
+    manual_control_player->playback.animation.word_4e0 = animation;
+    VsGetPlayerSlope((VsPlayerSlopeView *)manual_control_player);
+    VsStartAnimation(&manual_control_player->playback, animation, 2, 0);
+    VsUpdateTrackingPose((VsPlayerCameraView *)manual_control_player, 0, 0);
     *motion->reset_value = 0;
-    if ((buttons ^ previous_buttons) & buttons & ((unsigned int)D_8009D632 << shift)) {
-        func_80060A18((VsResourceAllocation *)player, 0);
-        func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
-        func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
-        func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
-        func_80063020((VsPlayerDirectionalImpulseView *)player, 0);
+    if ((buttons ^ previous_buttons) & buttons & ((unsigned int)gVsCrossMask << button_shift)) {
+        VsSetCameraState((VsResourceAllocation *)manual_control_player, 0);
+        VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)manual_control_player, 0);
+        VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)manual_control_player, 0);
+        VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)manual_control_player, 0);
+        VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)manual_control_player, 0);
     }
 }
 
 // FUNCTION: VS.BIN:0x800756D4
-void func_800756D4(void)
+void VsResetInputState(void)
 {
-    D_800A2408 = 0;
-    D_800A3604 = 0;
-    D_800A3608 = 0;
+    gVsControllerState = 0;
+    gVsFirstControllerState = 0;
+    gVsSecondControllerState = 0;
 }
 
 // FUNCTION: VS.BIN:0x800756F4
-unsigned int func_800756F4(void)
+unsigned int VsReadBothControllers(void)
 {
-    BpControllerResult first;
-    unsigned int second;
+    BpControllerResult first_controller;
+    unsigned int second_controller;
 
-    first.value = func_8001B320(0, D_800A240C);
-    second = func_8001B320(1, D_800A240C + 0x24);
-    if (first.value & 0xFFFF0000) {
-        D_800A3604 = -1;
+    first_controller.value = ReadController(0, ((unsigned char *)gVsControllerBuffers));
+    second_controller = ReadController(1, ((unsigned char *)gVsControllerBuffers) + 0x24);
+    if (first_controller.value & 0xFFFF0000) {
+        gVsFirstControllerState = -1;
     } else {
-        D_800A3604 = 0;
+        gVsFirstControllerState = 0;
     }
-    if (second & 0xFFFF0000) {
-        D_800A3608 = -1;
+    if (second_controller & 0xFFFF0000) {
+        gVsSecondControllerState = -1;
     } else {
-        D_800A3608 = 0;
+        gVsSecondControllerState = 0;
     }
-    second <<= 16;
-    first.value = first.buttons;
-    return D_800A2408 = first.buttons | second;
+    second_controller <<= 16;
+    first_controller.value = first_controller.buttons;
+    return gVsControllerState = first_controller.buttons | second_controller;
 }
 
 // FUNCTION: VS.BIN:0x800757A8
-unsigned int func_800757A8(unsigned int buttons)
+unsigned int VsGetSecondPlayerButtons(unsigned int buttons)
 {
     return buttons >> 16;
 }
 
 // FUNCTION: VS.BIN:0x800757B0
-void func_800757B0(void)
+void VsInitializeHudSprites(void)
 
 {
-  func_80075BE4(0,0x16a,400,0x310,0x1cc,0x18,0x10,0x70,0x50,0);
-  D_800A2458->r0 = 0x2c;
-  D_800A2458->g0 = 100;
-  D_800A2458->b0 = 0x3c;
-  func_80075BE4(1,0x174,400,0x370,0x1cc,0x10,0x10,-120,0x40,0);
-  func_80075BE4(2,0x1ac,400,0x3d0,0x1cc,0x10,0x10,-132,0x58,0);
-  func_80075BE4(3,0x1a4,0x100,0x3b0,0x1cc,0x30,0xc,0x4c,-96,0);
-  func_80075BE4(4,0x1aa,0x124,0x3c0,0x1cc,0x18,8,0x34,-83,0);
-  func_80075BE4(5,0x1aa,300,0x3c0,0x1cc,0x18,8,-152,-71,0);
-  func_80075BE4(6,0x1aa,0x134,0x3c0,0x1cc,0x18,8,-152,-62,0);
-  func_80075BE4(7,0x19c,0x134,0x3c0,0x1cc,0x18,8,-152,-53,0);
-  func_80075BE4(8,0x1a4,0x124,0x3c0,0x1cc,0x18,8,0x34,-65,0);
-  func_80075BE4(9,0x194,0x130,0x350,0x1cc,0x20,0xc,-152,-84,0);
-  func_80075BE4(10,400,0x184,0x390,0x1cc,0x40,0xc,-144,-44,0);
-  func_80075BE4(0xb,0x140,0xb0,0x350,0x1d3,0x40,0xc,-152,-84,0);
-  func_80075BE4(0xc,0x140,0xe4,0x390,0x1d3,0x40,0xc,-152,-84,0);
-  func_80075BE4(0xd,0x160,400,0x340,0x1d0,0x28,0xc,0,0,0);
-  func_80075BE4(0xe,0x140,0,0x300,0x1d2,0x28,0xc,-152,-71,0);
-  func_80075BE4(0xf,0x14a,0,0x310,0x1d2,0x40,0xc,-152,-58,0);
-  func_80075BE4(0x10,0x14a,0x70,0x3b0,0x1d2,0x58,0x18,0x38,-104,0);
-  func_80075BE4(0x11,0x150,0xe4,0x3a0,0x1d3,0x6c,0x14,-54,0x18,0);
+  VsConfigureHudSprite(0,0x16a,400,0x310,0x1cc,0x18,0x10,0x70,0x50,0);
+  gVsHudSprites->r0 = 0x2c;
+  gVsHudSprites->g0 = 100;
+  gVsHudSprites->b0 = 0x3c;
+  VsConfigureHudSprite(1,0x174,400,0x370,0x1cc,0x10,0x10,-120,0x40,0);
+  VsConfigureHudSprite(2,0x1ac,400,0x3d0,0x1cc,0x10,0x10,-132,0x58,0);
+  VsConfigureHudSprite(3,0x1a4,0x100,0x3b0,0x1cc,0x30,0xc,0x4c,-96,0);
+  VsConfigureHudSprite(4,0x1aa,0x124,0x3c0,0x1cc,0x18,8,0x34,-83,0);
+  VsConfigureHudSprite(5,0x1aa,300,0x3c0,0x1cc,0x18,8,-152,-71,0);
+  VsConfigureHudSprite(6,0x1aa,0x134,0x3c0,0x1cc,0x18,8,-152,-62,0);
+  VsConfigureHudSprite(7,0x19c,0x134,0x3c0,0x1cc,0x18,8,-152,-53,0);
+  VsConfigureHudSprite(8,0x1a4,0x124,0x3c0,0x1cc,0x18,8,0x34,-65,0);
+  VsConfigureHudSprite(9,0x194,0x130,0x350,0x1cc,0x20,0xc,-152,-84,0);
+  VsConfigureHudSprite(10,400,0x184,0x390,0x1cc,0x40,0xc,-144,-44,0);
+  VsConfigureHudSprite(0xb,0x140,0xb0,0x350,0x1d3,0x40,0xc,-152,-84,0);
+  VsConfigureHudSprite(0xc,0x140,0xe4,0x390,0x1d3,0x40,0xc,-152,-84,0);
+  VsConfigureHudSprite(0xd,0x160,400,0x340,0x1d0,0x28,0xc,0,0,0);
+  VsConfigureHudSprite(0xe,0x140,0,0x300,0x1d2,0x28,0xc,-152,-71,0);
+  VsConfigureHudSprite(0xf,0x14a,0,0x310,0x1d2,0x40,0xc,-152,-58,0);
+  VsConfigureHudSprite(0x10,0x14a,0x70,0x3b0,0x1d2,0x58,0x18,0x38,-104,0);
+  VsConfigureHudSprite(0x11,0x150,0xe4,0x3a0,0x1d3,0x6c,0x14,-54,0x18,0);
   return;
 }
 
 // FUNCTION: VS.BIN:0x80075BE4
-void func_80075BE4(int index, int texture_x, int texture_y,
+void VsConfigureHudSprite(int sprite_index, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int x, int y, int blend)
 {
-    SPRT *sprite = D_800A2458 + index;
-    DR_MODE *mode = D_800A245C + index;
+    SPRT *sprite = gVsHudSprites + sprite_index;
+    DR_MODE *draw_mode = gVsHudDrawModes + sprite_index;
     int page_x;
     int page_y;
 
@@ -8637,143 +8840,143 @@ void func_80075BE4(int index, int texture_x, int texture_y,
     sprite->v0 = texture_y;
     sprite->w = width;
     sprite->h = height;
-    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    SetDrawMode(draw_mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
     sprite->x0 = (short)x;
     sprite->y0 = (short)y;
 }
 
 // FUNCTION: VS.BIN:0x80075D18
-int func_80075D18(void)
+int VsAllocateHudSprites(void)
 {
-    D_800A2458 = func_8001F1A0(18 * sizeof(SPRT));
-    if (D_800A2458 == 0) {
+    gVsHudSprites = AllocateFromHeapStart(18 * sizeof(SPRT));
+    if (gVsHudSprites == 0) {
         return 0;
     }
-    D_800A245C = func_8001F1A0(18 * sizeof(DR_MODE));
-    return -(D_800A245C != 0);
+    gVsHudDrawModes = AllocateFromHeapStart(18 * sizeof(DR_MODE));
+    return -(gVsHudDrawModes != 0);
 }
 
 // FUNCTION: VS.BIN:0x80075D60
-void func_80075D60(void)
+void VsFreeHudSprites(void)
 {
-    func_8001F378(D_800A2458);
-    func_8001F378(D_800A245C);
+    FreeHeapBlock(gVsHudSprites);
+    FreeHeapBlock(gVsHudDrawModes);
 }
 
 // FUNCTION: VS.BIN:0x80075D98
-void func_80075D98(GsOT *ot, int first, int second)
+void VsDrawGaugeIcons(GsOT *ordering_table, int x_offset, int y_offset)
 {
-    GsOT_TAG *tag = &ot->org[3];
-    SPRT *sprites = D_800A2458;
-    int x = sprites[1].x0;
-    int y = sprites[1].y0;
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
+    SPRT *sprites = gVsHudSprites;
+    int screen_x = sprites[1].x0;
+    int screen_y = sprites[1].y0;
 
-    sprites[1].x0 = x + first;
-    sprites[1].y0 = y + second;
-    func_800945D0(tag, &sprites[1]);
-    func_80094654(tag, &D_800A245C[1]);
-    sprites[1].x0 = x;
-    sprites[1].y0 = y;
+    sprites[1].x0 = screen_x + x_offset;
+    sprites[1].y0 = screen_y + y_offset;
+    VsAppendSpriteCopy(ordering_tag, &sprites[1]);
+    VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[1]);
+    sprites[1].x0 = screen_x;
+    sprites[1].y0 = screen_y;
 }
 
 // FUNCTION: VS.BIN:0x80075E20
-void func_80075E20(GsOT_TAG *tag, int x, int y)
+void VsDrawDistanceIcon(GsOT_TAG *ordering_tag, int screen_x, int screen_y)
 {
-    SPRT *sprite = D_800A2458;
+    SPRT *sprite = gVsHudSprites;
 
-    sprite->x0 = x;
-    sprite->y0 = y;
-    func_800945D0(tag, sprite);
-    func_80094654(tag, D_800A245C);
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    VsAppendSpriteCopy(ordering_tag, sprite);
+    VsAppendDrawModeCopy(ordering_tag, gVsHudDrawModes);
 }
 
 // FUNCTION: VS.BIN:0x80075E6C
-void func_80075E6C(GsOT *ot, int offset)
+void VsDrawOffsetIcon(GsOT *ordering_table, int offset)
 {
-    GsOT_TAG *tag = &ot->org[3];
-    SPRT *sprites = D_800A2458;
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
+    SPRT *sprites = gVsHudSprites;
 
     sprites[2].x0 = offset - sprites[2].w / 2;
-    func_800945D0(tag, &sprites[2]);
-    func_80094654(tag, &D_800A245C[2]);
+    VsAppendSpriteCopy(ordering_tag, &sprites[2]);
+    VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[2]);
 }
 
 // FUNCTION: VS.BIN:0x80075EDC
-void func_80075EDC(GsOT *ot, int x, int y, int selection)
+void VsDrawSplitIcon(GsOT *ordering_table, int screen_x, int screen_y, int selection)
 {
-    GsOT_TAG *tag = &ot->org[3];
+    GsOT_TAG *ordering_tag = &ordering_table->org[3];
 
     if (selection == 0) {
-        func_800945D0(tag, &D_800A2458[9]);
-        func_80094654(tag, &D_800A245C[9]);
-        func_800945D0(tag, &D_800A2458[5]);
-        func_80094654(tag, &D_800A245C[5]);
-        func_800945D0(tag, &D_800A2458[6]);
-        func_80094654(tag, &D_800A245C[6]);
-        func_800945D0(tag, &D_800A2458[7]);
-        func_80094654(tag, &D_800A245C[7]);
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[9]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[9]);
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[5]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[5]);
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[6]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[6]);
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[7]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[7]);
     }
     switch (selection) {
     case 0:
-        func_800945D0(tag, &D_800A2458[10]);
-        func_80094654(tag, &D_800A245C[10]);
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[10]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[10]);
         break;
     case 5:
-        D_800A2458[9].x0 = x;
-        D_800A2458[9].y0 = y;
-        func_800945D0(tag, &D_800A2458[9]);
-        func_80094654(tag, &D_800A245C[9]);
-        y += 16;
-        D_800A2458[14].x0 = x;
-        D_800A2458[14].y0 = y;
-        func_800945D0(tag, &D_800A2458[14]);
-        func_80094654(tag, &D_800A245C[14]);
-        y += 16;
-        D_800A2458[15].x0 = x;
-        D_800A2458[15].y0 = y;
-        func_800945D0(tag, &D_800A2458[15]);
-        func_80094654(tag, &D_800A245C[15]);
+        gVsHudSprites[9].x0 = screen_x;
+        gVsHudSprites[9].y0 = screen_y;
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[9]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[9]);
+        screen_y += 16;
+        gVsHudSprites[14].x0 = screen_x;
+        gVsHudSprites[14].y0 = screen_y;
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[14]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[14]);
+        screen_y += 16;
+        gVsHudSprites[15].x0 = screen_x;
+        gVsHudSprites[15].y0 = screen_y;
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[15]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[15]);
         break;
     case 3:
-        D_800A2458[10].x0 = x;
-        D_800A2458[10].y0 = y;
-        func_800945D0(tag, &D_800A2458[10]);
-        func_80094654(tag, &D_800A245C[10]);
+        gVsHudSprites[10].x0 = screen_x;
+        gVsHudSprites[10].y0 = screen_y;
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[10]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[10]);
         break;
     case 4:
-        D_800A2458[12].x0 = x;
-        D_800A2458[12].y0 = y;
-        func_800945D0(tag, &D_800A2458[12]);
-        func_80094654(tag, &D_800A245C[12]);
+        gVsHudSprites[12].x0 = screen_x;
+        gVsHudSprites[12].y0 = screen_y;
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[12]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[12]);
         break;
     case 2:
-        D_800A2458[11].x0 = x;
-        D_800A2458[11].y0 = y;
-        func_800945D0(tag, &D_800A2458[11]);
-        func_80094654(tag, &D_800A245C[11]);
+        gVsHudSprites[11].x0 = screen_x;
+        gVsHudSprites[11].y0 = screen_y;
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[11]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[11]);
         break;
     default:
-        D_800A2458[9].x0 = x;
-        D_800A2458[9].y0 = y;
-        func_800945D0(tag, &D_800A2458[9]);
-        func_80094654(tag, &D_800A245C[9]);
+        gVsHudSprites[9].x0 = screen_x;
+        gVsHudSprites[9].y0 = screen_y;
+        VsAppendSpriteCopy(ordering_tag, &gVsHudSprites[9]);
+        VsAppendDrawModeCopy(ordering_tag, &gVsHudDrawModes[9]);
         break;
     }
 }
 
 // FUNCTION: VS.BIN:0x80076174
-void func_80076174(GsOT *ot, int mode)
+void VsDrawModeIcon(GsOT *ordering_table, int icon_mode)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
     int index;
     SPRT *sprite;
-    int x, y;
+    int screen_x, screen_y;
 
-    func_800945D0(tag, D_800A2458 + 3);
-    func_80094654(tag, D_800A245C + 3);
-    func_800945D0(tag, D_800A2458 + 4);
-    func_80094654(tag, D_800A245C + 4);
-    switch (mode) {
+    VsAppendSpriteCopy(ordering_tag, gVsHudSprites + 3);
+    VsAppendDrawModeCopy(ordering_tag, gVsHudDrawModes + 3);
+    VsAppendSpriteCopy(ordering_tag, gVsHudSprites + 4);
+    VsAppendDrawModeCopy(ordering_tag, gVsHudDrawModes + 4);
+    switch (icon_mode) {
     case 0:
     case 1:
         index = 5;
@@ -8786,76 +8989,76 @@ void func_80076174(GsOT *ot, int mode)
         index = 7;
         break;
     }
-    sprite = D_800A2458 + index;
-    x = sprite->x0;
-    y = sprite->y0;
+    sprite = gVsHudSprites + index;
+    screen_x = sprite->x0;
+    screen_y = sprite->y0;
     sprite->x0 = 0x34;
     sprite->y0 = -0x4A;
-    func_800945D0(tag, sprite);
-    func_80094654(tag, D_800A245C + index);
-    sprite->x0 = x;
-    sprite->y0 = y;
-    func_800945D0(tag, D_800A2458 + 8);
-    func_80094654(tag, D_800A245C + 8);
+    VsAppendSpriteCopy(ordering_tag, sprite);
+    VsAppendDrawModeCopy(ordering_tag, gVsHudDrawModes + index);
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    VsAppendSpriteCopy(ordering_tag, gVsHudSprites + 8);
+    VsAppendDrawModeCopy(ordering_tag, gVsHudDrawModes + 8);
 }
 
 // FUNCTION: VS.BIN:0x800762CC
-void func_800762CC(GsOT *ot, int x, int y)
+void VsDrawPositionedIcon(GsOT *ordering_table, int screen_x, int screen_y)
 {
-    GsOT_TAG *tag = ot->org + 3;
-    SPRT *sprites = D_800A2458;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    SPRT *sprites = gVsHudSprites;
 
-    sprites[13].x0 = x;
-    sprites[13].y0 = y;
-    func_800945D0(tag, sprites + 13);
-    func_80094654(tag, D_800A245C + 13);
+    sprites[13].x0 = screen_x;
+    sprites[13].y0 = screen_y;
+    VsAppendSpriteCopy(ordering_tag, sprites + 13);
+    VsAppendDrawModeCopy(ordering_tag, gVsHudDrawModes + 13);
 }
 
 // FUNCTION: VS.BIN:0x80076324
-void func_80076324(GsOT *ot)
+void VsDrawStatusIcon(GsOT *ordering_table)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    func_800945D0(tag, D_800A2458 + 16);
-    func_80094654(tag, D_800A245C + 16);
+    VsAppendSpriteCopy(ordering_tag, gVsHudSprites + 16);
+    VsAppendDrawModeCopy(ordering_tag, gVsHudDrawModes + 16);
 }
 
 // FUNCTION: VS.BIN:0x80076374
-void func_80076374(GsOT *ot)
+void VsDrawFinalHudIcon(GsOT *ordering_table)
 {
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    func_800945D0(tag, D_800A2458 + 17);
-    func_80094654(tag, D_800A245C + 17);
+    VsAppendSpriteCopy(ordering_tag, gVsHudSprites + 17);
+    VsAppendDrawModeCopy(ordering_tag, gVsHudDrawModes + 17);
 }
 
 // FUNCTION: VS.BIN:0x800763C4
-void func_800763C4(void)
+void VsInitializeDigitSprites(void)
 {
-    func_8001EB94(0x140, 0x150, 0x300, 0x1CC);
-    func_8001EC68(0x20);
-    D_800A3480 = func_800768C8(0x140, 0x150, 0x300, 0x1CC, 8, 8, 8, 8, 0);
-    D_800A348C = func_800768C8(0x140, 0x100, 0x3E0, 0x1CC, 8, 12, 8, 12, 1);
-    func_80093B28(D_800A348C, 0, 128, 128, 128);
-    func_8007664C(0, 0x194, 0x13C, 0x360, 0x1CD, 8, 16, 8, 16, 0);
-    func_8007664C(1, 0x140, 0x1D0, 0x330, 0x1CC, 24, 24, 20, 24, 0);
-    func_8007664C(3, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24, 0);
-    func_8007678C(&D_800A246C, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24);
-    func_8007664C(4, 0x194, 0x14C, 0x340, 0x1CC, 8, 12, 8, 12, 0);
-    func_8007664C(5, 0x180, 0x150, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
-    func_8007664C(6, 0x1AC, 0x14C, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
-    func_8007664C(7, 0x140, 0x190, 0x3B0, 0x1D0, 16, 16, 16, 16, 0);
-    func_8007664C(8, 0x168, 0x1A0, 0x3A0, 0x1D0, 8, 8, 8, 8, 0);
+    InitializeTextureState(0x140, 0x150, 0x300, 0x1CC);
+    SetTextureMode(0x20);
+    gVsDigitFont = VsRegisterSpriteFont(0x140, 0x150, 0x300, 0x1CC, 8, 8, 8, 8, 0);
+    gVsHudFont = VsRegisterSpriteFont(0x140, 0x100, 0x3E0, 0x1CC, 8, 12, 8, 12, 1);
+    VsSetFontStyle(gVsHudFont, 0, 128, 128, 128);
+    VsConfigureDigitSprite(0, 0x194, 0x13C, 0x360, 0x1CD, 8, 16, 8, 16, 0);
+    VsConfigureDigitSprite(1, 0x140, 0x1D0, 0x330, 0x1CC, 24, 24, 20, 24, 0);
+    VsConfigureDigitSprite(3, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24, 0);
+    VsConfigureTexturedQuad(&gVsGaugeQuad, 0x140, 0x1E8, 0x360, 0x1CC, 24, 24, 24, 24);
+    VsConfigureDigitSprite(4, 0x194, 0x14C, 0x340, 0x1CC, 8, 12, 8, 12, 0);
+    VsConfigureDigitSprite(5, 0x180, 0x150, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
+    VsConfigureDigitSprite(6, 0x1AC, 0x14C, 0x3A0, 0x1CC, 8, 16, 8, 16, 0);
+    VsConfigureDigitSprite(7, 0x140, 0x190, 0x3B0, 0x1D0, 16, 16, 16, 16, 0);
+    VsConfigureDigitSprite(8, 0x168, 0x1A0, 0x3A0, 0x1D0, 8, 8, 8, 8, 0);
 }
 
 // FUNCTION: VS.BIN:0x8007664C
-void func_8007664C(int index, int texture_x, int texture_y, int clut_x,
+void VsConfigureDigitSprite(int sprite_index, int texture_x, int texture_y, int clut_x,
                    int clut_y, int width, int height,
                    int display_width, int display_height, int blend)
 {
-    SPRT *sprite = D_800A2460 + index;
-    DR_MODE *mode = D_800A2464 + index;
-    DVECTOR *size = D_800A2468 + index;
+    SPRT *sprite = gVsDigitSprites + sprite_index;
+    DR_MODE *draw_mode = gVsDigitDrawModes + sprite_index;
+    DVECTOR *size = gVsDigitSizes + sprite_index;
     int page_x;
     int page_y;
 
@@ -8870,13 +9073,13 @@ void func_8007664C(int index, int texture_x, int texture_y, int clut_x,
     sprite->v0 = texture_y;
     sprite->w = width;
     sprite->h = height;
-    SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+    SetDrawMode(draw_mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
     size->vx = display_width;
     size->vy = display_height;
 }
 
 // FUNCTION: VS.BIN:0x8007678C
-void func_8007678C(POLY_GT4 *polygon, int texture_x, int texture_y,
+void VsConfigureTexturedQuad(POLY_GT4 *polygon, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int display_width, int display_height)
 {
@@ -8918,17 +9121,17 @@ void func_8007678C(POLY_GT4 *polygon, int texture_x, int texture_y,
 }
 
 // FUNCTION: VS.BIN:0x800768C8
-int func_800768C8(short texture_x, short texture_y, short clut_x, short clut_y,
+int VsRegisterSpriteFont(short texture_x, short texture_y, short clut_x, short clut_y,
                   unsigned short width, unsigned short height,
                   unsigned short display_width, unsigned short display_height, int blend)
 {
-    VsHudFontInit *font = &D_800A3288[D_800A3280];
-    DR_MODE *mode = &font->mode;
+    VsHudFontInit *font = &gVsFonts[gVsFontCount];
+    DR_MODE *draw_mode = &font->mode;
     int page_x;
     int page_y;
-    int index;
+    int font_index;
 
-    if (D_800A3280 < 8) {
+    if (gVsFontCount < 8) {
         SetSprt(&font->sprite);
         font->sprite.r0 = 0x80;
         font->sprite.g0 = 0x80;
@@ -8940,8 +9143,8 @@ int func_800768C8(short texture_x, short texture_y, short clut_x, short clut_y,
         font->sprite.v0 = texture_y;
         font->sprite.w = width;
         font->sprite.h = height;
-        SetDrawMode(mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
-        index = D_800A3280++;
+        SetDrawMode(draw_mode, 0, 0, GetTPage(0, blend, page_x, page_y), 0);
+        font_index = gVsFontCount++;
         font->clut_x = clut_x;
         font->clut_y = clut_y;
         font->texture_x = texture_x;
@@ -8949,54 +9152,54 @@ int func_800768C8(short texture_x, short texture_y, short clut_x, short clut_y,
         font->width = display_width;
         font->height = display_height;
     } else {
-        index = -1;
+        font_index = -1;
     }
-    return index;
+    return font_index;
 }
 
 // FUNCTION: VS.BIN:0x80076A58
-int func_80076A58(void)
+int VsAllocateDigitSprites(void)
 {
-    D_800A2460 = func_8001F1A0(0xB4);
-    if (D_800A2460 == 0) {
+    gVsDigitSprites = AllocateFromHeapStart(0xB4);
+    if (gVsDigitSprites == 0) {
         return 0;
     }
-    D_800A2464 = func_8001F1A0(0x6C);
-    if (D_800A2464 == 0) {
+    gVsDigitDrawModes = AllocateFromHeapStart(0x6C);
+    if (gVsDigitDrawModes == 0) {
         return 0;
     }
-    D_800A2468 = func_8001F1A0(0x24);
-    return -(D_800A2468 != 0);
+    gVsDigitSizes = AllocateFromHeapStart(0x24);
+    return -(gVsDigitSizes != 0);
 }
 
 // FUNCTION: VS.BIN:0x80076AB8
-void func_80076AB8(void)
+void VsFreeDigitSprites(void)
 {
-    func_8001F378(D_800A2460);
-    func_8001F378(D_800A2464);
-    func_8001F378(D_800A2468);
+    FreeHeapBlock(gVsDigitSprites);
+    FreeHeapBlock(gVsDigitDrawModes);
+    FreeHeapBlock(gVsDigitSizes);
 }
 
 // FUNCTION: VS.BIN:0x80076B00
-int func_80076B00(GsOT_TAG *ot, int value, int x, int y, int digits)
+int VsDrawFixedDigits(GsOT_TAG *ordering_tag, int number, int screen_x, int screen_y, int digits)
 {
     short buffer[16];
-    SPRT *base;
+    SPRT *base_sprite;
     SPRT *sprite;
     int spacing;
     int padding;
     int fixed;
-    int i;
-    int count;
+    int digit_index;
+    int digit_count;
     unsigned char saved_u;
 
     padding = -1;
-    base = D_800A2460;
-    spacing = D_800A2468[1].vx;
-    x -= 24;
-    sprite = base + 1;
-    if (value < 0) {
-        value = -value;
+    base_sprite = gVsDigitSprites;
+    spacing = gVsDigitSizes[1].vx;
+    screen_x -= 24;
+    sprite = base_sprite + 1;
+    if (number < 0) {
+        number = -number;
     }
     if (digits < 0) {
         fixed = -1;
@@ -9005,39 +9208,39 @@ int func_80076B00(GsOT_TAG *ot, int value, int x, int y, int digits)
     } else {
         fixed = digits;
     }
-    i = 0;
-    while (value > 0) {
-        if (i >= digits) {
+    digit_index = 0;
+    while (number > 0) {
+        if (digit_index >= digits) {
             break;
         }
-        buffer[i++] = value % 10;
-        value /= 10;
+        buffer[digit_index++] = number % 10;
+        number /= 10;
     }
-    if (i == 0) {
-        i = 1;
+    if (digit_index == 0) {
+        digit_index = 1;
         buffer[0] = 0;
     }
-    while (i < digits) {
-        buffer[i++] = padding;
+    while (digit_index < digits) {
+        buffer[digit_index++] = padding;
     }
-    count = 0;
-    sprite->x0 = x;
-    sprite->y0 = y;
-    for (i = digits - 1; i >= 0; i--) {
-        if (buffer[i] >= 0) {
+    digit_count = 0;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    for (digit_index = digits - 1; digit_index >= 0; digit_index--) {
+        if (buffer[digit_index] >= 0) {
             saved_u = sprite->u0;
-            sprite->u0 = saved_u + sprite->w * buffer[i];
-            func_800945D0(ot, sprite);
+            sprite->u0 = saved_u + sprite->w * buffer[digit_index];
+            VsAppendSpriteCopy(ordering_tag, sprite);
             sprite->u0 = saved_u;
-            count++;
+            digit_count++;
             sprite->x0 += spacing;
         } else if (fixed >= 0) {
-            count++;
+            digit_count++;
             sprite->x0 += spacing;
         }
     }
-    func_80094654(ot, D_800A2464 + 1);
-    return count;
+    VsAppendDrawModeCopy(ordering_tag, gVsDigitDrawModes + 1);
+    return digit_count;
 }
 
 // FUNCTION: VS.BIN:0x8007C0B0
@@ -9115,94 +9318,94 @@ POLY_FT4 *func_8007C0B0(GsOT_TAG *tag, POLY_FT4 *packet, int value, int frame)
 }
 
 // FUNCTION: VS.BIN:0x8009376C
-void func_8009376C(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap)
+void VsDrawTextAt(GsOT_TAG *ordering_tag, int font, char *text, int screen_x, int screen_y, int wrap)
 {
-    SPRT *sprite = &D_800A3288[font].sprite;
-    DR_MODE *mode = &D_800A3288[font].mode;
-    int width = D_800A3288[font].width;
-    int height = D_800A3288[font].height;
+    SPRT *sprite = &gVsFonts[font].sprite;
+    DR_MODE *draw_mode = &gVsFonts[font].mode;
+    int width = gVsFonts[font].width;
+    int height = gVsFonts[font].height;
 
-    func_800935FC(tag, sprite, (unsigned char *)text, x, y, width, height, wrap);
-    func_80094654(tag, mode);
+    VsAppendSpriteGlyphs(ordering_tag, sprite, (unsigned char *)text, screen_x, screen_y, width, height, wrap);
+    VsAppendDrawModeCopy(ordering_tag, draw_mode);
 }
 
 // FUNCTION: VS.BIN:0x8009394C
-void func_8009394C(void)
+void VsResetFonts(void)
 {
-    int i;
+    int font_index;
 
-    D_800A3280 = 0;
-    for (i = 0; i < 8; i++) {
-        D_800A3288[i].width = 0;
-        D_800A3288[i].height = 0;
-        D_800A3288[i].texture_x = -1;
-        D_800A3288[i].texture_y = -1;
-        D_800A3288[i].clut_x = -1;
-        D_800A3288[i].clut_y = -1;
+    gVsFontCount = 0;
+    for (font_index = 0; font_index < 8; font_index++) {
+        gVsFonts[font_index].width = 0;
+        gVsFonts[font_index].height = 0;
+        gVsFonts[font_index].texture_x = -1;
+        gVsFonts[font_index].texture_y = -1;
+        gVsFonts[font_index].clut_x = -1;
+        gVsFonts[font_index].clut_y = -1;
     }
 }
 
 // FUNCTION: VS.BIN:0x80076CBC
-int func_80076CBC(GsOT_TAG *tag, int value, int x, int y)
+int VsDrawDistanceDigits(GsOT_TAG *ordering_tag, int display_distance, int screen_x, int screen_y)
 {
     short digits[16];
     int places = 3;
     int empty = -1;
     int padding;
-    int i;
-    int width = D_800A2468->vx;
+    int digit_index;
+    int width = gVsDigitSizes->vx;
     SPRT *sprite;
-    int count;
+    int digit_count;
     unsigned char saved_u;
 
-    D_800A2460->r0 = 0x80;
-    D_800A2460->g0 = 0x40;
-    D_800A2460->b0 = 0x40;
-    sprite = D_800A2460;
-    if (value < 0) {
-        value = -value;
+    gVsDigitSprites->r0 = 0x80;
+    gVsDigitSprites->g0 = 0x40;
+    gVsDigitSprites->b0 = 0x40;
+    sprite = gVsDigitSprites;
+    if (display_distance < 0) {
+        display_distance = -display_distance;
     }
-    i = 0;
+    digit_index = 0;
     padding = 3;
-    while (value > 0) {
-        if (i >= places) {
+    while (display_distance > 0) {
+        if (digit_index >= places) {
             break;
         }
-        digits[i++] = value % 10;
-        value /= 10;
+        digits[digit_index++] = display_distance % 10;
+        display_distance /= 10;
     }
-    if (i == 0) {
-        i = 1;
+    if (digit_index == 0) {
+        digit_index = 1;
         digits[0] = 0;
     }
-    while (i < places) {
-        digits[i++] = empty;
+    while (digit_index < places) {
+        digits[digit_index++] = empty;
     }
-    count = 0;
-    sprite->x0 = x;
-    sprite->y0 = y;
-    for (i = places - 1; i >= 0; i--) {
-        if (digits[i] >= 0) {
+    digit_count = 0;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
+    for (digit_index = places - 1; digit_index >= 0; digit_index--) {
+        if (digits[digit_index] >= 0) {
             saved_u = sprite->u0;
-            sprite->u0 += sprite->w * digits[i];
-            func_800945D0(tag, sprite);
+            sprite->u0 += sprite->w * digits[digit_index];
+            VsAppendSpriteCopy(ordering_tag, sprite);
             sprite->u0 = saved_u;
-            count++;
+            digit_count++;
             sprite->x0 += width;
         } else if (padding >= 0) {
-            count++;
+            digit_count++;
             sprite->x0 += width;
         }
     }
-    func_80094654(tag, D_800A2464);
-    D_800A2460->r0 = 0x80;
-    D_800A2460->g0 = 0x80;
-    D_800A2460->b0 = 0x80;
-    return count;
+    VsAppendDrawModeCopy(ordering_tag, gVsDigitDrawModes);
+    gVsDigitSprites->r0 = 0x80;
+    gVsDigitSprites->g0 = 0x80;
+    gVsDigitSprites->b0 = 0x80;
+    return digit_count;
 }
 
 // FUNCTION: VS.BIN:0x80076EBC
-int func_80076EBC(GsOT_TAG *tag, int value, short x, short y, int max_places, int pad_value)
+int VsDrawPaddedDigits(GsOT_TAG *ordering_tag, int number, short screen_x, short screen_y, int max_places, int pad_value)
 {
     short digits[16];
     VsHudFontInit *font;
@@ -9210,19 +9413,19 @@ int func_80076EBC(GsOT_TAG *tag, int value, short x, short y, int max_places, in
     int places;
     int padding;
     int fixed;
-    int i;
-    int count;
+    int digit_index;
+    int digit_count;
     unsigned char saved_u;
     unsigned char saved_v;
 
-    font = &D_800A3288[D_800A3480];
+    font = &gVsFonts[gVsDigitFont];
     saved_v = font->sprite.v0;
-    width = D_800A3288[D_800A3480].width;
+    width = gVsFonts[gVsDigitFont].width;
     font->sprite.v0 = saved_v + font->sprite.h;
     places = max_places;
     padding = pad_value;
-    if (value < 0) {
-        value = -value;
+    if (number < 0) {
+        number = -number;
     }
     if (places < 0) {
         fixed = -1;
@@ -9231,63 +9434,63 @@ int func_80076EBC(GsOT_TAG *tag, int value, short x, short y, int max_places, in
     } else {
         fixed = places;
     }
-    i = 0;
-    while (value > 0) {
-        if (i >= places) {
+    digit_index = 0;
+    while (number > 0) {
+        if (digit_index >= places) {
             break;
         }
-        digits[i++] = value % 10;
-        value /= 10;
+        digits[digit_index++] = number % 10;
+        number /= 10;
     }
-    if (i == 0) {
-        i = 1;
+    if (digit_index == 0) {
+        digit_index = 1;
         digits[0] = 0;
     }
-    while (i < places) {
-        digits[i++] = padding;
+    while (digit_index < places) {
+        digits[digit_index++] = padding;
     }
-    count = 0;
-    font->sprite.x0 = x;
-    font->sprite.y0 = y;
-    for (i = places - 1; i >= 0; i--) {
-        if (digits[i] >= 0) {
+    digit_count = 0;
+    font->sprite.x0 = screen_x;
+    font->sprite.y0 = screen_y;
+    for (digit_index = places - 1; digit_index >= 0; digit_index--) {
+        if (digits[digit_index] >= 0) {
             saved_u = font->sprite.u0;
-            font->sprite.u0 = saved_u + font->sprite.w * digits[i];
-            func_800945D0(tag, &font->sprite);
+            font->sprite.u0 = saved_u + font->sprite.w * digits[digit_index];
+            VsAppendSpriteCopy(ordering_tag, &font->sprite);
             font->sprite.u0 = saved_u;
-            count++;
+            digit_count++;
             font->sprite.x0 += width;
         } else if (fixed >= 0) {
-            count++;
+            digit_count++;
             font->sprite.x0 += width;
         }
     }
-    func_80093560(tag, D_800A3480);
+    VsAppendFontDrawMode(ordering_tag, gVsDigitFont);
     font->sprite.v0 = saved_v;
-    return count;
+    return digit_count;
 }
 
 // FUNCTION: VS.BIN:0x800770A8
-void func_800770A8(GsOT_TAG *tag, int value, int mode, int x, int y)
+void VsDrawGaugeQuads(GsOT_TAG *ordering_tag, int gauge_value, int gauge_mode, int screen_x, int screen_y)
 {
-    POLY_GT4 *polygon = (POLY_GT4 *)D_80058ACC;
-    int du = D_800A246C.u1 - D_800A246C.u0;
-    int dv = D_800A246C.v2 - D_800A246C.sdk_unnamed_2;
-    unsigned char u = D_800A246C.u0;
-    unsigned char v = D_800A246C.sdk_unnamed_2;
-    int width = D_800A2468[3].vx;
-    int height = D_800A2468[3].vy;
+    POLY_GT4 *polygon = (POLY_GT4 *)gPacketCursor;
+    int texture_delta_u = gVsGaugeQuad.u1 - gVsGaugeQuad.u0;
+    int texture_delta_v = gVsGaugeQuad.v2 - gVsGaugeQuad.sdk_unnamed_2;
+    unsigned char texture_u = gVsGaugeQuad.u0;
+    unsigned char texture_v = gVsGaugeQuad.sdk_unnamed_2;
+    int width = gVsDigitSizes[3].vx;
+    int height = gVsDigitSizes[3].vy;
     int right, bottom;
     unsigned char left_u, right_u;
     unsigned int address;
     unsigned long ot_word;
 
-    *polygon = D_800A246C;
-    x -= width / 2;
-    y -= height;
-    if (value < 1) value = 1;
-    if (value > 8) value = 8;
-    if (mode < 1 || mode >= value) {
+    *polygon = gVsGaugeQuad;
+    screen_x -= width / 2;
+    screen_y -= height;
+    if (gauge_value < 1) gauge_value = 1;
+    if (gauge_value > 8) gauge_value = 8;
+    if (gauge_mode < 1 || gauge_mode >= gauge_value) {
         polygon->r0 = 0;
         polygon->g0 = 0x30;
         polygon->b0 = 0x80;
@@ -9314,82 +9517,82 @@ void func_800770A8(GsOT_TAG *tag, int value, int mode, int x, int y)
         polygon->g3 = 0;
         polygon->b3 = 0;
     }
-    value--;
-    right = x + width;
-    bottom = y + height;
-    polygon->v2 = v + dv;
-    polygon->v3 = v + dv;
-    polygon->sdk_unnamed_2 = v;
-    polygon->sdk_unnamed_3 = v;
-    polygon->x0 = x;
-    polygon->y0 = y;
+    gauge_value--;
+    right = screen_x + width;
+    bottom = screen_y + height;
+    polygon->v2 = texture_v + texture_delta_v;
+    polygon->v3 = texture_v + texture_delta_v;
+    polygon->sdk_unnamed_2 = texture_v;
+    polygon->sdk_unnamed_3 = texture_v;
+    polygon->x0 = screen_x;
+    polygon->y0 = screen_y;
     polygon->x1 = right;
-    polygon->y1 = y;
-    polygon->x2 = x;
+    polygon->y1 = screen_y;
+    polygon->x2 = screen_x;
     polygon->y2 = bottom;
     polygon->x3 = right;
     polygon->y3 = bottom;
-    left_u = u + value * du;
-    right_u = left_u + du;
+    left_u = texture_u + gauge_value * texture_delta_u;
+    right_u = left_u + texture_delta_u;
     polygon->u1 = right_u;
     polygon->u3 = right_u;
     polygon->u0 = left_u;
     polygon->u2 = left_u;
     address = (unsigned int)polygon & 0xFFFFFF;
-    ((PrimitiveTag *)polygon)->address = tag->p;
-    ot_word = *(unsigned long *)tag;
+    ((PrimitiveTag *)polygon)->address = ordering_tag->p;
+    ot_word = *(unsigned long *)ordering_tag;
     polygon++;
-    D_80058ACC = (PACKET *)polygon;
-    *(unsigned long *)tag = (ot_word & 0xFF000000) | address;
+    gPacketCursor = (PACKET *)polygon;
+    *(unsigned long *)ordering_tag = (ot_word & 0xFF000000) | address;
 }
 
 // FUNCTION: VS.BIN:0x800772C4
-void func_800772C4(GsOT *ot, int x, int y, unsigned int time)
+void VsDrawTimeSprites(GsOT *ordering_table, int screen_x, int screen_y, unsigned int time)
 {
     int separator_zero = 0;
     int separator_one = 1;
     int width;
     DVECTOR *size;
-    GsOT_TAG *tag;
+    GsOT_TAG *ordering_tag;
     SPRT *sprite;
     unsigned char digit_u;
     unsigned char separator_u;
-    int value;
+    int time_component;
 
-    y -= 4;
-    tag = ot->org + 3;
-    size = D_800A2468;
-    sprite = D_800A2460;
+    screen_y -= 4;
+    ordering_tag = ordering_table->org + 3;
+    size = gVsDigitSizes;
+    sprite = gVsDigitSprites;
     width = size->vx;
     digit_u = sprite->u0;
     separator_u = digit_u + sprite->w * 10;
-    D_800A2460->r0 = 0x60;
-    D_800A2460->g0 = 0x80;
-    D_800A2460->b0 = 0x60;
-    value = (time / 60000) % 10;
-    VsDrawTimeDigits(tag, sprite, x, y, value, width, 1, 1, 1, -1);
-    x += width;
+    gVsDigitSprites->r0 = 0x60;
+    gVsDigitSprites->g0 = 0x80;
+    gVsDigitSprites->b0 = 0x60;
+    time_component = (time / 60000) % 10;
+    VsDrawTimeDigits(ordering_tag, sprite, screen_x, screen_y, time_component, width, 1, 1, 1, -1);
+    screen_x += width;
     sprite->u0 = separator_u;
-    VsDrawTimeDigits(tag, sprite, x, y, separator_zero, width, 1, 1, 0, -1);
-    x += width;
+    VsDrawTimeDigits(ordering_tag, sprite, screen_x, screen_y, separator_zero, width, 1, 1, 0, -1);
+    screen_x += width;
     sprite->u0 = digit_u;
-    value = (time / 1000) % 60;
-    VsDrawTimeDigits(tag, sprite, x, y, value, width, 2, 2, 1, 0);
-    x += width * 2;
+    time_component = (time / 1000) % 60;
+    VsDrawTimeDigits(ordering_tag, sprite, screen_x, screen_y, time_component, width, 2, 2, 1, 0);
+    screen_x += width * 2;
     sprite->u0 = separator_u;
-    VsDrawTimeDigits(tag, sprite, x, y, separator_one, width, 1, 1, 0, -1);
-    x += width;
+    VsDrawTimeDigits(ordering_tag, sprite, screen_x, screen_y, separator_one, width, 1, 1, 0, -1);
+    screen_x += width;
     sprite->u0 = digit_u;
-    value = time % 1000;
-    VsDrawTimeDigits(tag, sprite, x, y, value, width, 3, 3, 1, 0);
-    func_80094654(tag, D_800A2464);
-    D_800A2460->r0 = 0x80;
-    D_800A2460->g0 = 0x80;
-    D_800A2460->b0 = 0x80;
+    time_component = time % 1000;
+    VsDrawTimeDigits(ordering_tag, sprite, screen_x, screen_y, time_component, width, 3, 3, 1, 0);
+    VsAppendDrawModeCopy(ordering_tag, gVsDigitDrawModes);
+    gVsDigitSprites->r0 = 0x80;
+    gVsDigitSprites->g0 = 0x80;
+    gVsDigitSprites->b0 = 0x80;
 }
 
 // FUNCTION: VS.BIN:0x80077A44
-void func_80077A44(GsOT *ot, int x, int y, unsigned int time)
+void VsDrawTimeText(GsOT *ordering_table, int screen_x, int screen_y, unsigned int time)
 {
     char text[9];
     unsigned int minutes;
@@ -9409,143 +9612,143 @@ void func_80077A44(GsOT *ot, int x, int y, unsigned int time)
     text[5] = remainder / 100 + '0';
     text[6] = remainder / 10 - remainder / 100 * 10 + '0';
     text[7] = remainder - remainder / 10 * 10 + '0';
-    func_8009376C(ot->org + 3, D_800A3480, text, x, y, 0);
+    VsDrawTextAt(ordering_table->org + 3, gVsDigitFont, text, screen_x, screen_y, 0);
 }
 
 // FUNCTION: VS.BIN:0x80077BB4
-void func_80077BB4(GsOT *ot, int x, int y, int value, int draw_mode)
+void VsDrawScoreDigits(GsOT *ordering_table, int screen_x, int screen_y, int score_value, int draw_mode)
 {
     int suffix_zero = 0;
     int suffix_one = 1;
-    GsOT_TAG *tag = ot->org + 3;
-    SPRT *sprite = D_800A2460 + 5;
-    int width = D_800A2468[5].vx;
-    SPRT *suffix = D_800A2460 + 6;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    SPRT *sprite = gVsDigitSprites + 5;
+    int width = gVsDigitSizes[5].vx;
+    SPRT *suffix = gVsDigitSprites + 6;
 
-    VsDrawDigits(tag, sprite, x, y, value, width, 6, 6, 1);
-    x += width * 6;
-    VsDrawDigits(tag, suffix, x, y, suffix_zero, width, 1, 1, 0);
-    VsDrawDigits(tag, suffix, x + width, y, suffix_one, width, 1, 1, 0);
+    VsDrawDigits(ordering_tag, sprite, screen_x, screen_y, score_value, width, 6, 6, 1);
+    screen_x += width * 6;
+    VsDrawDigits(ordering_tag, suffix, screen_x, screen_y, suffix_zero, width, 1, 1, 0);
+    VsDrawDigits(ordering_tag, suffix, screen_x + width, screen_y, suffix_one, width, 1, 1, 0);
     if (draw_mode) {
-        func_80094654(tag, D_800A2464 + 5);
+        VsAppendDrawModeCopy(ordering_tag, gVsDigitDrawModes + 5);
     }
 }
 
 // FUNCTION: VS.BIN:0x80077FD0
-void func_80077FD0(GsOT *ot, int x, int y, unsigned int first_time,
+void VsDrawTimeComparison(GsOT *ordering_table, int screen_x, int screen_y, unsigned int first_time,
                    unsigned int second_time, int score)
 {
     char suffix[4];
-    GsOT_TAG *tag = ot->org + 3;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
 
-    *(VsPointsSuffix *)suffix = *(VsPointsSuffix *)D_80096ADC;
-    func_80077A44(ot, x, y, first_time);
-    y += 9;
-    func_80077A44(ot, x, y, second_time);
-    y += 9;
-    func_80076EBC(tag, score, x, y, 5, -1);
-    x += 40;
-    func_8009376C(ot->org + 3, D_800A3480, suffix, x, y, 0);
+    *(VsPointsSuffix *)suffix = *(VsPointsSuffix *)gVsPointsSuffix;
+    VsDrawTimeText(ordering_table, screen_x, screen_y, first_time);
+    screen_y += 9;
+    VsDrawTimeText(ordering_table, screen_x, screen_y, second_time);
+    screen_y += 9;
+    VsDrawPaddedDigits(ordering_tag, score, screen_x, screen_y, 5, -1);
+    screen_x += 40;
+    VsDrawTextAt(ordering_table->org + 3, gVsDigitFont, suffix, screen_x, screen_y, 0);
 }
 
 // FUNCTION: VS.BIN:0x800780C0
-void func_800780C0(GsOT *ot, int x, int y, int value, int frame)
+void VsDrawAnimatedDigits(GsOT *ordering_table, int screen_x, int screen_y, int number, int frame)
 {
-    int first_length = value / 10;
-    GsOT_TAG *tag = ot->org + 3;
-    int first_width = D_800A2468[7].vx;
-    int first_height = D_800A2468[7].vy;
-    SPRT *first = D_800A2460 + 7;
-    int second_width = D_800A2468[8].vx;
-    SPRT *second = D_800A2460 + 8;
-    int second_height = D_800A2468[8].vy;
+    int first_length = number / 10;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    int first_width = gVsDigitSizes[7].vx;
+    int first_height = gVsDigitSizes[7].vy;
+    SPRT *first_sprite = gVsDigitSprites + 7;
+    int second_width = gVsDigitSizes[8].vx;
+    SPRT *second_sprite = gVsDigitSprites + 8;
+    int second_height = gVsDigitSizes[8].vy;
 
-    VsDrawVariableDigits(tag, first, x, y, frame, first_width, first_length);
-    x += first_length * first_width;
-    y += first_height - second_height;
-    first_length = value % 10;
-    VsDrawVariableDigits(tag, second, x, y, frame, second_width, first_length);
-    func_80094654(tag, D_800A2464 + 8);
+    VsDrawVariableDigits(ordering_tag, first_sprite, screen_x, screen_y, frame, first_width, first_length);
+    screen_x += first_length * first_width;
+    screen_y += first_height - second_height;
+    first_length = number % 10;
+    VsDrawVariableDigits(ordering_tag, second_sprite, screen_x, screen_y, frame, second_width, first_length);
+    VsAppendDrawModeCopy(ordering_tag, gVsDigitDrawModes + 8);
 }
 
 // FUNCTION: VS.BIN:0x8007847C
-void func_8007847C(void)
+void VsHudNoOp(void)
 {
     return;
 }
 
 // FUNCTION: VS.BIN:0x80078484
-void func_80078484(GsOT *ot, char *text, int column, int row, int mode)
+void VsDrawQuadText(GsOT *ordering_table, char *text, int column, int row, int wrap)
 {
-    GsOT_TAG *tag = ot->org + 3;
-    VsHudFontInit *font = &D_800A3288[D_800A348C];
-    DR_MODE *draw_mode = &D_800A3288[D_800A348C].mode;
-    int width = D_800A3288[D_800A348C].width;
-    int height = D_800A3288[D_800A348C].height;
+    GsOT_TAG *ordering_tag = ordering_table->org + 3;
+    VsHudFontInit *font = &gVsFonts[gVsHudFont];
+    DR_MODE *draw_mode = &gVsFonts[gVsHudFont].mode;
+    int width = gVsFonts[gVsHudFont].width;
+    int height = gVsFonts[gVsHudFont].height;
     int x;
     int y;
 
     if (column < 0) {
         x = -strlen(text) * font->sprite.w;
     } else {
-        x = column * font->sprite.w - (D_80058E10 >> 1);
+        x = column * font->sprite.w - (gScreenWidth >> 1);
     }
     y = 0;
     if (row >= 0) {
-        y = row * font->sprite.h - (D_80058E18 >> 1);
+        y = row * font->sprite.h - (gScreenHeight >> 1);
     }
-    func_800785DC(tag, font, text, x, y, width, height, mode);
-    func_80094654(tag, draw_mode);
+    VsAppendQuadGlyphs(ordering_tag, font, text, x, y, width, height, wrap);
+    VsAppendDrawModeCopy(ordering_tag, draw_mode);
 }
 
 // FUNCTION: VS.BIN:0x800785DC
-int func_800785DC(GsOT_TAG *tag, VsHudFontInit *font, char *string,
-                  int x, int y, int advance_x, int advance_y, int wrap)
+int VsAppendQuadGlyphs(GsOT_TAG *ordering_tag, VsHudFontInit *font, char *string,
+                  int screen_x, int screen_y, int advance_x, int advance_y, int wrap)
 {
-    int count = 0;
+    int glyph_count = 0;
     unsigned char *text = (unsigned char *)string;
 
-    font->sprite.x0 = x;
-    font->sprite.y0 = y;
+    font->sprite.x0 = screen_x;
+    font->sprite.y0 = screen_y;
     advance_x *= 2;
     advance_y *= 2;
-    while (text[count]) {
-        short column = text[count] & 0xF;
-        short row = (text[count] >> 4) - 2;
-        unsigned char u = font->sprite.u0;
-        unsigned char v = font->sprite.v0;
+    while (text[glyph_count]) {
+        short column = text[glyph_count] & 0xF;
+        short row = (text[glyph_count] >> 4) - 2;
+        unsigned char texture_u = font->sprite.u0;
+        unsigned char texture_v = font->sprite.v0;
 
         font->sprite.u0 += font->sprite.w * column;
         font->sprite.v0 += font->sprite.h * row;
-        func_8007875C(tag, &font->sprite);
+        VsAppendSpriteAsQuad(ordering_tag, &font->sprite);
         font->sprite.x0 += advance_x;
-        font->sprite.u0 = u;
-        font->sprite.v0 = v;
+        font->sprite.u0 = texture_u;
+        font->sprite.v0 = texture_v;
 
         if (wrap) {
-            if (font->sprite.x0 >= (D_80058E10 >> 1)) {
-                font->sprite.x0 = x;
+            if (font->sprite.x0 >= (gScreenWidth >> 1)) {
+                font->sprite.x0 = screen_x;
                 font->sprite.y0 += advance_y;
-                if (font->sprite.y0 >= (D_80058E18 >> 1)) {
-                    font->sprite.y0 = -(D_80058E18 >> 1);
+                if (font->sprite.y0 >= (gScreenHeight >> 1)) {
+                    font->sprite.y0 = -(gScreenHeight >> 1);
                 }
             }
         }
-        count++;
+        glyph_count++;
     }
-    return count;
+    return glyph_count;
 }
 
 // FUNCTION: VS.BIN:0x8007875C
-void func_8007875C(GsOT_TAG *tag, SPRT *sprite)
+void VsAppendSpriteAsQuad(GsOT_TAG *ordering_tag, SPRT *sprite)
 {
-    POLY_FT4 *primitive = (POLY_FT4 *)D_80058ACC;
-    int x = sprite->x0;
-    int y = sprite->y0;
-    int u = sprite->u0;
-    int v = sprite->v0;
-    int w = sprite->w;
-    int h = sprite->h;
+    POLY_FT4 *primitive = (POLY_FT4 *)gPacketCursor;
+    int screen_x = sprite->x0;
+    int screen_y = sprite->y0;
+    int texture_u = sprite->u0;
+    int texture_v = sprite->v0;
+    int width = sprite->w;
+    int height = sprite->h;
 
     ((PrimitiveTag *)primitive)->length = 9;
     primitive->code = 0x2C;
@@ -9555,31 +9758,31 @@ void func_8007875C(GsOT_TAG *tag, SPRT *sprite)
     primitive->g0 = sprite->g0;
     primitive->b0 = sprite->b0;
 
-    primitive->u0 = u;
-    primitive->v0 = v;
-    primitive->u1 = u + (w - 1);
-    primitive->v1 = v;
-    primitive->u2 = u;
-    primitive->v2 = v + (h - 1);
-    primitive->u3 = u + (w - 1);
-    primitive->v3 = v + (h - 1);
+    primitive->u0 = texture_u;
+    primitive->v0 = texture_v;
+    primitive->u1 = texture_u + (width - 1);
+    primitive->v1 = texture_v;
+    primitive->u2 = texture_u;
+    primitive->v2 = texture_v + (height - 1);
+    primitive->u3 = texture_u + (width - 1);
+    primitive->v3 = texture_v + (height - 1);
 
-    primitive->x0 = x;
-    primitive->y0 = y;
-    primitive->x1 = x + w * 2;
-    primitive->y1 = y;
-    primitive->x2 = x;
-    primitive->y2 = y + h * 2;
-    primitive->x3 = x + w * 2;
-    primitive->y3 = y + h * 2;
+    primitive->x0 = screen_x;
+    primitive->y0 = screen_y;
+    primitive->x1 = screen_x + width * 2;
+    primitive->y1 = screen_y;
+    primitive->x2 = screen_x;
+    primitive->y2 = screen_y + height * 2;
+    primitive->x3 = screen_x + width * 2;
+    primitive->y3 = screen_y + height * 2;
 
-    ((PrimitiveTag *)primitive)->address = tag->p;
-    tag->p = (unsigned long)primitive;
-    D_80058ACC += sizeof(*primitive);
+    ((PrimitiveTag *)primitive)->address = ordering_tag->p;
+    ordering_tag->p = (unsigned long)primitive;
+    gPacketCursor += sizeof(*primitive);
 }
 
 // FUNCTION: VS.BIN:0x800788E0
-void func_800788E0(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
+void VsCreateSkyRings(unsigned char red, unsigned char green, unsigned char blue, int heading, int pitch)
 {
     int ring;
     int angle;
@@ -9590,11 +9793,11 @@ void func_800788E0(unsigned char red, unsigned char green, unsigned char blue, i
     int accumulated;
     int outer_latitude;
 
-    D_800A24A0 = func_8001F1A0(0x500);
+    gVsSkyVertices = AllocateFromHeapStart(0x500);
     ring = 0;
-    D_800A24A4 = red;
-    D_800A24A5 = green;
-    D_800A24A6 = blue;
+    gVsSkyRed = red;
+    gVsSkyGreen = green;
+    gVsSkyBlue = blue;
     outer_latitude = pitch + 0xE80;
     step = pitch + 0x280;
     accumulated = step;
@@ -9603,9 +9806,9 @@ void func_800788E0(unsigned char red, unsigned char green, unsigned char blue, i
         column = 0;
         do {
             angle = heading + column * 0x100;
-            D_800A24A0[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
-            D_800A24A0[ring * 16 + column].vy = rsin(latitude);
-            D_800A24A0[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
+            gVsSkyVertices[ring * 16 + column].vx = rsin(angle) * rcos(latitude) >> 12;
+            gVsSkyVertices[ring * 16 + column].vy = rsin(latitude);
+            gVsSkyVertices[ring * 16 + column].vz = rcos(angle) * rcos(latitude) >> 12;
             column++;
         } while (column < 16);
         ring++;
@@ -9617,9 +9820,9 @@ void func_800788E0(unsigned char red, unsigned char green, unsigned char blue, i
         column = 0;
         do {
             angle = heading + column * 0x100;
-            D_800A24A0[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
-            D_800A24A0[ring * 16 + column + 48].vy = rsin(second_latitude);
-            D_800A24A0[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
+            gVsSkyVertices[ring * 16 + column + 48].vx = rsin(angle) * rcos(second_latitude) >> 12;
+            gVsSkyVertices[ring * 16 + column + 48].vy = rsin(second_latitude);
+            gVsSkyVertices[ring * 16 + column + 48].vz = rcos(angle) * rcos(second_latitude) >> 12;
             column++;
         } while (column < 16);
         ring++;
@@ -9628,85 +9831,85 @@ void func_800788E0(unsigned char red, unsigned char green, unsigned char blue, i
 }
 
 // FUNCTION: VS.BIN:0x800796F0
-void func_800796F0(void)
+void VsFreeSkyRings(void)
 {
-    func_8001F378(D_800A24A0);
+    FreeHeapBlock(gVsSkyVertices);
 }
 
 // FUNCTION: VS.BIN:0x80079718
-void func_80079718(int count)
+void VsInitializeRandomPoints(int point_count)
 {
-    int i;
+    int point_index;
 
-    D_800A3244 = count;
-    D_800A3458 = func_8001F1A0(count * sizeof(BpRandomPoint));
-    for (i = 0; i < count; i++) {
-        D_800A3458[i].position.vx = rand() << 1;
-        D_800A3458[i].position.vy = rand() << 1;
-        D_800A3458[i].position.vz = rand() << 1;
-        D_800A3458[i].previous_screen.packed = 0x7FFF7FFF;
+    gVsRandomPointCount = point_count;
+    gVsRandomPoints = AllocateFromHeapStart(point_count * sizeof(BpRandomPoint));
+    for (point_index = 0; point_index < point_count; point_index++) {
+        gVsRandomPoints[point_index].position.vx = rand() << 1;
+        gVsRandomPoints[point_index].position.vy = rand() << 1;
+        gVsRandomPoints[point_index].position.vz = rand() << 1;
+        gVsRandomPoints[point_index].previous_screen.packed = 0x7FFF7FFF;
     }
 }
 
 // FUNCTION: VS.BIN:0x80079C3C
-void func_80079C3C(void)
+void VsFreeRandomPoints(void)
 {
-    func_8001F378(D_800A3458);
+    FreeHeapBlock(gVsRandomPoints);
 }
 
 // FUNCTION: VS.BIN:0x80079C64
-VsEffects *func_80079C64(int count, CVECTOR *color)
+VsEffects *VsAllocateTrail(int trail_length, CVECTOR *color)
 {
     VsEffects *effects;
-    int i;
+    int trail_index;
 
-    effects = func_8001F1A0(count * sizeof(VsEffectEntry) + sizeof(VsEffects));
+    effects = AllocateFromHeapStart(trail_length * sizeof(VsEffectEntry) + sizeof(VsEffects));
     effects->entries = (VsEffectEntry *)(effects + 1);
-    effects->count = count;
+    effects->count = trail_length;
     effects->value_08 = 0;
     effects->value_10 = 0;
     effects->value_0e = 0;
     effects->value_12 = 1;
     if (color == 0) {
-        D_800A34B0.b = 0x7F;
-        D_800A34B0.g = 0x7F;
-        D_800A34B0.r = 0x7F;
+        gVsTrailDefaultColor.b = 0x7F;
+        gVsTrailDefaultColor.g = 0x7F;
+        gVsTrailDefaultColor.r = 0x7F;
     } else {
-        D_800A34B0 = *color;
+        gVsTrailDefaultColor = *color;
     }
-    for (i = 0; i < effects->count; i++) {
-        effects->entries[i].position.vx = effects->entries[i].position.vy =
-            effects->entries[i].position.vz = 0;
-        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
-        effects->entries[i].value_10 = 0;
+    for (trail_index = 0; trail_index < effects->count; trail_index++) {
+        effects->entries[trail_index].position.vx = effects->entries[trail_index].position.vy =
+            effects->entries[trail_index].position.vz = 0;
+        effects->entries[trail_index].value_08 = effects->entries[trail_index].value_0c = 0;
+        effects->entries[trail_index].value_10 = 0;
     }
     return effects;
 }
 
 // FUNCTION: VS.BIN:0x80079D78
-void func_80079D78(VsEffects *state, int x, int y, int z, int active)
+void VsUpdateTrail(VsEffects *trail_state, int x, int y, int z, int active)
 {
-    VsEffects *effects = state;
-    int dx, dz;
+    VsEffects *effects = trail_state;
+    int delta_x, delta_z;
     int previous;
-    int i;
+    int trail_index;
     int strength;
     long length;
 
     if (effects->value_12 == 0 && active != 0) {
-        dx = x;
-        dz = z;
+        delta_x = x;
+        delta_z = z;
     } else {
-        dx = x - effects->value_0e;
-        dz = z - effects->value_10;
+        delta_x = x - effects->value_0e;
+        delta_z = z - effects->value_10;
     }
     previous = effects->value_08;
     effects->value_08 = (previous + 1) % effects->count;
-    for (i = 0; i < effects->count; i++) {
-        if ((effects->value_08 + i) % effects->count == 0) {
-            effects->entries[effects->value_08].position.vx = dx;
+    for (trail_index = 0; trail_index < effects->count; trail_index++) {
+        if ((effects->value_08 + trail_index) % effects->count == 0) {
+            effects->entries[effects->value_08].position.vx = delta_x;
             effects->entries[effects->value_08].position.vy = 0;
-            effects->entries[effects->value_08].position.vz = dz;
+            effects->entries[effects->value_08].position.vz = delta_z;
             switch (active) {
             case 0:
                 effects->entries[effects->value_08].value_08 = 0;
@@ -9714,16 +9917,16 @@ void func_80079D78(VsEffects *state, int x, int y, int z, int active)
                 strength = effects->entries[previous].value_10 >> 1;
                 break;
             case 1:
-                effects->entries[effects->value_08].value_08 = dx;
-                effects->entries[effects->value_08].value_0c = dz;
+                effects->entries[effects->value_08].value_08 = delta_x;
+                effects->entries[effects->value_08].value_0c = delta_z;
                 strength = SquareRoot0(x * x + y * y + z * z);
-                strength += SquareRoot0(dx * dx + dz * dz) * 8;
+                strength += SquareRoot0(delta_x * delta_x + delta_z * delta_z) * 8;
                 break;
             case 2:
-                effects->entries[effects->value_08].value_08 = dx;
-                effects->entries[effects->value_08].value_0c = dz;
+                effects->entries[effects->value_08].value_08 = delta_x;
+                effects->entries[effects->value_08].value_0c = delta_z;
                 length = SquareRoot0(x * x + y * y + z * z);
-                strength = length * 2 + SquareRoot0(dx * dx + dz * dz) * 8;
+                strength = length * 2 + SquareRoot0(delta_x * delta_x + delta_z * delta_z) * 8;
                 break;
             default:
                 strength = 0;
@@ -9738,9 +9941,9 @@ void func_80079D78(VsEffects *state, int x, int y, int z, int active)
             effects->unknown_0c = strength;
             effects->entries[effects->value_08].value_10 = (short)strength;
         } else {
-            effects->entries[i].position.vx -= x + effects->entries[i].value_08 * 8;
-            effects->entries[i].position.vy -= y;
-            effects->entries[i].position.vz -= z + effects->entries[i].value_0c * 8;
+            effects->entries[trail_index].position.vx -= x + effects->entries[trail_index].value_08 * 8;
+            effects->entries[trail_index].position.vy -= y;
+            effects->entries[trail_index].position.vz -= z + effects->entries[trail_index].value_0c * 8;
         }
     }
     effects->value_0e = x;
@@ -9749,38 +9952,38 @@ void func_80079D78(VsEffects *state, int x, int y, int z, int active)
 }
 
 // FUNCTION: VS.BIN:0x8007A728
-void func_8007A728(VsEffects *effects)
+void VsResetTrail(VsEffects *effects)
 {
-    int i;
+    int trail_index;
 
     effects->value_08 = 0;
     effects->unknown_0c = 0;
     effects->value_10 = 0;
     effects->value_0e = 0;
     effects->value_12 = 1;
-    for (i = 0; i < effects->count; i++) {
-        effects->entries[i].position.vx = effects->entries[i].position.vy =
-            effects->entries[i].position.vz = 0;
-        effects->entries[i].value_08 = effects->entries[i].value_0c = 0;
-        effects->entries[i].value_10 = 0;
+    for (trail_index = 0; trail_index < effects->count; trail_index++) {
+        effects->entries[trail_index].position.vx = effects->entries[trail_index].position.vy =
+            effects->entries[trail_index].position.vz = 0;
+        effects->entries[trail_index].value_08 = effects->entries[trail_index].value_0c = 0;
+        effects->entries[trail_index].value_10 = 0;
     }
 }
 
 // FUNCTION: VS.BIN:0x8007A7B0
-void func_8007A7B0(void *effects)
+void VsFreeTrail(void *effects)
 {
-    func_8001F378(effects);
+    FreeHeapBlock(effects);
 }
 
 // FUNCTION: VS.BIN:0x8007A7D0
-PACKET *func_8007A7D0(GsOT_TAG *ot, PACKET *packets, int *counter, int paused)
+PACKET *VsAppendAnimatedBanner(GsOT_TAG *ordering_tag, PACKET *packets, int *counter, int paused)
 {
     POLY_FT4 *packet = (POLY_FT4 *)packets;
     SpriteTexture texture;
     int frame;
 
     do {
-        texture = D_80096AE0;
+        texture = gVsBannerTexture;
         frame = *counter;
 
         if (frame < 0) {
@@ -9788,27 +9991,27 @@ PACKET *func_8007A7D0(GsOT_TAG *ot, PACKET *packets, int *counter, int paused)
         }
     } while (0);
     if (frame < 5) {
-        packet = func_80013654((unsigned long *)ot, packet, 6,
+        packet = AppendShearedSprite((unsigned long *)ordering_tag, packet, 6,
                               (5 - frame) * 223 / 5 - 63, -47, &texture);
     } else if ((frame -= 5) < 11) {
-        packet = func_80013654((unsigned long *)ot, packet, D_80099BF0[frame],
+        packet = AppendShearedSprite((unsigned long *)ordering_tag, packet, gVsBannerSpacing[frame],
                               -63, -47, &texture);
     } else if ((frame -= 11) < 20) {
-        packet = func_80013654((unsigned long *)ot, packet, 0, -63, -47, &texture);
+        packet = AppendShearedSprite((unsigned long *)ordering_tag, packet, 0, -63, -47, &texture);
     } else if ((frame -= 20) < 10) {
-        packet = func_80013654((unsigned long *)ot, packet, 0, -63, -47, &texture);
-        packet = func_8007AA80(ot, packet, (frame - 10) * 768, frame * 1024);
+        packet = AppendShearedSprite((unsigned long *)ordering_tag, packet, 0, -63, -47, &texture);
+        packet = VsAppendSpinningQuad(ordering_tag, packet, (frame - 10) * 768, frame * 1024);
     } else if ((frame -= 10) < 4) {
-        packet = func_8007AC5C(ot, packet, frame);
-        packet = func_8007AA80(ot, packet, 0, (4 - frame) * 1024 + 6144);
+        packet = VsAppendBannerParticles(ordering_tag, packet, frame);
+        packet = VsAppendSpinningQuad(ordering_tag, packet, 0, (4 - frame) * 1024 + 6144);
     } else if ((frame -= 4) < 20) {
-        packet = func_8007AC5C(ot, packet, frame + 4);
-        packet = func_8007AA80(ot, packet, 0, 6144);
+        packet = VsAppendBannerParticles(ordering_tag, packet, frame + 4);
+        packet = VsAppendSpinningQuad(ordering_tag, packet, 0, 6144);
     } else if ((frame -= 20) < 10) {
-        packet = func_8007AC5C(ot, packet, frame + 24);
-        packet = func_8007AA80(ot, packet, -frame * 768, (10 - frame) * 6144 / 10);
+        packet = VsAppendBannerParticles(ordering_tag, packet, frame + 24);
+        packet = VsAppendSpinningQuad(ordering_tag, packet, -frame * 768, (10 - frame) * 6144 / 10);
     } else if (frame < 5) {
-        packet = func_8007AC5C(ot, packet, frame + 24);
+        packet = VsAppendBannerParticles(ordering_tag, packet, frame + 24);
     } else {
         *counter = -1;
     }
@@ -9819,7 +10022,7 @@ PACKET *func_8007A7D0(GsOT_TAG *ot, PACKET *packets, int *counter, int paused)
 }
 
 // FUNCTION: VS.BIN:0x8007AA80
-POLY_FT4 *func_8007AA80(GsOT_TAG *tag, POLY_FT4 *packet, int angle, int scale)
+POLY_FT4 *VsAppendSpinningQuad(GsOT_TAG *ordering_tag, POLY_FT4 *packet, int angle, int scale)
 {
     int sine, cosine;
     int left, top, right, bottom;
@@ -9857,18 +10060,18 @@ POLY_FT4 *func_8007AA80(GsOT_TAG *tag, POLY_FT4 *packet, int angle, int scale)
     packet->y2 = ((left_sin + bottom_cos) >> 12) - 32;
     packet->x3 = (right_cos - bottom_sin) >> 12;
     packet->y3 = ((right_sin + bottom_cos) >> 12) - 32;
-    ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)tag)->address;
-    ((PrimitiveTag *)tag)->address = (unsigned long)packet;
+    ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_tag)->address;
+    ((PrimitiveTag *)ordering_tag)->address = (unsigned long)packet;
     return packet + 1;
 }
 
 // FUNCTION: VS.BIN:0x8007AC5C
-POLY_FT4 *func_8007AC5C(GsOT_TAG *ot, POLY_FT4 *packet, int frame)
+POLY_FT4 *VsAppendBannerParticles(GsOT_TAG *ordering_tag, POLY_FT4 *packet, int frame)
 {
-    PACKET *cursor = (PACKET *)packet;
+    PACKET *packet_cursor = (PACKET *)packet;
     int row, column, offset;
-    int x, u;
-    int y, v;
+    int screen_x, texture_u;
+    int screen_y, texture_v;
     int fall;
     int length, code, color;
     unsigned short clut;
@@ -9878,8 +10081,8 @@ POLY_FT4 *func_8007AC5C(GsOT_TAG *ot, POLY_FT4 *packet, int frame)
     if (frame == 0) {
         for (row = 0; row < 4; row++) {
             for (column = 0; column < 16; column++) {
-                D_800A3500[row][column].vx = rand() % 48 - 24;
-                D_800A3500[row][column].vy = rand() % 48 - 32;
+                gVsBannerParticleOffsets[row][column].vx = rand() % 48 - 24;
+                gVsBannerParticleOffsets[row][column].vy = rand() % 48 - 32;
             }
         }
     }
@@ -9890,196 +10093,196 @@ POLY_FT4 *func_8007AC5C(GsOT_TAG *ot, POLY_FT4 *packet, int frame)
     code = 0x74;
     color = 128;
     do {
-        y = row * 8 - 47;
-        v = y + 47;
+        screen_y = row * 8 - 47;
+        texture_v = screen_y + 47;
         column = 0;
-        u = -128;
+        texture_u = -128;
         offset = row * 64;
-        x = -63;
+        screen_x = -63;
         do {
-            sprite = (SPRT_8 *)cursor;
-            cursor += sizeof(SPRT_8);
+            sprite = (SPRT_8 *)packet_cursor;
+            packet_cursor += sizeof(SPRT_8);
             ((PrimitiveTag *)sprite)->length = length;
             sprite->code = code;
-            sprite->x0 = x;
-            sprite->x0 = x + ((DVECTOR *)((char *)D_800A3500 + offset))->vx * frame;
-            sprite->y0 = y;
-            sprite->y0 = y + (((DVECTOR *)((char *)D_800A3500 + offset))->vy * frame + fall);
-            sprite->u0 = u;
-            u += 8;
-            sprite->sdk_unnamed_2 = v;
+            sprite->x0 = screen_x;
+            sprite->x0 = screen_x + ((DVECTOR *)((char *)gVsBannerParticleOffsets + offset))->vx * frame;
+            sprite->y0 = screen_y;
+            sprite->y0 = screen_y + (((DVECTOR *)((char *)gVsBannerParticleOffsets + offset))->vy * frame + fall);
+            sprite->u0 = texture_u;
+            texture_u += 8;
+            sprite->sdk_unnamed_2 = texture_v;
             sprite->clut = clut;
             sprite->b0 = color;
             sprite->g0 = color;
             sprite->r0 = color;
-            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
-            ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_tag)->address;
+            ((PrimitiveTag *)ordering_tag)->address = (unsigned long)sprite;
             offset += 4;
-            x += 8;
+            screen_x += 8;
         } while (++column < 16);
     } while (++row < 4);
-    page = (DR_TPAGE *)cursor;
-    cursor += sizeof(DR_TPAGE);
+    page = (DR_TPAGE *)packet_cursor;
+    packet_cursor += sizeof(DR_TPAGE);
     ((PrimitiveTag *)page)->length = 1;
     page->code[0] = 0xe1000000 |
         ((GetGraphType() == 1 || GetGraphType() == 2) ? 0x815 : 0x215);
-    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ot)->address;
-    ((PrimitiveTag *)ot)->address = (unsigned long)page;
-    return (POLY_FT4 *)cursor;
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_tag)->address;
+    ((PrimitiveTag *)ordering_tag)->address = (unsigned long)page;
+    return (POLY_FT4 *)packet_cursor;
 }
 
 // FUNCTION: VS.BIN:0x8007AF08
-PACKET *func_8007AF08(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+PACKET *VsAppendAnimatedBackground(GsOT_TAG *ordering_tag, PACKET *packet, int *animation_counter, int paused)
 {
-    BackgroundTextures textures = D_80096AEC;
-    BackgroundTextures other_textures = D_80096B00;
-    int frame = *state;
-    int x;
-    int i;
+    BackgroundTextures textures = gVsBackgroundTextures;
+    BackgroundTextures other_textures = gVsAlternateBackgroundTextures;
+    int frame = *animation_counter;
+    int screen_x;
+    int index;
     SpriteTexture *texture;
 
     if (frame >= 0) {
-        x = -50;
+        screen_x = -50;
         if (frame < 10) {
-            x = (10 - frame) * (10 - frame) * 2 - 50;
+            screen_x = (10 - frame) * (10 - frame) * 2 - 50;
         } else if (frame > 30) {
             if (frame < 40) {
-                x -= (frame - 30) * (frame - 30) * 2;
+                screen_x -= (frame - 30) * (frame - 30) * 2;
             } else {
-                *state = -1;
+                *animation_counter = -1;
             }
         }
         if (frame < 40) {
             int draw_x;
             int offset;
-            i = 0;
+            index = 0;
             offset = 0;
-            draw_x = x;
+            draw_x = screen_x;
             do {
                 texture = (SpriteTexture *)((char *)&textures + offset);
                 packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                           func_80012950)((unsigned long *)tag, (SPRT *)packet,
+                           AppendShadedSprite)((unsigned long *)ordering_tag, (SPRT *)packet,
                            draw_x, -32 - texture->h / 2, texture, 128);
-                packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                packet = (PACKET *)AppendTexturePage((unsigned long *)ordering_tag, (DR_TPAGE *)packet,
                            texture->tpage);
                 offset += 10;
                 draw_x += 52;
-            } while (++i < 2);
+            } while (++index < 2);
         }
-        if (*state >= 0 && paused == 0) {
-            ++*state;
+        if (*animation_counter >= 0 && paused == 0) {
+            ++*animation_counter;
         }
     }
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x8007B120
-PACKET *func_8007B120(GsOT_TAG *tag, PACKET *packet, int score, int *counter, int paused)
+PACKET *VsAppendScorePopup(GsOT_TAG *ordering_tag, PACKET *packet, int score, int *counter, int paused)
 {
-    VsPopupTextures textures = D_80096B14;
-    VsPopupTimings timings = D_80096B5C;
+    VsPopupTextures textures = gVsPopupTextures;
+    VsPopupTimings timings = gVsPopupTimings;
     int frame = *counter;
     int delta;
 
     if (frame < 0) return packet;
     if (frame == 0) {
-        D_80099C0C = score;
-        if (score < 0) D_80099C08 = 6;
-        else if (score == 0) D_80099C08 = 0;
-        else if (score < 600) D_80099C08 = 1;
-        else if (score < 700) D_80099C08 = 2;
-        else if (score < 800) D_80099C08 = 3;
-        else if (score < 900) D_80099C08 = 4;
-        else D_80099C08 = 5;
+        gVsPopupScore = score;
+        if (score < 0) gVsPopupPhase = 6;
+        else if (score == 0) gVsPopupPhase = 0;
+        else if (score < 600) gVsPopupPhase = 1;
+        else if (score < 700) gVsPopupPhase = 2;
+        else if (score < 800) gVsPopupPhase = 3;
+        else if (score < 900) gVsPopupPhase = 4;
+        else gVsPopupPhase = 5;
     }
-    if (frame < timings.entries[D_80099C08].enter) {
-        switch (D_80099C08) {
+    if (frame < timings.entries[gVsPopupPhase].enter) {
+        switch (gVsPopupPhase) {
         case 0:
             if (frame < 5) {
-                packet = func_8007BA84(tag, packet, 0, -40,
-                    &textures.entries[D_80099C08], frame << 11, 0);
+                packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, -40,
+                    &textures.entries[gVsPopupPhase], frame << 11, 0);
             } else {
-                packet = func_8007BA84(tag, packet, 0, -40,
-                    &textures.entries[D_80099C08], ((8 - frame) * 8192) / 3 + 4096, 0);
+                packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, -40,
+                    &textures.entries[gVsPopupPhase], ((8 - frame) * 8192) / 3 + 4096, 0);
             }
             break;
         case 1:
         case 2:
-            delta = timings.entries[D_80099C08].enter - frame;
-            packet = func_8007BE5C(tag, packet, delta * delta, -32, D_80099C0C, -104);
-            delta = timings.entries[D_80099C08].enter - frame - 4;
-            packet = func_8007BA84(tag, packet, 0, -delta * delta - 24,
-                &textures.entries[D_80099C08], (frame << 12) / timings.entries[D_80099C08].enter, 0);
+            delta = timings.entries[gVsPopupPhase].enter - frame;
+            packet = VsAppendClippedRatingDigits(ordering_tag, packet, delta * delta, -32, gVsPopupScore, -104);
+            delta = timings.entries[gVsPopupPhase].enter - frame - 4;
+            packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, -delta * delta - 24,
+                &textures.entries[gVsPopupPhase], (frame << 12) / timings.entries[gVsPopupPhase].enter, 0);
             break;
         case 3:
         case 4:
-            packet = (void *)func_8007C0B0(tag, (void *)packet, D_80099C0C, frame);
-            packet = func_8007BA84(tag, packet, 0, -40, &textures.entries[D_80099C08],
-                (frame << 12) / timings.entries[D_80099C08].enter,
-                (timings.entries[D_80099C08].enter - frame) * 386);
+            packet = (void *)func_8007C0B0(ordering_tag, (void *)packet, gVsPopupScore, frame);
+            packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, -40, &textures.entries[gVsPopupPhase],
+                (frame << 12) / timings.entries[gVsPopupPhase].enter,
+                (timings.entries[gVsPopupPhase].enter - frame) * 386);
             break;
         case 5:
-            packet = (void *)func_8007C448((void *)tag, (void *)packet, D_80099C0C, frame);
-            delta = timings.entries[D_80099C08].enter - frame - 2;
-            packet = func_8007BA84(tag, packet, 0, -delta * delta - 36,
-                &textures.entries[D_80099C08], (timings.entries[D_80099C08].enter - frame) * 368 + 4096, 0);
+            packet = (void *)func_8007C448((void *)ordering_tag, (void *)packet, gVsPopupScore, frame);
+            delta = timings.entries[gVsPopupPhase].enter - frame - 2;
+            packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, -delta * delta - 36,
+                &textures.entries[gVsPopupPhase], (timings.entries[gVsPopupPhase].enter - frame) * 368 + 4096, 0);
             break;
         case 6:
-            delta = timings.entries[D_80099C08].enter - frame;
-            packet = func_8007BE5C(tag, packet, delta * delta, -32, -D_80099C0C, -104);
+            delta = timings.entries[gVsPopupPhase].enter - frame;
+            packet = VsAppendClippedRatingDigits(ordering_tag, packet, delta * delta, -32, -gVsPopupScore, -104);
             {
-                int last = timings.entries[D_80099C08].enter - 1;
+                int last = timings.entries[gVsPopupPhase].enter - 1;
                 delta = frame * frame - last * last;
             }
-            packet = func_8007BA84(tag, packet, 0, delta - 40, &textures.entries[D_80099C08], 4096, 0);
+            packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, delta - 40, &textures.entries[gVsPopupPhase], 4096, 0);
             break;
         }
     } else {
-        frame -= timings.entries[D_80099C08].enter;
-        switch (D_80099C08) {
+        frame -= timings.entries[gVsPopupPhase].enter;
+        switch (gVsPopupPhase) {
         case 1:
         case 2:
         case 3:
         case 4:
         case 5:
-            if (frame < timings.entries[D_80099C08].hold) {
-                packet = func_8007BA84(tag, packet, 0, -40, &textures.entries[D_80099C08], 4096, 0);
-                packet = func_8007BE5C(tag, packet, 0, -32, D_80099C0C, -104);
+            if (frame < timings.entries[gVsPopupPhase].hold) {
+                packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, -40, &textures.entries[gVsPopupPhase], 4096, 0);
+                packet = VsAppendClippedRatingDigits(ordering_tag, packet, 0, -32, gVsPopupScore, -104);
             } else {
-                frame -= timings.entries[D_80099C08].hold;
-                if (frame < timings.entries[D_80099C08].exit) {
+                frame -= timings.entries[gVsPopupPhase].hold;
+                if (frame < timings.entries[gVsPopupPhase].exit) {
                     delta = frame * frame;
-                    packet = func_8007BA84(tag, packet, delta, -40, &textures.entries[D_80099C08], 4096, 0);
-                    packet = func_8007BE5C(tag, packet, -delta, -32, D_80099C0C, -104);
+                    packet = VsAppendScaledRotatedQuad(ordering_tag, packet, delta, -40, &textures.entries[gVsPopupPhase], 4096, 0);
+                    packet = VsAppendClippedRatingDigits(ordering_tag, packet, -delta, -32, gVsPopupScore, -104);
                 } else *counter = -1;
             }
             break;
         case 0:
             if (frame < timings.entries[0].hold) {
-                packet = func_8007BA84(tag, packet, 0, -40, &textures.entries[0], 4096, 0);
+                packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, -40, &textures.entries[0], 4096, 0);
             } else {
                 frame -= timings.entries[0].hold;
                 if (frame < timings.entries[0].exit) {
-                    packet = func_8007BA84(tag, packet, frame * frame, -40, &textures.entries[0], 4096, 0);
+                    packet = VsAppendScaledRotatedQuad(ordering_tag, packet, frame * frame, -40, &textures.entries[0], 4096, 0);
                 } else *counter = -1;
             }
             break;
         case 6:
             if (frame < timings.entries[6].hold) {
                 if (frame < 8) {
-                    packet = func_8007BA84(tag, packet, 0, (frame - 3) * (frame - 3) - 56, &textures.entries[6], 4096, 0);
+                    packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, (frame - 3) * (frame - 3) - 56, &textures.entries[6], 4096, 0);
                 } else {
-                    packet = func_8007BA84(tag, packet, 0, -40, &textures.entries[6], 4096, 0);
+                    packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, -40, &textures.entries[6], 4096, 0);
                 }
-                packet = func_8007BE5C(tag, packet, 0, -32, -D_80099C0C, -104);
+                packet = VsAppendClippedRatingDigits(ordering_tag, packet, 0, -32, -gVsPopupScore, -104);
             } else {
                 frame -= timings.entries[6].hold;
                 if (frame < timings.entries[6].exit) {
-                    packet = func_8007BE5C(tag, packet, -frame * frame, -32, -D_80099C0C, -104);
+                    packet = VsAppendClippedRatingDigits(ordering_tag, packet, -frame * frame, -32, -gVsPopupScore, -104);
                 }
                 if (frame < 30) {
                     delta = frame * frame;
-                    packet = func_8007BA84(tag, packet, 0, delta - 40, &textures.entries[D_80099C08], 4096, 0);
+                    packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, delta - 40, &textures.entries[gVsPopupPhase], 4096, 0);
                 } else *counter = -1;
             }
             break;
@@ -10090,15 +10293,15 @@ PACKET *func_8007B120(GsOT_TAG *tag, PACKET *packet, int score, int *counter, in
 }
 
 // FUNCTION: VS.BIN:0x8007BA84
-PACKET *func_8007BA84(GsOT_TAG *ordering_table, PACKET *packet,
-                       int x, int y, SpriteTexture *texture, int scale, int angle)
+PACKET *VsAppendScaledRotatedQuad(GsOT_TAG *ordering_table, PACKET *packet,
+                       int screen_x, int screen_y, SpriteTexture *texture, int scale, int angle)
 {
     POLY_FT4 *primitive = (POLY_FT4 *)packet;
     int sine, cosine;
     int left, top, right, bottom;
     int width, height;
     int x0, y0, x1, y1, x2, y2, x3, y3;
-    unsigned char u, v;
+    unsigned char texture_u, texture_v;
     int cos_left, sin_top, sin_left, cos_top;
     int cos_right, sin_right, sin_bottom, cos_bottom;
 
@@ -10116,20 +10319,20 @@ PACKET *func_8007BA84(GsOT_TAG *ordering_table, PACKET *packet,
         sin_top = sine * top;
         sin_left = sine * left;
         cos_top = cosine * top;
-        x0 = (((cos_left - sin_top) >> 12) * scale >> 12) + x;
-        y0 = (((sin_left + cos_top) >> 12) * scale >> 12) + y;
+        x0 = (((cos_left - sin_top) >> 12) * scale >> 12) + screen_x;
+        y0 = (((sin_left + cos_top) >> 12) * scale >> 12) + screen_y;
         right = (width + 1) / 2;
         cos_right = cosine * right;
         sin_right = sine * right;
-        x1 = (((cos_right - sin_top) >> 12) * scale >> 12) + x;
-        y1 = (((sin_right + cos_top) >> 12) * scale >> 12) + y;
+        x1 = (((cos_right - sin_top) >> 12) * scale >> 12) + screen_x;
+        y1 = (((sin_right + cos_top) >> 12) * scale >> 12) + screen_y;
         bottom = (height + 1) / 2;
         sin_bottom = sine * bottom;
         cos_bottom = cosine * bottom;
-        x2 = (((cos_left - sin_bottom) >> 12) * scale >> 12) + x;
-        y2 = (((sin_left + cos_bottom) >> 12) * scale >> 12) + y;
-        x3 = (((cos_right - sin_bottom) >> 12) * scale >> 12) + x;
-        y3 = (((sin_right + cos_bottom) >> 12) * scale >> 12) + y;
+        x2 = (((cos_left - sin_bottom) >> 12) * scale >> 12) + screen_x;
+        y2 = (((sin_left + cos_bottom) >> 12) * scale >> 12) + screen_y;
+        x3 = (((cos_right - sin_bottom) >> 12) * scale >> 12) + screen_x;
+        y3 = (((sin_right + cos_bottom) >> 12) * scale >> 12) + screen_y;
         primitive->x0 = x0;
         primitive->y0 = y0;
         primitive->x1 = x1;
@@ -10139,17 +10342,17 @@ PACKET *func_8007BA84(GsOT_TAG *ordering_table, PACKET *packet,
         primitive->x3 = x3;
         primitive->y3 = y3;
     } else {
-        primitive->x0 = primitive->x2 = ((-texture->w / 2) * scale >> 12) + x;
-        primitive->x1 = primitive->x3 = (((texture->w + 1) / 2) * scale >> 12) + x;
-        primitive->y0 = primitive->y1 = ((-texture->h / 2) * scale >> 12) + y;
-        primitive->y2 = primitive->y3 = (((texture->h + 1) / 2) * scale >> 12) + y;
+        primitive->x0 = primitive->x2 = ((-texture->w / 2) * scale >> 12) + screen_x;
+        primitive->x1 = primitive->x3 = (((texture->w + 1) / 2) * scale >> 12) + screen_x;
+        primitive->y0 = primitive->y1 = ((-texture->h / 2) * scale >> 12) + screen_y;
+        primitive->y2 = primitive->y3 = (((texture->h + 1) / 2) * scale >> 12) + screen_y;
     }
-    u = texture->u;
-    primitive->u0 = primitive->u2 = u;
-    primitive->u1 = primitive->u3 = u + (unsigned char)texture->w;
-    v = texture->v;
-    primitive->v0 = primitive->v1 = v;
-    primitive->v2 = primitive->v3 = v + (unsigned char)texture->h;
+    texture_u = texture->u;
+    primitive->u0 = primitive->u2 = texture_u;
+    primitive->u1 = primitive->u3 = texture_u + (unsigned char)texture->w;
+    texture_v = texture->v;
+    primitive->v0 = primitive->v1 = texture_v;
+    primitive->v2 = primitive->v3 = texture_v + (unsigned char)texture->h;
     if (scale > 0x1000) {
         primitive->u1--;
         primitive->u3--;
@@ -10165,40 +10368,40 @@ PACKET *func_8007BA84(GsOT_TAG *ordering_table, PACKET *packet,
 }
 
 // FUNCTION: VS.BIN:0x8007BE5C
-PACKET *func_8007BE5C(GsOT_TAG *tag, PACKET *packet,
-                       int x, int y, int value, int left)
+PACKET *VsAppendClippedRatingDigits(GsOT_TAG *ordering_tag, PACKET *packet,
+                       int screen_x, int screen_y, int number, int left)
 {
     int position;
     int quotient;
     SPRT *sprite;
     DR_TPAGE *page;
 
-    if (x >= left) {
-        for (position = 0; x - position >= left;) {
+    if (screen_x >= left) {
+        for (position = 0; screen_x - position >= left;) {
             sprite = (SPRT *)packet;
             packet = (PACKET *)packet + sizeof(SPRT);
             ((PrimitiveTag *)sprite)->length = 4;
             sprite->code = 0x64;
-            quotient = value / 10;
-            sprite->x0 = x - position;
+            quotient = number / 10;
+            sprite->x0 = screen_x - position;
             position += 12;
             sprite->w = 12;
             sprite->h = 16;
             sprite->v0 = 0xb0;
             sprite->clut = 0x7332;
-            sprite->y0 = y;
+            sprite->y0 = screen_y;
             sprite->b0 = 128;
             sprite->g0 = 128;
             sprite->r0 = 128;
-            sprite->u0 = (value - quotient * 10) * 12 + 128;
-            value = quotient;
-            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
-            ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
-            if (value <= 0) break;
+            sprite->u0 = (number - quotient * 10) * 12 + 128;
+            number = quotient;
+            ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_tag)->address;
+            ((PrimitiveTag *)ordering_tag)->address = (unsigned long)sprite;
+            if (number <= 0) break;
         }
     }
-    x += 12;
-    if (x >= left) {
+    screen_x += 12;
+    if (screen_x >= left) {
         sprite = (SPRT *)packet;
         packet = (PACKET *)packet + sizeof(SPRT);
         ((PrimitiveTag *)sprite)->length = 4;
@@ -10208,139 +10411,139 @@ PACKET *func_8007BE5C(GsOT_TAG *tag, PACKET *packet,
         sprite->u0 = 0x90;
         sprite->v0 = 0x2c;
         sprite->clut = 0x7332;
-        sprite->x0 = x;
-        sprite->y0 = y;
+        sprite->x0 = screen_x;
+        sprite->y0 = screen_y;
         sprite->b0 = 128;
         sprite->g0 = 128;
         sprite->r0 = 128;
-        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
-        ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_tag)->address;
+        ((PrimitiveTag *)ordering_tag)->address = (unsigned long)sprite;
         page = (DR_TPAGE *)packet;
         packet = (PACKET *)packet + sizeof(DR_TPAGE);
         ((PrimitiveTag *)page)->length = 1;
         page->code[0] = 0xe1000000 |
             ((GetGraphType() == 1 || GetGraphType() == 2) ? 0x816 : 0x216);
-        ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
-        ((PrimitiveTag *)tag)->address = (unsigned long)page;
+        ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_tag)->address;
+        ((PrimitiveTag *)ordering_tag)->address = (unsigned long)page;
     }
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x8007C87C
-PACKET *func_8007C87C(GsOT_TAG *tag, PACKET *packet, int value, int *counter, int paused)
+PACKET *VsAppendAnimatedMessage(GsOT_TAG *ordering_tag, PACKET *packet, int message_id, int *counter, int paused)
 {
-    VsResultTextures textures = D_80096BA4;
-    VsResultVariants variants = D_80096BE0;
-    VsResultBounce bounce = D_80096C00;
+    VsResultTextures textures = gVsResultMessageTextures;
+    VsResultVariants variants = gVsResultVariants;
+    VsResultBounce bounce = gVsResultBounce;
     int frame = *counter;
     int group;
     int kind;
     int alternate;
     int delta;
-    int y;
+    int screen_y;
     int lift;
 
     if (frame < 0) return packet;
     if (frame == 0) {
-        D_800A24A8 = 3;
-        D_800A24AC = bounce.heights[3];
+        gVsMessageBounceIndex = 3;
+        gVsMessageBounceTimer = bounce.heights[3];
     }
-    kind = value % 4;
-    group = value / 4;
+    kind = message_id % 4;
+    group = message_id / 4;
     alternate = group == 1;
     if (frame == 0 && group == 2) {
         frame = 36;
         *counter = frame;
     }
     if (frame < 5) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 6,
                     (5 - frame) * 223 / 5 - 63, -47, &textures.entries[alternate]);
     } else if ((frame -= 5) < 11) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, D_80099BF0[frame],
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, gVsBannerSpacing[frame],
                     -63, -47, &textures.entries[alternate]);
     } else if ((frame -= 11) < 20) {
-        packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+        packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0,
                     -63, -47, &textures.entries[alternate]);
     } else {
         frame -= 20;
         switch (kind) {
         case 0:
             if (frame < 5) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 6,
                     -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
             } else *counter = -1;
             break;
         case 1:
             if (frame < 17) {
                 if (frame < 5 && group != 2) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 6,
                         -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
                 }
                 delta = 12 - frame;
                 lift = -delta * delta * 3;
                 if (lift < 0) lift += 3;
-                y = lift >> 2;
-                if (value != 13) {
-                    packet = func_8007BA84(tag, packet, 0, y - 5,
+                screen_y = lift >> 2;
+                if (message_id != 13) {
+                    packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, screen_y - 5,
                         &textures.entries[2], frame * 4096 / 17, 0);
                 } else {
-                    packet = func_8007BA84(tag, packet, 0, y - 5,
-                        &variants.entries[D_800A3600], frame * 4096 / 17, 0);
+                    packet = VsAppendScaledRotatedQuad(ordering_tag, packet, 0, screen_y - 5,
+                        &variants.entries[gVsMessageVariant], frame * 4096 / 17, 0);
                 }
             } else if ((frame -= 17) < 193) {
-                if (value != 13) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                if (message_id != 13) {
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0,
                         -63, -44, &textures.entries[2]);
                 } else {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
-                        -variants.entries[D_800A3600].w / 2, -44, &variants.entries[D_800A3600]);
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0,
+                        -variants.entries[gVsMessageVariant].w / 2, -44, &variants.entries[gVsMessageVariant]);
                 }
             } else *counter = -1;
             break;
         case 2:
             if (frame < 11) {
                 delta = frame * frame - 100;
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0,
                     -63, frame * frame - 144, &textures.entries[3]);
                 if (group != 2) {
-                    packet = func_8007D1BC(tag, packet, -32, &textures.entries[alternate],
+                    packet = VsAppendStretchedQuad(ordering_tag, packet, -32, &textures.entries[alternate],
                         delta < -31 ? -31 : delta);
                 }
             } else if ((frame -= 11) < 34) {
-                int elapsed = frame - D_800A24AC + 1;
-                delta = elapsed * elapsed - bounce.heights[D_800A24A8] * bounce.heights[D_800A24A8];
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                int elapsed = frame - gVsMessageBounceTimer + 1;
+                delta = elapsed * elapsed - bounce.heights[gVsMessageBounceIndex] * bounce.heights[gVsMessageBounceIndex];
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0,
                     -63, delta - 44, &textures.entries[3]);
                 if (group < 2) {
-                    packet = func_8007D1BC(tag, packet, -32, &textures.entries[alternate],
+                    packet = VsAppendStretchedQuad(ordering_tag, packet, -32, &textures.entries[alternate],
                         delta < -31 ? -31 : delta);
                 }
                 if (delta >= 0) {
-                    --D_800A24A8;
-                    D_800A24AC = bounce.heights[D_800A24A8] + frame;
+                    --gVsMessageBounceIndex;
+                    gVsMessageBounceTimer = bounce.heights[gVsMessageBounceIndex] + frame;
                 }
             } else if ((frame -= 34) < 165) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0,
                     -63, -44, &textures.entries[3]);
             } else *counter = -1;
             break;
         case 3:
             if (frame < 5) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 6,
                     (5 - frame) * 223 / 5 - 63, -44, &textures.entries[4]);
                 if (group != 2) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 6,
                         -frame * 223 / 5 - 63, -47, &textures.entries[alternate]);
                 }
             } else if ((frame -= 5) < 11) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, D_80099BF0[frame],
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, gVsBannerSpacing[frame],
                     -63, -44, &textures.entries[4]);
                 if (group != 2) {
-                    packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 6,
+                    packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 6,
                         -(frame + 5) * 223 / 5 - 63, -47, &textures.entries[alternate]);
                 }
             } else if ((frame -= 11) < 194) {
-                packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet, 0,
+                packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet, 0,
                     -63, -44, &textures.entries[4]);
             } else *counter = -1;
             break;
@@ -10354,56 +10557,56 @@ PACKET *func_8007C87C(GsOT_TAG *tag, PACKET *packet, int value, int *counter, in
 }
 
 // FUNCTION: VS.BIN:0x8007D1BC
-PACKET *func_8007D1BC(GsOT_TAG *tag, PACKET *packet, int y,
+PACKET *VsAppendStretchedQuad(GsOT_TAG *ordering_tag, PACKET *packet, int screen_y,
                         SpriteTexture *texture, int height)
 {
     POLY_FT4 *polygon = (POLY_FT4 *)packet;
-    unsigned char u, v;
+    unsigned char texture_u, texture_v;
     int bottom;
 
     ((PrimitiveTag *)polygon)->length = 9;
     polygon->code = 0x2C;
     polygon->x0 = polygon->x2 = -texture->w / 2;
     polygon->x1 = polygon->x3 = (texture->w + 1) / 2;
-    bottom = (texture->h + 1) / 2 + y;
+    bottom = (texture->h + 1) / 2 + screen_y;
     polygon->y2 = polygon->y3 = bottom;
     polygon->y0 = polygon->y1 = bottom + height;
-    u = texture->u;
-    polygon->u0 = polygon->u2 = u;
-    u += (unsigned char)texture->w;
-    polygon->u1 = polygon->u3 = u;
-    v = texture->v;
-    polygon->v0 = polygon->v1 = v;
-    v += (unsigned char)texture->h;
-    polygon->v2 = polygon->v3 = v;
+    texture_u = texture->u;
+    polygon->u0 = polygon->u2 = texture_u;
+    texture_u += (unsigned char)texture->w;
+    polygon->u1 = polygon->u3 = texture_u;
+    texture_v = texture->v;
+    polygon->v0 = polygon->v1 = texture_v;
+    texture_v += (unsigned char)texture->h;
+    polygon->v2 = polygon->v3 = texture_v;
     polygon->clut = texture->clut;
     polygon->tpage = texture->tpage;
     polygon->r0 = polygon->g0 = polygon->b0 = 0x80;
-    ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)tag)->address;
-    ((PrimitiveTag *)tag)->address = (unsigned long)polygon;
+    ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)ordering_tag)->address;
+    ((PrimitiveTag *)ordering_tag)->address = (unsigned long)polygon;
     return (PACKET *)(polygon + 1);
 }
 
 // FUNCTION: VS.BIN:0x8007D2E0
-PACKET *func_8007D2E0(GsOT_TAG *tag, PACKET *packet, int flags,
+PACKET *VsAppendFlagBanner(GsOT_TAG *ordering_tag, PACKET *packet, int flags,
                         int *counter, int paused, int extra)
 {
-    SpriteTexture texture = D_80096C08;
+    SpriteTexture texture = gVsFlagBannerTexture;
     int frame = *counter;
 
     if (frame < 0) return packet;
     if (flags & 1) {
         if (frame < 5) {
-            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+            packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         6, (5 - frame) * 223 / 5 - 63, -64, &texture);
         } else if ((frame -= 5) < 11) {
-            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
-                        D_80099BF0[frame], -63, -64, &texture);
+            packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
+                        gVsBannerSpacing[frame], -63, -64, &texture);
         } else if ((frame -= 11) < 20) {
-            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+            packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         0, -63, -64, &texture);
         } else if ((frame -= 20) < 5) {
-            packet = (PACKET *)func_80013654((unsigned long *)tag, (POLY_FT4 *)packet,
+            packet = (PACKET *)AppendShearedSprite((unsigned long *)ordering_tag, (POLY_FT4 *)packet,
                         6, -frame * 223 / 5 - 63, -64, &texture);
         } else {
             *counter = -1;
@@ -10413,27 +10616,27 @@ PACKET *func_8007D2E0(GsOT_TAG *tag, PACKET *packet, int flags,
     }
     if (flags & 2) {
         if (*counter < 0) return packet;
-        packet = func_8007D4CC(tag, packet, 0, -76, extra);
+        packet = VsAppendBannerNumber(ordering_tag, packet, 0, -76, extra);
     }
     if (*counter >= 0 && paused == 0) ++*counter;
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x8007D4CC
-PACKET *func_8007D4CC(GsOT_TAG *tag, PACKET *buffer,
-                        int x, int y, int value)
+PACKET *VsAppendBannerNumber(GsOT_TAG *ordering_tag, PACKET *buffer,
+                        int screen_x, int screen_y, int number)
 {
     PACKET *packet = (PACKET *)buffer;
     unsigned char suffix[4];
     int state = 0;
     int sign;
     unsigned char red, blue;
-    int i, glyph;
+    int suffix_index, glyph;
     SPRT *sprite;
     DR_TPAGE *page;
 
-    __builtin_memcpy(suffix, D_80096C14, 4);
-    if (value >= 0) {
+    __builtin_memcpy(suffix, gVsBannerSuffix, 4);
+    if (number >= 0) {
         sign = 11;
         red = 128;
         blue = 64;
@@ -10441,21 +10644,21 @@ PACKET *func_8007D4CC(GsOT_TAG *tag, PACKET *buffer,
         sign = 63;
         red = 64;
         blue = 128;
-        value = -value;
+        number = -number;
     }
-    x += 32;
-    for (i = 0; state < 2; i++) {
+    screen_x += 32;
+    for (suffix_index = 0; state < 2; suffix_index++) {
         if (state == 1) {
             glyph = (unsigned char)sign;
             state = 2;
-        } else if (i < 3) {
-            glyph = suffix[i] - 32;
-        } else if (i == 6) {
+        } else if (suffix_index < 3) {
+            glyph = suffix[suffix_index] - 32;
+        } else if (suffix_index == 6) {
             glyph = 14;
         } else {
-            glyph = value % 10 + 16;
-            value /= 10;
-            if (i > 6 && value == 0) state = 1;
+            glyph = number % 10 + 16;
+            number /= 10;
+            if (suffix_index > 6 && number == 0) state = 1;
         }
         sprite = (SPRT *)packet;
         packet += sizeof(SPRT);
@@ -10463,123 +10666,123 @@ PACKET *func_8007D4CC(GsOT_TAG *tag, PACKET *buffer,
         sprite->code = 0x64;
         sprite->w = 8;
         sprite->h = 12;
-        sprite->x0 = x;
-        sprite->y0 = y;
+        sprite->x0 = screen_x;
+        sprite->y0 = screen_y;
         sprite->u0 = (glyph % 16) * 8;
-        x -= 8;
+        screen_x -= 8;
         sprite->v0 = (glyph / 16) * 12;
         sprite->g0 = 64;
         sprite->r0 = red;
         sprite->b0 = blue;
         sprite->clut = 0x733e;
-        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
-        ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+        ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_tag)->address;
+        ((PrimitiveTag *)ordering_tag)->address = (unsigned long)sprite;
     }
     page = (DR_TPAGE *)packet;
     packet += sizeof(DR_TPAGE);
     ((PrimitiveTag *)page)->length = 1;
     page->code[0] = 0xe1000000 |
         ((GetGraphType() == 1 || GetGraphType() == 2) ? 0x15 : 0x15);
-    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)tag)->address;
-    ((PrimitiveTag *)tag)->address = (unsigned long)page;
+    ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ordering_tag)->address;
+    ((PrimitiveTag *)ordering_tag)->address = (unsigned long)page;
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x8007D840
-int func_8007D840(int value, int divisor)
+int VsScaleCourseFiveProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 62) {
-        result = value;
-    } else if (value < 72) {
-        result = (value - 61) * 12 / 10 + 61;
+    if (course_node < 62) {
+        scaled_progress = course_node;
+    } else if (course_node < 72) {
+        scaled_progress = (course_node - 61) * 12 / 10 + 61;
     } else {
-        result = value - 10;
+        scaled_progress = course_node - 10;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: VS.BIN:0x8007D8CC
-int func_8007D8CC(int value, int divisor)
+int VsScaleCourseSixProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 75) {
-        result = value;
-    } else if (value < 87) {
-        result = (value - 74) * 12 / 10 + 74;
-    } else if (value < 97) {
-        result = value - 12;
+    if (course_node < 75) {
+        scaled_progress = course_node;
+    } else if (course_node < 87) {
+        scaled_progress = (course_node - 74) * 12 / 10 + 74;
+    } else if (course_node < 97) {
+        scaled_progress = course_node - 12;
     } else {
-        result = value - 10;
+        scaled_progress = course_node - 10;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: VS.BIN:0x8007D964
-int func_8007D964(int value, int divisor)
+int VsScaleCourseEightProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 83) {
-        result = value;
-    } else if (value < 129) {
-        result = (value - 82) * 59 / 46 + 82;
+    if (course_node < 83) {
+        scaled_progress = course_node;
+    } else if (course_node < 129) {
+        scaled_progress = (course_node - 82) * 59 / 46 + 82;
     } else {
-        result = value - 46;
+        scaled_progress = course_node - 46;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: VS.BIN:0x8007D9F8
-int func_8007D9F8(int value, int divisor)
+int VsScaleCourseNineProgress(int course_node, int divisor)
 {
-    int result;
+    int scaled_progress;
 
-    if (value < 4) {
-        result = value;
-    } else if (value < 24) {
-        result = (value - 3) * 21 / 20 + 3;
-    } else if (value < 45) {
-        result = value - 20;
-    } else if (value < 58) {
-        result = value - 20;
-    } else if (value < 64) {
-        result = value - 20;
-    } else if (value < 99) {
-        result = value - 20;
-    } else if (value < 105) {
-        result = value - 61;
-    } else if (value < 131) {
-        result = (value - 104) * 31 / 26 + 43;
-    } else if (value < 134) {
-        result = (value - 130) * 4 / 3 + 74;
-    } else if (value < 137) {
-        result = value * 2 - 223;
-    } else if (value < 142) {
-        result = (value - 136) * 6 / 5 + 43;
-    } else if (value < 165) {
-        result = (value - 141) * 25 / 21 + 49;
+    if (course_node < 4) {
+        scaled_progress = course_node;
+    } else if (course_node < 24) {
+        scaled_progress = (course_node - 3) * 21 / 20 + 3;
+    } else if (course_node < 45) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 58) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 64) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 99) {
+        scaled_progress = course_node - 20;
+    } else if (course_node < 105) {
+        scaled_progress = course_node - 61;
+    } else if (course_node < 131) {
+        scaled_progress = (course_node - 104) * 31 / 26 + 43;
+    } else if (course_node < 134) {
+        scaled_progress = (course_node - 130) * 4 / 3 + 74;
+    } else if (course_node < 137) {
+        scaled_progress = course_node * 2 - 223;
+    } else if (course_node < 142) {
+        scaled_progress = (course_node - 136) * 6 / 5 + 43;
+    } else if (course_node < 165) {
+        scaled_progress = (course_node - 141) * 25 / 21 + 49;
     } else {
-        result = value - 86;
+        scaled_progress = course_node - 86;
     }
-    return result * 255 / divisor;
+    return scaled_progress * 255 / divisor;
 }
 
 // FUNCTION: VS.BIN:0x8007DBA8
-void func_8007DBA8(int unused, int mode)
+void VsConfigureNoiseVoices(int unused_argument, int noise_mode)
 {
     SpuVoiceAttr voice;
 
-    if (mode != 2) {
+    if (noise_mode != 2) {
         voice.mask = 0xFF9F;
         voice.voice = 0x200000;
         voice.volume.left = 0;
         voice.volume.right = 0;
         voice.volmode.left = 0;
         voice.volmode.right = 0;
-        voice.pitch = D_80096C18[mode];
+        voice.pitch = gVsNoisePitches[noise_mode];
         voice.a_mode = 1;
         voice.s_mode = 1;
         voice.r_mode = 3;
@@ -10588,8 +10791,8 @@ void func_8007DBA8(int unused, int mode)
         voice.sr = 0;
         voice.rr = 0;
         voice.sl = 0xF;
-        voice.addr = sound_transfer_banks[0].transfer_start +
-            sound_transfer_banks[0].offsets[D_80096C2C[mode]];
+        voice.addr = gSoundTransferBanks[0].transfer_start +
+            gSoundTransferBanks[0].offsets[gVsNoiseSampleIndices[noise_mode]];
         SpuSetKeyOnWithAttr(&voice);
     }
 
@@ -10597,150 +10800,150 @@ void func_8007DBA8(int unused, int mode)
     voice.voice = 0x400000;
     SpuSetVoiceAttr(&voice);
     SpuSetNoiseVoice(1, 0x400000);
-    D_800A24BC = 50;
-    SpuSetNoiseClock(D_800A24BC);
-    D_800A24C0 = 0;
+    gVsNoiseClock = 50;
+    SpuSetNoiseClock(gVsNoiseClock);
+    gVsSmoothedVolume = 0;
     SpuSetKey(1, 0x400000);
-    D_800A24B0 = 0x5CE;
-    D_800A24B4 = 0;
-    D_800A24B8 = mode;
+    gVsNoisePitch = 0x5CE;
+    gVsSmoothedSoundLevel = 0;
+    gVsNoiseMode = noise_mode;
 }
 
 // FUNCTION: VS.BIN:0x8007DCD4
-void func_8007DCD4(int value)
+void VsStopNoiseVoices(int unused_value)
 {
     SpuSetKey(0, 0x600000);
 }
 
 // FUNCTION: VS.BIN:0x8007E234
-void func_8007E234(int sample, int fadeInDuration, short volume)
+void VsStartSampleFade(int sample, int fade_in_duration, short volume)
 {
-    D_80099C60 = fadeInDuration;
-    D_80099C64 = -1;
-    D_80099C68 = volume;
-    D_800A24C8 = 0;
-    func_80015C8C(0x5CE, 0x100000, sample, 0);
+    gVsFadeInDuration = fade_in_duration;
+    gVsFadeOutDuration = -1;
+    gVsFadeTargetVolume = volume;
+    gVsFadeElapsed = 0;
+    PlayPitchedSample(0x5CE, 0x100000, sample, 0);
 }
 
 // FUNCTION: VS.BIN:0x8007E288
-int func_8007E288(int fadeOutDuration, int singleStep)
+int VsUpdateSampleFade(int fade_out_duration, int single_step)
 {
     int volume;
 
-    if (fadeOutDuration > 0) {
-        D_80099C64 = fadeOutDuration;
-        D_80099C60 = -1;
-        D_800A24C8 = 0;
+    if (fade_out_duration > 0) {
+        gVsFadeOutDuration = fade_out_duration;
+        gVsFadeInDuration = -1;
+        gVsFadeElapsed = 0;
     }
 
-    if ((D_80099C60 > 0 && D_800A24C8 < D_80099C60) ||
-        (D_80099C64 > 0 && D_800A24C8 < D_80099C64)) {
-        D_800A24C8++;
+    if ((gVsFadeInDuration > 0 && gVsFadeElapsed < gVsFadeInDuration) ||
+        (gVsFadeOutDuration > 0 && gVsFadeElapsed < gVsFadeOutDuration)) {
+        gVsFadeElapsed++;
     } else {
-        D_800A24C8 = 0;
+        gVsFadeElapsed = 0;
     }
 
-    if (D_80099C60 > 0) {
-        if (D_800A24C8 < D_80099C60) {
-            if (!singleStep) {
-                D_800A24C8++;
+    if (gVsFadeInDuration > 0) {
+        if (gVsFadeElapsed < gVsFadeInDuration) {
+            if (!single_step) {
+                gVsFadeElapsed++;
             }
-            volume = D_80099C68 * D_800A24C8 / D_80099C60;
+            volume = gVsFadeTargetVolume * gVsFadeElapsed / gVsFadeInDuration;
         } else {
-            volume = D_80099C68;
-            D_80099C60 = -1;
+            volume = gVsFadeTargetVolume;
+            gVsFadeInDuration = -1;
         }
-    } else if (fadeOutDuration > 0) {
-        if (D_800A24C8 < D_80099C64) {
-            if (!singleStep) {
-                D_800A24C8++;
+    } else if (fade_out_duration > 0) {
+        if (gVsFadeElapsed < gVsFadeOutDuration) {
+            if (!single_step) {
+                gVsFadeElapsed++;
             }
-            volume = D_80099C68 * (D_80099C64 - D_800A24C8) / D_80099C64;
+            volume = gVsFadeTargetVolume * (gVsFadeOutDuration - gVsFadeElapsed) / gVsFadeOutDuration;
         } else {
-            D_80099C64 = -1;
+            gVsFadeOutDuration = -1;
             volume = 0;
         }
     } else {
-        volume = D_80099C68;
+        volume = gVsFadeTargetVolume;
     }
 
-    func_80015D84(0x100000, volume);
+    SetVoiceVolume(0x100000, volume);
     return volume;
 }
 
 // FUNCTION: VS.BIN:0x8007E478
-void func_8007E478(void)
+void VsStopFadingSample(void)
 {
-    D_80099C60 = -1;
-    D_80099C64 = -1;
-    D_80099C68 = 0;
-    D_800A24C8 = 0;
+    gVsFadeInDuration = -1;
+    gVsFadeOutDuration = -1;
+    gVsFadeTargetVolume = 0;
+    gVsFadeElapsed = 0;
     SpuSetKey(0, 0x100000);
 }
 
 // FUNCTION: VS.BIN:0x8007E4C0
-void func_8007E4C0(unsigned int mapping)
+void VsSelectPathLayout(unsigned int mapping)
 {
     if (mapping > 4) {
         mapping = 0;
     }
-    D_8009D628 = 0x1000;
-    D_8009D62A = 0x4000;
-    D_8009D62C = 0x8000;
-    D_8009D62E = 0x2000;
-    D_8009D638 = 0x200;
-    D_8009D63A = 0x400;
-    D_8009D63C = 0x100;
-    D_8009D642 = 4;
-    D_8009D644 = 1;
-    D_8009D646 = 0x800;
-    D_8009D636 = D_80099C6C[mapping][0];
-    D_8009D632 = D_80099C6C[mapping][1];
-    D_8009D630 = D_80099C6C[mapping][2];
-    D_8009D634 = D_80099C6C[mapping][3];
-    D_8009D63E = D_80099C6C[mapping][4];
-    D_8009D640 = D_80099C6C[mapping][5];
+    gVsUpMask = 0x1000;
+    gVsDownMask = 0x4000;
+    gVsLeftMask = 0x8000;
+    gVsRightMask = 0x2000;
+    gVsBit9Mask = 0x200;
+    gVsBit10Mask = 0x400;
+    gVsSelectMask = 0x100;
+    gVsL1Mask = 4;
+    gVsL2Mask = 1;
+    gVsStartMask = 0x800;
+    gVsCircleMask = gVsPathLayouts[mapping][0];
+    gVsCrossMask = gVsPathLayouts[mapping][1];
+    gVsTriangleMask = gVsPathLayouts[mapping][2];
+    gVsSquareMask = gVsPathLayouts[mapping][3];
+    gVsR1Mask = gVsPathLayouts[mapping][4];
+    gVsR2Mask = gVsPathLayouts[mapping][5];
 }
 
 // FUNCTION: VS.BIN:0x8007E5D0
-void func_8007E5D0(BpPathRow *rows)
+void VsInitializePathRows(BpPathRow *rows)
 {
-    short i;
+    short path_index;
 
-    for (i = 0; i < 8; i++) {
-        D_800A24D4[i] = 0;
-        D_800A24F4[i] = 0;
+    for (path_index = 0; path_index < 8; path_index++) {
+        gVsPreviousPathX[path_index] = 0;
+        gVsPreviousPathZ[path_index] = 0;
     }
-    D_800A24D0 = rows;
+    gVsPathRows = rows;
 }
 
 // FUNCTION: VS.BIN:0x8007EC94
-int func_8007EC94(short side, short first, short second, VECTOR *position, short reverse)
+int VsGetPathPosition(short side, short start_row, short end_row, VECTOR *position, short reverse)
 {
-    int result;
+    int path_heading;
 
     if (reverse) {
-        position->vx = -D_800A24D0[first].x[side];
+        position->vx = -gVsPathRows[start_row].x[side];
     } else {
-        position->vx = D_800A24D0[first].x[side];
+        position->vx = gVsPathRows[start_row].x[side];
     }
-    position->vz = D_800A24D0[first].z[side];
+    position->vz = gVsPathRows[start_row].z[side];
     if (reverse) {
-        result = func_8007EDE0(-D_800A24D0[first].x[side],
-                                  D_800A24D0[first].z[side],
-                                  -D_800A24D0[second].x[side],
-                                  D_800A24D0[second].z[side]);
+        path_heading = VsCalculateHeading(-gVsPathRows[start_row].x[side],
+                                  gVsPathRows[start_row].z[side],
+                                  -gVsPathRows[end_row].x[side],
+                                  gVsPathRows[end_row].z[side]);
     } else {
-        result = func_8007EDE0(D_800A24D0[first].x[side],
-                                  D_800A24D0[first].z[side],
-                                  D_800A24D0[second].x[side],
-                                  D_800A24D0[second].z[side]);
+        path_heading = VsCalculateHeading(gVsPathRows[start_row].x[side],
+                                  gVsPathRows[start_row].z[side],
+                                  gVsPathRows[end_row].x[side],
+                                  gVsPathRows[end_row].z[side]);
     }
-    return (short)result;
+    return (short)path_heading;
 }
 
 // FUNCTION: VS.BIN:0x8007EDE0
-int func_8007EDE0(int x1, int z1, int x2, int z2)
+int VsCalculateHeading(int x1, int z1, int x2, int z2)
 {
     short angle;
 
@@ -10759,886 +10962,886 @@ int func_8007EDE0(int x1, int z1, int x2, int z2)
 }
 
 // FUNCTION: VS.BIN:0x8007EE34
-PACKET *func_8007EE34(GsOT *ot, int index, PACKET *packets, int shift)
+PACKET *VsDrawCourseQuad(GsOT *ordering_table, int unused_index, PACKET *packets, int depth_shift)
 {
     RECT window;
     CVECTOR colors[4];
-    long p, flag;
-    short i, j;
+    long depth_cue, gte_flags;
+    short quad_index, vertex_index;
     int depth = 0;
-    int buffer;
-    DR_TWIN *twin;
-    DR_TWIN *twin2;
+    int buffer_index;
+    DR_TWIN *texture_window;
+    DR_TWIN *second_texture_window;
 
-    buffer = GsGetActiveBuff();
-    for (i = 0; i < 4; i++) {
-        D_800A2540[i].texture_v -= D_800A2540[i].scroll_step;
-        if (D_800A2540[i].texture_v == 0) {
-            D_800A2540[i].texture_v = 128;
+    buffer_index = GsGetActiveBuff();
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gVsScrollingQuads[quad_index].texture_v -= gVsScrollingQuads[quad_index].scroll_step;
+        if (gVsScrollingQuads[quad_index].texture_v == 0) {
+            gVsScrollingQuads[quad_index].texture_v = 128;
         }
     }
-    for (i = 0; i < 4; i++) {
-        D_800A2540[i].packet = (POLY_GT4 *)packets;
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gVsScrollingQuads[quad_index].packet = (POLY_GT4 *)packets;
         packets += sizeof(POLY_GT4);
-        ((PrimitiveTag *)D_800A2540[i].packet)->length = 12;
-        D_800A2540[i].packet->code = 0x3C;
-        D_800A2540[i].packet->code |= 2;
-        D_800A2540[i].packet->tpage = GetTPage(0, 1, 0x2C0, 0x100);
-        D_800A2540[i].packet->clut = GetClut(0x330, 0x1C2);
+        ((PrimitiveTag *)gVsScrollingQuads[quad_index].packet)->length = 12;
+        gVsScrollingQuads[quad_index].packet->code = 0x3C;
+        gVsScrollingQuads[quad_index].packet->code |= 2;
+        gVsScrollingQuads[quad_index].packet->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        gVsScrollingQuads[quad_index].packet->clut = GetClut(0x330, 0x1C2);
     }
-    for (i = 0; i < 4; i++) {
-        D_800A2540[i].packet->u0 = 0;
-        D_800A2540[i].packet->sdk_unnamed_2 = D_800A2540[i].texture_v;
-        D_800A2540[i].packet->u1 = 95;
-        D_800A2540[i].packet->sdk_unnamed_3 = D_800A2540[i].texture_v;
-        D_800A2540[i].packet->u2 = 0;
-        D_800A2540[i].packet->v2 = (unsigned char)D_800A2540[i].texture_v + 127;
-        D_800A2540[i].packet->u3 = 95;
-        D_800A2540[i].packet->v3 = (unsigned char)D_800A2540[i].texture_v + 127;
-        depth += RotAverage4(&D_800A2540[i].vertices[0], &D_800A2540[i].vertices[1],
-                             &D_800A2540[i].vertices[2], &D_800A2540[i].vertices[3],
-                             (long *)&D_800A2540[i].packet->x0,
-                             (long *)&D_800A2540[i].packet->x1,
-                             (long *)&D_800A2540[i].packet->x2,
-                             (long *)&D_800A2540[i].packet->x3, &p, &flag);
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gVsScrollingQuads[quad_index].packet->u0 = 0;
+        gVsScrollingQuads[quad_index].packet->sdk_unnamed_2 = gVsScrollingQuads[quad_index].texture_v;
+        gVsScrollingQuads[quad_index].packet->u1 = 95;
+        gVsScrollingQuads[quad_index].packet->sdk_unnamed_3 = gVsScrollingQuads[quad_index].texture_v;
+        gVsScrollingQuads[quad_index].packet->u2 = 0;
+        gVsScrollingQuads[quad_index].packet->v2 = (unsigned char)gVsScrollingQuads[quad_index].texture_v + 127;
+        gVsScrollingQuads[quad_index].packet->u3 = 95;
+        gVsScrollingQuads[quad_index].packet->v3 = (unsigned char)gVsScrollingQuads[quad_index].texture_v + 127;
+        depth += RotAverage4(&gVsScrollingQuads[quad_index].vertices[0], &gVsScrollingQuads[quad_index].vertices[1],
+                             &gVsScrollingQuads[quad_index].vertices[2], &gVsScrollingQuads[quad_index].vertices[3],
+                             (long *)&gVsScrollingQuads[quad_index].packet->x0,
+                             (long *)&gVsScrollingQuads[quad_index].packet->x1,
+                             (long *)&gVsScrollingQuads[quad_index].packet->x2,
+                             (long *)&gVsScrollingQuads[quad_index].packet->x3, &depth_cue, &gte_flags);
     }
     depth /= 4;
     if (depth > 0) {
-        for (i = 0; i < 4; i++) {
-            for (j = 0; j < 4; j++) {
-                NormalColor(&D_800A2540[i].normals[j], &colors[j]);
+        for (quad_index = 0; quad_index < 4; quad_index++) {
+            for (vertex_index = 0; vertex_index < 4; vertex_index++) {
+                NormalColor(&gVsScrollingQuads[quad_index].normals[vertex_index], &colors[vertex_index]);
             }
-            D_800A2540[i].packet->r0 = colors[0].r * 80 / 100;
-            D_800A2540[i].packet->g0 = colors[0].g * 80 / 100;
-            D_800A2540[i].packet->b0 = colors[0].b * 80 / 100;
-            D_800A2540[i].packet->r1 = colors[1].r * 80 / 100;
-            D_800A2540[i].packet->g1 = colors[1].g * 80 / 100;
-            D_800A2540[i].packet->b1 = colors[1].b * 80 / 100;
-            D_800A2540[i].packet->r2 = colors[2].r * 80 / 100;
-            D_800A2540[i].packet->g2 = colors[2].g * 80 / 100;
-            D_800A2540[i].packet->b2 = colors[2].b * 80 / 100;
-            D_800A2540[i].packet->r3 = colors[3].r * 80 / 100;
-            D_800A2540[i].packet->g3 = colors[3].g * 80 / 100;
-            D_800A2540[i].packet->b3 = colors[3].b * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->r0 = colors[0].r * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->g0 = colors[0].g * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->b0 = colors[0].b * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->r1 = colors[1].r * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->g1 = colors[1].g * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->b1 = colors[1].b * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->r2 = colors[2].r * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->g2 = colors[2].g * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->b2 = colors[2].b * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->r3 = colors[3].r * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->g3 = colors[3].g * 80 / 100;
+            gVsScrollingQuads[quad_index].packet->b3 = colors[3].b * 80 / 100;
         }
-        twin = &D_800A2678[(short)buffer];
+        texture_window = &gVsTextureWindows[(short)buffer_index];
         window.w = 256;
         window.x = 0;
         window.h = 256;
         window.y = 0;
-        SetTexWindow(twin, &window);
-        ((PrimitiveTag *)twin)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
-        ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin;
-        for (i = 0; i < 4; i++) {
-            ((PrimitiveTag *)D_800A2540[i].packet)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
-            ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)D_800A2540[i].packet;
+        SetTexWindow(texture_window, &window);
+        ((PrimitiveTag *)texture_window)->address = ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address;
+        ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address = (unsigned long)texture_window;
+        for (quad_index = 0; quad_index < 4; quad_index++) {
+            ((PrimitiveTag *)gVsScrollingQuads[quad_index].packet)->address = ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address;
+            ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address = (unsigned long)gVsScrollingQuads[quad_index].packet;
         }
-        twin2 = &D_800A2660[(short)buffer];
+        second_texture_window = &gVsSecondaryTextureWindows[(short)buffer_index];
         window.w = 32;
         window.x = 0;
         window.h = 128;
         window.y = 128;
-        SetTexWindow(twin2, &window);
-        ((PrimitiveTag *)twin2)->address = ((PrimitiveTag *)&ot->org[depth >> shift])->address;
-        ((PrimitiveTag *)&ot->org[depth >> shift])->address = (unsigned long)twin2;
+        SetTexWindow(second_texture_window, &window);
+        ((PrimitiveTag *)second_texture_window)->address = ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address;
+        ((PrimitiveTag *)&ordering_table->org[depth >> depth_shift])->address = (unsigned long)second_texture_window;
     }
     return packets;
 }
 
 // FUNCTION: VS.BIN:0x8007F618
-void func_8007F618(short reverse)
+void VsOrientCourseMesh(short reverse)
 {
     BpQuadTemplate vertices;
     BpQuadTemplate normals;
-    SVECTOR saved;
-    short i, j, side;
+    SVECTOR saved_vector;
+    short quad_index, vertex_index, side;
 
-    vertices = D_80096CA0;
-    normals = D_80096CD0;
-    D_800A2540[0].scroll_step = 4;
-    D_800A2540[1].scroll_step = 4;
-    D_800A2540[2].scroll_step = 2;
-    D_800A2540[3].scroll_step = 2;
-    for (i = 0; i < 4; i++) {
-        D_800A2540[i].texture_v = 128;
-        side = i % 2;
-        for (j = 0; j < 4; j++) {
-            D_800A2540[i].vertices[j].vx = vertices.vectors[side][j].vx;
-            D_800A2540[i].vertices[j].vy = vertices.vectors[side][j].vy;
-            D_800A2540[i].vertices[j].vz = vertices.vectors[side][j].vz;
-            D_800A2540[i].normals[j].vx = normals.vectors[side][j].vx;
-            D_800A2540[i].normals[j].vy = normals.vectors[side][j].vy;
-            D_800A2540[i].normals[j].vz = normals.vectors[side][j].vz;
+    vertices = gVsQuadVertices;
+    normals = gVsQuadNormals;
+    gVsScrollingQuads[0].scroll_step = 4;
+    gVsScrollingQuads[1].scroll_step = 4;
+    gVsScrollingQuads[2].scroll_step = 2;
+    gVsScrollingQuads[3].scroll_step = 2;
+    for (quad_index = 0; quad_index < 4; quad_index++) {
+        gVsScrollingQuads[quad_index].texture_v = 128;
+        side = quad_index % 2;
+        for (vertex_index = 0; vertex_index < 4; vertex_index++) {
+            gVsScrollingQuads[quad_index].vertices[vertex_index].vx = vertices.vectors[side][vertex_index].vx;
+            gVsScrollingQuads[quad_index].vertices[vertex_index].vy = vertices.vectors[side][vertex_index].vy;
+            gVsScrollingQuads[quad_index].vertices[vertex_index].vz = vertices.vectors[side][vertex_index].vz;
+            gVsScrollingQuads[quad_index].normals[vertex_index].vx = normals.vectors[side][vertex_index].vx;
+            gVsScrollingQuads[quad_index].normals[vertex_index].vy = normals.vectors[side][vertex_index].vy;
+            gVsScrollingQuads[quad_index].normals[vertex_index].vz = normals.vectors[side][vertex_index].vz;
         }
     }
     if (reverse) {
-        for (i = 0; i < 4; i++) {
-            saved.vx = -D_800A2540[i].vertices[0].vx;
-            saved.vy = D_800A2540[i].vertices[0].vy;
-            saved.vz = D_800A2540[i].vertices[0].vz;
-            D_800A2540[i].vertices[0].vx = -D_800A2540[i].vertices[1].vx;
-            D_800A2540[i].vertices[0].vy = D_800A2540[i].vertices[1].vy;
-            D_800A2540[i].vertices[0].vz = D_800A2540[i].vertices[1].vz;
-            D_800A2540[i].vertices[1].vx = saved.vx;
-            D_800A2540[i].vertices[1].vy = saved.vy;
-            D_800A2540[i].vertices[1].vz = saved.vz;
-            saved.vx = -D_800A2540[i].vertices[2].vx;
-            saved.vy = D_800A2540[i].vertices[2].vy;
-            saved.vz = D_800A2540[i].vertices[2].vz;
-            D_800A2540[i].vertices[2].vx = -D_800A2540[i].vertices[3].vx;
-            D_800A2540[i].vertices[2].vy = D_800A2540[i].vertices[3].vy;
-            D_800A2540[i].vertices[2].vz = D_800A2540[i].vertices[3].vz;
-            D_800A2540[i].vertices[3].vx = saved.vx;
-            D_800A2540[i].vertices[3].vy = saved.vy;
-            D_800A2540[i].vertices[3].vz = saved.vz;
-            saved.vx = -D_800A2540[i].normals[0].vx;
-            saved.vy = D_800A2540[i].normals[0].vy;
-            saved.vz = D_800A2540[i].normals[0].vz;
-            D_800A2540[i].normals[0].vx = -D_800A2540[i].normals[1].vx;
-            D_800A2540[i].normals[0].vy = D_800A2540[i].normals[1].vy;
-            D_800A2540[i].normals[0].vz = D_800A2540[i].normals[1].vz;
-            D_800A2540[i].normals[1].vx = saved.vx;
-            D_800A2540[i].normals[1].vy = saved.vy;
-            D_800A2540[i].normals[1].vz = saved.vz;
-            saved.vx = -D_800A2540[i].normals[2].vx;
-            saved.vy = D_800A2540[i].normals[2].vy;
-            saved.vz = D_800A2540[i].normals[2].vz;
-            D_800A2540[i].normals[2].vx = -D_800A2540[i].normals[3].vx;
-            D_800A2540[i].normals[2].vy = D_800A2540[i].normals[3].vy;
-            D_800A2540[i].normals[2].vz = D_800A2540[i].normals[3].vz;
-            D_800A2540[i].normals[3].vx = saved.vx;
-            D_800A2540[i].normals[3].vy = saved.vy;
-            D_800A2540[i].normals[3].vz = saved.vz;
+        for (quad_index = 0; quad_index < 4; quad_index++) {
+            saved_vector.vx = -gVsScrollingQuads[quad_index].vertices[0].vx;
+            saved_vector.vy = gVsScrollingQuads[quad_index].vertices[0].vy;
+            saved_vector.vz = gVsScrollingQuads[quad_index].vertices[0].vz;
+            gVsScrollingQuads[quad_index].vertices[0].vx = -gVsScrollingQuads[quad_index].vertices[1].vx;
+            gVsScrollingQuads[quad_index].vertices[0].vy = gVsScrollingQuads[quad_index].vertices[1].vy;
+            gVsScrollingQuads[quad_index].vertices[0].vz = gVsScrollingQuads[quad_index].vertices[1].vz;
+            gVsScrollingQuads[quad_index].vertices[1].vx = saved_vector.vx;
+            gVsScrollingQuads[quad_index].vertices[1].vy = saved_vector.vy;
+            gVsScrollingQuads[quad_index].vertices[1].vz = saved_vector.vz;
+            saved_vector.vx = -gVsScrollingQuads[quad_index].vertices[2].vx;
+            saved_vector.vy = gVsScrollingQuads[quad_index].vertices[2].vy;
+            saved_vector.vz = gVsScrollingQuads[quad_index].vertices[2].vz;
+            gVsScrollingQuads[quad_index].vertices[2].vx = -gVsScrollingQuads[quad_index].vertices[3].vx;
+            gVsScrollingQuads[quad_index].vertices[2].vy = gVsScrollingQuads[quad_index].vertices[3].vy;
+            gVsScrollingQuads[quad_index].vertices[2].vz = gVsScrollingQuads[quad_index].vertices[3].vz;
+            gVsScrollingQuads[quad_index].vertices[3].vx = saved_vector.vx;
+            gVsScrollingQuads[quad_index].vertices[3].vy = saved_vector.vy;
+            gVsScrollingQuads[quad_index].vertices[3].vz = saved_vector.vz;
+            saved_vector.vx = -gVsScrollingQuads[quad_index].normals[0].vx;
+            saved_vector.vy = gVsScrollingQuads[quad_index].normals[0].vy;
+            saved_vector.vz = gVsScrollingQuads[quad_index].normals[0].vz;
+            gVsScrollingQuads[quad_index].normals[0].vx = -gVsScrollingQuads[quad_index].normals[1].vx;
+            gVsScrollingQuads[quad_index].normals[0].vy = gVsScrollingQuads[quad_index].normals[1].vy;
+            gVsScrollingQuads[quad_index].normals[0].vz = gVsScrollingQuads[quad_index].normals[1].vz;
+            gVsScrollingQuads[quad_index].normals[1].vx = saved_vector.vx;
+            gVsScrollingQuads[quad_index].normals[1].vy = saved_vector.vy;
+            gVsScrollingQuads[quad_index].normals[1].vz = saved_vector.vz;
+            saved_vector.vx = -gVsScrollingQuads[quad_index].normals[2].vx;
+            saved_vector.vy = gVsScrollingQuads[quad_index].normals[2].vy;
+            saved_vector.vz = gVsScrollingQuads[quad_index].normals[2].vz;
+            gVsScrollingQuads[quad_index].normals[2].vx = -gVsScrollingQuads[quad_index].normals[3].vx;
+            gVsScrollingQuads[quad_index].normals[2].vy = gVsScrollingQuads[quad_index].normals[3].vy;
+            gVsScrollingQuads[quad_index].normals[2].vz = gVsScrollingQuads[quad_index].normals[3].vz;
+            gVsScrollingQuads[quad_index].normals[3].vx = saved_vector.vx;
+            gVsScrollingQuads[quad_index].normals[3].vy = saved_vector.vy;
+            gVsScrollingQuads[quad_index].normals[3].vz = saved_vector.vz;
         }
     }
 }
 
 // FUNCTION: VS.BIN:0x8007FBC8
-void func_8007FBC8(BpModelResources *resources)
+void VsPrepareModelResources(BpModelResources *resources)
 {
     BpCoordinateHeader *coordinates = resources->coordinates;
-    void *data = resources->data;
+    void *relative_vector_data = resources->data;
 
-    func_8007FC18(resources->model);
-    func_800802D0(coordinates);
-    func_80080314(data);
+    VsPrepareModelObjects(resources->model);
+    VsPrepareModelCoordinates(coordinates);
+    VsPrepareRelativeVectors(relative_vector_data);
 }
 
 // FUNCTION: VS.BIN:0x8007FC18
-void func_8007FC18(BpModelHeader *model)
+void VsPrepareModelObjects(BpModelHeader *model)
 {
-    BpModelObject *object;
+    BpModelObject *model_object;
     unsigned int object_count = model->object_count;
-    short i, j;
+    short object_index, vertex_index;
     SVECTOR *vertices, *normals;
     unsigned int vertex_count, normal_count, primitive_count;
     unsigned int *primitive;
-    short *data;
+    short *primitive_words;
     int saved;
-    int value;
+    int vertex_x;
 
     model++;
-    for (i = 0; (unsigned int)(short)i < object_count; model = (BpModelHeader *)((BpModelObject *)model + 1), i++) {
-        object = (BpModelObject *)model;
-        vertices = object->vertices;
-        normals = object->normals;
-        vertex_count = object->vertex_count;
-        primitive = object->primitives;
-        normal_count = object->normal_count;
-        primitive_count = object->primitive_count;
-        for (j = 0; (unsigned int)(short)j < vertex_count; j++, vertices++) {
-            value = vertices->vx;
-            vertices->vx = -value;
+    for (object_index = 0; (unsigned int)(short)object_index < object_count; model = (BpModelHeader *)((BpModelObject *)model + 1), object_index++) {
+        model_object = (BpModelObject *)model;
+        vertices = model_object->vertices;
+        normals = model_object->normals;
+        vertex_count = model_object->vertex_count;
+        primitive = model_object->primitives;
+        normal_count = model_object->normal_count;
+        primitive_count = model_object->primitive_count;
+        for (vertex_index = 0; (unsigned int)(short)vertex_index < vertex_count; vertex_index++, vertices++) {
+            vertex_x = vertices->vx;
+            vertices->vx = -vertex_x;
         }
-        for (j = 0; (unsigned int)(short)j < normal_count; j++, normals++) {
-            value = normals->vx;
-            normals->vx = -value;
+        for (vertex_index = 0; (unsigned int)(short)vertex_index < normal_count; vertex_index++, normals++) {
+            vertex_x = normals->vx;
+            normals->vx = -vertex_x;
         }
-        j = 0;
-        if ((unsigned int)j < primitive_count) {
-            data = (short *)primitive;
+        vertex_index = 0;
+        if ((unsigned int)vertex_index < primitive_count) {
+            primitive_words = (short *)primitive;
             do {
-                data += 2;
-                value = *primitive++ & 0xFD050000;
-                switch ((unsigned int)value) {
+                primitive_words += 2;
+                vertex_x = *primitive++ & 0xFD050000;
+                switch ((unsigned int)vertex_x) {
                 case 0x20000000:
-                    saved = data[4];
-                    data[4] = data[5];
-                    data[5] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[5];
+                    primitive_words[5] = saved;
                     primitive += 3;
-                    data += 6;
+                    primitive_words += 6;
                     break;
                 case 0x30000000:
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
                     primitive += 4;
-                    data += 8;
+                    primitive_words += 8;
                     break;
                 case 0x20040000:
-                    saved = data[8];
-                    data[8] = data[9];
-                    data[9] = saved;
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
+                    saved = primitive_words[8];
+                    primitive_words[8] = primitive_words[9];
+                    primitive_words[9] = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x30040000:
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x24000000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = data[8];
-                    data[8] = data[9];
-                    data[9] = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[8];
+                    primitive_words[8] = primitive_words[9];
+                    primitive_words[9] = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x34000000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x21010000:
-                    saved = data[3];
-                    data[3] = data[4];
-                    data[4] = saved;
+                    saved = primitive_words[3];
+                    primitive_words[3] = primitive_words[4];
+                    primitive_words[4] = saved;
                     primitive += 3;
-                    data += 6;
+                    primitive_words += 6;
                     break;
                 case 0x31010000:
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
-                    saved = data[7];
-                    data[7] = data[8];
-                    data[8] = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
+                    saved = primitive_words[7];
+                    primitive_words[7] = primitive_words[8];
+                    primitive_words[8] = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x25010000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = data[9];
-                    data[9] = data[10];
-                    data[10] = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[9];
+                    primitive_words[9] = primitive_words[10];
+                    primitive_words[10] = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x35010000:
-                    saved = data[2];
-                    data[2] = data[4];
-                    data[4] = saved;
-                    saved = data[13];
-                    data[13] = data[14];
-                    data[14] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[13];
+                    primitive_words[13] = primitive_words[14];
+                    primitive_words[14] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
                     primitive += 8;
-                    data += 16;
+                    primitive_words += 16;
                     break;
                 case 0x28000000:
-                    saved = data[3];
-                    data[3] = data[4];
-                    data[4] = saved;
-                    saved = data[5];
-                    data[5] = data[6];
-                    data[6] = saved;
+                    saved = primitive_words[3];
+                    primitive_words[3] = primitive_words[4];
+                    primitive_words[4] = saved;
+                    saved = primitive_words[5];
+                    primitive_words[5] = primitive_words[6];
+                    primitive_words[6] = saved;
                     primitive += 4;
-                    data += 8;
+                    primitive_words += 8;
                     break;
                 case 0x38000000:
-                    saved = *(unsigned int *)(data + 2);
-                    *(unsigned int *)(data + 2) = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = saved;
-                    saved = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = saved;
+                    saved = *(unsigned int *)(primitive_words + 2);
+                    *(unsigned int *)(primitive_words + 2) = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = saved;
+                    saved = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = saved;
                     primitive += 5;
-                    data += 10;
+                    primitive_words += 10;
                     break;
                 case 0x28040000:
                     saved = *primitive;
-                    *primitive = *(unsigned int *)(data + 2) | 0x28000000;
-                    *(unsigned int *)(data + 2) = saved & 0xFFFFFF;
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
-                    saved = data[9];
-                    data[9] = data[10];
-                    data[10] = saved;
-                    saved = data[11];
-                    data[11] = data[12];
-                    data[12] = saved;
+                    *primitive = *(unsigned int *)(primitive_words + 2) | 0x28000000;
+                    *(unsigned int *)(primitive_words + 2) = saved & 0xFFFFFF;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
+                    saved = primitive_words[9];
+                    primitive_words[9] = primitive_words[10];
+                    primitive_words[10] = saved;
+                    saved = primitive_words[11];
+                    primitive_words[11] = primitive_words[12];
+                    primitive_words[12] = saved;
                     primitive += 7;
-                    data += 14;
+                    primitive_words += 14;
                     break;
                 case 0x38040000:
                     saved = *primitive;
-                    *primitive = *(unsigned int *)(data + 2) | 0x38000000;
-                    *(unsigned int *)(data + 2) = saved & 0xFFFFFF;
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
-                    saved = *(unsigned int *)(data + 12);
-                    *(unsigned int *)(data + 12) = *(unsigned int *)(data + 14);
-                    *(unsigned int *)(data + 14) = saved;
+                    *primitive = *(unsigned int *)(primitive_words + 2) | 0x38000000;
+                    *(unsigned int *)(primitive_words + 2) = saved & 0xFFFFFF;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 12);
+                    *(unsigned int *)(primitive_words + 12) = *(unsigned int *)(primitive_words + 14);
+                    *(unsigned int *)(primitive_words + 14) = saved;
                     primitive += 8;
-                    data += 16;
+                    primitive_words += 16;
                     break;
                 case 0x2C000000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = data[9];
-                    data[9] = data[10];
-                    data[10] = saved;
-                    saved = data[11];
-                    data[11] = data[12];
-                    data[12] = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = primitive_words[9];
+                    primitive_words[9] = primitive_words[10];
+                    primitive_words[10] = saved;
+                    saved = primitive_words[11];
+                    primitive_words[11] = primitive_words[12];
+                    primitive_words[12] = saved;
                     primitive += 7;
-                    data += 14;
+                    primitive_words += 14;
                     break;
                 case 0x3C000000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
-                    saved = *(unsigned int *)(data + 12);
-                    *(unsigned int *)(data + 12) = *(unsigned int *)(data + 14);
-                    *(unsigned int *)(data + 14) = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 12);
+                    *(unsigned int *)(primitive_words + 12) = *(unsigned int *)(primitive_words + 14);
+                    *(unsigned int *)(primitive_words + 14) = saved;
                     primitive += 8;
-                    data += 16;
+                    primitive_words += 16;
                     break;
                 case 0x29010000:
-                    saved = data[2];
-                    data[2] = data[3];
-                    data[3] = saved;
-                    saved = data[4];
-                    data[4] = data[5];
-                    data[5] = saved;
+                    saved = primitive_words[2];
+                    primitive_words[2] = primitive_words[3];
+                    primitive_words[3] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[5];
+                    primitive_words[5] = saved;
                     primitive += 3;
-                    data += 6;
+                    primitive_words += 6;
                     break;
                 case 0x39010000:
                     saved = *primitive;
-                    *primitive = *(unsigned int *)(data + 2) | 0x39000000;
-                    *(unsigned int *)(data + 2) = saved & 0xFFFFFF;
-                    saved = *(unsigned int *)(data + 4);
-                    *(unsigned int *)(data + 4) = *(unsigned int *)(data + 6);
-                    *(unsigned int *)(data + 6) = saved;
-                    saved = data[8];
-                    data[8] = data[9];
-                    data[9] = saved;
-                    saved = data[10];
-                    data[10] = data[11];
-                    data[11] = saved;
+                    *primitive = *(unsigned int *)(primitive_words + 2) | 0x39000000;
+                    *(unsigned int *)(primitive_words + 2) = saved & 0xFFFFFF;
+                    saved = *(unsigned int *)(primitive_words + 4);
+                    *(unsigned int *)(primitive_words + 4) = *(unsigned int *)(primitive_words + 6);
+                    *(unsigned int *)(primitive_words + 6) = saved;
+                    saved = primitive_words[8];
+                    primitive_words[8] = primitive_words[9];
+                    primitive_words[9] = saved;
+                    saved = primitive_words[10];
+                    primitive_words[10] = primitive_words[11];
+                    primitive_words[11] = saved;
                     primitive += 6;
-                    data += 12;
+                    primitive_words += 12;
                     break;
                 case 0x2D010000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = data[10];
-                    data[10] = data[11];
-                    data[11] = saved;
-                    saved = data[12];
-                    data[12] = data[13];
-                    data[13] = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = primitive_words[10];
+                    primitive_words[10] = primitive_words[11];
+                    primitive_words[11] = saved;
+                    saved = primitive_words[12];
+                    primitive_words[12] = primitive_words[13];
+                    primitive_words[13] = saved;
                     primitive += 7;
-                    data += 14;
+                    primitive_words += 14;
                     break;
                 case 0x3D010000:
                     saved = *(short *)primitive;
-                    *(short *)primitive = data[2];
-                    data[2] = saved;
-                    saved = data[4];
-                    data[4] = data[6];
-                    data[6] = saved;
-                    saved = *(unsigned int *)(data + 8);
-                    *(unsigned int *)(data + 8) = *(unsigned int *)(data + 10);
-                    *(unsigned int *)(data + 10) = saved;
-                    saved = *(unsigned int *)(data + 12);
-                    *(unsigned int *)(data + 12) = *(unsigned int *)(data + 14);
-                    *(unsigned int *)(data + 14) = saved;
-                    saved = data[16];
-                    data[16] = data[17];
-                    data[17] = saved;
-                    saved = data[18];
-                    data[18] = data[19];
-                    data[19] = saved;
+                    *(short *)primitive = primitive_words[2];
+                    primitive_words[2] = saved;
+                    saved = primitive_words[4];
+                    primitive_words[4] = primitive_words[6];
+                    primitive_words[6] = saved;
+                    saved = *(unsigned int *)(primitive_words + 8);
+                    *(unsigned int *)(primitive_words + 8) = *(unsigned int *)(primitive_words + 10);
+                    *(unsigned int *)(primitive_words + 10) = saved;
+                    saved = *(unsigned int *)(primitive_words + 12);
+                    *(unsigned int *)(primitive_words + 12) = *(unsigned int *)(primitive_words + 14);
+                    *(unsigned int *)(primitive_words + 14) = saved;
+                    saved = primitive_words[16];
+                    primitive_words[16] = primitive_words[17];
+                    primitive_words[17] = saved;
+                    saved = primitive_words[18];
+                    primitive_words[18] = primitive_words[19];
+                    primitive_words[19] = saved;
                     primitive += 10;
-                    data += 20;
+                    primitive_words += 20;
                     break;
                 }
-                j++;
-            } while ((unsigned int)j < primitive_count);
+                vertex_index++;
+            } while ((unsigned int)vertex_index < primitive_count);
         }
     }
 }
 
 // FUNCTION: VS.BIN:0x800802D0
-void func_800802D0(BpCoordinateHeader *coordinates)
+void VsPrepareModelCoordinates(BpCoordinateHeader *coordinates)
 {
-    unsigned short count = coordinates->coordinate_count;
-    short i;
+    unsigned short coordinate_count = coordinates->coordinate_count;
+    short coordinate_index;
 
     coordinates++;
-    for (i = 0; i < count; i++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
+    for (coordinate_index = 0; coordinate_index < coordinate_count; coordinate_index++, coordinates = (BpCoordinateHeader *)((BpCoordinateEntry *)coordinates + 1)) {
         ((BpCoordinateEntry *)coordinates)->word_00 = -((BpCoordinateEntry *)coordinates)->word_00;
     }
 }
 
 // FUNCTION: VS.BIN:0x80080314
-void func_80080314(VsRelativeVectorHeader *data)
+void VsPrepareRelativeVectors(VsRelativeVectorHeader *relative_vector_data)
 {
-    short i = 0;
-    unsigned int offset = data->offset >> 2;
-    short count = data->count;
+    short vector_index = 0;
+    unsigned int offset = relative_vector_data->offset >> 2;
+    short vector_count = relative_vector_data->count;
     int *cursor;
     int limit;
 
-    if (count > 0) {
-        limit = count;
-        cursor = (int *)((offset << 2) + (unsigned int)data);
+    if (vector_count > 0) {
+        limit = vector_count;
+        cursor = (int *)((offset << 2) + (unsigned int)relative_vector_data);
         do {
-            i++;
+            vector_index++;
             *cursor = -*cursor;
             cursor += 2;
-        } while ((short)i < limit);
+        } while ((short)vector_index < limit);
     }
 }
 
 // FUNCTION: VS.BIN:0x80080368
-void func_80080368(void)
+void VsScrollCourseTexture(void)
 {
-    RECT rect;
+    RECT rectangle;
 
-    D_80099CA8++;
-    if (D_80099CA8 > 1) {
-        rect.x = 0x3F2;
-        rect.y = 0x10B;
-        rect.w = 2;
-        rect.h = 0x29;
-        StoreImage(&rect, D_800A2690);
-        rect.x = 0x3F4;
-        rect.w = 10;
-        MoveImage(&rect, 0x3F2, 0x10B);
-        rect.x = 0x3FC;
-        rect.w = 2;
-        LoadImage(&rect, D_800A2690);
-        D_80099CA8 = 0;
+    gVsCourseScrollTimer++;
+    if (gVsCourseScrollTimer > 1) {
+        rectangle.x = 0x3F2;
+        rectangle.y = 0x10B;
+        rectangle.w = 2;
+        rectangle.h = 0x29;
+        StoreImage(&rectangle, gVsCourseScrollBuffer);
+        rectangle.x = 0x3F4;
+        rectangle.w = 10;
+        MoveImage(&rectangle, 0x3F2, 0x10B);
+        rectangle.x = 0x3FC;
+        rectangle.w = 2;
+        LoadImage(&rectangle, gVsCourseScrollBuffer);
+        gVsCourseScrollTimer = 0;
     }
 }
 
 // FUNCTION: VS.BIN:0x80080428
-void func_80080428(void)
+void VsSaveCoursePalette(void)
 {
-    RECT rect;
+    RECT rectangle;
 
-    rect.x = 0x300;
-    rect.y = 0x1C7;
-    rect.w = 0x10;
-    rect.h = 1;
-    StoreImage(&rect, D_800A27D8);
-    rect.x = 0x310;
-    StoreImage(&rect, D_800A27D8 + 16);
+    rectangle.x = 0x300;
+    rectangle.y = 0x1C7;
+    rectangle.w = 0x10;
+    rectangle.h = 1;
+    StoreImage(&rectangle, gVsSavedCoursePalette);
+    rectangle.x = 0x310;
+    StoreImage(&rectangle, gVsSavedCoursePalette + 16);
     DrawSync(0);
 }
 
 // FUNCTION: VS.BIN:0x80080498
-void func_80080498(short mode)
+void VsLoadCoursePalette(short palette_mode)
 {
-    RECT rect;
+    RECT rectangle;
     u_long *pixels;
 
-    rect.x = 0x300;
-    rect.y = 0x1C7;
-    rect.w = 0x10;
-    rect.h = 1;
-    if (mode == 1) {
-        pixels = D_800A2818;
-    } else if (mode == 2) {
-        pixels = D_800A27D8;
-        LoadImage(&rect, pixels);
-        rect.x = 0x310;
-        LoadImage(&rect, pixels + 16);
+    rectangle.x = 0x300;
+    rectangle.y = 0x1C7;
+    rectangle.w = 0x10;
+    rectangle.h = 1;
+    if (palette_mode == 1) {
+        pixels = gVsCoursePalette;
+    } else if (palette_mode == 2) {
+        pixels = gVsSavedCoursePalette;
+        LoadImage(&rectangle, pixels);
+        rectangle.x = 0x310;
+        LoadImage(&rectangle, pixels + 16);
         return;
     } else {
-        pixels = D_800A27D8;
+        pixels = gVsSavedCoursePalette;
     }
-    LoadImage(&rect, pixels);
-    rect.x = 0x310;
-    LoadImage(&rect, D_800A27D8);
+    LoadImage(&rectangle, pixels);
+    rectangle.x = 0x310;
+    LoadImage(&rectangle, gVsSavedCoursePalette);
 }
 
 // FUNCTION: VS.BIN:0x80080554
-void func_80080554(short mode)
+void VsUpdateCoursePalette(short palette_mode)
 {
-    RECT rect;
+    RECT rectangle;
     u_long *pixels;
 
-    rect.x = 0x300;
-    rect.y = 0x1C7;
-    rect.w = 0x10;
-    rect.h = 1;
-    if (mode == 1) {
-        pixels = D_800A27D8;
-    } else if (mode == 2) {
-        pixels = D_800A27D8 + 16;
-        LoadImage(&rect, pixels);
-        rect.x = 0x310;
-        LoadImage(&rect, pixels - 16);
+    rectangle.x = 0x300;
+    rectangle.y = 0x1C7;
+    rectangle.w = 0x10;
+    rectangle.h = 1;
+    if (palette_mode == 1) {
+        pixels = gVsSavedCoursePalette;
+    } else if (palette_mode == 2) {
+        pixels = gVsSavedCoursePalette + 16;
+        LoadImage(&rectangle, pixels);
+        rectangle.x = 0x310;
+        LoadImage(&rectangle, pixels - 16);
         return;
     } else {
-        pixels = D_800A27D8 + 16;
+        pixels = gVsSavedCoursePalette + 16;
     }
-    LoadImage(&rect, pixels);
-    rect.x = 0x310;
-    LoadImage(&rect, D_800A27D8 + 16);
+    LoadImage(&rectangle, pixels);
+    rectangle.x = 0x310;
+    LoadImage(&rectangle, gVsSavedCoursePalette + 16);
 }
 
 // FUNCTION: VS.BIN:0x80080610
-void func_80080610(BpModelHeader *model, short course, short skip, short reverse)
+void VsLinkCourseModel(BpModelHeader *model, short course, short skip, short reverse)
 {
     switch (course) {
     case 3:
-        D_800A2858[0] = -199;
-        D_800A2860[0] = 0;
-        D_800A2868[0] = -231;
-        D_800A2870[0] = 0x31413;
-        D_800A2878[0] = 0x303B5;
-        D_800A2880[0] = -0x3A152;
-        D_800A28E8[0] = 150;
-        D_800A28EC.vx = 0;
-        D_800A28EE = 454;
-        D_800A28EC.vz = 0;
-        D_800A2858[1] = -19;
-        D_800A2860[1] = 14;
-        D_800A2868[1] = -56;
-        D_800A2870[1] = 0x381A8;
-        D_800A2878[1] = 0x48A31;
-        D_800A2880[1] = -0x60434;
-        D_800A28E8[1] = 360;
-        D_800A28F4 = 139;
-        D_800A28F6 = 212;
-        D_800A28F8 = -160;
-        D_800A28FC[0] = 0;
-        D_800A28FC[1] = 0;
+        gVsCourseRotationX[0] = -199;
+        gVsCourseRotationY[0] = 0;
+        gVsCourseRotationZ[0] = -231;
+        gVsCoursePositionX[0] = 0x31413;
+        gVsCoursePositionY[0] = 0x303B5;
+        gVsCoursePositionZ[0] = -0x3A152;
+        gVsCourseModelScales[0] = 150;
+        gVsCourseModelRotation.vx = 0;
+        gVsCourseModelRotation.vy = 454;
+        gVsCourseModelRotation.vz = 0;
+        gVsCourseRotationX[1] = -19;
+        gVsCourseRotationY[1] = 14;
+        gVsCourseRotationZ[1] = -56;
+        gVsCoursePositionX[1] = 0x381A8;
+        gVsCoursePositionY[1] = 0x48A31;
+        gVsCoursePositionZ[1] = -0x60434;
+        gVsCourseModelScales[1] = 360;
+        gVsCourseModelYaw = 139;
+        gVsCourseModelRoll = 212;
+        gVsCourseModelAngle = -160;
+        gVsCourseModelFrames[0] = 0;
+        gVsCourseModelFrames[1] = 0;
         if (reverse) {
-            D_800A2858[0] = 199;
-            D_800A2858[1] = 19;
-            D_800A2870[0] = -0x31413;
-            D_800A2870[1] = -0x381A8;
-            D_800A28EC.vy = -454;
-            D_800A28F6 = -212;
+            gVsCourseRotationX[0] = 199;
+            gVsCourseRotationX[1] = 19;
+            gVsCoursePositionX[0] = -0x31413;
+            gVsCoursePositionX[1] = -0x381A8;
+            gVsCourseModelRotation.vy = -454;
+            gVsCourseModelRoll = -212;
         }
         break;
     case 4:
-        D_800A2858[0] = 121;
-        D_800A2860[0] = 47;
-        D_800A2868[0] = -135;
-        D_800A2870[0] = -0x449D7;
-        D_800A2878[0] = 0x309E4;
-        D_800A2880[0] = -0x1E0AA;
-        D_800A28E8[0] = 120;
-        D_800A28EC.vx = 0;
-        D_800A28EE = 0;
-        D_800A28EC.vz = 0;
-        D_800A28FC[0] = 0;
+        gVsCourseRotationX[0] = 121;
+        gVsCourseRotationY[0] = 47;
+        gVsCourseRotationZ[0] = -135;
+        gVsCoursePositionX[0] = -0x449D7;
+        gVsCoursePositionY[0] = 0x309E4;
+        gVsCoursePositionZ[0] = -0x1E0AA;
+        gVsCourseModelScales[0] = 120;
+        gVsCourseModelRotation.vx = 0;
+        gVsCourseModelRotation.vy = 0;
+        gVsCourseModelRotation.vz = 0;
+        gVsCourseModelFrames[0] = 0;
         if (reverse) {
-            D_800A2858[0] = -121;
-            D_800A2870[0] = 0x449D7;
-            D_800A28EE = 0;
+            gVsCourseRotationX[0] = -121;
+            gVsCoursePositionX[0] = 0x449D7;
+            gVsCourseModelRotation.vy = 0;
         }
         break;
     }
     if (!skip) {
         if (reverse) {
-            func_8007FC18(model);
+            VsPrepareModelObjects(model);
         }
         model++;
-        GsInitCoordinate2(0, &D_800A2888);
-        GsLinkObject4((u_long)model, &D_800A28D8, 0);
-        D_800A28D8.coord2 = &D_800A2888;
-        D_800A28D8.attribute = 0;
+        GsInitCoordinate2(0, &gVsCourseModelCoordinate);
+        GsLinkObject4((u_long)model, &gVsCourseModelObject, 0);
+        gVsCourseModelObject.coord2 = &gVsCourseModelCoordinate;
+        gVsCourseModelObject.attribute = 0;
     }
 }
 
 // FUNCTION: VS.BIN:0x80080B38
-void func_80080B38(void)
+void VsScrollUpperTexture(void)
 {
-    RECT rect;
-    short i;
+    RECT rectangle;
+    short index;
     int row;
     int count;
 
-    D_80099CAA++;
-    if (D_80099CAA > 1) {
-        rect.x = 0x2E8;
-        rect.y = 0x178;
-        rect.w = 0x18;
-        rect.h = 8;
-        StoreImage(&rect, D_800A2900);
-        i = 0;
+    gVsUpperScrollTimer++;
+    if (gVsUpperScrollTimer > 1) {
+        rectangle.x = 0x2E8;
+        rectangle.y = 0x178;
+        rectangle.w = 0x18;
+        rectangle.h = 8;
+        StoreImage(&rectangle, gVsUpperScrollBuffer);
+        index = 0;
         count = 15;
         do {
-            row = count - i;
-            rect.y = row * 8 + 0xF8;
-            MoveImage(&rect, 0x2E8, (row *= 2) * 4 + 0x100);
-            i++;
-        } while (i < count);
-        rect.y = 0x100;
-        LoadImage(&rect, D_800A2900);
-        D_80099CAA = 0;
+            row = count - index;
+            rectangle.y = row * 8 + 0xF8;
+            MoveImage(&rectangle, 0x2E8, (row *= 2) * 4 + 0x100);
+            index++;
+        } while (index < count);
+        rectangle.y = 0x100;
+        LoadImage(&rectangle, gVsUpperScrollBuffer);
+        gVsUpperScrollTimer = 0;
     }
 }
 
 // FUNCTION: VS.BIN:0x80080C24
-void func_80080C24(void)
+void VsScrollLowerTexture(void)
 {
-    RECT rect;
+    RECT rectangle;
 
-    D_80099CAC++;
-    if (D_80099CAC > 1) {
-        rect.x = 0x360;
-        rect.y = 0x100;
-        rect.w = 2;
-        rect.h = 0x60;
-        StoreImage(&rect, D_800A2C00);
-        rect.x = 0x362;
-        rect.w = 0x1E;
-        MoveImage(&rect, 0x360, 0x100);
-        rect.x = 0x37E;
-        rect.w = 2;
-        LoadImage(&rect, D_800A2C00);
-        D_80099CAC = 0;
+    gVsLowerScrollTimer++;
+    if (gVsLowerScrollTimer > 1) {
+        rectangle.x = 0x360;
+        rectangle.y = 0x100;
+        rectangle.w = 2;
+        rectangle.h = 0x60;
+        StoreImage(&rectangle, gVsLowerScrollBuffer);
+        rectangle.x = 0x362;
+        rectangle.w = 0x1E;
+        MoveImage(&rectangle, 0x360, 0x100);
+        rectangle.x = 0x37E;
+        rectangle.w = 2;
+        LoadImage(&rectangle, gVsLowerScrollBuffer);
+        gVsLowerScrollTimer = 0;
     }
 }
 
 // FUNCTION: VS.BIN:0x80080CE4
-void func_80080CE4(void *data)
+void VsCycleTextureFrames(void *texture_frames)
 {
-    RECT rect;
+    RECT rectangle;
     u_long *frame;
-    u_long *words = data;
+    u_long *words = texture_frames;
 
-    D_800A2538++;
-    if (D_800A2538 > 3) {
-        D_800A2538 = 0;
-        frame = words + words[D_800A253C + 1];
-        rect.x = 800;
-        rect.y = 0x1C3;
-        rect.w = 0x10;
-        rect.h = 1;
-        LoadImage(&rect, frame + 5);
-        rect.x = 0x2F0;
-        rect.y = 0x100;
-        rect.w = 0x10;
-        rect.h = 0x40;
-        LoadImage(&rect, frame + 16);
-        D_800A253C = (D_800A253C + 1) % 2;
+    gVsTextureCycleTimer++;
+    if (gVsTextureCycleTimer > 3) {
+        gVsTextureCycleTimer = 0;
+        frame = words + words[gVsTextureFrame + 1];
+        rectangle.x = 800;
+        rectangle.y = 0x1C3;
+        rectangle.w = 0x10;
+        rectangle.h = 1;
+        LoadImage(&rectangle, frame + 5);
+        rectangle.x = 0x2F0;
+        rectangle.y = 0x100;
+        rectangle.w = 0x10;
+        rectangle.h = 0x40;
+        LoadImage(&rectangle, frame + 16);
+        gVsTextureFrame = (gVsTextureFrame + 1) % 2;
     }
 }
 
 // FUNCTION: VS.BIN:0x80080DD0
-void func_80080DD0(unsigned short value)
+void VsInitializeCourseCamera(unsigned short camera_mode)
 {
-    D_800A2F20 = 0;
-    D_800A2F24 = 0;
-    D_800A2F28 = value;
-    D_800A2F1C = (void *)D_8009D5A8[D_800A34B8->selection][0];
-    D_8009D624++;
-    D_800A2F18 = D_8009D5A4[D_800A34B8->selection][0];
+    gVsCameraFrame = 0;
+    gVsCameraRecordIndex = 0;
+    gVsCameraMode = camera_mode;
+    gVsCameraRecordAddress = gVsCameraRecordLists[gVsSelection->selection].records;
+    gVsCameraInitCount++;
+    gVsCameraRecordCount = gVsCameraRecordLists[gVsSelection->selection].count;
 }
 
 // FUNCTION: VS.BIN:0x80086A58
-PACKET *func_80086A58(GsOT_TAG *tag, PACKET *packet, int alternate,
-                       int value, int *state, int flags)
+PACKET *VsAppendVersusScore(GsOT_TAG *ordering_tag, PACKET *packet, int alternate,
+                       int score_value, int *animation_counter, int flags)
 {
     int finished = 0;
     int phase;
-    int x;
+    int screen_x;
     int left;
 
-    if (value == 0) return packet;
-    if (value < 0) value = -value;
-    phase = *state;
+    if (score_value == 0) return packet;
+    if (score_value < 0) score_value = -score_value;
+    phase = *animation_counter;
     left = -104;
     if (phase < 16) {
-        x = 16 - phase;
-        packet = func_8007BE5C(tag, packet, x * x, -32, value, left);
+        screen_x = 16 - phase;
+        packet = VsAppendClippedRatingDigits(ordering_tag, packet, screen_x * screen_x, -32, score_value, left);
     } else {
         phase -= 16;
         if (phase < 20) {
-            packet = func_8007BE5C(tag, packet, 0, -32, value, left);
+            packet = VsAppendClippedRatingDigits(ordering_tag, packet, 0, -32, score_value, left);
         } else {
             phase -= 20;
             if (phase < 16) {
-                packet = func_8007BE5C(tag, packet, -phase * phase, -32, value, left);
+                packet = VsAppendClippedRatingDigits(ordering_tag, packet, -phase * phase, -32, score_value, left);
             } else {
                 finished = 1;
             }
         }
     }
     if (finished) {
-        *state = -1;
+        *animation_counter = -1;
     } else if (flags == 0) {
-        ++*state;
+        ++*animation_counter;
     }
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x80086D60
-PACKET *func_80086D60(GsOT_TAG *tag, PACKET *packet, int alternate,
-                       int *state, int paused, int extra)
+PACKET *VsAppendVersusAnnouncement(GsOT_TAG *ordering_tag, PACKET *packet, int alternate,
+                       int *animation_counter, int paused, int extra)
 {
-    int y;
+    int screen_y;
 
-    if (*state >= 0) {
-        y = -48;
+    if (*animation_counter >= 0) {
+        screen_y = -48;
         if (alternate != 0) {
-            y = -16;
+            screen_y = -16;
         }
-        packet = func_8007D4CC(tag, packet, 0, y, extra);
-        if (*state >= 41) {
-            *state = -1;
+        packet = VsAppendBannerNumber(ordering_tag, packet, 0, screen_y, extra);
+        if (*animation_counter >= 41) {
+            *animation_counter = -1;
         } else if (paused == 0) {
-            ++*state;
+            ++*animation_counter;
         }
     }
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x80086DE0
-int func_80086DE0(int event, int selection, int value, int mode)
+int VsRunEventMenu(int event, int selection, int menu_value, int menu_mode)
 {
-    RenderBuffer buffers[2];
+    RenderBuffer render_buffers[2];
     u_long ordering_tables[2][3];
-    BpMenuState state;
-    int index;
+    BpMenuState menu_state;
+    int buffer_index;
     unsigned int buttons;
-    unsigned int pressed;
+    unsigned int pressed_buttons;
     unsigned int current;
-    RenderBuffer *buffer;
+    RenderBuffer *render_buffer;
 
-    func_80012868(buffers, 0x4000);
-    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
-    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    InitializeRenderBuffers(render_buffers, 0x4000);
+    *(u_long **)render_buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)render_buffers[1].unknown_70 = ordering_tables[1];
     if (event == 1) {
-        func_80015B70(0x12, 0x80);
-        state.active = 1;
-        state.delay = 20;
+        PlaySample(0x12, 0x80);
+        menu_state.active = 1;
+        menu_state.delay = 20;
     } else {
-        state.active = 0;
-        state.delay = 0;
+        menu_state.active = 0;
+        menu_state.delay = 0;
     }
-    index = D_8004534C;
-    state.value = value;
-    state.selection = selection;
-    state.initial_selection = selection;
-    state.mode = mode;
-    state.timer = 0;
+    buffer_index = gDisplayBuffer;
+    menu_state.value = menu_value;
+    menu_state.selection = selection;
+    menu_state.initial_selection = selection;
+    menu_state.mode = menu_mode;
+    menu_state.timer = 0;
     buttons = -1;
-    while (state.active >= 0) {
-        current = func_8001B320(0, 0);
-        pressed = buttons;
+    while (menu_state.active >= 0) {
+        current = ReadController(0, 0);
+        pressed_buttons = buttons;
         buttons = current;
-        buffer = &buffers[index];
-        pressed = bp_menu_prepare_buffer(buffer, pressed, buttons);
-        ClearOTag(*(u_long **)buffer->unknown_70, 3);
-        *(void **)buffer->unknown_78 = func_80086F9C(
-            *(u_long **)buffer->unknown_70, *(void **)buffer->unknown_78,
-            pressed, &state, 0, 0);
+        render_buffer = &render_buffers[buffer_index];
+        pressed_buttons = bp_menu_prepare_buffer(render_buffer, pressed_buttons, buttons);
+        ClearOTag(*(u_long **)render_buffer->unknown_70, 3);
+        *(void **)render_buffer->unknown_78 = VsDrawEventMenu(
+            *(u_long **)render_buffer->unknown_70, *(void **)render_buffer->unknown_78,
+            pressed_buttons, &menu_state, 0, 0);
         DrawSync(0);
         VSync(0);
-        PutDispEnv(&buffer->disp);
-        PutDrawEnv(&buffer->draw);
-        DrawOTag(*(u_long **)buffer->unknown_70);
-        index = (index + 1) % 2;
-        D_80047DC0++;
+        PutDispEnv(&render_buffer->disp);
+        PutDrawEnv(&render_buffer->draw);
+        DrawOTag(*(u_long **)render_buffer->unknown_70);
+        buffer_index = (buffer_index + 1) % 2;
+        gMenuPulsePhase++;
     }
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = index;
-    return state.selection;
+    FreeHeapBlock(render_buffers[0].allocation);
+    FreeHeapBlock(render_buffers[1].allocation);
+    gDisplayBuffer = buffer_index;
+    return menu_state.selection;
 }
 
 // FUNCTION: VS.BIN:0x80086F9C
-void *func_80086F9C(u_long *ot, void *cursor, unsigned int pressed,
-                    BpMenuState *state, int x, int y)
+void *VsDrawEventMenu(u_long *ordering_table, void *cursor, unsigned int pressed_buttons,
+                    BpMenuState *menu_state, int screen_x, int screen_y)
 {
-    SpriteTexture texture = D_80097110;
-    RECT font = D_8009711C;
-    CVECTOR color = D_80097124;
+    SpriteTexture texture = gVsEventMenuTexture;
+    RECT font = gVsEventMenuFont;
+    CVECTOR color = gVsEventMenuColor;
     int next_timer = -1;
-    int active = state->active;
+    int active = menu_state->active;
     int next_delay = -1;
     int selection = -1;
 
     switch (active) {
     case 0:
-        if (pressed != -1) {
-            if (pressed & 0x830) {
+        if (pressed_buttons != -1) {
+            if (pressed_buttons & 0x830) {
                 active = -1;
-            } else if (pressed & 0x40) {
-                func_80015B70(0x12, 0x80);
+            } else if (pressed_buttons & 0x40) {
+                PlaySample(0x12, 0x80);
                 active = 2;
                 next_delay = 20;
-            } else if ((pressed & 0x1000) && state->value > 0) {
-                func_80015B70(0x11, 0x80);
-                state->timer = 0;
-                state->value--;
-            } else if ((pressed & 0x4000) && state->value < 2) {
-                func_80015B70(0x11, 0x80);
-                state->timer = 0;
-                state->value++;
+            } else if ((pressed_buttons & 0x1000) && menu_state->value > 0) {
+                PlaySample(0x11, 0x80);
+                menu_state->timer = 0;
+                menu_state->value--;
+            } else if ((pressed_buttons & 0x4000) && menu_state->value < 2) {
+                PlaySample(0x11, 0x80);
+                menu_state->timer = 0;
+                menu_state->value++;
             }
         }
         break;
     case 1:
-        if (state->delay == 0) active = 0;
+        if (menu_state->delay == 0) active = 0;
         break;
     case 2:
-        if (state->delay == 0) active = 3;
+        if (menu_state->delay == 0) active = 3;
         break;
     case 3:
-        if (pressed & 0x70) {
-            func_80015B70(0x12, 0x80);
+        if (pressed_buttons & 0x70) {
+            PlaySample(0x12, 0x80);
             active = 1;
             next_delay = 20;
             next_timer = 0;
@@ -11646,65 +11849,65 @@ void *func_80086F9C(u_long *ot, void *cursor, unsigned int pressed,
         break;
     }
     cursor = ((SPRT *(*)(u_long *, SPRT *, int, int, SpriteTexture *, unsigned char))
-              func_80012950)(ot, cursor, x + 16, y + 16, &texture, 0x80);
-    cursor = func_80012B6C(ot, cursor, texture.tpage);
+              AppendShadedSprite)(ordering_table, cursor, screen_x + 16, screen_y + 16, &texture, 0x80);
+    cursor = AppendTexturePage(ordering_table, cursor, texture.tpage);
     color.r = color.g = color.b = 0x80;
-    cursor = func_80012C30(ot, cursor, &font, 0x733e, x + 128, y + 24,
-                          D_80047DC4[state->selection], &color, 0x81);
-    switch (state->active) {
+    cursor = DrawString(ordering_table, cursor, &font, 0x733e, screen_x + 128, screen_y + 24,
+                          (*(unsigned char * (*)[1])&gEventMenuLabels)[menu_state->selection], &color, 0x81);
+    switch (menu_state->active) {
     case 0:
-        cursor = func_8008778C(ot, cursor, state->selection, x, y, 0, state->mode, 0);
-        cursor = func_80087DE8(ot, cursor, state->selection, x, y + 48, 0, state->mode, 0);
-        cursor = func_80088474(ot, cursor, state->selection, x, y + 96, 0, state->mode, 0);
-        if (pressed != -1 && state->timer == 0) {
-            cursor = func_800892B8(ot, cursor, x + 56,
-                                  bp_menu_cursor_y(state->value * 48, y + 60),
-                                  100 - ((D_80047DC0 & 15) >> 1));
+        cursor = func_8008778C(ordering_table, cursor, menu_state->selection, screen_x, screen_y, 0, menu_state->mode, 0);
+        cursor = func_80087DE8(ordering_table, cursor, menu_state->selection, screen_x, screen_y + 48, 0, menu_state->mode, 0);
+        cursor = func_80088474(ordering_table, cursor, menu_state->selection, screen_x, screen_y + 96, 0, menu_state->mode, 0);
+        if (pressed_buttons != -1 && menu_state->timer == 0) {
+            cursor = VsDrawSpacedIcons(ordering_table, cursor, screen_x + 56,
+                                  bp_menu_cursor_y(menu_state->value * 48, screen_y + 60),
+                                  100 - ((gMenuPulsePhase & 15) >> 1));
         }
         break;
     case 1:
-        cursor = func_8008751C(ot, cursor, state->value, state->selection,
-                              state->delay, state->mode, x, y);
+        cursor = VsDrawMenuValue(ordering_table, cursor, menu_state->value, menu_state->selection,
+                              menu_state->delay, menu_state->mode, screen_x, screen_y);
         break;
     case 2:
-        cursor = func_8008751C(ot, cursor, state->value, state->selection,
-                              20 - state->delay, state->mode, x, y);
+        cursor = VsDrawMenuValue(ordering_table, cursor, menu_state->value, menu_state->selection,
+                              20 - menu_state->delay, menu_state->mode, screen_x, screen_y);
         break;
     case 3:
-        switch (state->value) {
+        switch (menu_state->value) {
         case 0:
-            cursor = func_8008778C(ot, cursor, state->selection, x, y, 256, state->mode, 0);
+            cursor = func_8008778C(ordering_table, cursor, menu_state->selection, screen_x, screen_y, 256, menu_state->mode, 0);
             break;
         case 1:
-            cursor = func_80087DE8(ot, cursor, state->selection, x, y, 256, state->mode, 0);
+            cursor = func_80087DE8(ordering_table, cursor, menu_state->selection, screen_x, screen_y, 256, menu_state->mode, 0);
             break;
         case 2:
-            cursor = func_80088474(ot, cursor, state->selection, x, y, 256, state->mode, 0);
+            cursor = func_80088474(ordering_table, cursor, menu_state->selection, screen_x, screen_y, 256, menu_state->mode, 0);
             break;
         }
         break;
     }
     if (selection >= 0) {
-        state->initial_selection = state->selection;
-        state->selection = selection;
+        menu_state->initial_selection = menu_state->selection;
+        menu_state->selection = selection;
     }
-    if (next_delay >= 0) state->delay = next_delay;
-    if (next_timer >= 0) state->timer = next_timer;
-    if (state->delay > 0) state->delay--;
-    if (state->timer > 0) state->timer--;
-    state->active = active;
+    if (next_delay >= 0) menu_state->delay = next_delay;
+    if (next_timer >= 0) menu_state->timer = next_timer;
+    if (menu_state->delay > 0) menu_state->delay--;
+    if (menu_state->timer > 0) menu_state->timer--;
+    menu_state->active = active;
     return cursor;
 }
 
 // FUNCTION: VS.BIN:0x8008751C
-unsigned char *func_8008751C(u_long *ot, unsigned char *packet, int value, int selection,
-                             int time, int mode, int x, int y)
+unsigned char *VsDrawMenuValue(u_long *ordering_table, unsigned char *packet, int menu_value, int selection,
+                             int time, int menu_mode, int screen_x, int screen_y)
 {
     int offset_x;
     int offset_y;
     int progress;
 
-    if (value != 0) {
+    if (menu_value != 0) {
         offset_x = (time * 320) * time / 400;
         offset_y = 0;
         progress = 0;
@@ -11713,9 +11916,9 @@ unsigned char *func_8008751C(u_long *ot, unsigned char *packet, int value, int s
         offset_y = 0;
         progress = (time << 8) / 20;
     }
-    packet = func_8008778C(ot + 1, packet, selection, offset_x + x,
-                           offset_y + y, progress, mode, 0);
-    if (value != 1) {
+    packet = func_8008778C(ordering_table + 1, packet, selection, offset_x + screen_x,
+                           offset_y + screen_y, progress, menu_mode, 0);
+    if (menu_value != 1) {
         offset_x = (time * 320) * time / 400;
         offset_y = 48;
         progress = 0;
@@ -11724,9 +11927,9 @@ unsigned char *func_8008751C(u_long *ot, unsigned char *packet, int value, int s
         offset_y = (20 - time) * 48 / 20;
         progress = (time << 8) / 20;
     }
-    packet = func_80087DE8(ot + 1, packet, selection, offset_x + x,
-                           offset_y + y, progress, mode, 0);
-    if (value != 2) {
+    packet = func_80087DE8(ordering_table + 1, packet, selection, offset_x + screen_x,
+                           offset_y + screen_y, progress, menu_mode, 0);
+    if (menu_value != 2) {
         offset_x = (time * 320) * time / 400;
         offset_y = 96;
         progress = 0;
@@ -11735,19 +11938,19 @@ unsigned char *func_8008751C(u_long *ot, unsigned char *packet, int value, int s
         offset_y = (20 - time) * 96 / 20;
         progress = (time << 8) / 20;
     }
-    return func_80088474(ot + 1, packet, selection, offset_x + x,
-                         offset_y + y, progress, mode, 0);
+    return func_80088474(ordering_table + 1, packet, selection, offset_x + screen_x,
+                         offset_y + screen_y, progress, menu_mode, 0);
 }
 
 // FUNCTION: VS.BIN:0x800888D4
-PACKET *func_800888D4(unsigned long *ordering_table, PACKET *packet,
-                     int x, int y, int index, unsigned int *record, int selected)
+PACKET *VsDrawRecordLabel(unsigned long *ordering_table, PACKET *packet,
+                     int screen_x, int screen_y, int label_index, unsigned int *record, int selected)
 {
-    VsResultVariants labels = D_80097174;
-    VsStatusIcons icons = D_80097194;
-    VsStatusPages pages = D_800971B0;
-    VsRankingTextures textures = D_800971C0;
-    int i;
+    VsResultVariants labels = gVsRecordLabels;
+    VsStatusIcons icons = gVsStatusIcons;
+    VsStatusPages pages = gVsStatusPages;
+    VsRankingTextures textures = gVsRankingTextures;
+    int label_part_index;
     unsigned char primitive_length;
     unsigned char primitive_code;
     unsigned short primitive_clut;
@@ -11756,56 +11959,56 @@ PACKET *func_800888D4(unsigned long *ordering_table, PACKET *packet,
     SPRT_16 *sprite;
 
     packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-              func_80012950)(ordering_table, (SPRT *)packet, x, y, &labels.entries[index], 128);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, labels.entries[index].tpage);
-    i = 0;
+              AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x, screen_y, &labels.entries[label_index], 128);
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, labels.entries[label_index].tpage);
+    label_part_index = 0;
     primitive_length = 3;
     primitive_code = 0x7c;
     primitive_clut = 0x73f1;
     shade = 128;
     do {
-        glyph = (((unsigned char *)record) + i)[4] - '0';
+        glyph = (((unsigned char *)record) + label_part_index)[4] - '0';
         sprite = (SPRT_16 *)packet;
         packet += sizeof(SPRT_16);
         ((PrimitiveTag *)sprite)->length = primitive_length;
         sprite->code = primitive_code;
-        sprite->x0 = (short)(x + 96) + i * 16;
-        sprite->y0 = y;
+        sprite->x0 = (short)(screen_x + 96) + label_part_index * 16;
+        sprite->y0 = screen_y;
         sprite->clut = primitive_clut;
         sprite->r0 = sprite->g0 = sprite->b0 = shade;
         sprite->u0 = (glyph % 16) * 16;
         sprite->v0 = (glyph / 16) * 16;
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
-        ++i;
-    } while (i < 4);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet, 23);
+        ++label_part_index;
+    } while (label_part_index < 4);
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 23);
     packet = (PACKET *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
-              func_80012AE8)(ordering_table, (SPRT_16 *)packet, x + 162, y,
+              AppendSprite16)(ordering_table, (SPRT_16 *)packet, screen_x + 162, screen_y,
                              &icons.entries[((unsigned char *)record)[8]], 128);
-    packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
                                    pages.entries[((unsigned char *)record)[8]]);
     if (((unsigned char *)record)[8] < 5) {
         packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                  func_80012950)(ordering_table, (SPRT *)packet, x + 182, y - 3,
+                  AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 182, screen_y - 3,
                                  &textures.entries[((unsigned char *)record)[9]], 128);
-        packet = (PACKET *)func_80012B6C(ordering_table, (DR_TPAGE *)packet,
+        packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
                                        textures.entries[((unsigned char *)record)[9]].tpage);
     }
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x80088CF4
-DR_TPAGE *func_80088CF4(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+DR_TPAGE *VsDrawHighlightedTime(unsigned long *ordering_table, SPRT *sprite, int screen_x, int screen_y,
                    int time, int highlighted)
 {
-    int phase = (D_80047DC0 + 18) % 32;
-    int i;
+    int phase = (gMenuPulsePhase + 18) % 32;
+    int digit_index;
     int digit;
     SPRT *packet;
 
-    for (i = 7; i >= 0; i--) {
-        switch (i) {
+    for (digit_index = 7; digit_index >= 0; digit_index--) {
+        switch (digit_index) {
         case 4:
             digit = 11;
             break;
@@ -11828,8 +12031,8 @@ DR_TPAGE *func_80088CF4(unsigned long *ordering_table, SPRT *sprite, int x, int 
         packet->u0 = digit * 8 + 80;
         packet->v0 = 60;
         ((PrimitiveTag *)packet)->length = 4;
-        packet->x0 = x + i * 8;
-        packet->y0 = y;
+        packet->x0 = screen_x + digit_index * 8;
+        packet->y0 = screen_y;
         packet->clut = 0x7376;
         if (highlighted) {
             packet->r0 = 192;
@@ -11841,44 +12044,44 @@ DR_TPAGE *func_80088CF4(unsigned long *ordering_table, SPRT *sprite, int x, int 
         ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
     }
-    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+    return AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x16);
 }
 
 // FUNCTION: VS.BIN:0x80088EE0
-unsigned char *func_80088EE0(unsigned long *ordering_table, unsigned char *packet,
-                             int x, int y, unsigned char *text)
+unsigned char *VsDrawMenuText(unsigned long *ordering_table, unsigned char *packet,
+                             int screen_x, int screen_y, unsigned char *text)
 {
-    RECT texture = D_8009711C;
-    CVECTOR color = D_80097124;
+    RECT texture = gVsEventMenuFont;
+    CVECTOR color = gVsEventMenuColor;
 
-    return func_80012C30(ordering_table, packet, &texture, 0x733e,
-                         x, y + 2, text, &color, 0);
+    return DrawString(ordering_table, packet, &texture, 0x733e,
+                         screen_x, screen_y + 2, text, &color, 0);
 }
 
 // FUNCTION: VS.BIN:0x80088F68
-DR_TPAGE *func_80088F68(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
-                        unsigned int value, int highlighted, int mode)
+DR_TPAGE *VsDrawHighlightedNumber(unsigned long *ordering_table, SPRT *sprite, int start_x, int screen_y,
+                        unsigned int number, int highlighted, int number_format)
 {
-    SpriteTexture texture = D_80097238;
-    int phase = (D_80047DC0 + 20) % 32;
-    int x = start_x + 56;
-    int i;
+    SpriteTexture texture = gVsNumberTexture;
+    int phase = (gMenuPulsePhase + 20) % 32;
+    int screen_x = start_x + 56;
+    int digit_index;
     unsigned char digit;
     SPRT *packet;
 
-    for (i = 2; i >= 0; i--) {
-        x -= 8;
+    for (digit_index = 2; digit_index >= 0; digit_index--) {
+        screen_x -= 8;
         packet = sprite++;
         ((PrimitiveTag *)packet)->length = 4;
         packet->code = 0x64;
         packet->w = 8;
         packet->h = 16;
-        packet->x0 = x;
-        packet->y0 = y;
-        packet->u0 = texture.u + i * 8;
+        packet->x0 = screen_x;
+        packet->y0 = screen_y;
+        packet->u0 = texture.u + digit_index * 8;
         packet->v0 = texture.v;
         if (highlighted) {
-            if (mode == 1) {
+            if (number_format == 1) {
                 packet->g0 = 192;
                 packet->r0 = packet->b0 = 192 - phase * 5;
             } else {
@@ -11893,23 +12096,23 @@ DR_TPAGE *func_80088F68(unsigned long *ordering_table, SPRT *sprite, int start_x
         ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
     }
-    sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
-    x -= 2;
+    sprite = (SPRT *)AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x17);
+    screen_x -= 2;
     do {
-        x -= 8;
-        digit = value % 10;
+        screen_x -= 8;
+        digit = number % 10;
         packet = sprite++;
         ((PrimitiveTag *)packet)->length = 4;
         packet->code = 0x64;
         packet->w = 8;
         packet->h = 16;
-        packet->x0 = x;
-        packet->y0 = y;
+        packet->x0 = screen_x;
+        packet->y0 = screen_y;
         packet->v0 = 60;
         packet->u0 = digit * 8 + 80;
-        value /= 10;
+        number /= 10;
         if (highlighted) {
-            if (mode == 1) {
+            if (number_format == 1) {
                 packet->g0 = 192;
                 packet->r0 = packet->b0 = 192 - phase * 5;
             } else {
@@ -11923,33 +12126,33 @@ DR_TPAGE *func_80088F68(unsigned long *ordering_table, SPRT *sprite, int start_x
         packet->clut = 0x733e;
         ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
-    } while (value != 0);
-    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+    } while (number != 0);
+    return AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x16);
 }
 
 // FUNCTION: VS.BIN:0x800892B8
-DR_TPAGE *func_800892B8(unsigned long *ordering_table, SPRT_16 *sprite,
-                        int x, int y, int spacing)
+DR_TPAGE *VsDrawSpacedIcons(unsigned long *ordering_table, SPRT_16 *sprite,
+                        int screen_x, int screen_y, int spacing)
 {
     VsMarkerTextures textures;
-    int i;
+    int index;
     int shade;
 
-    textures = D_80097244;
-    i = 0;
+    textures = gVsMarkerTextures;
+    index = 0;
     shade = 0x80;
-    x = x - spacing / 2 - 8;
+    screen_x = screen_x - spacing / 2 - 8;
     do {
         sprite = ((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
-                  func_80012AE8)(ordering_table, sprite, x, y, &textures.entries[i], shade);
-        x += spacing;
-        i++;
-    } while (i < 2);
-    return func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x17);
+                  AppendSprite16)(ordering_table, sprite, screen_x, screen_y, &textures.entries[index], shade);
+        screen_x += spacing;
+        index++;
+    } while (index < 2);
+    return AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x17);
 }
 
 // FUNCTION: VS.BIN:0x80089B40
-int func_80089B40(unsigned short bits)
+int VsCountSetBits(unsigned short bits)
 {
     int count = 0;
     int bit = 0;
@@ -11964,281 +12167,281 @@ int func_80089B40(unsigned short bits)
 }
 
 // FUNCTION: VS.BIN:0x8008AE8C
-SPRT *func_8008AE8C(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+SPRT *VsDrawResultValues(unsigned long *ordering_table, SPRT *sprite, int screen_x, int screen_y,
                     int selection, int *values, int show_second)
 {
-    BpResultTextures textures = D_800972AC;
-    BpResultPositions positions = D_80097308;
-    int i;
+    BpResultTextures textures = gVsResultTextures;
+    BpResultPositions positions = gVsResultPositions;
+    int index;
     int row_y;
     int phase;
 
-    for (i = 0; i < 5; i++) {
+    for (index = 0; index < 5; index++) {
         sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
-                  func_80012950)(ordering_table, sprite, positions.entries[i][0] + x,
-                                  positions.entries[i][1], &textures.entries[i + 4], 0x80);
-        sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite,
+                  AppendShadedSprite)(ordering_table, sprite, positions.entries[index][0] + screen_x,
+                                  positions.entries[index][1], &textures.entries[index + 4], 0x80);
+        sprite = (SPRT *)AppendTexturePage(ordering_table, (DR_TPAGE *)sprite,
                                      textures.entries[5].tpage);
     }
-    sprite = (SPRT *)func_80088CF4(ordering_table, sprite, x + 0x80, 0x60,
+    sprite = (SPRT *)VsDrawHighlightedTime(ordering_table, sprite, screen_x + 0x80, 0x60,
                                   values[0], values[3] == 0);
-    sprite = (SPRT *)func_80088F68(ordering_table, sprite, x + 0x88, 0x80,
+    sprite = (SPRT *)VsDrawHighlightedNumber(ordering_table, sprite, screen_x + 0x88, 0x80,
                                   values[1], values[4] == 0, 2);
-    sprite = (SPRT *)func_80088F68(ordering_table, sprite, x + 0x88, 0xa0,
+    sprite = (SPRT *)VsDrawHighlightedNumber(ordering_table, sprite, screen_x + 0x88, 0xa0,
                                   values[2], values[5] == 0, 1);
     row_y = 0x30;
-    i = 0;
+    index = 0;
     do {
-        if (i != 1 || show_second != 0) {
+        if (index != 1 || show_second != 0) {
             sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))
-                      func_80012950)(ordering_table, sprite, 0xf0, y + row_y,
-                                      &textures.entries[i], 0x80);
-            sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite,
-                                         textures.entries[i].tpage);
-            if (i == selection) {
-                phase = ((D_80047DC0 & 0xf) >> 1) - 0x16;
-                sprite = (SPRT *)func_800892B8(ordering_table, (SPRT_16 *)sprite,
-                    textures.entries[i].w / 2 + 0xf0,
-                    row_y + textures.entries[i].h / 2 - 8,
-                    textures.entries[i].w - phase);
+                      AppendShadedSprite)(ordering_table, sprite, 0xf0, screen_y + row_y,
+                                      &textures.entries[index], 0x80);
+            sprite = (SPRT *)AppendTexturePage(ordering_table, (DR_TPAGE *)sprite,
+                                         textures.entries[index].tpage);
+            if (index == selection) {
+                phase = ((gMenuPulsePhase & 0xf) >> 1) - 0x16;
+                sprite = (SPRT *)VsDrawSpacedIcons(ordering_table, (SPRT_16 *)sprite,
+                    textures.entries[index].w / 2 + 0xf0,
+                    row_y + textures.entries[index].h / 2 - 8,
+                    textures.entries[index].w - phase);
             }
-            row_y += 0x10 + textures.entries[i].h;
+            row_y += 0x10 + textures.entries[index].h;
         }
-        i++;
-    } while (i < 4);
+        index++;
+    } while (index < 4);
     return sprite;
 }
 
 // FUNCTION: VS.BIN:0x8008B1F8
-PACKET *func_8008B1F8(GsOT_TAG *tag, PACKET *packet, int *value,
-                      int *state, int paused, int active)
+PACKET *VsAppendValueTransition(GsOT_TAG *ordering_tag, PACKET *packet, int *announcement_value,
+                      int *animation_counter, int paused, int active)
 {
     int frame;
     int bounce;
-    int x = 0;
-    int y = 0;
+    int screen_x = 0;
+    int screen_y = 0;
 
-    frame = *state;
+    frame = *animation_counter;
     if (frame == 0) {
-        func_80015B70(15, 200);
+        PlaySample(15, 200);
     }
     if (frame < 0) {
         return packet;
     }
     if (frame < 9) {
-        x = ((9 - frame) * -256) / 10;
-        y = ((9 - frame) * -240) / 10;
+        screen_x = ((9 - frame) * -256) / 10;
+        screen_y = ((9 - frame) * -240) / 10;
     } else {
         frame -= 9;
         if (frame < 3) {
             bounce = 1 - frame;
             bounce = bounce * bounce - 4;
-            y = bounce << 1;
-            x = y;
+            screen_y = bounce << 1;
+            screen_x = screen_y;
         } else {
             frame -= 3;
             if (frame <= 0) {
                 bounce = -frame;
                 bounce = bounce * bounce - 1;
-                y = bounce << 1;
-                x = y;
+                screen_y = bounce << 1;
+                screen_x = screen_y;
             } else {
-                *state = -2;
+                *animation_counter = -2;
                 paused = 1;
             }
         }
     }
-    if (*state >= 0) {
-        packet = func_8008B7A8(tag, packet, x, y, -160, -120, 0, -1,
-                               value, active, D_80047DC0);
-        packet = func_8001DE20(tag, packet, x, y, -160, -120);
+    if (*animation_counter >= 0) {
+        packet = func_8008B7A8(ordering_tag, packet, screen_x, screen_y, -160, -120, 0, -1,
+                               announcement_value, active, gMenuPulsePhase);
+        packet = DrawSpriteGrid(ordering_tag, packet, screen_x, screen_y, -160, -120);
     }
     if (paused == 0) {
-        *state += 1;
-        D_80047DC0 += 2;
+        *animation_counter += 1;
+        gMenuPulsePhase += 2;
     }
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x8008B3E4
-int func_8008B3E4(int course, int *option, int active)
+int VsRunCourseMenu(int course, int *option, int active)
 {
-    RenderBuffer buffers[2];
+    RenderBuffer render_buffers[2];
     unsigned long tables[2][3];
-    unsigned int pressed[2];
+    unsigned int pressed_buttons[2];
     unsigned int buttons[2];
     unsigned int previous[2];
     BpMenuResults results;
     int selection = 0;
     int submenu = 0;
-    int result = -1;
-    int value;
-    int buffer;
-    RenderBuffer *current;
+    int menu_result = -1;
+    int selected_option;
+    int buffer_index;
+    RenderBuffer *current_render_buffer;
 
-    results = D_80097330;
-    func_80017074(18, 2);
-    func_80012868(buffers, 0x2000);
-    *(unsigned long **)buffers[0].unknown_70 = tables[0];
-    *(unsigned long **)buffers[1].unknown_70 = tables[1];
+    results = gVsCourseMenuResults;
+    PlayCdAudioTrack(18, 2);
+    InitializeRenderBuffers(render_buffers, 0x2000);
+    *(unsigned long **)render_buffers[0].unknown_70 = tables[0];
+    *(unsigned long **)render_buffers[1].unknown_70 = tables[1];
     previous[0] = 0;
-    pressed[0] = 0;
+    pressed_buttons[0] = 0;
     buttons[0] = -1;
     previous[1] = 0;
-    pressed[1] = 0;
+    pressed_buttons[1] = 0;
     buttons[1] = -1;
-    value = *option;
-    buffer = (D_8005AB3C + 1) % 2;
+    selected_option = *option;
+    buffer_index = (gMenuBuffer + 1) % 2;
     do {
         previous[0] = buttons[0];
         previous[1] = buttons[1];
-        buttons[0] = func_800756F4();
-        buttons[1] = func_800757A8(buttons[0]);
-        pressed[0] = buttons[0] ^ (previous[0] & buttons[0]);
-        pressed[1] = buttons[1] ^ (previous[1] & buttons[1]);
+        buttons[0] = VsReadBothControllers();
+        buttons[1] = VsGetSecondPlayerButtons(buttons[0]);
+        pressed_buttons[0] = buttons[0] ^ (previous[0] & buttons[0]);
+        pressed_buttons[1] = buttons[1] ^ (previous[1] & buttons[1]);
         if (submenu == 0) {
-            if ((pressed[0] & 0x40) || (pressed[1] & 0x40)) {
-                func_80015B70(18, 128);
+            if ((pressed_buttons[0] & 0x40) || (pressed_buttons[1] & 0x40)) {
+                PlaySample(18, 128);
                 if (selection != 1) {
-                    result = selection;
+                    menu_result = selection;
                 } else {
                     submenu = 1;
                 }
-            } else if (((pressed[0] & 0x1000) || (pressed[1] & 0x1000)) && selection > 0) {
-                func_80015B70(17, 128);
+            } else if (((pressed_buttons[0] & 0x1000) || (pressed_buttons[1] & 0x1000)) && selection > 0) {
+                PlaySample(17, 128);
                 selection--;
-            } else if (((pressed[0] & 0x4000) || (pressed[1] & 0x4000)) && selection < 3) {
-                func_80015B70(17, 128);
+            } else if (((pressed_buttons[0] & 0x4000) || (pressed_buttons[1] & 0x4000)) && selection < 3) {
+                PlaySample(17, 128);
                 selection++;
             }
         } else {
-            if ((pressed[0] & 0x40) || (pressed[1] & 0x40)) {
-                func_80015B70(18, 128);
+            if ((pressed_buttons[0] & 0x40) || (pressed_buttons[1] & 0x40)) {
+                PlaySample(18, 128);
                 submenu = 0;
-            } else if (((pressed[0] & 0x1000) || (pressed[1] & 0x1000)) && value > 0) {
-                func_80015B70(17, 128);
-                value--;
-            } else if (((pressed[0] & 0x4000) || (pressed[1] & 0x4000)) && value < 3) {
-                func_80015B70(17, 128);
-                value++;
+            } else if (((pressed_buttons[0] & 0x1000) || (pressed_buttons[1] & 0x1000)) && selected_option > 0) {
+                PlaySample(17, 128);
+                selected_option--;
+            } else if (((pressed_buttons[0] & 0x4000) || (pressed_buttons[1] & 0x4000)) && selected_option < 3) {
+                PlaySample(17, 128);
+                selected_option++;
             }
         }
-        current = &buffers[buffer];
-        *(PACKET **)current->unknown_78 = current->allocation;
-        ClearOTag(*(unsigned long **)current->unknown_70, 3);
-        *(PACKET **)current->unknown_78 = func_8008B7A8(
-            (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 2),
-            *(PACKET **)current->unknown_78, 0, 0, 0, 0, submenu,
-            submenu ? value : selection, option, active, D_80047DC0);
-        *(PACKET **)current->unknown_78 = func_8001DE20(
-            (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 1),
-            *(PACKET **)current->unknown_78, 0, 0, 0, 0);
+        current_render_buffer = &render_buffers[buffer_index];
+        *(PACKET **)current_render_buffer->unknown_78 = current_render_buffer->allocation;
+        ClearOTag(*(unsigned long **)current_render_buffer->unknown_70, 3);
+        *(PACKET **)current_render_buffer->unknown_78 = func_8008B7A8(
+            (GsOT_TAG *)(*(unsigned long **)current_render_buffer->unknown_70 + 2),
+            *(PACKET **)current_render_buffer->unknown_78, 0, 0, 0, 0, submenu,
+            submenu ? selected_option : selection, option, active, gMenuPulsePhase);
+        *(PACKET **)current_render_buffer->unknown_78 = DrawSpriteGrid(
+            (GsOT_TAG *)(*(unsigned long **)current_render_buffer->unknown_70 + 1),
+            *(PACKET **)current_render_buffer->unknown_78, 0, 0, 0, 0);
         DrawSync(0);
         VSync(0);
-        PutDispEnv(&current->disp);
-        PutDrawEnv(&current->draw);
-        DrawOTag(*(unsigned long **)current->unknown_70);
-        D_80047DC0++;
-        buffer = (buffer + 1) % 2;
-    } while (result < 0);
+        PutDispEnv(&current_render_buffer->disp);
+        PutDrawEnv(&current_render_buffer->draw);
+        DrawOTag(*(unsigned long **)current_render_buffer->unknown_70);
+        gMenuPulsePhase++;
+        buffer_index = (buffer_index + 1) % 2;
+    } while (menu_result < 0);
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = buffer;
-    func_8001728C();
-    if (*option != value) {
-        *option = value;
+    FreeHeapBlock(render_buffers[0].allocation);
+    FreeHeapBlock(render_buffers[1].allocation);
+    gDisplayBuffer = buffer_index;
+    StopCdAudio();
+    if (*option != selected_option) {
+        *option = selected_option;
     }
-    return results.values[result];
+    return results.values[menu_result];
 }
 
 // FUNCTION: VS.BIN:0x8008C48C
-PACKET *func_8008C48C(GsOT_TAG *tag, PACKET *packet, int *state, int paused)
+PACKET *VsAppendMenuTransition(GsOT_TAG *ordering_tag, PACKET *packet, int *animation_counter, int paused)
 {
-    int x = 0;
-    int y = 0;
-    SpriteTexture texture = D_80097434;
-    int frame = *state;
+    int screen_x = 0;
+    int screen_y = 0;
+    SpriteTexture texture = gVsTransitionTexture;
+    int frame = *animation_counter;
     int finished = 0;
 
     if (frame == 0) {
-        func_80017074(17, 1);
+        PlayCdAudioTrack(17, 1);
     }
     if (frame < 0) {
         return packet;
     }
     frame -= 210;
     if (frame == 0) {
-        func_80015B70(15, 200);
+        PlaySample(15, 200);
     }
     if (frame >= 0) {
         if (frame < 9) {
-            x = (9 - frame) * -256 / 10;
-            y = (9 - frame) * -240 / 10;
+            screen_x = (9 - frame) * -256 / 10;
+            screen_y = (9 - frame) * -240 / 10;
         } else {
             frame -= 9;
             if (frame < 3) {
-                y = ((1 - frame) * (1 - frame) - 4) * 2;
-                x = y;
+                screen_y = ((1 - frame) * (1 - frame) - 4) * 2;
+                screen_x = screen_y;
             } else {
                 frame -= 3;
                 if (frame <= 0) {
-                    y = ((-frame) * (-frame) - 1) * 2;
-                    x = y;
+                    screen_y = ((-frame) * (-frame) - 1) * 2;
+                    screen_x = screen_y;
                 } else {
                     finished = 1;
                     paused = 1;
                 }
             }
         }
-        if (frame >= 0 && *state >= 0) {
-            packet = func_8008C758(tag, packet, x, y, -160, -120, -1, D_80047DC0);
-            packet = func_8001DE20(tag, packet, x, y, -160, -120);
+        if (frame >= 0 && *animation_counter >= 0) {
+            packet = VsAppendTransitionTiles(ordering_tag, packet, screen_x, screen_y, -160, -120, -1, gMenuPulsePhase);
+            packet = DrawSpriteGrid(ordering_tag, packet, screen_x, screen_y, -160, -120);
         }
     }
-    if (*state < 15) {
+    if (*animation_counter < 15) {
         int bounce;
-        packet = (PACKET *)func_8007BA84(tag, packet, 0,
-                                          (bounce = 13 - *state, -bounce * bounce - 28),
-                                          &texture, (15 - *state) * 368 + 4096, 0);
+        packet = (PACKET *)VsAppendScaledRotatedQuad(ordering_tag, packet, 0,
+                                          (bounce = 13 - *animation_counter, -bounce * bounce - 28),
+                                          &texture, (15 - *animation_counter) * 368 + 4096, 0);
     } else {
-        packet = (PACKET *)func_8007BA84(tag, packet, 0, -32,
+        packet = (PACKET *)VsAppendScaledRotatedQuad(ordering_tag, packet, 0, -32,
                                           &texture, 4096, 0);
     }
     if (finished) {
-        *state = -2;
+        *animation_counter = -2;
     } else if (paused == 0) {
-        ++*state;
-        D_80047DC0 += 2;
+        ++*animation_counter;
+        gMenuPulsePhase += 2;
     }
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x8008C758
-PACKET *func_8008C758(GsOT_TAG *tag, PACKET *packet, int x, int y,
-                     int offset_x, int offset_y, int mode, int phase)
+PACKET *VsAppendTransitionTiles(GsOT_TAG *ordering_tag, PACKET *packet, int screen_x, int screen_y,
+                     int offset_x, int offset_y, int tile_mode, int phase)
 {
     int vertical_offset = offset_y;
-    int selection = mode;
+    int selection = tile_mode;
     int animation_phase = phase;
-    BpMenuTextures textures = D_80097440;
+    BpMenuTextures textures = gVsTransitionTiles;
     int draw_y = 48;
     SpriteTexture *texture = textures.entries;
 
-    SpriteTexture *start = texture;
+    SpriteTexture *start_sprite_texture = texture;
     int draw_x = offset_x + 240;
 
 draw_texture:
     {
         packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                   func_80012950)((unsigned long *)tag, (SPRT *)packet,
-                   draw_x, y + draw_y + vertical_offset, texture, 128);
-        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+                   AppendShadedSprite)((unsigned long *)ordering_tag, (SPRT *)packet,
+                   draw_x, screen_y + draw_y + vertical_offset, texture, 128);
+        packet = (PACKET *)AppendTexturePage((unsigned long *)ordering_tag, (DR_TPAGE *)packet,
                                        texture->tpage);
-        if ((int)texture == selection * 10 + (int)start) {
+        if ((int)texture == selection * 10 + (int)start_sprite_texture) {
             int pulse;
             int y_offset;
-            packet = (PACKET *)func_800892B8((unsigned long *)tag, (SPRT_16 *)packet,
+            packet = (PACKET *)VsDrawSpacedIcons((unsigned long *)ordering_tag, (SPRT_16 *)packet,
                                              texture->w / 2 + draw_x,
                                              draw_y + texture->h / 2 + (y_offset = vertical_offset - 8),
                                              texture->w - (pulse = (animation_phase % 16) / 2 - 22));
@@ -12250,87 +12453,87 @@ draw_texture:
             draw_y = next_y + height;
         }
     }
-    if ((int)texture < (int)(start + 3)) {
+    if ((int)texture < (int)(start_sprite_texture + 3)) {
         goto draw_texture;
     }
     return packet;
 }
 
 // FUNCTION: VS.BIN:0x8008D74C
-unsigned int func_8008D74C(int mode, int value)
+unsigned int VsRunModelPreview(int preview_mode, int preview_selection)
 {
-    RenderBuffer buffers[2];
+    RenderBuffer render_buffers[2];
     u_long ordering_tables[2][3];
     unsigned short offset[2];
-    int saved_value = value;
+    int saved_value = preview_selection;
     int finished = 0;
     unsigned int frame;
     unsigned int buttons;
     unsigned int previous;
-    unsigned int pressed;
+    unsigned int pressed_buttons;
     unsigned int address_mask;
     unsigned int length_mask;
-    int index;
-    RenderBuffer *buffer;
+    int buffer_index;
+    RenderBuffer *render_buffer;
     DR_OFFSET *packet;
-    void *cursor;
+    void *packet_cursor;
 
-    func_80015B70(0x12, 0x80);
-    func_80012868(buffers, 0x2000);
-    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
-    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
+    PlaySample(0x12, 0x80);
+    InitializeRenderBuffers(render_buffers, 0x2000);
+    *(u_long **)render_buffers[0].unknown_70 = ordering_tables[0];
+    *(u_long **)render_buffers[1].unknown_70 = ordering_tables[1];
     GsSetProjection(0x200);
     frame = 0;
-    index = D_8004534C;
+    buffer_index = gDisplayBuffer;
     buttons = -1;
     address_mask = 0xffffff;
     length_mask = 0xff000000;
     do {
         previous = buttons;
-        buttons = func_8001B320(0, 0);
-        pressed = buttons ^ (previous & buttons);
-        if ((pressed & 0x70) != 0 || frame > 300) {
+        buttons = ReadController(0, 0);
+        pressed_buttons = buttons ^ (previous & buttons);
+        if ((pressed_buttons & 0x70) != 0 || frame > 300) {
             finished = -1;
         }
-        buffer = &buffers[index];
-        *(void **)buffer->unknown_78 = buffer->allocation;
-        ClearOTag(*(u_long **)buffer->unknown_70, 3);
-        cursor = func_8008D970(*(u_long **)buffer->unknown_70 + 2,
-                               *(void **)buffer->unknown_78, saved_value, mode, frame);
-        *(void **)buffer->unknown_78 = (unsigned char *)cursor + sizeof(DR_OFFSET);
-        packet = cursor;
+        render_buffer = &render_buffers[buffer_index];
+        *(void **)render_buffer->unknown_78 = render_buffer->allocation;
+        ClearOTag(*(u_long **)render_buffer->unknown_70, 3);
+        packet_cursor = func_8008D970(*(u_long **)render_buffer->unknown_70 + 2,
+                               *(void **)render_buffer->unknown_78, saved_value, preview_mode, frame);
+        *(void **)render_buffer->unknown_78 = (unsigned char *)packet_cursor + sizeof(DR_OFFSET);
+        packet = packet_cursor;
         offset[0] = 160;
-        if (index != 0) {
+        if (buffer_index != 0) {
             offset[1] = 120;
         } else {
             offset[1] = 376;
         }
         SetDrawOffset(packet, offset);
         packet->tag = (packet->tag & length_mask) |
-            (**(u_long **)buffer->unknown_70 & address_mask);
-        **(u_long **)buffer->unknown_70 =
-            (**(u_long **)buffer->unknown_70 & length_mask) |
+            (**(u_long **)render_buffer->unknown_70 & address_mask);
+        **(u_long **)render_buffer->unknown_70 =
+            (**(u_long **)render_buffer->unknown_70 & length_mask) |
             ((unsigned int)packet & address_mask);
         DrawSync(0);
         VSync(0);
-        PutDispEnv(&buffer->disp);
-        PutDrawEnv(&buffer->draw);
+        PutDispEnv(&render_buffer->disp);
+        PutDrawEnv(&render_buffer->draw);
         frame++;
-        DrawOTag(*(u_long **)buffer->unknown_70);
-        D_80047DC0++;
-        index = (index + 1) % 2;
+        DrawOTag(*(u_long **)render_buffer->unknown_70);
+        gMenuPulsePhase++;
+        buffer_index = (buffer_index + 1) % 2;
     } while (finished >= 0);
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = index;
+    FreeHeapBlock(render_buffers[0].allocation);
+    FreeHeapBlock(render_buffers[1].allocation);
+    gDisplayBuffer = buffer_index;
     return frame;
 }
 
 // FUNCTION: VS.BIN:0x8008DC30
-SPRT *func_8008DC30(u_long *ordering_table, SPRT *cursor)
+SPRT *VsAppendPreviewSprite(u_long *ordering_table, SPRT *sprite_cursor)
 {
-    SPRT *sprite = cursor++;
+    SPRT *sprite = sprite_cursor++;
 
     ((u_char *)&sprite->tag)[3] = 4;
     sprite->code = 0x64;
@@ -12347,11 +12550,11 @@ SPRT *func_8008DC30(u_long *ordering_table, SPRT *cursor)
     sprite->tag = (sprite->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
     *ordering_table = (*ordering_table & 0xFF000000) |
                       ((u_long)sprite & 0xFFFFFF);
-    return cursor;
+    return sprite_cursor;
 }
 
 // FUNCTION: VS.BIN:0x8008DD08
-SPRT *func_8008DD08(u_long *ordering_table, SPRT *cursor, int selection)
+SPRT *VsAppendPreviewSelection(u_long *ordering_table, SPRT *sprite_cursor, int selection)
 {
     short clut_x[8];
     short clut_y[8];
@@ -12361,7 +12564,7 @@ SPRT *func_8008DD08(u_long *ordering_table, SPRT *cursor, int selection)
     short y[8];
     short width[8];
     short height[8];
-    short i;
+    short texture_index;
     SPRT *sprite;
 
     texture_u[0] = 0;
@@ -12405,25 +12608,25 @@ SPRT *func_8008DD08(u_long *ordering_table, SPRT *cursor, int selection)
     width[4] = 104;
     height[4] = 16;
 
-    for (i = 0; i < 2;) {
-        sprite = cursor++;
+    for (texture_index = 0; texture_index < 2;) {
+        sprite = sprite_cursor++;
         ((u_char *)&sprite->tag)[3] = 4;
         sprite->code = 0x64;
         sprite->r0 = 0x80;
         sprite->g0 = 0x80;
         sprite->b0 = 0x80;
-        sprite->clut = GetClut(clut_x[i], clut_y[i]);
-        sprite->u0 = texture_u[i];
-        sprite->v0 = texture_v[i];
-        sprite->x0 = x[i];
-        sprite->y0 = y[i];
-        sprite->w = width[i];
-        sprite->h = height[i];
+        sprite->clut = GetClut(clut_x[texture_index], clut_y[texture_index]);
+        sprite->u0 = texture_u[texture_index];
+        sprite->v0 = texture_v[texture_index];
+        sprite->x0 = x[texture_index];
+        sprite->y0 = y[texture_index];
+        sprite->w = width[texture_index];
+        sprite->h = height[texture_index];
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (u_long)sprite;
-        i++;
+        texture_index++;
     }
-    sprite = cursor++;
+    sprite = sprite_cursor++;
     ((u_char *)&sprite->tag)[3] = 4;
     sprite->code = 0x64;
     sprite->r0 = 0x80;
@@ -12439,11 +12642,11 @@ SPRT *func_8008DD08(u_long *ordering_table, SPRT *cursor, int selection)
     sprite->tag = (sprite->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
     *ordering_table = (*ordering_table & 0xFF000000) |
                       ((u_long)sprite & 0xFFFFFF);
-    return cursor;
+    return sprite_cursor;
 }
 
 // FUNCTION: VS.BIN:0x8008E02C
-SPRT *func_8008E02C(u_long *ordering_table, SPRT *cursor)
+SPRT *VsAppendPreviewIcons(u_long *ordering_table, SPRT *sprite_cursor)
 {
     short clut_x[4];
     short clut_y[4];
@@ -12453,7 +12656,7 @@ SPRT *func_8008E02C(u_long *ordering_table, SPRT *cursor)
     short y[4];
     short width[4];
     short height[4];
-    short i;
+    short texture_index;
     SPRT *sprite;
 
     texture_u[0] = 0;
@@ -12481,40 +12684,40 @@ SPRT *func_8008E02C(u_long *ordering_table, SPRT *cursor)
     width[2] = 80;
     height[2] = 12;
 
-    for (i = 0; i < 3;) {
-        sprite = cursor++;
+    for (texture_index = 0; texture_index < 3;) {
+        sprite = sprite_cursor++;
         ((u_char *)&sprite->tag)[3] = 4;
         sprite->code = 0x64;
         sprite->r0 = 0x80;
         sprite->g0 = 0x80;
         sprite->b0 = 0x80;
-        sprite->clut = GetClut(clut_x[i], clut_y[i]);
-        sprite->u0 = texture_u[i];
-        sprite->v0 = texture_v[i];
-        sprite->x0 = x[i];
-        sprite->y0 = y[i];
-        sprite->w = width[i];
-        sprite->h = height[i];
+        sprite->clut = GetClut(clut_x[texture_index], clut_y[texture_index]);
+        sprite->u0 = texture_u[texture_index];
+        sprite->v0 = texture_v[texture_index];
+        sprite->x0 = x[texture_index];
+        sprite->y0 = y[texture_index];
+        sprite->w = width[texture_index];
+        sprite->h = height[texture_index];
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (u_long)sprite;
-        i++;
+        texture_index++;
     }
-    return cursor;
+    return sprite_cursor;
 }
 
 // FUNCTION: VS.BIN:0x8008E680
-POLY_FT4 *func_8008E680(u_long *ordering_table, POLY_FT4 *cursor,
+POLY_FT4 *VsDrawPreviewModel(u_long *ordering_table, POLY_FT4 *textured_quad_cursor,
                        u_long *model, SVECTOR *rotation, short variant)
 {
     TMD_PRIM primitive;
     MATRIX matrix;
     VECTOR translation;
     SVECTOR view_rotation;
-    SVECTOR v0, v1, v2, v3;
-    long flag;
-    long p;
+    SVECTOR vertex_0, vertex_1, vertex_2, vertex_3;
+    long gte_flags;
+    long depth_cue;
     long depth;
-    short i;
+    short index;
     short count;
     POLY_FT4 *packet;
 
@@ -12523,9 +12726,9 @@ POLY_FT4 *func_8008E680(u_long *ordering_table, POLY_FT4 *cursor,
     view_rotation.vz = 0x100;
     count = OpenTMD(model, 0);
     if (count > 20) count = 20;
-    for (i = 0; i < count; i++) {
+    for (index = 0; index < count; index++) {
         if (ReadTMD(&primitive) == 0) break;
-        packet = cursor++;
+        packet = textured_quad_cursor++;
         ((u_char *)&packet->tag)[3] = 9;
         packet->code = 0x2c;
         packet->r0 = 0x80;
@@ -12548,10 +12751,10 @@ POLY_FT4 *func_8008E680(u_long *ordering_table, POLY_FT4 *cursor,
         TransMatrix(&matrix, &translation);
         GsSetLsMatrix(&matrix);
         GsSetLightMatrix(&matrix);
-        RotTransSV(&primitive.x0, &v0, &flag);
-        RotTransSV(&primitive.x1, &v1, &flag);
-        RotTransSV(&primitive.x2, &v2, &flag);
-        RotTransSV(&primitive.x3, &v3, &flag);
+        RotTransSV(&primitive.x0, &vertex_0, &gte_flags);
+        RotTransSV(&primitive.x1, &vertex_1, &gte_flags);
+        RotTransSV(&primitive.x2, &vertex_2, &gte_flags);
+        RotTransSV(&primitive.x3, &vertex_3, &gte_flags);
         translation.vx = -0x280;
         translation.vy = 0x1e0;
         translation.vz = 0x1e00;
@@ -12559,29 +12762,29 @@ POLY_FT4 *func_8008E680(u_long *ordering_table, POLY_FT4 *cursor,
         TransMatrix(&matrix, &translation);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        if (RotAverageNclip4(&v0, &v1, &v2, &v3,
+        if (RotAverageNclip4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,
                             (long *)&packet->x0, (long *)&packet->x1,
                             (long *)&packet->x2, (long *)&packet->x3,
-                            &p, &depth, &flag) > 0 && depth > 0) {
+                            &depth_cue, &depth, &gte_flags) > 0 && depth > 0) {
             packet->tag = (packet->tag & 0xff000000) | (*ordering_table & 0xffffff);
             *ordering_table = (*ordering_table & 0xff000000) | ((u_long)packet & 0xffffff);
         }
     }
-    return cursor;
+    return textured_quad_cursor;
 }
 
 // FUNCTION: VS.BIN:0x8008E9BC
-void func_8008E9BC(int radius, SVECTOR *rotation, SVECTOR *result)
+void VsSphericalToVector(int radius, SVECTOR *rotation, SVECTOR *result_vector)
 {
     int horizontal = radius * rcos(rotation->vx) >> 12;
 
-    result->vx = horizontal * rsin(rotation->vy) >> 12;
-    result->vy = radius * rsin(rotation->vx) >> 12;
-    result->vz = horizontal * rcos(rotation->vy) >> 12;
+    result_vector->vx = horizontal * rsin(rotation->vy) >> 12;
+    result_vector->vy = radius * rsin(rotation->vx) >> 12;
+    result_vector->vz = horizontal * rcos(rotation->vy) >> 12;
 }
 
 // FUNCTION: VS.BIN:0x8008EA64
-long func_8008EA64(long x, long y, long z, short *angles)
+long VsVectorToAngles(long x, long y, long z, short *angles)
 {
     long horizontal = SquareRoot0(x * x + z * z);
 
@@ -12591,109 +12794,109 @@ long func_8008EA64(long x, long y, long z, short *angles)
 }
 
 // FUNCTION: VS.BIN:0x8008EAFC
-void func_8008EAFC(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
-                   unsigned int capacity, unsigned char blockSize)
+void VsEncodeKidBlocks(unsigned char *source, BpKidHeader *destination, unsigned int source_size,
+                   unsigned int capacity, unsigned char block_size)
 {
     unsigned char previous[256];
     unsigned char *input = source;
-    unsigned char *output = (unsigned char *)(dest + 1);
+    unsigned char *output = (unsigned char *)(destination + 1);
     unsigned char *mask = output;
-    unsigned char *end = (unsigned char *)dest + capacity;
-    int maskSize = blockSize / 8 + (blockSize % 8 != 0);
-    int i;
-    int index;
+    unsigned char *end = (unsigned char *)destination + capacity;
+    int mask_size = block_size / 8 + (block_size % 8 != 0);
+    int previous_index;
+    int byte_index;
 
-    dest->magic[0] = 'K';
-    dest->magic[1] = 'i';
-    dest->magic[2] = 'd';
-    dest->blockSize = blockSize;
+    destination->magic[0] = 'K';
+    destination->magic[1] = 'i';
+    destination->magic[2] = 'd';
+    destination->blockSize = block_size;
 
-    for (i = 0; i < maskSize; i++)
-        mask[i] = 0;
-    output += maskSize;
-    for (i = 0; i < blockSize; i++) {
-        output[i] = previous[i] = input[i];
-        index = i / 8;
-        mask[index] |= 1 << (i % 8);
+    for (previous_index = 0; previous_index < mask_size; previous_index++)
+        mask[previous_index] = 0;
+    output += mask_size;
+    for (previous_index = 0; previous_index < block_size; previous_index++) {
+        output[previous_index] = previous[previous_index] = input[previous_index];
+        byte_index = previous_index / 8;
+        mask[byte_index] |= 1 << (previous_index % 8);
     }
-    input += blockSize;
-    output += blockSize;
+    input += block_size;
+    output += block_size;
 
-    while (input - source < sourceSize && output < end) {
+    while (input - source < source_size && output < end) {
         mask = output;
-        for (i = 0; i < maskSize; i++)
-            mask[i] = 0;
-        output += maskSize;
-        for (i = 0; i < blockSize && output < end; i++) {
-            if (input - source + i < sourceSize && input[i] != previous[i]) {
-                *output++ = previous[i] = input[i];
-                index = i / 8;
-                mask[index] |= 1 << (i % 8);
+        for (previous_index = 0; previous_index < mask_size; previous_index++)
+            mask[previous_index] = 0;
+        output += mask_size;
+        for (previous_index = 0; previous_index < block_size && output < end; previous_index++) {
+            if (input - source + previous_index < source_size && input[previous_index] != previous[previous_index]) {
+                *output++ = previous[previous_index] = input[previous_index];
+                byte_index = previous_index / 8;
+                mask[byte_index] |= 1 << (previous_index % 8);
             }
         }
-        input += blockSize;
+        input += block_size;
     }
-    dest->encodedSize = output - (unsigned char *)dest;
+    destination->encodedSize = output - (unsigned char *)destination;
 }
 
 // FUNCTION: VS.BIN:0x8008ED00
-unsigned int func_8008ED00(VsRelativeTableHeader *table)
+unsigned int VsRelocateRelativeTable(VsRelativeTableHeader *relative_table_header)
 {
-    unsigned int *base = (unsigned int *)table;
-    unsigned int count = table->count;
+    unsigned int *base = (unsigned int *)relative_table_header;
+    unsigned int count = relative_table_header->count;
     unsigned int offset;
     unsigned int *source;
     unsigned int **destination;
-    int i;
+    int pointer_index;
 
-    if (table->relocation != 0 && table->relocation < 255) {
-        i = 1;
+    if (relative_table_header->relocation != 0 && relative_table_header->relocation < 255) {
+        pointer_index = 1;
         if (count != 0) {
-            source = (unsigned int *)(table + 1);
-            destination = (unsigned int **)table;
+            source = (unsigned int *)(relative_table_header + 1);
+            destination = (unsigned int **)relative_table_header;
             do {
                 offset = *source++;
-                destination[i] = base + offset;
-                i++;
-            } while (i <= (int)count);
+                destination[pointer_index] = base + offset;
+                pointer_index++;
+            } while (pointer_index <= (int)count);
         }
-        table->relocation = 0;
+        relative_table_header->relocation = 0;
     }
     return count;
 }
 
 // FUNCTION: VS.BIN:0x8008ED5C
-int func_8008ED5C(BpKidHeader *source, unsigned char *output)
+int VsDecodeKidBlocks(BpKidHeader *source_kid_header, unsigned char *output)
 {
     unsigned char previous[256];
-    unsigned char *input = (unsigned char *)(source + 1);
+    unsigned char *input = (unsigned char *)(source_kid_header + 1);
     unsigned char *mask = input;
-    unsigned char blockSize = source->blockSize;
-    unsigned int encodedSize = source->encodedSize;
-    int maskSize = blockSize / 8 + (blockSize % 8 != 0);
-    int i;
-    int index;
+    unsigned char block_size = source_kid_header->blockSize;
+    unsigned int encoded_size = source_kid_header->encodedSize;
+    int mask_size = block_size / 8 + (block_size % 8 != 0);
+    int previous_index;
+    int byte_index;
 
     /* The first block must provide every byte used by later blocks. */
-    for (i = 0; i < blockSize; i++) {
-        index = i / 8;
-        if (!((mask[index] >> (i % 8)) & 1))
+    for (previous_index = 0; previous_index < block_size; previous_index++) {
+        byte_index = previous_index / 8;
+        if (!((mask[byte_index] >> (previous_index % 8)) & 1))
             break;
     }
-    if (i < blockSize)
+    if (previous_index < block_size)
         return 0;
 
-    while (input - (unsigned char *)source < encodedSize) {
+    while (input - (unsigned char *)source_kid_header < encoded_size) {
         mask = input;
-        input += maskSize;
-        for (i = 0; i < blockSize; i++) {
-            index = i / 8;
-            if ((mask[index] >> (i % 8)) & 1)
-                output[i] = previous[i] = *input++;
+        input += mask_size;
+        for (previous_index = 0; previous_index < block_size; previous_index++) {
+            byte_index = previous_index / 8;
+            if ((mask[byte_index] >> (previous_index % 8)) & 1)
+                output[previous_index] = previous[previous_index] = *input++;
             else
-                output[i] = previous[i];
+                output[previous_index] = previous[previous_index];
         }
-        output += blockSize;
+        output += block_size;
     }
     return -1;
 }
@@ -12726,12 +12929,12 @@ void func_8008EE8C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
     remaining = model->primitive_count;
     vertices = model->vertices;
     normals = model->normals;
-    D_8005803C = (object->attribute >> 3) & 3;
-    D_80058040 = (object->attribute >> 5) & 1;
-    D_80058038 = (object->attribute >> 6) & 1;
-    D_80058024 = (object->attribute >> 8) & 1;
-    D_8005AB58 = (object->attribute >> 9) & 7;
-    D_8005A7A8 = (object->attribute >> 30) & 1;
+    gModelBlendMode = (object->attribute >> 3) & 3;
+    gModelAttributeBit5 = (object->attribute >> 5) & 1;
+    gModelAttributeBit6 = (object->attribute >> 6) & 1;
+    gModelAttributeBit8 = (object->attribute >> 8) & 1;
+    gTriangleSubdivisionEnabled = (object->attribute >> 9) & 7;
+    gModelAttributeBit30 = (object->attribute >> 30) & 1;
 
     while (remaining) {
         mode = primitive->mode;
@@ -12778,7 +12981,7 @@ void func_8008EE8C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
             }
             __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D" : : : "memory");
             __asm__ volatile ("swc2 $7, 0(%0)" : : "r" (&depth) : "memory");
-            if (depth < D_800A3240) {
+            if (depth < gVsClipNearLimit) {
                 goto flat_done;
             }
             if (transparent) {
@@ -12792,7 +12995,7 @@ void func_8008EE8C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
             {
                 DVECTOR *screen = (DVECTOR *)scratch;
 
-                result = func_8008F9D8(&screen[0], &screen[1], &screen[2]);
+                result = VsTestTriangleBounds(&screen[0], &screen[1], &screen[2]);
             }
             if (flags < 0) {
                 goto clip_flat;
@@ -12810,7 +13013,7 @@ void func_8008EE8C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
             if (area <= 0) {
                 goto flat_done;
             }
-            packet = (POLY_F3 *)D_80058ACC;
+            packet = (POLY_F3 *)gPacketCursor;
             SetPolyF3(packet);
             __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                               : : "r" (normal) : "memory");
@@ -12828,9 +13031,9 @@ void func_8008EE8C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
             }
             ((GsOT_TAG *)packet)->p = ot->org[depth].p;
             ot->org[depth].p = (u_long)packet;
-            D_80058ACC += sizeof(POLY_F3);
+            gPacketCursor += sizeof(POLY_F3);
             if (transparent) {
-                func_80094654(&ot->org[depth], &D_800A2F30);
+                VsAppendDrawModeCopy(&ot->org[depth], &D_800A2F30);
             }
             goto flat_done;
 
@@ -12838,9 +13041,9 @@ void func_8008EE8C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
             {
                 DVECTOR *screen = (DVECTOR *)scratch;
 
-                out0 = func_8008F960(screen[0].vx, screen[0].vy);
-                out1 = func_8008F960(screen[1].vx, screen[1].vy);
-                out2 = func_8008F960(screen[2].vx, screen[2].vy);
+                out0 = VsGetClipCode(screen[0].vx, screen[0].vy);
+                out1 = VsGetClipCode(screen[1].vx, screen[1].vy);
+                out2 = VsGetClipCode(screen[2].vx, screen[2].vy);
             }
 
             /* Test each edge using the horizontal and vertical outcode bits. */
@@ -12879,21 +13082,21 @@ void func_8008EE8C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
 
             /* The clipped polygon is a fan anchored at vertex zero. */
             for (i = 1; i < count - 1; i++) {
-                packet = (POLY_F3 *)D_80058ACC;
+                packet = (POLY_F3 *)gPacketCursor;
                 SetPolyF3(packet);
                 *(u_long *)&packet->x0 = *(u_long *)&clipped[i]->sxy;
                 *(u_long *)&packet->x1 = *(u_long *)&clipped[i + 1]->sxy;
                 *(u_long *)&packet->x2 = *(u_long *)&clipped[0]->sxy;
                 *(u_long *)&packet->r0 = *(u_long *)&color;
                 packet->code = 0x20;
-                D_80058ACC += sizeof(POLY_F3);
+                gPacketCursor += sizeof(POLY_F3);
                 if (transparent) {
                     packet->code |= 2;
                 }
                 ((GsOT_TAG *)packet)->p = ot->org[depth].p;
                 ot->org[depth].p = (u_long)packet;
                 if (transparent) {
-                    func_80094654(&ot->org[depth], &D_800A2F30);
+                    VsAppendDrawModeCopy(&ot->org[depth], &D_800A2F30);
                 }
             }
         flat_done:
@@ -12904,107 +13107,107 @@ void func_8008EE8C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
         /* Read the leading halfword after updating the packet cursor.
          * Each step through the primitive stream advances one 32-bit word. */
         case 0x24:
-            D_80058ACC = func_8009230C((BpTexturedTriangle *)primitive, vertices, normals,
-                                       D_80058ACC, primitive->count, shift, ot, (BpGT3Scratch *)scratch);
+            gPacketCursor = func_8009230C((BpTexturedTriangle *)primitive, vertices, normals,
+                                       gPacketCursor, primitive->count, shift, ot, (BpGT3Scratch *)scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 6;
             break;
         case 0x34:
-            D_80058ACC = func_800917FC((BpGT3Primitive *)primitive, vertices, normals,
-                                       D_80058ACC, primitive->count, shift, ot, (BpGT3Scratch *)scratch);
+            gPacketCursor = func_800917FC((BpGT3Primitive *)primitive, vertices, normals,
+                                       gPacketCursor, primitive->count, shift, ot, (BpGT3Scratch *)scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 7;
             break;
         case 0x30:
-            D_80058ACC = (PACKET *)func_80091170((BpG3Primitive *)primitive, vertices, normals,
-                                                 (POLY_G3 *)D_80058ACC, primitive->count, shift,
+            gPacketCursor = (PACKET *)func_80091170((BpG3Primitive *)primitive, vertices, normals,
+                                                 (POLY_G3 *)gPacketCursor, primitive->count, shift,
                                                  ot, (BpG3Scratch *)scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 5;
             break;
         case 0x28:
-            D_80058ACC = GsTMDfastF4L((TMD_P_F4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastF4L((TMD_P_F4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 5;
             break;
         case 0x2C:
-            D_80058ACC = GsTMDfastTF4L((TMD_P_TF4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                       D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastTF4L((TMD_P_TF4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                       gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 8;
             break;
         case 0x38:
-            D_80058ACC = GsTMDfastG4L((TMD_P_G4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastG4L((TMD_P_G4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 6;
             break;
         case 0x3C:
-            D_80058ACC = GsTMDfastTG4L((TMD_P_TG4 *)primitive, (VERT *)vertices, (VERT *)normals,
-                                       D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastTG4L((TMD_P_TG4 *)primitive, (VERT *)vertices, (VERT *)normals,
+                                       gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 9;
             break;
         case 0x21:
-            D_80058ACC = GsTMDfastNF3((TMD_P_NF3 *)primitive, (VERT *)vertices,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastNF3((TMD_P_NF3 *)primitive, (VERT *)vertices,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 4;
             break;
         case 0x25:
-            D_80058ACC = func_8008FB84((TMD_P_TNF3 *)primitive, vertices,
-                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            gPacketCursor = func_8008FB84((TMD_P_TNF3 *)primitive, vertices,
+                                       gPacketCursor, primitive->count, shift, ot, scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 7;
             break;
         case 0x31:
-            D_80058ACC = GsTMDfastNG3((TMD_P_NG3 *)primitive, (VERT *)vertices,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastNG3((TMD_P_NG3 *)primitive, (VERT *)vertices,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 6;
             break;
         case 0x35:
-            D_80058ACC = func_800906A8((TMD_P_TNG3 *)primitive, vertices,
-                                       D_80058ACC, primitive->count, shift, ot, scratch);
+            gPacketCursor = func_800906A8((TMD_P_TNG3 *)primitive, vertices,
+                                       gPacketCursor, primitive->count, shift, ot, scratch);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 9;
             break;
         case 0x29:
-            D_80058ACC = GsTMDfastNF4((TMD_P_NF4 *)primitive, (VERT *)vertices,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastNF4((TMD_P_NF4 *)primitive, (VERT *)vertices,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 4;
             break;
         case 0x2D:
-            D_80058ACC = GsTMDfastTNF4((TMD_P_TNF4 *)primitive, (VERT *)vertices,
-                                       D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastTNF4((TMD_P_TNF4 *)primitive, (VERT *)vertices,
+                                       gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 8;
             break;
         case 0x39:
-            D_80058ACC = GsTMDfastNG4((TMD_P_NG4 *)primitive, (VERT *)vertices,
-                                      D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastNG4((TMD_P_NG4 *)primitive, (VERT *)vertices,
+                                      gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 7;
             break;
         case 0x3D:
-            D_80058ACC = GsTMDfastTNG4((TMD_P_TNG4 *)primitive, (VERT *)vertices,
-                                       D_80058ACC, primitive->count, shift, ot);
+            gPacketCursor = GsTMDfastTNG4((TMD_P_TNG4 *)primitive, (VERT *)vertices,
+                                       gPacketCursor, primitive->count, shift, ot);
             batch = *(unsigned short *)primitive;
             remaining -= batch;
             primitive += batch * 11;
@@ -13018,38 +13221,38 @@ void func_8008EE8C(GsDOBJ2 *object, GsOT *ot, int shift, u_long *scratch)
 }
 
 // FUNCTION: VS.BIN:0x8008F960
-short func_8008F960(short x, short y)
+short VsGetClipCode(short x, short y)
 {
-    short result = x < D_800A3270;
+    short clip_code = x < gVsClipLeft;
 
-    if (D_800A3278 < x) {
-        result |= 2;
+    if (gVsClipRight < x) {
+        clip_code |= 2;
     }
-    if (y < D_800A3274) {
-        result |= 4;
+    if (y < gVsClipTop) {
+        clip_code |= 4;
     }
-    if (D_800A327C < y) {
-        result |= 8;
+    if (gVsClipBottom < y) {
+        clip_code |= 8;
     }
-    return result;
+    return clip_code;
 }
 
 // FUNCTION: VS.BIN:0x8008F9D8
-int func_8008F9D8(DVECTOR *first, DVECTOR *second, DVECTOR *third)
+int VsTestTriangleBounds(DVECTOR *first_vertex, DVECTOR *second_vertex, DVECTOR *third_vertex)
 {
     short max_y, max_x, difference;
 
-    max_y = first->vy > second->vy ? first->vy - second->vy : second->vy - first->vy;
-    difference = second->vy > third->vy ? second->vy - third->vy : third->vy - second->vy;
+    max_y = first_vertex->vy > second_vertex->vy ? first_vertex->vy - second_vertex->vy : second_vertex->vy - first_vertex->vy;
+    difference = second_vertex->vy > third_vertex->vy ? second_vertex->vy - third_vertex->vy : third_vertex->vy - second_vertex->vy;
     if (max_y < difference) max_y = difference;
-    difference = third->vy > first->vy ? third->vy - first->vy : first->vy - third->vy;
+    difference = third_vertex->vy > first_vertex->vy ? third_vertex->vy - first_vertex->vy : first_vertex->vy - third_vertex->vy;
     if (max_y < difference) max_y = difference;
     if (max_y < 512) {
 
-        max_x = first->vx > second->vx ? first->vx - second->vx : second->vx - first->vx;
-        difference = second->vx > third->vx ? second->vx - third->vx : third->vx - second->vx;
+        max_x = first_vertex->vx > second_vertex->vx ? first_vertex->vx - second_vertex->vx : second_vertex->vx - first_vertex->vx;
+        difference = second_vertex->vx > third_vertex->vx ? second_vertex->vx - third_vertex->vx : third_vertex->vx - second_vertex->vx;
         if (max_x < difference) max_x = difference;
-        difference = third->vx > first->vx ? third->vx - first->vx : first->vx - third->vx;
+        difference = third_vertex->vx > first_vertex->vx ? third_vertex->vx - first_vertex->vx : first_vertex->vx - third_vertex->vx;
         if (max_x < difference) max_x = difference;
         if (max_x < 1024) return -1;
     }
@@ -13057,45 +13260,45 @@ int func_8008F9D8(DVECTOR *first, DVECTOR *second, DVECTOR *third)
 }
 
 // FUNCTION: VS.BIN:0x80092D24
-void func_80092D24(int near_limit, int distance)
+void VsInitializeClipping(int near_limit, int distance)
 {
     long offset_x;
     long offset_y;
     long projection;
 
-    D_800A3240 = near_limit;
-    D_800A3630 = distance;
+    gVsClipNearLimit = near_limit;
+    gVsClipDistance = distance;
     ReadGeomOffset(&offset_x, &offset_y);
-    D_800A3270 = offset_x - D_80058E10 / 2;
-    D_800A3278 = offset_x + D_80058E10 / 2;
-    D_800A3274 = offset_y - D_80058E18 / 2;
-    D_800A327C = offset_y + D_80058E18 / 2;
+    gVsClipLeft = offset_x - gScreenWidth / 2;
+    gVsClipRight = offset_x + gScreenWidth / 2;
+    gVsClipTop = offset_y - gScreenHeight / 2;
+    gVsClipBottom = offset_y + gScreenHeight / 2;
     projection = ReadGeomScreen();
-    InitClip(D_800A2F40, D_80058E10, D_80058E18, projection, 0, 0x7FFF);
+    InitClip(gVsClipWorkspace, gScreenWidth, gScreenHeight, projection, 0, 0x7FFF);
 }
 
 // FUNCTION: VS.BIN:0x80092DEC
-void func_80092DEC(int near_limit)
+void VsSetNearLimit(int near_limit)
 {
-    D_800A3240 = near_limit;
+    gVsClipNearLimit = near_limit;
 }
 
 // FUNCTION: VS.BIN:0x80092DFC
-void func_80092DFC(int near_limit)
+void VsSetClipDistance(int near_limit)
 {
-    D_800A3630 = near_limit;
+    gVsClipDistance = near_limit;
 }
 
 // FUNCTION: VS.BIN:0x80092E0C
-long func_80092E0C(short x, short z)
+long VsGetPlanarLength(short delta_x, short delta_z)
 {
-    int absolute_x = x;
+    int absolute_x = delta_x;
     int absolute_z;
 
     if (absolute_x < 0) {
         absolute_x = -absolute_x;
     }
-    absolute_z = z;
+    absolute_z = delta_z;
     if (absolute_z < 0) {
         absolute_z = -absolute_z;
     }
@@ -13103,9 +13306,9 @@ long func_80092E0C(short x, short z)
 }
 
 // FUNCTION: VS.BIN:0x80092E64
-int func_80092E64(short x, short z)
+int VsGetFixedPlanarLength(short delta_x, short delta_z)
 {
-    int absolute_x = x;
+    int absolute_x = delta_x;
     int absolute_z;
     int x_squared;
     int z_squared;
@@ -13114,7 +13317,7 @@ int func_80092E64(short x, short z)
     if (absolute_x < 0) {
         absolute_x = -absolute_x;
     }
-    absolute_z = z;
+    absolute_z = delta_z;
     if (absolute_z < 0) {
         absolute_z = -absolute_z;
     }
@@ -13126,147 +13329,147 @@ int func_80092E64(short x, short z)
 }
 
 // FUNCTION: VS.BIN:0x80092ECC
-void func_80092ECC(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+void VsInterpolateVector(VECTOR *start_vector, VECTOR *end_vector, int distance_start, int distance_end,
                    VECTOR *out)
 {
     int total = distance_start + distance_end;
 
-    out->vx = start->vx + (end->vx - start->vx) * distance_start / total;
-    out->vy = start->vy + (end->vy - start->vy) * distance_start / total;
-    out->vz = start->vz + (end->vz - start->vz) * distance_start / total;
+    out->vx = start_vector->vx + (end_vector->vx - start_vector->vx) * distance_start / total;
+    out->vy = start_vector->vy + (end_vector->vy - start_vector->vy) * distance_start / total;
+    out->vz = start_vector->vz + (end_vector->vz - start_vector->vz) * distance_start / total;
 }
 
 // FUNCTION: VS.BIN:0x800933C8
-int func_800933C8(int value, char *buffer, int width, char pad)
+int VsFormatPaddedInteger(int number, char *buffer, int width, char pad)
 {
-    int i;
-    int j;
+    int digit_index;
+    int write_index;
     int nonnegative;
-    char temp;
+    char saved_character;
 
-    if (value < 0) {
+    if (number < 0) {
         nonnegative = 0;
-        value = -value;
+        number = -number;
     } else {
         nonnegative = -1;
     }
 
-    for (i = 0; value > 0 && (width <= 0 || i < width); i++) {
-        buffer[i] = value % 10 + '0';
-        value /= 10;
+    for (digit_index = 0; number > 0 && (width <= 0 || digit_index < width); digit_index++) {
+        buffer[digit_index] = number % 10 + '0';
+        number /= 10;
     }
     if (width <= 0)
-        width = i;
-    if (i == 0)
-        buffer[i++] = '0';
-    for (; i < width; i++)
-        buffer[i] = pad;
+        width = digit_index;
+    if (digit_index == 0)
+        buffer[digit_index++] = '0';
+    for (; digit_index < width; digit_index++)
+        buffer[digit_index] = pad;
 
-    for (i = 0; i < width / 2; i++) {
-        temp = buffer[i];
-        buffer[i] = buffer[width - i - 1];
-        buffer[width - i - 1] = temp;
+    for (digit_index = 0; digit_index < width / 2; digit_index++) {
+        saved_character = buffer[digit_index];
+        buffer[digit_index] = buffer[width - digit_index - 1];
+        buffer[width - digit_index - 1] = saved_character;
     }
     buffer[width] = '\0';
 
     if (pad == '\0') {
-        i = 0;
-        while (buffer[i] == '\0')
-            i++;
-        j = 0;
-        while (buffer[i] != '\0')
-            buffer[j++] = buffer[i++];
-        buffer[j] = buffer[i];
+        digit_index = 0;
+        while (buffer[digit_index] == '\0')
+            digit_index++;
+        write_index = 0;
+        while (buffer[digit_index] != '\0')
+            buffer[write_index++] = buffer[digit_index++];
+        buffer[write_index] = buffer[digit_index];
     }
     return nonnegative;
 }
 
 // FUNCTION: VS.BIN:0x80093560
-void func_80093560(GsOT_TAG *tag, int font)
+void VsAppendFontDrawMode(GsOT_TAG *ordering_tag, int font)
 {
-    *(DR_MODE *)D_80058ACC = D_800A3288[font].mode;
-    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-    tag->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(DR_MODE);
+    *(DR_MODE *)gPacketCursor = gVsFonts[font].mode;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_tag->p;
+    ordering_tag->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(DR_MODE);
 }
 
 // FUNCTION: VS.BIN:0x800935FC
-int func_800935FC(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
-                  int x, int y, int advance_x, int advance_y, int wrap)
+int VsAppendSpriteGlyphs(GsOT_TAG *ordering_tag, SPRT *sprite, unsigned char *text,
+                  int screen_x, int screen_y, int advance_x, int advance_y, int wrap)
 {
-    int count = 0;
+    int glyph_count = 0;
     unsigned char saved_u;
     unsigned char saved_v;
     short column;
     short row;
-    unsigned char *cursor;
+    unsigned char *packet_cursor;
 
-    sprite->x0 = x;
-    sprite->y0 = y;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
     if (*text != 0) {
-        cursor = text;
+        packet_cursor = text;
         do {
-            column = *cursor & 15;
-            row = ((unsigned int)*cursor >> 4) - 2;
+            column = *packet_cursor & 15;
+            row = ((unsigned int)*packet_cursor >> 4) - 2;
             saved_u = sprite->u0;
             saved_v = sprite->v0;
             sprite->u0 = saved_u + sprite->w * column;
             sprite->v0 = sprite->v0 + sprite->h * row;
-            func_800945D0(tag, sprite);
+            VsAppendSpriteCopy(ordering_tag, sprite);
             sprite->x0 += advance_x;
             sprite->u0 = saved_u;
             sprite->v0 = saved_v;
-            if (wrap && (D_80058E10 >> 1) <= sprite->x0) {
-                sprite->x0 = x;
+            if (wrap && (gScreenWidth >> 1) <= sprite->x0) {
+                sprite->x0 = screen_x;
                 sprite->y0 += advance_y;
-                if (sprite->y0 >= (D_80058E18 >> 1)) {
-                    sprite->y0 = -(D_80058E18 >> 1);
+                if (sprite->y0 >= (gScreenHeight >> 1)) {
+                    sprite->y0 = -(gScreenHeight >> 1);
                 }
             }
-            cursor++;
-            count++;
-        } while (*cursor != 0);
+            packet_cursor++;
+            glyph_count++;
+        } while (*packet_cursor != 0);
     }
-    return count;
+    return glyph_count;
 }
 
 // FUNCTION: VS.BIN:0x80093800
-void func_80093800(GsOT_TAG *tag, int font, unsigned char *text,
+void VsDrawTextGrid(GsOT_TAG *ordering_tag, int font, unsigned char *text,
                    int column, int row, int wrap)
 {
-    SPRT *sprite = &D_800A3288[font].sprite;
-    DR_MODE *mode = &D_800A3288[font].mode;
-    int width = D_800A3288[font].width;
-    int height = D_800A3288[font].height;
+    SPRT *sprite = &gVsFonts[font].sprite;
+    DR_MODE *draw_mode = &gVsFonts[font].mode;
+    int width = gVsFonts[font].width;
+    int height = gVsFonts[font].height;
     int x;
     int y;
 
     if (column < 0) {
         x = -(strlen(text) >> 1) * sprite->w;
     } else {
-        x = column * sprite->w - (D_80058E10 >> 1);
+        x = column * sprite->w - (gScreenWidth >> 1);
     }
     y = 0;
     do {
         if (row >= 0) {
-            y = row * sprite->h - (D_80058E18 >> 1);
+            y = row * sprite->h - (gScreenHeight >> 1);
         }
     } while (0);
-    func_800935FC(tag, sprite, text, x, y, width, height, wrap);
-    func_80094654(tag, mode);
+    VsAppendSpriteGlyphs(ordering_tag, sprite, text, x, y, width, height, wrap);
+    VsAppendDrawModeCopy(ordering_tag, draw_mode);
 }
 
 // FUNCTION: VS.BIN:0x800939C0
-int func_800939C0(u_long *tim, short width, short height, short advance_x,
-                  short advance_y, int abr)
+int VsRegisterTimFont(u_long *tim, short width, short height, short advance_x,
+                  short advance_y, int blend_mode)
 {
     VsHudFontInit *font;
-    int index;
+    int font_index;
     int y;
 
-    if (D_800A3280 < 8) {
-        font = &D_800A3288[D_800A3280];
-        func_800946C4(tim, &font->sprite, &font->mode, abr);
+    if (gVsFontCount < 8) {
+        font = &gVsFonts[gVsFontCount];
+        VsLoadTimSprite(tim, &font->sprite, &font->mode, blend_mode);
         font->sprite.w = width;
         font->sprite.h = height;
 
@@ -13280,34 +13483,34 @@ int func_800939C0(u_long *tim, short width, short height, short advance_x,
             tim++;
         }
         ((int *)((unsigned char *)font + 0x24))[0] = ((unsigned short *)tim)[2];
-        index = D_800A3280++;
+        font_index = gVsFontCount++;
         y = ((unsigned short *)tim)[3];
         font->width = advance_x;
         font->height = advance_y;
         ((int *)((unsigned char *)font + 0x24))[1] = y;
     } else {
-        index = -1;
+        font_index = -1;
     }
-    return index;
+    return font_index;
 }
 
 // FUNCTION: VS.BIN:0x80093AF8
-void func_80093AF8(int font, unsigned char red, unsigned char green, unsigned char blue)
+void VsSetFontColor(int font, unsigned char red, unsigned char green, unsigned char blue)
 {
-    VsHudFontInit *base = D_800A3288;
+    VsHudFontInit *base_hud_font_init = gVsFonts;
     VsHudFontInit *entry;
 
-    entry = &base[font];
+    entry = &base_hud_font_init[font];
     entry->sprite.r0 = red;
     entry->sprite.g0 = green;
     entry->sprite.b0 = blue;
 }
 
 // FUNCTION: VS.BIN:0x80093B28
-void func_80093B28(int font, int translucent, unsigned char red,
+void VsSetFontStyle(int font, int translucent, unsigned char red,
                    unsigned char green, unsigned char blue)
 {
-    VsHudFontInit *fonts = D_800A3288;
+    VsHudFontInit *fonts = gVsFonts;
     SPRT *sprite;
     unsigned char code;
 
@@ -13326,113 +13529,113 @@ void func_80093B28(int font, int translucent, unsigned char red,
 // FUNCTION: VS.BIN:0x80093B7C
 void func_80093B7C(VECTOR *input, VECTOR *output)
 {
-    if (D_800A3248.vx != D_800A34F0.vx ||
-        D_800A3248.vy != D_800A34F0.vy ||
-        D_800A3248.vz != D_800A34F0.vz) {
-        D_800A3610 = D_80058E20;
-        D_800A3248.vx = -D_800A34F0.vx;
-        D_800A3248.vy = -D_800A34F0.vy;
-        D_800A3248.vz = -D_800A34F0.vz;
-        RotMatrix(&D_800A3248, &D_800A3610);
-        D_800A3248 = D_800A34F0;
+    if (gVsCachedRotation.vx != gVsRotation.vx ||
+        gVsCachedRotation.vy != gVsRotation.vy ||
+        gVsCachedRotation.vz != gVsRotation.vz) {
+        gVsInverseRotationMatrix = gIdentityMatrix;
+        gVsCachedRotation.vx = -gVsRotation.vx;
+        gVsCachedRotation.vy = -gVsRotation.vy;
+        gVsCachedRotation.vz = -gVsRotation.vz;
+        RotMatrix(&gVsCachedRotation, &gVsInverseRotationMatrix);
+        gVsCachedRotation = gVsRotation;
     }
     PushMatrix();
-    ApplyMatrixLV(&D_800A3610, input, output);
+    ApplyMatrixLV(&gVsInverseRotationMatrix, input, output);
     PopMatrix();
 }
 
 // FUNCTION: VS.BIN:0x80093CEC
-void func_80093CEC(SVECTOR *input, SVECTOR *output)
+void VsInverseRotateShortVector(SVECTOR *input_vector, SVECTOR *output_vector)
 {
-    if (D_800A3248.vx != D_800A34F0.vx ||
-        D_800A3248.vy != D_800A34F0.vy ||
-        D_800A3248.vz != D_800A34F0.vz) {
-        D_800A3610 = D_80058E20;
-        D_800A3248.vx = -D_800A34F0.vx;
-        D_800A3248.vy = -D_800A34F0.vy;
-        D_800A3248.vz = -D_800A34F0.vz;
-        RotMatrix(&D_800A3248, &D_800A3610);
-        D_800A3248 = D_800A34F0;
+    if (gVsCachedRotation.vx != gVsRotation.vx ||
+        gVsCachedRotation.vy != gVsRotation.vy ||
+        gVsCachedRotation.vz != gVsRotation.vz) {
+        gVsInverseRotationMatrix = gIdentityMatrix;
+        gVsCachedRotation.vx = -gVsRotation.vx;
+        gVsCachedRotation.vy = -gVsRotation.vy;
+        gVsCachedRotation.vz = -gVsRotation.vz;
+        RotMatrix(&gVsCachedRotation, &gVsInverseRotationMatrix);
+        gVsCachedRotation = gVsRotation;
     }
     PushMatrix();
-    ApplyMatrixSV(&D_800A3610, input, output);
+    ApplyMatrixSV(&gVsInverseRotationMatrix, input_vector, output_vector);
     PopMatrix();
 }
 
 // FUNCTION: VS.BIN:0x80093E5C
-void func_80093E5C(SVECTOR *input, SVECTOR *output)
+void VsRotateShortVector(SVECTOR *input_vector, SVECTOR *output_vector)
 {
-    if (D_800A3248.vx != D_800A34F0.vx ||
-        D_800A3248.vy != D_800A34F0.vy ||
-        D_800A3248.vz != D_800A34F0.vz) {
-        D_800A3248 = D_800A34F0;
-        D_800A34C8 = D_80058E20;
-        RotMatrix(&D_800A34F0, &D_800A34C8);
+    if (gVsCachedRotation.vx != gVsRotation.vx ||
+        gVsCachedRotation.vy != gVsRotation.vy ||
+        gVsCachedRotation.vz != gVsRotation.vz) {
+        gVsCachedRotation = gVsRotation;
+        gVsRotationMatrix = gIdentityMatrix;
+        RotMatrix(&gVsRotation, &gVsRotationMatrix);
     }
     PushMatrix();
-    ApplyMatrixSV(&D_800A34C8, input, output);
+    ApplyMatrixSV(&gVsRotationMatrix, input_vector, output_vector);
     PopMatrix();
 }
 
 // FUNCTION: VS.BIN:0x80093F84
-void func_80093F84(SVECTOR *rotation)
+void VsSetRotationAngles(SVECTOR *rotation)
 {
-    D_800A34F0.vx = 0;
-    D_800A34F0.vy = 0;
-    D_800A34F0.vz = 0;
-    D_800A3248 = D_800A34F0;
-    D_800A34C8 = D_80058E20;
-    D_800A3610 = D_80058E20;
-    D_800A34F0 = *rotation;
-    D_800A34F0.vx = (D_800A34F0.vx << 20) >> 20;
-    D_800A34F0.vy = (D_800A34F0.vy << 20) >> 20;
-    D_800A34F0.vz = (D_800A34F0.vz << 20) >> 20;
+    gVsRotation.vx = 0;
+    gVsRotation.vy = 0;
+    gVsRotation.vz = 0;
+    gVsCachedRotation = gVsRotation;
+    gVsRotationMatrix = gIdentityMatrix;
+    gVsInverseRotationMatrix = gIdentityMatrix;
+    gVsRotation = *rotation;
+    gVsRotation.vx = (gVsRotation.vx << 20) >> 20;
+    gVsRotation.vy = (gVsRotation.vy << 20) >> 20;
+    gVsRotation.vz = (gVsRotation.vz << 20) >> 20;
 }
 
 // FUNCTION: VS.BIN:0x800940C8
-void func_800940C8(void)
+void VsResetLightParameters(void)
 {
-    D_8009D628 = 0x1000;
-    D_8009D62A = 0x4000;
-    D_8009D62C = 0x8000;
-    D_8009D62E = 0x2000;
-    D_8009D630 = 0x10;
-    D_8009D632 = 0x40;
-    D_8009D634 = 0x80;
-    D_8009D636 = 0x20;
-    D_8009D638 = 0x200;
-    D_8009D63A = 0x400;
-    D_8009D63C = 0x100;
-    D_8009D63E = 8;
-    D_8009D640 = 2;
-    D_8009D642 = 4;
-    D_8009D644 = 1;
-    D_8009D646 = 0x800;
+    gVsUpMask = 0x1000;
+    gVsDownMask = 0x4000;
+    gVsLeftMask = 0x8000;
+    gVsRightMask = 0x2000;
+    gVsTriangleMask = 0x10;
+    gVsCrossMask = 0x40;
+    gVsSquareMask = 0x80;
+    gVsCircleMask = 0x20;
+    gVsBit9Mask = 0x200;
+    gVsBit10Mask = 0x400;
+    gVsSelectMask = 0x100;
+    gVsR1Mask = 8;
+    gVsR2Mask = 2;
+    gVsL1Mask = 4;
+    gVsL2Mask = 1;
+    gVsStartMask = 0x800;
 }
 
 // FUNCTION: VS.BIN:0x800945D0
-void func_800945D0(GsOT_TAG *tag, SPRT *sprite)
+void VsAppendSpriteCopy(GsOT_TAG *ordering_tag, SPRT *sprite)
 {
-    *(SPRT *)D_80058ACC = *sprite;
-    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-    tag->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(SPRT);
+    *(SPRT *)gPacketCursor = *sprite;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_tag->p;
+    ordering_tag->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(SPRT);
 }
 
 // FUNCTION: VS.BIN:0x80094654
-void func_80094654(GsOT_TAG *tag, DR_MODE *mode)
+void VsAppendDrawModeCopy(GsOT_TAG *ordering_tag, DR_MODE *draw_mode)
 {
-    *(DR_MODE *)D_80058ACC = *mode;
-    ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-    tag->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(DR_MODE);
+    *(DR_MODE *)gPacketCursor = *draw_mode;
+    ((GsOT_TAG *)gPacketCursor)->p = ordering_tag->p;
+    ordering_tag->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(DR_MODE);
 }
 
 // FUNCTION: VS.BIN:0x800946C4
-void func_800946C4(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
+void VsLoadTimSprite(u_long *tim, SPRT *sprite, DR_MODE *draw_mode, int blend_mode)
 {
-    RECT rect;
-    int tp;
+    RECT rectangle;
+    int texture_depth;
     int pixels_per_word;
 
     SetSprt(sprite);
@@ -13441,21 +13644,21 @@ void func_800946C4(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
     sprite->b0 = 0x80;
 
     tim++;
-    tp = *tim & 3;
+    texture_depth = *tim & 3;
     if ((*tim >> 3) & 1) {
         tim++;
-        rect.x = tim[1];
-        rect.y = tim[1] >> 16;
-        rect.w = tim[2];
-        rect.h = tim[2] >> 16;
-        sprite->clut = GetClut(rect.x, rect.y);
-        LoadImage(&rect, tim + 3);
+        rectangle.x = tim[1];
+        rectangle.y = tim[1] >> 16;
+        rectangle.w = tim[2];
+        rectangle.h = tim[2] >> 16;
+        sprite->clut = GetClut(rectangle.x, rectangle.y);
+        LoadImage(&rectangle, tim + 3);
         tim += *tim / 4;
     } else {
         tim++;
     }
 
-    switch (tp) {
+    switch (texture_depth) {
     case 0:
         pixels_per_word = 4;
         break;
@@ -13467,16 +13670,16 @@ void func_800946C4(u_long *tim, SPRT *sprite, DR_MODE *mode, int abr)
         break;
     }
 
-    rect.x = tim[1];
-    rect.y = tim[1] >> 16;
-    rect.w = tim[2];
-    rect.h = tim[2] >> 16;
-    sprite->w = rect.w * pixels_per_word;
-    sprite->h = rect.h;
-    sprite->u0 = (rect.x - (rect.x & 0xFFC0)) * pixels_per_word;
-    sprite->v0 = rect.y;
-    SetDrawMode(mode, 0, 0, GetTPage(tp, abr, rect.x & 0xFFC0, rect.y & 0xFF00), 0);
-    LoadImage(&rect, tim + 3);
+    rectangle.x = tim[1];
+    rectangle.y = tim[1] >> 16;
+    rectangle.w = tim[2];
+    rectangle.h = tim[2] >> 16;
+    sprite->w = rectangle.w * pixels_per_word;
+    sprite->h = rectangle.h;
+    sprite->u0 = (rectangle.x - (rectangle.x & 0xFFC0)) * pixels_per_word;
+    sprite->v0 = rectangle.y;
+    SetDrawMode(draw_mode, 0, 0, GetTPage(texture_depth, blend_mode, rectangle.x & 0xFFC0, rectangle.y & 0xFF00), 0);
+    LoadImage(&rectangle, tim + 3);
 }
 
 // FUNCTION: VS.BIN:0x80094884
@@ -13517,209 +13720,209 @@ void func_80094884(VsSetupState *setup, int object_address,
 }
 
 // FUNCTION: VS.BIN:0x80094950
-void func_80094950(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third)
+void VsSetSceneLights(GsF_LIGHT *first_light, GsF_LIGHT *second_light, GsF_LIGHT *third_light)
 {
-    if (first != 0) {
-        D_800A3200[0] = *first;
+    if (first_light != 0) {
+        gVsSceneLights[0] = *first_light;
     }
-    if (second != 0) {
-        D_800A3200[1] = *second;
+    if (second_light != 0) {
+        gVsSceneLights[1] = *second_light;
     }
-    if (third != 0) {
-        D_800A3200[2] = *third;
+    if (third_light != 0) {
+        gVsSceneLights[2] = *third_light;
     }
 }
 
 // FUNCTION: VS.BIN:0x800949F8
-BpAnimationFrame *func_800949F8(unsigned int frame_index, BpAnimationFrame *frame,
-                                BpAnimationState *state, const int *coordinate_indices,
-                                unsigned long *pmd, int mode)
+BpAnimationFrame *VsApplyAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *animation_state, const int *coordinate_indices,
+                                unsigned long *pmd, int animation_mode)
 {
-    unsigned int count = frame->command_count;
-    unsigned int i;
+    unsigned int command_count = frame->command_count;
+    unsigned int command_index;
 
     if (frame->start <= frame_index) {
         frame++;
-        for (i = 0; i < count; i++) {
-            frame = func_80094A9C(frame, state, coordinate_indices, pmd, mode);
+        for (command_index = 0; command_index < command_count; command_index++) {
+            frame = func_80094A9C(frame, animation_state, coordinate_indices, pmd, animation_mode);
         }
     }
     return frame;
 }
 
 // FUNCTION: VS.BIN:0x80095084
-GsDOBJ3 *func_80095084(BpAnimationState *state, unsigned long id)
+GsDOBJ3 *VsFindActiveObject(BpAnimationState *animation_state, unsigned long object_id)
 {
-    GsDOBJ3 *object = state->objects;
-    int index;
+    GsDOBJ3 *model_object = animation_state->objects;
+    int object_index;
 
-    for (index = 0; index < state->active_count; index++, object++) {
-        if (id == object->id) {
+    for (object_index = 0; object_index < animation_state->active_count; object_index++, model_object++) {
+        if (object_id == model_object->id) {
             break;
         }
     }
-    if (index == state->active_count) {
-        object = 0;
+    if (object_index == animation_state->active_count) {
+        model_object = 0;
     }
-    return object;
+    return model_object;
 }
 
 // FUNCTION: VS.BIN:0x800950DC
-GsDOBJ3 *func_800950DC(BpAnimationState *state, unsigned long id, const unsigned long *ids)
+GsDOBJ3 *VsLinkAnimationObject(BpAnimationState *animation_state, unsigned long object_id, const unsigned long *ids)
 {
-    int count = (int)state->objects->pmd[3];
-    int index;
-    GsDOBJ3 *object;
+    int count = (int)animation_state->objects->pmd[3];
+    int object_index;
+    GsDOBJ3 *model_object;
 
-    for (index = 0; index < count; index++, ids++) {
-        if (id == *ids) {
+    for (object_index = 0; object_index < count; object_index++, ids++) {
+        if (object_id == *ids) {
             break;
         }
     }
-    if (index < count) {
-        object = &state->objects[index];
-        if (object->id == -1) {
-            object->id = id;
-            object->attribute = 0;
-            GsInitCoordinate2(0, object->coord2);
+    if (object_index < count) {
+        model_object = &animation_state->objects[object_index];
+        if (model_object->id == -1) {
+            model_object->id = object_id;
+            model_object->attribute = 0;
+            GsInitCoordinate2(0, model_object->coord2);
         }
     } else {
-        object = 0;
+        model_object = 0;
     }
-    return object;
+    return model_object;
 }
 
 // FUNCTION: VS.BIN:0x8009518C
-GsDOBJ3 *func_8009518C(BpAnimationState *state, unsigned long id)
+GsDOBJ3 *VsActivateAnimationObject(BpAnimationState *animation_state, unsigned long object_id)
 {
-    GsDOBJ3 *object = state->objects;
-    int index;
-    int count;
+    GsDOBJ3 *model_object = animation_state->objects;
+    int object_index;
+    int object_count;
 
-    for (index = 0; index < state->active_count; index++, object++) {
-        if (object->id == -1 || object->id == id) {
+    for (object_index = 0; object_index < animation_state->active_count; object_index++, model_object++) {
+        if (model_object->id == -1 || model_object->id == object_id) {
             break;
         }
     }
-    if (index >= state->object_count) {
-        object = 0;
+    if (object_index >= animation_state->object_count) {
+        model_object = 0;
         goto done;
     }
-    if (object->id == -1) {
-        count = state->active_count;
-        if (index >= count) {
-            state->active_count = count + 1;
-            object = &state->objects[count];
+    if (model_object->id == -1) {
+        object_count = animation_state->active_count;
+        if (object_index >= object_count) {
+            animation_state->active_count = object_count + 1;
+            model_object = &animation_state->objects[object_count];
         }
-        object->id = id;
-        object->attribute = 0;
-        GsInitCoordinate2(0, object->coord2);
+        model_object->id = object_id;
+        model_object->attribute = 0;
+        GsInitCoordinate2(0, model_object->coord2);
     }
 done:
-    return object;
+    return model_object;
 }
 
 // FUNCTION: VS.BIN:0x80095258
-GsDOBJ3 *func_80095258(BpAnimationState *state, unsigned long id)
+GsDOBJ3 *VsRemoveAnimationObject(BpAnimationState *animation_state, unsigned long object_id)
 {
-    GsDOBJ3 *object = state->objects;
-    int index;
+    GsDOBJ3 *model_object = animation_state->objects;
+    int object_index;
 
-    for (index = 0; index < state->active_count; index++, object++) {
-        if (object->id == id) {
+    for (object_index = 0; object_index < animation_state->active_count; object_index++, model_object++) {
+        if (model_object->id == object_id) {
             break;
         }
     }
-    if (index < state->active_count) {
-        object->id = -1;
-        if (index == state->active_count - 1) {
+    if (object_index < animation_state->active_count) {
+        model_object->id = -1;
+        if (object_index == animation_state->active_count - 1) {
             do {
-                state->active_count--;
-                object--;
-            } while (object->id == -1);
+                animation_state->active_count--;
+                model_object--;
+            } while (model_object->id == -1);
         }
-        return object;
+        return model_object;
     }
     return 0;
 }
 
 // FUNCTION: VS.BIN:0x800952F4
-void func_800952F4(BpAnimationState *state, const int *indices,
+void VsSwapAnimationObjects(BpAnimationState *animation_state, const int *indices,
                    unsigned long source_id, int target_index)
 {
-    int count = (int)state->objects->pmd[3];
-    int index;
+    int object_count = (int)animation_state->objects->pmd[3];
+    int object_index;
     int source_index;
-    GsDOBJ3 *source;
-    GsDOBJ3 *target;
-    GsDOBJ3 saved;
+    GsDOBJ3 *source_model_object;
+    GsDOBJ3 *target_model_object;
+    GsDOBJ3 saved_model_object;
 
-    for (index = 0; index < count; index++, indices++) {
+    for (object_index = 0; object_index < object_count; object_index++, indices++) {
         if (target_index == *indices) {
             break;
         }
     }
-    if (index < count) {
-        target = &state->objects[index];
-        source = state->objects;
-        for (source_index = 0; source_index < state->active_count;
-             source_index++, source++) {
-            if (source_id == source->id) {
+    if (object_index < object_count) {
+        target_model_object = &animation_state->objects[object_index];
+        source_model_object = animation_state->objects;
+        for (source_index = 0; source_index < animation_state->active_count;
+             source_index++, source_model_object++) {
+            if (source_id == source_model_object->id) {
                 break;
             }
         }
-        if (source_index == state->active_count) {
-            source = 0;
+        if (source_index == animation_state->active_count) {
+            source_model_object = 0;
         }
-        saved = *target;
-        target->attribute = source->attribute;
-        target->coord2 = source->coord2;
-        target->id = source->id;
-        source->attribute = saved.attribute;
-        source->coord2 = saved.coord2;
-        source->id = saved.id;
+        saved_model_object = *target_model_object;
+        target_model_object->attribute = source_model_object->attribute;
+        target_model_object->coord2 = source_model_object->coord2;
+        target_model_object->id = source_model_object->id;
+        source_model_object->attribute = saved_model_object.attribute;
+        source_model_object->coord2 = saved_model_object.coord2;
+        source_model_object->id = saved_model_object.id;
     }
 }
 
 // FUNCTION: VS.BIN:0x80095420
-int func_80095420(unsigned int *entry)
+int VsRelocatePointerTable(unsigned int *entry)
 {
-    int result = 0;
+    int relocation_status = 0;
     unsigned int base = (unsigned int)entry;
-    BpRelocationHeader *header = (BpRelocationHeader *)entry;
-    int count = header->count;
+    BpRelocationHeader *relocation_header = (BpRelocationHeader *)entry;
+    int pointer_count = relocation_header->count;
 
-    if (header->type == 2) {
+    if (relocation_header->type == 2) {
         entry += 2;
-        for (; count != 0; count--, entry++) {
+        for (; pointer_count != 0; pointer_count--, entry++) {
             *entry = base + *entry;
         }
-        result = -1;
-        header->type = -header->type;
+        relocation_status = -1;
+        relocation_header->type = -relocation_header->type;
     }
-    return result;
+    return relocation_status;
 }
 
 // FUNCTION: VS.BIN:0x80095474
-BpAnimationFrame *func_80095474(unsigned int frame_index, BpAnimationFrame *frame,
-                                BpAnimationState *state, const int *coordinate_indices,
-                                unsigned long *pmd, int mode)
+BpAnimationFrame *VsApplyAlternateAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
+                                BpAnimationState *animation_state, const int *coordinate_indices,
+                                unsigned long *pmd, int animation_mode)
 {
-    unsigned int count = frame->command_count;
-    unsigned int i;
+    unsigned int command_count = frame->command_count;
+    unsigned int command_index;
 
     if (frame->start <= frame_index) {
         frame++;
-        for (i = 0; i < count; i++) {
-            frame = func_80095518(frame, state, coordinate_indices, pmd, mode);
+        for (command_index = 0; command_index < command_count; command_index++) {
+            frame = VsExecuteAlternateAnimationCommand(frame, animation_state, coordinate_indices, pmd, animation_mode);
         }
     }
     return frame;
 }
 
 // FUNCTION: VS.BIN:0x80095518
-void *func_80095518(void *command, BpAnimationState *state,
-                     const int *coordinate_indices, unsigned long *pmd, int mode)
+void *VsExecuteAlternateAnimationCommand(void *command, BpAnimationState *animation_state,
+                     const int *coordinate_indices, unsigned long *pmd, int animation_mode)
 {
     GsDOBJ3 fallback_object;
     MATRIX fallback_matrix;
@@ -13730,13 +13933,13 @@ void *func_80095518(void *command, BpAnimationState *state,
     unsigned int opcode = (header >> 16) & 15;
     unsigned int flags = (header >> 20) & 15;
     unsigned int length = header >> 24;
-    GsDOBJ3 *found = func_80095084(state, id);
-    GsDOBJ3 *object = found;
+    GsDOBJ3 *found = VsFindActiveObject(animation_state, id);
+    GsDOBJ3 *model_object = found;
     MATRIX *matrix;
     GsCOORD2PARAM *parameters;
 
     if (found == 0) {
-        object = &fallback_object;
+        model_object = &fallback_object;
         matrix = &fallback_matrix;
         parameters = &fallback_parameters;
     } else {
@@ -13746,7 +13949,7 @@ void *func_80095518(void *command, BpAnimationState *state,
     }
     switch (opcode) {
     case 0:
-        object->attribute = (object->attribute & cursor[0]) | cursor[1];
+        model_object->attribute = (model_object->attribute & cursor[0]) | cursor[1];
         break;
     case 1:
         if (flags & 1) {
@@ -13797,28 +14000,28 @@ void *func_80095518(void *command, BpAnimationState *state,
         }
         break;
     case 3:
-        if (mode != 2) {
+        if (animation_mode != 2) {
             unsigned long parent_id = *cursor;
             if (parent_id == 0 || parent_id == 0xffff) {
-                object->coord2->super = 0;
+                model_object->coord2->super = 0;
             } else {
-                object->coord2->super = func_80095084(state, parent_id)->coord2;
+                model_object->coord2->super = VsFindActiveObject(animation_state, parent_id)->coord2;
             }
         }
         break;
     case 2:
-        func_800952F4(state, coordinate_indices, id, *(unsigned short *)cursor);
+        VsSwapAnimationObjects(animation_state, coordinate_indices, id, *(unsigned short *)cursor);
         break;
     case 8:
         switch (flags) {
         case 0:
             if (found == 0) {
-                func_8009518C(state, id);
+                VsActivateAnimationObject(animation_state, id);
             }
             break;
         case 1:
             if (found != 0) {
-                func_80095258(state, id);
+                VsRemoveAnimationObject(animation_state, id);
             }
             break;
         }
@@ -13859,7 +14062,7 @@ void func_8006C868(VsSurfaceMotionPlayer *motion_player)
     start = 0;
     previous_buttons = player->previous_surface.kind;
     end = 0;
-    func_80071EC0();
+    VsClearCollisionCache();
     previous = &player->previous_surface;
     surface = &player->surface;
     alternate = &player->alternate_surface;
@@ -13871,11 +14074,11 @@ void func_8006C868(VsSurfaceMotionPlayer *motion_player)
             goto update;
         angle = previous->surface;
         scratch = 0;
-        if (scratch < D_800A22BC) {
+        if (scratch < gVsCoursePointListCount) {
             do {
-                if (D_800A22C0[scratch]->index <= angle &&
-                    angle <= D_800A22C0[scratch][D_800A22C8[scratch] - 1].index) {
-                    int result = func_8006D15C((BpPlayer *)player, D_800A22C0[scratch],
+                if (gVsCoursePointLists[scratch]->index <= angle &&
+                    angle <= gVsCoursePointLists[scratch][gVsCoursePointCounts[scratch] - 1].index) {
+                    int result = VsFindCourseSegment((BpPlayer *)player, gVsCoursePointLists[scratch],
                                                (VECTOR *)&previous->x, scratch, angle);
                     if (result >= 0) {
                         player->course = scratch;
@@ -13884,12 +14087,12 @@ void func_8006C868(VsSurfaceMotionPlayer *motion_player)
                     }
                 }
                 scratch++;
-            } while (scratch < D_800A22BC);
+            } while (scratch < gVsCoursePointListCount);
         }
-        if (scratch >= D_800A22BC) goto update;
+        if (scratch >= gVsCoursePointListCount) goto update;
 
-        start = &D_800A22C0[player->course][player->segment].position;
-        end = &D_800A22C0[player->course][player->segment + 1].position;
+        start = &gVsCoursePointLists[player->course][player->segment].position;
+        end = &gVsCoursePointLists[player->course][player->segment + 1].position;
         heading = ratan2(end->vx - start->vx, end->vz - start->vz);
 
         /* Wrap each difference to a signed 12-bit angle. */
@@ -13907,13 +14110,13 @@ void func_8006C868(VsSurfaceMotionPlayer *motion_player)
         if (angle <= 0x400) entry_delta = angle;
         else entry_delta = 0x800 - angle;
         if (entry_delta >= 0x155) {
-            mode = func_800704BC(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+            mode = VsProjectOntoSegment(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
         } else if (player->trigger == 0) {
             pressed = (buttons ^ previous_buttons) & buttons;
-            if ((pressed & D_8009D642) || (pressed & D_8009D63E)) {
-                mode = func_800704BC(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
+            if ((pressed & gVsL1Mask) || (pressed & gVsR1Mask)) {
+                mode = VsProjectOntoSegment(start, end, (VECTOR *)&previous->x, (VECTOR *)&surface->x);
                 if (mode == 3) {
-                    if (pressed & D_8009D642) {
+                    if (pressed & gVsL1Mask) {
                         mode = 1;
                         player->trigger = 1;
                     } else {
@@ -13928,8 +14131,8 @@ void func_8006C868(VsSurfaceMotionPlayer *motion_player)
             player->lean = scratch;
         }
     } else {
-        start = &D_800A22C0[player->course][player->segment].position;
-        end = &D_800A22C0[player->course][player->segment + 1].position;
+        start = &gVsCoursePointLists[player->course][player->segment].position;
+        end = &gVsCoursePointLists[player->course][player->segment + 1].position;
         heading = ratan2(end->vx - start->vx, end->vz - start->vz);
     }
 update:
@@ -13952,25 +14155,25 @@ update:
                 if (scratch < 0) angle -= 2;
                 else angle += 2;
             }
-            if (buttons & D_8009D62C) {
+            if (buttons & gVsLeftMask) {
                 angle--;
                 if (scratch >= 0) goto lean_left;
                 scratch += angle;
                 goto lean_done;
             }
-            if (buttons & D_8009D62E) {
+            if (buttons & gVsRightMask) {
                 angle++;
                 if (scratch <= 0) goto lean_right;
                 scratch += angle;
                 goto lean_done;
             }
             if (angle == 0) {
-                if (previous_buttons & D_8009D62C) {
+                if (previous_buttons & gVsLeftMask) {
 lean_left:
                     angle = -1;
                     goto lean_add;
                 }
-                if (previous_buttons & D_8009D62E) {
+                if (previous_buttons & gVsRightMask) {
 lean_right:
                     angle = 1;
                 }
@@ -13984,15 +14187,15 @@ lean_done:
         /* Advance along the segment, then resolve the two surface queries. */
         position = (VECTOR *)&surface->x;
         player->course_heading = heading;
-        angle = func_80070718(start, end, position, position, speed);
+        angle = VsComputeProjectedHeading(start, end, position, position, speed);
         player->speed = speed;
         scratch = rsin(angle);
         player->velocity.vx = (speed >> 6) * (scratch >> 6);
         scratch = rcos(angle);
         player->velocity.vz = (speed >> 6) * (scratch >> 6);
-        func_8006F8F4(position, surface->surface, surface, 0);
+        VsFindConnectedSurface(position, surface->surface, surface, 0);
         if (surface->surface >= 0) {
-            angle = func_8006F8F4(position, surface->surface, alternate, 1);
+            angle = VsFindConnectedSurface(position, surface->surface, alternate, 1);
             if (alternate->surface >= 0) {
                 if (surface->mode != 0) {
                     scratch = player->acceleration_y;
@@ -14028,7 +14231,7 @@ lean_done:
         }
 
         if (surface->x == end->vx && surface->z == end->vz) {
-            if (surface->mode == 0 && player->segment < D_800A22C8[player->course] - 2)
+            if (surface->mode == 0 && player->segment < gVsCoursePointCounts[player->course] - 2)
                 player->segment++;
             else mode = 0;
         } else if (surface->mode == 0) {
@@ -14056,7 +14259,7 @@ lean_done:
 
     player->previous_contact = player->contact;
     ((VsSurfacePlayer *)player)->surface = surface->surface;
-    player->location.entry = &D_800A323C[surface->surface];
+    player->location.entry = &gVsRenderEntries[surface->surface];
     player->location.related[0] = player->location.entry->related[0];
     player->location.related[1] = player->location.entry->related[1];
     player->location.related[2] = player->location.entry->related[2];
@@ -14076,14 +14279,14 @@ lean_done:
 int func_8005B5A8(void)
 {
     int i = 0;
-    VsPlayerResources **player = (VsPlayerResources **)D_800A3260;
+    VsPlayerResources **player = (VsPlayerResources **)gVsPlayers;
     int pointer_offset = 0;
-    unsigned char *base = D_8009D750;
+    unsigned char *base = (&gVsRiders[0].unknown_0080[0]);
     unsigned char *detail = base + 0xD00;
     unsigned char *primary = base;
     int data_offset = 0;
-    int first_character = D_800A34B8->unknown_00[0];
-    int course = D_800A34B8->selection;
+    int first_character = gVsSelection->unknown_00[0];
+    int course = gVsSelection->selection;
     CVECTOR color = D_800959DC;
     CVECTOR *effect_color;
     void *allocation;
@@ -14098,16 +14301,16 @@ int func_8005B5A8(void)
     VsPlayerResources *current;
 
     for (; i < 2; i++) {
-        *player = func_8001F1A0(sizeof(VsPlayerResources));
-        allocation = func_8001F1A0(0x1B8);
-        *(void **)((unsigned char *)D_8009D6C4 + pointer_offset) = allocation;
+        *player = AllocateFromHeapStart(sizeof(VsPlayerResources));
+        allocation = AllocateFromHeapStart(0x1B8);
+        *(void **)((unsigned char *)gVsPlayerBuffers + pointer_offset) = allocation;
         if (*player == 0) return 0;
         if (allocation == 0) return 0;
 
         effect_color = 0;
-        if (D_800A34B8->selection == 6) effect_color = &color;
-        (*player)->effects = func_80079C64(1, effect_color);
-        func_8007A728((*player)->effects);
+        if (gVsSelection->selection == 6) effect_color = &color;
+        (*player)->effects = VsAllocateTrail(1, effect_color);
+        VsResetTrail((*player)->effects);
         (*player)->primary_data = primary;
         {
             unsigned char *secondary = base + 0x300;
@@ -14119,11 +14322,11 @@ int func_8005B5A8(void)
         if (i == 0) {
             special = first_character == 6;
         } else {
-            value = D_800A34B8->unknown_00[5];
+            value = gVsSelection->unknown_00[5];
             special = value == 6;
         }
         current = *player;
-        func_800654E4((VsSetupState *)current->primary_setup,
+        VsSetupRiderAnimation((VsSetupState *)current->primary_setup,
                       current->alternate_setup, second_player, -special);
         player++;
         pointer_offset += sizeof(void *);
@@ -14133,29 +14336,29 @@ int func_8005B5A8(void)
     }
 
     for (i = 0, buffer_size = 0x20C0; i < 2; i++) {
-        D_800A2140[i].first = func_8001F1A0(buffer_size);
-        if (D_800A2140[i].first == 0) return 0;
-        D_800A2140[i].second = func_8001F1A0(buffer_size);
-        if (D_800A2140[i].second == 0) return 0;
+        gVsAllocationPairs[i].first = AllocateFromHeapStart(buffer_size);
+        if (gVsAllocationPairs[i].first == 0) return 0;
+        gVsAllocationPairs[i].second = AllocateFromHeapStart(buffer_size);
+        if (gVsAllocationPairs[i].second == 0) return 0;
     }
-    D_8009D690 = func_8001F1A0(0x40);
+    D_8009D690 = AllocateFromHeapStart(0x40);
     if (D_8009D690 == 0) return 0;
-    D_8009D694 = func_8001F1A0(0x40);
+    D_8009D694 = AllocateFromHeapStart(0x40);
     if (D_8009D694 == 0) return 0;
-    D_800A2174 = func_8001F1A0(0x50);
-    if (D_800A2174 == 0) return 0;
+    gVsRunWorkspace = AllocateFromHeapStart(0x50);
+    if (gVsRunWorkspace == 0) return 0;
 
     course_index = (short)course;
     color_offset = course_index * 8;
-    D_800A2184 = course;
-    pitch = D_80097A4A[course_index * 2];
-    value = D_80097A48[course_index * 2];
-    func_800788E0(D_800979CC[color_offset], D_800979CD[color_offset],
-                  D_800979CE[color_offset], value, pitch);
+    gVsCourseColorIndex = course;
+    pitch = gVsPlayerSetupModes[course_index].pitch;
+    value = gVsPlayerSetupModes[course_index].heading;
+    VsCreateSkyRings(gVsCourseColors[course_index].sky.r, gVsCourseColors[course_index].sky.g,
+                  gVsCourseColors[course_index].sky.b, value, pitch);
     /* Read VsSelectionOptionView.option before clearing the other state. */
-    option = *(short *)((unsigned char *)D_800A34B8 + 0x1C);
-    D_8009D664 = 0;
-    D_8009D660 = option;
+    option = *(short *)((unsigned char *)gVsSelection + 0x1C);
+    gVsResourceCounter = 0;
+    gVsResourceState = option;
     return -1;
 }
 
@@ -14219,31 +14422,31 @@ int func_8005BECC(int mode, int frame_limit)
         buttons = 0;
         simulation_state[0] = 0;
         simulation_state[1] = 0;
-        table = D_800A3260;
+        table = gVsPlayers;
         first = ((VsResourceAllocation **)table)[0];
         second = ((VsResourceAllocation **)table)[1];
         if (fade_start == frame_limit) {
             fade_start = frame_limit - 1;
         }
-        D_8009D6B4 = mode;
-        func_80015C8C(0x5ce, 0x100000, 0x21, 0);
-        func_8007DBA8(4, 0);
-        table = D_800A3230;
-        D_80097A88 = ((VsTimingPlayerView *)first)->checkpoint_times[0] + *(int *)table;
-        D_800A2168[0] = func_8001F1A0(80000);
-        if (D_800A2168[0] != 0) {
-            D_800A2168[1] = func_8001F1A0(80000);
+        gVsGameplayMode = mode;
+        PlayPitchedSample(0x5ce, 0x100000, 0x21, 0);
+        VsConfigureNoiseVoices(4, 0);
+        table = gVsCourseValues;
+        gVsRunAccumulator = ((VsTimingPlayerView *)first)->checkpoint_times[0] + *(int *)table;
+        gVsPacketBuffers[0] = AllocateFromHeapStart(80000);
+        if (gVsPacketBuffers[0] != 0) {
+            gVsPacketBuffers[1] = AllocateFromHeapStart(80000);
         }
-        func_8001BCB4(-1, 2);
+        ExchangeSerialByte(-1, 2);
         if (frame_limit == 0) {
-            D_8009D6B4 = 2;
+            gVsGameplayMode = 2;
         }
 
-        if (D_8009D6B4 == 2) {
+        if (gVsGameplayMode == 2) {
             phase = 0;
-            func_80073110((VsFinishPlayer *)first, (VsFinishPlayer *)second, 4);
+            VsRunFinishSequence((VsFinishPlayer *)first, (VsFinishPlayer *)second, 4);
             for (index = 0; index < 2; index++) {
-                player = D_800A3260[index];
+                player = gVsPlayers[index];
                 checkpoint = ((VsTimingPlayerView *)player)->checkpoint + 1;
                 ((VsTimingPlayerView *)player)->checkpoint = checkpoint;
                 ((VsTimingPlayerView *)player)->checkpoint_times[(short)checkpoint] = 0;
@@ -14252,11 +14455,11 @@ int func_8005BECC(int mode, int frame_limit)
             }
         } else {
             phase = 3;
-            if (D_8009D6B4 != 8)
-                func_80060A18(first, 5);
-            func_80073110((VsFinishPlayer *)first, (VsFinishPlayer *)second, 3);
+            if (gVsGameplayMode != 8)
+                VsSetCameraState(first, 5);
+            VsRunFinishSequence((VsFinishPlayer *)first, (VsFinishPlayer *)second, 3);
             for (index = 0; index < 2; index++) {
-                player = D_800A3260[index];
+                player = gVsPlayers[index];
                 for (inner = 0; inner < 3; inner++)
                     ((VsFrameUpdatePlayer *)player)->surfaces[inner].kind = 0;
             }
@@ -14265,8 +14468,8 @@ int func_8005BECC(int mode, int frame_limit)
         D_8009D6CC[1] = *D_8009D6CC;
         pause_enabled = -(unsigned int)(phase != 3);
         running_phase = phase;
-        if (-1 < D_800A34B8->record) {
-            func_80017074((int)D_800A34B8->record, 2);
+        if (-1 < gVsSelection->record) {
+            PlayCdAudioTrack((int)gVsSelection->record, 2);
         }
 
         /* Each frame has two player ordering tables and one shared table. */
@@ -14274,28 +14477,28 @@ int func_8005BECC(int mode, int frame_limit)
             {
                 index = 0;
                 limit = GsGetActiveBuff();
-                GsSetWorkBase(D_800A2168[limit]);
+                GsSetWorkBase(gVsPacketBuffers[limit]);
                 do {
-                    D_800A3460[index] = &D_800A20F0[index][limit];
-                    ClearOTagR((u_long *)D_800A3460[index]->org, 0x800);
+                    gVsActiveOrderingTable[index] = &gVsOrderingTables[index][limit];
+                    ClearOTagR((u_long *)gVsActiveOrderingTable[index]->org, 0x800);
                     index++;
                 } while (index < 2);
-                D_800A34A0 = &D_8009D668[limit];
-                ClearOTagR((u_long *)D_800A34A0->org, 0x10);
+                gVsActiveSharedOrderingTable = &gVsSharedOrderingTables[limit];
+                ClearOTagR((u_long *)gVsActiveSharedOrderingTable->org, 0x10);
             }
             do {
                 previous_buttons = buttons;
             } while (0);
-            buttons = func_800756F4();
+            buttons = VsReadBothControllers();
             previous_second_buttons = second_buttons;
-            second_buttons = func_800757A8(buttons);
+            second_buttons = VsGetSecondPlayerButtons(buttons);
 
             /* Modes 6 through 8 use recorded inputs. */
-            if (D_8009D6B4 < 9) {
-                if (D_8009D6B4 <= 5)
+            if (gVsGameplayMode < 9) {
+                if (gVsGameplayMode <= 5)
                     goto use_controller;
                 for (index = 0; index < 2; index++) {
-                    player = D_800A3260[index];
+                    player = gVsPlayers[index];
                     inner = ((VsInputHistoryPlayer *)player)->input_count;
                     ((VsManualControlPlayer *)player)->buttons = ((VsInputHistoryPlayer *)player)->input_history[inner];
                 }
@@ -14303,63 +14506,63 @@ int func_8005BECC(int mode, int frame_limit)
 use_controller:
                 for (index = 0; index < 2; index++) {
                     if (index == 0)
-                        ((VsManualControlPlayer *)D_800A3260[index])->buttons = buttons;
+                        ((VsManualControlPlayer *)gVsPlayers[index])->buttons = buttons;
                     else
-                        ((VsManualControlPlayer *)D_800A3260[index])->buttons = second_buttons;
+                        ((VsManualControlPlayer *)gVsPlayers[index])->buttons = second_buttons;
                 }
             }
 
             /* Draw the shared fade, then apply each viewport intensity. */
-            ot = D_800A34A0;
+            ot = gVsActiveSharedOrderingTable;
             shade = D_800A34E8;
             if (shade != 0) {
-                D_800A2188.r0 = shade;
-                D_800A2188.g0 = shade;
-                D_800A2188.b0 = shade;
-                *(TILE *)D_80058ACC = D_800A2188;
-                ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-                ot->org[3].p = (unsigned long)D_80058ACC;
-                D_80058ACC += sizeof(TILE);
-                func_80094654(&ot->org[3], &D_800A21A8);
+                gVsAdditiveFadeTile.r0 = shade;
+                gVsAdditiveFadeTile.g0 = shade;
+                gVsAdditiveFadeTile.b0 = shade;
+                *(TILE *)gPacketCursor = gVsAdditiveFadeTile;
+                ((GsOT_TAG *)gPacketCursor)->p = ot->org[3].p;
+                ot->org[3].p = (unsigned long)gPacketCursor;
+                gPacketCursor += sizeof(TILE);
+                VsAppendDrawModeCopy(&ot->org[3], &gVsAdditiveDrawMode);
             }
-            ot = D_800A3460[0];
+            ot = gVsActiveOrderingTable[0];
             shade = ((VsFrameUpdatePlayer *)first)->active;
             if (shade != 0) {
-                D_800A2188.r0 = shade;
-                D_800A2188.g0 = shade;
-                D_800A2188.b0 = shade;
-                *(TILE *)D_80058ACC = D_800A2188;
-                ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-                ot->org[3].p = (unsigned long)D_80058ACC;
-                D_80058ACC += sizeof(TILE);
-                func_80094654(&ot->org[3], &D_800A21A8);
+                gVsAdditiveFadeTile.r0 = shade;
+                gVsAdditiveFadeTile.g0 = shade;
+                gVsAdditiveFadeTile.b0 = shade;
+                *(TILE *)gPacketCursor = gVsAdditiveFadeTile;
+                ((GsOT_TAG *)gPacketCursor)->p = ot->org[3].p;
+                ot->org[3].p = (unsigned long)gPacketCursor;
+                gPacketCursor += sizeof(TILE);
+                VsAppendDrawModeCopy(&ot->org[3], &gVsAdditiveDrawMode);
             }
-            ot = D_800A3460[1];
+            ot = gVsActiveOrderingTable[1];
             shade = ((VsFrameUpdatePlayer *)second)->active;
             if (shade != 0) {
-                D_800A2188.r0 = shade;
-                D_800A2188.g0 = shade;
-                D_800A2188.b0 = shade;
-                *(TILE *)D_80058ACC = D_800A2188;
-                ((GsOT_TAG *)D_80058ACC)->p = ot->org[3].p;
-                ot->org[3].p = (unsigned long)D_80058ACC;
-                D_80058ACC += sizeof(TILE);
-                func_80094654(&ot->org[3], &D_800A21A8);
+                gVsAdditiveFadeTile.r0 = shade;
+                gVsAdditiveFadeTile.g0 = shade;
+                gVsAdditiveFadeTile.b0 = shade;
+                *(TILE *)gPacketCursor = gVsAdditiveFadeTile;
+                ((GsOT_TAG *)gPacketCursor)->p = ot->org[3].p;
+                ot->org[3].p = (unsigned long)gPacketCursor;
+                gPacketCursor += sizeof(TILE);
+                VsAppendDrawModeCopy(&ot->org[3], &gVsAdditiveDrawMode);
             }
 
-            if (D_8009D6B4 == 2) {
+            if (gVsGameplayMode == 2) {
                 if ((buttons & 0x20) != 0) {
-                    if ((D_800A34AC->effect_volume != 0) && (((buttons ^ previous_buttons) & buttons & 1) != 0)) {
-                        D_800A347C = -(unsigned int)(D_800A347C == 0);
+                    if ((gVsAudioSettings->effect_volume != 0) && (((buttons ^ previous_buttons) & buttons & 1) != 0)) {
+                        gVsHudPolygonFrame = -(unsigned int)(gVsHudPolygonFrame == 0);
                     }
-                    if ((D_800A34AC->cd_volume != 0) && (((buttons ^ previous_buttons) & buttons & 2) != 0)) {
+                    if ((gVsAudioSettings->cd_volume != 0) && (((buttons ^ previous_buttons) & buttons & 2) != 0)) {
                         D_800A2178 = -(unsigned short)(D_800A2178 != -1);
                     }
                 }
             } else {
                 index = 0;
                 if (D_800A34E8 == 0) {
-                    if (D_8009D6B4 == 8) {
+                    if (gVsGameplayMode == 8) {
                         index = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x8f0) != 0);
                     } else if ((((buttons ^ previous_buttons) & buttons & 0x800) != 0) ||
                         (((second_buttons ^ previous_second_buttons) & second_buttons & 0x800) != 0)) {
@@ -14374,7 +14577,7 @@ use_controller:
                 }
                 if (fade_start <= ((VsTimingPlayerView *)first)->elapsed_time) {
                     if (((VsTimingPlayerView *)first)->elapsed_time == fade_start) {
-                        func_8001742C(4);
+                        FadeCdAudio(4);
                     }
                     limit = D_800A34E8 + fade_step;
                     limit = limit > 255 ? 255 : limit;
@@ -14384,14 +14587,14 @@ use_controller:
                     }
                 }
             }
-            if ((((D_800A3604 != 0) || (D_800A3608 != 0)) && (phase == 0)) &&
+            if ((((gVsFirstControllerState != 0) || (gVsSecondControllerState != 0)) && (phase == 0)) &&
                 ((((VsImpactPlayer *)first)->camera->mode != 3 &&
                 (((VsImpactPlayer *)second)->camera->mode != 3)))) {
                 running_phase = 0;
                 phase = 2;
                 pause_choice = -1;
-                pause_player = -(unsigned int)(D_800A3604 == 0);
-                func_800607C8();
+                pause_player = -(unsigned int)(gVsFirstControllerState == 0);
+                VsPauseGameplayAudio();
             }
 
             switch (phase) {
@@ -14407,16 +14610,16 @@ use_controller:
                         pause_player = -(unsigned int)(((buttons ^ previous_buttons) & buttons & 0x800) != 0);
                     }
                     if (phase - 1U < 2) {
-                        func_80016860(0x16, 0x80);
-                        func_800607C8();
+                        QueueSample(0x16, 0x80);
+                        VsPauseGameplayAudio();
                     }
                 }
 
                 /* Use the course sections to measure the lead between players. */
                 func_8005F894();
                 if (D_8009D6A8 != 0) {
-                    index = func_8007D718(D_800A34B8->selection, ((VsFrameUpdatePlayer *)first)->surfaces[1].surface);
-                    inner = func_8007D718(D_800A34B8->selection, ((VsFrameUpdatePlayer *)second)->surfaces[1].surface);
+                    index = func_8007D718(gVsSelection->selection, ((VsFrameUpdatePlayer *)first)->surfaces[1].surface);
+                    inner = func_8007D718(gVsSelection->selection, ((VsFrameUpdatePlayer *)second)->surfaces[1].surface);
                     limit = index - inner;
                     if (limit < 0) {
                         D_8009D6A8 = -1;
@@ -14436,11 +14639,11 @@ use_controller:
                     D_8009D6AC = 0;
                 }
                 for (index = 0; index < 2; index++) {
-                    player = D_800A3260[index];
+                    player = gVsPlayers[index];
                     control = (BpViewState *)((VsImpactPlayer *)player)->camera;
                     if (index != 0) {
-                        inner = D_800A3494;
-                        D_800A3494 = 0;
+                        inner = gVsRunFrameOrTime;
+                        gVsRunFrameOrTime = 0;
                     }
                     previous_buttons = (unsigned short)((VsImpactPlayer *)player)->count_impacts;
 
@@ -14454,17 +14657,17 @@ use_controller:
                         if (((VsImpactPlayer *)player)->secondary_view > 0)
                             goto normal_motion;
                         ((VsImpactPlayer *)player)->count_impacts = 0;
-                        func_80075384((VsFrameUpdatePlayer *)player, 0, -1);
+                        VsUpdateRespawnState((VsFrameUpdatePlayer *)player, 0, -1);
                         break;
                     default:
 normal_motion:
                         if (control->unknown_06 != 0) {
-                            func_80060A18(player, control->unknown_02);
+                            VsSetCameraState(player, control->unknown_02);
                             control->unknown_06 = 0;
                         }
                         control->unknown_02 = control->state;
                         if (((VsTimingPlayerView *)player)->finished_time == 0) {
-                            limit = -(D_8009D6A4 == 2);
+                            limit = -(gVsRunHudValue == 2);
 
                             switch (D_8009D6A8) {
                             case -1:
@@ -14479,25 +14682,25 @@ normal_motion:
                             }
                             func_8006624C((VsInputHistoryPlayer *)player, limit, scratch);
                         } else {
-                            simulation_state[index] = func_8006988C((VsInputHistoryPlayer *)player, simulation_state[index]);
+                            simulation_state[index] = VsUpdateInputAnimation((VsInputHistoryPlayer *)player, simulation_state[index]);
                         }
                         if (*(short *)(player->unknown_00 + 0x48c0) != 0)
-                            func_80074D74((VsImpactPlayer *)player, 60, (VECTOR *)(player->unknown_00 + 0x2c));
+                            VsUpdateImpactCamera((VsImpactPlayer *)player, 60, (VECTOR *)(player->unknown_00 + 0x2c));
                     }
                     if (index != 0)
-                        D_800A3494 = inner;
+                        gVsRunFrameOrTime = inner;
                     ((VsImpactPlayer *)player)->count_impacts = previous_buttons;
                     ((VsPlayerHeadingView *)player)->heading = ((VsPlayerHeadingView *)player)->heading << 20 >> 20;
                     ((VsImpactPlayer *)player)->rotation_x = ((VsImpactPlayer *)player)->rotation_x << 20 >> 20;
                 }
-                if (D_8009D6BC >= 0)
-                    D_8009D6BC++;
+                if (gVsRunTimer >= 0)
+                    gVsRunTimer++;
                 break;
             case 1:
                 if ((((buttons ^ previous_buttons) & buttons & 0x800) != 0) ||
                     (((second_buttons ^ previous_second_buttons) & second_buttons & 0x800) != 0)) {
                     phase = running_phase;
-                    func_80060800();
+                    VsResumeGameplayAudio();
                     pause_player = -1;
                 }
                 pressed = (buttons ^ previous_buttons) & buttons & 0x100;
@@ -14507,18 +14710,18 @@ normal_motion:
                 }
                 break;
             case 2:
-                func_80093B28(D_800A348C, 0, 0x80, 0x80, 0x80);
-                func_80093800(D_800A34A0->org + 3, D_800A348C, (unsigned char *)D_800959E0, -1, 13, 0);
+                VsSetFontStyle(gVsHudFont, 0, 0x80, 0x80, 0x80);
+                VsDrawTextGrid(gVsActiveSharedOrderingTable->org + 3, gVsHudFont, (unsigned char *)D_800959E0, -1, 13, 0);
                 if (pause_player == -1) {
-                    scratch = (unsigned short)D_800959B4;
-                    pause_choice = func_80074454(D_800A34A0, &D_800A3638, 6, (short)scratch, D_800959B6,
+                    scratch = (unsigned short)gVsPauseMenuX;
+                    pause_choice = func_80074454(gVsActiveSharedOrderingTable, &D_800A3638, 6, (short)scratch, gVsPauseMenuY,
                         buttons, previous_buttons);
                 } else if (pause_player == 0) {
-                    scratch = (unsigned short)D_800959B4;
-                    pause_choice = func_80074454(D_800A34A0, &D_800A3638, 6, (short)scratch, D_800959B6,
+                    scratch = (unsigned short)gVsPauseMenuX;
+                    pause_choice = func_80074454(gVsActiveSharedOrderingTable, &D_800A3638, 6, (short)scratch, gVsPauseMenuY,
                         second_buttons, previous_second_buttons);
                 }
-                if ((((D_800A3604 != 0) || (D_800A3608 != 0)) && (pause_choice != 3)) &&
+                if ((((gVsFirstControllerState != 0) || (gVsSecondControllerState != 0)) && (pause_choice != 3)) &&
                     (pause_choice != 5)) {
                     pause_choice = -1;
                 }
@@ -14542,25 +14745,25 @@ normal_motion:
                 case 1:
                 case 2:
                 default:
-                    func_80073F34();
+                    VsResetTransitionCounter();
                     pause_choice = -1;
                     pause_player = -1;
                     phase = running_phase;
-                    func_80060800();
+                    VsResumeGameplayAudio();
                 case -1:
                     break;
                 }
                 break;
             }
 
-            func_8005FBF0(D_8009D6B4, -1);
+            VsInitializePlayerHud(gVsGameplayMode, -1);
             index = 0;
-            func_8005EEE0((VsPlayerHeadingView *)first, ((VsFinishSequencePlayer *)first)->camera_value);
+            VsUpdatePlayerSound((VsPlayerHeadingView *)first, ((VsFinishSequencePlayer *)first)->camera_value);
             func_8005F5EC();
 
             /* The nearby list excludes the current player. */
             do {
-                player = D_800A3260[index];
+                player = gVsPlayers[index];
                 inner = 0;
                 do {
                     limit = 30;
@@ -14568,10 +14771,10 @@ normal_motion:
                         previous_buttons = index < inner ? inner - 1 : inner;
                         nearby = (BpNearbyPlayer *)(player->unknown_00 + (0x7fc + (short)previous_buttons * 8));
                         position = ((VsFrameUpdatePlayer *)player)->surfaces[1].surface;
-                        if (position == ((VsFrameUpdatePlayer *)D_800A3260[inner])->surfaces[1].surface) {
+                        if (position == ((VsFrameUpdatePlayer *)gVsPlayers[inner])->surfaces[1].surface) {
                             limit = 3;
                             nearby->player = inner;
-                        } else if (position == ((VsFrameUpdatePlayer *)D_800A3260[inner])->surfaces[1].surface + 1) {
+                        } else if (position == ((VsFrameUpdatePlayer *)gVsPlayers[inner])->surfaces[1].surface + 1) {
                             limit = 7;
                             nearby->player = inner;
                         }
@@ -14588,7 +14791,7 @@ normal_motion:
                 index++;
             } while (index < 2);
 
-            switch (D_8009D6B4) {
+            switch (gVsGameplayMode) {
             case 2:
                 limit = (((((VsSpawnPlayerView *)first)->saved_speed * 36) / 10) * 17) / 11;
                 if (limit < ((VsSpawnPlayerView *)first)->speed >> 1) {
@@ -14599,11 +14802,11 @@ normal_motion:
                     idle_countdown = 150;
                 }
                 if (idle_countdown == 0) {
-                    func_80069F20(-1);
+                    VsQueueAvailableVoice(-1);
                     idle_countdown = 150;
                 }
-                if (D_8009D6BC >= 0) {
-                    D_80097A88 = func_800601C0(D_80097A88, D_8009D6BC * 33);
+                if (gVsRunTimer >= 0) {
+                    gVsRunAccumulator = VsAdjustPlayerTime(gVsRunAccumulator, gVsRunTimer * 33);
                     if (((VsTimingPlayerView *)first)->finished_time > 0 &&
                         ((VsTimingPlayerView *)second)->finished_time > 0)
                         D_8009D6B8 = 5;
@@ -14613,10 +14816,10 @@ normal_motion:
                 limit = 2;
                 for (index = 0; index < limit; ++index) {
                     short lap_count, lap;
-                    player = D_800A3260[index];
+                    player = gVsPlayers[index];
                     lap_count = ((VsTimingPlayerView *)player)->checkpoint;
                     if (lap_count > 0) {
-                        scratch = D_80097A88;
+                        scratch = gVsRunAccumulator;
                         lap = lap_count;
                         if (lap_count > 3)
                             lap = 3;
@@ -14624,7 +14827,7 @@ normal_motion:
                         if (inner >= 0) {
                             ((VsHudSummaryView *)player)->time = inner;
                             if (inner / 1000 == 10 && previous_remaining / 1000 != 10)
-                                func_80069F20(4);
+                                VsQueueAvailableVoice(4);
                             finish_countdown[index] = 30;
                         } else {
                             if (phase == running_phase) {
@@ -14661,13 +14864,13 @@ normal_motion:
                             previous_buttons = (unsigned short)event->unknown;
                             event->enabled = 0;
                             if ((short)previous_buttons != -1)
-                                func_80069F20((short)previous_buttons);
+                                VsQueueAvailableVoice((short)previous_buttons);
                         }
                     }
                 }
                 index = ((VsImpactPlayer *)first)->height;
-                if (D_800A34B8->selection == 2) {
-                    if (index >= D_80097990 && index <= D_80097992)
+                if (gVsSelection->selection == 2) {
+                    if (index >= gVsMenuRanges[2].first && index <= gVsMenuRanges[2].last)
                         ambient_volume++;
                     else
                         ambient_volume -= 5;
@@ -14679,9 +14882,9 @@ normal_motion:
                     ambient_volume = 0;
                 }
                 if (phase == running_phase) {
-                    func_80015D84(0x100000, (int)(short)ambient_volume);
+                    SetVoiceVolume(0x100000, (int)(short)ambient_volume);
                 } else {
-                    func_80015D84(0x100000, 0);
+                    SetVoiceVolume(0x100000, 0);
                 }
                 break;
             case 6:
@@ -14695,24 +14898,24 @@ normal_motion:
                 if (frame_limit <= ((VsTimingPlayerView *)first)->elapsed_time) {
                     D_8009D6B8 = 3;
                 }
-                func_80093B28(D_800A348C, 0, 0x40, 0x40, 0x80);
-                func_80093B28(D_800A348C, 0, 0x80, 0x80, 0x80);
+                VsSetFontStyle(gVsHudFont, 0, 0x40, 0x40, 0x80);
+                VsSetFontStyle(gVsHudFont, 0, 0x80, 0x80, 0x80);
                 if ((((VsTimingPlayerView *)first)->elapsed_time & 0x30) != 0) {
-                    func_80093B28(D_800A348C, 0, 0x40, 0x40, 0x80);
-                    func_80076374(D_800A34A0);
-                    func_80093800(D_800A34A0->org + 3, D_800A348C,
+                    VsSetFontStyle(gVsHudFont, 0, 0x40, 0x40, 0x80);
+                    VsDrawFinalHudIcon(gVsActiveSharedOrderingTable);
+                    VsDrawTextGrid(gVsActiveSharedOrderingTable->org + 3, gVsHudFont,
                         (unsigned char *)D_800959E8, -1, 14, 0);
-                    func_80093B28(D_800A348C, 0, 0x80, 0x80, 0x80);
+                    VsSetFontStyle(gVsHudFont, 0, 0x80, 0x80, 0x80);
                 }
             }
 
-            func_8005D8BC(phase, running_phase, -1);
-            if (0 < D_8009D6A4) {
-                if (D_8009D6A4 >= 3) {
+            VsRenderGameplayFrame(phase, running_phase, -1);
+            if (0 < gVsRunHudValue) {
+                if (gVsRunHudValue >= 3) {
                     index = 0;
-                    if (D_8009D6A4 == 3) {
+                    if (gVsRunHudValue == 3) {
                         do {
-                            player = D_800A3260[index];
+                            player = gVsPlayers[index];
                             if (((int)((VsHudPlayerView *)player)->record_count ==
                                 *(short *)(player->unknown_00 + 0x888) - 1) &&
                                 (((VsTimingPlayerView *)player)->finished_time == 0)) {
@@ -14730,16 +14933,16 @@ normal_motion:
                 }
             }
 
-            if (D_8005AB5C == -1) {
+            if (gSerialLinkState == -1) {
                 D_8009D6B8 = 3;
-                func_8001E414();
+                ResetCounters();
             }
         }
 
-        if (D_8009D6B4 == 6) {
+        if (gVsGameplayMode == 6) {
             D_8009D6B8 = 8;
         }
-        func_8001742C(4);
+        FadeCdAudio(4);
         SpuSetKey(0, 0x1880ff);
 
         switch (D_8009D6B8) {
@@ -14750,7 +14953,7 @@ normal_motion:
         case 4:
         case 6:
         case 7:
-            func_8007DCD4(0);
+            VsStopNoiseVoices(0);
 
             switch (D_8009D6B8) {
             case 4:
@@ -14764,25 +14967,25 @@ normal_motion:
                 break;
             }
             func_80060400(first, second, inner);
-            if (D_8009D664 < 0) {
+            if (gVsResourceCounter < 0) {
                 index = 0;
             } else {
                 index = -1;
-                if (D_8009D664 == 0) {
+                if (gVsResourceCounter == 0) {
                     index = -2;
                 }
             }
-            func_80073C50((VsFinishSequencePlayer *)first, (VsFinishSequencePlayer *)second, index);
+            VsShowFinishResult((VsFinishSequencePlayer *)first, (VsFinishSequencePlayer *)second, index);
             index = 0;
             limit = GsGetActiveBuff();
-            GsSetWorkBase(D_800A2168[limit]);
+            GsSetWorkBase(gVsPacketBuffers[limit]);
             do {
-                D_800A3460[index] = &D_800A20F0[index][limit];
-                ClearOTagR((u_long *)D_800A3460[index]->org, 0x800);
+                gVsActiveOrderingTable[index] = &gVsOrderingTables[index][limit];
+                ClearOTagR((u_long *)gVsActiveOrderingTable[index]->org, 0x800);
                 index++;
             } while (index < 2);
-            D_800A34A0 = &D_8009D668[limit];
-            ClearOTagR((u_long *)D_800A34A0->org, 0x10);
+            gVsActiveSharedOrderingTable = &gVsSharedOrderingTables[limit];
+            ClearOTagR((u_long *)gVsActiveSharedOrderingTable->org, 0x10);
             result = -2;
             break;
         case 8:
@@ -14799,26 +15002,26 @@ normal_motion:
             break;
         }
 
-        if (D_8009D6B4 == 2) {
-            func_80074C70(&((VsPlaybackResetView *)first)->entries[((VsHudPlayerView *)first)->record_count]);
+        if (gVsGameplayMode == 2) {
+            VsResetRunScore(&((VsPlaybackResetView *)first)->entries[((VsHudPlayerView *)first)->record_count]);
         }
         DrawSync(0);
-        func_8001F378(D_800A2168[0]);
-        func_8001F378(D_800A2168[1]);
-        func_8001728C();
+        FreeHeapBlock(gVsPacketBuffers[0]);
+        FreeHeapBlock(gVsPacketBuffers[1]);
+        StopCdAudio();
         SpuSetKey(0, 0x7f0000);
         if (D_8009D6B8 == 5) {
             for (index = 0; index < 2; index++)
-                *(short *)(D_800A3260[index]->unknown_00 + 0xcd4) = ((VsTimingPlayerView *)D_800A3260[index])->elapsed_time;
+                *(short *)(gVsPlayers[index]->unknown_00 + 0xcd4) = ((VsTimingPlayerView *)gVsPlayers[index])->elapsed_time;
         }
         if (result == -1) {
             /* The caller passes the player in a0 even though the callee ignores it. */
-            result = ((int (*)())func_80060680)(first);
+            result = ((int (*)())VsOpenCourseMenu)(first);
         } else if (result == -2) {
-            result = func_80060738((VsTimingPlayerView *)first);
+            result = VsOpenCheckpointMenu((VsTimingPlayerView *)first);
         }
-        func_8001728C();
-        func_80015F98();
+        StopCdAudio();
+        ReleaseSoundFlag();
         SpuSetKey(0, 0x7f80ff);
         return (int)result;
     }
@@ -14844,13 +15047,13 @@ void func_8005E388(GsOT *ot, short *state, void *position,
     u_long *scratch;
     int near_object;
 
-    entry = (VsRenderEntryView *)D_800A323C + index;
-    for (i = 0; i < D_800A2170; i++) {
-        if (D_800A2174[i] == index)
+    entry = (VsRenderEntryView *)gVsRenderEntries + index;
+    for (i = 0; i < gVsSceneDrawCount; i++) {
+        if (gVsRunWorkspace[i] == index)
             break;
     }
 
-    visit = i == D_800A2170;
+    visit = i == gVsSceneDrawCount;
     if (visit && depth < limit) {
         entry->objects[0]->coord2->coord.t[0] -= ((int *)position)[0];
         entry->objects[0]->coord2->coord.t[1] -= ((int *)position)[1];
@@ -14869,22 +15072,22 @@ void func_8005E388(GsOT *ot, short *state, void *position,
                 ApplyMatrixLV(&camera->camera_coordinate.workm, &delta, &delta);
                 PopMatrix();
             }
-            near_object = func_8005ED74(0, &entry->objects[0]->coord2->coord, &delta);
+            near_object = VsTestViewPlane(0, &entry->objects[0]->coord2->coord, &delta);
         }
         if (near_object != 0 || depth <= near_depth) {
-            visit = D_800A2170;
-            D_800A2170++;
-            D_800A2174[visit] = index;
+            visit = gVsSceneDrawCount;
+            gVsSceneDrawCount++;
+            gVsRunWorkspace[visit] = index;
             if (depth < 2) {
-                GsScaleScreen(&D_8009D648);
-                shift += D_800975C0;
+                GsScaleScreen(&gVsScreenScale);
+                shift += gVsObjectDepthShift;
             } else {
                 GsScaleScreen(&D_8009D650);
             }
             GsGetLs(entry->objects[0]->coord2, &matrix);
             GsSetLsMatrix(&matrix);
 
-            flags = (D_800A3658 != 0) << 3;
+            flags = (gVsSpecialAttributesEnabled != 0) << 3;
             attributes = flags;
             object_flags = attributes;
             if (depth <= attribute_depth) {
@@ -14896,7 +15099,7 @@ void func_8005E388(GsOT *ot, short *state, void *position,
             /* Object 5 always uses the standard sorter. */
             secondary_mode = 0;
 
-            scratch = (u_long *)0x1f800000 + D_800975C4;
+            scratch = (u_long *)0x1f800000 + gVsScratchOffset;
             first_object = entry->objects[1];
             if (first_object) {
                 first_object->attribute = flags;
@@ -14905,7 +15108,7 @@ void func_8005E388(GsOT *ot, short *state, void *position,
                 ot->org -= 8;
             }
 
-            scratch = (u_long *)0x1f800000 + D_800975C4;
+            scratch = (u_long *)0x1f800000 + gVsScratchOffset;
             object = entry->objects[2];
             if (object) {
                 object->attribute = object_flags;
@@ -14914,7 +15117,7 @@ void func_8005E388(GsOT *ot, short *state, void *position,
                 ot->org -= 48;
             }
 
-            scratch = (u_long *)0x1f800000 + D_800975C4;
+            scratch = (u_long *)0x1f800000 + gVsScratchOffset;
             object = entry->objects[3];
             if (object) {
                 object->attribute = object_flags;
@@ -14926,7 +15129,7 @@ void func_8005E388(GsOT *ot, short *state, void *position,
                 ot->org -= 8;
             }
 
-            scratch = (u_long *)0x1f800000 + D_800975C4;
+            scratch = (u_long *)0x1f800000 + gVsScratchOffset;
             object = entry->objects[4];
             if (object) {
                 object->attribute = attributes;
@@ -14938,7 +15141,7 @@ void func_8005E388(GsOT *ot, short *state, void *position,
                 ot->org -= 32;
             }
 
-            scratch = (u_long *)0x1f800000 + D_800975C4;
+            scratch = (u_long *)0x1f800000 + gVsScratchOffset;
             object = entry->objects[5];
             if (object) {
                 object->attribute = object_flags;
@@ -14950,7 +15153,7 @@ void func_8005E388(GsOT *ot, short *state, void *position,
                 ot->org -= 8;
             }
 
-            scratch = (u_long *)0x1f800000 + D_800975C4;
+            scratch = (u_long *)0x1f800000 + gVsScratchOffset;
             object = entry->objects[0];
             if (object) {
                 object->attribute = attributes;
@@ -14971,7 +15174,7 @@ void func_8005E388(GsOT *ot, short *state, void *position,
     if (depth < limit - 1) {
         for (i = 0; i < 3; i++) {
             int related = entry->related[i];
-            if (related != previous && related != -1 && D_800A2170 < 20) {
+            if (related != previous && related != -1 && gVsSceneDrawCount < 20) {
                 if (entry->related[2] == -1)
                     func_8005E388(ot, state, position, related, index, depth + 1,
                                   limit, near_depth, attribute_depth);
@@ -15009,32 +15212,32 @@ void func_8005AF34(int course, int mode, int selection, int flags, int option)
     BpMenuEntry *entry;
 
     D_8009D6B8 = 0;
-    func_8005BA10(0, 0);
-    D_8009D6BC = 0;
-    func_8005BAB0(2);
+    VsUpdateRunAccumulator(0, 0);
+    gVsRunTimer = 0;
+    VsSetRunMode(2);
     i = 0;
-    ot_base = D_800A20F0[0];
+    ot_base = gVsOrderingTables[0];
     other_ot = ot_base + 1;
     tag_offset = 0;
     ot = ot_base;
-    D_800975C4 = 0;
+    gVsScratchOffset = 0;
     do {
-        func_800642D8(ot, ((VsAllocationPair *)((char *)D_800A2140 + tag_offset))->first, 11);
+        VsInitializeOrderingTable(ot, ((VsAllocationPair *)((char *)gVsAllocationPairs + tag_offset))->first, 11);
         ot += 2;
         i++;
-        func_800642D8(other_ot, ((VsAllocationPair *)((char *)D_800A2140 + tag_offset))->second, 11);
+        VsInitializeOrderingTable(other_ot, ((VsAllocationPair *)((char *)gVsAllocationPairs + tag_offset))->second, 11);
         other_ot += 2;
-        tag_offset += sizeof(*D_800A2140);
+        tag_offset += sizeof(*gVsAllocationPairs);
     } while (i < 2);
 
-    D_800A3234 = 1;
-    func_8005BC80(1);
+    gVsPlayerViewMode = 1;
+    VsConfigureViewports(1);
     /* Keep the setup phases scoped separately for register allocation. */
     do {
-        func_800642D8(D_8009D668, D_8009D690, 4);
-        func_800642D8(D_8009D668 + 1, D_8009D694, 4);
+        VsInitializeOrderingTable(gVsSharedOrderingTables, D_8009D690, 4);
+        VsInitializeOrderingTable(gVsSharedOrderingTables + 1, D_8009D694, 4);
         i = 0;
-        base = (VsObjectState *)D_8009D6D0;
+        base = (VsObjectState *)((unsigned char *)gVsRiders);
         third = &base->unknown_0080[0xd00];
         data = base;
         offset = 0;
@@ -15043,7 +15246,7 @@ void func_8005AF34(int course, int mode, int selection, int flags, int option)
     do {
         character_index = 0;
         if (i != 0) character_index = i != 2;
-        input = (BpInputEntry *)D_800A34B8 + character_index;
+        input = (BpInputEntry *)gVsSelection + character_index;
         character = input->value;
         variant = input->mode;
         value = -1;
@@ -15053,29 +15256,29 @@ void func_8005AF34(int course, int mode, int selection, int flags, int option)
         default: buffer_index = i; break;
         }
         if ((unsigned int)i >= 2) character = ~character;
-        func_800647E8(data, i, character, variant, value,
+        VsConfigureRider(data, i, character, variant, value,
             offset + (int)((unsigned char *)base + first_offset),
             buffer_index * sizeof(*data) + (int)((unsigned char *)base + second_offset),
             buffer_index * sizeof(*data) + (int)third);
         if ((unsigned int)i < 2)
-            ((VsObjectState *)(D_8009D6D0 + offset))->flag_5b = 0x80;
+            ((VsObjectState *)(((unsigned char *)gVsRiders) + offset))->flag_5b = 0x80;
         data++;
         i++;
         offset += sizeof(*data);
     } while (i < 4);
 
     i = 0;
-    D_8009D6CC = D_8009D6C4[0];
+    D_8009D6CC = gVsPlayerBuffers[0];
     do {
         side = 1;
         if (i == 0) side = -1;
         do {
             player_mode = mode;
-            if (i == 1) player_mode = -(D_80010CE4[D_800A34B8->unknown_00[5]] != 0);
+            if (i == 1) player_mode = -(gCourseFileVariants[gVsSelection->unknown_00[5]] != 0);
         } while (0);
-        func_80064D2C((void *)D_800A3260[i], D_8009D6C4[i], player_mode, 6, side, load_mode);
-        func_8005FD5C((VsSpawnPlayerView *)D_800A3260[i],
-                      (VsSpawn *)(D_8009D6D0 + i * sizeof(*data)), 0, 0);
+        func_80064D2C((void *)gVsPlayers[i], gVsPlayerBuffers[i], player_mode, 6, side, load_mode);
+        VsInitializeRiderState((VsSpawnPlayerView *)gVsPlayers[i],
+                      (VsSpawn *)(((unsigned char *)gVsRiders) + i * sizeof(*data)), 0, 0);
         i++;
     } while (i < 2);
 
@@ -15092,30 +15295,30 @@ void func_8005AF34(int course, int mode, int selection, int flags, int option)
 
     D_800A2180 = -1;
     D_800A34E8 = 0;
-    ((unsigned char *)&D_800A2188.tag)[3] = 3;
-    D_800A2188.code = 0x60;
-    D_800A2188.r0 = 0;
-    D_800A2188.g0 = 0;
-    D_800A2188.b0 = 0;
-    D_800A2188.code = 0x62;
-    D_800A2188.x0 = -D_80058E10 / 2;
-    D_800A2188.y0 = -D_80058E18 / 2;
-    D_800A2188.w = D_80058E10;
-    D_800A2188.h = D_80058E18;
-    SetDrawMode(&D_800A21A8, 0, 0, GetTPage(0, 1, 0, 0), 0);
+    ((unsigned char *)&gVsAdditiveFadeTile.tag)[3] = 3;
+    gVsAdditiveFadeTile.code = 0x60;
+    gVsAdditiveFadeTile.r0 = 0;
+    gVsAdditiveFadeTile.g0 = 0;
+    gVsAdditiveFadeTile.b0 = 0;
+    gVsAdditiveFadeTile.code = 0x62;
+    gVsAdditiveFadeTile.x0 = -gScreenWidth / 2;
+    gVsAdditiveFadeTile.y0 = -gScreenHeight / 2;
+    gVsAdditiveFadeTile.w = gScreenWidth;
+    gVsAdditiveFadeTile.h = gScreenHeight;
+    SetDrawMode(&gVsAdditiveDrawMode, 0, 0, GetTPage(0, 1, 0, 0), 0);
 
-    D_800A34B4 = 0;
-    ((unsigned char *)&D_800A2198.tag)[3] = 3;
-    D_800A2198.code = 0x60;
-    D_800A2198.r0 = 0;
-    D_800A2198.g0 = 0;
-    D_800A2198.b0 = 0;
-    D_800A2198.code = 0x62;
-    D_800A2198.x0 = -D_80058E10 / 2;
-    D_800A2198.y0 = -D_80058E18 / 2;
-    D_800A2198.w = D_80058E10;
-    D_800A2198.h = D_80058E18;
-    SetDrawMode(&D_800A21B4, 0, 0, GetTPage(0, 2, 0, 0), 0);
+    gVsFinishFade = 0;
+    ((unsigned char *)&gVsSubtractiveFadeTile.tag)[3] = 3;
+    gVsSubtractiveFadeTile.code = 0x60;
+    gVsSubtractiveFadeTile.r0 = 0;
+    gVsSubtractiveFadeTile.g0 = 0;
+    gVsSubtractiveFadeTile.b0 = 0;
+    gVsSubtractiveFadeTile.code = 0x62;
+    gVsSubtractiveFadeTile.x0 = -gScreenWidth / 2;
+    gVsSubtractiveFadeTile.y0 = -gScreenHeight / 2;
+    gVsSubtractiveFadeTile.w = gScreenWidth;
+    gVsSubtractiveFadeTile.h = gScreenHeight;
+    SetDrawMode(&gVsSubtractiveDrawMode, 0, 0, GetTPage(0, 2, 0, 0), 0);
 
     for (i = 0; i < 6; i++) {
         D_800A3638[i] = 0;
@@ -15126,44 +15329,44 @@ void func_8005AF34(int course, int mode, int selection, int flags, int option)
         D_800A2178 = (short)selection;
     } while (0);
     do {
-        D_800A21C0 = flags;
+        gVsPlayerViewFlags = flags;
         /* The menu loop already ended at 6. This redundant assignment and
          * switch keep GCC's loop-exit load while all paths store 5. */
         if (mode) i = 6;
         switch (i) {
-        case 1: D_800A34C0 = 5; break;
-        case 2: D_800A34C0 = 5; break;
-        default: D_800A34C0 = 5; break;
+        case 1: gVsSceneDepthLimit = 5; break;
+        case 2: gVsSceneDepthLimit = 5; break;
+        default: gVsSceneDepthLimit = 5; break;
         }
     } while (0);
 
     i = 0;
-    D_8009D648.vx = 0x1000;
-    D_8009D648.vy = 0x1000;
-    D_8009D648.vz = 0x1000;
-    D_8009D650.vx = 0x1000 >> D_800975C0;
+    gVsScreenScale.vx = 0x1000;
+    gVsScreenScale.vy = 0x1000;
+    gVsScreenScale.vz = 0x1000;
+    D_8009D650.vx = 0x1000 >> gVsObjectDepthShift;
     D_8009D650.vy = D_8009D650.vx;
     D_8009D650.vz = D_8009D650.vx;
     do {
-        if (((VsSpawnPlayerView *)D_800A3260[i])->spawn->variant == 5)
-            (&D_8009D658)[i] = 0xc00;
+        if (((VsSpawnPlayerView *)gVsPlayers[i])->spawn->variant == 5)
+            (gVsObjectScales)[i] = 0xc00;
         else
-            (&D_8009D658)[i] = 0x1000;
+            (gVsObjectScales)[i] = 0x1000;
         i++;
     } while (i < 2);
 
     for (i = 0; i < 5; i++) {
-        D_800A21C4[i] = 0;
+        gVsCheckpointTimes[i] = 0;
     }
-    D_8009D6B0 = 0;
-    switch (((VsSelectionOptionView *)D_800A34B8)->option) {
-    case 0: D_8009D6A4 = 2; break;
-    case 1: D_8009D6A4 = 1; break;
-    case 2: D_8009D6A4 = 3; break;
-    default: D_8009D6A4 = 4; break;
+    gVsHudAlternatingFrame = 0;
+    switch (((VsSelectionOptionView *)gVsSelection)->option) {
+    case 0: gVsRunHudValue = 2; break;
+    case 1: gVsRunHudValue = 1; break;
+    case 2: gVsRunHudValue = 3; break;
+    default: gVsRunHudValue = 4; break;
     }
     D_8009D6AC = 0;
-    D_8009D6A8 = ((short *)D_800A34B8)[15] != 0;
+    D_8009D6A8 = ((short *)gVsSelection)[15] != 0;
 }
 
 // FUNCTION: VS.BIN:0x8005F440
@@ -15175,12 +15378,12 @@ int func_8005F440(VsResourceAllocation *resource)
     int first_rank;
     int entry_or_second_rank;
     int rank;
-    int selection = D_800A34B8->selection;
+    int selection = gVsSelection->selection;
 
-    if (D_8009D6A4 < 5 && (base = scores, D_8009D6A4 >= 3)) {
+    if (gVsRunHudValue < 5 && (base = scores, gVsRunHudValue >= 3)) {
         player_index = 0;
         do {
-            VsHudPlayerView *player = (VsHudPlayerView *)D_800A3260[player_index];
+            VsHudPlayerView *player = (VsHudPlayerView *)gVsPlayers[player_index];
             short checkpoint = ((VsTimingPlayerView *)player)->checkpoint;
             int penalty = player->value_cd6;
             int *times = ((VsTimingPlayerView *)player)->checkpoint_times;
@@ -15197,8 +15400,8 @@ int func_8005F440(VsResourceAllocation *resource)
                 base[player_index] +=
                     ((VsPlaybackResetView *)player)->entries[entry_or_second_rank].score;
             }
-            if (D_8009D6A4 == 4) {
-                adjusted = func_8005FCF4(selection, base[player_index],
+            if (gVsRunHudValue == 4) {
+                adjusted = VsCalculateRunScore(selection, base[player_index],
                                          times[time_index] - times[0], penalty);
             } else {
                 adjusted = base[player_index];
@@ -15218,7 +15421,7 @@ int func_8005F440(VsResourceAllocation *resource)
             entry_or_second_rank = 1;
         }
 
-        if (resource == D_800A3260[0])
+        if (resource == gVsPlayers[0])
             rank = first_rank;
         else
             rank = entry_or_second_rank;
@@ -15236,7 +15439,7 @@ static __inline__ int vs_result_score(int selection, int value, int elapsed, int
     int result;
 
     value += 2500;
-    value += (D_80097A8C[selection] - elapsed) / 20;
+    value += (gVsCourseTargetTimes[selection] - elapsed) / 20;
     if (penalty != 0)
         result = value - penalty * 10;
     else
@@ -15251,13 +15454,13 @@ void func_80060400(VsResourceAllocation *first, VsResourceAllocation *second, in
     int first_total = 0;
     int second_total = 0;
     int i = 0;
-    int bank = D_800A34B8->mode != 3;
+    int bank = gVsSelection->mode != 3;
     int first_time = ((VsResultPlayerView *)first)->finish_time - ((VsResultPlayerView *)first)->start_time;
     int second_time = ((VsResultPlayerView *)second)->finish_time - ((VsResultPlayerView *)second)->start_time;
     int first_finished = ((VsResultPlayerView *)first)->finished;
     int second_finished = ((VsResultPlayerView *)second)->finished;
     int count = ((VsResultPlayerView *)first)->record_count;
-    int selection = D_800A34B8->selection;
+    int selection = gVsSelection->selection;
     VsResultWork work;
     VsResultEntry *second_record;
     int first_score;
@@ -15282,7 +15485,7 @@ void func_80060400(VsResourceAllocation *first, VsResourceAllocation *second, in
         int penalty;
 
         work.value = first_total + 2500;
-        work.value += (D_80097A8C[selection] - first_time) / 20;
+        work.value += (gVsCourseTargetTimes[selection] - first_time) / 20;
         penalty = ((VsResultPlayerView *)first)->penalty;
         if (penalty != 0)
             score = work.value - penalty * 10;
@@ -15297,7 +15500,7 @@ void func_80060400(VsResourceAllocation *first, VsResourceAllocation *second, in
     first_rank = 1;
     second_rank = 1;
     if (outcome == 0) {
-        switch (D_8009D660) {
+        switch (gVsResourceState) {
         case 0:
         case 1:
             if (first_finished == 0)
@@ -15345,13 +15548,13 @@ void func_80060400(VsResourceAllocation *first, VsResourceAllocation *second, in
     ((VsResultPlayerView *)second)->spawn->index = second_rank;
     if (first_rank != second_rank) {
         if (first_rank == 1)
-            D_8009D664 = 0;
+            gVsResourceCounter = 0;
         else
-            D_8009D664 = 1;
+            gVsResourceCounter = 1;
     } else {
-        D_8009D664 = -1;
+        gVsResourceCounter = -1;
     }
-    func_8001E468(bank, D_8009D660, D_8009D664);
+    IncrementCategoryCounter(bank, gVsResourceState, gVsResourceCounter);
 }
 
 // FUNCTION: VS.BIN:0x80061FBC
@@ -15372,7 +15575,7 @@ int func_80061FBC(VsResourceAllocation *player, int frozen)
     VsCameraUpdateState *reset;
 
     if (((VsCameraUpdatePlayer *)player)->pose->amount >= 0) {
-        func_80061D94((VsPosePlayer *)player);
+        VsResetPlayerPose((VsPosePlayer *)player);
         roll = 0;
         goto apply_view;
     }
@@ -15394,7 +15597,7 @@ int func_80061FBC(VsResourceAllocation *player, int frozen)
             camera->distance = camera->height;
             mode = 1;
         } else {
-            func_80060A18((VsResourceAllocation *)player, mode);
+            VsSetCameraState((VsResourceAllocation *)player, mode);
             timer = -1;
         }
         camera->transition = timer;
@@ -15405,7 +15608,7 @@ int func_80061FBC(VsResourceAllocation *player, int frozen)
     switch (mode) {
     case 2:
         reset = ((VsCameraUpdatePlayer *)player)->camera;
-        reset->coordinate.coord = D_80058E20;
+        reset->coordinate.coord = gIdentityMatrix;
         RotMatrixX(1024, &reset->coordinate.coord);
         reset->coordinate.coord.t[1] = -1000;
         reset->coordinate.super = 0;
@@ -15438,10 +15641,10 @@ int func_80061FBC(VsResourceAllocation *player, int frozen)
         ((VsCameraUpdatePlayer *)player)->rotation.vz = 0;
         ((VsCameraUpdatePlayer *)player)->adjusted_pitch = (angle << 20) >> 20;
         ((VsCameraUpdatePlayer *)player)->pitch = ((VsCameraUpdatePlayer *)player)->adjusted_pitch;
-        func_80093F84(&((VsCameraUpdatePlayer *)player)->rotation);
+        VsSetRotationAngles(&((VsCameraUpdatePlayer *)player)->rotation);
         ((VsCameraUpdatePlayer *)player)->rotation.vx = saved_x;
         ((VsCameraUpdatePlayer *)player)->rotation.vz = saved_z;
-        camera->active = func_80060F88((VsPlayerCameraView *)player, camera->active, frozen);
+        camera->active = VsUpdateMotionTransform((VsPlayerCameraView *)player, camera->active, frozen);
         ((VsCameraUpdatePlayer *)player)->pitch = timer;
         break;
     case 0:
@@ -15449,7 +15652,7 @@ int func_80061FBC(VsResourceAllocation *player, int frozen)
         timer = roll * roll;
         roll = ((VsCameraUpdatePlayer *)player)->velocity.vz >> 6;
         timer = SquareRoot12(timer + roll * roll);
-        func_800615B4((VsPlayerCameraView *)player, ((timer * 36 / 10) * 17) / 11, frozen);
+        VsUpdateTrackingPose((VsPlayerCameraView *)player, ((timer * 36 / 10) * 17) / 11, frozen);
         camera->active = 0;
         break;
     case 6:
@@ -15457,7 +15660,7 @@ int func_80061FBC(VsResourceAllocation *player, int frozen)
         timer = roll * roll;
         roll = ((VsCameraUpdatePlayer *)player)->velocity.vz >> 6;
         timer = SquareRoot12(timer + roll * roll);
-        func_800615B4((VsPlayerCameraView *)player, ((timer * 36 / 10) * 17) / 11, frozen);
+        VsUpdateTrackingPose((VsPlayerCameraView *)player, ((timer * 36 / 10) * 17) / 11, frozen);
         camera->active = 0;
         camera->coordinate.coord.t[1] += 50;
         break;
@@ -15502,35 +15705,35 @@ int func_800631B4(FileLoadState *state, int mode)
 
     SetDispMask(1);
     if (mode < 0)
-        D_800A2274 = D_80047D58[-mode];
-    selection = D_800A34B8;
-    audio = D_800A34AC;
+        D_800A2274 = ((int *)&gCourseScoreLimits[28])[-mode];
+    selection = gVsSelection;
+    audio = gVsAudioSettings;
     first_option = ((short *)selection)[18];
     second_option = ((short *)selection)[19];
     audio->cd_volume = 0;
     audio->effect_volume = 0;
     first_option = first_option != 0;
     second_option = -(second_option != 0);
-    D_80097BF0 = first_option;
-    D_80097BEC = second_option;
+    gVsRiderCourseIndex = first_option;
+    gVsCourseEffectIndex = second_option;
 
     ready = func_800638B4(state, (void *)selection);
     ready &= func_8005B5A8();
-    ready &= func_80075D18();
-    ready &= func_80076A58();
-    func_80080428();
-    func_80065ACC();
-    func_800757B0();
-    func_800763C4();
+    ready &= VsAllocateHudSprites();
+    ready &= VsAllocateDigitSprites();
+    VsSaveCoursePalette();
+    VsLoadCourseSoundBanks();
+    VsInitializeHudSprites();
+    VsInitializeDigitSprites();
 
     for (i = 0; i < 2; i++) {
         int selection_offset = i * sizeof(SelectionSettings);
-        func_800658B8(D_800A3260[i]->unknown_00, i,
-            -(*(short *)((char *)D_800A34B8 + selection_offset) == 6));
+        VsSetupPlayerAnimations(gVsPlayers[i]->unknown_00, i,
+            -(*(short *)((char *)gVsSelection + selection_offset) == 6));
     }
 
     if (ready) {
-        func_80064358(D_800A21EC, (void *)D_800A323C, D_800A21F0->count);
+        func_80064358(gVsAllocationCounts, (void *)gVsRenderEntries, gVsAllocationEntries->count);
         if (mode == 0)
             mode = 4;
         else if (mode > 0) {
@@ -15549,47 +15752,47 @@ int func_800631B4(FileLoadState *state, int mode)
     for (;;) {
         if ((unsigned)(mode - 12) < 2) goto cleanup;
         saved_record = 0;
-        func_80063600(D_800A34B8->unknown_00, mode, 0, 0);
-        func_80092D24(D_800A3650, 400);
-        func_80079718(300);
+        VsInitializeCourseSession(gVsSelection->unknown_00, mode, 0, 0);
+        VsInitializeClipping(gVsCameraClipParameter, 400);
+        VsInitializeRandomPoints(300);
         if (mode < 6) {
             if (mode >= 2)
                 mode = func_8005BECC(2, 0);
         }
         if (mode >= 6) {
             if (mode < 9 || (saved_record = -1, mode == 9)) {
-                func_80063600(D_800A34B8->unknown_00, mode, -1, saved_record);
-                saved_record = D_800A34B8->record;
+                VsInitializeCourseSession(gVsSelection->unknown_00, mode, -1, saved_record);
+                saved_record = gVsSelection->record;
                 switch (mode) {
                 case 6:
                 case 7:
-                    i = ((VsPhasePlayerView *)D_800A3260[0])->time_limit;
-                    D_800A34B8->record = 16;
+                    i = ((VsPhasePlayerView *)gVsPlayers[0])->time_limit;
+                    gVsSelection->record = 16;
                     break;
                 case 8:
                     i = 1800;
                     j = rand();
-                    func_80060A18(D_800A3260[0], -((j & 1) == 0) & 5);
+                    VsSetCameraState(gVsPlayers[0], -((j & 1) == 0) & 5);
                     break;
                 case 9:
-                    i = ((VsPhasePlayerView *)D_800A3260[0])->time_limit;
+                    i = ((VsPhasePlayerView *)gVsPlayers[0])->time_limit;
                     break;
                 }
                 for (j = 0; j < 2; j++)
-                    ((VsPhasePlayerView *)D_800A3260[j])->elapsed_time = 0;
-                ((VsPhasePlayerView *)D_800A3260[0])->state = -1;
+                    ((VsPhasePlayerView *)gVsPlayers[j])->elapsed_time = 0;
+                ((VsPhasePlayerView *)gVsPlayers[0])->state = -1;
                 mode = func_8005BECC(mode, i);
                 switch (initial_state) {
                 case 7: mode = 1; break;
                 case 8:
                 case 9:
-                    mode = -(((VsPhasePlayerView *)D_800A3260[0])->elapsed_time < i) & 13;
+                    mode = -(((VsPhasePlayerView *)gVsPlayers[0])->elapsed_time < i) & 13;
                     break;
                 }
-                D_800A34B8->record = saved_record;
+                gVsSelection->record = saved_record;
             }
         }
-        func_80079C3C();
+        VsFreeRandomPoints();
         if ((unsigned)mode < 2) goto cleanup;
         if ((unsigned)(mode - 10) < 2) break;
     }
@@ -15597,10 +15800,10 @@ int func_800631B4(FileLoadState *state, int mode)
 cleanup:
     VSync(0);
     SpuSetKey(0, 0x7f80ff);
-    func_8005B87C();
-    func_80063FF0();
-    func_80076AB8();
-    func_80075D60();
+    VsFreePlayerResources();
+    VsFreeSceneObjects();
+    VsFreeDigitSprites();
+    VsFreeHudSprites();
     switch (mode) {
     case 1: i = 2; break;
     case 10: i = 3; break;
@@ -15620,8 +15823,8 @@ void func_8006B724(GsOT *ot, BpScore *score, int *timer, int paused, int duratio
     TILE tile;
     DR_MODE mode;
     GsOT_TAG *tag = ot->org + 3;
-    SPRT *sprite = &D_800A3288[D_800A348C].sprite;
-    int height = D_800A3288[D_800A348C].height;
+    SPRT *sprite = &gVsFonts[gVsHudFont].sprite;
+    int height = gVsFonts[gVsHudFont].height;
     unsigned char red = sprite->r0;
     unsigned char green = sprite->g0;
     unsigned char blue = sprite->b0;
@@ -15645,9 +15848,9 @@ void func_8006B724(GsOT *ot, BpScore *score, int *timer, int paused, int duratio
         fade = 0;
     }
 
-    func_80093B28(D_800A348C, -1, 128, 128, 128);
+    VsSetFontStyle(gVsHudFont, -1, 128, 128, 128);
     for (i = 0; i < 2; i++) {
-        widths[i] = func_8006BB1C(score, lines[i], i);
+        widths[i] = VsFormatScoreLine(score, lines[i], i);
     }
     if (widths[0] + widths[1] >= 34) {
         count = 2;
@@ -15673,7 +15876,7 @@ void func_8006B724(GsOT *ot, BpScore *score, int *timer, int paused, int duratio
         sprite->r0 = fade;
         sprite->g0 = fade;
         sprite->b0 = fade;
-        func_8009376C(ot->org + 3, D_800A348C, lines[i], x, y, 0);
+        VsDrawTextAt(ot->org + 3, gVsHudFont, lines[i], x, y, 0);
 
         SetTile(&tile);
         tile.code |= 2;
@@ -15685,14 +15888,14 @@ void func_8006B724(GsOT *ot, BpScore *score, int *timer, int paused, int duratio
         tile.r0 = fade;
         tile.g0 = fade;
         tile.b0 = fade;
-        *(TILE *)D_80058ACC = tile;
-        ((GsOT_TAG *)D_80058ACC)->p = tag->p;
-        tag->p = (unsigned long)D_80058ACC;
-        D_80058ACC += sizeof(TILE);
-        func_80094654(tag, &mode);
+        *(TILE *)gPacketCursor = tile;
+        ((GsOT_TAG *)gPacketCursor)->p = tag->p;
+        tag->p = (unsigned long)gPacketCursor;
+        gPacketCursor += sizeof(TILE);
+        VsAppendDrawModeCopy(tag, &mode);
     }
 
-    func_80093B28(D_800A348C, 0, red, green, blue);
+    VsSetFontStyle(gVsHudFont, 0, red, green, blue);
     if (paused == 0) {
         if (*timer < duration) {
             (*timer)++;
@@ -15740,7 +15943,7 @@ void func_8006C0F0(GsOT *ot, int *times, int completed, VsHudRecord *hud_records
         case 4:
             for (i = 0; i < count; i++)
                 total += records[i].score;
-            total = func_8005FCF4(D_800A34B8->selection, total,
+            total = VsCalculateRunScore(gVsSelection->selection, total,
                                  times[limit] - times[0], penalty);
             style = -1;
             break;
@@ -15748,28 +15951,28 @@ void func_8006C0F0(GsOT *ot, int *times, int completed, VsHudRecord *hud_records
             style = -1;
             break;
         }
-        func_80077BB4(ot, base_x + x - 8, y - 31, total, style);
-        func_80075EDC(ot, base_x + x, y - 44, mode);
+        VsDrawScoreDigits(ot, base_x + x - 8, y - 31, total, style);
+        VsDrawSplitIcon(ot, base_x + x, y - 44, mode);
         break;
     default:
-        func_800772C4(ot, label_x + x, label_y + y, times[limit] - times[0]);
+        VsDrawTimeSprites(ot, label_x + x, label_y + y, times[limit] - times[0]);
         label_x = base_x + 28;
         label_y += 13;
         for (i = 0; i < 3; i++) {
             if (i < limit - 1 || completed > 3 || i < limit) {
                 do {
-                    func_80077A44(ot, label_x, label_y, times[i + 1] - times[i]);
+                    VsDrawTimeText(ot, label_x, label_y, times[i + 1] - times[i]);
                 } while (0);
             } else {
-                func_8009376C(ot->org + 3, D_800A3480, D_800A22A0,
+                VsDrawTextAt(ot->org + 3, gVsDigitFont, gVsHudTimeText,
                               label_x, label_y, 0);
             }
             label_y += 9;
         }
         for (i = 0; i < count; i++)
             total += records[i].score;
-        func_80077BB4(ot, -152, -31, total, 0);
-        func_80075EDC(ot, -152, -31, mode);
+        VsDrawScoreDigits(ot, -152, -31, total, 0);
+        VsDrawSplitIcon(ot, -152, -31, mode);
         break;
     }
 }
@@ -16132,7 +16335,7 @@ int func_8006F1F0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
         edges[3] = edges[0];
         if (mode == 1) {
             for (side = 0; side < 3; side++) {
-                if (func_80072348(edges[side], edges[side + 1], start, end, &intersection) == -1) {
+                if (VsIntersectShortEdges(edges[side], edges[side + 1], start, end, &intersection) == -1) {
                     dx = edges[side]->vx - edges[side + 1]->vx;
                     dz = edges[side]->vz - edges[side + 1]->vz;
                     distance = dx * dx + dz * dz;
@@ -16145,7 +16348,7 @@ int func_8006F1F0(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
             }
         } else {
             for (side = 0; side < 3; side++) {
-                if (func_80072348(edges[side + 1], edges[side], start, end, &intersection) == -1) {
+                if (VsIntersectShortEdges(edges[side + 1], edges[side], start, end, &intersection) == -1) {
                     dx = edges[side]->vx - edges[side + 1]->vx;
                     dz = edges[side]->vz - edges[side + 1]->vz;
                     distance = dx * dx + dz * dz;
@@ -16167,17 +16370,17 @@ static __inline__ void vs_draw_choice(GsOT *ot, short x, short y, short width, s
     TILE tile;
     DR_MODE mode;
 
-    if (D_80097FF8) {
-        D_80097FFA += 10;
-        if (D_80097FFA > 255) {
-            D_80097FFA = 255;
-            D_80097FF8 = 0;
+    if (gVsOverlayPanelEnabled) {
+        gVsOverlayPanelPhase += 10;
+        if (gVsOverlayPanelPhase > 255) {
+            gVsOverlayPanelPhase = 255;
+            gVsOverlayPanelEnabled = 0;
         }
     } else {
-        D_80097FFA -= 10;
-        if (D_80097FFA < 0) {
-            D_80097FFA = 0;
-            D_80097FF8 = -1;
+        gVsOverlayPanelPhase -= 10;
+        if (gVsOverlayPanelPhase < 0) {
+            gVsOverlayPanelPhase = 0;
+            gVsOverlayPanelEnabled = -1;
         }
     }
 
@@ -16188,16 +16391,16 @@ static __inline__ void vs_draw_choice(GsOT *ot, short x, short y, short width, s
     tile.w = width;
     tile.h = height;
     tile.code |= 2;
-    tile.r0 = D_80097FFA;
-    tile.g0 = D_80097FFA;
-    tile.b0 = D_80097FFA;
-    *(TILE *)D_80058ACC = tile;
-    ((GsOT_TAG *)D_80058ACC)->p = ot->org->p;
-    ot->org->p = (unsigned long)D_80058ACC;
-    D_80058ACC += sizeof(TILE);
+    tile.r0 = gVsOverlayPanelPhase;
+    tile.g0 = gVsOverlayPanelPhase;
+    tile.b0 = gVsOverlayPanelPhase;
+    *(TILE *)gPacketCursor = tile;
+    ((GsOT_TAG *)gPacketCursor)->p = ot->org->p;
+    ot->org->p = (unsigned long)gPacketCursor;
+    gPacketCursor += sizeof(TILE);
 
     SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    func_80094654(ot->org, &mode);
+    VsAppendDrawModeCopy(ot->org, &mode);
 }
 
 int func_800740F4(GsOT *ot, unsigned char *text, int column, int line,
@@ -16208,14 +16411,14 @@ int func_800740F4(GsOT *ot, unsigned char *text, int column, int line,
     unsigned int pressed;
     char *label = D_80096AB4;
 
-    func_80093B28(D_800A348C, 0, 84, 84, 112);
+    VsSetFontStyle(gVsHudFont, 0, 84, 84, 112);
     if (!*text)
         D_80097FFC = 0;
-    func_80093800(&ot->org[3], D_800A348C, text, column, line, 0);
-    width = strlen(label) * D_800A3288[D_800A348C].sprite.w / 2;
+    VsDrawTextGrid(&ot->org[3], gVsHudFont, text, column, line, 0);
+    width = strlen(label) * gVsFonts[gVsHudFont].sprite.w / 2;
     line++;
     result = 1;
-    func_80093800(&ot->org[3], D_800A348C, (unsigned char *)label, -1, line, 0);
+    VsDrawTextGrid(&ot->org[3], gVsHudFont, (unsigned char *)label, -1, line, 0);
 
     pressed = (buttons ^ previous_buttons) & buttons;
     if (pressed & 0x840)
@@ -16228,8 +16431,8 @@ int func_800740F4(GsOT *ot, unsigned char *text, int column, int line,
     }
 
     vs_draw_choice(ot, D_80097FFC,
-                   line * D_800A3288[D_800A348C].sprite.h - (D_80058E18 >> 1),
-                   width, D_800A3288[D_800A348C].sprite.h);
+                   line * gVsFonts[gVsHudFont].sprite.h - (gScreenHeight >> 1),
+                   width, gVsFonts[gVsHudFont].sprite.h);
     return result;
 }
 
@@ -16240,7 +16443,7 @@ int func_80074454(GsOT *ot, void *menu, int item_count, int column, int y,
     unsigned short count = item_count;
     short x = column;
     unsigned short start_y;
-    int cell_width = D_800A3288[D_800A348C].sprite.w;
+    int cell_width = gVsFonts[gVsHudFont].sprite.w;
     short width = cell_width << 5;
     unsigned short height;
     int result;
@@ -16248,69 +16451,69 @@ int func_80074454(GsOT *ot, void *menu, int item_count, int column, int y,
     int row;
 
     start_y = y;
-    height = D_800A3288[D_800A348C].sprite.h;
+    height = gVsFonts[gVsHudFont].sprite.h;
 
-    if (((char **)menu)[D_800A23F8] == 0) {
+    if (((char **)menu)[gVsTransitionCounter] == 0) {
         for (i = 0; i < (short)count; i++) {
             if (((char **)menu)[i] != 0)
                 break;
         }
-        D_800A23F8 = i;
+        gVsTransitionCounter = i;
     }
     if (((buttons ^ previous) & buttons) & 0x40) {
-        result = D_800A23F8;
+        result = gVsTransitionCounter;
         if (ot)
-            func_80016860(0x12, 0x80);
+            QueueSample(0x12, 0x80);
     } else if (((buttons ^ previous) & buttons) & 0x8B0) {
         result = -2;
     } else {
         result = -1;
         if (((buttons ^ previous) & buttons) & 0x1000) {
             if (ot)
-                func_80016860(0x11, 0x80);
+                QueueSample(0x11, 0x80);
             do {
-                D_800A23F8--;
-                if (D_800A23F8 < 0)
-                    D_800A23F8 = (short)count - 1;
-            } while (((char **)menu)[D_800A23F8] == 0);
+                gVsTransitionCounter--;
+                if (gVsTransitionCounter < 0)
+                    gVsTransitionCounter = (short)count - 1;
+            } while (((char **)menu)[gVsTransitionCounter] == 0);
         }
         if (((buttons ^ previous) & buttons) & 0x4000) {
             if (ot)
-                func_80016860(0x11, 0x80);
+                QueueSample(0x11, 0x80);
             do {
-                D_800A23F8++;
-                if (D_800A23F8 == (short)count)
-                    D_800A23F8 = 0;
-            } while (((char **)menu)[D_800A23F8] == 0);
+                gVsTransitionCounter++;
+                if (gVsTransitionCounter == (short)count)
+                    gVsTransitionCounter = 0;
+            } while (((char **)menu)[gVsTransitionCounter] == 0);
         }
     }
-    if (((char **)menu)[D_800A23F8] == 0) {
+    if (((char **)menu)[gVsTransitionCounter] == 0) {
         for (i = 0; i < (short)count; i++) {
             if (((char **)menu)[i] != 0)
                 break;
         }
-        D_800A23F8 = i;
+        gVsTransitionCounter = i;
     }
     if (ot) {
-        func_80093B28(D_800A348C, 0, 128, 128, 128);
+        VsSetFontStyle(gVsHudFont, 0, 128, 128, 128);
         row = 0;
         for (i = 0; i < (short)count; i++) {
             if (((char **)menu)[i]) {
-                if (i == D_800A23F8) {
-                    func_80093B28(D_800A348C, 0, 0, 255, 0);
-                    func_80093800(&ot->org[3], D_800A348C,
+                if (i == gVsTransitionCounter) {
+                    VsSetFontStyle(gVsHudFont, 0, 0, 255, 0);
+                    VsDrawTextGrid(&ot->org[3], gVsHudFont,
                                    (unsigned char *)((char **)menu)[i], x, (short)start_y + row, 0);
                     if (x < 0) {
                         vs_menu_highlight(ot, -width / 2,
-                                          ((short)start_y + row) * (short)height - (D_80058E18 >> 1),
+                                          ((short)start_y + row) * (short)height - (gScreenHeight >> 1),
                                           width, height);
                     } else {
-                        func_80093800(&ot->org[3], D_800A348C, (unsigned char *)D_80096AC0,
+                        VsDrawTextGrid(&ot->org[3], gVsHudFont, (unsigned char *)D_80096AC0,
                                        x - 2, (short)start_y + row, 0);
                     }
-                    func_80093B28(D_800A348C, 0, 128, 128, 128);
+                    VsSetFontStyle(gVsHudFont, 0, 128, 128, 128);
                 } else {
-                    func_80093800(&ot->org[3], D_800A348C,
+                    VsDrawTextGrid(&ot->org[3], gVsHudFont,
                                    (unsigned char *)((char **)menu)[i], x, (short)start_y + row, 0);
                 }
                 row++;
@@ -16342,26 +16545,26 @@ void func_80074EB4(VsImpactPlayer *impact_player, int side)
     work = SquareRoot12(work + z_squared);
     player->saved_speed = work;
 
-    func_8006246C((VsSurfaceMotionPlayer *)player);
-    func_80062828((VsSpeedPlayer *)player, player->motion[1].state, -1,
-                  changed & ((unsigned int)D_8009D632 << (side << 4)), 0, 0);
+    VsApplySurfaceDisplacement((VsSurfaceMotionPlayer *)player);
+    VsLimitPlayerSpeed((VsSpeedPlayer *)player, player->motion[1].state, -1,
+                  changed & ((unsigned int)gVsCrossMask << (side << 4)), 0, 0);
     func_8006C868((VsSurfaceMotionPlayer *)player);
 
     work = player->forward_order + 7;
     player->playback.animation.word_4e0 = work;
-    func_80065C58(&player->playback, work, 2, 0);
+    VsStartAnimation(&player->playback, work, 2, 0);
 
     state = &player->motion[1].state;
     position = &player->motion[0].position;
     switch (surface->value_02) {
     case 1:
-        func_80061C24((BpMotionPlayer *)player, (int *)&player->position);
+        VsSetAlternatePlayerRelativeTranslation((BpMotionPlayer *)player, (int *)&player->position);
         break;
     case 5:
-        func_80061C70((BpMotionPlayer *)player, (int *)&player->position);
+        VsSetPlayerRelativeView((BpMotionPlayer *)player, (int *)&player->position);
         break;
     default:
-        func_80061BD8((BpMotionPlayer *)player, (int *)&player->position);
+        VsSetPlayerRelativeTranslation((BpMotionPlayer *)player, (int *)&player->position);
         break;
     }
     *((VsManualControlMotion *)surface)->reset_value = 0;
@@ -16384,29 +16587,29 @@ void func_80074EB4(VsImpactPlayer *impact_player, int side)
         int angle;
 
         func_80064BF0(player, player->forward_order);
-        func_80060A18((VsResourceAllocation *)player, 4);
+        VsSetCameraState((VsResourceAllocation *)player, 4);
 
         work = 0;
-        while (D_800A2400.entries[work * 6] >= 0) {
-            if (player->start_entry == D_800A2400.entries[work * 6]) {
+        while (gVsCourseStartSelection.entries[work * 6] >= 0) {
+            if (player->start_entry == gVsCourseStartSelection.entries[work * 6]) {
                 break;
             }
             work++;
         }
-        record = (short *)(work * 12 + (unsigned int)D_800A2400.entries);
+        record = (short *)(work * 12 + (unsigned int)gVsCourseStartSelection.entries);
         entry = work;
         if (record[0] >= 0) {
             start = record[1];
             if (start < 0) {
                 start = player->start_entry;
             }
-            func_80069CAC((VsSpawnPlayerView *)player, start, record[4], 0, record[5]);
-            player->rotation.vy = D_800A2400.entries[work * 6 + 3] +
+            VsPlacePlayerOnSurface((VsSpawnPlayerView *)player, start, record[4], 0, record[5]);
+            player->rotation.vy = gVsCourseStartSelection.entries[work * 6 + 3] +
                                   (player->forward_order ? 0x800 : 0);
-            player->placement = (signed char)((unsigned char *)D_800A2400.entries)[work * 12 + 4];
+            player->placement = (signed char)((unsigned char *)gVsCourseStartSelection.entries)[work * 12 + 4];
         } else {
             start = player->start_entry;
-            func_80069CAC((VsSpawnPlayerView *)player, start, 0, 0, 0);
+            VsPlacePlayerOnSurface((VsSpawnPlayerView *)player, start, 0, 0, 0);
         }
 
         player->playback.animation.word_4e4 = -1;
@@ -16417,12 +16620,12 @@ void func_80074EB4(VsImpactPlayer *impact_player, int side)
             heading += 0x800;
         }
         /* The caller supplies a full-width angle. The callee uses the low halfword. */
-        ((void (*)(VsSurfaceState *, int, int, int, int, int))func_8006088C)(
+        ((void (*)(VsSurfaceState *, int, int, int, int, int))VsInitializeMotionState)(
             surface, angle, heading, position->vx, position->vy, position->vz);
 
         work = 0;
         do {
-            func_800615B4((VsPlayerCameraView *)player, 0, 0);
+            VsUpdateTrackingPose((VsPlayerCameraView *)player, 0, 0);
             work++;
         } while (work < 4);
         *state = 0;
@@ -16436,8 +16639,8 @@ void func_80074EB4(VsImpactPlayer *impact_player, int side)
             }
         }
 
-        func_80075384((VsFrameUpdatePlayer *)player, side, entry);
-        func_8007A728(player->effects);
+        VsUpdateRespawnState((VsFrameUpdatePlayer *)player, side, entry);
+        VsResetTrail(player->effects);
     } else {
         int count = player->input_count;
 
@@ -16474,10 +16677,10 @@ void func_8007A1A8(GsOT *ot, VsEffects *state, GsCOORDINATE2 *coordinate)
     PushMatrix();
     GsGetLs(coordinate, &matrix);
     i = 0;
-    SetRotMatrix(&D_80058EE0);
+    SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&matrix);
     taper = (effects->count * 2) / 3;
-    packet = (unsigned long *)D_80058ACC;
+    packet = (unsigned long *)gPacketCursor;
     quad = (POLY_FT4 *)packet;
     for (; i < effects->count - 1; i++) {
         first = (effects->value_08 + i + 1) % effects->count;
@@ -16574,7 +16777,7 @@ void func_8007A1A8(GsOT *ot, VsEffects *state, GsCOORDINATE2 *coordinate)
             }
         }
     }
-    D_80058ACC = (PACKET *)packet;
+    gPacketCursor = (PACKET *)packet;
     PopMatrix();
 }
 
@@ -16585,24 +16788,24 @@ int func_8007D718(int selection, int value)
 
     if (value < 0) {
         result = 0;
-    } else if (value > D_80099C10[selection].limit) {
+    } else if (value > ((struct VsValueScale *)&gVsCourseProgressLimits[0][0])[selection].limit) {
         result = 255;
     } else {
         switch (selection) {
         case 5:
-            result = func_8007D840(value, D_80099C3C);
+            result = VsScaleCourseFiveProgress(value, gVsCourseProgressLimits[5][1]);
             break;
         case 6:
-            result = func_8007D8CC(value, D_80099C44);
+            result = VsScaleCourseSixProgress(value, gVsCourseProgressLimits[6][1]);
             break;
         case 8:
-            result = func_8007D964(value, D_80099C54);
+            result = VsScaleCourseEightProgress(value, gVsCourseProgressLimits[8][1]);
             break;
         case 9:
-            result = func_8007D9F8(value, D_80099C5C);
+            result = VsScaleCourseNineProgress(value, gVsCourseProgressLimits[9][1]);
             break;
         default:
-            result = value * 255 / D_80099C10[selection].divisor;
+            result = value * 255 / ((struct VsValueScale *)&gVsCourseProgressLimits[0][0])[selection].divisor;
             break;
         }
     }
@@ -16629,7 +16832,7 @@ int func_8007DCF8(int speed, short angle, int active, int mode, int extra)
     }
     abs_angle = __builtin_abs(angle);
     current_angle = abs_angle;
-    volume = (unsigned char)card_audio_settings.music_volume;
+    volume = (unsigned char)gCardAudioSettings.music_volume;
 
     /* Compute the sample level before smoothing and volume scaling. */
     result = 0;
@@ -16671,18 +16874,18 @@ int func_8007DCF8(int speed, short angle, int active, int mode, int extra)
             level = level * 7 / 4;
         }
         result = level;
-        D_800A24B4 = (D_800A24B4 + result) / 2;
+        gVsSmoothedSoundLevel = (gVsSmoothedSoundLevel + result) / 2;
     } else {
-        D_800A24B4 -= D_800A24B4 / 4;
-        if (D_800A24B4 < 0) {
-            D_800A24B4 = 0;
+        gVsSmoothedSoundLevel -= gVsSmoothedSoundLevel / 4;
+        if (gVsSmoothedSoundLevel < 0) {
+            gVsSmoothedSoundLevel = 0;
         }
     }
 
     voice.voice = 0x200000;
-    voice.pitch = D_80096C18[mode];
-    if (D_800478D0 == 0) {
-        level = volume * (D_800A24B4 * sample_volume.values[mode]) >> 12;
+    voice.pitch = gVsNoisePitches[mode];
+    if (gSoundLock == 0) {
+        level = volume * (gVsSmoothedSoundLevel * sample_volume.values[mode]) >> 12;
     } else {
         level = 0;
     }
@@ -16690,20 +16893,20 @@ int func_8007DCF8(int speed, short angle, int active, int mode, int extra)
         level = 0x3FFF;
     }
     voice.volume.right = voice.volume.left = level;
-    if (mode == D_800A24B8) {
+    if (mode == gVsNoiseMode) {
         voice.mask = 0x13;
         SpuSetVoiceAttr(&voice);
     } else {
         if (mode != 2) {
             SpuSetKey(0, 0x200000);
             voice.mask = 0x93;
-            voice.addr = sound_transfer_banks[0].transfer_start +
-                sound_transfer_banks[0].offsets[D_80096C2C[mode]];
+            voice.addr = gSoundTransferBanks[0].transfer_start +
+                gSoundTransferBanks[0].offsets[gVsNoiseSampleIndices[mode]];
             SpuSetKeyOnWithAttr(&voice);
         } else {
             SpuSetKey(0, 0x200000);
         }
-        D_800A24B8 = mode;
+        gVsNoiseMode = mode;
     }
 
     /* Noise uses a slower envelope and a mode-dependent clock. */
@@ -16713,16 +16916,16 @@ int func_8007DCF8(int speed, short angle, int active, int mode, int extra)
         if (extra) {
             level = level * 7 / 4;
         }
-        D_800A24C0 = (D_800A24C0 * 3 + level) / 4;
+        gVsSmoothedVolume = (gVsSmoothedVolume * 3 + level) / 4;
     } else {
-        D_800A24C0 -= D_800A24C0 / 4;
+        gVsSmoothedVolume -= gVsSmoothedVolume / 4;
     }
     level = clock_base.values[mode] + speed * clock_scale.values[mode] / 224;
     voice.mask = 3;
     voice.voice = 0x400000;
-    D_800A24BC = (D_800A24BC + level) / 2;
-    if (D_800478D0 == 0) {
-        level = volume * (D_800A24C0 * noise_volume.values[mode]) >> 13;
+    gVsNoiseClock = (gVsNoiseClock + level) / 2;
+    if (gSoundLock == 0) {
+        level = volume * (gVsSmoothedVolume * noise_volume.values[mode]) >> 13;
     } else {
         level = 0;
     }
@@ -16731,7 +16934,7 @@ int func_8007DCF8(int speed, short angle, int active, int mode, int extra)
     }
     voice.volume.right = voice.volume.left = level;
     SpuSetVoiceAttr(&voice);
-    SpuSetNoiseClock(D_800A24BC);
+    SpuSetNoiseClock(gVsNoiseClock);
     return result;
 }
 
@@ -16757,12 +16960,12 @@ unsigned int func_8007E628(int lane, short row, int x, int z, int unused,
     buttons = 0;
     /* Both route orientations use the stored world coordinates here. */
     if (reverse != 0) {
-        previous_heading = func_8007EDE0(D_800A24D4[lane], D_800A24F4[lane], x, z);
+        previous_heading = VsCalculateHeading(gVsPreviousPathX[lane], gVsPreviousPathZ[lane], x, z);
     } else {
-        previous_heading = func_8007EDE0(D_800A24D4[lane], D_800A24F4[lane], x, z);
+        previous_heading = VsCalculateHeading(gVsPreviousPathX[lane], gVsPreviousPathZ[lane], x, z);
     }
-    D_800A24D4[lane] = x;
-    D_800A24F4[lane] = z;
+    gVsPreviousPathX[lane] = x;
+    gVsPreviousPathZ[lane] = z;
     if (disabled != 0) {
         return 0;
     }
@@ -16785,16 +16988,16 @@ unsigned int func_8007E628(int lane, short row, int x, int z, int unused,
         }
     }
 
-    offset_x = ((VsControlPathRow *)D_800A24D0)[row].offset_x[lane];
-    if (offset_x != 0 || ((VsControlPathRow *)D_800A24D0)[row].offset_z[lane] != 0) {
+    offset_x = ((VsControlPathRow *)gVsPathRows)[row].offset_x[lane];
+    if (offset_x != 0 || ((VsControlPathRow *)gVsPathRows)[row].offset_z[lane] != 0) {
         if (reverse != 0) {
-            dx = x - (-D_800A24D0[row].x[lane] - offset_x);
+            dx = x - (-gVsPathRows[row].x[lane] - offset_x);
         } else {
-            dx = x - (D_800A24D0[row].x[lane] + offset_x);
+            dx = x - (gVsPathRows[row].x[lane] + offset_x);
         }
         dx *= dx;
-        dz = z - (D_800A24D0[row].z[lane] +
-                  ((VsControlPathRow *)D_800A24D0)[row].offset_z[lane]);
+        dz = z - (gVsPathRows[row].z[lane] +
+                  ((VsControlPathRow *)gVsPathRows)[row].offset_z[lane]);
         dz *= dz;
         distance_squared = dx + dz;
         if (distance_squared < 12000000) {
@@ -16806,7 +17009,7 @@ unsigned int func_8007E628(int lane, short row, int x, int z, int unused,
         }
     }
 
-    flags = ((VsControlPathRow *)D_800A24D0)[row].flags[lane];
+    flags = ((VsControlPathRow *)gVsPathRows)[row].flags[lane];
     if (flags & 1) {
         buttons |= 0x1000;
     } else if (flags & 2) {
@@ -16817,13 +17020,13 @@ unsigned int func_8007E628(int lane, short row, int x, int z, int unused,
     }
 
     if (reverse != 0) {
-        angles[0] = func_8007EDE0(x, z, -D_800A24D0[row].x[lane], D_800A24D0[row].z[lane]);
-        next = ((VsControlPathRow *)D_800A24D0)[row].next[lane];
-        angles[1] = func_8007EDE0(x, z, -D_800A24D0[next].x[lane], D_800A24D0[next].z[lane]);
+        angles[0] = VsCalculateHeading(x, z, -gVsPathRows[row].x[lane], gVsPathRows[row].z[lane]);
+        next = ((VsControlPathRow *)gVsPathRows)[row].next[lane];
+        angles[1] = VsCalculateHeading(x, z, -gVsPathRows[next].x[lane], gVsPathRows[next].z[lane]);
     } else {
-        angles[0] = func_8007EDE0(x, z, D_800A24D0[row].x[lane], D_800A24D0[row].z[lane]);
-        next = ((VsControlPathRow *)D_800A24D0)[row].next[lane];
-        angles[1] = func_8007EDE0(x, z, D_800A24D0[next].x[lane], D_800A24D0[next].z[lane]);
+        angles[0] = VsCalculateHeading(x, z, gVsPathRows[row].x[lane], gVsPathRows[row].z[lane]);
+        next = ((VsControlPathRow *)gVsPathRows)[row].next[lane];
+        angles[1] = VsCalculateHeading(x, z, gVsPathRows[next].x[lane], gVsPathRows[next].z[lane]);
     }
 
     difference = abs(angles[0] - heading);
@@ -16869,7 +17072,7 @@ unsigned int func_8007E628(int lane, short row, int x, int z, int unused,
         buttons |= turn;
     }
 
-    speed_percent = ((VsControlPathRow *)D_800A24D0)[row].speed_percent[lane];
+    speed_percent = ((VsControlPathRow *)gVsPathRows)[row].speed_percent[lane];
     if (speed_percent != 100 && maximum_speed / 100 * speed_percent < speed) {
         buttons |= 0x80;
     }
@@ -16887,29 +17090,29 @@ void func_800808D8(GsOT *ot, int kind_input, short active, int unused,
 {
     unsigned short kind = kind_input;
     MATRIX local_screen;
-    MATRIX local = D_80058E20;
+    MATRIX local = gIdentityMatrix;
     VECTOR translation;
 
     if (active) {
-        if (++D_800A28FC[(short)kind] > D_800A28E8[(short)kind]) {
-            D_800A28FC[(short)kind] = D_800A28E8[(short)kind];
+        if (++gVsCourseModelFrames[(short)kind] > gVsCourseModelScales[(short)kind]) {
+            gVsCourseModelFrames[(short)kind] = gVsCourseModelScales[(short)kind];
         }
     } else {
-        D_800A28FC[(short)kind] = 0;
+        gVsCourseModelFrames[(short)kind] = 0;
     }
-    RotMatrix(&D_800A28EC + (short)kind, &local);
-    translation.vx = D_800A2870[(short)kind] +
-        D_800A2858[(short)kind] * D_800A28FC[(short)kind] - position[0];
-    translation.vy = D_800A2878[(short)kind] +
-        D_800A2860[(short)kind] * D_800A28FC[(short)kind] - position[1];
-    translation.vz = D_800A2880[(short)kind] +
-        D_800A2868[(short)kind] * D_800A28FC[(short)kind] - position[2];
+    RotMatrix(&gVsCourseModelRotation + (short)kind, &local);
+    translation.vx = gVsCoursePositionX[(short)kind] +
+        gVsCourseRotationX[(short)kind] * gVsCourseModelFrames[(short)kind] - position[0];
+    translation.vy = gVsCoursePositionY[(short)kind] +
+        gVsCourseRotationY[(short)kind] * gVsCourseModelFrames[(short)kind] - position[1];
+    translation.vz = gVsCoursePositionZ[(short)kind] +
+        gVsCourseRotationZ[(short)kind] * gVsCourseModelFrames[(short)kind] - position[2];
     TransMatrix(&local, &translation);
-    D_800A2888.coord = local;
-    D_800A2888.flg = 0;
-    GsGetLs(&D_800A2888, &local_screen);
+    gVsCourseModelCoordinate.coord = local;
+    gVsCourseModelCoordinate.flg = 0;
+    GsGetLs(&gVsCourseModelCoordinate, &local_screen);
     GsSetLsMatrix(&local_screen);
-    GsSortObject4(&D_800A28D8, ot, shift, scratch);
+    GsSortObject4(&gVsCourseModelObject, ot, shift, scratch);
 }
 
 // FUNCTION: VS.BIN:0x80080E44
@@ -16940,15 +17143,15 @@ int func_80080E44(VsScriptPlayer *player)
     view = &camera->view;
 
     /* Script entries cover inclusive frame ranges. */
-    for (index = 0; index < D_800A2F18; index++) {
-        if (frame >= D_800A2F1C[index].first_frame && frame <= D_800A2F1C[index].last_frame)
+    for (index = 0; index < gVsCameraRecordCount; index++) {
+        if (frame >= gVsCameraRecordAddress[index].first_frame && frame <= gVsCameraRecordAddress[index].last_frame)
             break;
     }
-    if (index >= D_800A2F18) {
+    if (index >= gVsCameraRecordCount) {
         goto done;
     }
 
-    key = &D_800A2F1C[index];
+    key = &gVsCameraRecordAddress[index];
     if (key->heading == -1) {
         camera->heading = frame;
         camera->heading_copy = frame;
@@ -16960,68 +17163,68 @@ int func_80080E44(VsScriptPlayer *player)
     /* Eye coordinates are relative to the player. Some modes also set the target. */
     switch (key->eye_mode) {
     case 0:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
         view->vpy = key->eye[1] - position[1];
         view->vpz = key->eye[2] - position[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 1:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
         view->vpy = key->eye[1] - 150;
         view->vpz = key->eye[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 2:
-        view->vpx = D_800A2F28 * key->eye[0];
+        view->vpx = gVsCameraMode * key->eye[0];
         view->vpy = key->eye[1] - position[1];
         view->vpz = key->eye[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 3:
-        view->vpx = D_800A2F28 * key->eye[0];
+        view->vpx = gVsCameraMode * key->eye[0];
         view->vpy = key->eye[1] - 150;
         view->vpz = key->eye[2] - position[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 4:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
         view->vpy = key->eye[1] - position[1];
         view->vpz = key->eye[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 5:
-        view->vpx = D_800A2F28 * key->eye[0];
+        view->vpx = gVsCameraMode * key->eye[0];
         view->vpy = key->eye[1] - position[1];
         view->vpz = key->eye[2] - position[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 6:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
         view->vpy = key->eye[1] - 150;
         view->vpz = key->eye[2] - position[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 7:
-        view->vpx = D_800A2F28 * key->eye[0];
+        view->vpx = gVsCameraMode * key->eye[0];
         view->vpy = key->eye[1] - 150;
         view->vpz = key->eye[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 8:
         if (frame < 9) {
-            view->vpx = (position[0] - D_800A2F28 * key->target[0]) * key->eye[0];
+            view->vpx = (position[0] - gVsCameraMode * key->target[0]) * key->eye[0];
             view->vpy = (position[1] - key->target[1]) * key->eye[1];
             view->vpz = (position[2] - key->target[2]) * key->eye[2];
-            D_800A2F20 = 0;
+            gVsCameraFrame = 0;
             D_800A2F00 = view->vpx + position[0];
             D_800A2F04 = view->vpy + position[1];
             D_800A2F08 = view->vpz + position[2];
         } else {
             view->vpx = D_800A2F00 - position[0];
-            view->vpy = D_800A2F04 - position[1] - D_800A2F20 * 40;
+            view->vpy = D_800A2F04 - position[1] - gVsCameraFrame * 40;
             view->vpz = D_800A2F08 - position[2];
-            if (D_800A2F20 < 60) {
-                D_800A2F20++;
+            if (gVsCameraFrame < 60) {
+                gVsCameraFrame++;
             }
         }
         view->vrx = 0;
@@ -17030,50 +17233,50 @@ int func_80080E44(VsScriptPlayer *player)
         D_800A2F10 = 0;
         break;
     case 9:
-        view->vpx = (D_800A2F28 * key->target[0] - position[0]) / key->eye[0];
+        view->vpx = (gVsCameraMode * key->target[0] - position[0]) / key->eye[0];
         view->vpy = (key->target[1] - position[1]) / key->eye[1];
         view->vpz = (key->target[2] - position[2]) / key->eye[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         view->vrx = 0;
         view->vry = 0;
         view->vrz = 0;
         break;
     case 10:
-        view->vpx = D_800A2F20 * (D_800A2F28 * key->eye[0]);
-        view->vpy = D_800A2F20 * key->eye[1] - 550;
-        view->vpz = D_800A2F20 * key->eye[2];
-        D_800A2F20++;
+        view->vpx = gVsCameraFrame * (gVsCameraMode * key->eye[0]);
+        view->vpy = gVsCameraFrame * key->eye[1] - 550;
+        view->vpz = gVsCameraFrame * key->eye[2];
+        gVsCameraFrame++;
         break;
     case 18:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
-        view->vpy = key->eye[1] - position[1] - D_800A2F20 * 10;
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1] - gVsCameraFrame * 10;
         view->vpz = key->eye[2] - position[2];
-        D_800A2F20++;
+        gVsCameraFrame++;
         break;
     case 25:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0] + 4000 * rcos(D_800A2F24 * 18) / 4096;
+        view->vpx = gVsCameraMode * key->eye[0] - position[0] + 4000 * rcos(gVsCameraRecordIndex * 18) / 4096;
         view->vpy = key->eye[1] - position[1];
-        view->vpz = key->eye[2] - position[2] - 4000 * rsin(D_800A2F24 * 32) / 4096;
-        D_800A2F20 = 0;
+        view->vpz = key->eye[2] - position[2] - 4000 * rsin(gVsCameraRecordIndex * 32) / 4096;
+        gVsCameraFrame = 0;
         break;
     case 26:
-        view->vpx = D_800A2F28 * key->eye[0] * rcos(D_800A2F24 * 36) / 4096;
+        view->vpx = gVsCameraMode * key->eye[0] * rcos(gVsCameraRecordIndex * 36) / 4096;
         view->vpy = key->eye[1];
-        view->vpz = key->eye[2] * rsin(D_800A2F24 * 12) / 4096;
-        D_800A2F20 = 0;
+        view->vpz = key->eye[2] * rsin(gVsCameraRecordIndex * 12) / 4096;
+        gVsCameraFrame = 0;
         break;
     case 27:
-        view->vpx = D_800A2F28 * key->eye[0] + 3000 * rcos(D_800A2F24) / 4096;
+        view->vpx = gVsCameraMode * key->eye[0] + 3000 * rcos(gVsCameraRecordIndex) / 4096;
         view->vpy = key->eye[1];
-        view->vpz = key->eye[2] - 3000 * rsin(D_800A2F24) / 4096;
-        D_800A2F20 = 0;
+        view->vpz = key->eye[2] - 3000 * rsin(gVsCameraRecordIndex) / 4096;
+        gVsCameraFrame = 0;
         break;
     case 30:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0] + D_800A2F28 * key->target[0] * D_800A2F20;
-        view->vpy = key->eye[1] - position[1] + key->target[1] * D_800A2F20;
-        view->vpz = key->eye[2] - position[2] + key->target[2] * D_800A2F20;
-        if (D_800A2F20 < 121) {
-            D_800A2F20++;
+        view->vpx = gVsCameraMode * key->eye[0] - position[0] + gVsCameraMode * key->target[0] * gVsCameraFrame;
+        view->vpy = key->eye[1] - position[1] + key->target[1] * gVsCameraFrame;
+        view->vpz = key->eye[2] - position[2] + key->target[2] * gVsCameraFrame;
+        if (gVsCameraFrame < 121) {
+            gVsCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
@@ -17084,27 +17287,27 @@ int func_80080E44(VsScriptPlayer *player)
     case 41:
         if (frame == 1) {
             D_800A2F14 = flags % 4;
-            D_800A2F20 = 0;
+            gVsCameraFrame = 0;
         }
         if (previous[0] <= -3000 && position[0] > -3000) {
-            D_800A2F20 = 0;
+            gVsCameraFrame = 0;
             D_800A2F10 = 1;
-            D_800A2F14 = D_800A2F24 % 5;
+            D_800A2F14 = gVsCameraRecordIndex % 5;
         }
         if (previous[0] >= 3000 && position[0] < 3000) {
-            D_800A2F20 = 0;
+            gVsCameraFrame = 0;
             D_800A2F10 = -1;
-            D_800A2F14 = D_800A2F24 % 5;
+            D_800A2F14 = gVsCameraRecordIndex % 5;
         }
         if (D_800A2F14 == 0) {
             view->vpx = D_800A2F10 * key->eye[0] - position[0];
             D_800A2F00 = view->vpx + position[0];
             if (height - position[1] <= 1000) {
-                if (D_800A2F20 <= 0) {
+                if (gVsCameraFrame <= 0) {
                     view->vpy = height - position[1] + key->eye[1];
                     view->vpz = key->eye[2];
                     D_800A2F0C = frame;
-                    D_800A2F20 = 0;
+                    gVsCameraFrame = 0;
                     D_800A2F04 = view->vpy + position[1];
                     D_800A2F08 = view->vpz + position[2];
                     camera->heading = frame;
@@ -17115,7 +17318,7 @@ int func_80080E44(VsScriptPlayer *player)
                     camera->heading = D_800A2F0C + 1;
                     camera->heading_copy = D_800A2F0C + 1;
                     if (frame - D_800A2F0C > 5) {
-                        D_800A2F20 = 0;
+                        gVsCameraFrame = 0;
                         camera->heading = frame;
                         camera->heading_copy = frame;
                     }
@@ -17123,7 +17326,7 @@ int func_80080E44(VsScriptPlayer *player)
             } else {
                 view->vpy = D_800A2F04 - position[1] + (position[1] - height) / 2;
                 view->vpz = D_800A2F08 - position[2];
-                D_800A2F20++;
+                gVsCameraFrame++;
                 camera->heading = D_800A2F0C + 1;
                 camera->heading_copy = D_800A2F0C + 1;
             }
@@ -17131,11 +17334,11 @@ int func_80080E44(VsScriptPlayer *player)
             view->vpx = D_800A2F10 * 6000 - position[0];
             D_800A2F00 = view->vpx + position[0];
             if (height - position[1] <= 1000) {
-                if (D_800A2F20 <= 0) {
+                if (gVsCameraFrame <= 0) {
                     view->vpy = height - position[1] - 3000;
                     view->vpz = key->eye[2];
                     D_800A2F0C = frame;
-                    D_800A2F20 = 0;
+                    gVsCameraFrame = 0;
                     D_800A2F04 = view->vpy + position[1];
                     D_800A2F08 = view->vpz + position[2];
                     camera->heading = frame;
@@ -17146,7 +17349,7 @@ int func_80080E44(VsScriptPlayer *player)
                     camera->heading = D_800A2F0C + 1;
                     camera->heading_copy = D_800A2F0C + 1;
                     if (frame - D_800A2F0C > 5) {
-                        D_800A2F20 = 0;
+                        gVsCameraFrame = 0;
                         camera->heading = frame;
                         camera->heading_copy = frame;
                     }
@@ -17154,7 +17357,7 @@ int func_80080E44(VsScriptPlayer *player)
             } else {
                 view->vpy = D_800A2F04 - position[1] + (position[1] - height) / 3;
                 view->vpz = D_800A2F08 - position[2];
-                D_800A2F20++;
+                gVsCameraFrame++;
                 camera->heading = D_800A2F0C + 1;
                 camera->heading_copy = D_800A2F0C + 1;
             }
@@ -17162,11 +17365,11 @@ int func_80080E44(VsScriptPlayer *player)
             view->vpx = D_800A2F10 * 3000 - position[0];
             D_800A2F00 = view->vpx + position[0];
             if (height - position[1] <= 1000) {
-                if (D_800A2F20 <= 0) {
+                if (gVsCameraFrame <= 0) {
                     view->vpy = height - position[1] + key->eye[1];
                     view->vpz = key->eye[2];
                     D_800A2F0C = frame;
-                    D_800A2F20 = 0;
+                    gVsCameraFrame = 0;
                     D_800A2F04 = view->vpy + position[1];
                     D_800A2F08 = view->vpz + position[2];
                     camera->heading = frame;
@@ -17177,7 +17380,7 @@ int func_80080E44(VsScriptPlayer *player)
                     camera->heading = D_800A2F0C + 1;
                     camera->heading_copy = D_800A2F0C + 1;
                     if (frame - D_800A2F0C > 5) {
-                        D_800A2F20 = 0;
+                        gVsCameraFrame = 0;
                         camera->heading = frame;
                         camera->heading_copy = frame;
                     }
@@ -17185,60 +17388,60 @@ int func_80080E44(VsScriptPlayer *player)
             } else {
                 view->vpy = D_800A2F04 - position[1] + (position[1] - height) / 3;
                 view->vpz = D_800A2F08 - position[2];
-                D_800A2F20++;
+                gVsCameraFrame++;
                 camera->heading = D_800A2F0C + 1;
                 camera->heading_copy = D_800A2F0C + 1;
             }
         } else if (D_800A2F14 == 3) {
             if (height - position[1] <= 1000) {
-                if (D_800A2F20 <= 0) {
+                if (gVsCameraFrame <= 0) {
                     view->vpx = -position[0];
                     view->vpy = height - position[1] - 3000;
                     view->vpz = -2000;
                     D_800A2F0C = frame;
-                    D_800A2F20 = 0;
+                    gVsCameraFrame = 0;
                     D_800A2F00 = view->vpx + position[0];
                     D_800A2F04 = view->vpy + position[1];
                     D_800A2F08 = view->vpz + position[2];
                     camera->heading = frame;
                     camera->heading_copy = frame;
                 } else {
-                    view->vpx = D_800A2F00 - (D_800A2F00 - position[0]) / 80 * D_800A2F20 - position[0];
+                    view->vpx = D_800A2F00 - (D_800A2F00 - position[0]) / 80 * gVsCameraFrame - position[0];
                     {
                         int adjusted_y = D_800A2F04 + (position[1] - height) / 2;
                         view->vpy = adjusted_y
-                            - (adjusted_y - position[1]) / 100 * D_800A2F20 - position[1] - D_800A2F20 * 20;
+                            - (adjusted_y - position[1]) / 100 * gVsCameraFrame - position[1] - gVsCameraFrame * 20;
                     }
                     view->vpz = D_800A2F08 - position[2];
                     camera->heading = D_800A2F0C + 1;
                     camera->heading_copy = D_800A2F0C + 1;
                     if (frame - D_800A2F0C > 5) {
-                        D_800A2F20 = 0;
+                        gVsCameraFrame = 0;
                         camera->heading = frame + 1;
                         camera->heading_copy = frame + 1;
                     }
                 }
             } else {
-                view->vpx = D_800A2F00 - (D_800A2F00 - position[0]) / 80 * D_800A2F20 - position[0];
+                view->vpx = D_800A2F00 - (D_800A2F00 - position[0]) / 80 * gVsCameraFrame - position[0];
                 {
                     int adjusted_y = D_800A2F04 + (position[1] - height) / 2;
                     view->vpy = adjusted_y
-                        - (adjusted_y - position[1]) / 100 * D_800A2F20 - position[1] - D_800A2F20 * 25;
+                        - (adjusted_y - position[1]) / 100 * gVsCameraFrame - position[1] - gVsCameraFrame * 25;
                 }
                 view->vpz = D_800A2F08 - position[2];
                 camera->heading = D_800A2F0C + 1;
                 camera->heading_copy = D_800A2F0C + 1;
-                if (D_800A2F20 < 70) {
-                    D_800A2F20++;
+                if (gVsCameraFrame < 70) {
+                    gVsCameraFrame++;
                 }
             }
         } else if (height - position[1] <= 1000) {
-            if (D_800A2F20 <= 0) {
+            if (gVsCameraFrame <= 0) {
                 view->vpx = -position[0];
                 view->vpy = 1000;
                 view->vpz = -6000;
                 D_800A2F0C = frame;
-                D_800A2F20 = 0;
+                gVsCameraFrame = 0;
                 camera->heading = frame + 3;
                 camera->heading_copy = frame + 3;
             } else {
@@ -17248,20 +17451,20 @@ int func_80080E44(VsScriptPlayer *player)
                 camera->heading = D_800A2F0C;
                 camera->heading_copy = D_800A2F0C;
                 if (frame - D_800A2F0C > 4) {
-                    D_800A2F20 = 0;
+                    gVsCameraFrame = 0;
                     camera->heading = D_800A2F0C;
                     camera->heading_copy = D_800A2F0C;
                 }
             }
         } else if (position[1] < previous[1]) {
             {
-                int pan_x = D_800A2F20 * 100;
+                int pan_x = gVsCameraFrame * 100;
                 view->vpx = D_800A2F10 * pan_x - position[0];
             }
-            view->vpy = D_800A2F20 * 40 + 1000;
-            view->vpz = D_800A2F20 * 200 - 6000;
-            if (D_800A2F20 < 41) {
-                D_800A2F20++;
+            view->vpy = gVsCameraFrame * 40 + 1000;
+            view->vpz = gVsCameraFrame * 200 - 6000;
+            if (gVsCameraFrame < 41) {
+                gVsCameraFrame++;
             }
             D_800A2F00 = view->vpx + position[0];
             D_800A2F04 = view->vpy + position[1];
@@ -17280,7 +17483,7 @@ int func_80080E44(VsScriptPlayer *player)
             view->vpz = -4639 - position[2];
             camera->heading = 2;
             camera->heading_copy = 2;
-            D_800A2F20 = 0;
+            gVsCameraFrame = 0;
         }
         break;
     case 49:
@@ -17303,29 +17506,29 @@ int func_80080E44(VsScriptPlayer *player)
                 case 0:
                     {
                         int delta = -8398 - position[0];
-                        view->vpx = delta + D_800A2F20 * 90;
+                        view->vpx = delta + gVsCameraFrame * 90;
                     }
                     {
                         int delta = 18068 - position[1];
-                        view->vpy = delta - D_800A2F20 * 49;
+                        view->vpy = delta - gVsCameraFrame * 49;
                     }
                     view->vpz = -31966 - position[2];
-                    if (D_800A2F20 < 70) {
-                        D_800A2F20++;
+                    if (gVsCameraFrame < 70) {
+                        gVsCameraFrame++;
                     }
                     break;
                 case 1:
                     {
                         int delta = -1212 - position[0];
-                        view->vpx = delta - D_800A2F20 * 87;
+                        view->vpx = delta - gVsCameraFrame * 87;
                     }
                     view->vpy = 15748 - position[1];
                     {
                         int delta = -34081 - position[2];
-                        view->vpz = delta + D_800A2F20 * 29;
+                        view->vpz = delta + gVsCameraFrame * 29;
                     }
-                    if (D_800A2F20 < 70) {
-                        D_800A2F20++;
+                    if (gVsCameraFrame < 70) {
+                        gVsCameraFrame++;
                     }
                     break;
                 }
@@ -17341,7 +17544,7 @@ int func_80080E44(VsScriptPlayer *player)
             camera->heading = frame;
             camera->heading_copy = frame;
         } else {
-            switch ((short)((short)(D_8009D624 / 2) % 2)) {
+            switch ((short)((short)(gVsCameraInitCount / 2) % 2)) {
             case 0:
                 view->vpx = -8398 - position[0];
                 view->vpy = 18068 - position[1];
@@ -17364,7 +17567,7 @@ int func_80080E44(VsScriptPlayer *player)
 
     /* Each of the next two modes cycles through seven camera paths. */
     case 50:
-        switch ((short)(D_8009D624 % 7)) {
+        switch ((short)(gVsCameraInitCount % 7)) {
         case 0:
             if (frame < 4) {
                 view->vpx = -1022 - position[0];
@@ -17478,23 +17681,23 @@ int func_80080E44(VsScriptPlayer *player)
                     int delta = -48000 - position[2];
                     view->vpz = delta - delta / 60 * 56;
                 }
-                D_800A2F20 = 4;
+                gVsCameraFrame = 4;
                 camera->heading = 2;
                 camera->heading_copy = 2;
             } else if (frame < 4) {
-                if (D_800A2F20 < 60) {
-                    view->vpx = -(-position[0] / 60 * (60 - D_800A2F20)) - position[0];
+                if (gVsCameraFrame < 60) {
+                    view->vpx = -(-position[0] / 60 * (60 - gVsCameraFrame)) - position[0];
                     {
                         int delta = 7000 - position[1];
-                        view->vpy = delta - delta / 60 * (60 - D_800A2F20);
+                        view->vpy = delta - delta / 60 * (60 - gVsCameraFrame);
                     }
                     {
                         int delta = -48000 - position[2];
-                        view->vpz = delta - delta / 60 * (60 - D_800A2F20);
+                        view->vpz = delta - delta / 60 * (60 - gVsCameraFrame);
                     }
-                    camera->heading = D_800A2F20 / 5;
-                    camera->heading_copy = D_800A2F20 / 5;
-                    D_800A2F20++;
+                    camera->heading = gVsCameraFrame / 5;
+                    camera->heading_copy = gVsCameraFrame / 5;
+                    gVsCameraFrame++;
                 } else {
                     view->vpx = -position[0];
                     view->vpy = 7000 - position[1];
@@ -17503,19 +17706,19 @@ int func_80080E44(VsScriptPlayer *player)
                     camera->heading_copy = 11;
                 }
             } else {
-                view->vpx = -(-position[0] / 70 * (D_800A2F20 - 60)) - position[0];
+                view->vpx = -(-position[0] / 70 * (gVsCameraFrame - 60)) - position[0];
                 {
                     int delta = 7000 - position[1];
-                    view->vpy = delta - delta / 70 * (D_800A2F20 - 60);
+                    view->vpy = delta - delta / 70 * (gVsCameraFrame - 60);
                 }
                 {
                     int delta = -48000 - position[2];
-                    view->vpz = delta - delta / 70 * (D_800A2F20 - 60);
+                    view->vpz = delta - delta / 70 * (gVsCameraFrame - 60);
                 }
                 camera->heading = frame;
                 camera->heading_copy = frame;
-                if (D_800A2F20 < 125) {
-                    D_800A2F20++;
+                if (gVsCameraFrame < 125) {
+                    gVsCameraFrame++;
                 }
             }
             break;
@@ -17528,47 +17731,47 @@ int func_80080E44(VsScriptPlayer *player)
                     camera->heading = 0;
                     camera->heading_copy = 0;
                 } else {
-                    view->vpx = -(-position[0] / 80 * D_800A2F20) - position[0];
+                    view->vpx = -(-position[0] / 80 * gVsCameraFrame) - position[0];
                     {
                         int delta = -5563 - position[1];
-                        view->vpy = delta - delta / 80 * D_800A2F20;
+                        view->vpy = delta - delta / 80 * gVsCameraFrame;
                     }
                     {
                         int delta = -1822 - position[2];
-                        view->vpz = delta - delta / 80 * D_800A2F20;
+                        view->vpz = delta - delta / 80 * gVsCameraFrame;
                     }
                     D_800A2F00 = view->vpx + position[0];
                     D_800A2F04 = view->vpy + position[1];
                     D_800A2F08 = view->vpz + position[2];
                     camera->heading = frame;
                     camera->heading_copy = frame;
-                    if (D_800A2F20 < 75) {
-                        D_800A2F20++;
+                    if (gVsCameraFrame < 75) {
+                        gVsCameraFrame++;
                     }
                 }
             } else {
-                view->vpx = D_800A2F00 - (D_800A2F00 - 2026) / 40 * (D_800A2F20 - 75) - position[0];
-                view->vpy = D_800A2F04 - (D_800A2F04 - 10070) / 40 * (D_800A2F20 - 75) - position[1];
-                view->vpz = D_800A2F08 - (D_800A2F08 + 30529) / 40 * (D_800A2F20 - 75) - position[2];
-                if (D_800A2F20 < 115) {
-                    D_800A2F20++;
+                view->vpx = D_800A2F00 - (D_800A2F00 - 2026) / 40 * (gVsCameraFrame - 75) - position[0];
+                view->vpy = D_800A2F04 - (D_800A2F04 - 10070) / 40 * (gVsCameraFrame - 75) - position[1];
+                view->vpz = D_800A2F08 - (D_800A2F08 + 30529) / 40 * (gVsCameraFrame - 75) - position[2];
+                if (gVsCameraFrame < 115) {
+                    gVsCameraFrame++;
                 }
             }
             break;
         }
         break;
     case 51:
-        switch ((short)(D_8009D624 % 7)) {
+        switch ((short)(gVsCameraInitCount % 7)) {
         case 1:
             view->vpx = -2000 - position[0];
             view->vpy = 0;
             if (frame >= 9) {
                 {
                     int delta = -65050 - position[2];
-                    view->vpz = delta - delta / 100 * (D_800A2F20 / 2 + 80);
+                    view->vpz = delta - delta / 100 * (gVsCameraFrame / 2 + 80);
                 }
-                if (D_800A2F20 < 31) {
-                    D_800A2F20++;
+                if (gVsCameraFrame < 31) {
+                    gVsCameraFrame++;
                 }
             } else {
                 {
@@ -17652,14 +17855,14 @@ int func_80080E44(VsScriptPlayer *player)
                 }
                 {
                     int delta = 13375 - position[1];
-                    view->vpy = delta - delta / 50 * 30 + D_800A2F20 * 80;
+                    view->vpy = delta - delta / 50 * 30 + gVsCameraFrame * 80;
                 }
                 {
                     int delta = -39457 - position[2];
-                    view->vpz = delta - delta / 50 * (D_800A2F20 + 30);
+                    view->vpz = delta - delta / 50 * (gVsCameraFrame + 30);
                 }
-                if (D_800A2F20 < 41) {
-                    D_800A2F20++;
+                if (gVsCameraFrame < 41) {
+                    gVsCameraFrame++;
                 }
             }
             camera->heading = frame;
@@ -17674,30 +17877,30 @@ int func_80080E44(VsScriptPlayer *player)
                     camera->heading = 0;
                     camera->heading_copy = 0;
                 } else {
-                    view->vpx = -(-position[0] / 80 * D_800A2F20) - position[0];
+                    view->vpx = -(-position[0] / 80 * gVsCameraFrame) - position[0];
                     {
                         int delta = -5499 - position[1];
-                        view->vpy = delta - delta / 80 * D_800A2F20;
+                        view->vpy = delta - delta / 80 * gVsCameraFrame;
                     }
                     {
                         int delta = -1174 - position[2];
-                        view->vpz = delta - delta / 80 * D_800A2F20;
+                        view->vpz = delta - delta / 80 * gVsCameraFrame;
                     }
                     D_800A2F00 = view->vpx + position[0];
                     D_800A2F04 = view->vpy + position[1];
                     D_800A2F08 = view->vpz + position[2];
                     camera->heading = frame;
                     camera->heading_copy = frame;
-                    if (D_800A2F20 < 75) {
-                        D_800A2F20++;
+                    if (gVsCameraFrame < 75) {
+                        gVsCameraFrame++;
                     }
                 }
             } else {
-                view->vpx = D_800A2F00 - (D_800A2F00 + 2000) / 30 * (D_800A2F20 - 75) - position[0];
-                view->vpy = D_800A2F04 - (D_800A2F04 - 23379) / 30 * (D_800A2F20 - 75) - position[1];
-                view->vpz = D_800A2F08 - (D_800A2F08 + 44527) / 30 * (D_800A2F20 - 75) - position[2];
-                if (D_800A2F20 < 105) {
-                    D_800A2F20++;
+                view->vpx = D_800A2F00 - (D_800A2F00 + 2000) / 30 * (gVsCameraFrame - 75) - position[0];
+                view->vpy = D_800A2F04 - (D_800A2F04 - 23379) / 30 * (gVsCameraFrame - 75) - position[1];
+                view->vpz = D_800A2F08 - (D_800A2F08 + 44527) / 30 * (gVsCameraFrame - 75) - position[2];
+                if (gVsCameraFrame < 105) {
+                    gVsCameraFrame++;
                 }
             }
             break;
@@ -17728,56 +17931,56 @@ int func_80080E44(VsScriptPlayer *player)
         }
         break;
     case 167:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
         view->vpy = key->eye[1] - position[1];
         view->vpz = key->eye[2] - position[2];
-        view->vrx = D_800A2F28 * key->target[0];
+        view->vrx = gVsCameraMode * key->target[0];
         view->vry = key->target[1] - position[1];
         view->vrz = key->target[2];
-        if (D_800A2F20 < 101) {
-            D_800A2F20++;
+        if (gVsCameraFrame < 101) {
+            gVsCameraFrame++;
         }
         break;
     case 168:
-        view->vpx = D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - position[0]) / 50 * 20 - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - (gVsCameraMode * key->eye[0] - position[0]) / 50 * 20 - position[0];
         view->vpy = key->eye[1];
         view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * 20 - position[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 169:
         if (frame < 170) {
-            view->vpx = D_800A2F28 * key->eye[0] * rcos(D_800A2F24 * 36) / 4096;
+            view->vpx = gVsCameraMode * key->eye[0] * rcos(gVsCameraRecordIndex * 36) / 4096;
             view->vpy = key->eye[1];
-            view->vpz = key->eye[2] * rsin(D_800A2F24 * 12) / 4096;
+            view->vpz = key->eye[2] * rsin(gVsCameraRecordIndex * 12) / 4096;
             D_800A2F00 = view->vpx + position[0];
             D_800A2F04 = view->vpy + position[1];
             D_800A2F08 = view->vpz + position[2];
             camera->heading = frame;
             camera->heading_copy = frame;
-            D_800A2F20 = 0;
+            gVsCameraFrame = 0;
         } else {
             view->vpx = D_800A2F00 - position[0];
-            view->vpy = D_800A2F04 - position[1] - D_800A2F20 * 30;
+            view->vpy = D_800A2F04 - position[1] - gVsCameraFrame * 30;
             view->vpz = D_800A2F08 - position[2];
-            if (D_800A2F20 < 51) {
-                D_800A2F20++;
+            if (gVsCameraFrame < 51) {
+                gVsCameraFrame++;
             }
             camera->heading = 170;
             camera->heading_copy = 170;
         }
         break;
     case 171:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
         view->vpy = key->eye[1] - position[1];
         view->vpz = key->eye[2] - position[2];
         view->vrx = 0;
         view->vry = 0;
-        view->vrz = 4000 - 4000 * rsin(D_800A2F24 * 48) / 4096;
-        D_800A2F20 = 0;
+        view->vrz = 4000 - 4000 * rsin(gVsCameraRecordIndex * 48) / 4096;
+        gVsCameraFrame = 0;
         break;
     case 172:
         if (frame < 10) {
-            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpx = gVsCameraMode * key->eye[0];
             view->vpy = key->eye[1] - position[1];
             view->vpz = key->eye[2] - position[2];
             D_800A2F00 = view->vpx + position[0];
@@ -17788,17 +17991,17 @@ int func_80080E44(VsScriptPlayer *player)
             view->vpy = D_800A2F04 - position[1];
             view->vpz = D_800A2F08 - position[2];
         }
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 173:
-        view->vpx = D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - position[0]) / 50 * 30 - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - (gVsCameraMode * key->eye[0] - position[0]) / 50 * 30 - position[0];
         view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 50 * 30 - position[1] - 1000;
         view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * 30 - position[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 174:
         if (frame < 37) {
-            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpx = gVsCameraMode * key->eye[0];
             view->vpy = key->eye[1] - 150;
             view->vpz = key->eye[2] - position[2];
             D_800A2F00 = view->vpx + position[0];
@@ -17809,15 +18012,15 @@ int func_80080E44(VsScriptPlayer *player)
             view->vpy = D_800A2F04 - position[1];
             view->vpz = D_800A2F08 - position[2];
         }
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 175:
         if (frame < 78) {
-            view->vpx = D_800A2F20 * (D_800A2F28 * key->eye[0]) + 300;
-            view->vpy = D_800A2F20 * key->eye[1] - 750;
-            view->vpz = D_800A2F20 * key->eye[2] - 300;
-            if (D_800A2F20 < 151) {
-                D_800A2F20++;
+            view->vpx = gVsCameraFrame * (gVsCameraMode * key->eye[0]) + 300;
+            view->vpy = gVsCameraFrame * key->eye[1] - 750;
+            view->vpz = gVsCameraFrame * key->eye[2] - 300;
+            if (gVsCameraFrame < 151) {
+                gVsCameraFrame++;
             }
             D_800A2F00 = view->vpx + position[0];
             D_800A2F04 = view->vpy + position[1];
@@ -17830,7 +18033,7 @@ int func_80080E44(VsScriptPlayer *player)
         break;
     case 176:
         if (frame < 14) {
-            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpx = gVsCameraMode * key->eye[0];
             view->vpy = key->eye[1] - 150;
             view->vpz = key->eye[2] - position[2];
             D_800A2F00 = view->vpx + position[0];
@@ -17845,11 +18048,11 @@ int func_80080E44(VsScriptPlayer *player)
             camera->heading = 13;
             camera->heading_copy = 13;
         }
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 177:
         if (frame < 19) {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = key->eye[1] - 150;
             view->vpz = key->eye[2];
             D_800A2F00 = view->vpx + position[0];
@@ -17864,7 +18067,7 @@ int func_80080E44(VsScriptPlayer *player)
             camera->heading = 19;
             camera->heading_copy = 19;
         }
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 180:
         if (height - position[1] > 800) {
@@ -17872,35 +18075,35 @@ int func_80080E44(VsScriptPlayer *player)
             view->vpz = key->target[0] * rcos(key->target[2]) / 4096;
             view->vpy = key->target[1] - 150;
         } else {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = key->eye[1] - position[1];
             view->vpz = key->eye[2] - position[2];
         }
-        view->vrx = 5 * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
-        view->vry = 5 * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
-        view->vrz = 5 * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
-        D_800A2F20 = 0;
+        view->vrx = 5 * speed / 4096 * rcos(gVsCameraRecordIndex * 48) / 4096;
+        view->vry = 5 * speed / 4096 * rsin(gVsCameraRecordIndex * 36) / 4096 - 150;
+        view->vrz = 5 * speed / 4096 * rsin(gVsCameraRecordIndex * 32) / 4096;
+        gVsCameraFrame = 0;
         break;
     case 181:
         if (position[1] <= key->eye[1]) {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = 0;
             view->vpz = key->eye[2] - position[2];
         } else {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = key->eye[1] - position[1];
             view->vpz = key->eye[2] - position[2];
         }
         view->vrx = 0;
-        view->vry = D_800A2F20 * 120 - 7350;
-        view->vrz = (720 - D_800A2F20 * 12) * speed / 4096 * rcos(D_800A2F24 * 30) / 4096;
-        if (D_800A2F20 < 60) {
-            D_800A2F20++;
+        view->vry = gVsCameraFrame * 120 - 7350;
+        view->vrz = (720 - gVsCameraFrame * 12) * speed / 4096 * rcos(gVsCameraRecordIndex * 30) / 4096;
+        if (gVsCameraFrame < 60) {
+            gVsCameraFrame++;
         }
         break;
     case 182:
         if (frame < key->heading) {
-            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpx = gVsCameraMode * key->eye[0];
             view->vpy = key->eye[1] - position[1];
             view->vpz = key->eye[2] - position[2];
             D_800A2F00 = view->vpx + position[0];
@@ -17911,49 +18114,49 @@ int func_80080E44(VsScriptPlayer *player)
             view->vpy = D_800A2F04 - position[1];
             view->vpz = D_800A2F08 - position[2];
         }
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 183:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
         view->vpy = key->eye[1] - position[1];
         view->vpz = key->eye[2] - position[2];
-        view->vrx = D_800A2F28 * key->target[0] * D_800A2F20;
-        view->vry = key->target[1] * D_800A2F20 - 150;
-        view->vrz = key->target[2] * D_800A2F20;
-        if (frame < 20 && D_800A2F20 < 150) {
-            D_800A2F20++;
+        view->vrx = gVsCameraMode * key->target[0] * gVsCameraFrame;
+        view->vry = key->target[1] * gVsCameraFrame - 150;
+        view->vrz = key->target[2] * gVsCameraFrame;
+        if (frame < 20 && gVsCameraFrame < 150) {
+            gVsCameraFrame++;
         }
-        if (frame == 146 && D_800A2F20 < 50) {
-            D_800A2F20++;
+        if (frame == 146 && gVsCameraFrame < 50) {
+            gVsCameraFrame++;
         }
-        if (frame > 170 && D_800A2F20 < 150) {
-            D_800A2F20++;
+        if (frame > 170 && gVsCameraFrame < 150) {
+            gVsCameraFrame++;
         }
         break;
     case 185:
-        view->vpx = D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - position[0]) / 100 * 70 - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - (gVsCameraMode * key->eye[0] - position[0]) / 100 * 70 - position[0];
         view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 100 * 70 - position[1];
         view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 100 * 70 - position[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 186:
-        view->vpx = D_800A2F28 * key->eye[0]
-            - (D_800A2F28 * key->eye[0] - position[0]) / 100 * D_800A2F20 - position[0];
-        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 100 * D_800A2F20 - position[1];
-        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 100 * D_800A2F20 - position[2];
-        if (D_800A2F20 < 80) {
-            D_800A2F20++;
+        view->vpx = gVsCameraMode * key->eye[0]
+            - (gVsCameraMode * key->eye[0] - position[0]) / 100 * gVsCameraFrame - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 100 * gVsCameraFrame - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 100 * gVsCameraFrame - position[2];
+        if (gVsCameraFrame < 80) {
+            gVsCameraFrame++;
         }
         break;
     case 187:
         if (position[2] <= -76000) {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = key->eye[1] - position[1];
             view->vpz = key->eye[2] - position[2];
             camera->heading = 58;
             camera->heading_copy = 58;
         } else {
-            view->vpx = D_800A2F28 * key->target[0] - position[0];
+            view->vpx = gVsCameraMode * key->target[0] - position[0];
             view->vpy = key->target[1] - position[1];
             view->vpz = key->target[2] - position[2];
             camera->heading = 54;
@@ -17962,31 +18165,31 @@ int func_80080E44(VsScriptPlayer *player)
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 188:
         if (position[1] <= key->eye[1]) {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = 1000;
             view->vpz = key->eye[2] - position[2];
         } else {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             {
                 int offset_y = position[1] - 1000;
                 view->vpy = key->eye[1] - offset_y;
             }
             view->vpz = key->eye[2] - position[2];
         }
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 189:
-        view->vpx = D_800A2F28 * 3000;
+        view->vpx = gVsCameraMode * 3000;
         view->vpy = 0;
         view->vpz = 0;
         switch (frame) {
         case 35:
-            if (position[0] > D_800A2F28 * 15000) {
-                view->vpx = D_800A2F28 * 13253 - position[0];
+            if (position[0] > gVsCameraMode * 15000) {
+                view->vpx = gVsCameraMode * 13253 - position[0];
                 view->vpy = 62651 - position[1];
                 view->vpz = -161907 - position[2];
                 camera->heading = 36;
@@ -17996,9 +18199,9 @@ int func_80080E44(VsScriptPlayer *player)
             }
             break;
         case 36:
-            if (position[0] > D_800A2F28 * 18650) {
+            if (position[0] > gVsCameraMode * 18650) {
                 view->vry = -450;
-                view->vpx = D_800A2F28 * 13253 - position[0];
+                view->vpx = gVsCameraMode * 13253 - position[0];
                 view->vpy = 62651 - position[1];
                 view->vpz = -161907 - position[2];
                 camera->heading = 36;
@@ -18008,10 +18211,10 @@ int func_80080E44(VsScriptPlayer *player)
             }
             break;
         case 37:
-            if (position[0] <= D_800A2F28 * 20690) {
+            if (position[0] <= gVsCameraMode * 20690) {
                 view->vry = -450;
             } else {
-                view->vpx = D_800A2F28 * 13253 - position[0];
+                view->vpx = gVsCameraMode * 13253 - position[0];
                 view->vpy = 62651 - position[1];
                 view->vpz = -161907 - position[2];
                 camera->heading = 36;
@@ -18019,89 +18222,89 @@ int func_80080E44(VsScriptPlayer *player)
             }
             break;
         }
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 190:
-        view->vpx = D_800A2F28 * key->eye[0]
-            - (D_800A2F28 * key->eye[0] - position[0]) / 70 * (70 - D_800A2F20) - position[0];
-        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 70 * (70 - D_800A2F20) - position[1];
-        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 70 * (70 - D_800A2F20) - position[2];
-        view->vrx = D_800A2F28 * key->target[0];
-        view->vry = key->target[1] + D_800A2F20 * 20 - 150;
+        view->vpx = gVsCameraMode * key->eye[0]
+            - (gVsCameraMode * key->eye[0] - position[0]) / 70 * (70 - gVsCameraFrame) - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 70 * (70 - gVsCameraFrame) - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 70 * (70 - gVsCameraFrame) - position[2];
+        view->vrx = gVsCameraMode * key->target[0];
+        view->vry = key->target[1] + gVsCameraFrame * 20 - 150;
         view->vrz = key->target[2];
-        if (D_800A2F20 < 70) {
-            D_800A2F20++;
+        if (gVsCameraFrame < 70) {
+            gVsCameraFrame++;
         }
         break;
     case 191:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
         view->vpy = key->eye[1] - position[1];
         view->vpz = key->eye[2] - position[2];
-        view->vrx = D_800A2F28 * key->target[0];
-        view->vry = D_800A2F20 * key->target[1] - 150;
+        view->vrx = gVsCameraMode * key->target[0];
+        view->vry = gVsCameraFrame * key->target[1] - 150;
         view->vrz = key->target[2];
-        if (D_800A2F20 < 80) {
-            D_800A2F20++;
+        if (gVsCameraFrame < 80) {
+            gVsCameraFrame++;
         }
         break;
     case 192:
-        view->vpx = D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - position[0]) / 50 * 30 - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - (gVsCameraMode * key->eye[0] - position[0]) / 50 * 30 - position[0];
         view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 50 * 30 - position[1];
         view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * 30 - position[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 193:
         if (frame < 154) {
             if (reverse == 0) {
-                view->vpx = D_800A2F28 * 3000 + key->eye[0] * rsin(heading * rcos(D_800A2F24 * 12) / 4096) / 4096;
-                view->vpz = key->eye[0] * rcos(heading * rcos(D_800A2F24 * 12) / 4096) / 4096 + 100;
+                view->vpx = gVsCameraMode * 3000 + key->eye[0] * rsin(heading * rcos(gVsCameraRecordIndex * 12) / 4096) / 4096;
+                view->vpz = key->eye[0] * rcos(heading * rcos(gVsCameraRecordIndex * 12) / 4096) / 4096 + 100;
                 view->vpy = key->eye[1] - 150;
             } else {
-                view->vpx = D_800A2F28 * 3000
-                    + key->eye[0] * rsin(heading * rcos(D_800A2F24 * 12) / 4096 + 2047) / 4096;
-                view->vpz = key->eye[0] * rcos(heading * rcos(D_800A2F24 * 12) / 4096 + 2047) / 4096 + 100;
+                view->vpx = gVsCameraMode * 3000
+                    + key->eye[0] * rsin(heading * rcos(gVsCameraRecordIndex * 12) / 4096 + 2047) / 4096;
+                view->vpz = key->eye[0] * rcos(heading * rcos(gVsCameraRecordIndex * 12) / 4096 + 2047) / 4096 + 100;
                 view->vpy = key->eye[1] - 150;
             }
-            view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
-            view->vry = key->target[0] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
-            view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+            view->vrx = key->target[0] * speed / 4096 * rcos(gVsCameraRecordIndex * 48) / 4096;
+            view->vry = key->target[0] * speed / 4096 * rsin(gVsCameraRecordIndex * 36) / 4096 - 150;
+            view->vrz = key->target[2] * speed / 4096 * rsin(gVsCameraRecordIndex * 32) / 4096;
             D_800A2F00 = position[0] + view->vpx;
             D_800A2F04 = position[1] + view->vpy;
             D_800A2F08 = position[2] + view->vpz;
-            D_800A2F20 = 0;
+            gVsCameraFrame = 0;
         } else {
-            view->vpx = D_800A2F00 - (D_800A2F00 + D_800A2F28 * 234724) / 50 * D_800A2F20 - position[0];
-            view->vpy = D_800A2F04 - (D_800A2F04 - 267511) / 50 * D_800A2F20 - position[1];
-            view->vpz = D_800A2F08 - (D_800A2F08 + 226176) / 50 * D_800A2F20 - position[2];
-            if (D_800A2F20 < 50) {
-                D_800A2F20++;
+            view->vpx = D_800A2F00 - (D_800A2F00 + gVsCameraMode * 234724) / 50 * gVsCameraFrame - position[0];
+            view->vpy = D_800A2F04 - (D_800A2F04 - 267511) / 50 * gVsCameraFrame - position[1];
+            view->vpz = D_800A2F08 - (D_800A2F08 + 226176) / 50 * gVsCameraFrame - position[2];
+            if (gVsCameraFrame < 50) {
+                gVsCameraFrame++;
             }
-            view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
-            view->vry = (key->target[0] - D_800A2F20 / 2) * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
-            view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+            view->vrx = key->target[0] * speed / 4096 * rcos(gVsCameraRecordIndex * 48) / 4096;
+            view->vry = (key->target[0] - gVsCameraFrame / 2) * speed / 4096 * rsin(gVsCameraRecordIndex * 36) / 4096 - 150;
+            view->vrz = key->target[2] * speed / 4096 * rsin(gVsCameraRecordIndex * 32) / 4096;
             camera->heading = frame;
             camera->heading_copy = frame;
         }
         break;
     case 194:
         if (position[1] <= key->eye[1]) {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = 0;
             view->vpz = key->eye[2] - position[2];
         } else {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = key->eye[1] - position[1];
             view->vpz = key->eye[2] - position[2];
         }
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 195:
-        view->vpx = D_800A2F28 * key->eye[0]
-            - (D_800A2F28 * key->eye[0] - position[0]) / key->target[0] * D_800A2F20 - position[0];
-        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / key->target[0] * D_800A2F20 - position[1];
-        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / key->target[0] * D_800A2F20 - position[2];
-        if (D_800A2F20 < key->target[1]) {
-            D_800A2F20++;
+        view->vpx = gVsCameraMode * key->eye[0]
+            - (gVsCameraMode * key->eye[0] - position[0]) / key->target[0] * gVsCameraFrame - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / key->target[0] * gVsCameraFrame - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / key->target[0] * gVsCameraFrame - position[2];
+        if (gVsCameraFrame < key->target[1]) {
+            gVsCameraFrame++;
         } else {
             view->vrx = 0;
         }
@@ -18109,45 +18312,45 @@ int func_80080E44(VsScriptPlayer *player)
         view->vrz = 0;
         break;
     case 196:
-        if (D_800A2F20 < 90 || D_800A2F20 > 135) {
-            D_800A2F20 = 90;
+        if (gVsCameraFrame < 90 || gVsCameraFrame > 135) {
+            gVsCameraFrame = 90;
         }
         view->vpx =
-            D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - D_800A2F28 * key->target[0]) / 45 * (D_800A2F20 % 45) - position[0];
-        view->vpy = key->eye[1] - (key->eye[1] - key->target[1]) / 45 * (D_800A2F20 % 45) - position[1];
-        view->vpz = key->eye[2] - (key->eye[2] - key->target[2]) / 45 * (D_800A2F20 % 45) - position[2];
-        if (D_800A2F20 < 134) {
-            D_800A2F20++;
+            gVsCameraMode * key->eye[0] - (gVsCameraMode * key->eye[0] - gVsCameraMode * key->target[0]) / 45 * (gVsCameraFrame % 45) - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - key->target[1]) / 45 * (gVsCameraFrame % 45) - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - key->target[2]) / 45 * (gVsCameraFrame % 45) - position[2];
+        if (gVsCameraFrame < 134) {
+            gVsCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
         break;
     case 197:
-        if (D_800A2F20 < 45 || D_800A2F20 > 90) {
-            D_800A2F20 = 45;
+        if (gVsCameraFrame < 45 || gVsCameraFrame > 90) {
+            gVsCameraFrame = 45;
         }
         view->vpx =
-            D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - D_800A2F28 * key->target[0]) / 45 * (D_800A2F20 % 45) - position[0];
-        view->vpy = key->eye[1] - (key->eye[1] - key->target[1]) / 45 * (D_800A2F20 % 45) - position[1];
-        view->vpz = key->eye[2] - (key->eye[2] - key->target[2]) / 45 * (D_800A2F20 % 45) - position[2];
-        if (D_800A2F20 < 89) {
-            D_800A2F20++;
+            gVsCameraMode * key->eye[0] - (gVsCameraMode * key->eye[0] - gVsCameraMode * key->target[0]) / 45 * (gVsCameraFrame % 45) - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - key->target[1]) / 45 * (gVsCameraFrame % 45) - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - key->target[2]) / 45 * (gVsCameraFrame % 45) - position[2];
+        if (gVsCameraFrame < 89) {
+            gVsCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
         break;
     case 198:
-        if (D_800A2F20 < 0 || D_800A2F20 > 45) {
-            D_800A2F20 = 0;
+        if (gVsCameraFrame < 0 || gVsCameraFrame > 45) {
+            gVsCameraFrame = 0;
         }
         view->vpx =
-            D_800A2F28 * key->eye[0] - (D_800A2F28 * key->eye[0] - D_800A2F28 * key->target[0]) / 45 * (D_800A2F20 % 45) - position[0];
-        view->vpy = key->eye[1] - (key->eye[1] - key->target[1]) / 45 * (D_800A2F20 % 45) - position[1];
-        view->vpz = key->eye[2] - (key->eye[2] - key->target[2]) / 45 * (D_800A2F20 % 45) - position[2];
-        if (D_800A2F20 < 44) {
-            D_800A2F20++;
+            gVsCameraMode * key->eye[0] - (gVsCameraMode * key->eye[0] - gVsCameraMode * key->target[0]) / 45 * (gVsCameraFrame % 45) - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - key->target[1]) / 45 * (gVsCameraFrame % 45) - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - key->target[2]) / 45 * (gVsCameraFrame % 45) - position[2];
+        if (gVsCameraFrame < 44) {
+            gVsCameraFrame++;
         }
         view->vrx = 0;
         view->vry = -150;
@@ -18155,35 +18358,35 @@ int func_80080E44(VsScriptPlayer *player)
         break;
     case 199:
         if (position[1] <= key->eye[1]) {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = 2000;
             view->vpz = key->eye[2] - position[2];
-            D_800A2F20 = 0;
+            gVsCameraFrame = 0;
         } else {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0] + D_800A2F28 * key->target[0] * D_800A2F20;
-            view->vpy = key->eye[1] - position[1] + key->target[1] * D_800A2F20 + 2000;
-            view->vpz = key->eye[2] - position[2] + key->target[2] * D_800A2F20;
-            if (D_800A2F20 < 80) {
-                D_800A2F20++;
+            view->vpx = gVsCameraMode * key->eye[0] - position[0] + gVsCameraMode * key->target[0] * gVsCameraFrame;
+            view->vpy = key->eye[1] - position[1] + key->target[1] * gVsCameraFrame + 2000;
+            view->vpz = key->eye[2] - position[2] + key->target[2] * gVsCameraFrame;
+            if (gVsCameraFrame < 80) {
+                gVsCameraFrame++;
             }
         }
-        view->rz = 30 * rsin(D_800A2F24 * 30) / 4096 * 4096;
+        view->rz = 30 * rsin(gVsCameraRecordIndex * 30) / 4096 * 4096;
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
         break;
     case 201:
         if (frame < 81) {
-            view->vpx = D_800A2F28 * key->eye[0];
+            view->vpx = gVsCameraMode * key->eye[0];
             view->vpy = key->eye[1];
             view->vpz = key->eye[2] - position[2];
-            D_800A2F20 = 0;
+            gVsCameraFrame = 0;
         } else {
-            view->vpx = D_800A2F28 * key->eye[0];
-            view->vpy = key->eye[1] - D_800A2F20 * 100;
-            view->vpz = key->eye[2] - position[2] - D_800A2F20 * 80;
-            if (D_800A2F20 < 120) {
-                D_800A2F20++;
+            view->vpx = gVsCameraMode * key->eye[0];
+            view->vpy = key->eye[1] - gVsCameraFrame * 100;
+            view->vpz = key->eye[2] - position[2] - gVsCameraFrame * 80;
+            if (gVsCameraFrame < 120) {
+                gVsCameraFrame++;
             }
         }
         break;
@@ -18191,47 +18394,47 @@ int func_80080E44(VsScriptPlayer *player)
         view->vpx = key->eye[0] - position[0];
         view->vpy = key->eye[1] - position[1];
         view->vpz = key->eye[2] - position[2];
-        view->rz = 30 * rcos(D_800A2F20 * 48) / 4096 * 4096;
-        D_800A2F20 = 1;
+        view->rz = 30 * rcos(gVsCameraFrame * 48) / 4096 * 4096;
+        gVsCameraFrame = 1;
         break;
     case 203:
         if (position[1] < key->eye[1]) {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = key->target[1];
             view->vpz = key->eye[2];
             D_800A2F08 = position[2];
         } else {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = key->eye[1] - position[1] + key->target[1];
             view->vpz = D_800A2F08 - position[2] + key->eye[2];
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 204:
         if (position[0] < -400) {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = key->eye[1] - position[1];
             view->vpz = key->eye[2] - position[2];
         } else {
-            view->vpx = D_800A2F28 * key->target[0] - position[0];
+            view->vpx = gVsCameraMode * key->target[0] - position[0];
             view->vpy = key->target[1] - position[1];
             view->vpz = key->target[2] - position[2];
         }
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 205:
-        view->vpx = (key->eye[0] - D_800A2F20 * 10) * D_800A2F28
-            - (D_800A2F28 * 3000 - D_800A2F20 * 6) * rcos(D_800A2F20 * 30) / 4096;
+        view->vpx = (key->eye[0] - gVsCameraFrame * 10) * gVsCameraMode
+            - (gVsCameraMode * 3000 - gVsCameraFrame * 6) * rcos(gVsCameraFrame * 30) / 4096;
         view->vpy = key->eye[1];
         view->vpz = key->eye[2] + 300;
-        if (D_800A2F20 < 400) {
-            D_800A2F20++;
+        if (gVsCameraFrame < 400) {
+            gVsCameraFrame++;
         }
         break;
     case 206:
@@ -18240,19 +18443,19 @@ int func_80080E44(VsScriptPlayer *player)
         } else {
             view->vpy = key->eye[1] - position[1] - 150;
         }
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
         view->vpz = key->eye[2] - position[2];
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 207:
         if (position[1] - height < -400) {
-            view->vpx = D_800A2F28 * key->target[0];
+            view->vpx = gVsCameraMode * key->target[0];
             view->vpy = key->target[1];
             view->vpz = key->target[2];
             camera->heading = frame;
             camera->heading_copy = frame;
         } else {
-            view->vpx = D_800A2F28 * key->eye[0] - position[0];
+            view->vpx = gVsCameraMode * key->eye[0] - position[0];
             view->vpy = key->eye[1] - position[1];
             view->vpz = key->eye[2] - position[2];
             camera->heading = key->heading;
@@ -18261,63 +18464,63 @@ int func_80080E44(VsScriptPlayer *player)
         view->vrx = 0;
         view->vry = -150;
         view->vrz = 0;
-        D_800A2F20 = 0;
+        gVsCameraFrame = 0;
         break;
     case 208:
-        view->vpx = D_800A2F28 * key->eye[0];
-        view->vpy = key->eye[1] - position[1] + D_800A2F20 * 60;
-        view->vpz = key->eye[2] - position[2] - D_800A2F20 * 100;
-        if (D_800A2F20 < 100) {
-            D_800A2F20++;
+        view->vpx = gVsCameraMode * key->eye[0];
+        view->vpy = key->eye[1] - position[1] + gVsCameraFrame * 60;
+        view->vpz = key->eye[2] - position[2] - gVsCameraFrame * 100;
+        if (gVsCameraFrame < 100) {
+            gVsCameraFrame++;
         }
         break;
     case 209:
-        view->vpx = D_800A2F28 * key->eye[0]
-            - (D_800A2F28 * key->eye[0] - position[0]) / 100 * D_800A2F20 - position[0];
-        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 100 * D_800A2F20 - position[1];
-        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 100 * D_800A2F20 - position[2];
-        if (D_800A2F20 < 80) {
-            D_800A2F20++;
+        view->vpx = gVsCameraMode * key->eye[0]
+            - (gVsCameraMode * key->eye[0] - position[0]) / 100 * gVsCameraFrame - position[0];
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 100 * gVsCameraFrame - position[1];
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 100 * gVsCameraFrame - position[2];
+        if (gVsCameraFrame < 80) {
+            gVsCameraFrame++;
         }
         break;
     case 210:
-        view->vpx = (D_800A2F28 * 300
-            + 2000 * rsin(D_800A2F20 * 40) / 4096 * rsin(key->eye[2] * D_800A2F20 + D_800A2F24)) / 4096;
+        view->vpx = (gVsCameraMode * 300
+            + 2000 * rsin(gVsCameraFrame * 40) / 4096 * rsin(key->eye[2] * gVsCameraFrame + gVsCameraRecordIndex)) / 4096;
         view->vpz =
-            (300 + 2000 * rcos(D_800A2F20 * 40) / 4096 * rcos(key->eye[2] * D_800A2F20 + D_800A2F24)) / 4096 + 4000;
+            (300 + 2000 * rcos(gVsCameraFrame * 40) / 4096 * rcos(key->eye[2] * gVsCameraFrame + gVsCameraRecordIndex)) / 4096 + 4000;
         view->vpy = key->eye[1] - 150;
-        D_800A2F20++;
+        gVsCameraFrame++;
         break;
     case 211:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
-        view->vpy = key->eye[1] - position[1] + D_800A2F20 * 40;
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1] + gVsCameraFrame * 40;
         view->vpz = key->eye[2] - position[2];
-        if (D_800A2F20 < 151) {
-            D_800A2F20++;
+        if (gVsCameraFrame < 151) {
+            gVsCameraFrame++;
         }
         break;
     case 213:
         if (frame < 23) {
-            view->vpx = D_800A2F28 * key->eye[0];
-            view->vpy = key->eye[1] * D_800A2F20 - 300;
+            view->vpx = gVsCameraMode * key->eye[0];
+            view->vpy = key->eye[1] * gVsCameraFrame - 300;
             view->vpz = key->eye[2] - position[2];
             D_800A2F00 = position[0] + view->vpx;
             D_800A2F04 = position[1] + view->vpy;
             D_800A2F08 = position[2] + view->vpz;
-            if (D_800A2F20 < 100) {
-                D_800A2F20++;
+            if (gVsCameraFrame < 100) {
+                gVsCameraFrame++;
             }
             camera->heading = frame;
             camera->heading_copy = frame;
         } else {
             {
-                int pan_x = (D_800A2F20 - 100) * 40;
-                view->vpx = D_800A2F00 - position[0] - D_800A2F28 * pan_x;
+                int pan_x = (gVsCameraFrame - 100) * 40;
+                view->vpx = D_800A2F00 - position[0] - gVsCameraMode * pan_x;
             }
             view->vpy = D_800A2F04 - position[1];
-            view->vpz = D_800A2F08 - position[2] - (D_800A2F20 - 100) * 60;
-            if (D_800A2F20 < 200) {
-                D_800A2F20++;
+            view->vpz = D_800A2F08 - position[2] - (gVsCameraFrame - 100) * 60;
+            if (gVsCameraFrame < 200) {
+                gVsCameraFrame++;
             }
             camera->heading = 23;
             camera->heading_copy = 23;
@@ -18325,50 +18528,50 @@ int func_80080E44(VsScriptPlayer *player)
         break;
     case 214:
         {
-            int swing = 3000 * rcos(D_800A2F24 * 20);
-            view->vpx = D_800A2F28 * key->eye[0] - D_800A2F28 * swing / 4096;
+            int swing = 3000 * rcos(gVsCameraRecordIndex * 20);
+            view->vpx = gVsCameraMode * key->eye[0] - gVsCameraMode * swing / 4096;
         }
         view->vpy = key->eye[1];
         view->vpz = key->eye[2];
-        D_800A2F20++;
+        gVsCameraFrame++;
         break;
     case 215:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0] + 1500 * rcos(D_800A2F24 * 8) / 4096;
+        view->vpx = gVsCameraMode * key->eye[0] - position[0] + 1500 * rcos(gVsCameraRecordIndex * 8) / 4096;
         view->vpy = key->eye[1] - position[1];
-        view->vpz = key->eye[2] - position[2] - 1500 * rcos(D_800A2F24 * 12) / 4096;
-        D_800A2F20 = 0;
+        view->vpz = key->eye[2] - position[2] - 1500 * rcos(gVsCameraRecordIndex * 12) / 4096;
+        gVsCameraFrame = 0;
         break;
     case 216:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0] + 6000 * rsin(D_800A2F24 * 28) / 4096;
+        view->vpx = gVsCameraMode * key->eye[0] - position[0] + 6000 * rsin(gVsCameraRecordIndex * 28) / 4096;
         view->vpy = key->eye[1] - position[1];
-        view->vpz = key->eye[2] - position[2] - 2500 * rcos(D_800A2F24 * 18) / 4096;
-        D_800A2F20 = 0;
+        view->vpz = key->eye[2] - position[2] - 2500 * rcos(gVsCameraRecordIndex * 18) / 4096;
+        gVsCameraFrame = 0;
         break;
     case 217:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
-        view->vpy = key->eye[1] - position[1] + D_800A2F20;
-        view->vpz = key->eye[2] * D_800A2F20;
-        if (D_800A2F20 < 201 && frame != 20) {
-            D_800A2F20++;
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1] + gVsCameraFrame;
+        view->vpz = key->eye[2] * gVsCameraFrame;
+        if (gVsCameraFrame < 201 && frame != 20) {
+            gVsCameraFrame++;
         }
         break;
     case 218:
-        view->vpx = D_800A2F20 * (D_800A2F28 * key->eye[0]) + 300;
-        view->vpy = D_800A2F20 * key->eye[1] - 750;
-        view->vpz = D_800A2F20 * key->eye[2] - 300;
-        if (D_800A2F20 < 151) {
-            D_800A2F20++;
+        view->vpx = gVsCameraFrame * (gVsCameraMode * key->eye[0]) + 300;
+        view->vpy = gVsCameraFrame * key->eye[1] - 750;
+        view->vpz = gVsCameraFrame * key->eye[2] - 300;
+        if (gVsCameraFrame < 151) {
+            gVsCameraFrame++;
         }
         break;
     case 219:
-        if (D_800A2F20 < 121) {
-            view->vpx = D_800A2F20 * D_800A2F20 * D_800A2F28 * key->eye[0];
-            view->vpy = D_800A2F20 * D_800A2F20 * key->eye[1] - 150;
-            view->vpz = D_800A2F20 * D_800A2F20 * key->eye[2] - 300;
+        if (gVsCameraFrame < 121) {
+            view->vpx = gVsCameraFrame * gVsCameraFrame * gVsCameraMode * key->eye[0];
+            view->vpy = gVsCameraFrame * gVsCameraFrame * key->eye[1] - 150;
+            view->vpz = gVsCameraFrame * gVsCameraFrame * key->eye[2] - 300;
             D_800A2F00 = position[0] + view->vpx;
             D_800A2F04 = position[1] + view->vpy;
             D_800A2F08 = position[2] + view->vpz;
-            D_800A2F20++;
+            gVsCameraFrame++;
         } else {
             view->vpx = D_800A2F00 - position[0];
             view->vpy = D_800A2F04 - position[1];
@@ -18376,61 +18579,61 @@ int func_80080E44(VsScriptPlayer *player)
         }
         break;
     case 220:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0] - D_800A2F20 * 50;
-        view->vpy = key->eye[1] - position[1] + D_800A2F20 * 100;
-        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * D_800A2F20 - position[2];
-        D_800A2F20++;
+        view->vpx = gVsCameraMode * key->eye[0] - position[0] - gVsCameraFrame * 50;
+        view->vpy = key->eye[1] - position[1] + gVsCameraFrame * 100;
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * gVsCameraFrame - position[2];
+        gVsCameraFrame++;
         break;
     case 221:
-        view->vpx = D_800A2F28 * key->eye[0] - position[0];
-        view->vpy = key->eye[1] - position[1] + D_800A2F20 * 100;
-        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * D_800A2F20 - position[2];
-        if (D_800A2F20 < 101) {
-            D_800A2F20++;
+        view->vpx = gVsCameraMode * key->eye[0] - position[0];
+        view->vpy = key->eye[1] - position[1] + gVsCameraFrame * 100;
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 50 * gVsCameraFrame - position[2];
+        if (gVsCameraFrame < 101) {
+            gVsCameraFrame++;
         }
         break;
     case 222:
-        view->vpx = D_800A2F28 * -3000 + D_800A2F20 * 5;
-        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 200 * D_800A2F20 - position[1] - 200;
-        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 60 * D_800A2F20 - position[2];
-        D_800A2F20++;
+        view->vpx = gVsCameraMode * -3000 + gVsCameraFrame * 5;
+        view->vpy = key->eye[1] - (key->eye[1] - position[1]) / 200 * gVsCameraFrame - position[1] - 200;
+        view->vpz = key->eye[2] - (key->eye[2] - position[2]) / 60 * gVsCameraFrame - position[2];
+        gVsCameraFrame++;
         break;
     }
 
     /* Other target modes keep the reference point set by the eye mode. */
     switch (key->target_mode) {
     case 0:
-        view->vrx = D_800A2F28 * key->target[0] - position[0];
+        view->vrx = gVsCameraMode * key->target[0] - position[0];
         view->vry = key->target[1] - position[1];
         view->vrz = key->target[2] - position[2];
         break;
     case 7:
-        view->vrx = D_800A2F28 * key->target[0];
+        view->vrx = gVsCameraMode * key->target[0];
         view->vry = key->target[1] - 150;
         view->vrz = key->target[2];
         break;
     case 12:
-        view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
-        view->vry = key->target[1] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
-        view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+        view->vrx = key->target[0] * speed / 4096 * rcos(gVsCameraRecordIndex * 48) / 4096;
+        view->vry = key->target[1] * speed / 4096 * rsin(gVsCameraRecordIndex * 36) / 4096 - 150;
+        view->vrz = key->target[2] * speed / 4096 * rsin(gVsCameraRecordIndex * 32) / 4096;
         break;
     case 13:
-        view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
+        view->vrx = key->target[0] * speed / 4096 * rcos(gVsCameraRecordIndex * 48) / 4096;
         {
-            int swing = key->target[0] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
+            int swing = key->target[0] * speed / 4096 * rsin(gVsCameraRecordIndex * 36) / 4096 - 150;
             view->vry = key->target[1] + swing;
         }
-        view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+        view->vrz = key->target[2] * speed / 4096 * rsin(gVsCameraRecordIndex * 32) / 4096;
         break;
     case 14:
-        view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
-        view->vry = key->target[1] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 150;
-        view->vrz = key->target[2] + key->target[0] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+        view->vrx = key->target[0] * speed / 4096 * rcos(gVsCameraRecordIndex * 48) / 4096;
+        view->vry = key->target[1] * speed / 4096 * rsin(gVsCameraRecordIndex * 36) / 4096 - 150;
+        view->vrz = key->target[2] + key->target[0] * speed / 4096 * rsin(gVsCameraRecordIndex * 32) / 4096;
         break;
     case 15:
-        view->vrx = key->target[0] * speed / 4096 * rcos(D_800A2F24 * 48) / 4096;
-        view->vry = key->target[1] * speed / 4096 * rsin(D_800A2F24 * 36) / 4096 - 450;
-        view->vrz = key->target[2] * speed / 4096 * rsin(D_800A2F24 * 32) / 4096;
+        view->vrx = key->target[0] * speed / 4096 * rcos(gVsCameraRecordIndex * 48) / 4096;
+        view->vry = key->target[1] * speed / 4096 * rsin(gVsCameraRecordIndex * 36) / 4096 - 450;
+        view->vrz = key->target[2] * speed / 4096 * rsin(gVsCameraRecordIndex * 32) / 4096;
         break;
     }
 
@@ -18441,7 +18644,7 @@ int func_80080E44(VsScriptPlayer *player)
     index++;
 
 done:
-    D_800A2F24++;
+    gVsCameraRecordIndex++;
     return index;
 }
 
@@ -18492,7 +18695,7 @@ PACKET *func_80086B48(GsOT_TAG *tag, PACKET *packet, int different, int first, i
     tile->code |= 2;
     ((GsOT_TAG *)tile)->p = tag->p;
     tag->p = (unsigned long)tile;
-    return (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet, 32);
+    return (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet, 32);
 }
 
 // FUNCTION: VS.BIN:0x80094190
@@ -18722,7 +18925,7 @@ void *func_80094A9C(void *command, BpAnimationState *state,
     unsigned int type = (header >> 16) & 15;
     unsigned int flags = (header >> 20) & 15;
     unsigned int length = header >> 24;
-    GsDOBJ3 *found = func_80095084(state, id);
+    GsDOBJ3 *found = VsFindActiveObject(state, id);
     GsDOBJ3 *object = found;
     MATRIX *matrix;
     GsCOORD2PARAM *parameters;
@@ -18795,23 +18998,23 @@ void *func_80094A9C(void *command, BpAnimationState *state,
             if (data[0] == 0 || data[0] == 0xffff) {
                 object->coord2->super = 0;
             } else {
-                object->coord2->super = func_80095084(state, data[0])->coord2;
+                object->coord2->super = VsFindActiveObject(state, data[0])->coord2;
             }
         }
         break;
     case 2:
-        func_800952F4(state, coordinate_indices, id, *(unsigned short *)data);
+        VsSwapAnimationObjects(state, coordinate_indices, id, *(unsigned short *)data);
         break;
     case 8:
         switch (flags) {
         case 0:
             if (found == 0) {
-                func_8009518C(state, id);
+                VsActivateAnimationObject(state, id);
             }
             break;
         case 1:
             if (found != 0) {
-                func_80095258(state, id);
+                VsRemoveAnimationObject(state, id);
             }
             break;
         }
@@ -18819,28 +19022,28 @@ void *func_80094A9C(void *command, BpAnimationState *state,
     case 6:
         if (flags & 2) {
             if (flags & 1) {
-                D_800A3200[id].vx += data[0];
-                D_800A3200[id].vy += data[1];
-                D_800A3200[id].vz += data[2];
+                gVsSceneLights[id].vx += data[0];
+                gVsSceneLights[id].vy += data[1];
+                gVsSceneLights[id].vz += data[2];
             } else {
-                D_800A3200[id].vx = data[0];
-                D_800A3200[id].vy = data[1];
-                D_800A3200[id].vz = data[2];
+                gVsSceneLights[id].vx = data[0];
+                gVsSceneLights[id].vy = data[1];
+                gVsSceneLights[id].vz = data[2];
             }
             data += 3;
         }
         if (flags & 4) {
             if (flags & 1) {
-                D_800A3200[id].r += ((unsigned char *)data)[0];
-                D_800A3200[id].g += ((unsigned char *)data)[1];
-                D_800A3200[id].b += ((unsigned char *)data)[2];
+                gVsSceneLights[id].r += ((unsigned char *)data)[0];
+                gVsSceneLights[id].g += ((unsigned char *)data)[1];
+                gVsSceneLights[id].b += ((unsigned char *)data)[2];
             } else {
-                D_800A3200[id].r = ((unsigned char *)data)[0];
-                D_800A3200[id].g = ((unsigned char *)data)[1];
-                D_800A3200[id].b = ((unsigned char *)data)[2];
+                gVsSceneLights[id].r = ((unsigned char *)data)[0];
+                gVsSceneLights[id].g = ((unsigned char *)data)[1];
+                gVsSceneLights[id].b = ((unsigned char *)data)[2];
             }
         }
-        GsSetFlatLight(id, &D_800A3200[id]);
+        GsSetFlatLight(id, &gVsSceneLights[id]);
         break;
     case 4:
     case 5:
@@ -18891,19 +19094,19 @@ unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *start, VECTOR *end, i
     } else {
         ratan2(movement.vx, movement.vz);
     }
-    distance = (func_80092E64(movement.vx, movement.vz) * 0x1A5E0) / 0x29A04;
-    if (distance < D_800A22E4 && muted <= 0) {
-        D_800A22E4 = distance;
+    distance = (VsGetFixedPlanarLength(movement.vx, movement.vz) * 0x1A5E0) / 0x29A04;
+    if (distance < gVsCollisionState && muted <= 0) {
+        gVsCollisionState = distance;
     }
 
     for (i = 0; i < count; i++) {
-        record = &((BpCourseEdge *)D_800A22D4)[indices[i]];
-        if (D_80097BEC != -1) {
-            point = &((BpCourseVertex *)D_800A22D0)[record->first];
-            other = &((BpCourseVertex *)D_800A22D0)[record->second];
+        record = &((BpCourseEdge *)gVsCourseEdges)[indices[i]];
+        if (gVsCourseEffectIndex != -1) {
+            point = &((BpCourseVertex *)gVsCourseVertices)[record->first];
+            other = &((BpCourseVertex *)gVsCourseVertices)[record->second];
         } else {
-            point = &((BpCourseVertex *)D_800A22D0)[record->second];
-            other = &((BpCourseVertex *)D_800A22D0)[record->first];
+            point = &((BpCourseVertex *)gVsCourseVertices)[record->second];
+            other = &((BpCourseVertex *)gVsCourseVertices)[record->first];
         }
         surface = record->value;
 
@@ -18911,16 +19114,16 @@ unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *start, VECTOR *end, i
         if (result == 0 && record->first == record->second) {
             if (motion->timer == 0 || motion->last_index != indices[i]) {
                 contact = record->first;
-                for (value = 0; value < D_800A22F4; value++) {
-                    if (contact == D_800A22F8[value]) break;
+                for (value = 0; value < gVsCollisionCacheCount; value++) {
+                    if (contact == gVsCollisionCache[value]) break;
                 }
-                if (value < D_800A22F4) continue;
+                if (value < gVsCollisionCacheCount) continue;
 
                 first.vx = point->x;
                 first.vy = height;
                 first.vz = point->z;
-                value = func_80071794((VsEdgePlayer *)player, start, end, &first, surface);
-                D_800A22F8[D_800A22F4++] = record->first;
+                value = VsMeasureSegmentOffset((VsEdgePlayer *)player, start, end, &first, surface);
+                gVsCollisionCache[gVsCollisionCacheCount++] = record->first;
                 if (value != 0) {
                     motion->timer = 300;
                     motion->last_index = indices[i];
@@ -18942,7 +19145,7 @@ unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *start, VECTOR *end, i
             second.vx = other->x;
             second.vy = 0;
             second.vz = other->z;
-            contact = func_80072054(&first, &second, start, end, &hit);
+            contact = VsIntersectWorldEdges(&first, &second, start, end, &hit);
             if (contact != -1 && (contact != -2 || surface != 17)) break;
 
             limit = 0;
@@ -18983,7 +19186,7 @@ unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *start, VECTOR *end, i
                 first.vz = second.vz - first.vz;
                 edge.vx = first.vx;
                 edge.vz = first.vz;
-                func_80072FB0((BpPlayer *)player, &movement, &edge, surface);
+                VsDeflectPlayerVelocity((BpPlayer *)player, &movement, &edge, surface);
                 result = surface;
                 break;
             case 18:
@@ -19000,8 +19203,8 @@ unsigned int func_80070B6C(VsCoursePlayer *player, VECTOR *start, VECTOR *end, i
     if (result == 0) {
         ((VsEdgeCollisionPlayer *)player)->flag = flag;
         ((VsEdgeCollisionPlayer *)player)->state = state;
-        if (D_800A22E0 != 0 && muted <= 0) {
-            D_800A22E0--;
+        if (gVsCollisionCooldown != 0 && muted <= 0) {
+            gVsCollisionCooldown--;
         }
     }
     return result;
@@ -19086,7 +19289,7 @@ void func_80072648(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int type)
         do {
             switch (surface) {
             case 5: case 7: case 29: case 34: case 35:
-                if (D_800A34B8->selection == 5) {
+                if (gVsSelection->selection == 5) {
                     do { first.group = 1; second.sample = 30; } while (0);
                 } else {
                     do { first.group = 1; second.sample = 11; } while (0);
@@ -19142,17 +19345,17 @@ void func_80072648(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int type)
                 break;
             }
 
-            if (second.sample < 0 || D_800A22E0 != 0) break;
+            if (second.sample < 0 || gVsCollisionCooldown != 0) break;
             if (muted == 0 && ground != 3) {
-                func_80016860(second.sample, player->volume);
-                D_800A22E0 = 15;
+                QueueSample(second.sample, player->volume);
+                gVsCollisionCooldown = 15;
             }
             second.sample = -1;
         } while (0);
     } while (0);
     velocity = ((subtotal * 36 / 10) * 17) / 0xb000;
     turn = angle * 90 / 1024;
-    effective_angle = D_800A3468;
+    effective_angle = gVsPlayerHeading;
     if (effective_angle == 0) effective_angle = turn;
     score = (velocity - 40) * 75 + (effective_angle - 15) * 100;
     for (level = 0; level < 3; level++) {
@@ -19229,7 +19432,7 @@ void func_80072648(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int type)
                 player->collision_count++;
             }
         }
-        if (player->volume != 0) func_80016860(7, player->volume);
+        if (player->volume != 0) QueueSample(7, player->volume);
         angle = 21;
         break;
     case 4:
@@ -19241,7 +19444,7 @@ void func_80072648(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int type)
                 player->collision_count++;
             }
         }
-        if (player->volume != 0) func_80016860(8, player->volume);
+        if (player->volume != 0) QueueSample(8, player->volume);
         break;
     case 5:
         if (player->motion.state == 0) {
@@ -19252,11 +19455,11 @@ void func_80072648(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int type)
                 player->collision_count++;
             }
         }
-        if (player->volume != 0) func_80016860(8, player->volume);
+        if (player->volume != 0) QueueSample(8, player->volume);
         break;
     }
     if (muted == 0 && volume != 0 && ground != 3 && angle >= 0) {
-        func_80069F64(angle, category);
+        VsQueuePlayerVoice(angle, category);
     }
 
     /* Cancel acceleration and apply the surface's speed loss. */
@@ -19282,11 +19485,11 @@ void func_80072648(BpPlayer *base, SVECTOR *movement, SVECTOR *edge, int type)
         player->speed = SquareRoot12(subtotal + angle * angle);
     } while (0);
 
-    if (second.sample >= 0 && D_800A22E0 == 0 && muted == 0 && ground != 3) {
-        func_80016860(second.sample, player->volume);
-        D_800A22E0 = 15;
+    if (second.sample >= 0 && gVsCollisionCooldown == 0 && muted == 0 && ground != 3) {
+        QueueSample(second.sample, player->volume);
+        gVsCollisionCooldown = 15;
     }
-    if (muted <= 0) D_800A22E8 = 0;
+    if (muted <= 0) gVsLastCollisionIndex = 0;
     motion->result = -1;
 }
 
@@ -19311,8 +19514,8 @@ int func_80073804(VsResourceAllocation *first_player, VsResourceAllocation *seco
     unsigned int second;
 
     for (i = 0; i < 2; i++) {
-        index = ((VsSpawnPlayerView *)D_800A3260[i])->spawn->index;
-        current = (VsFinishSequencePlayer *)D_800A3260[i];
+        index = ((VsSpawnPlayerView *)gVsPlayers[i])->spawn->index;
+        current = (VsFinishSequencePlayer *)gVsPlayers[i];
         current->finish_flag = 0;
         current->finish_counter = 0;
         /* The offset readbacks keep GCC from hoisting animation 94. */
@@ -19365,9 +19568,9 @@ int func_80073804(VsResourceAllocation *first_player, VsResourceAllocation *seco
         player->finish_state = 11;
         other->finish_state = 11;
     }
-    func_80015C8C(1486, 0x100000, sample, volume);
+    PlayPitchedSample(1486, 0x100000, sample, volume);
     if (sound >= 0)
-        func_80069F20(sound);
+        VsQueueAvailableVoice(sound);
 
     frame = 0;
     second = 0;
@@ -19375,42 +19578,42 @@ int func_80073804(VsResourceAllocation *first_player, VsResourceAllocation *seco
     ((VsPlayerReset *)player)->word_0754 = 0;
     ((VsPlayerReset *)player)->value_001a = 0;
     for (;;) {
-        func_8005B948();
+        VsBeginRenderFrame();
         previous_first = first;
-        first = func_800756F4();
+        first = VsReadBothControllers();
         previous_second = second;
-        second = func_800757A8(first);
+        second = VsGetSecondPlayerButtons(first);
         for (index = 0; index < 2; index++) {
             if (state.timers[index] != 0) {
                 if (*state.airborne[index] == 0) {
                     state.timers[index]--;
-                    first = D_8009D62C | D_8009D634;
+                    first = gVsLeftMask | gVsSquareMask;
                 } else {
-                    first = D_8009D634;
+                    first = gVsSquareMask;
                 }
-                ((VsFinishSequencePlayer *)D_800A3260[index])->buttons = first;
+                ((VsFinishSequencePlayer *)gVsPlayers[index])->buttons = first;
                 if (index == 1)
                     second = first;
-                func_8006624C((VsInputHistoryPlayer *)D_800A3260[index], 0, 0);
+                func_8006624C((VsInputHistoryPlayer *)gVsPlayers[index], 0, 0);
                 if (state.timers[index] == 0)
-                    func_80069F64(-1, D_800A34B8->unknown_00[0]);
+                    VsQueuePlayerVoice(-1, gVsSelection->unknown_00[0]);
             } else {
                 VsFinishSequenceAnimation *animation = &animations[index];
-                if (((VsFinishAnimationPlayer *)D_800A3260[index])->playback.animation.word_4e0 ==
+                if (((VsFinishAnimationPlayer *)gVsPlayers[index])->playback.animation.word_4e0 ==
                         animation->animations[0] &&
-                    ((VsFinishAnimationPlayer *)D_800A3260[index])->playback.animation.word_4dc == -1) {
+                    ((VsFinishAnimationPlayer *)gVsPlayers[index])->playback.animation.word_4dc == -1) {
                     animation->selected = 1;
                     animation->mode = 2;
                 }
-                func_800734F8((VsFinishPlayer *)D_800A3260[index],
+                VsStepFinishSequence((VsFinishPlayer *)gVsPlayers[index],
                               animation->animations[animation->selected], animation->mode, 0);
             }
         }
-        func_8005FBF0(2, -1);
-        func_8005EEE0((VsPlayerHeadingView *)player, player->camera_value);
-        func_8005D8BC(5, 5, -1);
-        if ((((first ^ previous_first) & first & D_8009D646) ||
-             ((second ^ previous_second) & second & D_8009D646)) &&
+        VsInitializePlayerHud(2, -1);
+        VsUpdatePlayerSound((VsPlayerHeadingView *)player, player->camera_value);
+        VsRenderGameplayFrame(5, 5, -1);
+        if ((((first ^ previous_first) & first & gVsStartMask) ||
+             ((second ^ previous_second) & second & gVsStartMask)) &&
             state.timers[0] == 0 && state.timers[1] == 0) {
             frame = frame < 180 ? 180 : frame;
         }
@@ -19421,9 +19624,9 @@ int func_80073804(VsResourceAllocation *first_player, VsResourceAllocation *seco
 
         volume--;
         if (volume > 0)
-            func_80015D84(0x100000, volume);
+            SetVoiceVolume(0x100000, volume);
         else
-            func_80015D84(0x100000, 0);
+            SetVoiceVolume(0x100000, 0);
         frame++;
     }
     SpuSetKey(0, 0x100000);
@@ -19469,13 +19672,13 @@ void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
         volume = initial_volume;
         edges = initial_edges;
         do {
-            edge = &((BpCourseEdge *)D_800A22D4)[*edges];
-            if (D_80097BEC != sentinel) {
-                a = &((BpCourseVertex *)D_800A22D0)[edge->first];
-                b = &((BpCourseVertex *)D_800A22D0)[edge->second];
+            edge = &((BpCourseEdge *)gVsCourseEdges)[*edges];
+            if (gVsCourseEffectIndex != sentinel) {
+                a = &((BpCourseVertex *)gVsCourseVertices)[edge->first];
+                b = &((BpCourseVertex *)gVsCourseVertices)[edge->second];
             } else {
-                a = &((BpCourseVertex *)D_800A22D0)[edge->second];
-                b = &((BpCourseVertex *)D_800A22D0)[edge->first];
+                a = &((BpCourseVertex *)gVsCourseVertices)[edge->second];
+                b = &((BpCourseVertex *)gVsCourseVertices)[edge->first];
             }
             kind = edge->value;
             switch (kind) {
@@ -19491,7 +19694,7 @@ void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
                 second.vx = b->x;
                 second.vy = 0;
                 second.vz = b->z;
-                result = func_80072054(&first, &second, start, end, &hit);
+                result = VsIntersectWorldEdges(&first, &second, start, end, &hit);
                 if (result == sentinel) {
                     switch (kind) {
                     case 0x31:
@@ -19520,14 +19723,14 @@ void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
                                 player->record_state = sentinel;
                             } else {
                                 record_index = player->record_count++;
-                                func_80074C70(&player->records[record_index]);
+                                VsResetRunScore(&player->records[record_index]);
                                 ((BpRunScore *)&player->records[record_index])->score.origin_x = start->vx;
                                 ((BpRunScore *)&player->records[record_index])->score.origin_z = start->vz;
                                 ((BpRunScore *)&player->records[record_index])->score.unknown_26 = 0;
                                 player->state_7d8 = 0;
                                 player->state_7dc = 0;
                                 if (player_kind == 0 && volume != 0 && motion->reduced_score == 0)
-                                    func_80069F20(-1);
+                                    VsQueueAvailableVoice(-1);
                             }
                         }
                         i = list->count;
@@ -19540,7 +19743,7 @@ void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
                     case 0x2b: player->mode = 3; break;
                     case 0x37:
                         if (player_kind > 0) break;
-                        switch (D_800A34B8->selection) {
+                        switch (gVsSelection->selection) {
                         case 2:
                             if (list->collected_count < 5) {
                                 result = *edges;
@@ -19552,7 +19755,7 @@ void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
                                     list->collected_count++;
                                 }
                                 if (player_kind == 0 && volume != 0 && list->collected_count == 5) {
-                                    func_80069F20(7);
+                                    VsQueueAvailableVoice(7);
                                     i = 0x20;
                                     break;
                                 }
@@ -19570,21 +19773,21 @@ void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
                         }
                         play_sample = i >= 0;
                         if (play_sample)
-                            func_80016860(i, player->volume);
+                            QueueSample(i, player->volume);
                         break;
                     case 0x35:
                         if (player_kind > 0) break;
-                        D_800A22E8 = sentinel;
-                        D_800A22E4 = 0x1000;
+                        gVsLastCollisionIndex = sentinel;
+                        gVsCollisionState = 0x1000;
                         break;
                     case 0x36:
                         if (player_kind != 0 || volume == 0) break;
-                        if (D_800A22F0[D_800A22EC].value < D_800A22E4 &&
-                            D_800A22E8 != 0 && D_800A22F0[D_800A22EC].active != 0)
-                            func_80069F20(D_800A22F0[D_800A22EC].unknown_02);
-                        D_800A22F0[D_800A22EC].active = 0;
-                        D_800A22EC++;
-                        if (D_800A22EC > 1) D_800A22EC = 1;
+                        if (gVsCourseStatus[gVsCollisionFlags].value < gVsCollisionState &&
+                            gVsLastCollisionIndex != 0 && gVsCourseStatus[gVsCollisionFlags].active != 0)
+                            VsQueueAvailableVoice(gVsCourseStatus[gVsCollisionFlags].unknown_02);
+                        gVsCourseStatus[gVsCollisionFlags].active = 0;
+                        gVsCollisionFlags++;
+                        if (gVsCollisionFlags > 1) gVsCollisionFlags = 1;
                         break;
                     case 0x19: case 0x1a: case 0x1b: case 0x1c:
                     case 0x1d: case 0x1e: case 0x1f:
@@ -19601,15 +19804,15 @@ void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
                         break;
                     case 0x36:
                         if (player_kind > 0) break;
-                        D_800A22EC--;
-                        if (D_800A22EC < 0) D_800A22EC = 0;
+                        gVsCollisionFlags--;
+                        if (gVsCollisionFlags < 0) gVsCollisionFlags = 0;
                         break;
                     case 0x19: case 0x1a: case 0x1b: case 0x1c:
                     case 0x1d: case 0x1e: case 0x1f:
-                        player->surface = D_800A3478;
+                        player->surface = gVsFirstCourseTrigger;
                         break;
                     case 0x21: case 0x22: case 0x23: case 0x24:
-                        player->secondary_surface = D_800A3488;
+                        player->secondary_surface = gVsSecondCourseTrigger;
                         break;
                     }
                 }
@@ -19621,11 +19824,11 @@ void func_800710A4(VsCoursePlayer *course_player, VECTOR *start, VECTOR *end)
     }
 
     if (player->airborne == 0) {
-        index_or_mode = func_80065E98(&player->parameters.kind, player->mode);
+        index_or_mode = VsApplyRiderTuning(&player->parameters.kind, player->mode);
         player->heading = index_or_mode;
     }
-    if (D_800A22E0 != 0 && initial_kind <= 0)
-        D_800A22E0--;
+    if (gVsCollisionCooldown != 0 && initial_kind <= 0)
+        gVsCollisionCooldown--;
 }
 
 // FUNCTION: VS.BIN:0x8006624C
@@ -19709,7 +19912,7 @@ void func_8006624C(VsInputHistoryPlayer *player, int timer_mode, int scale)
     aux = -(old_mode == 0x1e);
     buttons = rider->surfaces[0].kind;
     previous_buttons = rider->surfaces[1].kind;
-    func_80093F84(&rider->rotation);
+    VsSetRotationAngles(&rider->rotation);
     playback_mode = 1;
     end_frame = 0;
     animation = 0x24;
@@ -19736,20 +19939,20 @@ void func_8006624C(VsInputHistoryPlayer *player, int timer_mode, int scale)
     }
 
     /* The original call also passes the current move in a1. */
-    move_id = ((int (*)(VsMovePlayer *, int))func_8006A480)(
+    move_id = ((int (*)(VsMovePlayer *, int))VsDetectMoveInput)(
         (VsMovePlayer *)rider, rider->selections[trick_group].fallback);
     feedback->reverse =
     -(unsigned short)((int)rider->direction !=
         rider->initial_direction);
-    if (((buttons & D_8009D634) == 0) && (1U < (unsigned short)rider->jump_state - 1U)) {
+    if (((buttons & gVsSquareMask) == 0) && (1U < (unsigned short)rider->jump_state - 1U)) {
         if (rider->surfaces[0].mode == 0) {
-            if ((buttons & D_8009D628) != 0) {
+            if ((buttons & gVsUpMask) != 0) {
                 if (rider->slow >= 0) {
                     rider->slow = rider->slow + 1;
                 } else {
                     rider->slow = 1;
                 }
-            } else if ((buttons & D_8009D62A) != 0) {
+            } else if ((buttons & gVsDownMask) != 0) {
                 if (rider->slow <= 0) {
                     rider->slow = rider->slow - 1;
                 } else {
@@ -19766,14 +19969,14 @@ clear_slow:
 
     /* Crouching and release impulses. */
     if (((rider->jump_state == 2) && (motion->jump_time != 0)) &&
-        ((buttons & D_8009D632) == 0)) {
+        ((buttons & gVsCrossMask) == 0)) {
         rider->jump_state = 3;
         rider->impulse_applied = 0;
     }
     switch (rider->jump_state) {
     case 2:
         if (motion->jump_time != 0) {
-            if (buttons & D_8009D632) {
+            if (buttons & gVsCrossMask) {
                 motion->jump_time++;
             } else {
                 rider->jump_state = 3;
@@ -19786,14 +19989,14 @@ clear_slow:
     case 3:
         if (*was_airborne == 0) {
             if (((short)aux == 0) && (speed < 0x8fc9)) {
-                func_80063020((VsPlayerDirectionalImpulseView *)rider, 0);
-                func_80063020((VsPlayerDirectionalImpulseView *)rider, 0);
+                VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)rider, 0);
+                VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)rider, 0);
             }
             if (rider->impulse_applied == 0) {
-                func_80062E28((VsPlayerImpulseView *)rider, 0);
+                VsApplyAcceleration((VsPlayerImpulseView *)rider, 0);
                 rider->impulse_applied = -1;
                 if (secondary_view < 1) {
-                    func_80016860(3, volume);
+                    QueueSample(3, volume);
                 }
             }
             *airborne = 2;
@@ -19801,38 +20004,38 @@ clear_slow:
                 ) {
                 work = D_80097CDC[rand() % 3];
                 if ((secondary_view == 0) && (volume != 0)) {
-                    func_80069F64(work, voice_category);
+                    VsQueuePlayerVoice(work, voice_category);
                 }
             }
         }
         break;
     case 4:
         if (((short)aux == 0) && (speed < 0x8fc9)) {
-            func_80063020((VsPlayerDirectionalImpulseView *)rider, 0);
-            func_80063020((VsPlayerDirectionalImpulseView *)rider, 0);
+            VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)rider, 0);
+            VsApplyAlternateDirectionalForce((VsPlayerDirectionalImpulseView *)rider, 0);
         }
-        func_80062E28((VsPlayerImpulseView *)rider, 1);
+        VsApplyAcceleration((VsPlayerImpulseView *)rider, 1);
         *airborne = 1;
         rider->jump_state = 0;
         if (secondary_view < 1) {
-            func_80016860(3, volume);
+            QueueSample(3, volume);
         }
         break;
     }
-    func_8006246C((VsSurfaceMotionPlayer *)rider);
+    VsApplySurfaceDisplacement((VsSurfaceMotionPlayer *)rider);
     /* Either sign of the weight enables the reverse-stance check. */
     work = 0;
     if ((unsigned int)tuning->weight > work) {
         work = -(unsigned int)(feedback->reverse != 0);
     }
-    func_80062828((VsSpeedPlayer *)rider, (int)*airborne, work, (buttons ^ previous_buttons) & (unsigned int)D_8009D632, timer_mode,
+    VsLimitPlayerSpeed((VsSpeedPlayer *)rider, (int)*airborne, work, (buttons ^ previous_buttons) & (unsigned int)gVsCrossMask, timer_mode,
         scale);
     if ((*airborne == 0) && ((aux = rider->rail_state) == 3)) {
         work = rider->rail_angle;
         work = work * 4096 / 360;
         turn = work < 0 ? -work : work;
         if (turn > 0x355) {
-            func_80062E8C((VsPlayerDirectionalImpulseView *)rider, 0);
+            VsApplyDirectionalForce((VsPlayerDirectionalImpulseView *)rider, 0);
             rider->rail_state = 0;
             if (rider->motion.action_time == 0) {
                 rider->motion.action_time = 3;
@@ -19843,37 +20046,37 @@ clear_slow:
                 }
             }
             if (rider->volume != 0) {
-                func_80016860(7, rider->volume);
+                QueueSample(7, rider->volume);
             }
         }
     }
 
     /* Accumulate the steering and rotation inputs. */
     func_8006C868((VsSurfaceMotionPlayer *)rider);
-    func_8006A6F0((VsInputPlayer *)rider, 0);
-    if ((rider->jump_state == 2) && ((buttons & D_8009D632) != 0)) {
-        if ((buttons & D_8009D62E) && (previous_buttons & D_8009D62E)) {
+    VsUpdateInputOffsets((VsInputPlayer *)rider, 0);
+    if ((rider->jump_state == 2) && ((buttons & gVsCrossMask) != 0)) {
+        if ((buttons & gVsRightMask) && (previous_buttons & gVsRightMask)) {
             if (tuning->value_28 < speed) {
                 motion->spin_input++;
             }
         } else if (motion->spin_input > 0) {
             motion->spin_input = 0;
         }
-        if ((buttons & D_8009D62C) && (previous_buttons & D_8009D62C)) {
+        if ((buttons & gVsLeftMask) && (previous_buttons & gVsLeftMask)) {
             if (tuning->value_28 < speed) {
                 motion->spin_input--;
             }
         } else if (motion->spin_input < 0) {
             motion->spin_input = 0;
         }
-        if ((buttons & D_8009D628) && (previous_buttons & D_8009D628)) {
+        if ((buttons & gVsUpMask) && (previous_buttons & gVsUpMask)) {
             if (tuning->value_28 < speed) {
                 motion->roll_input++;
             }
         } else if (motion->roll_input > 0) {
             motion->roll_input = 0;
         }
-        if ((buttons & D_8009D62A) && (previous_buttons & D_8009D62A)) {
+        if ((buttons & gVsDownMask) && (previous_buttons & gVsDownMask)) {
             if (tuning->value_28 < speed) {
                 motion->roll_input--;
             }
@@ -19888,8 +20091,8 @@ clear_slow:
         steer_frames = 0;
         brake_frames = 0;
         if (*airborne == 0) {
-            if ((buttons & D_8009D634) != 0) {
-                work = func_80062B0C((VsPlayerHeadingView *)rider,
+            if ((buttons & gVsSquareMask) != 0) {
+                work = VsAdjustVelocityHeading((VsPlayerHeadingView *)rider,
                     tuning->response_scale,
                     tuning->value_38);
                 if (rider->direction) {
@@ -19897,7 +20100,7 @@ clear_slow:
                     goto reset_timer;
                 }
             } else {
-                work = func_80062B0C((VsPlayerHeadingView *)rider, tuning->response, tuning->value_30);
+                work = VsAdjustVelocityHeading((VsPlayerHeadingView *)rider, tuning->response, tuning->value_30);
             }
             if (rider->direction == 0 ? !work : work) {
 decrease_timer:
@@ -19908,19 +20111,19 @@ reset_timer:
             }
         }
     } else {
-        if ((buttons & D_8009D634) != 0) {
+        if ((buttons & gVsSquareMask) != 0) {
             if (steer_frames > 0) {
-                if (buttons & D_8009D62E) {
+                if (buttons & gVsRightMask) {
                     end_frame = 6;
                 }
             } else if (steer_frames < 0) {
-                if (buttons & D_8009D62C) {
+                if (buttons & gVsLeftMask) {
                     end_frame = 6;
                 }
             }
             steer_frames = 0;
-            if (rider->steering >= 0 && (buttons & D_8009D62E) &&
-                !(previous_buttons & D_8009D62C)) {
+            if (rider->steering >= 0 && (buttons & gVsRightMask) &&
+                !(previous_buttons & gVsLeftMask)) {
                 if (0 < brake_frames) {
                     heading = brake_frames * D_80096218;
                     heading = heading > 0x71 ? 0x71 : heading;
@@ -19929,8 +20132,8 @@ reset_timer:
             } else if (brake_frames > 0) {
                 brake_frames = 0;
             }
-            if (((rider->steering < 1) && ((buttons & D_8009D62C) != 0)) &&
-                ((previous_buttons & D_8009D62E) == 0)) {
+            if (((rider->steering < 1) && ((buttons & gVsLeftMask) != 0)) &&
+                ((previous_buttons & gVsRightMask) == 0)) {
                 if (brake_frames < 0) {
                     heading = brake_frames * D_80096218;
                     heading = heading < -0x71 ? -0x71 : heading;
@@ -19942,17 +20145,17 @@ reset_timer:
             }
         } else {
             if (brake_frames > 0) {
-                if (buttons & D_8009D62E) {
+                if (buttons & gVsRightMask) {
                     end_frame = 6;
                 }
             } else if (brake_frames < 0) {
-                if (buttons & D_8009D62C) {
+                if (buttons & gVsLeftMask) {
                     end_frame = 6;
                 }
             }
             brake_frames = 0;
-            if (rider->steering >= 0 && (buttons & D_8009D62E) &&
-                !(previous_buttons & D_8009D62C)) {
+            if (rider->steering >= 0 && (buttons & gVsRightMask) &&
+                !(previous_buttons & gVsLeftMask)) {
                 if (0 < steer_frames) {
                     value = tuning->value_28;
                     heading = steer_frames * D_80096214;
@@ -19976,8 +20179,8 @@ reset_timer:
             } else if (steer_frames > 0) {
                 steer_frames = 0;
             }
-            if (((rider->steering < 1) && ((buttons & D_8009D62C) != 0)) &&
-                ((previous_buttons & D_8009D62E) == 0)) {
+            if (((rider->steering < 1) && ((buttons & gVsLeftMask) != 0)) &&
+                ((previous_buttons & gVsRightMask) == 0)) {
                 if (steer_frames < 0) {
                     value = tuning->value_28;
                     heading = steer_frames * D_80096214;
@@ -20069,20 +20272,20 @@ reset_timer:
         rider->secondary_pitch =
         (short)(((int)rider->secondary_pitch << 0x14) >> 0x14);
         if ((*airborne == 0) && (rider->rail_state == 0)) {
-            if ((buttons & D_8009D634) != 0) {
+            if ((buttons & gVsSquareMask) != 0) {
                 step = tuning->response_scale;
                 divisor = tuning->value_38;
             } else {
                 step = tuning->response;
                 divisor = tuning->value_30;
             }
-            func_80062B0C((VsPlayerHeadingView *)rider, step, divisor);
+            VsAdjustVelocityHeading((VsPlayerHeadingView *)rider, step, divisor);
         }
     }
     work = rider->steering;
-    if ((buttons & D_8009D62C) && work <= 0) {
+    if ((buttons & gVsLeftMask) && work <= 0) {
         work--;
-    } else if ((buttons & D_8009D62E) && work >= 0) {
+    } else if ((buttons & gVsRightMask) && work >= 0) {
         work++;
     } else if (work != 0) {
         work = work > 0 ? work - 1 : work + 1;
@@ -20102,7 +20305,7 @@ reset_timer:
     pitch_delta = (int)((unsigned int)(angle - rider->rotation.vy) << 20) >> 20;
     if (*airborne == 0) {
         if ((rider->transition == 0) &&
-            (((buttons ^ previous_buttons) & buttons & D_8009D632) != 0)) {
+            (((buttons ^ previous_buttons) & buttons & gVsCrossMask) != 0)) {
             rider->jump_state = 1;
         }
         if (pitch_delta + 0x400U >= 0x801) {
@@ -20141,7 +20344,7 @@ reset_timer:
                         }
                     }
                     if (rider->volume != 0) {
-                        func_80016860(7, rider->volume);
+                        QueueSample(7, rider->volume);
                     }
                     crashed = -1;
                 }
@@ -20167,7 +20370,7 @@ reset_timer:
                             }
                         }
                         if (rider->volume != 0) {
-                            func_80016860(7, rider->volume);
+                            QueueSample(7, rider->volume);
                         }
                         crashed = -1;
                     }
@@ -20208,7 +20411,7 @@ reset_timer:
                         }
                     }
                     if (rider->volume != 0) {
-                        func_80016860(7, rider->volume);
+                        QueueSample(7, rider->volume);
                     }
                     crashed = -1;
                 }
@@ -20218,7 +20421,7 @@ reset_timer:
                 rider->velocity.vz = rider->velocity.vz * 35 / 100;
                 rider->speed = rider->speed * 35 / 100;
             }
-            score->total = func_80069FF8((VsScorePlayer *)rider, score);
+            score->total = VsCalculateTrickScore((VsScorePlayer *)rider, score);
             if (rider->score_pending != 0) {
                 aux = -1;
                 if (motion->action_time != 0) {
@@ -20243,7 +20446,7 @@ reset_timer:
                     }
                 }
                 if (((-1 < aux) && (secondary_view == 0)) && (volume != 0)) {
-                    func_80069F20(aux);
+                    VsQueueAvailableVoice(aux);
                 }
                 feedback->popup_timer = 0x5a;
                 feedback->value_08 = 0xfc00;
@@ -20280,7 +20483,7 @@ reset_timer:
             if (*was_airborne == 2) {
                 terrain->word_190 = 30;
             }
-            turn = func_80065E98((int *)tuning,
+            turn = VsApplyRiderTuning((int *)tuning,
                 (int)rider->tuning_mode);
             value = rider->air_time;
             rider->tuning_result = (short)turn;
@@ -20289,7 +20492,7 @@ reset_timer:
             work = work > 255 ? 255 : work;
             if ((secondary_view < 1) && (volume != 0)) {
                 /* This call passes the full clamped volume in a1. */
-                ((int (*)(int, int))func_80016860)(tuning->unknown_4c, work);
+                ((int (*)(int, int))QueueSample)(tuning->unknown_4c, work);
             }
         }
         if ((rider->reset_48b8 != 0) &&
@@ -20441,13 +20644,13 @@ reset_timer:
             case 1:
                 animation = 10;
                 if (secondary_view == 0 && volume != 0 && last_animation == 10 && playback->animation.word_4e4 == 20) {
-                    func_80069F64(20, voice_category);
+                    VsQueuePlayerVoice(20, voice_category);
                 }
                 break;
             case 2:
                 animation = 11;
                 if (secondary_view == 0 && volume != 0 && last_animation == 11 && playback->animation.word_4e4 == 20) {
-                    func_80069F64(20, voice_category);
+                    VsQueuePlayerVoice(20, voice_category);
                 }
                 break;
             case 3:
@@ -20455,7 +20658,7 @@ reset_timer:
                 if (*airborne == 0 && motion->action_time == 1) {
                     animation = 15;
                     if (secondary_view == 0 && volume != 0 && playback->animation.word_4e4 == 1) {
-                        func_80069F64(23, voice_category);
+                        VsQueuePlayerVoice(23, voice_category);
                     }
                 } else {
                     animation = motion->action == 3 ? 9 : 14;
@@ -20481,7 +20684,7 @@ reset_timer:
             int lean = motion->turn_timer;
             if (lean != 0) {
                 if (lean > 0) {
-                    if (((buttons ^ previous_buttons) & buttons & D_8009D62C) != 0) {
+                    if (((buttons ^ previous_buttons) & buttons & gVsLeftMask) != 0) {
                         motion->turn_timer = 0;
                         motion->turn_direction = 0;
                         if (*airborne != 0 && rider->selections[trick_group].fallback != 0) {
@@ -20505,12 +20708,12 @@ reset_timer:
                                 }
                             }
                             if (rider->volume != 0) {
-                                func_80016860(7, rider->volume);
+                                QueueSample(7, rider->volume);
                             }
                         }
                     }
                 } else {
-                    if (((buttons ^ previous_buttons) & buttons & D_8009D62E) != 0) {
+                    if (((buttons ^ previous_buttons) & buttons & gVsRightMask) != 0) {
                         motion->turn_timer = 0;
                         motion->turn_direction = 0;
                         if (*airborne != 0 && rider->selections[trick_group].fallback != 0) {
@@ -20534,7 +20737,7 @@ reset_timer:
                                 }
                             }
                             if (rider->volume != 0) {
-                                func_80016860(7, rider->volume);
+                                QueueSample(7, rider->volume);
                             }
                         }
                     }
@@ -20550,7 +20753,7 @@ reset_timer:
                         rider->move_started = -1;
                         if ((secondary_view == 0) && (volume != 0)) {
                             work = rand() % 3 + 15;
-                            func_80069F64(work, voice_category);
+                            VsQueuePlayerVoice(work, voice_category);
                         }
                     } else {
                         animation = 6;
@@ -20592,13 +20795,13 @@ reset_timer:
                         aux = 0;
                         if (!rider->selections[trick_group].override) {
                             work = current_move;
-                            for (offset = 0; D_80097C58[offset].id; offset++) {
-                                if (D_80097C58[offset].alias == move_id) {
-                                    if ((int)D_80097C58[offset].id == work) {
+                            for (offset = 0; gVsMoveAliases[offset].id; offset++) {
+                                if (gVsMoveAliases[offset].alias == move_id) {
+                                    if ((int)gVsMoveAliases[offset].id == work) {
                                         rider->selections[trick_group].override = move_id;
                                         aux = -1;
                                         if ((secondary_view == 0) && (volume != 0)) {
-                                            func_80069F64(rand() % 2 + 18, voice_category);
+                                            VsQueuePlayerVoice(rand() % 2 + 18, voice_category);
                                         }
                                     }
                                     break;
@@ -20611,17 +20814,17 @@ reset_timer:
                             if (rider->selections[1].fallback == 0) {
                                 rider->selections[1].fallback = move_id;
                                 if ((secondary_view == 0) && (volume != 0)) {
-                                    func_80069F64(rand() % 3 + 15, voice_category);
+                                    VsQueuePlayerVoice(rand() % 3 + 15, voice_category);
                                 }
                             }
                             else if ((rider->selections[1].override == 0)) {
                                 work = rider->selections[1].fallback;
-                                for (offset = 0; D_80097C58[offset].id; offset++) {
-                                    if (D_80097C58[offset].alias == move_id) {
-                                        if (((D_80097C58[offset].id == work) &&
+                                for (offset = 0; gVsMoveAliases[offset].id; offset++) {
+                                    if (gVsMoveAliases[offset].alias == move_id) {
+                                        if (((gVsMoveAliases[offset].id == work) &&
                                             (rider->selections[1].override = move_id, secondary_view == 0)) &&
                                             (volume != 0)) {
-                                            func_80069F64(rand() % 2 + 18, voice_category);
+                                            VsQueuePlayerVoice(rand() % 2 + 18, voice_category);
                                         }
                                         break;
                                     }
@@ -20714,23 +20917,23 @@ reset_feedback:
                             case 0:
                             case 3:
                             case 4:
-                                if ((((buttons ^ previous_buttons) & buttons & D_8009D642) != 0) &&
+                                if ((((buttons ^ previous_buttons) & buttons & gVsL1Mask) != 0) &&
                                     (rider->transition != 4)) {
                                     rider->transition = 1;
                                 }
-                                if ((((buttons ^ previous_buttons) & buttons & D_8009D63E) != 0) &&
+                                if ((((buttons ^ previous_buttons) & buttons & gVsR1Mask) != 0) &&
                                     (rider->transition != 3)) {
                                     rider->transition = 2;
                                 }
                                 break;
                             case 1:
-                                if (((buttons ^ previous_buttons) & buttons & D_8009D63E) != 0) {
+                                if (((buttons ^ previous_buttons) & buttons & gVsR1Mask) != 0) {
                                     rider->transition = 3;
                                 }
                                 break;
                             case 2:
                             default:
-                                if (((buttons ^ previous_buttons) & buttons & D_8009D642) != 0) {
+                                if (((buttons ^ previous_buttons) & buttons & gVsL1Mask) != 0) {
                                     rider->transition = 4;
                                 }
                                 break;
@@ -20760,19 +20963,19 @@ reset_feedback:
             aux = 3;
         }
         if (work != 0) {
-            func_80069F64(work, voice_category);
+            VsQueuePlayerVoice(work, voice_category);
         }
-        func_80069F20(aux);
+        VsQueueAvailableVoice(aux);
     }
     if ((unsigned int)animation < 2) animation = 2;
 
     /* Rail transitions can override the animation and slope. */
-    slopes = func_80062CC0((VsPlayerSlopeView *)rider);
+    slopes = VsGetPlayerSlope((VsPlayerSlopeView *)rider);
     slope = (int)slopes >> 0x10;
     aux = (int)(short)slopes;
     if ((*airborne == 0) && (rider->rail_state == 3)) {
         work = 0;
-        if (((buttons ^ previous_buttons) & buttons & D_8009D642) != 0) {
+        if (((buttons ^ previous_buttons) & buttons & gVsL1Mask) != 0) {
             int state;
             playback->animation.word_4e0 = 1;
             work = 0x58;
@@ -20787,7 +20990,7 @@ reset_feedback:
                 animation = 0x16;
                 end_frame = 0;
                 rider->direction = 0x2a;
-                func_80065C58(playback, animation, 1, playback->animation.frame_counts[0x16]);
+                VsStartAnimation(playback, animation, 1, playback->animation.frame_counts[0x16]);
                 playback_mode = 3;
                 playback->animation.word_4e0 = 0x16;
                 state = 4;
@@ -20795,7 +20998,7 @@ reset_feedback:
             rider->transition = state;
             rider->rail_state = 1;
         }
-        if (((buttons ^ previous_buttons) & buttons & D_8009D63E) != 0) {
+        if (((buttons ^ previous_buttons) & buttons & gVsR1Mask) != 0) {
             int state;
             playback->animation.word_4e0 = 1;
             work = 0x59;
@@ -20810,7 +21013,7 @@ reset_feedback:
                 animation = 0x40;
                 end_frame = 0;
                 rider->direction = 0;
-                func_80065C58(playback, animation, 1, playback->animation.frame_counts[0x40]);
+                VsStartAnimation(playback, animation, 1, playback->animation.frame_counts[0x40]);
                 playback_mode = 3;
                 playback->animation.word_4e0 = 0x40;
                 state = 3;
@@ -20853,7 +21056,7 @@ reset_feedback:
             break;
         }
         slope = 0;
-        func_8006AA6C((BpMotionPlayer *)rider);
+        VsResetMotionHistory((BpMotionPlayer *)rider);
     }
     switch (animation) {
     case 0x24:
@@ -20891,7 +21094,7 @@ reset_feedback:
                 rider->direction = 0;
             }
         }
-        if ((buttons & (rider->rail_angle < 0 ? D_8009D62E : D_8009D62C)) != 0 ||
+        if ((buttons & (rider->rail_angle < 0 ? gVsRightMask : gVsLeftMask)) != 0 ||
             rider->rail_hold == 0) {
             if (((playback->animation.word_4e8 == 3) &&
                 (0 < playback->animation.word_4dc)) ||
@@ -20911,7 +21114,7 @@ reset_feedback:
         }
         end_frame = 0;
     }
-    func_80065C58(playback, animation, playback_mode, end_frame);
+    VsStartAnimation(playback, animation, playback_mode, end_frame);
     if ((animation != -1) && (playback_mode != 0)) {
         playback->animation.word_4e0 = animation;
     }
@@ -20932,7 +21135,7 @@ reset_feedback:
     }
     rider->rotation.vx = (short)pitch / 2;
     rider->rotation.vz = (short)heading / 2;
-    func_80069B80((VsPlayerCoordinates *)rider);
+    VsUpdatePlayerCoordinates((VsPlayerCoordinates *)rider);
     work = (int)rider->transition;
     rider->rotation.vx = pitch;
     rider->rotation.vz = (short)heading;
@@ -20995,7 +21198,7 @@ finish_animation:
             rider->jump_state = 2;
             motion->jump_time = 1;
         }
-        else if (((previous_buttons ^ buttons) & previous_buttons & (unsigned int)D_8009D632) != 0) {
+        else if (((previous_buttons ^ buttons) & previous_buttons & (unsigned int)gVsCrossMask) != 0) {
             rider->jump_state = 0x4;
         }
         break;
@@ -21019,14 +21222,14 @@ finish_animation:
         }
         break;
     }
-    if (((buttons & D_8009D63C) != 0) && ((buttons & D_8009D646) != 0)) {
-        D_800A3238 = 0;
-        D_800A3498 = 0;
-        D_800A34F8 = 0;
+    if (((buttons & gVsSelectMask) != 0) && ((buttons & gVsStartMask) != 0)) {
+        gVsAnimationFlags = 0;
+        gVsRecordFrame = 0;
+        gVsRecordCounter = 0;
     }
 
     /* Update input history and the previous surface samples. */
-    func_80060D4C(rider->terrain, position);
+    VsPushPositionSample(rider->terrain, position);
     rider->slope_x = slope;
     rider->slope_z = aux;
     rider->trick_group = trick_group;
@@ -21053,13 +21256,13 @@ void func_8005F5EC(void)
     int ranks[2];
     int progress[2];
     int i, j;
-    int course = ((VsDonorSettings *)D_800A34B8)->course;
+    int course = ((VsDonorSettings *)gVsSelection)->course;
 
     i = 0;
     do {
-        entries[i] = ((VsDonorPlayerRankingView *)D_800A3260[i])->entry;
+        entries[i] = ((VsDonorPlayerRankingView *)gVsPlayers[i])->entry;
         ranks[i] = i + 1;
-        progress[i] = func_8007D718(course, ((VsDonorPlayerRankingView *)D_800A3260[i])->entry);
+        progress[i] = func_8007D718(course, ((VsDonorPlayerRankingView *)gVsPlayers[i])->entry);
         i++;
     } while (i < 2);
 
@@ -21081,7 +21284,7 @@ void func_8005F5EC(void)
                     int k = 0;
 
                     if (entry == entries[j]) {
-                        VsDonorSceneModelView *start = (VsDonorSceneModelView *)D_800A323C + entry;
+                        VsDonorSceneModelView *start = (VsDonorSceneModelView *)gVsRenderEntries + entry;
                         VsDonorSceneModelView *end;
                         long angle;
                         long direction;
@@ -21093,13 +21296,13 @@ void func_8005F5EC(void)
                             }
                             k++;
                         } while (k < 3);
-                        end = (VsDonorSceneModelView *)D_800A323C + entry;
+                        end = (VsDonorSceneModelView *)gVsRenderEntries + entry;
 
                         angle = ratan2(
-                            ((VsDonorPlayerRankingView *)D_800A3260[j])->x -
-                            ((VsDonorPlayerRankingView *)D_800A3260[i])->x,
-                            ((VsDonorPlayerRankingView *)D_800A3260[j])->z -
-                            ((VsDonorPlayerRankingView *)D_800A3260[i])->z);
+                            ((VsDonorPlayerRankingView *)gVsPlayers[j])->x -
+                            ((VsDonorPlayerRankingView *)gVsPlayers[i])->x,
+                            ((VsDonorPlayerRankingView *)gVsPlayers[j])->z -
+                            ((VsDonorPlayerRankingView *)gVsPlayers[i])->z);
                         direction = ratan2(end->position[0] - start->position[0],
                                            end->position[2] - start->position[2]);
 
@@ -21128,7 +21331,7 @@ void func_8005F5EC(void)
 
     i = 0;
     do {
-        ((VsDonorPlayerHudView *)D_800A3260[i])->value_491c = ranks[i];
+        ((VsDonorPlayerHudView *)gVsPlayers[i])->value_491c = ranks[i];
         i++;
     } while (i < 2);
 }
@@ -21156,7 +21359,7 @@ void func_8005F894(void)
     VsDonorPlayerCollisionView *other;
 
     /* Keep the threshold read separate from the copy used by the pair scan. */
-    initial_distance = ((volatile VsDonorPlayerCollisionView *)D_800A3260[0])->collision_distance;
+    initial_distance = ((volatile VsDonorPlayerCollisionView *)gVsPlayers[0])->collision_distance;
     unpaired = -1;
     i = 1;
     distance = initial_distance;
@@ -21166,16 +21369,16 @@ void func_8005F894(void)
     } while (i >= 0);
 
     for (i = 0; i < 2; i++) {
-        player = (VsDonorPlayerCollisionView *)D_800A3260[i];
+        player = (VsDonorPlayerCollisionView *)gVsPlayers[i];
         position = &player->position;
         previous = &player->previous_position;
         for (j = 0; j < 2; j++) {
             if (i != j && partners[j] < 0) {
-                other = (VsDonorPlayerCollisionView *)D_800A3260[j];
+                other = (VsDonorPlayerCollisionView *)gVsPlayers[j];
                 heading = position->vy - other->position.vy;
                 if (heading < 0) heading = -heading;
                 if (heading < distance &&
-                    func_80071794((void *)player, previous, position,
+                    VsMeasureSegmentOffset((void *)player, previous, position,
                                   &other->position, 60)) {
                     partners[i] = j;
                     partners[j] = i;
@@ -21188,10 +21391,10 @@ void func_8005F894(void)
     for (i = 0; i < 2; i++) {
         j = partners[i];
         if (j >= 0) {
-            candidate = (VsDonorPlayerCollisionView *)D_800A3260[i];
+            candidate = (VsDonorPlayerCollisionView *)gVsPlayers[i];
             if (candidate->object->value_64 < 0) {
                 player = candidate;
-                other = (VsDonorPlayerCollisionView *)D_800A3260[j];
+                other = (VsDonorPlayerCollisionView *)gVsPlayers[j];
                 motion.vx = player->position.vx - player->previous_position.vx;
                 motion.vy = player->position.vy - player->previous_position.vy;
                 motion.vz = player->position.vz - player->previous_position.vz;
@@ -21214,9 +21417,9 @@ void func_8005F894(void)
                 angle = angle < 0 ? 0 : angle;
                 limit = 90;
                 if (angle < 91) limit = angle;
-                D_800A3468 = limit;
+                gVsPlayerHeading = limit;
                 func_80072648((void *)player, &motion, &other_motion, 70);
-                D_800A3468 = 0;
+                gVsPlayerHeading = 0;
 
                 angle = ratan2(player->motion.vx, player->motion.vz);
                 if (player->forward_order == 0) angle = (angle - 2048) << 20 >> 20;
@@ -21231,7 +21434,7 @@ void func_8005F894(void)
 void func_80060844(const unsigned char *name)
 {
     int i = 0;
-    VsDonorPlaybackResetView *player = (VsDonorPlaybackResetView *)D_800A3260[0];
+    VsDonorPlaybackResetView *player = (VsDonorPlaybackResetView *)gVsPlayers[0];
 
     do {
         ((VsDonorPlayerNameView *)player)->name[i] = name[i];
@@ -21275,49 +21478,49 @@ int func_800638B4(FileLoadState *files, VsDonorSettings *settings)
         int first_variation_index = variation + 1;
         DVECTOR second_variation_clut = {0x300, 0x1F7};
         RECT rect;
-        int first_flag = -(D_80010CE4[first.character] != 0);
-        int second_flag = -(D_80010CE4[choices->second_character] != 0);
+        int first_flag = -(gCourseFileVariants[first.character] != 0);
+        int second_flag = -(gCourseFileVariants[choices->second_character] != 0);
         int second_variation_index = variation2 + 1;
         VsDonorAssetScratch asset;
 
         asset.image = (void *)files->unknown_20[1];
         do {
-            func_8001EFE4(asset.image, first_clut.vx, first_clut.vy, first_image.vx, first_image.vy);
+            UploadPackedTextureAt(asset.image, first_clut.vx, first_clut.vy, first_image.vx, first_image.vy);
             DrawSync(0);
             asset.image = (void *)files->unknown_20[2];
-            func_8001EFE4(asset.image, second_clut.vx, second_clut.vy, second_image.vx, second_image.vy);
+            UploadPackedTextureAt(asset.image, second_clut.vx, second_clut.vy, second_image.vx, second_image.vy);
             DrawSync(0);
-            func_8001F378((void *)files->unknown_20[1]);
-            func_8001F378((void *)files->unknown_20[2]);
+            FreeHeapBlock((void *)files->unknown_20[1]);
+            FreeHeapBlock((void *)files->unknown_20[2]);
             asset.archive = (void **)files->unknown_20[0];
             files->unknown_20[1] = 0;
             files->unknown_20[2] = 0;
-            func_8008ED00((void *)asset.archive);
+            VsRelocateRelativeTable((void *)asset.archive);
         } while (0);
 
         if (first.character != 5) {
-            func_8001ED74(asset.archive[first_texture_index], first_texture_clut.vx,
+            UploadTimAt(asset.archive[first_texture_index], first_texture_clut.vx,
                          first_texture_clut.vy, first_texture.vx, first_texture.vy);
             DrawSync(0);
             if (first_variation_index < 4) {
-                func_8001ED74(asset.archive[first_variation_index], first_variation_clut.vx,
+                UploadTimAt(asset.archive[first_variation_index], first_variation_clut.vx,
                              first_variation_clut.vy, first_variation.vx, first_variation.vy);
                 DrawSync(0);
             }
         }
 
         if (second.character != 5) {
-            func_8001ED74(asset.archive[second_texture_index], second_texture_clut.vx,
+            UploadTimAt(asset.archive[second_texture_index], second_texture_clut.vx,
                          second_texture_clut.vy, second_texture.vx, second_texture.vy);
             DrawSync(0);
             if (second_variation_index < 4) {
-                func_8001ED74(asset.archive[second_variation_index], second_variation_clut.vx,
+                UploadTimAt(asset.archive[second_variation_index], second_variation_clut.vx,
                              second_variation_clut.vy, second_variation.vx, second_variation.vy);
                 DrawSync(0);
             }
         }
 
-        func_8001F378((void *)files->unknown_20[0]);
+        FreeHeapBlock((void *)files->unknown_20[0]);
         files->unknown_20[0] = 0;
         if (choices->texture == 0x17) {
             rect.w = 0x100;
@@ -21331,35 +21534,35 @@ int func_800638B4(FileLoadState *files, VsDonorSettings *settings)
             rect.y = first_texture.vy;
             LoadImage(&rect, (unsigned long *)0x801F2000);
         }
-        func_800658F4(first_flag, second_flag);
+        VsFlipRiderTextures(first_flag, second_flag);
     }
 
-    D_800A21F8 = (void *)files->file_14;
-    D_800A2200 = (void *)files->mode;
+    gVsFirstSnapshotSource = (void *)files->file_14;
+    gVsSecondSnapshotSource = (void *)files->mode;
     D_800A21FC = (VsDonorResourceArchive *)files->file_17;
-    func_8008ED00((void *)D_800A21FC);
-    D_800A21E4 = (void *)files->file_18;
-    func_8008ED00((void *)D_800A21E4);
+    VsRelocateRelativeTable((void *)D_800A21FC);
+    gVsAlternateSetupStreams = (void *)files->file_18;
+    VsRelocateRelativeTable((void *)gVsAlternateSetupStreams);
 
     /* Archive word zero is the header. The relocated pointers start at word one. */
-    D_800A21E0 = (void *)D_800A21FC;
-    if (D_800A21E0 != 0) {
-        count = ((VsDonorResourceArchive *)D_800A21E0)->count;
+    gVsPrimarySetupStreams = (void *)D_800A21FC;
+    if (gVsPrimarySetupStreams != 0) {
+        count = ((VsDonorResourceArchive *)gVsPrimarySetupStreams)->count;
         for (i = 1; i <= count; i++)
-            func_80095420(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A21E0));
+            VsRelocatePointerTable(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)gVsPrimarySetupStreams));
     }
-    if (D_800A21E4 != 0) {
-        count = ((VsDonorResourceArchive *)D_800A21E4)->count;
+    if (gVsAlternateSetupStreams != 0) {
+        count = ((VsDonorResourceArchive *)gVsAlternateSetupStreams)->count;
         for (i = 1; i <= count; i++)
-            func_80095420(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)D_800A21E4));
+            VsRelocatePointerTable(*(unsigned int **)(i * sizeof(unsigned int *) + (unsigned int)gVsAlternateSetupStreams));
     }
 
     D_800A21E8 = (BpModelResources *)files->file_13;
-    func_8008ED00((void *)D_800A21E8);
-    D_800A21EC = (void *)D_800A21E8->model;
-    D_800A21F0 = (void *)D_800A21E8->coordinates;
+    VsRelocateRelativeTable((void *)D_800A21E8);
+    gVsAllocationCounts = (void *)D_800A21E8->model;
+    gVsAllocationEntries = (void *)D_800A21E8->coordinates;
     D_800A21F4 = D_800A21E8->data;
-    func_800709D4((unsigned char *)D_800A21F0, (void *)D_800A21F4);
+    VsBindCourseGeometry((unsigned char *)gVsAllocationEntries, (void *)D_800A21F4);
 
     /* Later archive entries follow the common BpModelResources prefix. */
     D_800A220C = ((VsDonorResourceArchive *)D_800A21E8)->entries[5];
@@ -21373,27 +21576,27 @@ int func_800638B4(FileLoadState *files, VsDonorSettings *settings)
     switch (course) {
     case 3:
     case 4:
-        D_800A2270 = ((VsDonorResourceArchive *)D_800A21E8)->entries[3];
+        gVsCourseEffectModel = ((VsDonorResourceArchive *)D_800A21E8)->entries[3];
         D_800A3484 = 0;
         break;
     case 9:
         D_800A3484 = ((VsDonorResourceArchive *)D_800A21E8)->entries[3];
-        D_800A2270 = 0;
+        gVsCourseEffectModel = 0;
         break;
     case 13:
         D_800A3484 = ((VsDonorResourceArchive *)D_800A21E8)->entries[26];
-        D_800A2270 = 0;
+        gVsCourseEffectModel = 0;
         break;
     default:
-        D_800A2270 = 0;
+        gVsCourseEffectModel = 0;
         D_800A3484 = 0;
         break;
     }
 
-    if (D_800A2270 != 0)
-        GsMapModelingData((unsigned long *)D_800A2270 + 1);
+    if (gVsCourseEffectModel != 0)
+        GsMapModelingData((unsigned long *)gVsCourseEffectModel + 1);
 
-    return func_80063ECC();
+    return VsAllocateSceneObjects();
 }
 
 
@@ -21411,9 +21614,9 @@ void func_80064358(void *data, BpRenderEntry *entries, int count)
     int i;
 
     for (i = 0; i < count; entry++, i++) {
-        GsInitCoordinate2(0, &D_800A3470[i]);
+        GsInitCoordinate2(0, &gVsSceneCoordinateArray[i]);
         scratch.entry = entry;
-        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)D_800A3470);
+        coordinate = (GsCOORDINATE2 *)(i * 80 + (int)gVsSceneCoordinateArray);
         coordinate->coord.t[0] = scratch.entry->position[0];
         coordinate->coord.t[1] = entry->position[1];
         coordinate->coord.t[2] = entry->position[2];
@@ -21427,7 +21630,7 @@ void func_80064358(void *data, BpRenderEntry *entries, int count)
     model_count = ((unsigned int *)data)[2];
     tmd = (unsigned long *)data + 3;
     for (; model < model_count; model++) {
-        GsLinkObject4((unsigned long)(tmd + model * 7), &D_800A3254[model], 0);
+        GsLinkObject4((unsigned long)(tmd + model * 7), &gVsSceneObjects[model], 0);
     }
     entry = (BpSceneModelView *)entries;
     for (model = 0; (int)model < count; entry++, model++) {
@@ -21435,56 +21638,56 @@ void func_80064358(void *data, BpRenderEntry *entries, int count)
             switch (i) {
             case 0:
                 scratch.index = entry->objects[0].index;
-                object = &D_800A3254[scratch.index - 1];
+                object = &gVsSceneObjects[scratch.index - 1];
                 entry->objects[0].object = object;
                 break;
             case 1:
                 scratch.index = entry->objects[1].index;
-                object = &D_800A3254[scratch.index - 1];
+                object = &gVsSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[1].object = object;
                 break;
             case 2:
                 scratch.index = entry->objects[2].index;
-                object = &D_800A3254[scratch.index - 1];
+                object = &gVsSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[2].object = object;
                 break;
             case 3:
                 scratch.index = entry->objects[3].index;
-                object = &D_800A3254[scratch.index - 1];
+                object = &gVsSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[3].object = object;
                 break;
             case 4:
                 scratch.index = entry->objects[4].index;
-                object = &D_800A3254[scratch.index - 1];
+                object = &gVsSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[4].object = object;
                 break;
             case 5:
                 scratch.index = entry->objects[5].index;
-                object = &D_800A3254[scratch.index - 1];
+                object = &gVsSceneObjects[scratch.index - 1];
                 if (scratch.index) entry->objects[5].object = object;
                 break;
             }
             if (scratch.index) {
-                object->coord2 = &D_800A3470[model];
+                object->coord2 = &gVsSceneCoordinateArray[model];
                 object->attribute = 0;
             }
         }
     }
-    if (D_80097BEC == -1) {
-        func_8006C654(((short *)D_800A34B8)[10], -1);
+    if (gVsCourseEffectIndex == -1) {
+        VsOrientCourseVectors(((short *)gVsSelection)[10], -1);
         entry = (BpSceneModelView *)entries;
         i = 0;
-        func_80074A5C();
-        func_8007FBC8(D_800A21E8);
+        VsInitializeCourseTables();
+        VsPrepareModelResources(D_800A21E8);
         for (; i < count; entry++, i++) {
-            coordinate = &D_800A3470[i];
+            coordinate = &gVsSceneCoordinateArray[i];
             coordinate->coord.t[0] = entry->position[0];
             coordinate->coord.t[1] = entry->position[1];
             coordinate->coord.t[2] = entry->position[2];
             coordinate->flg = 0;
         }
     } else {
-        func_8006C654(((short *)D_800A34B8)[10], 0);
+        VsOrientCourseVectors(((short *)gVsSelection)[10], 0);
     }
 }
 
@@ -21532,18 +21735,18 @@ void func_80064D2C(VsDonorPlayer *base, void *camera, int reverse,
         player->surfaces[i].word_50 = 0;
     }
 
-    course = ((VsDonorSettings *)D_800A34B8)->course;
-    x_offsets = D_80095C50;
-    z_offsets = D_80095D10;
+    course = ((VsDonorSettings *)gVsSelection)->course;
+    x_offsets = gVsStartOffsetsX;
+    z_offsets = gVsStartOffsetsZ;
     if (side != 0)
         column = (side != -1) * 2;
     else
         column = 1;
     x = x_offsets.course[course][column];
     z = z_offsets.course[course][column];
-    if (D_80097BEC == -1)
+    if (gVsCourseEffectIndex == -1)
         x = -x;
-    func_80069CAC((void *)player, 1, x, 0, z);
+    VsPlacePlayerOnSurface((void *)player, 1, x, 0, z);
     player->surfaces[1] = player->surfaces[0];
 
     player->coordinate.coord.t[0] = 0;
@@ -21551,11 +21754,11 @@ void func_80064D2C(VsDonorPlayer *base, void *camera, int reverse,
     player->coordinate.coord.t[2] = 0;
     player->coordinate.flg = 0;
     player->motion = camera;
-    D_800A3650 = 0;
+    gVsCameraClipParameter = 0;
     GsInitCoordinate2(0, &((VsDonorCameraModeView *)camera)->camera_coordinate);
-    func_80060A18((void *)player, 0);
+    VsSetCameraState((void *)player, 0);
     GsSetRefView2(&((VsDonorCameraModeView *)camera)->view);
-    func_8006088C(camera, 0, 0, 0, 0, 0);
+    VsInitializeMotionState(camera, 0, 0, 0, 0, 0);
     motion = camera;
     motion->camera.unknown_06 = 0;
     motion->camera.flag = -1;
@@ -21568,12 +21771,12 @@ void func_80064D2C(VsDonorPlayer *base, void *camera, int reverse,
 
     player->value_072c = 0;
     player->mode = 0;
-    player->value_0730 = D_800A3478;
-    player->value_0732 = D_800A3488;
+    player->value_0730 = gVsFirstCourseTrigger;
+    player->value_0732 = gVsSecondCourseTrigger;
     player->parameters.kind = 0;
     player->parameters.value_44 = 0;
     player->parameters.value_48 = 0;
-    player->mode = func_80065E98((void *)&player->parameters, player->value_072c);
+    player->mode = VsApplyRiderTuning((void *)&player->parameters, player->value_072c);
 
     player->byte_07ac = 0;
     player->value_07b6 = 0;
@@ -21659,75 +21862,75 @@ void func_80064D2C(VsDonorPlayer *base, void *camera, int reverse,
     player->moves[0].timeout = 15;
     player->moves[0].step_count = 1;
     player->moves[0].id = 23;
-    player->moves[0].masks[0] = D_8009D642;
+    player->moves[0].masks[0] = gVsL1Mask;
     player->moves[1].timeout = 15;
     player->moves[1].step_count = 2;
     player->moves[1].id = 24;
-    player->moves[1].masks[0] = D_8009D642;
-    player->moves[1].masks[1] = D_8009D644;
+    player->moves[1].masks[0] = gVsL1Mask;
+    player->moves[1].masks[1] = gVsL2Mask;
     player->moves[2].timeout = 15;
     player->moves[2].step_count = 2;
     player->moves[2].id = 25;
-    player->moves[2].masks[0] = D_8009D628;
-    player->moves[2].masks[1] = D_8009D63E;
+    player->moves[2].masks[0] = gVsUpMask;
+    player->moves[2].masks[1] = gVsR1Mask;
     player->moves[3].timeout = 15;
     player->moves[3].step_count = 2;
     player->moves[3].id = 26;
-    player->moves[3].masks[0] = D_8009D628;
-    player->moves[3].masks[1] = D_8009D640;
+    player->moves[3].masks[0] = gVsUpMask;
+    player->moves[3].masks[1] = gVsR2Mask;
     player->moves[4].timeout = 15;
     player->moves[4].step_count = 2;
     player->moves[4].id = 28;
-    player->moves[4].masks[0] = D_8009D62A;
-    player->moves[4].masks[1] = D_8009D63E;
+    player->moves[4].masks[0] = gVsDownMask;
+    player->moves[4].masks[1] = gVsR1Mask;
     player->moves[5].timeout = 15;
     player->moves[5].step_count = 2;
     player->moves[5].id = 29;
-    player->moves[5].masks[0] = D_8009D62A;
-    player->moves[5].masks[1] = D_8009D640;
+    player->moves[5].masks[0] = gVsDownMask;
+    player->moves[5].masks[1] = gVsR2Mask;
     player->moves[6].timeout = 15;
     player->moves[6].step_count = 2;
     player->moves[6].id = 27;
-    player->moves[6].masks[0] = D_8009D62A;
-    player->moves[6].masks[1] = D_8009D644;
+    player->moves[6].masks[0] = gVsDownMask;
+    player->moves[6].masks[1] = gVsL2Mask;
     player->moves[7].timeout = 15;
     player->moves[7].step_count = 3;
     player->moves[7].id = 30;
-    player->moves[7].masks[0] = D_8009D628;
-    player->moves[7].masks[1] = D_8009D63E;
-    player->moves[7].masks[2] = D_8009D644;
+    player->moves[7].masks[0] = gVsUpMask;
+    player->moves[7].masks[1] = gVsR1Mask;
+    player->moves[7].masks[2] = gVsL2Mask;
     player->moves[8].timeout = 15;
     player->moves[8].step_count = 3;
     player->moves[8].id = 31;
-    player->moves[8].masks[0] = D_8009D628;
-    player->moves[8].masks[1] = D_8009D640;
-    player->moves[8].masks[2] = D_8009D644;
+    player->moves[8].masks[0] = gVsUpMask;
+    player->moves[8].masks[1] = gVsR2Mask;
+    player->moves[8].masks[2] = gVsL2Mask;
     player->moves[9].timeout = 15;
     player->moves[9].step_count = 3;
     player->moves[9].id = 32;
-    player->moves[9].masks[0] = D_8009D62A;
-    player->moves[9].masks[1] = D_8009D63E;
-    player->moves[9].masks[2] = D_8009D642;
+    player->moves[9].masks[0] = gVsDownMask;
+    player->moves[9].masks[1] = gVsR1Mask;
+    player->moves[9].masks[2] = gVsL1Mask;
     player->moves[10].timeout = 15;
     player->moves[10].step_count = 3;
     player->moves[10].id = 33;
-    player->moves[10].masks[0] = D_8009D62A;
-    player->moves[10].masks[1] = D_8009D63E;
-    player->moves[10].masks[2] = D_8009D644;
+    player->moves[10].masks[0] = gVsDownMask;
+    player->moves[10].masks[1] = gVsR1Mask;
+    player->moves[10].masks[2] = gVsL2Mask;
     player->moves[11].timeout = 15;
     player->moves[11].step_count = 3;
     player->moves[11].id = 34;
-    player->moves[11].masks[0] = D_8009D628;
-    player->moves[11].masks[1] = D_8009D628;
-    player->moves[11].masks[2] = D_8009D63E;
+    player->moves[11].masks[0] = gVsUpMask;
+    player->moves[11].masks[1] = gVsUpMask;
+    player->moves[11].masks[2] = gVsR1Mask;
     player->moves[12].timeout = 15;
     player->moves[12].step_count = 3;
     player->moves[12].id = 35;
-    player->moves[12].masks[0] = D_8009D62A;
-    player->moves[12].masks[1] = D_8009D62A;
-    player->moves[12].masks[2] = D_8009D640;
+    player->moves[12].masks[0] = gVsDownMask;
+    player->moves[12].masks[1] = gVsDownMask;
+    player->moves[12].masks[2] = gVsR2Mask;
 
-    player->entry = D_80097B00;
+    player->entry = gVsRiderProfiles;
     player->value_0c3c = 0;
     player->value_0c3e = 0;
     player->value_0c40 = -1;
@@ -21783,7 +21986,7 @@ int func_8006BF30(GsOT *ot, VsDonorPlayer *player, int shift, int limit)
     vertex = projected;
     visible = 0;
     PushMatrix();
-    SetRotMatrix(&D_80058EE0);
+    SetRotMatrix(&gViewMatrix);
     depth = RotTransPers(&vertex, (long *)&projected, &p, &flag);
     depth >>= shift;
     if (flag >= 0) {
@@ -21866,10 +22069,10 @@ int func_8006D26C(VsDonorCoursePlayer *player, int high_clearance)
     new_position.vx = old_position.vx + original.vx;
     new_position.vy = old_position.vy + original.vy;
     new_position.vz = old_position.vz + original.vz;
-    height = func_8006F8F4(&new_position, player->previous_surface.surface, (void *)current, 0);
+    height = VsFindConnectedSurface(&new_position, player->previous_surface.surface, (void *)current, 0);
     value = -1;
     if (player->surface.surface < 0) {
-        func_8006EE98((void *)player, &old_position, &new_position, player->previous_surface.surface, 0);
+        VsCheckEntryCollision((void *)player, &old_position, &new_position, player->previous_surface.surface, 0);
         *current = player->previous_surface;
         value = 0;
     }
@@ -21880,8 +22083,8 @@ int func_8006D26C(VsDonorCoursePlayer *player, int high_clearance)
     if (height < new_position.vy) {
         contact = -1;
         current->y += (height - new_position.vy) / 4;
-        func_8006F9E8((void *)current, &new_position);
-        height = func_8006F8F4(&new_position, current->surface, (void *)current, 0);
+        VsGetSurfacePosition((void *)current, &new_position);
+        height = VsFindConnectedSurface(&new_position, current->surface, (void *)current, 0);
         if (current->surface < 0) {
             height = previous_height;
             if (new_position.vy <= height) {
@@ -21926,7 +22129,7 @@ int func_8006D26C(VsDonorCoursePlayer *player, int high_clearance)
         }
     }
     if (contact != -2) {
-        value = func_80070270((void *)player, (void *)previous, (void *)current);
+        value = VsCheckSurfaceTransition((void *)player, (void *)previous, (void *)current);
     } else {
         value = 0;
     }
@@ -21953,7 +22156,7 @@ int func_8006D26C(VsDonorCoursePlayer *player, int high_clearance)
             short *x = (short *)((unsigned long)z - sizeof(short));
             VsDonorSceneEntry *saved = player->location.entry;
 
-            player->location.entry = (void *)&D_800A323C[entry_index];
+            player->location.entry = (void *)&gVsRenderEntries[entry_index];
             do {
                 from = *source;
                 from.vx += *x;
@@ -21986,7 +22189,7 @@ int func_8006D26C(VsDonorCoursePlayer *player, int high_clearance)
             short *x = (short *)((unsigned long)z - sizeof(short));
             VsDonorSceneEntry *saved = player->location.entry;
 
-            player->location.entry = (void *)&D_800A323C[entry_index];
+            player->location.entry = (void *)&gVsRenderEntries[entry_index];
             do {
                 from = *source;
                 from.vx += *x;
@@ -22100,7 +22303,7 @@ int func_8006D26C(VsDonorCoursePlayer *player, int high_clearance)
     func_800710A4((void *)player, (VECTOR *)&previous->x, (VECTOR *)&current->x);
     if (previous->surface != current->surface) {
         player->surface.surface = current->surface;
-        player->location.entry = &D_800A323C[current->surface];
+        player->location.entry = &gVsRenderEntries[current->surface];
         player->location.related[0] = player->location.entry->linked_entries[0];
         player->location.related[1] = player->location.entry->linked_entries[1];
         player->location.related[2] = player->location.entry->linked_entries[2];
@@ -22136,7 +22339,7 @@ int func_8006DF8C(VECTOR *position, int surface_index, BpSurfaceState *surface, 
     int hit;
 
     world = *position;
-    entry = (BpSceneModelView *)D_800A323C + surface_index;
+    entry = (BpSceneModelView *)gVsRenderEntries + surface_index;
     normal = surface->normal;
     vertices = &surface->offset;
     if (alternate == 0) {
@@ -22251,7 +22454,7 @@ void func_80078B0C(GsOT *ot, void *buffer, int distance)
 
     /* Keep the camera rotation and remove its translation for the dome. */
     do {
-        matrix = D_80058EE0;
+        matrix = gViewMatrix;
         matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
         matrix_address = (unsigned long)&matrix;
     } while (0);
@@ -22293,7 +22496,7 @@ void func_80078B0C(GsOT *ot, void *buffer, int distance)
         state = &scratch->state;
         state->center = INVALID_SXY;
         state->tag = tag;
-        state->next = D_80058ACC;
+        state->next = gPacketCursor;
         pole_flag = &state->flag;
     } while (0);
     __asm__ volatile ("cfc2 %0, $31\n\tnop"
@@ -22314,7 +22517,7 @@ void func_80078B0C(GsOT *ot, void *buffer, int distance)
     state->vertex = 0;
     state->column = 0;
     do {
-        vertex = D_800A24A0 + state->vertex;
+        vertex = gVsSkyVertices + state->vertex;
         __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                           : "=r" (transfer) : "0" (vertex), "m" (*vertex)
                           : "$2", "$14", "$15", "memory");
@@ -22338,7 +22541,7 @@ void func_80078B0C(GsOT *ot, void *buffer, int distance)
             state->next += sizeof(POLY_F3);
             state->triangle = packet;
             /* Copy the packed RGB word, then replace its last byte with the opcode. */
-            *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&D_800A24A4;
+            *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&gVsSkyRed;
             ((GsOT_TAG *)state->triangle)->num = 4;
             state->triangle->code = 0x20;
             *(long *)&state->triangle->x0 = state->center;
@@ -22358,7 +22561,7 @@ void func_80078B0C(GsOT *ot, void *buffer, int distance)
         *(long *)&state->triangle->x0 = state->center;
         *(long *)&state->triangle->x1 = screen[0];
         *(long *)&state->triangle->x2 = screen[COLUMNS - 1];
-        *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&D_800A24A4;
+        *(unsigned long *)&state->triangle->r0 = *(unsigned long *)&gVsSkyRed;
         ((GsOT_TAG *)state->triangle)->num = 4;
         state->triangle->code = 0x20;
         ((GsOT_TAG *)state->triangle)->p = state->tag->p;
@@ -22371,14 +22574,14 @@ void func_80078B0C(GsOT *ot, void *buffer, int distance)
     do {
         state->column = 0;
         do {
-            vertex = D_800A24A0 + state->vertex;
+            vertex = gVsSkyVertices + state->vertex;
             __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                               : "=r" (transfer) : "0" (vertex), "m" (*vertex)
                               : "$2", "$14", "$15", "memory");
             state->current = INVALID_SXY;
             __asm__ volatile ("nop\n\tcop2 0x180001" : : "r" (transfer) : "memory");
             state->quad = (POLY_F4 *)state->next;
-            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&D_800A24A4;
+            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&gVsSkyRed;
             ((GsOT_TAG *)state->quad)->num = 5;
             state->quad->code = 0x28;
             __asm__ volatile ("cfc2 %0, $31\n\tnop"
@@ -22419,7 +22622,7 @@ void func_80078B0C(GsOT *ot, void *buffer, int distance)
             *(long *)&state->quad->x1 = state->first;
             *(long *)&state->quad->x2 = state->previous;
             *(long *)&state->quad->x3 = screen[0];
-            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&D_800A24A4;
+            *(unsigned long *)&state->quad->r0 = *(unsigned long *)&gVsSkyRed;
             ((GsOT_TAG *)state->quad)->num = 5;
             state->quad->code = 0x28;
             ((GsOT_TAG *)state->quad)->p = state->tag->p;
@@ -22436,7 +22639,7 @@ void func_80078B0C(GsOT *ot, void *buffer, int distance)
         state->column = 0;
         state->v_end = ((state->row + 1) * 255) / 7;
         do {
-            vertex = D_800A24A0 + state->vertex;
+            vertex = gVsSkyVertices + state->vertex;
             __asm__ volatile ("lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)"
                               : "=r" (transfer) : "0" (vertex), "m" (*vertex)
                               : "$2", "$14", "$15", "memory");
@@ -22515,7 +22718,7 @@ void func_80078B0C(GsOT *ot, void *buffer, int distance)
         state->row++;
     } while (state->row < 7);
 
-    D_80058ACC = state->next;
+    gPacketCursor = state->next;
     if (projection > 0) {
         GsSetProjection(projection);
     }
@@ -22540,7 +22743,7 @@ void func_800797E4(GsOT *ot, int x, int y, int z, int one, void *scratch, int di
     unsigned long shift;
 
     PushMatrix();
-    matrix = D_80058EE0;
+    matrix = gViewMatrix;
     do {
         matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
         matrix_address = (unsigned long)&matrix;
@@ -22564,7 +22767,7 @@ void func_800797E4(GsOT *ot, int x, int y, int z, int one, void *scratch, int di
     work = scratch;
     do {
         length = ot->length;
-        cursor = D_80058ACC;
+        cursor = gPacketCursor;
     } while (0);
     shift = 12;
     work->delta.vx = x;
@@ -22578,8 +22781,8 @@ void func_800797E4(GsOT *ot, int x, int y, int z, int one, void *scratch, int di
     work->draw_mode.code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
         0xE1000820 : 0xE1000220;
 
-    point = D_800A3458;
-    for (work->index = 0; work->index < D_800A3244; work->index++, point++) {
+    point = gVsRandomPoints;
+    for (work->index = 0; work->index < gVsRandomPointCount; work->index++, point++) {
         DR_TPAGE *page;
 
         point->position.vx -= work->delta.vx * 8;
@@ -22670,7 +22873,7 @@ void func_800797E4(GsOT *ot, int x, int y, int z, int one, void *scratch, int di
             point->position.vz += work->delta.vz * 8;
         }
     }
-    D_80058ACC = work->packets;
+    gPacketCursor = work->packets;
     PopMatrix();
 }
 
@@ -22794,13 +22997,13 @@ unsigned char *func_8008778C(u_long *ot, unsigned char *packet, int selection, i
     int column_x;
     unsigned char *label = D_80097144;
 
-    pulse = 32 - (D_80047DC0 & 31);
+    pulse = 32 - (gMenuPulsePhase & 31);
     remaining = scale * 92 / 256;
     draw_y = y + 60;
 
-    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((BpRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[0], 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
     color = colors.entries[0];
     if (mode) {
         BpRecordHighlight *highlight = (BpRecordHighlight *)mode;
@@ -22811,7 +23014,7 @@ unsigned char *func_8008778C(u_long *ot, unsigned char *packet, int selection, i
             color.b += (200 - color.b) * pulse / 32;
         }
     }
-    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+    packet = ((BpRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, draw_y, textures.entries[0].w, textures.entries[0].h,
         3, &color, 128, 0);
 
@@ -22819,12 +23022,11 @@ unsigned char *func_8008778C(u_long *ot, unsigned char *packet, int selection, i
     row = 0;
     do {
         /* D_80057670 addresses the first 12-byte row after the three split times. */
-        packet = func_800888D4(ot, packet, x + 24, draw_y, row,
-                    (unsigned int *)((unsigned char *)&D_80057664[selection].words[3] + row * 12),
+        packet = VsDrawRecordLabel(ot, packet, x + 24, draw_y, row,
+                    (unsigned int *)((unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[3] + row * 12),
                     mode && row == ((BpRecordHighlight *)mode)->selected);
-        packet = (unsigned char *)func_80088CF4(ot, (SPRT *)packet, x + 52, draw_y,
-                    *(unsigned int *)((unsigned char *)D_80057670 + row * 12 +
-                                      selection * sizeof(CardGameRecord)),
+        packet = (unsigned char *)VsDrawHighlightedTime(ot, (SPRT *)packet, x + 52, draw_y,
+                    gGameState.records[selection].time[row].value,
                     mode && row == ((BpRecordHighlight *)mode)->selected);
         color = colors.entries[0];
         if (mode && row == ((BpRecordHighlight *)mode)->selected) {
@@ -22832,7 +23034,7 @@ unsigned char *func_8008778C(u_long *ot, unsigned char *packet, int selection, i
             color.g += (255 - color.g) * fade / 255;
             color.b += (255 - color.b) * fade / 255;
         }
-        packet = ((BpRecordDrawPanel)func_8001DFCC)(
+        packet = ((BpRecordDrawPanel)DrawBeveledPanel)(
             ot, packet, x + 24, draw_y, 272, 16, 3, &color, 128, 0);
         if (remaining == 0) {
             return packet;
@@ -22854,10 +23056,10 @@ unsigned char *func_8008778C(u_long *ot, unsigned char *packet, int selection, i
         draw_y += 4;
         remaining -= 4;
     }
-    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((BpRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[1], 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
-    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = ((BpRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, draw_y, textures.entries[1].w, textures.entries[1].h,
         3, &colors.entries[1], 128, 0);
 
@@ -22870,17 +23072,17 @@ unsigned char *func_8008778C(u_long *ot, unsigned char *packet, int selection, i
     row = 0;
     do {
         /* The second character of the label is the split number. */
-        D_80097145 = row + '1';
-        packet = func_80088EE0(ot, packet, column_x, draw_y, label);
+        D_80097144[1] = row + '1';
+        packet = VsDrawMenuText(ot, packet, column_x, draw_y, label);
         column_x += 20;
-        packet = (unsigned char *)func_80088CF4(ot, (SPRT *)packet, column_x, draw_y,
-                    D_80057664[selection].words[row],
+        packet = (unsigned char *)VsDrawHighlightedTime(ot, (SPRT *)packet, column_x, draw_y,
+                    ((struct CardGameRecord *)gGameState.records)[selection].words[row],
                     mode && ((BpRecordHighlight *)mode)->flags[row] != 0);
         column_x += 74;
         row++;
     } while (row < 3);
 
-    return ((BpRecordDrawPanel)func_8001DFCC)(
+    return ((BpRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, draw_y, 272, 16, 3, &colors.entries[1], 128, 0);
 }
 
@@ -22898,13 +23100,13 @@ unsigned char *func_80087DE8(u_long *ot, unsigned char *packet, int selection, i
     int remaining;
     int current_y;
 
-    extra = ((unsigned char *)D_80057664[selection].words)[0x9e] != 0;
-    pulse = 32 - (D_80047DC0 & 31);
+    extra = gGameState.records[selection].extra_name[0] != 0;
+    pulse = 32 - (gMenuPulsePhase & 31);
     remaining = ((extra + 4) * 22 + 4) * scale / 256;
     current_y = y + 60;
-    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((BpRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, current_y, &textures.entries[0], 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
     color = colors.entries[0];
     if (mode) {
         BpScoreHighlight *highlight = (BpScoreHighlight *)mode;
@@ -22914,7 +23116,7 @@ unsigned char *func_80087DE8(u_long *ot, unsigned char *packet, int selection, i
             color.b += (200 - color.b) * pulse / 32;
         }
     }
-    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+    packet = ((BpRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, current_y, textures.entries[0].w, textures.entries[0].h,
         3, &color, 128, 0);
 
@@ -22922,12 +23124,11 @@ unsigned char *func_80087DE8(u_long *ot, unsigned char *packet, int selection, i
     row = 0;
     do {
         /* D_80057694 points at the first 12-byte score row. */
-        packet = func_800888D4(ot, packet, x + 24, current_y, row,
-                    (unsigned int *)((unsigned char *)&D_80057664[selection].words[12] + row * 12),
+        packet = VsDrawRecordLabel(ot, packet, x + 24, current_y, row,
+                    (unsigned int *)((unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[12] + row * 12),
                     mode && row == ((BpScoreHighlight *)mode)->row);
-        packet = (unsigned char *)func_80088F68(ot, (SPRT *)packet, x + 60, current_y,
-                    *(unsigned int *)((unsigned char *)D_80057694 + row * 12 +
-                                      selection * sizeof(CardGameRecord)),
+        packet = (unsigned char *)VsDrawHighlightedNumber(ot, (SPRT *)packet, x + 60, current_y,
+                    gGameState.records[selection].score[row].value,
                     mode && row == ((BpScoreHighlight *)mode)->row, 2);
         color = colors.entries[0];
         if (mode && row == ((BpScoreHighlight *)mode)->row) {
@@ -22935,7 +23136,7 @@ unsigned char *func_80087DE8(u_long *ot, unsigned char *packet, int selection, i
             color.g += ((255 - color.g) * fade) / 255;
             color.b += ((255 - color.b) * fade) / 255;
         }
-        packet = ((BpRecordDrawPanel)func_8001DFCC)(
+        packet = ((BpRecordDrawPanel)DrawBeveledPanel)(
             ot, packet, x + 24, current_y, 272, 16, 3, &color, 128, 0);
         if (remaining == 0) {
             return packet;
@@ -22956,13 +23157,13 @@ unsigned char *func_80087DE8(u_long *ot, unsigned char *packet, int selection, i
         current_y += 4;
         remaining -= 4;
     }
-    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((BpRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, current_y, &textures.entries[1], 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
-    packet = (unsigned char *)func_80088F68(ot, (SPRT *)packet, x + 120, current_y,
-                D_80057664[selection].words[30],
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+    packet = (unsigned char *)VsDrawHighlightedNumber(ot, (SPRT *)packet, x + 120, current_y,
+                gGameState.records[selection].value,
                 mode && ((BpScoreHighlight *)mode)->total != 0, 2);
-    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+    packet = ((BpRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, current_y, textures.entries[1].w + 56, textures.entries[1].h,
         3, &colors.entries[1], 128, 0);
     for (row = 0; row < extra + 1; row++) {
@@ -22973,9 +23174,9 @@ unsigned char *func_80087DE8(u_long *ot, unsigned char *packet, int selection, i
             current_y += 22;
             remaining -= 22;
         }
-        packet = func_80088EE0(ot, packet, x + 24, current_y,
-                    (unsigned char *)&D_80057664[selection].words[31] + row * 34);
-        packet = ((BpRecordDrawPanel)func_8001DFCC)(
+        packet = VsDrawMenuText(ot, packet, x + 24, current_y,
+                    (unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[31] + row * 34);
+        packet = ((BpRecordDrawPanel)DrawBeveledPanel)(
             ot, packet, x + 24, current_y, 272, 16, 3, &colors.entries[1], 128, 0);
     }
     return packet;
@@ -22994,31 +23195,30 @@ unsigned char *func_80088474(u_long *ot, unsigned char *packet, int selection, i
     int pulse;
     int row;
 
-    pulse = 32 - (D_80047DC0 & 31);
+    pulse = 32 - (gMenuPulsePhase & 31);
     remaining = 44 * scale / 256;
     row_y = y + 60;
-    packet = (unsigned char *)((BpRecordDrawSprite)func_80012950)(
+    packet = (unsigned char *)((BpRecordDrawSprite)AppendShadedSprite)(
         ot, (SPRT *)packet, x + 24, row_y, &texture, 128);
-    packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, texture.tpage);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, texture.tpage);
     color = base;
     if (mode && ((BpRecordSelection *)mode)->row >= 0) {
         color.r += (200 - color.r) * pulse / 32;
         color.g += (200 - color.g) * pulse / 32;
         color.b += (200 - color.b) * pulse / 32;
     }
-    packet = ((BpRecordDrawPanel)func_8001DFCC)(
+    packet = ((BpRecordDrawPanel)DrawBeveledPanel)(
         ot, packet, x + 24, row_y, texture.w, texture.h, 3, &color, 128, 0);
 
     row_y += 22;
     row = 0;
     do {
         /* D_800576B8 points at the first 12-byte row at record offset 0x54. */
-        packet = func_800888D4(ot, packet, x + 24, row_y, row,
-                    (unsigned int *)((unsigned char *)&D_80057664[selection].words[21] + row * 12),
+        packet = VsDrawRecordLabel(ot, packet, x + 24, row_y, row,
+                    (unsigned int *)((unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[21] + row * 12),
                     mode && row == ((BpRecordSelection *)mode)->row);
-        packet = (unsigned char *)func_80088F68(ot, (SPRT *)packet, x + 60, row_y,
-                    *(unsigned int *)((unsigned char *)D_800576B8 + row * 12 +
-                                      selection * sizeof(CardGameRecord)),
+        packet = (unsigned char *)VsDrawHighlightedNumber(ot, (SPRT *)packet, x + 60, row_y,
+                    gGameState.records[selection].trick[row].value,
                     mode && row == ((BpRecordSelection *)mode)->row, 1);
         color = base;
         if (mode && row == ((BpRecordSelection *)mode)->row) {
@@ -23026,7 +23226,7 @@ unsigned char *func_80088474(u_long *ot, unsigned char *packet, int selection, i
             color.g += (255 - color.g) * shade / 255;
             color.b += (255 - color.b) * shade / 255;
         }
-        packet = ((BpRecordDrawPanel)func_8001DFCC)(
+        packet = ((BpRecordDrawPanel)DrawBeveledPanel)(
             ot, packet, x + 24, row_y, 272, 16, 3, &color, 128, 0);
         if (remaining == 0) {
             return packet;
@@ -23066,23 +23266,23 @@ int func_800893A4(int event, int first, int second, int time,
     ((unsigned char *)&D_800A3258)[1] =
     ((unsigned char *)&D_800A3258)[2] =
     ((unsigned char *)&D_800A3258)[3] = 0x20;
-    record = (BpGameRecord *)&D_80057664[event];
+    record = (BpGameRecord *)&((struct CardGameRecord *)gGameState.records)[event];
     model = 0;
     results.values[0] = time;
     results.values[1] = total;
     results.values[2] = score;
-    if (*(short *)&D_800570EE == 0 && D_800570F0 == 0) {
+    if (*(short *)&(*(volatile unsigned short *)&gGameState.options[5]) == 0 && gGameState.options[6] == 0) {
         results.tables[0] = record->tables[0];
         results.tables[1] = record->tables[1];
         results.tables[2] = record->tables[2];
         results.descriptions[0] = text_a;
         results.descriptions[1] = text_b;
-        results.before[0] = func_80089B40(D_800570F4.values[10]);
-        results.before[1] = func_80089B40(D_800570F4.values[11]);
-        results.before[2] = func_80089B40(D_800570F4.values[12]);
-        results.ranks[0] = func_8001DA98(&results.tables[0]->value, time);
-        results.ranks[1] = func_8001DAD4(&results.tables[1]->value, total);
-        results.ranks[2] = func_8001DAD4(&results.tables[2]->value, score);
+        results.before[0] = VsCountSetBits(gGameState.settings.values[10]);
+        results.before[1] = VsCountSetBits(gGameState.settings.values[11]);
+        results.before[2] = VsCountSetBits(gGameState.settings.values[12]);
+        results.ranks[0] = FindAscendingRank(&results.tables[0]->value, time);
+        results.ranks[1] = FindDescendingRank(&results.tables[1]->value, total);
+        results.ranks[2] = FindDescendingRank(&results.tables[2]->value, score);
         if (results.ranks[0] < 0) {
             if (results.ranks[1] < 0) {
                 category = -1;
@@ -23090,22 +23290,22 @@ int func_800893A4(int event, int first, int second, int time,
             } else category = 1;
         } else category = 0;
         if (results.ranks[0] == 0)
-            D_800570F4.values[10] |= 1 << event;
+            gGameState.settings.values[10] |= 1 << event;
         if (results.ranks[1] == 0)
-            D_800570F4.values[11] |= 1 << event;
+            gGameState.settings.values[11] |= 1 << event;
         if (results.ranks[2] == 0)
-            D_800570F4.values[12] |= 1 << event;
+            gGameState.settings.values[12] |= 1 << event;
         for (i = 0; i < 3; i++) {
             if ((unsigned int)splits[i] < record->splits[i]) {
                 record->splits[i] = splits[i];
                 results.improved[i] = 1;
-                D_80047D14 = 1;
+                gSavePending = 1;
             } else {
                 results.improved[i] = 0;
             }
         }
         if (record->best < best) {
-            D_80047D14 = 1;
+            gSavePending = 1;
             record->best = best;
             for (i = 0; i < 2; i++) {
                 copying = 1;
@@ -23131,7 +23331,7 @@ int func_800893A4(int event, int first, int second, int time,
         results.improved[3] = 0;
     }
     if (category >= 0) {
-        D_80047D14 = 1;
+        gSavePending = 1;
         for (i = 0; i < 3; i++) {
             if (results.ranks[i] >= 0) {
                 for (j = 2; j > results.ranks[i]; j--) {
@@ -23143,52 +23343,52 @@ int func_800893A4(int event, int first, int second, int time,
                 results.tables[i][results.ranks[i]].option = second;
             }
         }
-        func_8001E968(D_8009724C, &entry_data, 0);
-        func_8001E968(D_80097260, &model, 0);
-        func_80017074(18, 2);
-        func_80015E18(0x20000, 23);
+        AllocateAndReadDiscFile(D_8009724C, &entry_data, 0);
+        AllocateAndReadDiscFile(D_80097260, &model, 0);
+        PlayCdAudioTrack(18, 2);
+        PlaySampleOnVoices(0x20000, 23);
         func_80089B78(entry_data, &results.tables[category][results.ranks[category]].name,
                       category, event, results.values);
         D_800A3258 = results.tables[category][results.ranks[category]].name;
-        func_8001F378(entry_data);
+        FreeHeapBlock(entry_data);
         for (i = category + 1; i < 3; i++) {
             if (results.ranks[i] >= 0) {
                 results.tables[i][results.ranks[i]].name = results.tables[category][results.ranks[category]].name;
             }
         }
-        func_80086DE0(1, event, category, (int)results.values);
-        results.after[0] = func_80089B40(D_800570F4.values[10]);
-        results.after[1] = func_80089B40(D_800570F4.values[11]);
-        results.after[2] = func_80089B40(D_800570F4.values[12]);
-        if ((D_800570F4.values[7] & 1) == 0 && results.before[1] == 4 && results.after[1] == 5) {
-            D_800570F4.values[7] |= 1;
-            unlock_value = func_8008D74C(0, (int)model);
+        VsRunEventMenu(1, event, category, (int)results.values);
+        results.after[0] = VsCountSetBits(gGameState.settings.values[10]);
+        results.after[1] = VsCountSetBits(gGameState.settings.values[11]);
+        results.after[2] = VsCountSetBits(gGameState.settings.values[12]);
+        if ((gGameState.settings.values[7] & 1) == 0 && results.before[1] == 4 && results.after[1] == 5) {
+            gGameState.settings.values[7] |= 1;
+            unlock_value = VsRunModelPreview(0, (int)model);
             unlock = 0;
-            D_80047D14 = 1;
+            gSavePending = 1;
         }
-        if ((D_800570F4.values[7] & 2) == 0 && results.before[2] == 4 && results.after[2] == 5) {
-            D_800570F4.values[7] |= 2;
-            unlock_value = func_8008D74C(1, (int)model);
+        if ((gGameState.settings.values[7] & 2) == 0 && results.before[2] == 4 && results.after[2] == 5) {
+            gGameState.settings.values[7] |= 2;
+            unlock_value = VsRunModelPreview(1, (int)model);
             unlock = 1;
-            D_80047D14 = 1;
+            gSavePending = 1;
         }
-        if ((D_800570F4.values[7] & 4) == 0 && results.before[0] == 4 && results.after[0] == 5) {
-            D_800570F4.values[7] |= 4;
-            unlock_value = func_8008D74C(2, (int)model);
+        if ((gGameState.settings.values[7] & 4) == 0 && results.before[0] == 4 && results.after[0] == 5) {
+            gGameState.settings.values[7] |= 4;
+            unlock_value = VsRunModelPreview(2, (int)model);
             unlock = 2;
-            D_80047D14 = 1;
+            gSavePending = 1;
         }
-        if ((D_800570F4.values[6] & 64) == 0 && results.after[0] == 10 && results.after[1] == 10 && results.after[2] == 10) {
-            D_800570F4.values[6] |= 64;
-            D_80047D14 = 1;
+        if ((gGameState.settings.values[6] & 64) == 0 && results.after[0] == 10 && results.after[1] == 10 && results.after[2] == 10) {
+            gGameState.settings.values[6] |= 64;
+            gSavePending = 1;
         }
     } else {
-        func_80017074(18, 2);
-        func_80086DE0(0, event, 0, (int)results.values);
+        PlayCdAudioTrack(18, 2);
+        VsRunEventMenu(0, event, 0, (int)results.values);
     }
     result = func_8008A7B8(unlock, model, unlock_value, event, results.values);
-    if (model) func_8001F378(model);
-    func_8001728C();
+    if (model) FreeHeapBlock(model);
+    StopCdAudio();
     return result;
 }
 
@@ -23223,13 +23423,13 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
     texture = D_80097274;
     text_texture = D_80097280;
     text_color = D_80097288;
-    func_80012868(buffers, 0x2000);
+    InitializeRenderBuffers(buffers, 0x2000);
     /* Group the two ordering-table stores with the initial name setup. */
     do {
         *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
         *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
         count = 0;
-        saved_name = (unsigned char *)D_800570F4.values;
+        saved_name = (unsigned char *)gGameState.settings.values;
     } while (0);
     /* The saved name occupies the first four bytes of the settings. */
     if (saved_name[0]) {
@@ -23247,25 +23447,25 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
     finish = -1;
     flash = 0;
     buttons = -1;
-    index = D_8004534C;
+    index = gDisplayBuffer;
 
     do {
         unsigned int previous = buttons;
-        buttons = func_8001B320(0, 0);
+        buttons = ReadController(0, 0);
         pressed = buttons ^ (previous & buttons);
         if (!(buttons & 0xa000)) {
             repeat = 0;
         }
         if (finish < 0) {
             if (((buttons & 0x2000) && repeat < 2) || (pressed & 0x2000)) {
-                func_80015B70(19, 128);
+                PlaySample(19, 128);
                 scroll = 16;
                 previous_letter = selected;
                 selected = (selected + 1) % 48;
                 repeat = repeat ? 12 : 24;
             }
             if (((buttons & 0x8000) && repeat < 2) || (pressed & 0x8000)) {
-                func_80015B70(19, 128);
+                PlaySample(19, 128);
                 scroll = -16;
                 previous_letter = selected;
                 selected = (selected + 47) % 48;
@@ -23282,10 +23482,10 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
                     }
                 }
                 if (selected == 47) {
-                    func_80015B70(22, 128);
+                    PlaySample(22, 128);
                     flash = 32;
                 } else {
-                    func_80015B70(20, 128);
+                    PlaySample(20, 128);
                 }
                 count++;
             }
@@ -23293,7 +23493,7 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
             finish = 1;
         }
         if ((pressed & 0x30) && count > 0 && finish < 0 && count < 4) {
-            func_80015B70(21, 128);
+            PlaySample(21, 128);
             count--;
             animation[count] = -1;
             finish = -1;
@@ -23303,13 +23503,13 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
         buffer = &buffers[index];
         *(void **)buffer->unknown_78 = buffer->allocation;
         ClearOTag(*(u_long **)buffer->unknown_70, 3);
-        *(void **)buffer->unknown_78 = func_80012950(*(u_long **)buffer->unknown_70 + 1,
+        *(void **)buffer->unknown_78 = AppendShadedSprite(*(u_long **)buffer->unknown_70 + 1,
             *(SPRT **)buffer->unknown_78, 16, 16, &texture, 128);
-        *(void **)buffer->unknown_78 = func_80012B6C(*(u_long **)buffer->unknown_70 + 1,
+        *(void **)buffer->unknown_78 = AppendTexturePage(*(u_long **)buffer->unknown_70 + 1,
             *(DR_TPAGE **)buffer->unknown_78, texture.tpage);
-        *(void **)buffer->unknown_78 = func_80012C30(*(u_long **)buffer->unknown_70 + 1,
+        *(void **)buffer->unknown_78 = DrawString(*(u_long **)buffer->unknown_70 + 1,
             *(unsigned char **)buffer->unknown_78, &text_texture, 0x733e,
-            128, 24, D_80047DC4[course], &text_color, 0);
+            128, 24, (*(unsigned char * (*)[1])&gEventMenuLabels)[course], &text_color, 0);
 
         /* results points to BpRecordResults.values, followed by the three ranks. */
         switch (category) {
@@ -23327,8 +23527,8 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
             break;
         }
         if (finish < 0) {
-            i = __builtin_abs((D_80047DC0 + 16) % 32 - 16);
-            switch ((unsigned short)((D_80047DC0 >> 5) % 3)) {
+            i = __builtin_abs((gMenuPulsePhase + 16) % 32 - 16);
+            switch ((unsigned short)((gMenuPulsePhase >> 5) % 3)) {
             case 0:
                 color.r = i * 12;
                 color.g = i * 4;
@@ -23345,7 +23545,7 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
                 color.b = i * 12;
                 break;
             }
-            *(void **)buffer->unknown_78 = func_8001DD60(*(u_long **)buffer->unknown_70 + 2,
+            *(void **)buffer->unknown_78 = AppendGridTile(*(u_long **)buffer->unknown_70 + 2,
                 *(TILE_16 **)buffer->unknown_78, ((int *)results)[category + 3], count, &color);
         }
 
@@ -23358,7 +23558,7 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
             old_tint = color.b;
             color.r = i * 6;
             color.g = color.b = old_tint;
-            *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+            *(void **)buffer->unknown_78 = DrawTriangleImage(*(u_long **)buffer->unknown_70 + 2,
                 *(unsigned char **)buffer->unknown_78, (TriangleImage *)data, 160, 120, previous_letter, 4096, &color);
             if (scroll > 0) {
                 unsigned char tint;
@@ -23383,7 +23583,7 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
             color.r = color.g = color.b = 96;
         }
         if (finish < 0) {
-            *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+            *(void **)buffer->unknown_78 = DrawTriangleImage(*(u_long **)buffer->unknown_70 + 2,
                 *(unsigned char **)buffer->unknown_78, (TriangleImage *)data, i + 160, 120, selected, 4096, &color);
         }
 
@@ -23401,23 +23601,23 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
                     x = (i * 16 - 32) * (16 - animation[i]) / 16 + 160;
                     y = ((((int *)results)[category + 3] + 1) * 22 - 52) * (16 - animation[i]) / 16 + 120;
                     scale = animation[i] * 224 + 512;
-                    *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+                    *(void **)buffer->unknown_78 = DrawTriangleImage(*(u_long **)buffer->unknown_70 + 2,
                         *(unsigned char **)buffer->unknown_78, (TriangleImage *)data,
                         x, y, letters[i], scale, &color);
                     if (--animation[i] == -1) {
                         if (letters[i] < 47) {
-                            ((unsigned char *)name)[i] = D_80047D6C[letters[i]];
+                            ((unsigned char *)name)[i] = gNameAlphabet[letters[i]];
                         }
                         flash = 16;
                         if (i == 3) {
                             flash = 32;
-                            func_80015B70(22, 128);
+                            PlaySample(22, 128);
                         }
                     }
                 } else {
                     color.r = color.g = color.b = animation[i] * 6;
                     scale = (16 - animation[i]) * 320 + 4096;
-                    *(void **)buffer->unknown_78 = func_8001DB10(*(u_long **)buffer->unknown_70 + 2,
+                    *(void **)buffer->unknown_78 = DrawTriangleImage(*(u_long **)buffer->unknown_70 + 2,
                         *(unsigned char **)buffer->unknown_78, (TriangleImage *)data, 160, 120, letters[i],
                         scale, &color);
                     --animation[i];
@@ -23431,16 +23631,16 @@ int func_80089B78(SelectionRecord *data, unsigned int *name, int category,
         PutDrawEnv(&buffer->draw);
         DrawOTag(*(u_long **)buffer->unknown_70);
         index = (index + 1) % 2;
-        D_80047DC0++;
+        gMenuPulsePhase++;
         if (finish > 0) finish--;
         if (flash > 0) flash--;
         if (repeat > 0) repeat--;
     } while (finish != 0);
 
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = index;
+    FreeHeapBlock(buffers[0].allocation);
+    FreeHeapBlock(buffers[1].allocation);
+    gDisplayBuffer = index;
     return 0;
 }
 
@@ -23471,21 +23671,21 @@ int func_8008A7B8(int kind, SelectionRecord *model, unsigned int frame, int cour
     texture = D_80097274;
     color = D_80097288;
     choices = D_8009728C;
-    func_80012868(buffers, 0x2000);
+    InitializeRenderBuffers(buffers, 0x2000);
     *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
     *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
-    func_80015B70(15, 200);
+    PlaySample(15, 200);
     state = 0;
     delay = 28;
     selection = 0;
-    index = D_8004534C;
+    index = gDisplayBuffer;
     buttons = -1;
-    alternate = D_800570F0 == 0;
+    alternate = gGameState.options[6] == 0;
     do {
         next_state = state;
         next_delay = -1;
         previous = buttons;
-        buttons = func_8001B320(0, 0);
+        buttons = ReadController(0, 0);
         pressed = buttons ^ (previous & buttons);
         switch (state) {
         case 0:
@@ -23509,20 +23709,20 @@ int func_8008A7B8(int kind, SelectionRecord *model, unsigned int frame, int cour
             y = 0;
             x = 0;
             if (pressed & 0x40) {
-                func_80015B70(18, 128);
+                PlaySample(18, 128);
                 if (choices.entries[selection][alternate] == state) {
                     selection = 0;
                     func_80060844((const unsigned char *)&D_800A3258);
                     alternate = 0;
-                    D_800570E8 = 1;
+                    gGameState.options[2] = 1;
                 } else {
                     next_state = -1;
                 }
             } else if ((pressed & 0x1000) && selection > 0) {
-                func_80015B70(17, 128);
+                PlaySample(17, 128);
                 selection--;
             } else if ((pressed & 0x4000) && selection < alternate + 2) {
-                func_80015B70(17, 128);
+                PlaySample(17, 128);
                 selection++;
             }
             break;
@@ -23549,13 +23749,13 @@ int func_8008A7B8(int kind, SelectionRecord *model, unsigned int frame, int cour
                 ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address;
                 ((PrimitiveTag *)*(u_long **)buffer->unknown_70)->address = (u_long)packet;
             } else {
-                *(SPRT **)buffer->unknown_78 = func_80012950(*(u_long **)buffer->unknown_70,
+                *(SPRT **)buffer->unknown_78 = AppendShadedSprite(*(u_long **)buffer->unknown_70,
                     *(SPRT **)buffer->unknown_78, 16, 16, &texture, 128);
-                *(DR_TPAGE **)buffer->unknown_78 = func_80012B6C(*(u_long **)buffer->unknown_70,
+                *(DR_TPAGE **)buffer->unknown_78 = AppendTexturePage(*(u_long **)buffer->unknown_70,
                     *(DR_TPAGE **)buffer->unknown_78, texture.tpage);
-                *(unsigned char **)buffer->unknown_78 = func_80012C30(*(u_long **)buffer->unknown_70,
+                *(unsigned char **)buffer->unknown_78 = DrawString(*(u_long **)buffer->unknown_70,
                     *(unsigned char **)buffer->unknown_78, &font, 0x733e, 128, 24,
-                    D_80047DC4[course], &color, 0);
+                    (*(unsigned char * (*)[1])&gEventMenuLabels)[course], &color, 0);
                 *(unsigned char **)buffer->unknown_78 = func_8008778C(*(u_long **)buffer->unknown_70,
                     *(unsigned char **)buffer->unknown_78, course, 0, 0, 0, (int)results, 0);
                 *(unsigned char **)buffer->unknown_78 = func_80087DE8(*(u_long **)buffer->unknown_70,
@@ -23564,10 +23764,10 @@ int func_8008A7B8(int kind, SelectionRecord *model, unsigned int frame, int cour
                     *(unsigned char **)buffer->unknown_78, course, 0, 96, 0, (int)results, 0);
             }
         }
-        *(PACKET **)buffer->unknown_78 = func_8001DE20(
+        *(PACKET **)buffer->unknown_78 = DrawSpriteGrid(
             (GsOT_TAG *)(*(u_long **)buffer->unknown_70 + 1),
             *(PACKET **)buffer->unknown_78, x, y, 0, 0);
-        *(SPRT **)buffer->unknown_78 = func_8008AE8C(*(u_long **)buffer->unknown_70 + 2,
+        *(SPRT **)buffer->unknown_78 = VsDrawResultValues(*(u_long **)buffer->unknown_70 + 2,
             *(SPRT **)buffer->unknown_78, x, y,
             state == 0 ? -1 : choices.entries[selection][alternate], (int *)results, alternate);
         DrawSync(0);
@@ -23580,12 +23780,12 @@ int func_8008A7B8(int kind, SelectionRecord *model, unsigned int frame, int cour
         state = next_state;
         if (next_delay >= 0) delay = next_delay;
         frame++;
-        D_80047DC0++;
+        gMenuPulsePhase++;
     } while (state >= 0);
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = index;
+    FreeHeapBlock(buffers[0].allocation);
+    FreeHeapBlock(buffers[1].allocation);
+    gDisplayBuffer = index;
     return choices.entries[selection][alternate];
 }
 
@@ -23596,7 +23796,7 @@ PACKET *func_8008B7A8(GsOT_TAG *tag, PACKET *packet, int x, int y,
                       int *value, int active, int phase)
 {
     /* This caller passes both coordinates as full words. */
-    BpRecordDrawSprite draw_sprite = (BpRecordDrawSprite)func_80012950;
+    BpRecordDrawSprite draw_sprite = (BpRecordDrawSprite)AppendShadedSprite;
     CVECTOR color;
     int scores[2][4];
     DisplayTextureSet4 main_textures;
@@ -23630,7 +23830,7 @@ PACKET *func_8008B7A8(GsOT_TAG *tag, PACKET *packet, int x, int y,
             (unsigned long *)tag, (SPRT *)packet,
             positions.entries[i][0] + x + offset_x,
             positions.entries[i][1] + offset_y, &labels.entries[i], 128);
-        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+        packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet,
             labels.entries[i].tpage);
     }
     for (i = 0; i < 2; i++) {
@@ -23639,7 +23839,7 @@ PACKET *func_8008B7A8(GsOT_TAG *tag, PACKET *packet, int x, int y,
             heading_positions.entries[i][0] + x + offset_x,
             heading_positions.entries[i][1] + offset_y,
             &headings.entries[active > 0 ? i + 2 : i], 128);
-        packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+        packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet,
             headings.entries[active > 0 ? i + 2 : i].tpage);
     }
 
@@ -23649,14 +23849,14 @@ PACKET *func_8008B7A8(GsOT_TAG *tag, PACKET *packet, int x, int y,
             packet = (PACKET *)draw_sprite(
                 (unsigned long *)tag, (SPRT *)packet, offset_x + 240,
                 y + row_y + offset_y, &main_textures.entries[i], 128);
-            packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+            packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet,
                 main_textures.entries[i].tpage);
             if (i == selection) {
                 int marker_x = main_textures.entries[i].w / 2 + 240;
                 int marker_y = row_y + main_textures.entries[i].h / 2 - 8;
                 int spacing = phase % 16 / 2 - 22;
 
-                packet = (PACKET *)func_800892B8((unsigned long *)tag, (SPRT_16 *)packet,
+                packet = (PACKET *)VsDrawSpacedIcons((unsigned long *)tag, (SPRT_16 *)packet,
                     marker_x, marker_y, main_textures.entries[i].w - spacing);
             }
             row_y += 16 + main_textures.entries[i].h;
@@ -23666,24 +23866,24 @@ PACKET *func_8008B7A8(GsOT_TAG *tag, PACKET *packet, int x, int y,
             packet = (PACKET *)draw_sprite(
                 (unsigned long *)tag, (SPRT *)packet, offset_x + 240,
                 y + row_y + offset_y, &sub_textures.entries[i], 128);
-            packet = (PACKET *)func_80012B6C((unsigned long *)tag, (DR_TPAGE *)packet,
+            packet = (PACKET *)AppendTexturePage((unsigned long *)tag, (DR_TPAGE *)packet,
                 sub_textures.entries[i].tpage);
             if (i == selection) {
                 int marker_x = sub_textures.entries[i].w / 2 + 240;
                 int marker_y = row_y + sub_textures.entries[i].h / 2 - 8;
                 int spacing = phase % 16 / 2 - 22;
 
-                packet = (PACKET *)func_800892B8((unsigned long *)tag, (SPRT_16 *)packet,
+                packet = (PACKET *)VsDrawSpacedIcons((unsigned long *)tag, (SPRT_16 *)packet,
                     marker_x, marker_y, sub_textures.entries[i].w - spacing);
             }
             row_y += 16 + sub_textures.entries[i].h;
         }
     }
 
-    source = D_80058004;
+    source = gSessionCategoryCounters;
     if (active == 0) {
         /* One four-byte counter separates D_80057FE0 from D_80058004. */
-        source = (int (*)[4])((unsigned long)source - sizeof(D_80057FE0) - sizeof(int));
+        source = (int (*)[4])((unsigned long)source - sizeof(gCategoryCounters) - sizeof(int));
     }
     for (i = 0; i < 2; i++) {
         scores[i][0] = source[i][0];
@@ -23837,7 +24037,7 @@ int func_8008C954(int mode)
     offsets[0] = -32;
     offsets[1] = 0;
     offset = *(mode ? &offsets[1] : &offsets[0]);
-    func_80012868(buffers, 0x8000);
+    InitializeRenderBuffers(buffers, 0x8000);
     *(unsigned long **)buffers[0].unknown_70 = tables[0];
     *(unsigned long **)buffers[1].unknown_70 = tables[1];
 
@@ -23862,12 +24062,12 @@ int func_8008C954(int mode)
 
     frame = 0;
     input = -1;
-    current_buffer = (D_8005AB3C + 1) % 2;
+    current_buffer = (gMenuBuffer + 1) % 2;
     while (result < 0) {
         next_state = state;
         previous_input = input;
-        input = func_800756F4();
-        input |= func_800757A8(input);
+        input = VsReadBothControllers();
+        input |= VsGetSecondPlayerButtons(input);
         pressed = input ^ (previous_input & input);
         switch (state) {
         case 0: {
@@ -23875,17 +24075,17 @@ int func_8008C954(int mode)
             if (elapsed >= 0) {
                 shadow = 1;
                 if (elapsed == 0) {
-                    func_80015B70(0x17, 0x80);
+                    PlaySample(0x17, 0x80);
                     shake = 10;
                 }
                 if (elapsed < 0x1E) {
                     scale = 4096 - ((frame - 30) * (frame - 30) - 225) * 48;
                 }
                 if (frame > 0x2C) {
-                    func_80015B70(0x18, 0x80);
+                    PlaySample(0x18, 0x80);
                     next_state = 1;
                     shake = 0xE;
-                    func_80017074(0x12, 2);
+                    PlayCdAudioTrack(0x12, 2);
                 }
             } else {
                 scale = -1;
@@ -23897,13 +24097,13 @@ int func_8008C954(int mode)
         }
         case 1:
             if ((pressed & 0x40) != 0) {
-                func_80015B70(0x12, 0x80);
+                PlaySample(0x12, 0x80);
                 result = selection;
             } else if ((pressed & 0x1000) != 0 && selection > 0) {
-                func_80015B70(0x11, 0x80);
+                PlaySample(0x11, 0x80);
                 selection--;
             } else if ((pressed & 0x4000) != 0 && selection < 2) {
-                func_80015B70(0x11, 0x80);
+                PlaySample(0x11, 0x80);
                 selection++;
             }
             y = 0;
@@ -23974,7 +24174,7 @@ int func_8008C954(int mode)
         }
         if (scale > 0) {
             int draw_y;
-            *(POLY_FT4 **)current->unknown_78 = (void *)func_8007BA84(
+            *(POLY_FT4 **)current->unknown_78 = (void *)VsAppendScaledRotatedQuad(
                 (void *)(*(unsigned long **)current->unknown_70 + 2), (void *)*(POLY_FT4 **)current->unknown_78,
                 112, offset + (draw_y = logo_y + 120), (void *)&logos.entries[mode], scale, 0);
         }
@@ -24007,35 +24207,35 @@ int func_8008C954(int mode)
         }
         if (mode) {
             *(SPRT **)current->unknown_78 =
-                ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))func_80012950)(
+                ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))AppendShadedSprite)(
                 *(unsigned long **)current->unknown_70 + 2, *(SPRT **)current->unknown_78,
                 60, y + 48, &border, 128);
-            *(DR_TPAGE **)current->unknown_78 = func_80012B6C(
+            *(DR_TPAGE **)current->unknown_78 = AppendTexturePage(
                 *(unsigned long **)current->unknown_70 + 2, *(DR_TPAGE **)current->unknown_78,
                 border.tpage);
         }
         {
             SPRT *sprite = *(SPRT **)current->unknown_78;
             unsigned long *ot = *(unsigned long **)current->unknown_70 + 2;
-            int phase = D_80047DC0;
+            int phase = gMenuPulsePhase;
             BpMenuTextures panels;
             SpriteTexture *start = panels.entries;
             SpriteTexture *texture;
             int row_y;
 
-            panels = D_80097440;
+            panels = gVsTransitionTiles;
             row_y = 48;
             texture = start;
 
 draw_panel:
             {
                 sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                          func_80012950)(ot, sprite, 240, row_y + y, texture, 128);
-                sprite = (SPRT *)func_80012B6C(ot, (DR_TPAGE *)sprite, texture->tpage);
+                          AppendShadedSprite)(ot, sprite, 240, row_y + y, texture, 128);
+                sprite = (SPRT *)AppendTexturePage(ot, (DR_TPAGE *)sprite, texture->tpage);
                 if ((int)texture == highlight * 10 + (int)start) {
                     int pulse;
                     int y_offset;
-                    sprite = (SPRT *)func_800892B8(ot, (SPRT_16 *)sprite,
+                    sprite = (SPRT *)VsDrawSpacedIcons(ot, (SPRT_16 *)sprite,
                         (dx = texture->w / 2 + 240),
                         row_y + texture->h / 2 + (y_offset = y - 8),
                         texture->w - (pulse = (phase % 16) / 2 - 22));
@@ -24052,7 +24252,7 @@ draw_panel:
             }
             *(SPRT **)current->unknown_78 = sprite;
         }
-        *(PACKET **)current->unknown_78 = func_8001DE20(
+        *(PACKET **)current->unknown_78 = DrawSpriteGrid(
             (GsOT_TAG *)(*(unsigned long **)current->unknown_70 + 1),
             *(PACKET **)current->unknown_78, 0, 0, 0, y);
         DrawSync(0);
@@ -24061,16 +24261,16 @@ draw_panel:
         PutDrawEnv(&current->draw);
         DrawOTag(*(unsigned long **)current->unknown_70);
         current_buffer = (current_buffer + 1) % 2;
-        D_80047DC0++;
+        gMenuPulsePhase++;
         state = next_state;
         frame++;
         age++;
     }
     DrawSync(0);
-    func_8001F378(buffers[0].allocation);
-    func_8001F378(buffers[1].allocation);
-    D_8004534C = current_buffer;
-    func_8001728C();
+    FreeHeapBlock(buffers[0].allocation);
+    FreeHeapBlock(buffers[1].allocation);
+    gDisplayBuffer = current_buffer;
+    StopCdAudio();
     return result;
 }
 
@@ -24114,11 +24314,11 @@ DR_OFFSET *func_8008D970(u_long *ordering_table, void *cursor,
     colors[5].b = 0;
 
     rotation.vy = frame * 48;
-    sprite = (SPRT *)func_8008E680(ordering_table, cursor, (u_long *)value,
+    sprite = (SPRT *)VsDrawPreviewModel(ordering_table, cursor, (u_long *)value,
                                   &rotation, (short)mode);
-    sprite = func_8008DC30(ordering_table, sprite);
-    sprite = func_8008DD08(ordering_table, sprite, mode);
-    cursor = func_8008E02C(ordering_table, sprite);
+    sprite = VsAppendPreviewSprite(ordering_table, sprite);
+    sprite = VsAppendPreviewSelection(ordering_table, sprite, mode);
+    cursor = VsAppendPreviewIcons(ordering_table, sprite);
 
     for (index = 0; index < 3; index++) {
         width = (unsigned short)frame * 3 / 2;
@@ -24267,11 +24467,11 @@ PACKET *func_8008FB84(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
             "swc2 $19, 0(%2)"
             : : "r" (&z0), "r" (&z1), "r" (&z2) : "memory");
 
-        if (depth < D_800A3240)
+        if (depth < gVsClipNearLimit)
             continue;
 
         if (flag >= 0)
-            result = func_8008F9D8(&((BpGT3Scratch *)scratch)->screen[0],
+            result = VsTestTriangleBounds(&((BpGT3Scratch *)scratch)->screen[0],
                                     &((BpGT3Scratch *)scratch)->screen[1],
                                     &((BpGT3Scratch *)scratch)->screen[2]);
         if (flag >= 0 && result == -1) {
@@ -24289,7 +24489,7 @@ PACKET *func_8008FB84(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
 
             depth >>= shift;
             tag = &ot->org[depth];
-            if (D_8005AB58) {
+            if (gTriangleSubdivisionEnabled) {
                 /* Save the projections before reusing the workspace. */
                 p0 = ((BpGT3Scratch *)scratch)->screen[0];
                 p1 = ((BpGT3Scratch *)scratch)->screen[1];
@@ -24357,7 +24557,7 @@ PACKET *func_8008FB84(TMD_P_TNF3 *faces, SVECTOR *vertices, PACKET *packet,
 
         depth >>= shift;
         tag = &ot->org[depth];
-        if (D_8005AB58) {
+        if (gTriangleSubdivisionEnabled) {
             for (i = 1; i < n - 1; i++) {
                 BpSetupTNF3Division(&((BpGT3Scratch *)scratch)->division, face, &color, tag);
                 BP_TNF3_VERTEX(scratch, 0).v = clipped[i]->v;
@@ -24491,9 +24691,9 @@ PACKET *func_800906A8(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
             "swc2 $19, 0(%2)"
             : : "r" (&sz0), "r" (&sz1), "r" (&sz2) : "memory");
 
-        if (otz < D_800A3240) continue;
+        if (otz < gVsClipNearLimit) continue;
         if (flags >= 0) {
-            result = func_8008F9D8(&scratch->screen[0], &scratch->screen[1], &scratch->screen[2]);
+            result = VsTestTriangleBounds(&scratch->screen[0], &scratch->screen[1], &scratch->screen[2]);
         }
         if (flags >= 0) {
             if (result == -1) {
@@ -24511,14 +24711,14 @@ PACKET *func_800906A8(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
 
                 otz >>= shift;
                 bucket = ot->org + otz;
-                if (D_8005AB58) {
+                if (gTriangleSubdivisionEnabled) {
                     /* Division reuses the space holding the projected coordinates. */
                     sxy0 = scratch->screen[0];
                     sxy1 = scratch->screen[1];
                     sxy2 = scratch->screen[2];
-                    scratch->division.level = D_8005AB58;
-                    scratch->division.width = D_80058E10;
-                    scratch->division.height = D_80058E18;
+                    scratch->division.level = gTriangleSubdivisionEnabled;
+                    scratch->division.width = gScreenWidth;
+                    scratch->division.height = gScreenHeight;
                     scratch->division.clut = triangle->clut;
                     scratch->division.tpage = triangle->tpage;
                     scratch->division.color = color;
@@ -24595,11 +24795,11 @@ PACKET *func_800906A8(TMD_P_TNG3 *primitive, SVECTOR *vertices, PACKET *cursor,
 
         otz >>= shift;
         bucket = ot->org + otz;
-        if (D_8005AB58) {
+        if (gTriangleSubdivisionEnabled) {
             for (i = 1; i < n - 1; i++) {
-                scratch->division.level = D_8005AB58;
-                scratch->division.width = D_80058E10;
-                scratch->division.height = D_80058E18;
+                scratch->division.level = gTriangleSubdivisionEnabled;
+                scratch->division.width = gScreenWidth;
+                scratch->division.height = gScreenHeight;
                 scratch->division.clut = triangle->clut;
                 scratch->division.tpage = triangle->tpage;
                 scratch->division.color = color;
@@ -24705,9 +24905,9 @@ POLY_G3 *func_80091170(BpG3Primitive *primitive, SVECTOR *vertices, SVECTOR *nor
             "swc2 $17, 0(%0)\n\tswc2 $18, 0(%1)\n\tswc2 $19, 0(%2)"
             : : "r"(&z0), "r"(&z1), "r"(&z2) : "memory");
 
-        if (depth >= D_800A3240) {
+        if (depth >= gVsClipNearLimit) {
             if (flag >= 0) {
-                visible = func_8008F9D8(&scratch->screen[0], &scratch->screen[1],
+                visible = VsTestTriangleBounds(&scratch->screen[0], &scratch->screen[1],
                                         &scratch->screen[2]);
             }
             if (flag >= 0 && visible == -1) {
@@ -24880,9 +25080,9 @@ PACKET *func_800917FC(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *nor
         __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
         __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
 
-        if (depth >= D_800A3240) {
+        if (depth >= gVsClipNearLimit) {
             if (flag >= 0) {
-                visible = func_8008F9D8(&screen[0], &screen[1], &screen[2]);
+                visible = VsTestTriangleBounds(&screen[0], &screen[1], &screen[2]);
             }
             if (flag >= 0 && visible == -1) {
                 __asm__ volatile (
@@ -24892,10 +25092,10 @@ PACKET *func_800917FC(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *nor
                         "r"(*(long *)&screen[2]));
                 __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&area) : "memory");
                 if (area > 0) {
-                    if (D_8005AB58) {
-                        div->level = D_8005AB58;
-                        div->width = D_80058E10;
-                        div->height = D_80058E18;
+                    if (gTriangleSubdivisionEnabled) {
+                        div->level = gTriangleSubdivisionEnabled;
+                        div->width = gScreenWidth;
+                        div->height = gScreenHeight;
                         packet = GsTMDdivTG3L((TMD_P_TG3 *)primitive, (VERT *)vertices,
                                               (VERT *)normals, packet, 1, shift, ot,
                                               (DIVPOLYGON3 *)div);
@@ -24974,11 +25174,11 @@ PACKET *func_800917FC(BpGT3Primitive *primitive, SVECTOR *vertices, SVECTOR *nor
                         if (area > 0) {
                             depth >>= shift;
                             tag = &ot->org[depth];
-                            if (D_8005AB58) {
+                            if (gTriangleSubdivisionEnabled) {
                                 for (i = 1; i < points - 1; i++) {
-                                    div->level = D_8005AB58;
-                                    div->width = D_80058E10;
-                                    div->height = D_80058E18;
+                                    div->level = gTriangleSubdivisionEnabled;
+                                    div->width = gScreenWidth;
+                                    div->height = gScreenHeight;
                                     div->clut = primitive->clut;
                                     div->tpage = primitive->tpage;
                                     div->color = color;
@@ -25127,9 +25327,9 @@ PACKET *func_8009230C(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR 
         __asm__ volatile ("nop\n\tnop\n\tcop2 0x158002D");
         __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(&depth) : "memory");
 
-        if (depth >= D_800A3240) {
+        if (depth >= gVsClipNearLimit) {
             if (flag >= 0) {
-                result = func_8008F9D8(screen, &screen[1], third);
+                result = VsTestTriangleBounds(screen, &screen[1], third);
             }
             if (flag >= 0 && result == -1) {
                 __asm__ volatile (
@@ -25139,10 +25339,10 @@ PACKET *func_8009230C(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR 
                         "r"(*(long *)&screen[2]));
                 __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(&facing) : "memory");
                 if (facing > 0) {
-                    if (D_8005AB58) {
-                        div->level = D_8005AB58;
-                        div->width = D_80058E10;
-                        div->height = D_80058E18;
+                    if (gTriangleSubdivisionEnabled) {
+                        div->level = gTriangleSubdivisionEnabled;
+                        div->width = gScreenWidth;
+                        div->height = gScreenHeight;
                         packet = GsTMDdivTF3L((TMD_P_TF3 *)primitive, (VERT *)vertices,
                                               (VERT *)normals, packet, 1, shift, ot,
                                               (DIVPOLYGON3 *)div);
@@ -25205,11 +25405,11 @@ PACKET *func_8009230C(BpTexturedTriangle *primitive, SVECTOR *vertices, SVECTOR 
                             __asm__ volatile ("swc2 $22, 0(%0)" : : "r"(&color) : "memory");
                             depth >>= shift;
                             bucket = &ot->org[depth];
-                            if (D_8005AB58) {
+                            if (gTriangleSubdivisionEnabled) {
                                 for (i = 1; i < n - 1; i++) {
-                                    div->level = D_8005AB58;
-                                    div->width = D_80058E10;
-                                    div->height = D_80058E18;
+                                    div->level = gTriangleSubdivisionEnabled;
+                                    div->width = gScreenWidth;
+                                    div->height = gScreenHeight;
                                     div->clut = primitive->clut;
                                     div->tpage = primitive->tpage;
                                     div->color = color;

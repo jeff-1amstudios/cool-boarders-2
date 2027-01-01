@@ -4,28 +4,28 @@
 #include "main.h"
 #include "race_data.h"
 
-void func_8005AEB8(FileLoadState *state);
+void OmtReleaseLoadedFiles(FileLoadState *state);
 
 typedef struct OmtPlayerResources {
     unsigned char unknown_0000[0x490c];
     void *allocation_490c;
 } OmtPlayerResources;
 
-void func_8005B6F4(void);
+void OmtFreePlayerResources(void);
 
-void func_8005B7B8(void);
+void OmtBeginRenderFrame(void);
 
-unsigned int func_8005B850(unsigned int value, int mode);
+unsigned int OmtUpdateRunAccumulator(unsigned int value, int mode);
 
-void func_8005B8F0(int value);
+void OmtSetRunMode(int value);
 
-void func_8005B910(GsOT *ot, unsigned char intensity);
+void OmtDrawAdditiveFade(GsOT *ot, unsigned char intensity);
 
-void func_8005B9E8(GsOT *ot, unsigned char intensity);
+void OmtDrawSubtractiveFade(GsOT *ot, unsigned char intensity);
 
-void func_8005BAC0(int mode);
+void OmtConfigureViewports(int mode);
 
-void func_8005D1CC(int mode, int next_mode, int value);
+void OmtRenderGameplayFrame(int mode, int next_mode, int value);
 
 typedef struct OmtRenderView {
     unsigned char unknown_000[0x188];
@@ -37,21 +37,21 @@ typedef struct OmtRenderView {
     short forward_order;
 } OmtRenderView;
 
-void func_8005E374(GsOT *ot, int shift, int mode, int value);
+void OmtDrawCourseEffects(GsOT *ot, int shift, int mode, int value);
 
-void func_8005E4AC(GsOT *ot, OmtPlayerResources *player);
+void OmtDrawPlayerEffects(GsOT *ot, OmtPlayerResources *player);
 
-int func_8005E5EC(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
+int OmtTestViewPlane(VECTOR *origin, MATRIX *matrix, VECTOR *normal);
 
-void func_8005E718(OmtPlayerResources *player);
+void OmtUpdateObjectAttributes(OmtPlayerResources *player);
 
-void func_8005E758(OmtPlayerResources *player, int distance);
+void OmtUpdatePlayerSound(OmtPlayerResources *player, int distance);
 
-void func_8005E9C8(GsOT *ot, OmtPlayerResources *player, int mode, int next_mode);
+void OmtDrawPlayerHud(GsOT *ot, OmtPlayerResources *player, int mode, int next_mode);
 
-void func_8005F04C(int mode, unsigned int flags);
+void OmtInitializePlayerHud(int mode, unsigned int flags);
 
-int func_8005F118(int index, int value, int distance, int penalty);
+int OmtCalculateRunScore(int index, int value, int distance, int penalty);
 
 typedef struct OmtCameraState {
     short mode;
@@ -64,7 +64,7 @@ typedef struct OmtCameraState {
     short width;
 } OmtCameraState;
 
-void func_8005FB18(OmtPlayerResources *player, int mode);
+void OmtSetCameraState(OmtPlayerResources *player, int mode);
 
 #include "bp.h"
 
@@ -117,19 +117,19 @@ typedef union OmtPitchWork {
     short *cursor;
 } OmtPitchWork;
 
-int func_8005FFEC(OmtBoardPlayer *player, int remaining, int skip);
+int OmtUpdateMotionTransform(OmtBoardPlayer *player, int remaining, int skip);
 
-void func_80060618(BpMotionPlayer *player, int progress, int unchanged);
+void OmtUpdateTrackingPose(BpMotionPlayer *player, int progress, int unchanged);
 
-void func_80060BE8(BpMotionPlayer *player, int *position);
+void OmtSetPlayerRelativeTranslation(BpMotionPlayer *player, int *position);
 
-void func_80060C34(BpMotionPlayer *player, int *position);
+void OmtSetAlternatePlayerRelativeTranslation(BpMotionPlayer *player, int *position);
 
-void func_80060C80(BpMotionPlayer *player, int *position);
+void OmtSetPlayerRelativeView(BpMotionPlayer *player, int *position);
 
-void func_80060DA4(BpPosePlayer *player);
+void OmtResetPlayerPose(BpPosePlayer *player);
 
-void func_80061450(BpPlayer *player);
+void OmtApplySurfaceDisplacement(BpPlayer *player);
 
 typedef struct OmtSpeedTuning {
     unsigned char unknown_00[0xE];
@@ -153,36 +153,36 @@ typedef struct OmtVelocityPlayer {
     int drag;
 } OmtVelocityPlayer;
 
-void func_8006180C(OmtVelocityPlayer *player, int braking, int slow, int strong);
+void OmtLimitPlayerSpeed(OmtVelocityPlayer *player, int braking, int slow, int strong);
 
-int func_80061A7C(BpMotionPlayer *player, int limit, int divisor);
+int OmtAdjustVelocityHeading(BpMotionPlayer *player, int limit, int divisor);
 
-unsigned int func_80061C30(BpMotionPlayer *player);
+unsigned int OmtGetPlayerSlope(BpMotionPlayer *player);
 
-void func_80061D98(BpMotionPlayer *player, int alternate);
+void OmtApplyAcceleration(BpMotionPlayer *player, int alternate);
 
-void func_80061DFC(BpMotionPlayer *player, int direction);
+void OmtApplyDirectionalForce(BpMotionPlayer *player, int direction);
 
-void func_80061F90(BpMotionPlayer *player, int direction);
+void OmtApplyAlternateDirectionalForce(BpMotionPlayer *player, int direction);
 
-void func_80062548(short *settings, int kind, int mode, int fourth);
+void OmtInitializeCourseSession(short *settings, int kind, int mode, int fourth);
 
-int func_80062DFC(void);
+int OmtAllocateSceneObjects(void);
 
-void func_80062EAC(int mode);
+void OmtSelectRecordPath(int mode);
 
-void func_80062EF4(int course);
+void OmtConfigureCourseLighting(int course);
 
-void func_8006313C(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+void OmtInitializeOrderingTable(GsOT *ot, GsOT_TAG *tags, unsigned long length);
 
-void func_80063164(OmtPlayerResources *player);
+void OmtInitializePlayerCamera(OmtPlayerResources *player);
 
-void func_800634E8(BpStartPlayer *player, int course, int side);
+void OmtSetStartPosition(BpStartPlayer *player, int course, int side);
 
-void func_8006364C(BpRider *rider, int player, int character, int tuning, int option,
+void OmtConfigureRider(BpRider *rider, int player, int character, int tuning, int option,
                    void *first, void *second, void *third);
 
-void func_80063A58(BpPlayer *player, int reverse);
+void OmtResetPlayerState(BpPlayer *player, int reverse);
 
 typedef struct OmtSetupData {
     unsigned int word_00;
@@ -209,12 +209,12 @@ typedef struct OmtSetupWork {
     int active;
 } OmtSetupWork;
 
-void func_80064324(BpSetupState *first, void *second, int player, int special);
+void OmtSetupRiderAnimation(BpSetupState *first, void *second, int player, int special);
 
-GsCOORDINATE2 *func_8006459C(BpAnimationState *state, GsCOORDINATE2 *parent,
+GsCOORDINATE2 *OmtBuildAnimationHierarchy(BpAnimationState *state, GsCOORDINATE2 *parent,
                             int offset, int extent);
 
-void func_800646B0(int flip_first, int flip_second);
+void OmtFlipRiderTextures(int flip_first, int flip_second);
 
 typedef struct OmtSelectionSounds {
     short values[7];
@@ -224,31 +224,31 @@ typedef struct OmtSoundTable {
     short values[16];
 } OmtSoundTable;
 
-void func_80064888(void);
+void OmtLoadCourseSoundBanks(void);
 
-void func_80064998(int first_bank, int second_bank);
+void OmtLoadSoundBanks(int first_bank, int second_bank);
 
-void func_80064A04(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+void OmtStartAnimation(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
 
-void func_80064C3C(int mode);
+void OmtAnimationNoOp(int mode);
 
-int func_80064C44(BpRiderTuning *tuning, int mode);
+int OmtApplyRiderTuning(BpRiderTuning *tuning, int mode);
 
-void func_80068814(BpPlayerCoordinates *player);
+void OmtUpdatePlayerCoordinates(BpPlayerCoordinates *player);
 
-int func_800689AC(BpStartPlayer *player, int start, short x, short y, short z);
+int OmtPlacePlayerOnSurface(BpStartPlayer *player, int start, short x, short y, short z);
 
-int func_80068C20(int sample_index);
+int OmtQueueAvailableVoice(int sample_index);
 
-void func_80068C64(int sample_index, int mode);
+void OmtQueuePlayerVoice(int sample_index, int mode);
 
-int func_80068CE0(BpScorePlayer *player, BpScore *score);
+int OmtCalculateTrickScore(BpScorePlayer *player, BpScore *score);
 
-void func_80069080(BpScore *score);
+void OmtCombineTrickBonuses(BpScore *score);
 
-int func_80069110(BpScore *score);
+int OmtSumTrickBonuses(BpScore *score);
 
-int func_80069168(BpMovePlayer *player);
+int OmtDetectMoveInput(BpMovePlayer *player);
 
 typedef struct OmtInputMotion {
     unsigned char unknown_00[0x10];
@@ -272,20 +272,20 @@ typedef struct OmtInputResults {
     int second;
 } OmtInputResults;
 
-void func_800693D8(OmtInputPlayer *player, unsigned int side);
+void OmtUpdateInputOffsets(OmtInputPlayer *player, unsigned int side);
 
-int func_80069620(BpResetEntry *entry, int amount, unsigned int positive_input,
+int OmtAdjustInputOffset(BpResetEntry *entry, int amount, unsigned int positive_input,
                   unsigned int negative_input, unsigned int held);
 
-void func_80069754(BpMotionPlayer *player);
+void OmtResetMotionHistory(BpMotionPlayer *player);
 
-void func_80069788(int mode);
+void OmtInitializeHudPolygon(int mode);
 
-int func_800698CC(GsOT *ot, OmtPlayerResources *resource, int draw, int x, int y);
+int OmtDrawDistanceIndicator(GsOT *ot, OmtPlayerResources *resource, int draw, int x, int y);
 
-void func_80069A74(GsOT *ot, int different);
+void OmtDrawConditionalHudIcon(GsOT *ot, int different);
 
-int func_80069AF4(GsOT *ot, int move_left, int position, int x, int y);
+int OmtSlideHudIcon(GsOT *ot, int move_left, int position, int x, int y);
 
 typedef struct OmtSurfaceMotionPlayer {
     unsigned char unknown_000[0x80];
@@ -294,32 +294,32 @@ typedef struct OmtSurfaceMotionPlayer {
     BpSurfaceState alternate_surface;
 } OmtSurfaceMotionPlayer;
 
-void func_80069B5C(GsOT *ot, OmtPlayerResources *player, unsigned int shift);
+void OmtDrawSurfaceMarker(GsOT *ot, OmtPlayerResources *player, unsigned int shift);
 
-int func_8006A800(BpRunScore *score, char *text, int mode);
+int OmtFormatTrickName(BpRunScore *score, char *text, int mode);
 
-void func_8006AA00(GsOT *ot, void *data, int different);
+void OmtDrawAnimatedBanner(GsOT *ot, void *data, int different);
 
-void func_8006B218(int course, int direction);
+void OmtOrientCourseVectors(int course, int direction);
 
-int func_8006BD20(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
+int OmtFindCourseSegment(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
                   int list, int index);
 
-int func_8006DA5C(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
+int OmtCheckEntryCollision(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
 
-int func_8006E3CC(BpSurfacePlayer *player);
+int OmtRefreshPlayerSurface(BpSurfacePlayer *player);
 
-int func_8006E4B8(VECTOR *position, int start, BpSurfaceState *surface, int mode);
+int OmtFindConnectedSurface(VECTOR *position, int start, BpSurfaceState *surface, int mode);
 
-void func_8006E5AC(BpSurfaceState *surface, VECTOR *position);
+void OmtGetSurfacePosition(BpSurfaceState *surface, VECTOR *position);
 
-int func_8006EC14(BpSurfaceState *surface, int heading);
+int OmtCalculateSlopeAlongHeading(BpSurfaceState *surface, int heading);
 
-int func_8006EE34(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
+int OmtCheckSurfaceTransition(BpPlayer *player, BpSurfaceState *start, BpSurfaceState *end);
 
-int func_8006F080(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
+int OmtProjectOntoSegment(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection);
 
-int func_8006F2DC(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
+int OmtComputeProjectedHeading(VECTOR *start, VECTOR *end, VECTOR *position, VECTOR *projection, int speed);
 
 typedef struct OmtGeometryHeader {
     unsigned int unknown_00;
@@ -329,7 +329,7 @@ typedef struct OmtGeometryHeader {
     int offset_0c;
 } OmtGeometryHeader;
 
-void func_8006F598(unsigned char *scene, OmtGeometryHeader *geometry);
+void OmtBindCourseGeometry(unsigned char *scene, OmtGeometryHeader *geometry);
 
 typedef struct OmtCourseRecord {
     short value;
@@ -337,7 +337,7 @@ typedef struct OmtCourseRecord {
     short active;
 } OmtCourseRecord;
 
-void func_8006F5E4(void);
+void OmtResetCourseCollision(void);
 
 typedef struct OmtEdgePoint {
     int x;
@@ -363,9 +363,9 @@ typedef struct OmtEdgeState {
     unsigned int previous;
 } OmtEdgeState;
 
-unsigned short func_8006F730(BpPlayer *player, VECTOR *start, VECTOR *end, int height);
+unsigned short OmtCheckBarrierImpact(BpPlayer *player, VECTOR *start, VECTOR *end, int height);
 
-int func_80070EEC(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+int OmtIntersectShortEdges(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection);
 
 typedef struct OmtEdgeCollisionPlayer {
@@ -382,7 +382,7 @@ typedef struct OmtEdgeCollisionPlayer {
     signed char status;
 } OmtEdgeCollisionPlayer;
 
-void func_80071B54(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
+void OmtDeflectPlayerVelocity(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
 typedef struct OmtTransitionPlayer {
     unsigned char unknown_0000[0x28];
@@ -397,7 +397,7 @@ typedef struct OmtTransitionPlayer {
     void *allocation;
 } OmtTransitionPlayer;
 
-void func_80071CD0(OmtPlayerResources *player, OmtPlayerResources *second, int mode);
+void OmtRunPlayerSequence(OmtPlayerResources *player, OmtPlayerResources *second, int mode);
 
 typedef struct OmtFramePlayer {
     unsigned char unknown_0000[0x28];
@@ -424,13 +424,13 @@ typedef struct OmtFramePlayer {
     void *effects;
 } OmtFramePlayer;
 
-void func_80072BB0(void);
+void OmtResetTransitionCounter(void);
 
-void func_8007368C(int course);
+void OmtSelectCourseTables(int course);
 
-void func_800736D8(void);
+void OmtInitializeCourseTables(void);
 
-void func_800738EC(BpRunScore *run);
+void OmtResetRunScore(BpRunScore *run);
 
 typedef struct OmtImpactState {
     short mode;
@@ -470,7 +470,7 @@ typedef struct OmtImpactPlayer {
     OmtImpactSettings *settings;
 } OmtImpactPlayer;
 
-void func_800739F0(OmtImpactPlayer *player, int value, VECTOR *vector);
+void OmtUpdateImpactCamera(OmtImpactPlayer *player, int value, VECTOR *vector);
 
 typedef RaceRespawnStart OmtRespawnStart;
 
@@ -517,77 +517,77 @@ typedef struct OmtRespawnPlayer {
     unsigned char status;
 } OmtRespawnPlayer;
 
-void func_80073B30(OmtRespawnPlayer *player, unsigned int side);
+void OmtRespawnPlayerFunction(OmtRespawnPlayer *player, unsigned int side);
 
-void func_80074214(OmtRespawnPlayer *player, int side);
+void OmtUpdateRecoveryPose(OmtRespawnPlayer *player, int side);
 
-void func_800744A4(void);
+void OmtInitializeHudSprites(void);
 
-void func_800748D8(int index, int texture_x, int texture_y,
+void OmtConfigureHudSprite(int index, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int x, int y, int blend);
 
-int func_80074A0C(void);
+int OmtAllocateHudSprites(void);
 
-void func_80074A54(void);
+void OmtFreeHudSprites(void);
 
-void func_80074B14(GsOT_TAG *tag, int x, int y);
+void OmtDrawDistanceIcon(GsOT_TAG *tag, int x, int y);
 
-void func_80074BD0(GsOT *ot, int x, int y, int state);
+void OmtDrawSplitIcon(GsOT *ot, int x, int y, int state);
 
-void func_80074E68(GsOT *ot, int mode);
+void OmtDrawModeIcon(GsOT *ot, int mode);
 
-void func_80074FC0(GsOT *ot, int x, int y);
+void OmtDrawPositionedIcon(GsOT *ot, int x, int y);
 
-void func_80075018(GsOT *ot);
+void OmtDrawStatusIcon(GsOT *ot);
 
-void func_80075068(GsOT *ot);
+void OmtDrawFinalHudIcon(GsOT *ot);
 
-void func_800750B8(void);
+void OmtInitializeDigitSprites(void);
 
-void func_80075340(int index, int texture_x, int texture_y, int clut_x,
+void OmtConfigureDigitSprite(int index, int texture_x, int texture_y, int clut_x,
                    int clut_y, int width, int height,
                    int display_width, int display_height, int blend);
 
-void func_80075480(POLY_GT4 *polygon, int texture_x, int texture_y,
+void OmtConfigureTexturedQuad(POLY_GT4 *polygon, int texture_x, int texture_y,
                    int clut_x, int clut_y, int width, int height,
                    int display_width, int display_height);
 
 typedef RaceHudFont OmtHudFontInit;
 
-int func_800755BC(short texture_x, short texture_y, short clut_x, short clut_y,
+int OmtRegisterSpriteFont(short texture_x, short texture_y, short clut_x, short clut_y,
                   unsigned short width, unsigned short height,
                   unsigned short display_width, unsigned short display_height, int blend);
 
-int func_8007574C(void);
+int OmtAllocateDigitSprites(void);
 
-void func_800757AC(void);
+void OmtFreeDigitSprites(void);
 
-int func_800759B0(GsOT_TAG *tag, int value, int x, int y);
+int OmtDrawDistanceDigits(GsOT_TAG *tag, int value, int x, int y);
 
-int func_80075BB0(GsOT_TAG *tag, int value, int x, int y, int places, int empty);
+int OmtDrawPaddedDigits(GsOT_TAG *tag, int value, int x, int y, int places, int empty);
 
-void func_80075FB8(GsOT *ot, int x, int y, unsigned int time);
+void OmtDrawTimeSprites(GsOT *ot, int x, int y, unsigned int time);
 
-void func_80076738(GsOT *ot, int x, int y, unsigned int time);
+void OmtDrawTimeText(GsOT *ot, int x, int y, unsigned int time);
 
-void func_800768A8(GsOT *ot, int x, int y, int value, int draw_mode);
+void OmtDrawScoreDigits(GsOT *ot, int x, int y, int value, int draw_mode);
 
 typedef struct OmtPointsSuffix {
     char text[4];
 } OmtPointsSuffix;
 
-void func_80076CC4(GsOT *ot, int x, int y, unsigned int first_time,
+void OmtDrawTimeComparison(GsOT *ot, int x, int y, unsigned int first_time,
                    unsigned int second_time, int score);
 
-void func_800775D4(unsigned char red, unsigned char green, unsigned char blue,
+void OmtCreateSkyRings(unsigned char red, unsigned char green, unsigned char blue,
                    int heading, int pitch);
 
-void func_800783E4(void);
+void OmtFreeSkyRings(void);
 
-void func_8007840C(int count);
+void OmtInitializeRandomPoints(int count);
 
-void func_80078930(void);
+void OmtFreeRandomPoints(void);
 
 typedef struct OmtEffectEntry {
     SVECTOR position;
@@ -606,33 +606,33 @@ typedef struct OmtEffects {
     short value_12;
 } OmtEffects;
 
-OmtEffects *func_80078958(int count, CVECTOR *color);
+OmtEffects *OmtAllocateTrail(int count, CVECTOR *color);
 
-void func_80078A6C(OmtEffects *effects, int x, int y, int z, int active);
+void OmtUpdateTrail(OmtEffects *effects, int x, int y, int z, int active);
 
-void func_8007941C(OmtEffects *effects);
+void OmtResetTrail(OmtEffects *effects);
 
-PACKET *func_80079774(GsOT_TAG *tag, PACKET *cursor, int angle, int scale);
+PACKET *OmtAppendSpinningQuad(GsOT_TAG *tag, PACKET *cursor, int angle, int scale);
 
-int func_8007C40C(int kind, int value);
+int OmtScaleCourseProgress(int kind, int value);
 
-int func_8007C534(int value, int divisor);
+int OmtScaleCourseFiveProgress(int value, int divisor);
 
-int func_8007C5C0(int value, int divisor);
+int OmtScaleCourseSixProgress(int value, int divisor);
 
-int func_8007C658(int value, int divisor);
+int OmtScaleCourseEightProgress(int value, int divisor);
 
-int func_8007C6EC(int value, int divisor);
+int OmtScaleCourseNineProgress(int value, int divisor);
 
-int func_8007D988(short side, short first, short second, VECTOR *position, short reverse);
+int OmtGetPathPosition(short side, short first, short second, VECTOR *position, short reverse);
 
-PACKET *func_8007DB28(GsOT *ot, int index, PACKET *packets, int shift);
+PACKET *OmtDrawCourseQuad(GsOT *ot, int index, PACKET *packets, int shift);
 
-void func_8007E30C(short reverse);
+void OmtOrientCourseMesh(short reverse);
 
-void func_8007E8BC(BpModelResources *resources);
+void OmtPrepareModelResources(BpModelResources *resources);
 
-void func_8007EFC4(BpCoordinateHeader *coordinates);
+void OmtPrepareModelCoordinates(BpCoordinateHeader *coordinates);
 
 typedef struct OmtRelativeVectorHeader {
     unsigned int unknown_00;
@@ -641,25 +641,25 @@ typedef struct OmtRelativeVectorHeader {
     unsigned int offset;
 } OmtRelativeVectorHeader;
 
-void func_8007F008(OmtRelativeVectorHeader *data);
+void OmtPrepareRelativeVectors(OmtRelativeVectorHeader *data);
 
-void func_8007F11C(void);
+void OmtSaveCoursePalette(void);
 
-void func_8007F18C(short mode);
+void OmtLoadCoursePalette(short mode);
 
-void func_8007F248(short mode);
+void OmtUpdateCoursePalette(short mode);
 
-void func_8007F304(BpModelHeader *model, short course, short skip, short reverse);
+void OmtLinkCourseModel(BpModelHeader *model, short course, short skip, short reverse);
 
-void func_8007F918(void);
+void OmtScrollLowerTexture(void);
 
-void func_8007F9D8(void *data);
+void OmtCycleTextureFrames(void *data);
 
-void func_8007FAC4(int mode);
+void OmtInitializeCourseCamera(int mode);
 
-PACKET *func_8008574C(GsOT_TAG *tag, PACKET *cursor, int *values, int *counter);
+PACKET *OmtAppendAnimatedValues(GsOT_TAG *tag, PACKET *cursor, int *values, int *counter);
 
-unsigned char *func_800860A0(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *OmtDrawRecordMenu(unsigned long *ordering_table, unsigned char *packet,
                             unsigned int buttons, int *state, int x, int y);
 
 typedef struct OmtMenuTextures {
@@ -678,13 +678,13 @@ typedef struct OmtStatusTextures {
     SpriteTexture entries[12];
 } OmtStatusTextures;
 
-PACKET *func_80086864(unsigned long *ordering_table, PACKET *packet,
+PACKET *OmtDrawRecordLabel(unsigned long *ordering_table, PACKET *packet,
                      int x, int y, int index, unsigned int *record, int selected);
 
-unsigned char *func_80086C84(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *OmtDrawMenuText(unsigned long *ordering_table, unsigned char *packet,
                             int x, int y, unsigned char *text);
 
-DR_TPAGE *func_80086D0C(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
+DR_TPAGE *OmtDrawHighlightedNumber(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
                         unsigned int value, int highlighted, int mode);
 
 typedef struct OmtRankingEntry {
@@ -700,20 +700,20 @@ typedef struct OmtCourseRanking {
     unsigned char texts[2][34];
 } OmtCourseRanking;
 
-int func_8008705C(int course, int first, int second, unsigned int value,
+int OmtUpdateTrickRecords(int course, int first, int second, unsigned int value,
                   char *first_text, char *second_text);
 
 typedef struct OmtMenuResults {
     int entries[3];
 } OmtMenuResults;
 
-int func_80087DAC(int course, int rank, unsigned int value, char *first, char *second);
+int OmtRunTrickResults(int course, int rank, unsigned int value, char *first, char *second);
 
 typedef struct OmtScoreLabelPositions {
     struct { int x, y; } entries[3];
 } OmtScoreLabelPositions;
 
-PACKET *func_80088260(unsigned long *ordering_table, PACKET *packet,
+PACKET *OmtDrawHalfpipeResults(unsigned long *ordering_table, PACKET *packet,
                        int x, int y, int selected, int rank, unsigned int score,
                        char *first, char *second);
 
@@ -723,70 +723,70 @@ typedef struct OmtRelativeTableHeader {
     unsigned char count;
 } OmtRelativeTableHeader;
 
-unsigned int func_8008AFA4(OmtRelativeTableHeader *table);
+unsigned int OmtRelocateRelativeTable(OmtRelativeTableHeader *table);
 
-short func_8008BC04(short x, short y);
+short OmtGetClipCode(short x, short y);
 
-int func_8008BC7C(DVECTOR *first, DVECTOR *second, DVECTOR *third);
+int OmtTestTriangleBounds(DVECTOR *first, DVECTOR *second, DVECTOR *third);
 
-void func_8008EFC8(int near_limit, int distance);
+void OmtInitializeClipping(int near_limit, int distance);
 
-long func_8008F0B0(short x, short z);
+long OmtGetPlanarLength(short x, short z);
 
-int func_8008F108(short x, short z);
+int OmtGetFixedPlanarLength(short x, short z);
 
-void func_8008F804(GsOT_TAG *tag, int font);
+void OmtAppendFontDrawMode(GsOT_TAG *tag, int font);
 
-int func_8008F8A0(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
+int OmtAppendSpriteGlyphs(GsOT_TAG *tag, SPRT *sprite, unsigned char *text,
                   int x, int y, int advance_x, int advance_y, int wrap);
 
-void func_8008FA10(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
+void OmtDrawTextAt(GsOT_TAG *tag, int font, char *text, int x, int y, int wrap);
 
 typedef union OmtPrimitiveWork {
     unsigned int flags;
     GsDOBJ3 *object;
 } OmtPrimitiveWork;
 
-void func_80090434(GsDOBJ3 *object);
+void OmtPrepareObjectGroups(GsDOBJ3 *object);
 
-void func_80090874(GsOT_TAG *tag, SPRT *sprite);
+void OmtAppendSpriteCopy(GsOT_TAG *tag, SPRT *sprite);
 
-void func_800908F8(GsOT_TAG *tag, DR_MODE *mode);
+void OmtAppendDrawModeCopy(GsOT_TAG *tag, DR_MODE *mode);
 
-BpAnimationFrame *func_80090C9C(unsigned int frame_index, BpAnimationFrame *frame,
+BpAnimationFrame *OmtApplyAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                 BpAnimationState *state, const int *coordinate_indices,
                                 unsigned long *pmd, int mode);
 
-void *func_80090D40(void *command, BpAnimationState *state,
+void *OmtExecuteAnimationCommand(void *command, BpAnimationState *state,
                       const int *coordinate_indices, unsigned long *pmd, int mode);
 
-GsDOBJ3 *func_80091328(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *OmtFindActiveObject(BpAnimationState *state, unsigned long id);
 
-GsDOBJ3 *func_80091430(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *OmtActivateAnimationObject(BpAnimationState *state, unsigned long id);
 
-GsDOBJ3 *func_800914FC(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *OmtRemoveAnimationObject(BpAnimationState *state, unsigned long id);
 
-void func_80091598(BpAnimationState *state, const int *indices,
+void OmtSwapAnimationObjects(BpAnimationState *state, const int *indices,
                    unsigned long source_id, int target_index);
 
-int func_800916C4(unsigned int *entry);
+int OmtRelocatePointerTable(unsigned int *entry);
 
-BpAnimationFrame *func_80091718(unsigned int frame_index, BpAnimationFrame *frame,
+BpAnimationFrame *OmtApplyAlternateAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                 BpAnimationState *state, const int *coordinate_indices,
                                 unsigned long *pmd, int mode);
 
-void *func_800917BC(void *command, BpAnimationState *state,
+void *OmtExecuteAlternateAnimationCommand(void *command, BpAnimationState *state,
                       const int *coordinate_indices, unsigned long *pmd, int mode);
 
-void func_8005ECF8(void);
+void OmtUpdatePlayerHeading(void);
 
-void func_80060950(BpMotionPlayer *player, int input_pitch, int progress);
+void OmtUpdatePitchedPose(BpMotionPlayer *player, int input_pitch, int progress);
 
-int func_80068BC0(unsigned long voice_bit);
+int OmtIsVoiceActive(unsigned long voice_bit);
 
-void func_80069A20(GsOT *ot, unsigned int value, int first, int second);
+void OmtDrawHudDigits(GsOT *ot, unsigned int value, int first, int second);
 
-int func_80069DCC(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
+int OmtDrawRotatingPlayerPreview(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
                   GsDOBJ2 *object, int previous_angle, int show, int shift);
 
 typedef struct OmtScoreLabels {
@@ -807,7 +807,7 @@ typedef struct OmtRatingTimings {
     OmtRatingTiming entries[7];
 } OmtRatingTimings;
 
-#define OMT_PATH_CONTROLS(row) ((BpPathControls *)&D_8009AFB0[row])
+#define OMT_PATH_CONTROLS(row) ((BpPathControls *)&gOmtPathRows[row])
 
 typedef struct OmtRankingRecord {
     int count;
@@ -818,7 +818,7 @@ typedef struct OmtRankingRecord {
     short entries[4];
 } OmtRankingRecord;
 
-void func_80088654(int mode, int *ranks, OmtRankingRecord *records);
+void OmtBuildRankings(int mode, int *ranks, OmtRankingRecord *records);
 
 /* Scratch shared by the score accumulation and ranking phases. */
 typedef union OmtRankingWork {
@@ -908,7 +908,7 @@ typedef struct OmtKidHeader {
     unsigned int encodedSize;
 } OmtKidHeader;
 
-void func_8008F170(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
+void OmtInterpolateVector(VECTOR *start, VECTOR *end, int distance_start, int distance_end,
                    VECTOR *out);
 
 static __inline__ CardGameRecord *omt_record_base(unsigned char *base)
@@ -1204,4 +1204,46 @@ POLY_FT4 *func_8007B13C(unsigned long *tag, POLY_FT4 *packet, int value, int fra
 int func_8008F27C(SVECTOR *start, SVECTOR *end, int side_start, int side_end,
                   SVECTOR *maximum, SVECTOR *minimum, SVECTOR *intersection);
 
+
+/* Shared declarations for authored storage objects. */
+extern OmtScoreLabelPositions gOmtScoreLabelPositions;
+extern int gOmtCourseValueTables[16][3];
+extern RacePadState gOmtControllerBuffers[2];
+extern u_long gOmtCoursePalette[16];
+
+
+/* Image-local names for shared DATA initializers. */
+
+extern int gOmtPauseOptionCount;
+extern RaceModeValue gOmtEffectCourseIds[4];
+extern RaceVolumeRange gOmtMenuRanges[16];
+extern RaceCourseColors gOmtCourseColors[16];
+extern RaceSkyAngles gOmtPlayerSetupModes[16];
+extern const unsigned char gOmtAnimationIndices[101];
+extern BpRiderTuningEntry gOmtRiderTuning[14];
+extern RaceRespawnStart gOmtCourseStartTables[10][58];
+extern int gOmtCourseProgressLimits[10][2];
+extern unsigned short gOmtPathLayouts[5][6];
+extern BpCameraRecord gOmtCourseCameraRecords[405];
+extern BpCourseRecordList gOmtCameraRecordLists[16];
+
+extern unsigned short gOmtUpMask;
+extern unsigned short gOmtDownMask;
+extern unsigned short gOmtLeftMask;
+extern unsigned short gOmtRightMask;
+extern unsigned short gOmtTriangleMask;
+extern unsigned short gOmtCrossMask;
+extern unsigned short gOmtSquareMask;
+extern unsigned short gOmtCircleMask;
+extern unsigned short gOmtBit9Mask;
+extern unsigned short gOmtBit10Mask;
+extern unsigned short gOmtSelectMask;
+extern unsigned short gOmtR1Mask;
+extern unsigned short gOmtR2Mask;
+extern unsigned short gOmtL1Mask;
+extern unsigned short gOmtL2Mask;
+extern unsigned short gOmtStartMask;
+
+extern volatile short gOmtPauseMenuX;
+extern short gOmtPauseMenuY;
 #endif

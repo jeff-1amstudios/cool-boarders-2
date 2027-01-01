@@ -34,7 +34,7 @@ static inline void VsDrawDigits(GsOT_TAG *tag, SPRT *sprite, int x, int y,
         if (digits[count] >= 0) {
             saved_u = sprite->u0;
             sprite->u0 += sprite->w * digits[count];
-            func_800945D0(tag, sprite);
+            VsAppendSpriteCopy(tag, sprite);
             sprite->u0 = saved_u;
             sprite->x0 += width;
         } else if (padding >= 0) {

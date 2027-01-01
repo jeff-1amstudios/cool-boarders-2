@@ -228,6 +228,6 @@ int main(int argc, char **argv)
     cb_cards_init(headless);
     cb_audio_init(headless);
     cb_display_init(headless);
-    cb_main_boot_main();
+    cb_main_BootMain();
     return 0;
 }

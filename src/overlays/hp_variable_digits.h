@@ -36,7 +36,7 @@ static inline void HpDrawVariableDigits(GsOT_TAG *tag, SPRT *sprite,
         if (digits[count] >= 0) {
             saved_u = sprite->u0;
             sprite->u0 += sprite->w * digits[count];
-            func_80090478(tag, sprite);
+            HpAppendSpriteCopy(tag, sprite);
             sprite->u0 = saved_u;
             sprite->x0 += width;
         } else if (padding >= 0) {

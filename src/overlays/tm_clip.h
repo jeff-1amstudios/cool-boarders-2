@@ -1,14 +1,14 @@
 #ifndef CB2_TM_CLIP_H
 #define CB2_TM_CLIP_H
 
-/* Inlined form of func_8008BE04. */
+/* Inlined form of TmGetClipCode. */
 static inline short TmClipCode(short x, short y)
 {
-    short code = x < D_8009D984;
+    short code = x < gTmClipLeft;
 
-    if (D_8009D98C < x) code |= 2;
-    if (y < D_8009D988) code |= 4;
-    if (D_8009D990 < y) code |= 8;
+    if (gTmClipRight < x) code |= 2;
+    if (y < gTmClipTop) code |= 4;
+    if (gTmClipBottom < y) code |= 8;
     return code;
 }
 

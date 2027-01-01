@@ -56,7 +56,7 @@ static __inline__ int card_format_load_result(long *events)
     int result_offset;
     long *event_base;
 
-    results = card_load_result_table;
+    results = gCardLoadResultTable;
     i = 0;
     event_base = events;
     cursor = event_base;

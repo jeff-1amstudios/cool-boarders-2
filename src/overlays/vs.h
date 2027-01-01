@@ -11,7 +11,7 @@ typedef struct VsSelectionStateView {
     int mode;
 } VsSelectionStateView;
 
-int func_8005AB6C(FileLoadState *state);
+int VsRunVersusOverlay(FileLoadState *state);
 
 typedef struct VsResourceAllocation {
     unsigned char unknown_00[0x4914];
@@ -82,7 +82,7 @@ typedef struct VsPlayerHeadingView {
     long motion_z;
 } VsPlayerHeadingView;
 
-void func_8005EEE0(VsPlayerHeadingView *view, int value);
+void VsUpdatePlayerSound(VsPlayerHeadingView *view, int value);
 
 typedef struct VsHudMotionView {
     unsigned char unknown_00[0x1c];
@@ -291,7 +291,7 @@ typedef struct VsMotionSample {
     int active;
 } VsMotionSample;
 
-/* Detailed motion/player views used by func_80060F88. */
+/* Detailed motion/player views used by VsUpdateMotionTransform. */
 typedef struct VsPitchMotionState {
     unsigned char unknown_000[0x10];
     int translation_y;
@@ -349,7 +349,7 @@ typedef struct VsPitchMotionPlayer {
     short rotation_y;
 } VsPitchMotionPlayer;
 
-int func_80060F88(VsPlayerCameraView *player, int active, int frozen);
+int VsUpdateMotionTransform(VsPlayerCameraView *player, int active, int frozen);
 
 typedef union VsPitchWork {
     int value;
@@ -374,7 +374,7 @@ typedef struct VsPlayerMotionView {
     int vertical_motion;
 } VsPlayerMotionView;
 
-void func_800615B4(VsPlayerCameraView *player, int progress, int frozen);
+void VsUpdateTrackingPose(VsPlayerCameraView *player, int progress, int frozen);
 
 #include "bp.h"
 
@@ -384,7 +384,7 @@ typedef struct VsPosePlayer {
     BpPoseInput *pose;
 } VsPosePlayer;
 
-void func_80061D94(VsPosePlayer *player);
+void VsResetPlayerPose(VsPosePlayer *player);
 
 typedef struct VsSurfaceMotionPlayer {
     unsigned char unknown_0000[0x80];
@@ -401,7 +401,7 @@ typedef struct VsSurfaceMotionPlayer {
     int vertical_speed;
 } VsSurfaceMotionPlayer;
 
-void func_8006246C(VsSurfaceMotionPlayer *player);
+void VsApplySurfaceDisplacement(VsSurfaceMotionPlayer *player);
 
 typedef struct VsSpeedSettings {
     unsigned char unknown_00[14];
@@ -432,7 +432,7 @@ typedef struct VsSpeedPlayer {
     int deceleration;
 } VsSpeedPlayer;
 
-void func_80062828(VsSpeedPlayer *player, int braking, int half_speed, int strong,
+void VsLimitPlayerSpeed(VsSpeedPlayer *player, int braking, int half_speed, int strong,
                    int timer_mode, int scale);
 
 typedef struct VsPlayerSlopeView {
@@ -448,7 +448,7 @@ typedef struct VsPlayerSlopeView {
     int history_index;
 } VsPlayerSlopeView;
 
-unsigned int func_80062CC0(VsPlayerSlopeView *player);
+unsigned int VsGetPlayerSlope(VsPlayerSlopeView *player);
 
 typedef struct VsImpulseParameters {
     int scale;
@@ -461,7 +461,7 @@ typedef struct VsPlayerImpulseView {
     int acceleration_y;
 } VsPlayerImpulseView;
 
-void func_80062E28(VsPlayerImpulseView *player, int alternate);
+void VsApplyAcceleration(VsPlayerImpulseView *player, int alternate);
 
 typedef struct VsPlayerDirectionalImpulseView {
     unsigned char unknown_0000[0xC54];
@@ -472,11 +472,11 @@ typedef struct VsPlayerDirectionalImpulseView {
     int acceleration_z;
 } VsPlayerDirectionalImpulseView;
 
-void func_80062E8C(VsPlayerDirectionalImpulseView *player, int mode);
+void VsApplyDirectionalForce(VsPlayerDirectionalImpulseView *player, int mode);
 
-void func_80063020(VsPlayerDirectionalImpulseView *player, int mode);
+void VsApplyAlternateDirectionalForce(VsPlayerDirectionalImpulseView *player, int mode);
 
-int func_80063ECC(void);
+int VsAllocateSceneObjects(void);
 
 typedef struct VsAllocationCounts {
     int unknown_00, unknown_04;
@@ -571,7 +571,7 @@ typedef struct VsObjectState {
     short value;
 } VsObjectState;
 
-void func_800647E8(VsObjectState *object, int player, int index, int kind,
+void VsConfigureRider(VsObjectState *object, int player, int index, int kind,
                    int value, int x, int y, int z);
 
 typedef union VsSetupStream {
@@ -601,7 +601,7 @@ typedef struct VsCourseBanks {
     short values[16];
 } VsCourseBanks;
 
-void func_80065C58(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+void VsStartAnimation(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
 
 typedef struct VsInputHistoryPlayer {
     unsigned char unknown_0000[0x28];
@@ -621,7 +621,7 @@ typedef struct VsInputHistoryPlayer {
     int velocity_z;
 } VsInputHistoryPlayer;
 
-int func_8006988C(VsInputHistoryPlayer *player, int state);
+int VsUpdateInputAnimation(VsInputHistoryPlayer *player, int state);
 
 typedef struct VsSamplePlayer {
     unsigned char unknown_0000[0x28];
@@ -636,9 +636,9 @@ typedef struct VsSamplePlayer {
     short secondary_pitch;
 } VsSamplePlayer;
 
-void func_800699F4(VsSamplePlayer *player, BpPlayerSample *sample);
+void VsCapturePlayerSample(VsSamplePlayer *player, BpPlayerSample *sample);
 
-int func_80069A6C(VsSamplePlayer *player, BpPlayerSample *sample);
+int VsApplyPlayerSample(VsSamplePlayer *player, BpPlayerSample *sample);
 
 typedef struct VsPlayerCoordinates {
     unsigned char unknown_0000[0x188];
@@ -651,7 +651,7 @@ typedef struct VsPlayerCoordinates {
     short secondary_heading;
 } VsPlayerCoordinates;
 
-void func_80069B80(VsPlayerCoordinates *player);
+void VsUpdatePlayerCoordinates(VsPlayerCoordinates *player);
 
 typedef struct VsStartLocation {
     VsRenderEntry *entry;
@@ -677,7 +677,7 @@ typedef struct VsScorePlayer {
     VECTOR velocity;
 } VsScorePlayer;
 
-int func_80069FF8(VsScorePlayer *player, BpScore *score);
+int VsCalculateTrickScore(VsScorePlayer *player, BpScore *score);
 
 typedef struct VsMovePlayer {
     unsigned char unknown_000[0x28];
@@ -690,7 +690,7 @@ typedef struct VsMovePlayer {
     BpMoveInput moves[13];
 } VsMovePlayer;
 
-int func_8006A480(VsMovePlayer *player);
+int VsDetectMoveInput(VsMovePlayer *player);
 
 typedef struct VsInputMotion {
     unsigned char unknown_00[0x10];
@@ -714,23 +714,23 @@ typedef struct VsInputResults {
     int second;
 } VsInputResults;
 
-void func_8006A6F0(VsInputPlayer *player, unsigned int side);
+void VsUpdateInputOffsets(VsInputPlayer *player, unsigned int side);
 
-int func_8006B0D8(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
+int VsDrawRotatingPlayerPreview(GsOT *ot, int *timer, int paused, BpSurfacePlayer *player,
                   GsDOBJ2 *object, int previous_angle, int show, int shift);
 
 typedef struct VsScoreLabels {
     char *text[14];
 } VsScoreLabels;
 
-void func_8006BEC0(GsOT *ot, void *data, int different);
+void VsDrawAnimatedBackground(GsOT *ot, void *data, int different);
 
-void func_8006C654(int course, int direction);
+void VsOrientCourseVectors(int course, int direction);
 
-int func_8006D15C(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
+int VsFindCourseSegment(BpPlayer *player, BpCoursePoint *points, VECTOR *position,
                   int list, int index);
 
-int func_8006EE98(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
+int VsCheckEntryCollision(BpPlayer *player, VECTOR *start, VECTOR *end, int entry_index, int mode);
 
 typedef struct VsSurfacePlayer {
     VsStartLocation location;
@@ -741,7 +741,7 @@ typedef struct VsSurfacePlayer {
     short start;
 } VsSurfacePlayer;
 
-int func_8006F808(VsSurfacePlayer *player);
+int VsRefreshPlayerSurface(VsSurfacePlayer *player);
 
 typedef struct VsSurfaceCollisionPlayer {
     unsigned char unknown_0000[0x48E8];
@@ -751,7 +751,7 @@ typedef struct VsSurfaceCollisionPlayer {
     int clearance;
 } VsSurfaceCollisionPlayer;
 
-int func_80070270(BpPlayer *player, BpSurfaceState *previous, BpSurfaceState *next);
+int VsCheckSurfaceTransition(BpPlayer *player, BpSurfaceState *previous, BpSurfaceState *next);
 
 typedef struct VsGeometryHeader {
     unsigned int unknown_00;
@@ -761,7 +761,7 @@ typedef struct VsGeometryHeader {
     int offset_0c;
 } VsGeometryHeader;
 
-void func_800709D4(unsigned char *scene, VsGeometryHeader *geometry);
+void VsBindCourseGeometry(unsigned char *scene, VsGeometryHeader *geometry);
 
 typedef struct VsCourseRecord {
     short value;
@@ -769,7 +769,7 @@ typedef struct VsCourseRecord {
     short active;
 } VsCourseRecord;
 
-void func_80070A20(void);
+void VsResetCourseCollision(void);
 
 typedef struct VsEdgePlayer {
     unsigned char unknown_0000[0x491e];
@@ -777,13 +777,13 @@ typedef struct VsEdgePlayer {
     unsigned char volume;
 } VsEdgePlayer;
 
-int func_80071794(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
+int VsMeasureSegmentOffset(VsEdgePlayer *player, VECTOR *start, VECTOR *end,
                   VECTOR *position, unsigned int surface);
 
-int func_80072054(VECTOR *start, VECTOR *end, VECTOR *edge_start,
+int VsIntersectWorldEdges(VECTOR *start, VECTOR *end, VECTOR *edge_start,
                   VECTOR *edge_end, VECTOR *intersection);
 
-int func_80072348(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
+int VsIntersectShortEdges(SVECTOR *start, SVECTOR *end, SVECTOR *edge_start,
                   SVECTOR *edge_end, SVECTOR *intersection);
 
 typedef struct VsEdgeMotionView {
@@ -796,7 +796,7 @@ typedef struct VsEdgeMotionView {
     signed char secondary_view;
 } VsEdgeMotionView;
 
-void func_80072FB0(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
+void VsDeflectPlayerVelocity(BpPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
 typedef struct VsFinishPlayer {
     unsigned char unknown_0000[0x28];
@@ -815,7 +815,7 @@ typedef struct VsFinishPlayer {
     void *effects;
 } VsFinishPlayer;
 
-void func_80073110(VsFinishPlayer *player, VsFinishPlayer *other, int mode);
+void VsRunFinishSequence(VsFinishPlayer *player, VsFinishPlayer *other, int mode);
 
 typedef struct VsFinishAnimationPlayer {
     unsigned char unknown_0000[0x2C];
@@ -854,7 +854,7 @@ typedef struct VsFinishSequencePlayer {
     short finish_flag;
 } VsFinishSequencePlayer;
 
-void func_80073C50(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other, int result);
+void VsShowFinishResult(VsFinishSequencePlayer *player, VsFinishSequencePlayer *other, int result);
 
 typedef struct VsFinishSequenceAnimation {
     int animations[2];
@@ -863,7 +863,7 @@ typedef struct VsFinishSequenceAnimation {
     int offset;
 } VsFinishSequenceAnimation;
 
-void func_80073F44(GsOT *ot, short x, short y, short width, short height);
+void VsDrawOverlayPanel(GsOT *ot, short x, short y, short width, short height);
 
 typedef struct VsResultEntry {
     unsigned char unknown_00[0x14];
@@ -896,7 +896,7 @@ typedef struct VsPlaybackResetView {
     VsPlaybackRecord record;
 } VsPlaybackResetView;
 
-void func_80074AB8(VsResourceAllocation *player, short *settings, VsPlaybackRecord *saved);
+void VsInitializeRunRecord(VsResourceAllocation *player, short *settings, VsPlaybackRecord *saved);
 
 typedef struct VsImpactCameraState {
     short mode;
@@ -931,7 +931,7 @@ typedef struct VsImpactPlayer {
     VsSpawn *spawn;
 } VsImpactPlayer;
 
-void func_80074D74(VsImpactPlayer *player, int impact, VECTOR *position);
+void VsUpdateImpactCamera(VsImpactPlayer *player, int impact, VECTOR *position);
 
 typedef struct VsFrameUpdatePlayer {
     unsigned char unknown_0000[0x28];
@@ -950,7 +950,7 @@ typedef struct VsFrameUpdatePlayer {
     unsigned char sound_enabled;
 } VsFrameUpdatePlayer;
 
-void func_80075384(VsFrameUpdatePlayer *player, int unused, int entry);
+void VsUpdateRespawnState(VsFrameUpdatePlayer *player, int unused, int entry);
 
 typedef struct VsManualControlMotion {
     unsigned char unknown_000[0x28];
@@ -980,7 +980,7 @@ typedef struct VsPointsSuffix {
     char text[4];
 } VsPointsSuffix;
 
-void func_800788E0(unsigned char red, unsigned char green, unsigned char blue,
+void VsCreateSkyRings(unsigned char red, unsigned char green, unsigned char blue,
                    int heading, int pitch);
 
 typedef struct VsEffectEntry {
@@ -1000,7 +1000,7 @@ typedef struct VsEffects {
     short value_12;
 } VsEffects;
 
-VsEffects *func_80079C64(int count, CVECTOR *color);
+VsEffects *VsAllocateTrail(int count, CVECTOR *color);
 
 typedef struct VsPopupTextures {
     SpriteTexture entries[7];
@@ -1016,9 +1016,9 @@ typedef struct VsPopupTimings {
     VsPopupTiming entries[7];
 } VsPopupTimings;
 
-PACKET *func_8007B120(GsOT_TAG *tag, PACKET *packet, int score, int *counter, int paused);
+PACKET *VsAppendScorePopup(GsOT_TAG *tag, PACKET *packet, int score, int *counter, int paused);
 
-PACKET *func_8007BA84(GsOT_TAG *ordering_table, PACKET *packet,
+PACKET *VsAppendScaledRotatedQuad(GsOT_TAG *ordering_table, PACKET *packet,
                        int x, int y, SpriteTexture *texture, int scale, int angle);
 
 typedef struct VsResultTextures {
@@ -1033,11 +1033,11 @@ typedef struct VsResultBounce {
     short heights[4];
 } VsResultBounce;
 
-int func_8007E288(int fadeOutDuration, int singleStep);
+int VsUpdateSampleFade(int fadeOutDuration, int singleStep);
 
-PACKET *func_8007EE34(GsOT *ot, int index, PACKET *packets, int shift);
+PACKET *VsDrawCourseQuad(GsOT *ot, int index, PACKET *packets, int shift);
 
-void func_8007FBC8(BpModelResources *resources);
+void VsPrepareModelResources(BpModelResources *resources);
 
 typedef struct VsRelativeVectorHeader {
     unsigned int unknown_00;
@@ -1046,9 +1046,9 @@ typedef struct VsRelativeVectorHeader {
     unsigned int offset;
 } VsRelativeVectorHeader;
 
-void func_80080314(VsRelativeVectorHeader *data);
+void VsPrepareRelativeVectors(VsRelativeVectorHeader *data);
 
-void func_80080C24(void);
+void VsScrollLowerTexture(void);
 
 typedef struct VsStatusIcons {
     Sprite16Texture entries[7];
@@ -1062,31 +1062,31 @@ typedef struct VsRankingTextures {
     SpriteTexture entries[12];
 } VsRankingTextures;
 
-PACKET *func_800888D4(unsigned long *ordering_table, PACKET *packet,
+PACKET *VsDrawRecordLabel(unsigned long *ordering_table, PACKET *packet,
                      int x, int y, int index, unsigned int *record, int selected);
 
-DR_TPAGE *func_80088CF4(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+DR_TPAGE *VsDrawHighlightedTime(unsigned long *ordering_table, SPRT *sprite, int x, int y,
                          int time, int highlighted);
 
-DR_TPAGE *func_80088F68(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
+DR_TPAGE *VsDrawHighlightedNumber(unsigned long *ordering_table, SPRT *sprite, int start_x, int y,
                         unsigned int value, int highlighted, int mode);
 
 typedef struct VsMarkerTextures {
     Sprite16Texture entries[2];
 } VsMarkerTextures;
 
-DR_TPAGE *func_800892B8(unsigned long *ordering_table, SPRT_16 *sprite,
+DR_TPAGE *VsDrawSpacedIcons(unsigned long *ordering_table, SPRT_16 *sprite,
                         int x, int y, int spacing);
 
-SPRT *func_8008AE8C(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+SPRT *VsDrawResultValues(unsigned long *ordering_table, SPRT *sprite, int x, int y,
                      int selection, int *values, int show_second);
 
-POLY_FT4 *func_8008E680(u_long *ordering_table, POLY_FT4 *cursor,
+POLY_FT4 *VsDrawPreviewModel(u_long *ordering_table, POLY_FT4 *cursor,
                        u_long *model, SVECTOR *rotation, short variant);
 
-long func_8008EA64(long x, long y, long z, short *angles);
+long VsVectorToAngles(long x, long y, long z, short *angles);
 
-void func_8008EAFC(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
+void VsEncodeKidBlocks(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
                    unsigned int capacity, unsigned char blockSize);
 
 typedef struct VsRelativeTableHeader {
@@ -1095,22 +1095,22 @@ typedef struct VsRelativeTableHeader {
     unsigned char count;
 } VsRelativeTableHeader;
 
-unsigned int func_8008ED00(VsRelativeTableHeader *table);
+unsigned int VsRelocateRelativeTable(VsRelativeTableHeader *table);
 
-int func_8008F9D8(DVECTOR *first, DVECTOR *second, DVECTOR *third);
+int VsTestTriangleBounds(DVECTOR *first, DVECTOR *second, DVECTOR *third);
 
-GsDOBJ3 *func_80095084(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *VsFindActiveObject(BpAnimationState *state, unsigned long id);
 
-GsDOBJ3 *func_800950DC(BpAnimationState *state, unsigned long id, const unsigned long *ids);
+GsDOBJ3 *VsLinkAnimationObject(BpAnimationState *state, unsigned long id, const unsigned long *ids);
 
-GsDOBJ3 *func_8009518C(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *VsActivateAnimationObject(BpAnimationState *state, unsigned long id);
 
-GsDOBJ3 *func_80095258(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *VsRemoveAnimationObject(BpAnimationState *state, unsigned long id);
 
-void func_800952F4(BpAnimationState *state, const int *indices,
+void VsSwapAnimationObjects(BpAnimationState *state, const int *indices,
                    unsigned long source_id, int target_index);
 
-int func_80095420(unsigned int *entry);
+int VsRelocatePointerTable(unsigned int *entry);
 
 typedef struct VsCoursePlayer {
     VsStartLocation location;
@@ -1630,4 +1630,54 @@ typedef struct VsPlayerUpdateView {
 
 #include "vs_donor_types.h"
 
+
+/* Shared declarations for authored storage objects. */
+extern const int gVsNoisePitches[5];
+extern const int gVsNoiseSampleIndices[5];
+extern RaceCourseColors gVsCourseColors[16];
+extern int gVsCourseTargetTimes[10];
+extern long gVsObjectScales[2];
+extern BpRider gVsRiders[4];
+extern int gVsCheckpointTimes[5];
+extern RacePadState gVsControllerBuffers[2];
+extern u_long gVsCoursePalette[16];
+
+
+/* Image-local names for shared DATA initializers. */
+
+extern int gVsPauseOptionCount;
+extern RaceModeValue gVsEffectCourseIds[4];
+extern RaceVolumeRange gVsMenuRanges[16];
+extern RaceSkyAngles gVsPlayerSetupModes[16];
+extern const int gVsPrimaryCoordinateIndices[12];
+extern const int gVsAlternateCoordinateIndices[7];
+extern BpRiderProfile gVsRiderProfiles[8];
+extern const unsigned char gVsAnimationIndices[101];
+extern BpMoveAlias gVsMoveAliases[6];
+extern BpRiderTuningEntry gVsRiderTuning[14];
+extern RaceRespawnStart gVsCourseStartTables[10][58];
+extern int gVsCourseProgressLimits[10][2];
+extern unsigned short gVsPathLayouts[5][6];
+extern BpCameraRecord gVsCourseCameraRecords[405];
+extern BpCourseRecordList gVsCameraRecordLists[16];
+
+extern unsigned short gVsUpMask;
+extern unsigned short gVsDownMask;
+extern unsigned short gVsLeftMask;
+extern unsigned short gVsRightMask;
+extern unsigned short gVsTriangleMask;
+extern unsigned short gVsCrossMask;
+extern unsigned short gVsSquareMask;
+extern unsigned short gVsCircleMask;
+extern unsigned short gVsBit9Mask;
+extern unsigned short gVsBit10Mask;
+extern unsigned short gVsSelectMask;
+extern unsigned short gVsR1Mask;
+extern unsigned short gVsR2Mask;
+extern unsigned short gVsL1Mask;
+extern unsigned short gVsL2Mask;
+extern unsigned short gVsStartMask;
+
+extern volatile short gVsPauseMenuX;
+extern short gVsPauseMenuY;
 #endif

@@ -1043,31 +1043,31 @@ typedef struct Sbc2ColumnOffsets {
 typedef unsigned char *(*Sbc2ResultPanelFn)(unsigned long *, unsigned char *, int, int,
     int, int, int, CVECTOR *, unsigned int, unsigned int);
 
-extern int D_8009B5A4;
-extern int D_8009B5A8;
-extern int D_8009B5AC;
-extern int D_8009B5B0;
-extern int D_8005AB58;
-extern int D_80058E10;
-extern int D_80058E18;
+extern int gSbc2ClipLeft;
+extern int gSbc2ClipTop;
+extern int gSbc2ClipRight;
+extern int gSbc2ClipBottom;
+extern int gTriangleSubdivisionEnabled;
+extern int gScreenWidth;
+extern int gScreenHeight;
 
-/* Inlined form of func_80086DA4. */
+/* Inlined form of Sbc2GetClipCode. */
 static inline short Sbc2ClipCode(short x, short y)
 {
-    short code = x < D_8009B5A4;
+    short code = x < gSbc2ClipLeft;
 
-    if (D_8009B5AC < x) code |= 2;
-    if (y < D_8009B5A8) code |= 4;
-    if (D_8009B5B0 < y) code |= 8;
+    if (gSbc2ClipRight < x) code |= 2;
+    if (y < gSbc2ClipTop) code |= 4;
+    if (gSbc2ClipBottom < y) code |= 8;
     return code;
 }
 
 static inline void Sbc2SetupTNF3Division(BpGT3Division *divp, TMD_P_TNF3 *face,
                                        CVECTOR *color, GsOT_TAG *tag)
 {
-    divp->level = D_8005AB58;
-    divp->width = D_80058E10;
-    divp->height = D_80058E18;
+    divp->level = gTriangleSubdivisionEnabled;
+    divp->width = gScreenWidth;
+    divp->height = gScreenHeight;
     divp->clut = face->clut;
     divp->tpage = face->tpage;
     divp->color = *color;
@@ -1092,4 +1092,58 @@ static inline int Sbc2TriangleNeedsClip(DVECTOR *screen)
     return 0;
 }
 
+
+/* Shared declarations for authored storage objects. */
+extern short gSbc2ModePairs[8];
+extern const int gSbc2NoisePitches[5];
+extern const int gSbc2NoiseSampleIndices[5];
+extern const Sbc2SoundModeTable gSbc2SoundClockScale;
+extern const Sbc2SoundModeTable gSbc2SoundClockBase;
+extern const Sbc2SoundModeTable gSbc2NoiseScale;
+extern const Sbc2SoundModeTable gSbc2SampleScale;
+extern const Sbc2SteeringChances gSbc2SteeringChances;
+extern short * gSbc2RiderIntervals[10];
+extern short gSbc2RankAdjustments[8];
+extern short gSbc2AlternateRankAdjustments[8];
+extern void * gSbc2PlayerBuffers[3];
+extern BpRider gSbc2Riders[8];
+extern void * gSbc2FirstOrderingTableTags[1];
+extern int gSbc2CommentaryScores[5];
+extern RacePadState gSbc2ControllerBuffers[2];
+extern u_long gSbc2CoursePalette[16];
+extern SbcInitPlayer * gSbc2Players[1];
+extern BpFont gSbc2Fonts[8];
+
+
+/* Image-local names for shared DATA initializers. */
+
+extern int gSbc2PauseOptionCount;
+extern RaceVolumeRange gSbc2MenuRanges[16];
+extern RaceCourseColors gSbc2CourseColors[16];
+extern RaceSkyAngles gSbc2PlayerSetupModes[16];
+extern const int gSbc2PrimaryCoordinateIndices[12];
+extern const int gSbc2AlternateCoordinateIndices[7];
+extern const unsigned char gSbc2AnimationIndices[101];
+extern RaceRespawnStart gSbc2CourseStartTables[10][58];
+extern unsigned short gSbc2PathLayouts[5][6];
+
+extern unsigned short gSbc2UpMask;
+extern unsigned short gSbc2DownMask;
+extern unsigned short gSbc2LeftMask;
+extern unsigned short gSbc2RightMask;
+extern unsigned short gSbc2TriangleMask;
+extern unsigned short gSbc2CrossMask;
+extern unsigned short gSbc2SquareMask;
+extern unsigned short gSbc2CircleMask;
+extern unsigned short gSbc2Bit9Mask;
+extern unsigned short gSbc2Bit10Mask;
+extern unsigned short gSbc2SelectMask;
+extern unsigned short gSbc2R1Mask;
+extern unsigned short gSbc2R2Mask;
+extern unsigned short gSbc2L1Mask;
+extern unsigned short gSbc2L2Mask;
+extern unsigned short gSbc2StartMask;
+
+extern volatile short gSbc2PauseMenuX;
+extern short gSbc2PauseMenuY;
 #endif

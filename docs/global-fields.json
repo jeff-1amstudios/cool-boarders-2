@@ -1,0 +1,1601 @@
+{
+  "SCUS_943.58:0x80010CD6": {
+    "object": "gCourseScoreThresholds",
+    "offset": "0x2",
+    "expression": "gCourseScoreThresholds[1]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800478D8": {
+    "object": "gSoundBankFiles",
+    "offset": "0x4",
+    "expression": "gSoundBankFiles[0].offsets",
+    "type": "volatile unsigned long *"
+  },
+  "SCUS_943.58:0x80047D1C": {
+    "object": "gRumbleTimers",
+    "offset": "0x4",
+    "expression": "gRumbleTimers[1]",
+    "type": "int"
+  },
+  "SCUS_943.58:0x80047D58": {
+    "object": "gCourseScoreLimits",
+    "offset": "0x38",
+    "expression": "gCourseScoreLimits[28]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80047DEC": {
+    "object": "gEventMenuLabels",
+    "offset": "0x28",
+    "expression": "gEventMenuLabels[10]",
+    "type": "unsigned char *"
+  },
+  "SCUS_943.58:0x80050670": {
+    "object": "gCdAudioCurrentPosition",
+    "offset": "0x0",
+    "expression": "gCdAudioCurrentPosition.minute",
+    "type": "unsigned char"
+  },
+  "SCUS_943.58:0x80050671": {
+    "object": "gCdAudioCurrentPosition",
+    "offset": "0x1",
+    "expression": "gCdAudioCurrentPosition.second",
+    "type": "unsigned char"
+  },
+  "SCUS_943.58:0x80050672": {
+    "object": "gCdAudioCurrentPosition",
+    "offset": "0x2",
+    "expression": "gCdAudioCurrentPosition.sector",
+    "type": "unsigned char"
+  },
+  "SCUS_943.58:0x80050673": {
+    "object": "gCdAudioCurrentPosition",
+    "offset": "0x3",
+    "expression": "gCdAudioCurrentPosition.track",
+    "type": "unsigned char"
+  },
+  "SCUS_943.58:0x80050674": {
+    "object": "gCdAudioPendingPosition",
+    "offset": "0x0",
+    "expression": "gCdAudioPendingPosition.minute",
+    "type": "unsigned char"
+  },
+  "SCUS_943.58:0x80050675": {
+    "object": "gCdAudioPendingPosition",
+    "offset": "0x1",
+    "expression": "gCdAudioPendingPosition.second",
+    "type": "unsigned char"
+  },
+  "SCUS_943.58:0x80050676": {
+    "object": "gCdAudioPendingPosition",
+    "offset": "0x2",
+    "expression": "gCdAudioPendingPosition.sector",
+    "type": "unsigned char"
+  },
+  "SCUS_943.58:0x80050677": {
+    "object": "gCdAudioPendingPosition",
+    "offset": "0x3",
+    "expression": "gCdAudioPendingPosition.track",
+    "type": "unsigned char"
+  },
+  "SCUS_943.58:0x80054C60": {
+    "object": "gSerialIoRegisters",
+    "offset": "0x8",
+    "expression": "gSerialIoRegisters.mode",
+    "type": "volatile unsigned short"
+  },
+  "SCUS_943.58:0x80054C62": {
+    "object": "gSerialIoRegisters",
+    "offset": "0xa",
+    "expression": "gSerialIoRegisters.control",
+    "type": "volatile unsigned short"
+  },
+  "SCUS_943.58:0x80054C66": {
+    "object": "gSerialIoRegisters",
+    "offset": "0xe",
+    "expression": "gSerialIoRegisters.baud",
+    "type": "volatile unsigned short"
+  },
+  "SCUS_943.58:0x800570CA": {
+    "object": "gGameState",
+    "offset": "0x2",
+    "expression": "gGameState.players[0].board",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570CC": {
+    "object": "gGameState",
+    "offset": "0x4",
+    "expression": "gGameState.players[0].variant",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570CE": {
+    "object": "gGameState",
+    "offset": "0x6",
+    "expression": "gGameState.players[0].board_option",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570D0": {
+    "object": "gGameState",
+    "offset": "0x8",
+    "expression": "gGameState.players[0].extra",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570D2": {
+    "object": "gGameState",
+    "offset": "0xa",
+    "expression": "gGameState.players[1].rider",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570D4": {
+    "object": "gGameState",
+    "offset": "0xc",
+    "expression": "gGameState.players[1].board",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570D6": {
+    "object": "gGameState",
+    "offset": "0xe",
+    "expression": "gGameState.players[1].variant",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570D8": {
+    "object": "gGameState",
+    "offset": "0x10",
+    "expression": "gGameState.players[1].board_option",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570DC": {
+    "object": "gGameState",
+    "offset": "0x14",
+    "expression": "gGameState.selection",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570DE": {
+    "object": "gGameState",
+    "offset": "0x16",
+    "expression": "gGameState.unknown_16",
+    "type": "short",
+    "pinned_scalar_access": true
+  },
+  "SCUS_943.58:0x800570E0": {
+    "object": "gGameState",
+    "offset": "0x18",
+    "expression": "gGameState.mode",
+    "type": "int",
+    "pinned_scalar_access": true
+  },
+  "SCUS_943.58:0x800570E4": {
+    "object": "gGameState",
+    "offset": "0x1c",
+    "expression": "gGameState.options[0]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570E6": {
+    "object": "gGameState",
+    "offset": "0x1e",
+    "expression": "gGameState.options[1]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570E8": {
+    "object": "gGameState",
+    "offset": "0x20",
+    "expression": "gGameState.options[2]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570EA": {
+    "object": "gGameState",
+    "offset": "0x22",
+    "expression": "gGameState.options[3]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570EC": {
+    "object": "gGameState",
+    "offset": "0x24",
+    "expression": "gGameState.options[4]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570EE": {
+    "object": "gGameState",
+    "offset": "0x26",
+    "expression": "gGameState.options[5]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570F0": {
+    "object": "gGameState",
+    "offset": "0x28",
+    "expression": "gGameState.options[6]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570F2": {
+    "object": "gGameState",
+    "offset": "0x2a",
+    "expression": "gGameState.options[7]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570F4": {
+    "object": "gGameState",
+    "offset": "0x2c",
+    "expression": "gGameState.settings",
+    "type": "struct CardGameSettings"
+  },
+  "SCUS_943.58:0x800570FC": {
+    "object": "gGameState",
+    "offset": "0x34",
+    "expression": "gGameState.settings.values[4]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x800570FE": {
+    "object": "gGameState",
+    "offset": "0x36",
+    "expression": "gGameState.settings.values[5]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80057100": {
+    "object": "gGameState",
+    "offset": "0x38",
+    "expression": "gGameState.settings.values[6]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80057104": {
+    "object": "gGameState",
+    "offset": "0x3c",
+    "expression": "gGameState.settings.values[8]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80057106": {
+    "object": "gGameState",
+    "offset": "0x3e",
+    "expression": "gGameState.settings.values[9]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80057108": {
+    "object": "gGameState",
+    "offset": "0x40",
+    "expression": "gGameState.settings.values[10]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x8005710A": {
+    "object": "gGameState",
+    "offset": "0x42",
+    "expression": "gGameState.settings.values[11]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x8005710C": {
+    "object": "gGameState",
+    "offset": "0x44",
+    "expression": "gGameState.settings.values[12]",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80057112": {
+    "object": "gGameState",
+    "offset": "0x4a",
+    "expression": "gGameState.audio.music_volume",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80057114": {
+    "object": "gGameState",
+    "offset": "0x4c",
+    "expression": "gGameState.audio.saved_cd_volume",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80057118": {
+    "object": "gGameState",
+    "offset": "0x50",
+    "expression": "gGameState.selected_record",
+    "type": "int"
+  },
+  "SCUS_943.58:0x8005711C": {
+    "object": "gGameState",
+    "offset": "0x54",
+    "expression": "gGameState.unknown_54",
+    "type": "int"
+  },
+  "SCUS_943.58:0x80057120": {
+    "object": "gGameState",
+    "offset": "0x58",
+    "expression": "gGameState.unknown_58",
+    "type": "int"
+  },
+  "SCUS_943.58:0x80057124": {
+    "object": "gGameState",
+    "offset": "0x5c",
+    "expression": "gGameState.courses[0].value",
+    "type": "unsigned short"
+  },
+  "SCUS_943.58:0x80057664": {
+    "object": "gGameState",
+    "offset": "0x59c",
+    "expression": "gGameState.records",
+    "type": "struct GameRecord[10]"
+  },
+  "SCUS_943.58:0x80057DE4": {
+    "object": "gGameState",
+    "offset": "0xd1c",
+    "expression": "gGameState.results",
+    "type": "struct GameResult[3]"
+  },
+  "SCUS_943.58:0x80057F1C": {
+    "object": "gGameState",
+    "offset": "0xe54",
+    "expression": "gGameState.progress",
+    "type": "struct GameProgress"
+  },
+  "SCUS_943.58:0x80057F40": {
+    "object": "gGameState",
+    "offset": "0xe78",
+    "expression": "gGameState.progress.value",
+    "type": "unsigned int"
+  },
+  "SCUS_943.58:0x80057F88": {
+    "object": "gGameState",
+    "offset": "0xec0",
+    "expression": "gGameState.entries",
+    "type": "struct GameEntry[3]"
+  },
+  "SCUS_943.58:0x80057FBA": {
+    "object": "gCardAudioSettings",
+    "offset": "0x2",
+    "expression": "gCardAudioSettings.effect_volume",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80057FBC": {
+    "object": "gCardAudioSettings",
+    "offset": "0x4",
+    "expression": "gCardAudioSettings.music_volume",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80057FBE": {
+    "object": "gCardAudioSettings",
+    "offset": "0x6",
+    "expression": "gCardAudioSettings.saved_cd_volume",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80058F84": {
+    "object": "gSoundTransferBanks",
+    "offset": "0x4",
+    "expression": "gSoundTransferBanks[0].transfer_start",
+    "type": "unsigned long"
+  },
+  "SCUS_943.58:0x80058F88": {
+    "object": "gSoundTransferBanks",
+    "offset": "0x8",
+    "expression": "gSoundTransferBanks[0].size",
+    "type": "unsigned long"
+  },
+  "SCUS_943.58:0x80058F8C": {
+    "object": "gSoundTransferBanks",
+    "offset": "0xc",
+    "expression": "gSoundTransferBanks[0].offsets",
+    "type": "unsigned long *"
+  },
+  "SCUS_943.58:0x80058F94": {
+    "object": "gSoundTransferBanks",
+    "offset": "0x14",
+    "expression": "gSoundTransferBanks[1].bank_index",
+    "type": "short"
+  },
+  "SCUS_943.58:0x80058F98": {
+    "object": "gSoundTransferBanks",
+    "offset": "0x18",
+    "expression": "gSoundTransferBanks[1].transfer_start",
+    "type": "unsigned long"
+  },
+  "SCUS_943.58:0x80058F9C": {
+    "object": "gSoundTransferBanks",
+    "offset": "0x1c",
+    "expression": "gSoundTransferBanks[1].size",
+    "type": "unsigned long"
+  },
+  "SCUS_943.58:0x80058FA0": {
+    "object": "gSoundTransferBanks",
+    "offset": "0x20",
+    "expression": "gSoundTransferBanks[1].offsets",
+    "type": "unsigned long *"
+  },
+  "SCUS_943.58:0x80058FA4": {
+    "object": "gSoundTransferBanks",
+    "offset": "0x24",
+    "expression": "gSoundTransferBanks[1].sample_count",
+    "type": "int"
+  },
+  "BP.BIN:0x800958D2": {
+    "object": "gBpEffectCourseIds",
+    "offset": "0x2",
+    "expression": "gBpEffectCourseIds[0].value",
+    "type": "short"
+  },
+  "BP.BIN:0x80097942": {
+    "object": "gBpMenuRanges",
+    "offset": "0x2",
+    "expression": "gBpMenuRanges[0].last",
+    "type": "short"
+  },
+  "BP.BIN:0x80097981": {
+    "object": "gBpCourseColors",
+    "offset": "0x1",
+    "expression": "gBpCourseColors[0].clear.g",
+    "type": "unsigned char"
+  },
+  "BP.BIN:0x80097982": {
+    "object": "gBpCourseColors",
+    "offset": "0x2",
+    "expression": "gBpCourseColors[0].clear.b",
+    "type": "unsigned char"
+  },
+  "BP.BIN:0x80097984": {
+    "object": "gBpCourseColors",
+    "offset": "0x4",
+    "expression": "gBpCourseColors[0].sky.r",
+    "type": "unsigned char"
+  },
+  "BP.BIN:0x80097985": {
+    "object": "gBpCourseColors",
+    "offset": "0x5",
+    "expression": "gBpCourseColors[0].sky.g",
+    "type": "unsigned char"
+  },
+  "BP.BIN:0x80097986": {
+    "object": "gBpCourseColors",
+    "offset": "0x6",
+    "expression": "gBpCourseColors[0].sky.b",
+    "type": "unsigned char"
+  },
+  "BP.BIN:0x80097A02": {
+    "object": "gBpPlayerSetupModes",
+    "offset": "0x2",
+    "expression": "gBpPlayerSetupModes[0].pitch",
+    "type": "short"
+  },
+  "BP.BIN:0x80099BD4": {
+    "object": "gBpCourseProgressLimits",
+    "offset": "0x4",
+    "expression": "gBpCourseProgressLimits[0][1]",
+    "type": "int"
+  },
+  "BP.BIN:0x80099BFC": {
+    "object": "gBpCourseProgressLimits",
+    "offset": "0x2c",
+    "expression": "gBpCourseProgressLimits[5][1]",
+    "type": "int"
+  },
+  "BP.BIN:0x80099C04": {
+    "object": "gBpCourseProgressLimits",
+    "offset": "0x34",
+    "expression": "gBpCourseProgressLimits[6][1]",
+    "type": "int"
+  },
+  "BP.BIN:0x80099C14": {
+    "object": "gBpCourseProgressLimits",
+    "offset": "0x44",
+    "expression": "gBpCourseProgressLimits[8][1]",
+    "type": "int"
+  },
+  "BP.BIN:0x80099C1C": {
+    "object": "gBpCourseProgressLimits",
+    "offset": "0x4c",
+    "expression": "gBpCourseProgressLimits[9][1]",
+    "type": "int"
+  },
+  "BP.BIN:0x8009D6D3": {
+    "object": "gBpRiders",
+    "offset": "0x5b",
+    "expression": "gBpRiders[0].unknown_5b",
+    "type": "volatile unsigned char"
+  },
+  "BP.BIN:0x8009D6F8": {
+    "object": "gBpRiders",
+    "offset": "0x80",
+    "expression": "gBpRiders[0].unknown_0080[0]",
+    "type": "unsigned char"
+  },
+  "BP.BIN:0x8009F0BE": {
+    "object": "gBpCourseModelRotation",
+    "offset": "0x2",
+    "expression": "gBpCourseModelRotation.vy",
+    "type": "short"
+  },
+  "BP.BIN:0x8009FA94": {
+    "object": "gBpFonts",
+    "offset": "0x24",
+    "expression": "gBpFonts[0].texture_x",
+    "type": "int"
+  },
+  "COMB.BIN:0x800980DE": {
+    "object": "gCombEffectCourseIds",
+    "offset": "0x2",
+    "expression": "gCombEffectCourseIds[0].value",
+    "type": "short"
+  },
+  "COMB.BIN:0x8009A298": {
+    "object": "gCombMenuRanges",
+    "offset": "0x0",
+    "expression": "gCombMenuRanges[0].first",
+    "type": "short"
+  },
+  "COMB.BIN:0x8009A29A": {
+    "object": "gCombMenuRanges",
+    "offset": "0x2",
+    "expression": "gCombMenuRanges[0].last",
+    "type": "short"
+  },
+  "COMB.BIN:0x8009A2D8": {
+    "object": "gCombCourseColors",
+    "offset": "0x0",
+    "expression": "gCombCourseColors[0].clear.r",
+    "type": "unsigned char"
+  },
+  "COMB.BIN:0x8009A2D9": {
+    "object": "gCombCourseColors",
+    "offset": "0x1",
+    "expression": "gCombCourseColors[0].clear.g",
+    "type": "unsigned char"
+  },
+  "COMB.BIN:0x8009A2DA": {
+    "object": "gCombCourseColors",
+    "offset": "0x2",
+    "expression": "gCombCourseColors[0].clear.b",
+    "type": "unsigned char"
+  },
+  "COMB.BIN:0x8009A2DC": {
+    "object": "gCombCourseColors",
+    "offset": "0x4",
+    "expression": "gCombCourseColors[0].sky.r",
+    "type": "unsigned char"
+  },
+  "COMB.BIN:0x8009A2DD": {
+    "object": "gCombCourseColors",
+    "offset": "0x5",
+    "expression": "gCombCourseColors[0].sky.g",
+    "type": "unsigned char"
+  },
+  "COMB.BIN:0x8009A2DE": {
+    "object": "gCombCourseColors",
+    "offset": "0x6",
+    "expression": "gCombCourseColors[0].sky.b",
+    "type": "unsigned char"
+  },
+  "COMB.BIN:0x8009A35A": {
+    "object": "gCombPlayerSetupModes",
+    "offset": "0x2",
+    "expression": "gCombPlayerSetupModes[0].pitch",
+    "type": "short"
+  },
+  "COMB.BIN:0x8009A56A": {
+    "object": "gCombMoveAliasIds",
+    "offset": "0x2",
+    "expression": "gCombMoveAliasIds[1]",
+    "type": "short"
+  },
+  "COMB.BIN:0x800A001F": {
+    "object": "gCombRiders",
+    "offset": "0x5b",
+    "expression": "gCombRiders[0].flag_5b",
+    "type": "volatile unsigned char"
+  },
+  "COMB.BIN:0x800A0044": {
+    "object": "gCombRiders",
+    "offset": "0x80",
+    "expression": "gCombRiders[0].unknown_0080[0]",
+    "type": "unsigned char"
+  },
+  "COMB.BIN:0x800A5B58": {
+    "object": "gCombFonts",
+    "offset": "0x20",
+    "expression": "gCombFonts[0].width",
+    "type": "short"
+  },
+  "COMB.BIN:0x800A5B5A": {
+    "object": "gCombFonts",
+    "offset": "0x22",
+    "expression": "gCombFonts[0].height",
+    "type": "short"
+  },
+  "COMB.BIN:0x800A5B5C": {
+    "object": "gCombFonts",
+    "offset": "0x24",
+    "expression": "gCombFonts[0].texture_x",
+    "type": "int"
+  },
+  "COMB.BIN:0x800A5B60": {
+    "object": "gCombFonts",
+    "offset": "0x28",
+    "expression": "gCombFonts[0].texture_y",
+    "type": "int"
+  },
+  "COMB.BIN:0x800A5B64": {
+    "object": "gCombFonts",
+    "offset": "0x2c",
+    "expression": "gCombFonts[0].clut_x",
+    "type": "int"
+  },
+  "COMB.BIN:0x800A5B68": {
+    "object": "gCombFonts",
+    "offset": "0x30",
+    "expression": "gCombFonts[0].clut_y",
+    "type": "int"
+  },
+  "FREE.BIN:0x8009615A": {
+    "object": "gFreeEffectCourseIds",
+    "offset": "0x2",
+    "expression": "gFreeEffectCourseIds[0].value",
+    "type": "short"
+  },
+  "FREE.BIN:0x800981BC": {
+    "object": "gFreeCourseColors",
+    "offset": "0x0",
+    "expression": "gFreeCourseColors[0].clear.r",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800981BD": {
+    "object": "gFreeCourseColors",
+    "offset": "0x1",
+    "expression": "gFreeCourseColors[0].clear.g",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800981BE": {
+    "object": "gFreeCourseColors",
+    "offset": "0x2",
+    "expression": "gFreeCourseColors[0].clear.b",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800981C0": {
+    "object": "gFreeCourseColors",
+    "offset": "0x4",
+    "expression": "gFreeCourseColors[0].sky.r",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800981C1": {
+    "object": "gFreeCourseColors",
+    "offset": "0x5",
+    "expression": "gFreeCourseColors[0].sky.g",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800981C2": {
+    "object": "gFreeCourseColors",
+    "offset": "0x6",
+    "expression": "gFreeCourseColors[0].sky.b",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x8009823C": {
+    "object": "gFreeCourseAngles",
+    "offset": "0x0",
+    "expression": "gFreeCourseAngles[0].heading",
+    "type": "short"
+  },
+  "FREE.BIN:0x8009823E": {
+    "object": "gFreeCourseAngles",
+    "offset": "0x2",
+    "expression": "gFreeCourseAngles[0].pitch",
+    "type": "short"
+  },
+  "FREE.BIN:0x8009844E": {
+    "object": "gFreeMoveAliases",
+    "offset": "0x2",
+    "expression": "gFreeMoveAliases[0].related",
+    "type": "short"
+  },
+  "FREE.BIN:0x800984D8": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x0",
+    "expression": "gFreeRiderTuning[0].speed[0]",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800984D9": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x1",
+    "expression": "gFreeRiderTuning[0].speed[1]",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800984DA": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x2",
+    "expression": "gFreeRiderTuning[0].speed[2]",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800984DB": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x3",
+    "expression": "gFreeRiderTuning[0].scale[0]",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800984DC": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x4",
+    "expression": "gFreeRiderTuning[0].scale[1]",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800984DD": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x5",
+    "expression": "gFreeRiderTuning[0].scale[2]",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800984DE": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x6",
+    "expression": "gFreeRiderTuning[0].angle[0]",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800984DF": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x7",
+    "expression": "gFreeRiderTuning[0].angle[1]",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800984E0": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x8",
+    "expression": "gFreeRiderTuning[0].angle[2]",
+    "type": "unsigned char"
+  },
+  "FREE.BIN:0x800984E1": {
+    "object": "gFreeRiderTuning",
+    "offset": "0x9",
+    "expression": "gFreeRiderTuning[0].adjustment",
+    "type": "signed char"
+  },
+  "FREE.BIN:0x8009A404": {
+    "object": "gFreeCourseProgressLimits",
+    "offset": "0x0",
+    "expression": "gFreeCourseProgressLimits[0][0]",
+    "type": "int"
+  },
+  "FREE.BIN:0x8009A430": {
+    "object": "gFreeCourseProgressLimits",
+    "offset": "0x2c",
+    "expression": "gFreeCourseProgressLimits[5][1]",
+    "type": "int"
+  },
+  "FREE.BIN:0x8009A438": {
+    "object": "gFreeCourseProgressLimits",
+    "offset": "0x34",
+    "expression": "gFreeCourseProgressLimits[6][1]",
+    "type": "int"
+  },
+  "FREE.BIN:0x8009A448": {
+    "object": "gFreeCourseProgressLimits",
+    "offset": "0x44",
+    "expression": "gFreeCourseProgressLimits[8][1]",
+    "type": "int"
+  },
+  "FREE.BIN:0x8009A450": {
+    "object": "gFreeCourseProgressLimits",
+    "offset": "0x4c",
+    "expression": "gFreeCourseProgressLimits[9][1]",
+    "type": "int"
+  },
+  "FREE.BIN:0x8009DD98": {
+    "object": "gFreeCameraRecordLists",
+    "offset": "0x0",
+    "expression": "gFreeCameraRecordLists[0].count",
+    "type": "int"
+  },
+  "FREE.BIN:0x8009DD9C": {
+    "object": "gFreeCameraRecordLists",
+    "offset": "0x4",
+    "expression": "gFreeCameraRecordLists[0].records",
+    "type": "void *"
+  },
+  "FREE.BIN:0x8009DEF4": {
+    "object": "D_8009DE74",
+    "offset": "0x80",
+    "expression": "D_8009DE74[0].unknown_0080[0]",
+    "type": "unsigned char"
+  },
+  "HP.BIN:0x80091862": {
+    "object": "gHpEffectCourseIds",
+    "offset": "0x2",
+    "expression": "gHpEffectCourseIds[0].value",
+    "type": "short"
+  },
+  "HP.BIN:0x80093770": {
+    "object": "gHpCourseColors",
+    "offset": "0x0",
+    "expression": "gHpCourseColors[0].clear.r",
+    "type": "unsigned char"
+  },
+  "HP.BIN:0x80093771": {
+    "object": "gHpCourseColors",
+    "offset": "0x1",
+    "expression": "gHpCourseColors[0].clear.g",
+    "type": "unsigned char"
+  },
+  "HP.BIN:0x80093772": {
+    "object": "gHpCourseColors",
+    "offset": "0x2",
+    "expression": "gHpCourseColors[0].clear.b",
+    "type": "unsigned char"
+  },
+  "HP.BIN:0x80095A30": {
+    "object": "gHpCourseProgressLimits",
+    "offset": "0x0",
+    "expression": "gHpCourseProgressLimits[0][0]",
+    "type": "int"
+  },
+  "HP.BIN:0x80095A5C": {
+    "object": "gHpCourseProgressLimits",
+    "offset": "0x2c",
+    "expression": "gHpCourseProgressLimits[5][1]",
+    "type": "int"
+  },
+  "HP.BIN:0x80095A64": {
+    "object": "gHpCourseProgressLimits",
+    "offset": "0x34",
+    "expression": "gHpCourseProgressLimits[6][1]",
+    "type": "int"
+  },
+  "HP.BIN:0x80095A74": {
+    "object": "gHpCourseProgressLimits",
+    "offset": "0x44",
+    "expression": "gHpCourseProgressLimits[8][1]",
+    "type": "int"
+  },
+  "HP.BIN:0x80095A7C": {
+    "object": "gHpCourseProgressLimits",
+    "offset": "0x4c",
+    "expression": "gHpCourseProgressLimits[9][1]",
+    "type": "int"
+  },
+  "HP.BIN:0x800993C4": {
+    "object": "gHpCameraRecordLists",
+    "offset": "0x0",
+    "expression": "gHpCameraRecordLists[0].count",
+    "type": "int"
+  },
+  "HP.BIN:0x800993C8": {
+    "object": "gHpCameraRecordLists",
+    "offset": "0x4",
+    "expression": "gHpCameraRecordLists[0].records",
+    "type": "void *"
+  },
+  "MAIN_SEL.BIN:0x8007C1F8": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x30",
+    "expression": "gMainSelBoardLights[1][0].vx",
+    "type": "volatile int"
+  },
+  "MAIN_SEL.BIN:0x8007C1FC": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x34",
+    "expression": "gMainSelBoardLights[1][0].vy",
+    "type": "volatile int"
+  },
+  "MAIN_SEL.BIN:0x8007C200": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x38",
+    "expression": "gMainSelBoardLights[1][0].vz",
+    "type": "volatile int"
+  },
+  "MAIN_SEL.BIN:0x8007C204": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x3c",
+    "expression": "gMainSelBoardLights[1][0].r",
+    "type": "volatile unsigned char"
+  },
+  "MAIN_SEL.BIN:0x8007C205": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x3d",
+    "expression": "gMainSelBoardLights[1][0].g",
+    "type": "volatile unsigned char"
+  },
+  "MAIN_SEL.BIN:0x8007C206": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x3e",
+    "expression": "gMainSelBoardLights[1][0].b",
+    "type": "volatile unsigned char"
+  },
+  "MAIN_SEL.BIN:0x8007C208": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x40",
+    "expression": "gMainSelBoardLights[1][1].vx",
+    "type": "volatile int"
+  },
+  "MAIN_SEL.BIN:0x8007C20C": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x44",
+    "expression": "gMainSelBoardLights[1][1].vy",
+    "type": "volatile int"
+  },
+  "MAIN_SEL.BIN:0x8007C210": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x48",
+    "expression": "gMainSelBoardLights[1][1].vz",
+    "type": "volatile int"
+  },
+  "MAIN_SEL.BIN:0x8007C214": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x4c",
+    "expression": "gMainSelBoardLights[1][1].r",
+    "type": "volatile unsigned char"
+  },
+  "MAIN_SEL.BIN:0x8007C215": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x4d",
+    "expression": "gMainSelBoardLights[1][1].g",
+    "type": "volatile unsigned char"
+  },
+  "MAIN_SEL.BIN:0x8007C216": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x4e",
+    "expression": "gMainSelBoardLights[1][1].b",
+    "type": "volatile unsigned char"
+  },
+  "MAIN_SEL.BIN:0x8007C218": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x50",
+    "expression": "gMainSelBoardLights[1][2].vx",
+    "type": "volatile int"
+  },
+  "MAIN_SEL.BIN:0x8007C21C": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x54",
+    "expression": "gMainSelBoardLights[1][2].vy",
+    "type": "volatile int"
+  },
+  "MAIN_SEL.BIN:0x8007C220": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x58",
+    "expression": "gMainSelBoardLights[1][2].vz",
+    "type": "volatile int"
+  },
+  "MAIN_SEL.BIN:0x8007C224": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x5c",
+    "expression": "gMainSelBoardLights[1][2].r",
+    "type": "volatile unsigned char"
+  },
+  "MAIN_SEL.BIN:0x8007C225": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x5d",
+    "expression": "gMainSelBoardLights[1][2].g",
+    "type": "volatile unsigned char"
+  },
+  "MAIN_SEL.BIN:0x8007C226": {
+    "object": "gMainSelBoardLights",
+    "offset": "0x5e",
+    "expression": "gMainSelBoardLights[1][2].b",
+    "type": "volatile unsigned char",
+    "pinned_scalar_access": true
+  },
+  "MAIN_SEL.BIN:0x8007CBFE": {
+    "object": "gMainSelMeshTriangleCounts",
+    "offset": "0x2a",
+    "expression": "gMainSelMeshTriangleCounts[21]",
+    "type": "short"
+  },
+  "MAIN_SEL.BIN:0x8007CC66": {
+    "object": "gMainSelBoardChoice",
+    "offset": "0x2",
+    "expression": "gMainSelBoardChoice[1]",
+    "type": "short"
+  },
+  "MAIN_SEL.BIN:0x8007CC6A": {
+    "object": "gMainSelBoardOption",
+    "offset": "0x2",
+    "expression": "gMainSelBoardOption[1]",
+    "type": "short"
+  },
+  "MAIN_SEL.BIN:0x8007CC72": {
+    "object": "gMainSelFirstMeshIndex",
+    "offset": "0x2",
+    "expression": "gMainSelFirstMeshIndex[1]",
+    "type": "short"
+  },
+  "MAIN_SEL.BIN:0x8007CC74": {
+    "object": "gMainSelFirstMeshIndex",
+    "offset": "0x4",
+    "expression": "gMainSelFirstMeshIndex[2]",
+    "type": "short"
+  },
+  "MODE_SEL.BIN:0x80071630": {
+    "object": "gModeSelModeTexturesA",
+    "offset": "0x120",
+    "expression": "gModeSelModeTexturesA[1].entries",
+    "type": "int *[72]"
+  },
+  "MODE_SEL.BIN:0x80071750": {
+    "object": "gModeSelModeTexturesA",
+    "offset": "0x240",
+    "expression": "gModeSelModeTexturesA[2].entries",
+    "type": "int *[72]"
+  },
+  "MODE_SEL.BIN:0x80071870": {
+    "object": "gModeSelModeTexturesA",
+    "offset": "0x360",
+    "expression": "gModeSelModeTexturesA[3].entries",
+    "type": "int *[72]"
+  },
+  "MODE_SEL.BIN:0x80071990": {
+    "object": "gModeSelModeTexturesA",
+    "offset": "0x480",
+    "expression": "gModeSelModeTexturesA[4].entries",
+    "type": "int *[72]"
+  },
+  "MODE_SEL.BIN:0x80071AB0": {
+    "object": "gModeSelModeTexturesA",
+    "offset": "0x5a0",
+    "expression": "gModeSelModeTexturesA[5].entries",
+    "type": "int *[72]"
+  },
+  "MODE_SEL.BIN:0x80071BD2": {
+    "object": "gModeSelModeTextureCountA",
+    "offset": "0x2",
+    "expression": "gModeSelModeTextureCountA[1]",
+    "type": "short"
+  },
+  "MODE_SEL.BIN:0x80071BD4": {
+    "object": "gModeSelModeTextureCountA",
+    "offset": "0x4",
+    "expression": "gModeSelModeTextureCountA[2]",
+    "type": "short"
+  },
+  "MODE_SEL.BIN:0x80071BD6": {
+    "object": "gModeSelModeTextureCountA",
+    "offset": "0x6",
+    "expression": "gModeSelModeTextureCountA[3]",
+    "type": "short"
+  },
+  "MODE_SEL.BIN:0x80071BD8": {
+    "object": "gModeSelModeTextureCountA",
+    "offset": "0x8",
+    "expression": "gModeSelModeTextureCountA[4]",
+    "type": "short"
+  },
+  "MODE_SEL.BIN:0x80071BDA": {
+    "object": "gModeSelModeTextureCountA",
+    "offset": "0xa",
+    "expression": "gModeSelModeTextureCountA[5]",
+    "type": "short"
+  },
+  "OMT.BIN:0x80091C5E": {
+    "object": "gOmtEffectCourseIds",
+    "offset": "0x2",
+    "expression": "gOmtEffectCourseIds[0].value",
+    "type": "short"
+  },
+  "OMT.BIN:0x80093CC8": {
+    "object": "gOmtCourseColors",
+    "offset": "0x0",
+    "expression": "gOmtCourseColors[0].clear.r",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093CC9": {
+    "object": "gOmtCourseColors",
+    "offset": "0x1",
+    "expression": "gOmtCourseColors[0].clear.g",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093CCA": {
+    "object": "gOmtCourseColors",
+    "offset": "0x2",
+    "expression": "gOmtCourseColors[0].clear.b",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FE4": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x0",
+    "expression": "gOmtRiderTuning[0].speed[0]",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FE5": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x1",
+    "expression": "gOmtRiderTuning[0].speed[1]",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FE6": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x2",
+    "expression": "gOmtRiderTuning[0].speed[2]",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FE7": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x3",
+    "expression": "gOmtRiderTuning[0].scale[0]",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FE8": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x4",
+    "expression": "gOmtRiderTuning[0].scale[1]",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FE9": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x5",
+    "expression": "gOmtRiderTuning[0].scale[2]",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FEA": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x6",
+    "expression": "gOmtRiderTuning[0].angle[0]",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FEB": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x7",
+    "expression": "gOmtRiderTuning[0].angle[1]",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FEC": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x8",
+    "expression": "gOmtRiderTuning[0].angle[2]",
+    "type": "unsigned char"
+  },
+  "OMT.BIN:0x80093FED": {
+    "object": "gOmtRiderTuning",
+    "offset": "0x9",
+    "expression": "gOmtRiderTuning[0].adjustment",
+    "type": "signed char"
+  },
+  "OMT.BIN:0x80095F14": {
+    "object": "gOmtCourseProgressLimits",
+    "offset": "0x4",
+    "expression": "gOmtCourseProgressLimits[0][1]",
+    "type": "int"
+  },
+  "OMT.BIN:0x80095F3C": {
+    "object": "gOmtCourseProgressLimits",
+    "offset": "0x2c",
+    "expression": "gOmtCourseProgressLimits[5][1]",
+    "type": "int"
+  },
+  "OMT.BIN:0x80095F44": {
+    "object": "gOmtCourseProgressLimits",
+    "offset": "0x34",
+    "expression": "gOmtCourseProgressLimits[6][1]",
+    "type": "int"
+  },
+  "OMT.BIN:0x80095F54": {
+    "object": "gOmtCourseProgressLimits",
+    "offset": "0x44",
+    "expression": "gOmtCourseProgressLimits[8][1]",
+    "type": "int"
+  },
+  "OMT.BIN:0x80095F5C": {
+    "object": "gOmtCourseProgressLimits",
+    "offset": "0x4c",
+    "expression": "gOmtCourseProgressLimits[9][1]",
+    "type": "int"
+  },
+  "OMT.BIN:0x800998A4": {
+    "object": "gOmtCameraRecordLists",
+    "offset": "0x0",
+    "expression": "gOmtCameraRecordLists[0].count",
+    "type": "int"
+  },
+  "OMT.BIN:0x800998A8": {
+    "object": "gOmtCameraRecordLists",
+    "offset": "0x4",
+    "expression": "gOmtCameraRecordLists[0].records",
+    "type": "void *"
+  },
+  "OMT.BIN:0x8009B3CE": {
+    "object": "gOmtCourseModelRotation",
+    "offset": "0x2",
+    "expression": "gOmtCourseModelRotation.vy",
+    "type": "short"
+  },
+  "SBC1.BIN:0x8008C2F0": {
+    "object": "gSbc1CourseColors",
+    "offset": "0x0",
+    "expression": "gSbc1CourseColors[0].clear.r",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C2F1": {
+    "object": "gSbc1CourseColors",
+    "offset": "0x1",
+    "expression": "gSbc1CourseColors[0].clear.g",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C2F2": {
+    "object": "gSbc1CourseColors",
+    "offset": "0x2",
+    "expression": "gSbc1CourseColors[0].clear.b",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C60C": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x0",
+    "expression": "gSbc1RiderTuning[0].speed[0]",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C60D": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x1",
+    "expression": "gSbc1RiderTuning[0].speed[1]",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C60E": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x2",
+    "expression": "gSbc1RiderTuning[0].speed[2]",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C60F": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x3",
+    "expression": "gSbc1RiderTuning[0].scale[0]",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C610": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x4",
+    "expression": "gSbc1RiderTuning[0].scale[1]",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C611": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x5",
+    "expression": "gSbc1RiderTuning[0].scale[2]",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C612": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x6",
+    "expression": "gSbc1RiderTuning[0].angle[0]",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C613": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x7",
+    "expression": "gSbc1RiderTuning[0].angle[1]",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C614": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x8",
+    "expression": "gSbc1RiderTuning[0].angle[2]",
+    "type": "unsigned char"
+  },
+  "SBC1.BIN:0x8008C615": {
+    "object": "gSbc1RiderTuning",
+    "offset": "0x9",
+    "expression": "gSbc1RiderTuning[0].adjustment",
+    "type": "signed char"
+  },
+  "SBC1.BIN:0x8008E538": {
+    "object": "gSbc1CourseProgressLimits",
+    "offset": "0x0",
+    "expression": "gSbc1CourseProgressLimits[0][0]",
+    "type": "int"
+  },
+  "SBC1.BIN:0x8008E564": {
+    "object": "gSbc1CourseProgressLimits",
+    "offset": "0x2c",
+    "expression": "gSbc1CourseProgressLimits[5][1]",
+    "type": "int"
+  },
+  "SBC1.BIN:0x8008E56C": {
+    "object": "gSbc1CourseProgressLimits",
+    "offset": "0x34",
+    "expression": "gSbc1CourseProgressLimits[6][1]",
+    "type": "int"
+  },
+  "SBC1.BIN:0x8008E57C": {
+    "object": "gSbc1CourseProgressLimits",
+    "offset": "0x44",
+    "expression": "gSbc1CourseProgressLimits[8][1]",
+    "type": "int"
+  },
+  "SBC1.BIN:0x8008E584": {
+    "object": "gSbc1CourseProgressLimits",
+    "offset": "0x4c",
+    "expression": "gSbc1CourseProgressLimits[9][1]",
+    "type": "int"
+  },
+  "SBC1.BIN:0x800900C6": {
+    "object": "gSbc1CourseModelRotation",
+    "offset": "0x2",
+    "expression": "gSbc1CourseModelRotation.vy",
+    "type": "short"
+  },
+  "SBC2.BIN:0x8008EBF8": {
+    "object": "gSbc2CourseColors",
+    "offset": "0x0",
+    "expression": "gSbc2CourseColors[0].clear.r",
+    "type": "unsigned char"
+  },
+  "SBC2.BIN:0x8008EBF9": {
+    "object": "gSbc2CourseColors",
+    "offset": "0x1",
+    "expression": "gSbc2CourseColors[0].clear.g",
+    "type": "unsigned char"
+  },
+  "SBC2.BIN:0x8008EBFA": {
+    "object": "gSbc2CourseColors",
+    "offset": "0x2",
+    "expression": "gSbc2CourseColors[0].clear.b",
+    "type": "unsigned char"
+  },
+  "SBC2.BIN:0x8008EBFC": {
+    "object": "gSbc2CourseColors",
+    "offset": "0x4",
+    "expression": "gSbc2CourseColors[0].sky.r",
+    "type": "unsigned char"
+  },
+  "SBC2.BIN:0x8008EBFD": {
+    "object": "gSbc2CourseColors",
+    "offset": "0x5",
+    "expression": "gSbc2CourseColors[0].sky.g",
+    "type": "unsigned char"
+  },
+  "SBC2.BIN:0x8008EBFE": {
+    "object": "gSbc2CourseColors",
+    "offset": "0x6",
+    "expression": "gSbc2CourseColors[0].sky.b",
+    "type": "unsigned char"
+  },
+  "SBC2.BIN:0x8008EC7A": {
+    "object": "gSbc2PlayerSetupModes",
+    "offset": "0x2",
+    "expression": "gSbc2PlayerSetupModes[0].pitch",
+    "type": "short"
+  },
+  "SBC2.BIN:0x8008ED94": {
+    "object": "gSbc2PrimaryCoordinateIndices",
+    "offset": "0x0",
+    "expression": "gSbc2PrimaryCoordinateIndices[0]",
+    "type": "const int"
+  },
+  "SBC2.BIN:0x80091057": {
+    "object": "gSbc2Riders",
+    "offset": "0x3",
+    "expression": "gSbc2Riders[0].character",
+    "type": "unsigned char"
+  },
+  "SBC2.BIN:0x800910AC": {
+    "object": "gSbc2Riders",
+    "offset": "0x58",
+    "expression": "gSbc2Riders[0].variant",
+    "type": "short"
+  },
+  "SBC2.BIN:0x800910B8": {
+    "object": "gSbc2Riders",
+    "offset": "0x64",
+    "expression": "gSbc2Riders[0].option",
+    "type": "short"
+  },
+  "SBC2.BIN:0x800910BA": {
+    "object": "gSbc2Riders",
+    "offset": "0x66",
+    "expression": "gSbc2Riders[0].unknown_66",
+    "type": "short"
+  },
+  "SBC2.BIN:0x800910D4": {
+    "object": "gSbc2Riders",
+    "offset": "0x80",
+    "expression": "gSbc2Riders[0].unknown_0080[0]",
+    "type": "unsigned char"
+  },
+  "SBC2.BIN:0x8009AC56": {
+    "object": "gSbc2CourseModelRotation",
+    "offset": "0x2",
+    "expression": "gSbc2CourseModelRotation.vy",
+    "type": "short"
+  },
+  "TM.BIN:0x80093DE4": {
+    "object": "gTmCourseColors",
+    "offset": "0x0",
+    "expression": "gTmCourseColors[0].clear.r",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80093DE5": {
+    "object": "gTmCourseColors",
+    "offset": "0x1",
+    "expression": "gTmCourseColors[0].clear.g",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80093DE6": {
+    "object": "gTmCourseColors",
+    "offset": "0x2",
+    "expression": "gTmCourseColors[0].clear.b",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094100": {
+    "object": "gTmRiderTuning",
+    "offset": "0x0",
+    "expression": "gTmRiderTuning[0].speed[0]",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094101": {
+    "object": "gTmRiderTuning",
+    "offset": "0x1",
+    "expression": "gTmRiderTuning[0].speed[1]",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094102": {
+    "object": "gTmRiderTuning",
+    "offset": "0x2",
+    "expression": "gTmRiderTuning[0].speed[2]",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094103": {
+    "object": "gTmRiderTuning",
+    "offset": "0x3",
+    "expression": "gTmRiderTuning[0].scale[0]",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094104": {
+    "object": "gTmRiderTuning",
+    "offset": "0x4",
+    "expression": "gTmRiderTuning[0].scale[1]",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094105": {
+    "object": "gTmRiderTuning",
+    "offset": "0x5",
+    "expression": "gTmRiderTuning[0].scale[2]",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094106": {
+    "object": "gTmRiderTuning",
+    "offset": "0x6",
+    "expression": "gTmRiderTuning[0].angle[0]",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094107": {
+    "object": "gTmRiderTuning",
+    "offset": "0x7",
+    "expression": "gTmRiderTuning[0].angle[1]",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094108": {
+    "object": "gTmRiderTuning",
+    "offset": "0x8",
+    "expression": "gTmRiderTuning[0].angle[2]",
+    "type": "unsigned char"
+  },
+  "TM.BIN:0x80094109": {
+    "object": "gTmRiderTuning",
+    "offset": "0x9",
+    "expression": "gTmRiderTuning[0].adjustment",
+    "type": "signed char"
+  },
+  "TM.BIN:0x80096012": {
+    "object": "gTmTrainingCourseIndices",
+    "offset": "0x2",
+    "expression": "gTmTrainingCourseIndices[1]",
+    "type": "short"
+  },
+  "TM.BIN:0x80096014": {
+    "object": "gTmTrainingCourseIndices",
+    "offset": "0x4",
+    "expression": "gTmTrainingCourseIndices[2]",
+    "type": "short"
+  },
+  "TM.BIN:0x80096016": {
+    "object": "gTmTrainingCourseIndices",
+    "offset": "0x6",
+    "expression": "gTmTrainingCourseIndices[3]",
+    "type": "short"
+  },
+  "TM.BIN:0x8009604A": {
+    "object": "gTmTrickRequirements",
+    "offset": "0xa",
+    "expression": "gTmTrickRequirements[0][0].completed",
+    "type": "signed char"
+  },
+  "TM.BIN:0x8009A2DC": {
+    "object": "gTmCameraRecordLists",
+    "offset": "0x0",
+    "expression": "gTmCameraRecordLists[0].count",
+    "type": "int"
+  },
+  "TM.BIN:0x8009A2E0": {
+    "object": "gTmCameraRecordLists",
+    "offset": "0x4",
+    "expression": "gTmCameraRecordLists[0].records",
+    "type": "void *"
+  },
+  "TM.BIN:0x8009CFF6": {
+    "object": "gTmCourseModelRotation",
+    "offset": "0x2",
+    "expression": "gTmCourseModelRotation.vy",
+    "type": "short"
+  },
+  "TM.BIN:0x8009DD1C": {
+    "object": "gTmCourseResources",
+    "offset": "0x4",
+    "expression": "gTmCourseResources[0].scene",
+    "type": "unsigned char *"
+  },
+  "VS.BIN:0x800979C9": {
+    "object": "gVsCourseColors",
+    "offset": "0x1",
+    "expression": "gVsCourseColors[0].clear.g",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x800979CA": {
+    "object": "gVsCourseColors",
+    "offset": "0x2",
+    "expression": "gVsCourseColors[0].clear.b",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CE4": {
+    "object": "gVsRiderTuning",
+    "offset": "0x0",
+    "expression": "gVsRiderTuning[0].speed[0]",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CE5": {
+    "object": "gVsRiderTuning",
+    "offset": "0x1",
+    "expression": "gVsRiderTuning[0].speed[1]",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CE6": {
+    "object": "gVsRiderTuning",
+    "offset": "0x2",
+    "expression": "gVsRiderTuning[0].speed[2]",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CE7": {
+    "object": "gVsRiderTuning",
+    "offset": "0x3",
+    "expression": "gVsRiderTuning[0].scale[0]",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CE8": {
+    "object": "gVsRiderTuning",
+    "offset": "0x4",
+    "expression": "gVsRiderTuning[0].scale[1]",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CE9": {
+    "object": "gVsRiderTuning",
+    "offset": "0x5",
+    "expression": "gVsRiderTuning[0].scale[2]",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CEA": {
+    "object": "gVsRiderTuning",
+    "offset": "0x6",
+    "expression": "gVsRiderTuning[0].angle[0]",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CEB": {
+    "object": "gVsRiderTuning",
+    "offset": "0x7",
+    "expression": "gVsRiderTuning[0].angle[1]",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CEC": {
+    "object": "gVsRiderTuning",
+    "offset": "0x8",
+    "expression": "gVsRiderTuning[0].angle[2]",
+    "type": "unsigned char"
+  },
+  "VS.BIN:0x80097CED": {
+    "object": "gVsRiderTuning",
+    "offset": "0x9",
+    "expression": "gVsRiderTuning[0].adjustment",
+    "type": "signed char"
+  },
+  "VS.BIN:0x8009D5A4": {
+    "object": "gVsCameraRecordLists",
+    "offset": "0x0",
+    "expression": "gVsCameraRecordLists[0].count",
+    "type": "int"
+  },
+  "VS.BIN:0x8009D5A8": {
+    "object": "gVsCameraRecordLists",
+    "offset": "0x4",
+    "expression": "gVsCameraRecordLists[0].records",
+    "type": "void *"
+  },
+  "VS.BIN:0x8009FBE0": {
+    "object": "gVsRiders",
+    "offset": "0x2510",
+    "expression": "gVsRiders[2].active",
+    "type": "short"
+  },
+  "VS.BIN:0x800A28EE": {
+    "object": "gVsCourseModelRotation",
+    "offset": "0x2",
+    "expression": "gVsCourseModelRotation.vy",
+    "type": "short"
+  }
+}

@@ -36,7 +36,7 @@ static inline void FreeDrawTimeDigits(GsOT_TAG *tag, SPRT *sprite, int x, int y,
         if (digits[count] >= 0) {
             saved_u = sprite->u0;
             sprite->u0 += sprite->w * digits[count];
-            func_80094D70(tag, sprite);
+            FreeAppendSpriteCopy(tag, sprite);
             sprite->u0 = saved_u;
             sprite->x0 += width;
         } else if (padding >= 0) {

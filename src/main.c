@@ -1,57 +1,56 @@
 #include "main.h"
 
 extern void boot_noop(void);
-extern void func_8001228C(void);
-extern void func_80015814(void);
-extern void func_80016EE4(void);
-extern void func_8001B9A4(void);
+extern void InitializeHardware(void);
+extern void InitializeSound(void);
+extern void IndexCdAudioTracks(void);
+extern void InitializeSerialLink(void);
 
-extern int func_8001C0F4(int *state, int enabled);
-extern int func_800123F8(int overlay, int size);
-extern void func_800142F0(int mode);
-extern void func_80012508(void);
-extern void func_8001B59C(void);
+extern int InitializeBootState(int *state, int enabled);
+extern int LoadOverlay(int overlay, int size);
+extern void RunLoadingScreen(int mode);
+extern void SaveDisplayState(void);
+extern void ResetRumbleTimers(void);
 extern int func_8005AB6C(int *state);
-extern void func_8001B64C(void);
-extern void func_8001263C(void);
-extern char init_filename[];
-extern unsigned int D_800580A8;
-extern unsigned long D_800580AC;
+extern void StopRumble(void);
+extern void RestoreDisplayState(void);
+extern char gInitFilename[];
+extern unsigned long gInitFileSize;
 
-extern void func_8001BA78(void);
+extern void ShutdownSerialLink(void);
 
-extern void func_800178AC(void);
+extern void StopMemoryCards(void);
 
-extern OverlayFileIndices overlay_file_indices;
-extern OverlayHeapStarts overlay_heap_starts;
-extern char *overlay_load_addresses[15];
-extern int func_80013B60(int file_index, char *destination, int offset, int flags);
-extern void func_8001F150(char *heap_start, char *heap_end);
+extern OverlayFileIndices gOverlayFileIndices;
+extern OverlayHeapStarts gOverlayHeapStarts;
+extern char *gOverlayLoadAddresses[15];
+extern int QueueDiscRead(int file_index, char *destination, int offset, int flags);
+extern void InitializeHeap(char *heap_start, char *heap_end);
 
-extern DRAWENV D_80058BA0;
-extern DRAWENV D_80058E68;
-extern DISPENV D_80058C00;
-extern DISPENV D_80058EC8;
-extern RECT D_80058F70;
-extern RECT D_8005AA90;
-extern short D_80058030;
-extern short D_80058032;
-extern short D_80058034;
-extern short D_80058036;
-extern short D_80058ADC;
-extern short D_80058ADE;
-extern short D_80058B00;
-extern short D_80058B02;
+extern DRAWENV gDrawEnvironment;
+extern DRAWENV gSavedDrawEnvironment;
+extern DISPENV gDisplayEnvironment;
+extern DISPENV gSavedDisplayEnvironment;
+extern RECT gDisplayRect;
+extern RECT gSavedDisplayRect;
+extern short gFirstBufferX;
+extern short gFirstBufferY;
+extern short gSecondBufferX;
+extern short gSecondBufferY;
+extern short gSavedFirstBufferX;
+extern short gSavedFirstBufferY;
+extern short gSavedSecondBufferX;
+extern short gSavedSecondBufferY;
 
-extern int D_80058E10;
-extern int D_80058E18;
+extern int gScreenWidth;
+extern int gScreenHeight;
 
-extern void *func_8001F1A0(unsigned int size);
+extern void *AllocateFromHeapStart(unsigned int size);
 
-extern void func_8001B228(void);
-extern void func_8001787C(void);
+extern void InitializeControllers(void);
+extern void InitializeMemoryCards(void);
 
-extern void func_8001E8C0(void);
+extern void InitializeCd(void);
 
 /* Keep the inline return cursor explicit: it affects GCC 2.7.2 scheduling. */
 static __inline__ DR_TPAGE *append_draw_tpage(unsigned long *ordering_table, DR_TPAGE *packet, unsigned int tpage)
@@ -67,127 +66,77 @@ static __inline__ DR_TPAGE *append_draw_tpage(unsigned long *ordering_table, DR_
     return next;
 }
 
-extern DiscFileRecord disc_file_records[];
 
-extern int D_80045364;
-extern FileReadRequest D_800502E8[20];
 
-extern void func_800140A0(unsigned char status, unsigned char *result);
-extern int D_80045354;
-extern int D_80045350;
+extern void HandleDiscSector(unsigned char status, unsigned char *result);
 
-extern volatile int D_80045358;
-extern volatile int D_8004535C;
-extern volatile int D_80045360;
-extern volatile int D_80045368;
 /* Volatile view of fields shared with the CD callback; layout is unchanged. */
-extern volatile FileReadRequest shared_read_requests[20];
-extern int func_8001EC78(void *data);
-extern int func_8001EEE0(void *data);
-extern int func_8001F378(void *allocation);
-extern void *func_8001F28C(unsigned int size);
-extern void func_80013FB8(int index);
+extern int UploadTim(void *data);
+extern int UploadPackedTexture(void *data);
+extern int FreeHeapBlock(void *allocation);
+extern void *AllocateFromHeapEnd(unsigned int size);
+extern void StartDiscRead(int index);
 
-extern void func_80013C24(void);
-extern void func_80015508(void);
-extern void func_800143E0(int mode, ModeDisplayData *data);
-extern void func_80014388(void);
-extern ModeDisplayData D_80058090;
+extern void SetDiscReadMode(void);
+extern void ShowRandomLoadingImage(void);
+extern void RunAnimatedLoadingScreen(int mode, ModeDisplayData *data);
+extern void WaitForDiscQueue(void);
+extern ModeDisplayData gLoadingDisplayData;
 
-extern int func_80013C70(void);
-extern unsigned int func_8001B320(int port, unsigned char *state);
+extern int ProcessDiscQueue(void);
+extern unsigned int ReadController(int port, unsigned char *state);
 
-extern SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite,
+extern SPRT *AppendShadedSprite(unsigned long *ordering_table, SPRT *sprite,
                             short x, short y, SpriteTexture *texture, unsigned char shade);
-extern DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
+extern DR_TPAGE *AppendTexturePage(unsigned long *ordering_table, DR_TPAGE *packet,
                               unsigned int tpage);
 
-extern void func_80015EC8(int volume, int effect_volume, int cd_volume);
-extern SpuCommonAttr D_80058068;
-extern unsigned long D_8005AB2C;
-extern unsigned short D_80050568;
+extern void SetAudioMix(int volume, int effect_volume, int cd_volume);
+extern SpuCommonAttr gSpuCommonAttributes;
+extern unsigned long gPendingVoiceMask;
 
-extern int D_80058F90;
-extern short D_80057FBC;
-extern int D_800478CC;
-extern unsigned long *volatile D_80058F8C;
-extern unsigned long volatile D_80058F84;
 
-extern void *func_8001579C(void);
-extern int func_8001EFE4(void *image, int x, int y, int clut_x, int clut_y);
+extern void *ReadRandomLoadingImage(void);
+extern int UploadPackedTextureAt(void *image, int x, int y, int clut_x, int clut_y);
 
-extern short D_8004534C;
-extern void *func_8001EA54(char *filename, void *destination, int sector_offset, int sector_count);
-extern char D_80010200[16];
+extern short gDisplayBuffer;
+extern void *ReadDiscSectors(char *filename, void *destination, int sector_offset, int sector_count);
+extern char gLoadingImagePath[16];
 
-extern volatile SoundBankDescriptor D_800478D8[];
-extern short volatile D_80058F80;
-extern unsigned long volatile D_80058F88;
-extern short volatile D_80058F94;
-extern unsigned long volatile D_80058F98;
-extern unsigned long volatile D_80058F9C;
-extern unsigned long *volatile D_80058FA0;
-extern int volatile D_80058FA4;
-extern unsigned short D_80057FC0;
 
-extern short D_80057FBE;
 
-extern short D_80057FBA;
 
-extern unsigned short D_800478D0;
+extern unsigned short gSoundLock;
 
-extern void *D_80047CF4;
 /* Volatile view of the sound status shared with the transfer callback. */
-extern volatile unsigned short sound_transfer_status;
 
-extern SoundDiscTransfer *sound_disc_transfer;
-extern SoundTransferBank sound_transfer_banks[2];
-extern void func_80016354(unsigned char status, unsigned char *result);
+extern void HandleSoundBankSector(unsigned char status, unsigned char *result);
 
-extern short D_80057FB8;
 
-extern volatile SoundBankFileRecord D_800478D4[];
-extern void func_80016278(void);
+extern void StartSoundBankRead(void);
 
 /* Separate volatile views preserve the initialization store order. */
-extern volatile int sound_bank_sample_count;
-extern volatile unsigned short sound_bank_pitch;
 
-extern unsigned char D_80058CC8[64];
-extern int D_80058B10;
-extern int D_8005A7B8;
+extern unsigned char gVoiceQueue[64];
+extern int gVoiceQueueHead;
+extern int gVoiceQueueTail;
 
-extern int func_80016A24(unsigned long voice_bit, int sample_index);
+extern int QueueVoiceSample(unsigned long voice_bit, int sample_index);
 
-extern int D_8005A7AC;
-extern int D_80058B0C;
-extern SoundCommand sound_commands[16];
+extern int gSoundQueueTail;
+extern int gSoundQueueHead;
 
-extern volatile SoundCommand pending_sound_commands[16];
 
 /* The byte aliases preserve standalone minute stores; both objects are CdlLOC. */
-extern volatile CdlLOC cd_audio_current_pos;
-extern volatile unsigned char cd_audio_current_minute;
-extern volatile CdlLOC cd_audio_pending_pos;
-extern volatile unsigned char cd_audio_pending_minute;
-extern CdlLOC cd_audio_starts[26];
-extern CdlLOC cd_audio_ends[26];
-extern int D_80058048;
-extern int D_80047D0C;
-extern char D_80010214[16];
+extern CdlLOC gCdAudioStarts[26];
+extern CdlLOC gCdAudioEnds[26];
+extern int gLastCdTrack;
+extern int gTrimTrackEnding;
+extern char gCdTrackFilename[16];
 
-extern void func_80017470(unsigned char status, unsigned char *result);
-extern short D_80047CF8[10];
-extern int D_80050640[10];
-extern CdlLOC D_80050678;
-extern int D_8005067C;
-extern int D_80050680;
-extern int D_80050684;
-extern CdlLOC D_80050690;
-extern int D_80050694;
+extern void HandleCdAudioEvent(unsigned char status, unsigned char *result);
+extern short gCdTrackOrder[10];
 
-extern int D_80050688;
-extern int D_8005068C;
 
 extern long CloseEvent(long event);
 
@@ -197,249 +146,222 @@ extern long OpenEvent(unsigned long event_class, long specification, long mode,
                       long (*callback)(void));
 extern long EnableEvent(long event);
 
-extern CardResultTable card_result_table;
+extern CardResultTable gCardResultTable;
 extern long _card_info(long channel);
 extern long _card_clear(long channel);
 
-extern CardLoadResultTable card_load_result_table;
+extern CardLoadResultTable gCardLoadResultTable;
 extern long _card_load(long channel);
 
-extern unsigned short D_80047D10;
-extern int D_80047D14;
-extern int func_80018808(void);
+extern unsigned short gSavingEnabled;
+extern int gSavePending;
+extern int WriteGameSave(void);
 
 extern long format(char *device);
-extern char card_format_device[6];
+extern char gCardFormatDevice[6];
 
-extern unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
+extern unsigned char *DrawString(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
                                       unsigned short clut, int x, int y, unsigned char *string,
                                       CVECTOR *color, unsigned short mode);
-extern TILE *func_80018604(unsigned long *ordering_table, TILE *tile);
+extern TILE *AppendMessageTile(unsigned long *ordering_table, TILE *tile);
 
-extern RECT card_message_texture;
-extern CardMessageColors card_message_colors;
-extern unsigned char card_saving_text[15];
-extern unsigned char card_missing_text[16];
-extern unsigned char card_changed_text[33];
-extern unsigned char card_write_error_text[13];
-extern unsigned char card_not_saved_text[14];
-extern unsigned char card_save_off_text[15];
-extern unsigned char card_saved_text[17];
+extern RECT gCardMessageTexture;
+extern CardMessageColors gCardMessageColors;
+extern unsigned char gCardMissingText[16];
+extern unsigned char gCardChangedText[33];
+extern unsigned char gCardWriteErrorText[13];
+extern unsigned char gCardNotSavedText[14];
+extern unsigned char gCardSaveOffText[15];
+extern unsigned char gCardSavedText[17];
 
 #include "card_format.h"
 
-extern void func_800178CC(long *events);
-extern int func_80017B64(long *events);
-extern int func_80017CFC(long *events);
-extern void func_80017A00(long *events);
+extern void OpenCardEvents(long *events);
+extern int QueryCardStatus(long *events);
+extern int LoadCardDirectory(long *events);
+extern void CloseCardEvents(long *events);
 extern long open(char *filename, unsigned long mode);
 extern long lseek(long fd, long offset, long origin);
 extern long read(long fd, void *buffer, long size);
 extern long close(long fd);
-extern int func_80018768(unsigned char *data);
-extern char card_save_filename[23];
+extern int ValidateSaveSignature(unsigned char *data);
+extern char gCardSaveFilename[23];
 
-extern unsigned int func_800181D4(unsigned char *data, unsigned int length);
-extern unsigned char card_save_signature[9];
+extern unsigned int ComputeSaveChecksum(unsigned char *data, unsigned int length);
+extern unsigned char gCardSaveSignature[9];
 
-extern int func_80018968(char *filename, CardSaveBlock *block);
-extern void func_80018CC0(unsigned char *data);
-extern int func_80017A58(long *events);
+extern int PrepareGameSaveFile(char *filename, CardSaveBlock *block);
+extern void PackGameSave(unsigned char *data);
+extern int WaitForCardEvent(long *events);
 extern long write(long fd, void *buffer, long size);
 
-extern CardSaveTitle card_save_title;
-extern CardSavePalette card_save_palette;
-extern CardSaveFrames card_save_frames;
-extern int func_80018044(unsigned char *destination, int mode, int frame_count,
+extern CardSaveTitle gCardSaveTitle;
+extern CardSavePalette gCardSavePalette;
+extern CardSaveFrames gCardSaveFrames;
+extern int BuildCardHeader(unsigned char *destination, int mode, int frame_count,
                           unsigned char *palette, unsigned char *frames, char *title);
 
-extern CardGameSettings card_game_settings;
-extern CardAudioSettings card_audio_settings;
-extern CardGameSettings card_game_options;
-extern CardGameRecord card_game_records[10];
-extern CardGameResult card_game_results[3];
-extern CardGameProgress card_game_progress;
-extern CardGameEntry card_game_entries[3];
 
-extern char card_load_filename[23];
-extern int func_80019058(CardSaveHeader *header);
-extern int func_80019154(CardSaveHeader *header, CardGamePayload *payload);
+extern char gCardLoadFilename[23];
+extern int ValidateGameHeader(CardSaveHeader *header);
+extern int UnpackGameSave(CardSaveHeader *header, CardGamePayload *payload);
 
-extern unsigned char card_load_signature[9];
-extern int D_80045370;
+extern unsigned char gCardLoadSignature[9];
+extern int gSaveVersion;
 
-extern char card_extra_load_filename[23];
-extern int func_80019530(CardSaveHeader *header);
-extern int func_800195F8(CardSaveHeader *header, CardExtraPayload *payload);
+extern char gCardExtraLoadFilename[23];
+extern int ValidateExtraHeader(CardSaveHeader *header);
+extern int UnpackExtraSave(CardSaveHeader *header, CardExtraPayload *payload);
 
-extern unsigned char card_extra_load_signature[9];
+extern unsigned char gCardExtraLoadSignature[9];
 
-extern volatile int card_extra_selected_record;
-extern volatile unsigned short card_extra_setting_0;
-extern volatile unsigned short card_extra_setting_1;
-extern volatile unsigned short card_extra_setting_2;
-extern volatile unsigned short card_extra_setting_3;
-extern volatile unsigned short card_extra_setting_4;
-extern volatile short card_extra_setting_5;
-extern volatile unsigned short card_extra_setting_6;
-extern short card_extra_mode;
-extern unsigned short card_extra_record_value;
 
-extern CardGhostFilename card_ghost_filename;
-extern int func_80019920(char *filename, CardGhostSaveBlock *block,
+extern CardGhostFilename gCardGhostFilename;
+extern int PrepareGhostFile(char *filename, CardGhostSaveBlock *block,
                           unsigned int slot, int title_index);
-extern void func_8001A3DC(void *destination, void *source, unsigned int length);
+extern void CopyGhostData(void *destination, void *source, unsigned int length);
 
-extern unsigned char card_ghost_signature[9];
-extern CardSaveTitle card_ghost_title;
-extern CardSavePalette card_ghost_palette_0;
-extern CardGhostFrame card_ghost_frame_0;
-extern CardSavePalette card_ghost_palette_1;
-extern CardGhostFrame card_ghost_frame_1;
-extern CardSavePalette card_ghost_palette_2;
-extern CardGhostFrame card_ghost_frame_2;
-extern CardSavePalette card_ghost_palette_3;
-extern CardGhostFrame card_ghost_frame_3;
-extern CardSavePalette card_ghost_palette_4;
-extern CardGhostFrame card_ghost_frame_4;
-extern CardSavePalette card_ghost_palette_5;
-extern CardGhostFrame card_ghost_frame_5;
-extern CardSavePalette card_ghost_palette_6;
-extern CardGhostFrame card_ghost_frame_6;
+extern unsigned char gCardGhostSignature[9];
+extern CardSaveTitle gCardGhostTitle;
+extern CardSavePalette gCardGhostPalette0;
+extern CardGhostFrame gCardGhostFrame0;
+extern CardSavePalette gCardGhostPalette1;
+extern CardGhostFrame gCardGhostFrame1;
+extern CardSavePalette gCardGhostPalette2;
+extern CardGhostFrame gCardGhostFrame2;
+extern CardSavePalette gCardGhostPalette3;
+extern CardGhostFrame gCardGhostFrame3;
+extern CardSavePalette gCardGhostPalette4;
+extern CardGhostFrame gCardGhostFrame4;
+extern CardSavePalette gCardGhostPalette5;
+extern CardGhostFrame gCardGhostFrame5;
+extern CardSavePalette gCardGhostPalette6;
+extern CardGhostFrame gCardGhostFrame6;
 
-extern int func_8001A4D4(int slot, unsigned int *data);
+extern int ReadGhostSlotInfo(int slot, unsigned int *data);
 
-extern CardGhostFilename card_ghost_read_filename;
-extern int func_8001A608(CardGhostHeader *header, int check_payload);
+extern CardGhostFilename gCardGhostReadFilename;
+extern int ValidateGhostSave(CardGhostHeader *header, int check_payload);
 
-extern unsigned char card_ghost_read_signature[9];
+extern unsigned char gCardGhostReadSignature[9];
 
 #include "card_ghost_read.h"
 
-extern CardGhostFilename card_board_filename;
-extern int func_8001AAD0(char *filename, CardBoardSaveBlock *block, unsigned int slot);
-extern void func_8001ADC8(CardBoardRecord *record, unsigned short *values, unsigned char *data);
+extern CardGhostFilename gCardBoardFilename;
+extern int PrepareBoardFile(char *filename, CardBoardSaveBlock *block, unsigned int slot);
+extern void PackBoardRecord(CardBoardRecord *record, unsigned short *values, unsigned char *data);
 
-extern CardSaveTitle card_board_title;
-extern CardSavePalette card_board_palette;
-extern CardSaveFrames card_board_frames;
-extern unsigned char card_board_signature[9];
+extern CardSaveTitle gCardBoardTitle;
+extern CardSavePalette gCardBoardPalette;
+extern CardSaveFrames gCardBoardFrames;
+extern unsigned char gCardBoardSignature[9];
 
-extern int func_8001AEE0(int slot);
+extern int ReadSelectedBoardIndex(int slot);
 
-extern CardGhostFilename card_board_read_filename;
-extern int func_8001B1AC(CardBoardRecord *record);
+extern CardGhostFilename gCardBoardReadFilename;
+extern int ValidateBoardRecord(CardBoardRecord *record);
 
-extern unsigned char card_board_read_signature[9];
+extern unsigned char gCardBoardReadSignature[9];
 
-extern unsigned char pad_receive_buffers[2][34];
-extern unsigned char pad_send_buffers[2][34];
+extern unsigned char gPadReceiveBuffers[2][34];
+extern unsigned char gPadSendBuffers[2][34];
 extern long InitPAD(char *buffer0, long length0, char *buffer1, long length1);
 extern long SendPAD(char *buffer0, long length0, char *buffer1, long length1);
 extern long StartPAD(void);
 
-extern int D_80047D18;
 
-extern int D_80050698;
-extern int D_8005069C;
-extern int D_800506B0;
-extern int D_800506B4;
-extern char sio_filename[5];
+extern int gSerialWriteHandle;
+extern int gSerialReadTimeout;
+extern int gSerialWriteTimeout;
+extern char gSioFilename[5];
 extern void AddCOMB(void);
 /* Command-dependent third argument: serial settings or a callback. */
 extern long _comb_control(unsigned long cmd, unsigned long arg, unsigned long param);
-extern int func_8001C068(int event);
-extern void func_8001BF08(void);
+extern int HandleSerialEvent(int event);
+extern void ResetSerialConnection(void);
 
-extern int D_8005AB5C;
-extern unsigned char D_800506A0[7];
-extern unsigned char D_800506A7;
-extern unsigned char D_800506A8[7];
-extern unsigned char D_800506AF;
+extern int gSerialLinkState;
+extern unsigned char gSerialSendBuffer[7];
+extern unsigned char gSerialSendStatus;
+extern unsigned char gSerialReceiveBuffer[7];
+extern unsigned char gSerialReceiveStatus;
 
-extern AssetFileIndices asset_file_indices_0;
-extern AssetFileIndices asset_file_indices_1;
-extern AssetFileIndices asset_file_indices_2;
-extern AssetFileIndices asset_file_indices_3;
+extern AssetFileIndices gAssetFileIndices0;
+extern AssetFileIndices gAssetFileIndices1;
+extern AssetFileIndices gAssetFileIndices2;
+extern AssetFileIndices gAssetFileIndices3;
 
-extern int D_800570E0;
-extern int func_8001C6EC(unsigned int *state, int mode);
+extern int PrepareCourseLoad(unsigned int *state, int mode);
 
-extern CourseAssetPaths course_board_paths;
-extern CourseAssetPaths course_paths;
-extern CourseAssetPaths course_loading_paths;
-extern CourseFileIndices course_file_indices;
-extern CourseAltFileIndices course_alt_file_indices;
-extern RECT course_board_rect;
-extern RECT course_rect;
-extern short course_file_variants[];
-extern char course_board_effect_path[28];
-extern char course_effect_path[27];
-extern int func_8001EB28(char *path);
-extern int func_8001E8E0(char *path, void *destination);
+extern CourseAssetPaths gCourseBoardPaths;
+extern CourseAssetPaths gCoursePaths;
+extern CourseAssetPaths gCourseLoadingPaths;
+extern CourseFileIndices gCourseFileIndices;
+extern CourseAltFileIndices gCourseAltFileIndices;
+extern RECT gCourseBoardRect;
+extern RECT gCourseRect;
+extern char gCourseBoardEffectPath[28];
+extern char gCourseEffectPath[27];
+extern int LoadPackedTexture(char *path);
+extern int ReadDiscFile(char *path, void *destination);
 
-extern short D_800570D2[];
-extern SelectionHalfwords D_800570D4;
-extern short D_800570D6;
-extern SelectionHalfwords D_800570D8;
 
-extern int func_8001E968(char *filename, SelectionRecord **destination, int allocator);
-extern char *demo_paths[3];
-extern int demo_index;
-extern short D_800570DC;
+extern int AllocateAndReadDiscFile(char *filename, SelectionRecord **destination, int allocator);
+extern char *gDemoPaths[3];
+extern int gDemoIndex;
 
-extern CVECTOR D_80011258;
+extern CVECTOR gTriangleDefaultColor;
 
-extern BackgroundTextures D_8001125C;
+extern BackgroundTextures gGridTextures;
 
-extern int D_80058000;
-extern int D_80058004[2][4];
+extern int gSessionEvents;
+extern int gSessionCategoryCounters[2][4];
 
-extern int D_80057FDC;
-extern int D_80057FE0[2][4];
+extern int gTotalEvents;
+extern int gCategoryCounters[2][4];
 
-extern char D_80058D10[256];
-extern void *D_80058C40;
-extern int D_8005AB54;
+extern char gCaptureFilename[256];
+extern void *gCaptureBuffer;
+extern int gCaptureFrameIndex;
 
-extern void *func_8001F4A8(void *allocation, unsigned int size);
+extern void *ResizeHeapBlock(void *allocation, unsigned int size);
 
-extern int D_8005AB28;
-extern int D_8005AB30;
-extern short D_80058F68;
-extern unsigned char D_8005AB22;
-extern unsigned char D_8005AB21;
-extern unsigned char D_8005AB20;
-extern short D_80058B14;
-extern short D_8005A7B0;
-extern short D_80058B16;
-extern int D_8005802C;
+extern int gTextureU;
+extern int gTextureV;
+extern short gTextureClut;
+extern unsigned char gTextureBlue;
+extern unsigned char gTextureGreen;
+extern unsigned char gTextureRed;
+extern short gTextureWidth;
+extern short gTexturePage;
+extern short gTextureHeight;
+extern int gTextureMode;
 
-extern char *D_8005A7C0;
-extern HeapBlock *D_8005AB1C;
-extern HeapBlock *D_80058F7C;
-extern int D_80058C14;
+extern char *gHeapEnd;
+extern HeapBlock *gLastHeapBlock;
+extern HeapBlock *gFirstHeapBlock;
+extern int gHeapAllocationCount;
 
-extern int D_8005AB24;
+extern int gNearClip;
 
-extern short D_8005AB44;
-extern short D_8005805C;
-extern short D_8005805E;
-extern short D_80058060;
-extern short D_80058062;
+extern short gDrawBufferOffset;
+extern short gDrawBufferX0;
+extern short gDrawBufferY0;
+extern short gDrawBufferX1;
+extern short gDrawBufferY1;
 
-extern PACKET *D_80058ACC;
+extern PACKET *gPacketCursor;
 
 extern int AddDrv(void *device);
 
 extern int DelDrv(char *name);
 extern void FlushCache(void);
 
-extern volatile SerialReadState serial_read_state;
+extern volatile SerialReadState gSerialReadState;
 
-extern unsigned long D_8005AB48;
-extern unsigned long D_80058B54;
-extern unsigned long D_8005AB40;
+extern unsigned long gStreamMaskState;
+extern unsigned long gStreamMask;
+extern unsigned long gStreamFrameIndex;
 
 extern void InitCARD2(int mode);
 extern void _patch_card(void);
@@ -447,62 +369,51 @@ extern void _patch_card2(void);
 
 extern void StartCARD2(void);
 
-extern volatile unsigned short D_80054C60[1];
-extern volatile unsigned short D_80054C62[1];
-extern volatile unsigned short D_80054C66;
-extern SerialPollCallback D_80054C68;
+extern SerialPollCallback gSerialPollCallback;
 extern void DeliverEvent(unsigned long event, unsigned long spec);
 
-extern int D_80047D1C;
 extern void DelCOMB(void);
-extern int func_8001BF48(int countdown);
-extern int func_8001BFFC(void);
-extern volatile int D_80054C6C[1];
-extern unsigned char * volatile D_80054C70;
-extern volatile int D_80054C74;
-extern volatile unsigned int D_80054C78;
-extern unsigned short D_80047DC0;
-extern DisplayTextureSet3 D_800100E8;
-extern DisplayText30 D_80010108;
-extern DisplayText10 D_80010128;
-extern DisplayText4 D_80010134;
-extern DisplayTextureSet4 D_80010138;
-extern DisplayTextureSet4 D_80010160;
-extern DisplayPositions D_80010188;
-extern RECT D_800101A8;
-extern SpriteTexture D_800101B0;
-extern SpriteTexture D_800101BC;
-extern DisplayTextureSet2 D_800101C8;
-extern RECT D_800101DC;
-extern SpriteTexture D_800101E4;
-extern SpriteTexture D_800101F0;
-extern unsigned char D_800101FC[];
-extern unsigned char cd_audio_result[8];
+extern int WaitForSerialConnection(int countdown);
+extern int SynchronizeSerialLink(void);
+extern volatile int gSerialWriteState[1];
+extern unsigned char * volatile gSerialWriteBuffer;
+extern volatile int gSerialWriteCount;
+extern volatile unsigned int gSerialWriteLength;
+extern unsigned short gMenuPulsePhase;
+extern DisplayTextureSet3 gLoadingFonts;
+extern DisplayText30 gLoadingTitle;
+extern DisplayText10 gLoadingSubtitle;
+extern DisplayText4 gLoadingDigits;
+extern DisplayTextureSet4 gLoadingVariants;
+extern DisplayTextureSet4 gLoadingLabels;
+extern DisplayPositions gLoadingPositions;
+extern RECT gLoadingNumberTexture;
+extern SpriteTexture gLoadingPrompt;
+extern SpriteTexture gLoadingMarker;
+extern DisplayTextureSet2 gLoadingRanks;
+extern RECT gLoadingMissingTexture;
+extern SpriteTexture gLoadingBanner;
+extern SpriteTexture gLoadingEmblem;
 
 #include "cd_audio_callback.h"
 
-extern ModeAssetFileIndices mode_asset_file_indices;
-extern short D_800570EA;
+extern ModeAssetFileIndices gModeAssetFileIndices;
 
-extern ModeAssetFileIndices course_selection_indices;
-extern short course_score_thresholds;
-extern short course_score_limits;
-extern short D_80010CD6;
-extern void func_8001CC14(CourseLoadState *state, short *selection, int course, int mode);
-extern void func_8001D0EC(CourseLoadState *state, short *selection);
-extern void func_8001D5C8(CourseLoadState *state, short *selection, int course);
-extern unsigned int func_8001D8B4(SelectionRecord *record);
-extern int func_8001D968(void);
+extern ModeAssetFileIndices gCourseSelectionIndices;
+extern void LoadCourseAssets(CourseLoadState *state, short *selection, int course, int mode);
+extern void QueueCourseAssets(CourseLoadState *state, short *selection);
+extern void QueueCourseVariantAssets(CourseLoadState *state, short *selection, int course);
+extern unsigned int ResolveSelectionRecord(SelectionRecord *record);
+extern int CycleSelectionRecord(void);
 
-extern PlayerFileIndices player_file_indices;
-extern PlayerAltFileIndices player_alt_file_indices;
+extern PlayerFileIndices gPlayerFileIndices;
+extern PlayerAltFileIndices gPlayerAltFileIndices;
 
-extern volatile SerialIoRegisters D_80054C58;
+extern volatile SerialIoRegisters gSerialIoRegisters;
 
 extern void func_80044830(int fd);
-extern int func_8001E6F4(char *filename, int x, int y, int width, int height, void *buffer);
+extern int WriteVramImage(char *filename, int x, int y, int width, int height, void *buffer);
 
-extern PadCalibration pad_calibration;
 
 extern unsigned long bank_21_offsets[2];
 extern unsigned long bank_22_offsets[2];
@@ -623,7 +534,7 @@ extern char course_name_11248[];
 char build_stamp_10000[] = "COOL BOARDERS 2  (c)UEP SYSTEMS 97/9/17 9:44:27";
 
 // DATA: SCUS_943.58:0x80010030 size=0x3C
-char *overlay_load_addresses[15] = {
+char *gOverlayLoadAddresses[15] = {
     (char *)0x8005AB68, (char *)0x8005F790, (char *)0x80082C80,
     (char *)0x8007CDB4, (char *)0x80063208, (char *)0x800A1DD0,
     (char *)0x800A1DD0, (char *)0x800A1DD0, (char *)0x800A1DD0,
@@ -632,13 +543,15 @@ char *overlay_load_addresses[15] = {
 };
 
 // DATA: SCUS_943.58:0x8001006C size=0xC
-char init_filename[] = "\\INIT.BIN;1";
+char gInitFilename[] = "\\INIT.BIN;1";
 
 // DATA: SCUS_943.58:0x80010078 size=0x38
-OverlayFileIndices overlay_file_indices = { { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 } };
+OverlayFileIndices gOverlayFileIndices = {
+{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 }
+};
 
 // DATA: SCUS_943.58:0x800100B0 size=0x38
-OverlayHeapStarts overlay_heap_starts = {
+OverlayHeapStarts gOverlayHeapStarts = {
     {
         (char *)0x8005F790, (char *)0x80082C80, (char *)0x8007CDB4,
         (char *)0x80063208, (char *)0x800A3660, (char *)0x80090DF0,
@@ -649,7 +562,7 @@ OverlayHeapStarts overlay_heap_starts = {
 };
 
 // DATA: SCUS_943.58:0x800100E8 size=0x1E
-DisplayTextureSet3 D_800100E8 = {
+DisplayTextureSet3 gLoadingFonts = {
     {
         { 0, 0, 24, 24, 29872, 37 },
         { 168, 0, 16, 24, 29873, 37 },
@@ -658,7 +571,7 @@ DisplayTextureSet3 D_800100E8 = {
 };
 
 // DATA: SCUS_943.58:0x80010108 size=0x1E
-DisplayText30 D_80010108 = {
+DisplayText30 gLoadingTitle = {
     {
         0, 0, 1, 16, 2, 32, 3, 48, 4, 72, 1, 88, 5, 104, 6, 120, 16, 136, 0, 152, 17, 168, 0, 184, 17,
         200, 1, 216, 18, 232
@@ -666,13 +579,17 @@ DisplayText30 D_80010108 = {
 };
 
 // DATA: SCUS_943.58:0x80010128 size=0xA
-DisplayText10 D_80010128 = { { 0, 0, 1, 13, 2, 28, 3, 39, 4, 51 } };
+DisplayText10 gLoadingSubtitle = {
+{ 0, 0, 1, 13, 2, 28, 3, 39, 4, 51 }
+};
 
 // DATA: SCUS_943.58:0x80010134 size=0x4
-DisplayText4 D_80010134 = { { 0, 0, 0, 13 } };
+DisplayText4 gLoadingDigits = {
+{ 0, 0, 0, 13 }
+};
 
 // DATA: SCUS_943.58:0x80010138 size=0x28
-DisplayTextureSet4 D_80010138 = {
+DisplayTextureSet4 gLoadingVariants = {
     {
         { 0, 72, 72, 16, 29875, 37 },
         { 0, 88, 100, 16, 29876, 37 },
@@ -682,7 +599,7 @@ DisplayTextureSet4 D_80010138 = {
 };
 
 // DATA: SCUS_943.58:0x80010160 size=0x28
-DisplayTextureSet4 D_80010160 = {
+DisplayTextureSet4 gLoadingLabels = {
     {
         { 100, 88, 120, 16, 29880, 37 },
         { 144, 72, 80, 16, 29881, 37 },
@@ -692,82 +609,106 @@ DisplayTextureSet4 D_80010160 = {
 };
 
 // DATA: SCUS_943.58:0x80010188 size=0x20
-DisplayPositions D_80010188 = { { { 8, 176 }, { 48, 192 }, { 176, 176 }, { 176, 192 } } };
+DisplayPositions gLoadingPositions = {
+{ { 8, 176 }, { 48, 192 }, { 176, 176 }, { 176, 192 } }
+};
 
 // DATA: SCUS_943.58:0x800101A8 size=0x8
-RECT D_800101A8 = { 320, 148, 8, 12 };
+RECT gLoadingNumberTexture = {
+320, 148, 8, 12
+};
 
 // DATA: SCUS_943.58:0x800101B0 size=0xA
-SpriteTexture D_800101B0 = { 128, 152, 80, 16, 29814, 37 };
+SpriteTexture gLoadingPrompt = {
+128, 152, 80, 16, 29814, 37
+};
 
 // DATA: SCUS_943.58:0x800101BC size=0xA
-SpriteTexture D_800101BC = { 232, 24, 24, 12, 29816, 37 };
+SpriteTexture gLoadingMarker = {
+232, 24, 24, 12, 29816, 37
+};
 
 // DATA: SCUS_943.58:0x800101C8 size=0x14
-DisplayTextureSet2 D_800101C8 = { { { 128, 168, 16, 16, 29557, 5 }, { 200, 120, 16, 16, 29556, 5 } } };
+DisplayTextureSet2 gLoadingRanks = {
+{ { 128, 168, 16, 16, 29557, 5 }, { 200, 120, 16, 16, 29556, 5 } }
+};
 
 // DATA: SCUS_943.58:0x800101DC size=0x8
-RECT D_800101DC = { 320, 136, 8, 12 };
+RECT gLoadingMissingTexture = {
+320, 136, 8, 12
+};
 
 // DATA: SCUS_943.58:0x800101E4 size=0xA
-SpriteTexture D_800101E4 = { 0, 0, 128, 160, 30000, 134 };
+SpriteTexture gLoadingBanner = {
+0, 0, 128, 160, 30000, 134
+};
 
 // DATA: SCUS_943.58:0x800101F0 size=0xA
-SpriteTexture D_800101F0 = { 0, 160, 112, 80, 29936, 134 };
+SpriteTexture gLoadingEmblem = {
+0, 160, 112, 80, 29936, 134
+};
 
 // DATA: SCUS_943.58:0x800101FC size=0x4
-char name_template_101FC[] = "___";
+unsigned char gLoadingPulseText[] = "___";
 
 // DATA: SCUS_943.58:0x80010200 size=0x10
-char D_80010200[16] = "\\LOAD\\LOAD.DAT;1";
+char gLoadingImagePath[16] = "\\LOAD\\LOAD.DAT;1";
 
 // DATA: SCUS_943.58:0x80010214 size=0x10
-char D_80010214[16] = "\\CDDA\\BGMA.DA;1";
+char gCdTrackFilename[16] = "\\CDDA\\BGMA.DA;1";
 
 // DATA: SCUS_943.58:0x80010224 size=0x14
-CardResultTable card_result_table = { { 0, -1, -2, 1, -3 } };
+CardResultTable gCardResultTable = {
+{ 0, -1, -2, 1, -3 }
+};
 
 // DATA: SCUS_943.58:0x80010238 size=0x10
-CardLoadResultTable card_load_result_table = { { 0, -1, -2, 1 } };
+CardLoadResultTable gCardLoadResultTable = {
+{ 0, -1, -2, 1 }
+};
 
 // DATA: SCUS_943.58:0x80010248 size=0x6
-char card_format_device[6] = "bu00:";
+char gCardFormatDevice[6] = "bu00:";
 
 // DATA: SCUS_943.58:0x80010250 size=0x8
-RECT card_message_texture = { 320, 256, 8, 12 };
+RECT gCardMessageTexture = {
+320, 256, 8, 12
+};
 
 // DATA: SCUS_943.58:0x80010258 size=0x8
-CardMessageColors card_message_colors = { { 128, 128, 128, 32 }, { 128, 64, 64, 32 } };
+CardMessageColors gCardMessageColors = {
+{ 128, 128, 128, 32 }, { 128, 64, 64, 32 }
+};
 
 // DATA: SCUS_943.58:0x80010260 size=0xF
-char auto_save_10260[] = "Auto Saving...";
+unsigned char gCardSavingText[] = "Auto Saving...";
 
 // DATA: SCUS_943.58:0x80010270 size=0x10
-unsigned char card_missing_text[16] = "No Memory Card!";
+unsigned char gCardMissingText[16] = "No Memory Card!";
 
 // DATA: SCUS_943.58:0x80010280 size=0x21
-unsigned char card_changed_text[33] = "Another Memory Card Is Inserted.";
+unsigned char gCardChangedText[33] = "Another Memory Card Is Inserted.";
 
 // DATA: SCUS_943.58:0x800102A4 size=0xD
-unsigned char card_write_error_text[13] = "Write Error!";
+unsigned char gCardWriteErrorText[13] = "Write Error!";
 
 // DATA: SCUS_943.58:0x800102B4 size=0xE
-unsigned char card_not_saved_text[14] = "Did Not Save.";
+unsigned char gCardNotSavedText[14] = "Did Not Save.";
 
 // DATA: SCUS_943.58:0x800102C4 size=0xF
-unsigned char card_save_off_text[15] = "Auto Save Off.";
+unsigned char gCardSaveOffText[15] = "Auto Save Off.";
 
 // DATA: SCUS_943.58:0x800102D4 size=0x11
-unsigned char card_saved_text[17] = "Save Successful.";
+unsigned char gCardSavedText[17] = "Save Successful.";
 
 // DATA: SCUS_943.58:0x800102E8 size=0x17
-char card_save_filename[23] = "bu00:BASCUS-94358SAVE0";
+char gCardSaveFilename[23] = "bu00:BASCUS-94358SAVE0";
 
 // DATA: SCUS_943.58:0x80010300 size=0x9
-unsigned char card_save_signature[9] = "CB2ASAVE";
+unsigned char gCardSaveSignature[9] = "CB2ASAVE";
 
 // DATA: SCUS_943.58:0x8001030C size=0x41
-CardSaveTitle card_save_title = {
+CardSaveTitle gCardSaveTitle = {
     {
         -126, 98, -126, 110, -126, 110, -126, 107, -127, 64, -126, 97, -126, 110, -126, 96, -126, 113,
         -126, 99, -126, 100, -126, 113, -126, 114, -127, 64, -126, 81, -127, 64, -127, 64, -127, 64,
@@ -777,25 +718,27 @@ CardSaveTitle card_save_title = {
 };
 
 // DATA: SCUS_943.58:0x800104F0 size=0x17
-char card_load_filename[23] = "bu00:BASCUS-94358SAVE0";
+char gCardLoadFilename[23] = "bu00:BASCUS-94358SAVE0";
 
 // DATA: SCUS_943.58:0x80010508 size=0x9
-unsigned char card_load_signature[9] = "CB2ASAVE";
+unsigned char gCardLoadSignature[9] = "CB2ASAVE";
 
 // DATA: SCUS_943.58:0x80010514 size=0x17
-char card_extra_load_filename[23] = "bu00:BASCUS-94358SAVE0";
+char gCardExtraLoadFilename[23] = "bu00:BASCUS-94358SAVE0";
 
 // DATA: SCUS_943.58:0x8001052C size=0x9
-unsigned char card_extra_load_signature[9] = "CB2ASAVE";
+unsigned char gCardExtraLoadSignature[9] = "CB2ASAVE";
 
 // DATA: SCUS_943.58:0x80010538 size=0x18
-CardGhostFilename card_ghost_filename = { "bu00:BASCUS-94358GHOSTn" };
+CardGhostFilename gCardGhostFilename = {
+"bu00:BASCUS-94358GHOSTn"
+};
 
 // DATA: SCUS_943.58:0x80010550 size=0x9
-unsigned char card_ghost_signature[9] = "GHOSTDAT";
+unsigned char gCardGhostSignature[9] = "GHOSTDAT";
 
 // DATA: SCUS_943.58:0x8001055C size=0x41
-CardSaveTitle card_ghost_title = {
+CardSaveTitle gCardGhostTitle = {
     {
         -126, 98, -126, 110, -126, 110, -126, 107, -127, 64, -126, 97, -126, 110, -126, 96, -126, 113,
         -126, 99, -126, 100, -126, 113, -126, 114, -127, 64, -126, 81, -127, 64, -127, 64, -127, 64,
@@ -805,19 +748,23 @@ CardSaveTitle card_ghost_title = {
 };
 
 // DATA: SCUS_943.58:0x80010A00 size=0x18
-CardGhostFilename card_ghost_read_filename = { "bu00:BASCUS-94358GHOSTn" };
+CardGhostFilename gCardGhostReadFilename = {
+"bu00:BASCUS-94358GHOSTn"
+};
 
 // DATA: SCUS_943.58:0x80010A18 size=0x9
-unsigned char card_ghost_read_signature[9] = "GHOSTDAT";
+unsigned char gCardGhostReadSignature[9] = "GHOSTDAT";
 
 // DATA: SCUS_943.58:0x80010A24 size=0x18
-CardGhostFilename card_board_filename = { "bu00:BASCUS-94358BOARDn" };
+CardGhostFilename gCardBoardFilename = {
+"bu00:BASCUS-94358BOARDn"
+};
 
 // DATA: SCUS_943.58:0x80010A3C size=0x9
-unsigned char card_board_signature[9] = "ORGBOARD";
+unsigned char gCardBoardSignature[9] = "ORGBOARD";
 
 // DATA: SCUS_943.58:0x80010A48 size=0x41
-CardSaveTitle card_board_title = {
+CardSaveTitle gCardBoardTitle = {
     {
         -126, 98, -126, 110, -126, 110, -126, 107, -127, 64, -126, 97, -126, 110, -126, 96, -126, 113,
         -126, 99, -126, 100, -126, 113, -126, 114, -127, 64, -126, 81, -127, 64, -126, 110, -126,
@@ -827,38 +774,52 @@ CardSaveTitle card_board_title = {
 };
 
 // DATA: SCUS_943.58:0x80010C2C size=0x18
-CardGhostFilename card_board_read_filename = { "bu00:BASCUS-94358BOARDn" };
+CardGhostFilename gCardBoardReadFilename = {
+"bu00:BASCUS-94358BOARDn"
+};
 
 // DATA: SCUS_943.58:0x80010C44 size=0x9
-unsigned char card_board_read_signature[9] = "ORGBOARD";
+unsigned char gCardBoardReadSignature[9] = "ORGBOARD";
 
 // DATA: SCUS_943.58:0x80010C50 size=0x5
-char sio_filename[5] = "sio:";
+char gSioFilename[5] = "sio:";
 
 // DATA: SCUS_943.58:0x80010C58 size=0x14
-ModeAssetFileIndices mode_asset_file_indices = { { 100, 101, 102, 103, 104, 105, 106, 107, 108, 109 } };
+ModeAssetFileIndices gModeAssetFileIndices = {
+{ 100, 101, 102, 103, 104, 105, 106, 107, 108, 109 }
+};
 
 // DATA: SCUS_943.58:0x80010C94 size=0x10
-AssetFileIndices asset_file_indices_0 = { { 112, 116, 120, 124, 0, 0, 0, 0 } };
+AssetFileIndices gAssetFileIndices0 = {
+{ 112, 116, 120, 124, 0, 0, 0, 0 }
+};
 
 // DATA: SCUS_943.58:0x80010CA4 size=0x10
-AssetFileIndices asset_file_indices_1 = { { 113, 117, 121, 125, 128, 131, 134, 137 } };
+AssetFileIndices gAssetFileIndices1 = {
+{ 113, 117, 121, 125, 128, 131, 134, 137 }
+};
 
 // DATA: SCUS_943.58:0x80010CB4 size=0x10
-AssetFileIndices asset_file_indices_2 = { { 114, 118, 122, 126, 129, 132, 135, 138 } };
+AssetFileIndices gAssetFileIndices2 = {
+{ 114, 118, 122, 126, 129, 132, 135, 138 }
+};
 
 // DATA: SCUS_943.58:0x80010CC4 size=0x10
-AssetFileIndices asset_file_indices_3 = { { 115, 119, 123, 127, 130, 133, 136, 139 } };
+AssetFileIndices gAssetFileIndices3 = {
+{ 115, 119, 123, 127, 130, 133, 136, 139 }
+};
 
 // DATA: SCUS_943.58:0x80010CD4 size=0x10
-short score_thresholds[8] = { 9, 7, 5, 4, 3, 2, 1, 0 };
+short gCourseScoreThresholds[] = {
+9, 7, 5, 4, 3, 2, 1, 0
+};
 
 // DATA: SCUS_943.58:0x80010CE4 size=0x10
-short score_flags[4][2] = {
-    { 0, 1 },
-    { 0, 1 },
-    { 1, 0 },
-    { 0, 0 }
+short gCourseFileVariants[8] = {
+0, 1 ,
+     0, 1 ,
+     1, 0 ,
+     0, 0
 };
 
 // DATA: SCUS_943.58:0x80010CF4 size=0x17
@@ -871,7 +832,9 @@ char text_80010D0C[] = "\\DATA\\DEMO\\DEMO1.DEM;1";
 char text_80010D24[] = "\\DATA\\DEMO\\DEMO0.DEM;1";
 
 // DATA: SCUS_943.58:0x80010D3C size=0x14
-ModeAssetFileIndices course_selection_indices = { { 0, 0, 1, 1, 0, 2, 0, 1, 2, 2 } };
+ModeAssetFileIndices gCourseSelectionIndices = {
+{ 0, 0, 1, 1, 0, 2, 0, 1, 2, 2 }
+};
 
 // DATA: SCUS_943.58:0x80010D78 size=0x1C
 char text_80010D78[] = "\\DATA\\CRSFBD\\OM\\SBC00.FBD;1";
@@ -904,7 +867,7 @@ char text_80010E58[] = "\\DATA\\CRSFBD\\OM\\SBC08.FBD;1";
 char text_80010E74[] = "\\DATA\\CRSFBD\\OM\\SBC09.FBD;1";
 
 // DATA: SCUS_943.58:0x80010E90 size=0x28
-CourseAssetPaths course_board_paths = {
+CourseAssetPaths gCourseBoardPaths = {
     {
         text_80010D78, text_80010D94, text_80010DB0, text_80010DCC, text_80010DE8, text_80010E04,
         text_80010E20, text_80010E3C, text_80010E58, text_80010E74
@@ -942,7 +905,7 @@ char text_80010F78[] = "\\DATA\\CRSFBD\\AS1.FBD;1";
 char text_80010F90[] = "\\DATA\\CRSFBD\\AS5.FBD;1";
 
 // DATA: SCUS_943.58:0x80010FA8 size=0x28
-CourseAssetPaths course_paths = {
+CourseAssetPaths gCoursePaths = {
     {
         text_80010EB8, text_80010ED0, text_80010EE8, text_80010F00, text_80010F18, text_80010F30,
         text_80010F48, text_80010F60, text_80010F78, text_80010F90
@@ -980,7 +943,7 @@ char text_80011090[] = "\\DATA\\LOAD\\LOAD09.DAT;1";
 char text_800110A8[] = "\\DATA\\LOAD\\LOAD10.DAT;1";
 
 // DATA: SCUS_943.58:0x800110C0 size=0x28
-CourseAssetPaths course_loading_paths = {
+CourseAssetPaths gCourseLoadingPaths = {
     {
         text_80010FD0, text_80010FE8, text_80011000, text_80011018, text_80011030, text_80011048,
         text_80011060, text_80011078, text_80011090, text_800110A8
@@ -988,28 +951,40 @@ CourseAssetPaths course_loading_paths = {
 };
 
 // DATA: SCUS_943.58:0x800110E8 size=0x18
-CourseFileIndices course_file_indices = { { 156, 157, 158, 159, 160, 161 } };
+CourseFileIndices gCourseFileIndices = {
+{ 156, 157, 158, 159, 160, 161 }
+};
 
 // DATA: SCUS_943.58:0x80011100 size=0x10
-CourseAltFileIndices course_alt_file_indices = { { 140, 141, 142, 143 } };
+CourseAltFileIndices gCourseAltFileIndices = {
+{ 140, 141, 142, 143 }
+};
 
 // DATA: SCUS_943.58:0x80011110 size=0x8
-RECT course_board_rect = { 768, 467, 256, 2 };
+RECT gCourseBoardRect = {
+768, 467, 256, 2
+};
 
 // DATA: SCUS_943.58:0x80011118 size=0x8
-RECT course_rect = { 768, 460, 256, 51 };
+RECT gCourseRect = {
+768, 460, 256, 51
+};
 
 // DATA: SCUS_943.58:0x80011120 size=0x1C
-char course_board_effect_path[28] = "\\DATA\\EFFECT\\EFCT_SBC.FBD;1";
+char gCourseBoardEffectPath[28] = "\\DATA\\EFFECT\\EFCT_SBC.FBD;1";
 
 // DATA: SCUS_943.58:0x8001113C size=0x1B
-char course_effect_path[27] = "\\DATA\\EFFECT\\EFCT_S1.FBD;1";
+char gCourseEffectPath[27] = "\\DATA\\EFFECT\\EFCT_S1.FBD;1";
 
 // DATA: SCUS_943.58:0x80011158 size=0x1C
-PlayerFileIndices player_file_indices = { { 156, 157, 158, 159, 160, 161, 162 } };
+PlayerFileIndices gPlayerFileIndices = {
+{ 156, 157, 158, 159, 160, 161, 162 }
+};
 
 // DATA: SCUS_943.58:0x80011174 size=0x14
-PlayerAltFileIndices player_alt_file_indices = { { 170, 171, 172, 173, 174 } };
+PlayerAltFileIndices gPlayerAltFileIndices = {
+{ 170, 171, 172, 173, 174 }
+};
 
 // DATA: SCUS_943.58:0x80011188 size=0xC
 char course_name_11188[] = "TITAN'S TOE";
@@ -1051,28 +1026,56 @@ char course_name_11234[] = "SUNSET DOWN HILL";
 char course_name_11248[] = "WHITE RESORT";
 
 // DATA: SCUS_943.58:0x80011258 size=0x4
-CVECTOR D_80011258 = { 64, 64, 64, 0 };
+CVECTOR gTriangleDefaultColor = {
+64, 64, 64, 0
+};
 
 // DATA: SCUS_943.58:0x8001125C size=0x14
-BackgroundTextures D_8001125C = { { { 120, 192, 64, 48, 29564, 22 }, { 184, 192, 64, 48, 29565, 22 } } };
+BackgroundTextures gGridTextures = {
+{ { 120, 192, 64, 48, 29564, 22 }, { 184, 192, 64, 48, 29565, 22 } }
+};
 
 // DATA: SCUS_943.58:0x8004534C size=0x2
-short D_8004534C = 0;
+short gDisplayBuffer = 0;
 
-// DATA: SCUS_943.58:0x80045350 size=0x1C
-CdReadQueueState cd_read_queue = { 0, 0, 0, 0, 0, 19, 19 };
+// DATA: SCUS_943.58:0x80045350 size=0x4
+int gDiscReadStartFrame = 0;
+
+// DATA: SCUS_943.58:0x80045354 size=0x4
+int gDiscReadSector = 0;
+
+// DATA: SCUS_943.58:0x80045358 size=0x4
+volatile int gDiscSectorCallbacks = 0;
+
+// DATA: SCUS_943.58:0x8004535C size=0x4
+volatile int gDiscReadErrors = 0;
+
+// DATA: SCUS_943.58:0x80045360 size=0x4
+volatile int gDiscReadRetries = 0;
+
+// DATA: SCUS_943.58:0x80045364 size=0x4
+int gDiscQueueTail = 19;
+
+// DATA: SCUS_943.58:0x80045368 size=0x4
+volatile int gDiscQueueHead = 19;
 
 // DATA: SCUS_943.58:0x80045370 size=0x4
-int D_80045370 = 0;
+int gSaveVersion = 0;
 
 // DATA: SCUS_943.58:0x80045374 size=0x8
-unsigned long bank_21_offsets[2] = { 0x0, 0x7790 };
+unsigned long bank_21_offsets[2] = {
+0x0, 0x7790
+};
 
 // DATA: SCUS_943.58:0x8004537C size=0x8
-unsigned long bank_22_offsets[2] = { 0x0, 0x673e0 };
+unsigned long bank_22_offsets[2] = {
+0x0, 0x673e0
+};
 
 // DATA: SCUS_943.58:0x80045384 size=0x28
-unsigned long bank_23_offsets[10] = { 0x0, 0x950, 0x1120, 0x2d80, 0x39c0, 0x4dc0, 0x6050, 0x70a0, 0x8490, 0x48df0 };
+unsigned long bank_23_offsets[10] = {
+0x0, 0x950, 0x1120, 0x2d80, 0x39c0, 0x4dc0, 0x6050, 0x70a0, 0x8490, 0x48df0
+};
 
 // DATA: SCUS_943.58:0x800453AC size=0x48
 unsigned long bank_24_offsets[18] = {
@@ -1081,7 +1084,9 @@ unsigned long bank_24_offsets[18] = {
 };
 
 // DATA: SCUS_943.58:0x800453F4 size=0x28
-unsigned long bank_25_offsets[10] = { 0x0, 0x950, 0x1120, 0x2d80, 0x39c0, 0x4dc0, 0x6050, 0x70a0, 0x8490, 0x1d050 };
+unsigned long bank_25_offsets[10] = {
+0x0, 0x950, 0x1120, 0x2d80, 0x39c0, 0x4dc0, 0x6050, 0x70a0, 0x8490, 0x1d050
+};
 
 // DATA: SCUS_943.58:0x8004541C size=0x9C
 unsigned long bank_26_offsets[39] = {
@@ -1363,7 +1368,9 @@ unsigned long bank_59_offsets[49] = {
 };
 
 // DATA: SCUS_943.58:0x8004699C size=0x10
-unsigned long bank_60_offsets[4] = { 0x0, 0x7c0, 0x1400, 0x4c270 };
+unsigned long bank_60_offsets[4] = {
+0x0, 0x7c0, 0x1400, 0x4c270
+};
 
 // DATA: SCUS_943.58:0x800469AC size=0x44
 unsigned long bank_61_offsets[17] = {
@@ -1372,7 +1379,9 @@ unsigned long bank_61_offsets[17] = {
 };
 
 // DATA: SCUS_943.58:0x800469F0 size=0xC
-unsigned long bank_62_offsets[3] = { 0x0, 0xf470, 0x195e0 };
+unsigned long bank_62_offsets[3] = {
+0x0, 0xf470, 0x195e0
+};
 
 // DATA: SCUS_943.58:0x800469FC size=0x30
 unsigned long bank_63_offsets[12] = {
@@ -1564,16 +1573,18 @@ unsigned long bank_85_offsets[29] = {
 };
 
 // DATA: SCUS_943.58:0x800478A8 size=0x24
-unsigned long bank_86_offsets[9] = { 0x0, 0x7c0, 0x1bb0, 0x2750, 0x3390, 0x3750, 0x4c90, 0x5ce0, 0x6620 };
+unsigned long bank_86_offsets[9] = {
+0x0, 0x7c0, 0x1bb0, 0x2750, 0x3390, 0x3750, 0x4c90, 0x5ce0, 0x6620
+};
 
 // DATA: SCUS_943.58:0x800478CC size=0x4
-int next_sound_voice = 0;
+int gNextSampleVoice = 0;
 
 // DATA: SCUS_943.58:0x800478D0 size=0x2
-unsigned short D_800478D0 = 0;
+unsigned short gSoundLock = 0;
 
 // DATA: SCUS_943.58:0x800478D4 size=0x420
-volatile SoundBankFileRecord sound_banks[66] = {
+volatile SoundBankFileRecord gSoundBankFiles[66] = {
     { 21, bank_21_offsets, 1, 4096 },
     { 22, bank_22_offsets, 1, 4096 },
     { 23, bank_23_offsets, 9, 1486 },
@@ -1643,47 +1654,55 @@ volatile SoundBankFileRecord sound_banks[66] = {
 };
 
 // DATA: SCUS_943.58:0x80047CF4 size=0x4
-void *D_80047CF4 = 0;
+void *gSoundDiscTransfer = 0;
 
 // DATA: SCUS_943.58:0x80047CF8 size=0x14
-short D_80047CF8[10] = { 4, 5, 6, 7, 8, 10, 9, 11, 12, 13 };
+short gCdTrackOrder[10] = {
+4, 5, 6, 7, 8, 10, 9, 11, 12, 13
+};
 
 // DATA: SCUS_943.58:0x80047D0C size=0x4
-int D_80047D0C = 1;
+int gTrimTrackEnding = 1;
 
 // DATA: SCUS_943.58:0x80047D10 size=0x2
-unsigned short D_80047D10 = 0;
+unsigned short gSavingEnabled = 0;
 
 // DATA: SCUS_943.58:0x80047D14 size=0x4
-int D_80047D14 = 0;
+int gSavePending = 0;
 
 // DATA: SCUS_943.58:0x80047D18 size=0x8
-int pad_countdown[2] = { 0 };
+int gRumbleTimers[2] = {
+0
+};
 
 // DATA: SCUS_943.58:0x80047D20 size=0x3C
-short course_limits_by_mode[3][10] = {
-    { 1, 3, 6, 11, 16, 23, 30, 39, 48, 57 },
-    { 3, 7, 12, 17, 22, 27, 34, 43, 52, 61 },
-    { 2, 5, 9, 13, 19, 25, 33, 41, 49, 57 }
+short gCourseScoreLimits[30] = {
+1, 3, 6, 11, 16, 23, 30, 39, 48, 57 ,
+     3, 7, 12, 17, 22, 27, 34, 43, 52, 61 ,
+     2, 5, 9, 13, 19, 25, 33, 41, 49, 57
 };
 
 // DATA: SCUS_943.58:0x80047D5C size=0xC
-char *demo_paths[3] = { text_80010D24, text_80010D0C, text_80010CF4 };
+char *gDemoPaths[3] = {
+text_80010D24, text_80010D0C, text_80010CF4
+};
 
 // DATA: SCUS_943.58:0x80047D68 size=0x4
-int demo_index = 0;
+int gDemoIndex = 0;
 
 // DATA: SCUS_943.58:0x80047D6C size=0x31
-char name_alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:;<=>[\\]^_@\377";
+unsigned char gNameAlphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:;<=>[\\]^_@\377";
 
 // DATA: SCUS_943.58:0x80047DA0 size=0x20
-int place_points[8] = { 9, 7, 5, 4, 3, 2, 1, 0 };
+int gRankingPoints[8] = {
+9, 7, 5, 4, 3, 2, 1, 0
+};
 
 // DATA: SCUS_943.58:0x80047DC0 size=0x2
-unsigned short D_80047DC0 = 0;
+unsigned short gMenuPulsePhase = 0;
 
 // DATA: SCUS_943.58:0x80047DC4 size=0x34
-char *course_names[13] = {
+unsigned char * gEventMenuLabels[13] = {
     course_name_11248,
     course_name_11234,
     course_name_11220,
@@ -1700,194 +1719,266 @@ char *course_names[13] = {
 };
 
 // DATA: SCUS_943.58:0x800502E8 size=0x280
-FileReadRequest D_800502E8[20] = { 0 };
+FileReadRequest gSharedReadRequests[20] = {
+0
+};
 
 // DATA: SCUS_943.58:0x80050568 size=0x2
-unsigned short sound_busy = 0;
+volatile unsigned short gSoundTransferStatus = 0;
 
 // DATA: SCUS_943.58:0x80050570 size=0x68
-CdlLOC cd_audio_starts[26] = { 0 };
+CdlLOC gCdAudioStarts[26] = {
+0
+};
 
 // DATA: SCUS_943.58:0x800505D8 size=0x68
-CdlLOC cd_audio_ends[26] = { 0 };
+CdlLOC gCdAudioEnds[26] = {
+0
+};
 
-// DATA: SCUS_943.58:0x80050640 size=0x58
-CdAudioPlayback cd_playback = { 0 };
+// DATA: SCUS_943.58:0x80050640 size=0x28
+int gCdPlaylist[10] = {
+0
+};
 
-// DATA: SCUS_943.58:0x80050698 size=0x20
-SerialTransfer serial_transfer = { 0 };
+// DATA: SCUS_943.58:0x80050668 size=0x8
+unsigned char gCdAudioResult[8] = {
+0
+};
+
+// DATA: SCUS_943.58:0x80050670 size=0x4
+CdlLOC gCdAudioCurrentPosition = {
+0
+};
+
+// DATA: SCUS_943.58:0x80050674 size=0x4
+CdlLOC gCdAudioPendingPosition = {
+0
+};
+
+// DATA: SCUS_943.58:0x80050678 size=0x4
+CdlLOC gCdTrackEnd = {
+0
+};
+
+// DATA: SCUS_943.58:0x8005067C size=0x4
+int gCdEndSector = 0;
+
+// DATA: SCUS_943.58:0x80050680 size=0x4
+int gCdPlaybackMode = 0;
+
+// DATA: SCUS_943.58:0x80050684 size=0x4
+int gCdPlaylistIndex = 0;
+
+// DATA: SCUS_943.58:0x80050688 size=0x4
+int gCdFadeStep = 0;
+
+// DATA: SCUS_943.58:0x8005068C size=0x4
+int gCdFadeVolume = 0;
+
+// DATA: SCUS_943.58:0x80050690 size=0x4
+CdlLOC gCdPlaybackPosition = {
+0
+};
+
+// DATA: SCUS_943.58:0x80050694 size=0x4
+int gCdResumeMode = 0;
+
+// DATA: SCUS_943.58:0x80050698 size=0x4
+int gSerialReadHandle = 0;
+
+// DATA: SCUS_943.58:0x8005069C size=0x4
+int gSerialWriteHandle = 0;
+
+// DATA: SCUS_943.58:0x800506A0 size=0x7
+unsigned char gSerialSendBuffer[7] = { 0 };
+
+// DATA: SCUS_943.58:0x800506A7 size=0x1
+unsigned char gSerialSendStatus = 0;
+
+// DATA: SCUS_943.58:0x800506A8 size=0x7
+unsigned char gSerialReceiveBuffer[7] = { 0 };
+
+// DATA: SCUS_943.58:0x800506AF size=0x1
+unsigned char gSerialReceiveStatus = 0;
+
+// DATA: SCUS_943.58:0x800506B0 size=0x4
+int gSerialReadTimeout = 0;
+
+// DATA: SCUS_943.58:0x800506B4 size=0x4
+int gSerialWriteTimeout = 0;
 
 // FUNCTION: SCUS_943.58:0x800121B8
-void boot_main(void)
+void BootMain(void)
 {
-    int mode;
-    int state[16];
-    CdlFILE file;
+    int overlay_id;
+    int load_state[16];
+    CdlFILE init_file;
 
     boot_noop();
-    mode = 6;
-    func_8001228C();
-    func_80015814();
-    func_80016EE4();
-    func_8001B9A4();
-    CdSearchFile(&file, init_filename);
-    D_800580A8 = *(unsigned int *)&file.pos;
-    D_800580AC = file.size;
-    func_8001C0F4(state, 1);
+    overlay_id = 6;
+    InitializeHardware();
+    InitializeSound();
+    IndexCdAudioTracks();
+    InitializeSerialLink();
+    CdSearchFile(&init_file, gInitFilename);
+    (*(unsigned int *)&gDiscFileRecords) = *(unsigned int *)&init_file.pos;
+    gInitFileSize = init_file.size;
+    InitializeBootState(load_state, 1);
     do {
-        state[1] = func_800123F8(state[0], state[1]);
-        func_800142F0(mode);
-        func_80012508();
-        func_8001B59C();
-        mode = func_8005AB6C(state);
-        func_8001B64C();
-        func_8001263C();
-    } while (mode != -1);
+        load_state[1] = LoadOverlay(load_state[0], load_state[1]);
+        RunLoadingScreen(overlay_id);
+        SaveDisplayState();
+        ResetRumbleTimers();
+        overlay_id = func_8005AB6C(load_state);
+        StopRumble();
+        RestoreDisplayState();
+    } while (overlay_id != -1);
     exit();
 }
 
 // FUNCTION: SCUS_943.58:0x8001228C
-void func_8001228C(void)
+void InitializeHardware(void)
 {
-    RECT rect;
+    RECT clear_rect;
 
     EnterCriticalSection();
     SetVideoMode(0);
     ResetCallback();
-    func_8001B228();
+    InitializeControllers();
     ChangeClearPAD(0);
     ResetGraph(0);
     InitGeom();
-    func_8001787C();
-    rect.w = 1024;
-    rect.x = 0;
-    rect.y = 0;
-    rect.h = 512;
-    ClearImage(&rect, 0, 0, 0);
+    InitializeMemoryCards();
+    clear_rect.w = 1024;
+    clear_rect.x = 0;
+    clear_rect.y = 0;
+    clear_rect.h = 512;
+    ClearImage(&clear_rect, 0, 0, 0);
     DrawSync(0);
     GsInitGraph(320, 240, 4, 1, 0);
-    D_80058C00.screen.y = 0;
-    D_80058C00.screen.h = 239;
+    gDisplayEnvironment.screen.y = 0;
+    gDisplayEnvironment.screen.h = 239;
     GsDefDispBuff(0, 0, 0, 240);
     GsInit3D();
-    func_8001E8C0();
+    InitializeCd();
     ExitCriticalSection();
     SetDispMask(1);
 }
 
 // FUNCTION: SCUS_943.58:0x80012378
-void func_80012378(void)
+void ShutdownHardware(void)
 {
     CdSyncCallback(0);
     CdReadyCallback(0);
     DrawSyncCallback(0);
     SpuSetKey(0, 0xFFFFFF);
     SpuQuit();
-    func_8001BA78();
+    ShutdownSerialLink();
     ResetGraph(3);
     CdFlush();
     StopPAD();
-    func_800178AC();
+    StopMemoryCards();
     PadStop();
     StopCallback();
 }
 
 // FUNCTION: SCUS_943.58:0x800123F8
-int func_800123F8(int overlay, int size)
+int LoadOverlay(int overlay_id, int reserved_size)
 {
     OverlayFileIndices file_indices;
     OverlayHeapStarts heap_starts;
     char *heap_end;
 
-    file_indices = overlay_file_indices;
-    heap_starts = overlay_heap_starts;
-    func_80013B60(file_indices.entries[overlay], overlay_load_addresses[0], 0, 1);
-    heap_end = (char *)0x801F1E00 - size;
-    func_8001F150(heap_starts.entries[overlay], heap_end);
+    file_indices = gOverlayFileIndices;
+    heap_starts = gOverlayHeapStarts;
+    QueueDiscRead(file_indices.entries[overlay_id], gOverlayLoadAddresses[0], 0, 1);
+    heap_end = (char *)0x801F1E00 - reserved_size;
+    InitializeHeap(heap_starts.entries[overlay_id], heap_end);
     return (int)heap_end;
 }
 
 // FUNCTION: SCUS_943.58:0x80012508
-void func_80012508(void)
+void SaveDisplayState(void)
 {
-    D_80058E68 = D_80058BA0;
-    D_80058EC8 = D_80058C00;
-    D_8005AA90 = D_80058F70;
-    D_80058ADC = D_80058030;
-    D_80058ADE = D_80058032;
-    D_80058B00 = D_80058034;
-    D_80058B02 = D_80058036;
+    gSavedDrawEnvironment = gDrawEnvironment;
+    gSavedDisplayEnvironment = gDisplayEnvironment;
+    gSavedDisplayRect = gDisplayRect;
+    gSavedFirstBufferX = gFirstBufferX;
+    gSavedFirstBufferY = gFirstBufferY;
+    gSavedSecondBufferX = gSecondBufferX;
+    gSavedSecondBufferY = gSecondBufferY;
 }
 
 // FUNCTION: SCUS_943.58:0x8001263C
-void func_8001263C(void)
+void RestoreDisplayState(void)
 {
-    D_80058BA0 = D_80058E68;
-    D_80058C00 = D_80058EC8;
-    D_80058F70 = D_8005AA90;
-    D_80058030 = D_80058ADC;
-    D_80058032 = D_80058ADE;
-    D_80058034 = D_80058B00;
-    D_80058036 = D_80058B02;
+    gDrawEnvironment = gSavedDrawEnvironment;
+    gDisplayEnvironment = gSavedDisplayEnvironment;
+    gDisplayRect = gSavedDisplayRect;
+    gFirstBufferX = gSavedFirstBufferX;
+    gFirstBufferY = gSavedFirstBufferY;
+    gSecondBufferX = gSavedSecondBufferX;
+    gSecondBufferY = gSavedSecondBufferY;
 }
 
 // FUNCTION: SCUS_943.58:0x80012770
-void func_80012770(int width, int height)
+void ConfigureDisplay(int screen_width, int screen_height)
 {
     unsigned char interlaced;
 
-    interlaced = height > 256;
-    D_80058C00.screen.h = 239;
-    D_80058BA0.ofs[0] = width / 2;
-    D_80058BA0.ofs[1] = height / 2;
-    D_80058C00.disp.w = width;
-    D_80058C00.disp.h = height;
-    D_80058C00.screen.y = 0;
-    D_80058C00.isinter = interlaced;
-    D_80058BA0.clip.w = width;
-    D_80058BA0.clip.h = height;
-    D_80058BA0.dtd = 1;
-    D_80058BA0.dfe = 0;
-    D_80058E10 = width;
-    D_80058E18 = height;
-    D_80058F70.w = width;
-    D_80058F70.h = height;
-    D_80058032 = 0;
-    D_80058030 = 0;
-    D_80058034 = 0;
-    if (height <= 256) {
-        D_80058036 = 256;
+    interlaced = screen_height > 256;
+    gDisplayEnvironment.screen.h = 239;
+    gDrawEnvironment.ofs[0] = screen_width / 2;
+    gDrawEnvironment.ofs[1] = screen_height / 2;
+    gDisplayEnvironment.disp.w = screen_width;
+    gDisplayEnvironment.disp.h = screen_height;
+    gDisplayEnvironment.screen.y = 0;
+    gDisplayEnvironment.isinter = interlaced;
+    gDrawEnvironment.clip.w = screen_width;
+    gDrawEnvironment.clip.h = screen_height;
+    gDrawEnvironment.dtd = 1;
+    gDrawEnvironment.dfe = 0;
+    gScreenWidth = screen_width;
+    gScreenHeight = screen_height;
+    gDisplayRect.w = screen_width;
+    gDisplayRect.h = screen_height;
+    gFirstBufferY = 0;
+    gFirstBufferX = 0;
+    gSecondBufferX = 0;
+    if (screen_height <= 256) {
+        gSecondBufferY = 256;
     } else {
-        D_80058036 = 0;
+        gSecondBufferY = 0;
     }
     GsInit3D();
 }
 
 // FUNCTION: SCUS_943.58:0x80012868
-void func_80012868(RenderBuffer *buffers, unsigned int size)
+void InitializeRenderBuffers(RenderBuffer *render_buffers, unsigned int size)
 {
-    SetDefDrawEnv(&buffers[0].draw, 0, 256, 320, 240);
-    SetDefDrawEnv(&buffers[1].draw, 0, 0, 320, 240);
-    buffers[0].draw.b0 = 0;
-    buffers[0].draw.g0 = 0;
-    buffers[0].draw.r0 = 0;
-    buffers[1].draw.b0 = 0;
-    buffers[1].draw.g0 = 0;
-    buffers[1].draw.r0 = 0;
-    buffers[0].draw.isbg = 1;
-    buffers[1].draw.isbg = 1;
-    SetDefDispEnv(&buffers[0].disp, 0, 0, 320, 240);
-    SetDefDispEnv(&buffers[1].disp, 0, 256, 320, 240);
-    buffers[0].disp.screen.h = 239;
-    buffers[1].disp.screen.h = 239;
-    buffers[0].disp.screen.y = 0;
-    buffers[1].disp.screen.y = 0;
-    buffers[0].allocation = func_8001F1A0(size);
-    buffers[1].allocation = func_8001F1A0(size);
+    SetDefDrawEnv(&render_buffers[0].draw, 0, 256, 320, 240);
+    SetDefDrawEnv(&render_buffers[1].draw, 0, 0, 320, 240);
+    render_buffers[0].draw.b0 = 0;
+    render_buffers[0].draw.g0 = 0;
+    render_buffers[0].draw.r0 = 0;
+    render_buffers[1].draw.b0 = 0;
+    render_buffers[1].draw.g0 = 0;
+    render_buffers[1].draw.r0 = 0;
+    render_buffers[0].draw.isbg = 1;
+    render_buffers[1].draw.isbg = 1;
+    SetDefDispEnv(&render_buffers[0].disp, 0, 0, 320, 240);
+    SetDefDispEnv(&render_buffers[1].disp, 0, 256, 320, 240);
+    render_buffers[0].disp.screen.h = 239;
+    render_buffers[1].disp.screen.h = 239;
+    render_buffers[0].disp.screen.y = 0;
+    render_buffers[1].disp.screen.y = 0;
+    render_buffers[0].allocation = AllocateFromHeapStart(size);
+    render_buffers[1].allocation = AllocateFromHeapStart(size);
 }
 
 // FUNCTION: SCUS_943.58:0x80012950
-SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite, short x, short y,
+SPRT *AppendShadedSprite(unsigned long *ordering_table, SPRT *sprite, short screen_x, short screen_y,
                     SpriteTexture *texture, unsigned char shade)
 {
     ((PrimitiveTag *)sprite)->length = 4;
@@ -1895,8 +1986,8 @@ SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite, short x, short 
     sprite->w = texture->w;
     sprite->h = texture->h;
     sprite->r0 = sprite->g0 = sprite->b0 = shade;
-    sprite->x0 = x;
-    sprite->y0 = y;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
     sprite->u0 = texture->u;
     sprite->v0 = texture->v;
     sprite->clut = texture->clut;
@@ -1906,7 +1997,7 @@ SPRT *func_80012950(unsigned long *ordering_table, SPRT *sprite, short x, short 
 }
 
 // FUNCTION: SCUS_943.58:0x800129E8
-SPRT *func_800129E8(unsigned long *ordering_table, SPRT *sprite, short x, short y,
+SPRT *AppendColoredSprite(unsigned long *ordering_table, SPRT *sprite, short screen_x, short screen_y,
                     SpriteTexture *texture, CVECTOR *color, int semitransparent)
 {
     SPRT *primitive = sprite++;
@@ -1922,8 +2013,8 @@ SPRT *func_800129E8(unsigned long *ordering_table, SPRT *sprite, short x, short 
     } else {
         primitive->r0 = primitive->g0 = primitive->b0 = 0x80;
     }
-    primitive->x0 = x;
-    primitive->y0 = y;
+    primitive->x0 = screen_x;
+    primitive->y0 = screen_y;
     primitive->u0 = texture->u;
     primitive->v0 = texture->v;
     primitive->clut = texture->clut;
@@ -1938,13 +2029,13 @@ SPRT *func_800129E8(unsigned long *ordering_table, SPRT *sprite, short x, short 
 }
 
 // FUNCTION: SCUS_943.58:0x80012AE8
-SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite, short x, short y,
+SPRT_16 *AppendSprite16(unsigned long *ordering_table, SPRT_16 *sprite, short screen_x, short screen_y,
                      Sprite16Texture *texture, unsigned char shade)
 {
     ((PrimitiveTag *)sprite)->length = 3;
     sprite->code = 0x7C;
-    sprite->x0 = x;
-    sprite->y0 = y;
+    sprite->x0 = screen_x;
+    sprite->y0 = screen_y;
     sprite->r0 = sprite->g0 = sprite->b0 = shade;
     sprite->u0 = texture->u;
     sprite->v0 = texture->v;
@@ -1955,32 +2046,32 @@ SPRT_16 *func_80012AE8(unsigned long *ordering_table, SPRT_16 *sprite, short x, 
 }
 
 // FUNCTION: SCUS_943.58:0x80012B6C
-DR_TPAGE *func_80012B6C(unsigned long *ordering_table, DR_TPAGE *packet,
-                        unsigned int tpage)
+DR_TPAGE *AppendTexturePage(unsigned long *ordering_table, DR_TPAGE *packet,
+                        unsigned int texture_page)
 {
     DR_TPAGE *primitive = packet++;
 
     ((PrimitiveTag *)primitive)->length = 1;
     primitive->code[0] = 0xE1000000 |
         ((GetGraphType() == 1 || GetGraphType() == 2) ?
-         (tpage & 0x27FF) : (tpage & 0x09FF));
+         (texture_page & 0x27FF) : (texture_page & 0x09FF));
     ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
     ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x80012C30
-unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
-                    unsigned short clut, int x, int y, unsigned char *string,
-                    CVECTOR *color, unsigned short mode)
+unsigned char *DrawString(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
+                    unsigned short clut, int screen_x, int screen_y, unsigned char *string,
+                    CVECTOR *color, unsigned short text_mode)
 {
-    int u = (short)(texture->x % 64) << 2;
-    int v = (short)(texture->y % 256);
+    int texture_u = (short)(texture->x % 64) << 2;
+    int texture_v = (short)(texture->y % 256);
     unsigned char glyph;
-    unsigned int index;
+    unsigned int glyph_index;
     unsigned char *text = string;
     SPRT *sprite;
-    unsigned short tpage;
+    unsigned short texture_page;
 
     while (*text != 0) {
         glyph = *text++;
@@ -1990,8 +2081,8 @@ unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packe
         sprite->code = 0x64;
         sprite->w = texture->w;
         sprite->h = texture->h;
-        sprite->x0 = x;
-        sprite->y0 = y;
+        sprite->x0 = screen_x;
+        sprite->y0 = screen_y;
         if (color != 0) {
             sprite->r0 = color->r;
             sprite->g0 = color->g;
@@ -2000,54 +2091,54 @@ unsigned char *func_80012C30(unsigned long *ordering_table, unsigned char *packe
         } else {
             sprite->r0 = sprite->g0 = sprite->b0 = 0x80;
         }
-        index = glyph;
-        sprite->u0 = u + (index & 15) * texture->w;
-        sprite->v0 = v + (index >> 4) * texture->h;
+        glyph_index = glyph;
+        sprite->u0 = texture_u + (glyph_index & 15) * texture->w;
+        sprite->v0 = texture_v + (glyph_index >> 4) * texture->h;
         sprite->clut = clut;
-        if (mode >= 128) {
+        if (text_mode >= 128) {
             sprite->code |= 2;
         } else {
             sprite->code &= 0xFD;
         }
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
-        x += texture->w;
+        screen_x += texture->w;
     }
-    tpage = ((mode & 3) << 5) | (((unsigned short)texture->y >> 4) & 16) |
+    texture_page = ((text_mode & 3) << 5) | (((unsigned short)texture->y >> 4) & 16) |
             (((unsigned short)texture->x & 0x3FF) >> 6);
-    packet = (unsigned char *)append_draw_tpage(ordering_table, (DR_TPAGE *)packet, tpage);
+    packet = (unsigned char *)append_draw_tpage(ordering_table, (DR_TPAGE *)packet, texture_page);
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x80012EA0
-unsigned char *func_80012EA0(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
-                    unsigned short clut, int x, int y, unsigned int number, CVECTOR *color)
+unsigned char *DrawNumber(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
+                    unsigned short clut, int screen_x, int screen_y, unsigned int display_number, CVECTOR *color)
 {
     unsigned int digits[16];
-    int count = 0;
+    int digit_count = 0;
     unsigned int quotient;
-    int u, v;
-    int index;
+    int texture_u, texture_v;
+    int digit_index;
     SPRT *sprite;
-    unsigned int tpage;
+    unsigned int texture_page;
 
     do {
-        quotient = number / 10;
-        digits[count] = number % 10;
-        number = quotient;
-        count++;
-    } while (number != 0);
-    u = (short)(texture->x % 64) << 2;
-    v = (short)(texture->y % 256);
-    for (index = count - 1; index >= 0; index--) {
+        quotient = display_number / 10;
+        digits[digit_count] = display_number % 10;
+        display_number = quotient;
+        digit_count++;
+    } while (display_number != 0);
+    texture_u = (short)(texture->x % 64) << 2;
+    texture_v = (short)(texture->y % 256);
+    for (digit_index = digit_count - 1; digit_index >= 0; digit_index--) {
         sprite = (SPRT *)packet;
         packet += sizeof(SPRT);
         ((PrimitiveTag *)sprite)->length = 4;
         sprite->code = 0x64;
         sprite->w = texture->w;
         sprite->h = texture->h;
-        sprite->x0 = x;
-        sprite->y0 = y;
+        sprite->x0 = screen_x;
+        sprite->y0 = screen_y;
         if (color != 0) {
             sprite->r0 = color->r;
             sprite->g0 = color->g;
@@ -2055,42 +2146,42 @@ unsigned char *func_80012EA0(unsigned long *ordering_table, unsigned char *packe
         } else {
             sprite->r0 = sprite->g0 = sprite->b0 = 0x80;
         }
-        sprite->u0 = u + digits[index] * texture->w;
-        sprite->v0 = v;
+        sprite->u0 = texture_u + digits[digit_index] * texture->w;
+        sprite->v0 = texture_v;
         sprite->clut = clut;
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
-        x += texture->w;
+        screen_x += texture->w;
     }
-    tpage = ((((unsigned short)texture->y >> 8) & 1) << 4) |
+    texture_page = ((((unsigned short)texture->y >> 8) & 1) << 4) |
             (((unsigned short)texture->x & 0x3FF) >> 6);
-    packet = (unsigned char *)append_draw_tpage(ordering_table, (DR_TPAGE *)packet, tpage);
+    packet = (unsigned char *)append_draw_tpage(ordering_table, (DR_TPAGE *)packet, texture_page);
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x800130F0
-unsigned char *func_800130F0(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
-                    unsigned short clut, int x, int y, unsigned int number, int max_digits,
+unsigned char *DrawRightAlignedNumber(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
+                    unsigned short clut, int screen_x, int screen_y, unsigned int display_number, int max_digits,
                     CVECTOR *color)
 {
-    int u, v;
-    int index;
+    int texture_u, texture_v;
+    int digit_index;
     SPRT *sprite;
-    unsigned int tpage;
+    unsigned int texture_page;
 
-    x += texture->w * max_digits;
-    u = (short)(texture->x % 64) << 2;
-    v = (short)(texture->y % 256);
-    for (index = 0; index < max_digits; index++) {
-        x -= texture->w;
+    screen_x += texture->w * max_digits;
+    texture_u = (short)(texture->x % 64) << 2;
+    texture_v = (short)(texture->y % 256);
+    for (digit_index = 0; digit_index < max_digits; digit_index++) {
+        screen_x -= texture->w;
         sprite = (SPRT *)packet;
         packet += sizeof(SPRT);
         ((PrimitiveTag *)sprite)->length = 4;
         sprite->code = 0x64;
         sprite->w = texture->w;
         sprite->h = texture->h;
-        sprite->x0 = x;
-        sprite->y0 = y;
+        sprite->x0 = screen_x;
+        sprite->y0 = screen_y;
         if (color != 0) {
             sprite->r0 = color->r;
             sprite->g0 = color->g;
@@ -2098,25 +2189,25 @@ unsigned char *func_800130F0(unsigned long *ordering_table, unsigned char *packe
         } else {
             sprite->r0 = sprite->g0 = sprite->b0 = 0x80;
         }
-        sprite->u0 = u + (number % 10) * texture->w;
-        sprite->v0 = v;
+        sprite->u0 = texture_u + (display_number % 10) * texture->w;
+        sprite->v0 = texture_v;
         sprite->clut = clut;
-        number /= 10;
+        display_number /= 10;
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
         ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
-        if (number == 0) {
+        if (display_number == 0) {
             break;
         }
     }
-    tpage = ((((unsigned short)texture->y >> 8) & 1) << 4) |
+    texture_page = ((((unsigned short)texture->y >> 8) & 1) << 4) |
             (((unsigned short)texture->x & 0x3FF) >> 6);
-    packet = (unsigned char *)append_draw_tpage(ordering_table, (DR_TPAGE *)packet, tpage);
+    packet = (unsigned char *)append_draw_tpage(ordering_table, (DR_TPAGE *)packet, texture_page);
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x80013340
-POLY_FT4 *func_80013340(unsigned long *ordering_table, POLY_FT4 *packet,
-                      SpriteTexture *texture, int x, int y, int angle,
+POLY_FT4 *AppendRotatedSprite(unsigned long *ordering_table, POLY_FT4 *packet,
+                      SpriteTexture *texture, int screen_x, int screen_y, int angle,
                       int scale, CVECTOR *color)
 {
     int left = -((texture->w / 2) * scale) >> 8;
@@ -2154,65 +2245,65 @@ POLY_FT4 *func_80013340(unsigned long *ordering_table, POLY_FT4 *packet,
     primitive->v0 = primitive->v1 = texture->v;
     primitive->v2 = primitive->v3 = texture->v + (unsigned char)texture->h;
     right_sin = right * sine;
-    primitive->x0 = x + ((left_cos - top_sin) >> 12);
-    primitive->x1 = x + ((right_cos - top_sin) >> 12);
-    primitive->x2 = x + ((left_cos - bottom_sin) >> 12);
+    primitive->x0 = screen_x + ((left_cos - top_sin) >> 12);
+    primitive->x1 = screen_x + ((right_cos - top_sin) >> 12);
+    primitive->x2 = screen_x + ((left_cos - bottom_sin) >> 12);
     bottom_cos = bottom * cosine;
-    primitive->x3 = x + ((right_cos - bottom_sin) >> 12);
-    primitive->y0 = y + ((left_sin + top_cos) >> 12);
-    primitive->y1 = y + ((right_sin + top_cos) >> 12);
-    primitive->y2 = y + ((left_sin + bottom_cos) >> 12);
-    primitive->y3 = y + ((right_sin + bottom_cos) >> 12);
+    primitive->x3 = screen_x + ((right_cos - bottom_sin) >> 12);
+    primitive->y0 = screen_y + ((left_sin + top_cos) >> 12);
+    primitive->y1 = screen_y + ((right_sin + top_cos) >> 12);
+    primitive->y2 = screen_y + ((left_sin + bottom_cos) >> 12);
+    primitive->y3 = screen_y + ((right_sin + bottom_cos) >> 12);
     ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
     ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x80013A20
-void func_80013A20(unsigned char *data)
+void ReverseNibbleBlocks(unsigned char *pixel_data)
 {
-    int block, index, next;
+    int block, byte_index, next;
     unsigned char *front, *back;
-    unsigned char first, last;
+    unsigned char front_byte, back_byte;
 
     for (block = 0; block < 2; block++) {
-        for (index = 0; index < 0x400;) {
-            front = data + (block * 0x800 + index);
-            next = index + 1;
-            back = data + ((block + 1) * 0x800 - next);
-            first = *front;
-            last = *back;
-            first = ((first << 4) & 0xF0) | (first >> 4);
-            last = ((last << 4) & 0xF0) | (last >> 4);
-            *front = last;
-            *back = first;
-            index = next;
+        for (byte_index = 0; byte_index < 0x400;) {
+            front = pixel_data + (block * 0x800 + byte_index);
+            next = byte_index + 1;
+            back = pixel_data + ((block + 1) * 0x800 - next);
+            front_byte = *front;
+            back_byte = *back;
+            front_byte = ((front_byte << 4) & 0xF0) | (front_byte >> 4);
+            back_byte = ((back_byte << 4) & 0xF0) | (back_byte >> 4);
+            *front = back_byte;
+            *back = front_byte;
+            byte_index = next;
         }
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80013C24
-void func_80013C24(void)
+void SetDiscReadMode(void)
 {
     int result;
-    unsigned char mode[8];
+    unsigned char cd_mode_bytes[8];
 
     do {
-        mode[0] = 0xA0;
-        result = CdControl(0x0E, mode, 0);
+        cd_mode_bytes[0] = 0xA0;
+        result = CdControl(0x0E, cd_mode_bytes, 0);
     } while (result != 1);
 }
 
 // FUNCTION: SCUS_943.58:0x80013AA0
-void func_80013AA0(char **filenames, int count)
+void IndexDiscFiles(char **filenames, int file_count)
 {
-    int index;
+    int file_index;
     int offset;
     char **cursor;
     CdlFILE file;
 
-    index = 1;
-    if (index < count) {
+    file_index = 1;
+    if (file_index < file_count) {
         offset = 8;
         cursor = filenames + 1;
         do {
@@ -2220,83 +2311,83 @@ void func_80013AA0(char **filenames, int count)
             cursor++;
             /* Copy the aligned CdlLOC representation as one word; direct
              * struct assignment makes GCC 2.7.2 emit unaligned transfers. */
-            *(unsigned long *)((char *)&disc_file_records[0].pos + offset) =
+            *(unsigned long *)((char *)&gDiscFileRecords[0].pos + offset) =
                 *(unsigned long *)&file.pos;
-            index++;
-            *(unsigned long *)((char *)&disc_file_records[0].size + offset) = file.size;
+            file_index++;
+            *(unsigned long *)((char *)&gDiscFileRecords[0].size + offset) = file.size;
             offset += 8;
-        } while (index < count);
+        } while (file_index < file_count);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80013B30
-void func_80013B30(int file_index)
+void SeekDiscFile(int file_index)
 {
-    CdControlF(0x15, (unsigned char *)&disc_file_records[file_index].pos);
+    CdControlF(0x15, (unsigned char *)&gDiscFileRecords[file_index].pos);
 }
 
 // FUNCTION: SCUS_943.58:0x80013B60
-int func_80013B60(int file_index, char *destination, int completion_address, int flags)
+int QueueDiscRead(int file_index, char *destination, int completion_address, int flags)
 {
     unsigned long size;
     int slot;
 
-    slot = (D_80045364 + 1) % 20;
-    if (D_800502E8[slot].flags == 0) {
-        D_800502E8[slot].flags = flags | 1;
-        D_800502E8[slot].file_index = file_index;
-        size = disc_file_records[file_index].size;
-        D_80045364 = slot;
-        D_800502E8[slot].destination = destination;
+    slot = (gDiscQueueTail + 1) % 20;
+    if (gSharedReadRequests[slot].flags == 0) {
+        gSharedReadRequests[slot].flags = flags | 1;
+        gSharedReadRequests[slot].file_index = file_index;
+        size = gDiscFileRecords[file_index].size;
+        gDiscQueueTail = slot;
+        gSharedReadRequests[slot].destination = destination;
         /* The existing interface carries this pointer as a 32-bit address. */
-        D_800502E8[slot].completion = (char **)completion_address;
-        D_800502E8[slot].size = size;
-        return disc_file_records[file_index].size;
+        gSharedReadRequests[slot].completion = (char **)completion_address;
+        gSharedReadRequests[slot].size = size;
+        return gDiscFileRecords[file_index].size;
     }
     return -1;
 }
 
 // FUNCTION: SCUS_943.58:0x80013FB8
-void func_80013FB8(int index)
+void StartDiscRead(int request_index)
 {
     int sector;
     int file_index;
 
-    sector = CdPosToInt(&disc_file_records[D_800502E8[index].file_index].pos);
-    file_index = D_800502E8[index].file_index;
-    D_800502E8[index].sector = sector;
-    D_800502E8[index].cursor = D_800502E8[index].destination;
-    D_800502E8[index].remaining = D_800502E8[index].size;
-    D_80045354 = CdPosToInt(&disc_file_records[file_index].pos);
-    CdReadyCallback(func_800140A0);
-    CdControl(6, (unsigned char *)&disc_file_records[D_800502E8[index].file_index].pos, 0);
-    D_80045350 = VSync(-1);
+    sector = CdPosToInt(&gDiscFileRecords[gSharedReadRequests[request_index].file_index].pos);
+    file_index = gSharedReadRequests[request_index].file_index;
+    gSharedReadRequests[request_index].sector = sector;
+    gSharedReadRequests[request_index].cursor = gSharedReadRequests[request_index].destination;
+    gSharedReadRequests[request_index].remaining = gSharedReadRequests[request_index].size;
+    gDiscReadSector = CdPosToInt(&gDiscFileRecords[file_index].pos);
+    CdReadyCallback(HandleDiscSector);
+    CdControl(6, (unsigned char *)&gDiscFileRecords[gSharedReadRequests[request_index].file_index].pos, 0);
+    gDiscReadStartFrame = VSync(-1);
 }
 
 // FUNCTION: SCUS_943.58:0x80013654
-POLY_FT4 *func_80013654(unsigned long *ordering_table, POLY_FT4 *packet,
-                      int spacing, int x, int y, SpriteTexture *texture)
+POLY_FT4 *AppendShearedSprite(unsigned long *ordering_table, POLY_FT4 *packet,
+                      int spacing, int screen_x, int screen_y, SpriteTexture *texture)
 {
-    int index = 0;
-    short base_x = x;
+    int strip_index = 0;
+    short base_x = screen_x;
     POLY_FT4 *primitive;
 
-    for (; index < 3; index++) {
+    for (; strip_index < 3; strip_index++) {
         primitive = packet++;
         ((PrimitiveTag *)primitive)->length = 9;
         primitive->code = 0x2C;
         primitive->x2 = base_x;
-        primitive->x0 = x + (index + 1) * spacing;
-        primitive->x2 += index * spacing;
+        primitive->x0 = screen_x + (strip_index + 1) * spacing;
+        primitive->x2 += strip_index * spacing;
         primitive->x3 = primitive->x2 + texture->w;
         primitive->x1 = primitive->x0 + texture->w;
-        primitive->y0 = primitive->y1 = y + (index < 2 ? texture->h / (index + 2) : 0);
-        primitive->y2 = primitive->y3 = y + texture->h / (index + 1);
+        primitive->y0 = primitive->y1 = screen_y + (strip_index < 2 ? texture->h / (strip_index + 2) : 0);
+        primitive->y2 = primitive->y3 = screen_y + texture->h / (strip_index + 1);
         primitive->u0 = primitive->u2 = texture->u;
         primitive->u1 = primitive->u3 = texture->u + (unsigned char)texture->w;
-        primitive->v1 = texture->v + (index < 2 ? texture->h / (index + 2) : 0);
+        primitive->v1 = texture->v + (strip_index < 2 ? texture->h / (strip_index + 2) : 0);
         primitive->v0 = primitive->v1 = primitive->v1;
-        primitive->v2 = primitive->v3 = texture->v + texture->h / (index + 1);
+        primitive->v2 = primitive->v3 = texture->v + texture->h / (strip_index + 1);
         primitive->clut = texture->clut;
         primitive->tpage = texture->tpage;
         primitive->r0 = primitive->g0 = primitive->b0 = 0x80;
@@ -2307,96 +2398,98 @@ POLY_FT4 *func_80013654(unsigned long *ordering_table, POLY_FT4 *packet,
 }
 
 // FUNCTION: SCUS_943.58:0x80013C70
-int func_80013C70(void)
+int ProcessDiscQueue(void)
 {
     int current;
     int flags;
     int count;
-    int index;
+    int request_index;
     char *buffer;
     char *allocation;
+    char **completion;
 
-    current = D_80045368;
-    flags = D_800502E8[current].flags;
+    current = gDiscQueueHead;
+    flags = gSharedReadRequests[current].flags;
     if ((flags & 1) == 0) {
         if (flags & 2) {
-            func_8001EC78(shared_read_requests[current].destination);
+            UploadTim(gSharedReadRequests[current].destination);
             DrawSync(0);
-            current = D_80045368;
-            if (D_800502E8[current].flags & 0x100) {
-                func_8001F378(shared_read_requests[current].destination);
+            current = gDiscQueueHead;
+            if (gSharedReadRequests[current].flags & 0x100) {
+                FreeHeapBlock(gSharedReadRequests[current].destination);
             }
-            D_800502E8[D_80045368].flags = 0;
+            gSharedReadRequests[gDiscQueueHead].flags = 0;
         }
-        current = D_80045368;
-        if (D_800502E8[current].flags & 4) {
-            func_8001EEE0(shared_read_requests[current].destination);
+        current = gDiscQueueHead;
+        if (gSharedReadRequests[current].flags & 4) {
+            UploadPackedTexture(gSharedReadRequests[current].destination);
             DrawSync(0);
-            current = D_80045368;
-            if (D_800502E8[current].flags & 0x100) {
-                func_8001F378(shared_read_requests[current].destination);
+            current = gDiscQueueHead;
+            if (gSharedReadRequests[current].flags & 0x100) {
+                FreeHeapBlock(gSharedReadRequests[current].destination);
             }
-            D_800502E8[D_80045368].flags = 0;
+            gSharedReadRequests[gDiscQueueHead].flags = 0;
         }
-        index = (D_80045368 + 1) % 20;
-        if (D_800502E8[index].flags == 0) {
+        request_index = (gDiscQueueHead + 1) % 20;
+        if (gSharedReadRequests[request_index].flags == 0) {
             return 0;
         }
-        buffer = shared_read_requests[index].destination;
-        D_80045368 = index;
+        buffer = gSharedReadRequests[request_index].destination;
+        gDiscQueueHead = request_index;
         if (buffer == 0) {
-            if (D_800502E8[index].flags & 0x106) {
+            if (gSharedReadRequests[request_index].flags & 0x106) {
                 int slot;
-                allocation = func_8001F28C(disc_file_records[D_800502E8[index].file_index].size);
-                slot = D_80045368;
-                shared_read_requests[slot].cursor = allocation;
-                shared_read_requests[slot].destination = allocation;
+                allocation = AllocateFromHeapEnd(gDiscFileRecords[gSharedReadRequests[request_index].file_index].size);
+                slot = gDiscQueueHead;
+                gSharedReadRequests[slot].cursor = allocation;
+                gSharedReadRequests[slot].destination = allocation;
             } else {
-                int slot;
-                allocation = func_8001F1A0(disc_file_records[D_800502E8[index].file_index].size);
-                slot = D_80045368;
-                shared_read_requests[slot].cursor = allocation;
-                shared_read_requests[slot].destination = allocation;
+                int slot_2;
+                allocation = AllocateFromHeapStart(gDiscFileRecords[gSharedReadRequests[request_index].file_index].size);
+                slot_2 = gDiscQueueHead;
+                gSharedReadRequests[slot_2].cursor = allocation;
+                gSharedReadRequests[slot_2].destination = allocation;
             }
-            if (shared_read_requests[D_80045368].destination == 0) {
+            if (gSharedReadRequests[gDiscQueueHead].destination == 0) {
                 return -2;
             }
         }
-        current = D_80045368;
-        if (D_800502E8[current].completion != 0) {
-            *D_800502E8[current].completion = shared_read_requests[current].destination;
+        current = gDiscQueueHead;
+        completion = gSharedReadRequests[current].completion;
+        if (completion != 0) {
+            *completion = gSharedReadRequests[current].destination;
         }
     } else {
-        index = VSync(-1) - D_80045350;
-        if (D_80045354 == 0 || index < 181) {
+        request_index = VSync(-1) - gDiscReadStartFrame;
+        if (gDiscReadSector == 0 || request_index < 181) {
             goto count_requests;
         }
     }
-    func_80013FB8(D_80045368);
+    StartDiscRead(gDiscQueueHead);
 count_requests:
-    index = 0;
+    request_index = 0;
     count = 0;
     do {
-        if (D_800502E8[count].flags != 0) {
-            index++;
+        if (gSharedReadRequests[count].flags != 0) {
+            request_index++;
         }
         count++;
     } while (count < 20);
-    return index;
+    return request_index;
 }
 // FUNCTION: SCUS_943.58:0x800138D0
-DR_ENV *func_800138D0(unsigned long *ordering_table, DR_ENV *packet,
-                      int x, int y, int width, int height)
+DR_ENV *AppendDrawEnvironment(unsigned long *ordering_table, DR_ENV *packet,
+                      int screen_x, int screen_y, int width, int height)
 {
     DRAWENV env;
     DR_ENV *primitive = packet++;
 
-    env.clip.x = x;
-    env.clip.y = y;
+    env.clip.x = screen_x;
+    env.clip.y = screen_y;
     env.clip.w = width;
     env.clip.h = height;
-    env.ofs[0] = x + width / 2;
-    env.ofs[1] = y + height / 2;
+    env.ofs[0] = screen_x + width / 2;
+    env.ofs[1] = screen_y + height / 2;
     env.clip.x = 0;
     env.clip.y = 0;
     env.clip.w = 0;
@@ -2413,56 +2506,56 @@ DR_ENV *func_800138D0(unsigned long *ordering_table, DR_ENV *packet,
 }
 
 // FUNCTION: SCUS_943.58:0x800139C4
-void func_800139C4(unsigned char *buffer)
+void ReverseByteBlocks(unsigned char *buffer)
 {
-    int index, next, block, end;
+    int byte_index, next, block, end;
     unsigned char *front, *back;
-    unsigned char first;
+    unsigned char front_byte;
     block = 0;
     end = 0x1000;
     do {
-        index = 0;
+        byte_index = 0;
         do {
-            front = buffer + (block * 0x1000 + index);
-            next = index + 1;
+            front = buffer + (block * 0x1000 + byte_index);
+            next = byte_index + 1;
             back = buffer + (end - next);
-            first = *front;
+            front_byte = *front;
             *front = *back;
-            *back = first;
-            index = next;
-        } while (index < 0x800);
+            *back = front_byte;
+            byte_index = next;
+        } while (byte_index < 0x800);
         block++;
         end += 0x1000;
     } while (block < 2);
 }
 
 // FUNCTION: SCUS_943.58:0x800142F0
-void func_800142F0(int mode)
+void RunLoadingScreen(int loading_mode)
 {
-    func_80013C24();
+    SetDiscReadMode();
     VSync(3);
-    switch (mode) {
+    switch (loading_mode) {
     case 3:
-        func_80015508();
+        ShowRandomLoadingImage();
         break;
     case 7:
-        func_800143E0(0, &D_80058090);
+        RunAnimatedLoadingScreen(0, &gLoadingDisplayData);
         break;
     case 6:
     default:
-        func_80014388();
+        WaitForDiscQueue();
         break;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80014388
-void func_80014388(void)
+void WaitForDiscQueue(void)
 {
     int pending;
 
     for (;;) {
-        pending = func_80013C70() - 1;
-        func_8001B320(0, 0);
+        pending = ProcessDiscQueue() - 1;
+        ReadController(0, 0);
         if (pending < 0) {
             break;
         }
@@ -2472,7 +2565,7 @@ void func_80014388(void)
 }
 
 // FUNCTION: SCUS_943.58:0x800143E0
-void func_800143E0(int mode, ModeDisplayData *data)
+void RunAnimatedLoadingScreen(int loading_mode, ModeDisplayData *display_data)
 {
     DRAWENV draw[2];
     DISPENV disp[2];
@@ -2498,11 +2591,11 @@ void func_800143E0(int mode, ModeDisplayData *data)
     unsigned int previous = -1;
     SpriteTexture *variant_textures;
     CVECTOR *pulse_color;
-    int buffer;
-    unsigned long *ot;
+    int buffer_index;
+    unsigned long *ordering_table;
     unsigned char *packet;
-    unsigned int buttons, pressed;
-    int count, digit_count, i, value;
+    unsigned int buttons, pressed_buttons;
+    int count, digit_count, index, pulse_phase;
     unsigned int old_buttons;
     int *position;
     SpriteTexture *texture;
@@ -2511,91 +2604,91 @@ void func_800143E0(int mode, ModeDisplayData *data)
     register CVECTOR *base_color;
     register SpriteTexture *marker_texture;
 
-    fonts = D_800100E8;
-    title = D_80010108;
-    subtitle = D_80010128;
-    digits = D_80010134;
-    variants = D_80010138;
-    labels = D_80010160;
-    positions = D_80010188;
-    number_texture = D_800101A8;
-    prompt = D_800101B0;
-    marker = D_800101BC;
-    ranks = D_800101C8;
-    missing_texture = D_800101DC;
-    banner = D_800101E4;
-    emblem = D_800101F0;
-    func_8001507C(draw, disp);
+    fonts = gLoadingFonts;
+    title = gLoadingTitle;
+    subtitle = gLoadingSubtitle;
+    digits = gLoadingDigits;
+    variants = gLoadingVariants;
+    labels = gLoadingLabels;
+    positions = gLoadingPositions;
+    number_texture = gLoadingNumberTexture;
+    prompt = gLoadingPrompt;
+    marker = gLoadingMarker;
+    ranks = gLoadingRanks;
+    missing_texture = gLoadingMissingTexture;
+    banner = gLoadingBanner;
+    emblem = gLoadingEmblem;
+    InitializeLoadingBuffers(draw, disp);
     variant_textures = variants.entries;
     pulse_color = &colors[1];
-    buffer = D_8004534C;
+    buffer_index = gDisplayBuffer;
     draw[0].dtd = 1;
     draw[1].dtd = 1;
     for (;;) {
         int prompt_y = 64;
 
-        buttons = func_8001B320(0, 0);
+        buttons = ReadController(0, 0);
         old_buttons = previous;
         previous = buttons;
-        pressed = buttons ^ (old_buttons & buttons);
-        if (mode == 0) {
-            pending = func_80013C70() - 1;
-            if (pending < 0 && (pressed & 0x840))
+        pressed_buttons = buttons ^ (old_buttons & buttons);
+        if (loading_mode == 0) {
+            pending = ProcessDiscQueue() - 1;
+            if (pending < 0 && (pressed_buttons & 0x840))
                 break;
         }
-        if (mode == 1 && frame > 180 && (pressed & 0x840))
+        if (loading_mode == 1 && frame > 180 && (pressed_buttons & 0x840))
             break;
-        packet = packets[buffer];
-        ot = ordering_tables[buffer];
-        ClearOTag(ot, 2);
-        packet = func_8001514C(ot, packet, fonts.entries, 5, 20, 32, 24,
+        packet = packets[buffer_index];
+        ordering_table = ordering_tables[buffer_index];
+        ClearOTag(ordering_table, 2);
+        packet = DrawAnimatedGlyphs(ordering_table, packet, fonts.entries, 5, 20, 32, 24,
             title.bytes, 15, frame);
-        packet = func_8001514C(ot, packet, &fonts.entries[1], 0, 25, 110, 48,
+        packet = DrawAnimatedGlyphs(ordering_table, packet, &fonts.entries[1], 0, 25, 110, 48,
             subtitle.bytes, 5, frame - 130);
-        if (data->index < 9) {
-            digits.bytes[0] = data->index + 1;
+        if (display_data->index < 9) {
+            digits.bytes[0] = display_data->index + 1;
             digit_count = 1;
         } else {
-            digits.bytes[0] = (data->index + 1) / 10;
-            digits.bytes[2] = (data->index + 1) % 10;
+            digits.bytes[0] = (display_data->index + 1) / 10;
+            digits.bytes[2] = (display_data->index + 1) % 10;
             digit_count = 2;
         }
-        packet = func_8001514C(ot, packet, &fonts.entries[2], 0, 25, 188, 48,
+        packet = DrawAnimatedGlyphs(ordering_table, packet, &fonts.entries[2], 0, 25, 188, 48,
             digits.bytes, digit_count, frame - 150);
-        packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 16, 64,
-            &variant_textures[data->variant * 2], 128);
-        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet,
-            *(unsigned short *)((unsigned char *)variant_textures + ((data->variant * 5) << 2) + 8));
-        packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 16, 80,
-            &variant_textures[data->variant * 2 + 1], 128);
-        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet,
-            *(unsigned short *)((unsigned char *)variant_textures + (((data->variant * 2 + 1) * 5) << 1) + 8));
-        if (data->variant == 0) {
+        packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 16, 64,
+            &variant_textures[display_data->variant * 2], 128);
+        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
+            *(unsigned short *)((unsigned char *)variant_textures + ((display_data->variant * 5) << 2) + 8));
+        packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 16, 80,
+            &variant_textures[display_data->variant * 2 + 1], 128);
+        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
+            *(unsigned short *)((unsigned char *)variant_textures + (((display_data->variant * 2 + 1) * 5) << 1) + 8));
+        if (display_data->variant == 0) {
             count = 2;
-            if (data->index == 0)
+            if (display_data->index == 0)
                 count = 1;
         } else {
             count = 4;
         }
-        i = 0;
-        if (i < count) {
+        index = 0;
+        if (index < count) {
             position = positions.xy[0];
             texture = labels.entries;
             do {
-                packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))func_80012950)(ot, (SPRT *)packet,
+                packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))AppendShadedSprite)(ordering_table, (SPRT *)packet,
                     position[0], position[1], texture, 128);
                 position += 2;
-                i++;
-                packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet,
+                index++;
+                packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
                     texture->tpage);
                 texture++;
-            } while (i < count);
+            } while (index < count);
         }
-        if (((mode == 0 && pending < 0) || mode == 1) && frame > 180) {
-            value = (D_80047DC0 & 31) - 16;
-            packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 224, prompt_y,
-                &prompt, __builtin_abs(value) * 132 / 16 + 64);
-            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, prompt.tpage);
+        if (((loading_mode == 0 && pending < 0) || loading_mode == 1) && frame > 180) {
+            pulse_phase = (gMenuPulsePhase & 31) - 16;
+            packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 224, prompt_y,
+                &prompt, __builtin_abs(pulse_phase) * 132 / 16 + 64);
+            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, prompt.tpage);
         }
         number = &number_texture;
         base_color = &colors[0];
@@ -2607,67 +2700,67 @@ void func_800143E0(int mode, ModeDisplayData *data)
             colors[0].r = colors[0].g = 128;
             colors[0].b = 48;
             colors[1].cd = 32;
-            intensity = (16 - (D_80047DC0 & 15)) * 6 + 64;
+            intensity = (16 - (gMenuPulsePhase & 15)) * 6 + 64;
             max_digits = 2;
             shade = colors[1].r = colors[1].g = colors[1].b = intensity;
-            packet = func_800130F0(ot, packet, number, 0x733E, 129, 178,
-                data->value_08, max_digits, pulse_color);
+            packet = DrawRightAlignedNumber(ordering_table, packet, number, 0x733E, 129, 178,
+                display_data->value_08, max_digits, pulse_color);
         }
-        packet = (unsigned char *)func_800129E8(ot, (SPRT *)packet, 146, 179,
+        packet = (unsigned char *)AppendColoredSprite(ordering_table, (SPRT *)packet, 146, 179,
             marker_texture, base_color, 0);
-        packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, marker.tpage);
+        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, marker.tpage);
         if (count > 1) {
-            packet = func_800130F0(ot, packet, number, 0x733E, 129, 194,
-                data->value_0c, 2, pulse_color);
-            packet = (unsigned char *)func_800129E8(ot, (SPRT *)packet, 146, 195,
+            packet = DrawRightAlignedNumber(ordering_table, packet, number, 0x733E, 129, 194,
+                display_data->value_0c, 2, pulse_color);
+            packet = (unsigned char *)AppendColoredSprite(ordering_table, (SPRT *)packet, 146, 195,
                 marker_texture, base_color, 0);
-            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, marker.tpage);
+            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, marker.tpage);
         }
         if (count > 2) {
-            ranks.entries[0].u = data->value_10 * 16 - 128;
-            packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 264, 176,
+            ranks.entries[0].u = display_data->value_10 * 16 - 128;
+            packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 264, 176,
                 &ranks.entries[0], shade);
-            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, ranks.entries[0].tpage);
-            if (data->value_14 >= 0) {
-                ranks.entries[0].u = data->value_14 * 16 - 128;
-                packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 264, 192,
+            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, ranks.entries[0].tpage);
+            if (display_data->value_14 >= 0) {
+                ranks.entries[0].u = display_data->value_14 * 16 - 128;
+                packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 264, 192,
                     &ranks.entries[0], shade);
-                packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, ranks.entries[0].tpage);
-                packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 284, 192,
+                packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, ranks.entries[0].tpage);
+                packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 284, 192,
                     &ranks.entries[1], shade);
-                packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, ranks.entries[1].tpage);
+                packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, ranks.entries[1].tpage);
             } else {
-                packet = func_80012C30(ot, packet, &missing_texture, 0x733E, 260, 195,
-                    D_800101FC, pulse_color, 0);
+                packet = DrawString(ordering_table, packet, &missing_texture, 0x733E, 260, 195,
+                    gLoadingPulseText, pulse_color, 0);
             }
         }
         shade = frame - 180;
         if (frame > 180) {
             if (shade > 128)
                 shade = 128;
-            packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 32, 56,
+            packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 32, 56,
                 &banner, shade);
-            packet = (unsigned char *)func_80012B6C(ot, (DR_TPAGE *)packet, banner.tpage);
-            packet = (unsigned char *)func_80012950(ot, (SPRT *)packet, 184, 88,
+            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, banner.tpage);
+            packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 184, 88,
                 &emblem, shade);
-            func_80012B6C(ot, (DR_TPAGE *)packet, emblem.tpage);
+            AppendTexturePage(ordering_table, (DR_TPAGE *)packet, emblem.tpage);
         }
         rand();
         DrawSync(0);
         VSync(0);
-        PutDispEnv(&disp[buffer]);
-        PutDrawEnv(&draw[buffer]);
-        DrawOTag(ordering_tables[buffer]);
+        PutDispEnv(&disp[buffer_index]);
+        PutDrawEnv(&draw[buffer_index]);
+        DrawOTag(ordering_tables[buffer_index]);
         frame++;
-        D_80047DC0++;
-        buffer = (buffer + 1) % 2;
+        gMenuPulsePhase++;
+        buffer_index = (buffer_index + 1) % 2;
     }
     DrawSync(0);
-    D_8004534C = buffer;
+    gDisplayBuffer = buffer_index;
 }
 
 // FUNCTION: SCUS_943.58:0x8001507C
-void func_8001507C(DRAWENV *draw, DISPENV *disp)
+void InitializeLoadingBuffers(DRAWENV *draw, DISPENV *disp)
 {
     SetDefDrawEnv(draw, 0, 256, 320, 240);
     SetDefDrawEnv(draw + 1, 0, 0, 320, 240);
@@ -2688,9 +2781,9 @@ void func_8001507C(DRAWENV *draw, DISPENV *disp)
 }
 
 // FUNCTION: SCUS_943.58:0x8001514C
-unsigned char *func_8001514C(unsigned long *ordering_table, unsigned char *cursor,
-                    SpriteTexture *texture, int step, int duration, int x, int y,
-                    unsigned char *glyphs, int count, int time)
+unsigned char *DrawAnimatedGlyphs(unsigned long *ordering_table, unsigned char *packet_cursor,
+                    SpriteTexture *texture, int step, int duration, int screen_x, int screen_y,
+                    unsigned char *glyphs, int glyph_count, int time)
 {
     SpriteTexture glyph_texture;
     int elapsed = 0;
@@ -2704,14 +2797,14 @@ unsigned char *func_8001514C(unsigned long *ordering_table, unsigned char *curso
     int expansion;
     int layer;
     int shade;
-    POLY_FT4 *poly;
+    POLY_FT4 *polygon;
 
     glyph_texture = *texture;
-    for (index = 0; index < count; elapsed += step, index++) {
+    for (index = 0; index < glyph_count; elapsed += step, index++) {
         progress = time - elapsed;
         if (progress < 0)
-            return cursor;
-        glyph_x = x;
+            return packet_cursor;
+        glyph_x = screen_x;
         glyph = *glyphs++;
         offset = *glyphs++;
         glyph_index = glyph;
@@ -2721,42 +2814,42 @@ unsigned char *func_8001514C(unsigned long *ordering_table, unsigned char *curso
         glyph_x += offset;
         if (progress < 0) {
             /* The legacy call passes promoted coordinates without short narrowing. */
-            cursor = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                      func_80012950)(ordering_table, (SPRT *)cursor, glyph_x, y,
+            packet_cursor = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+                      AppendShadedSprite)(ordering_table, (SPRT *)packet_cursor, glyph_x, screen_y,
                                    &glyph_texture, 128);
-            cursor = (unsigned char *)func_80012B6C(ordering_table, (DR_TPAGE *)cursor,
+            packet_cursor = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet_cursor,
                                           texture->tpage);
         } else {
             for (layer = 0; layer < layers; layer++) {
-                poly = (POLY_FT4 *)cursor;
-                cursor += sizeof(POLY_FT4);
-                ((PrimitiveTag *)poly)->length = 9;
-                poly->code = 0x2c;
+                polygon = (POLY_FT4 *)packet_cursor;
+                packet_cursor += sizeof(POLY_FT4);
+                ((PrimitiveTag *)polygon)->length = 9;
+                polygon->code = 0x2c;
                 expansion = texture->w * layer * progress / duration;
-                poly->x0 = poly->x2 = glyph_x - (expansion + 1) / 2;
-                poly->x1 = poly->x3 = poly->x0 + texture->w + expansion;
-                poly->u0 = poly->u2 = glyph_texture.u;
-                poly->u1 = poly->u3 = glyph_texture.u + (unsigned char)texture->w - 1;
+                polygon->x0 = polygon->x2 = glyph_x - (expansion + 1) / 2;
+                polygon->x1 = polygon->x3 = polygon->x0 + texture->w + expansion;
+                polygon->u0 = polygon->u2 = glyph_texture.u;
+                polygon->u1 = polygon->u3 = glyph_texture.u + (unsigned char)texture->w - 1;
                 expansion = texture->h * layer * progress / duration;
                 shade = 128 / layers + layers / 2;
-                poly->y0 = poly->y1 = y - (expansion + 1) / 2;
-                poly->y2 = poly->y3 = poly->y0 + texture->h + expansion;
-                poly->v0 = poly->v1 = glyph_texture.v;
-                poly->v2 = poly->v3 = glyph_texture.v + (unsigned char)texture->h - 1;
-                poly->tpage = texture->tpage;
-                poly->clut = texture->clut;
-                poly->r0 = poly->g0 = poly->b0 = shade;
-                poly->code |= 2;
-                ((PrimitiveTag *)poly)->address = ((PrimitiveTag *)(ordering_table + 1))->address;
-                ((PrimitiveTag *)(ordering_table + 1))->address = (unsigned long)poly;
+                polygon->y0 = polygon->y1 = screen_y - (expansion + 1) / 2;
+                polygon->y2 = polygon->y3 = polygon->y0 + texture->h + expansion;
+                polygon->v0 = polygon->v1 = glyph_texture.v;
+                polygon->v2 = polygon->v3 = glyph_texture.v + (unsigned char)texture->h - 1;
+                polygon->tpage = texture->tpage;
+                polygon->clut = texture->clut;
+                polygon->r0 = polygon->g0 = polygon->b0 = shade;
+                polygon->code |= 2;
+                ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)(ordering_table + 1))->address;
+                ((PrimitiveTag *)(ordering_table + 1))->address = (unsigned long)polygon;
             }
         }
     }
-    return cursor;
+    return packet_cursor;
 }
 
 // FUNCTION: SCUS_943.58:0x80015814
-void func_80015814(void)
+void InitializeSound(void)
 {
     SpuVoiceAttr voice;
     /* Unreferenced stack storage; the original local type is unknown. */
@@ -2766,17 +2859,17 @@ void func_80015814(void)
     SpuInit();
     SpuSetMute(0);
     SpuSetTransferMode(0);
-    D_80058068.mask = 0x23CF;
-    D_80058068.mvol.left = 0x3FFF;
-    D_80058068.mvol.right = 0x3FFF;
-    D_80058068.mvolmode.left = 0;
-    D_80058068.mvolmode.right = 0;
-    D_80058068.cd.volume.left = 0x7FFF;
-    D_80058068.cd.volume.right = 0x7FFF;
-    D_80058068.cd.reverb = 0;
-    D_80058068.cd.mix = 1;
-    D_80058068.ext.mix = 0;
-    SpuSetCommonAttr(&D_80058068);
+    gSpuCommonAttributes.mask = 0x23CF;
+    gSpuCommonAttributes.mvol.left = 0x3FFF;
+    gSpuCommonAttributes.mvol.right = 0x3FFF;
+    gSpuCommonAttributes.mvolmode.left = 0;
+    gSpuCommonAttributes.mvolmode.right = 0;
+    gSpuCommonAttributes.cd.volume.left = 0x7FFF;
+    gSpuCommonAttributes.cd.volume.right = 0x7FFF;
+    gSpuCommonAttributes.cd.reverb = 0;
+    gSpuCommonAttributes.cd.mix = 1;
+    gSpuCommonAttributes.ext.mix = 0;
+    SpuSetCommonAttr(&gSpuCommonAttributes);
     voice.mask = 0xFF1F;
     voice.volume.left = 0x2FFF;
     voice.volume.right = 0x2FFF;
@@ -2794,50 +2887,50 @@ void func_80015814(void)
     voice.sl = 0xF;
     SpuSetVoiceAttr(&voice);
     SpuSetNoiseVoice(0, 0xFFFFFF);
-    func_80015EC8(0xC0, 0xC0, 0xC0);
-    D_8005AB2C = 0;
-    D_80050568 = 0;
+    SetAudioMix(0xC0, 0xC0, 0xC0);
+    gPendingVoiceMask = 0;
+    gSoundTransferStatus = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80015B70
-int func_80015B70(int sample, int volume)
+int PlaySample(int sample, int volume)
 {
     SpuVoiceAttr voice;
     short level;
 
-    if (D_80050568 == 0 && sample < D_80058F90) {
+    if (gSoundTransferStatus == 0 && sample < gSoundTransferBanks[0].sample_count) {
         voice.mask = 0x93;
         voice.pitch = 0x5CE;
-        voice.voice = 1 << D_800478CC;
-        level = ((volume * D_80057FBC) >> 2) - 1;
+        voice.voice = 1 << gNextSampleVoice;
+        level = ((volume * gCardAudioSettings.music_volume) >> 2) - 1;
         if (level > 0) {
             voice.volume.left = level < 0x4000 ? level : 0x3FFF;
         } else {
             voice.volume.left = 0;
         }
         voice.volume.right = voice.volume.left = voice.volume.left;
-        voice.addr = D_80058F84 + D_80058F8C[sample];
+        voice.addr = gSoundTransferBanks[0].transfer_start + gSoundTransferBanks[0].offsets[sample];
         SpuSetKeyOnWithAttr(&voice);
-        D_800478CC = (D_800478CC + 1) % 8;
+        gNextSampleVoice = (gNextSampleVoice + 1) % 8;
     }
-    return D_800478CC;
+    return gNextSampleVoice;
 }
 // FUNCTION: SCUS_943.58:0x80015508
-void func_80015508(void)
+void ShowRandomLoadingImage(void)
 {
     void *image;
     int pending;
     DRAWENV draw;
     DISPENV disp;
-    RECT rect;
+    RECT rectangle;
     DR_TPAGE page0;
     DR_TPAGE page1;
     SPRT sprites[2];
 
-    image = func_8001579C();
-    func_8001EFE4(image, 0, 511, 0, 256);
+    image = ReadRandomLoadingImage();
+    UploadPackedTextureAt(image, 0, 511, 0, 256);
     DrawSync(0);
-    func_8001F378(image);
+    FreeHeapBlock(image);
     SetDefDrawEnv(&draw, 0, 0, 320, 240);
     draw.dtd = 0;
     draw.r0 = draw.g0 = draw.b0 = 0;
@@ -2880,35 +2973,35 @@ void func_80015508(void)
     DrawSync(0);
     SetDispMask(1);
     for (;;) {
-        pending = func_80013C70() - 1;
-        func_8001B320(0, 0);
+        pending = ProcessDiscQueue() - 1;
+        ReadController(0, 0);
         if (pending < 0)
             break;
         rand();
         DrawSync(0);
         VSync(0);
     }
-    D_8004534C = 1;
-    rect.w = 320;
-    rect.x = 0;
-    rect.y = 0;
-    rect.h = 240;
-    MoveImage(&rect, 0, 256);
+    gDisplayBuffer = 1;
+    rectangle.w = 320;
+    rectangle.x = 0;
+    rectangle.y = 0;
+    rectangle.h = 240;
+    MoveImage(&rectangle, 0, 256);
     DrawSync(0);
 }
 // FUNCTION: SCUS_943.58:0x8001579C
-void *func_8001579C(void)
+void *ReadRandomLoadingImage(void)
 {
     int selection;
 
     selection = rand() % 11;
-    return func_8001EA54(D_80010200, 0, selection * 38, 38);
+    return ReadDiscSectors(gLoadingImagePath, 0, selection * 38, 38);
 }
 // FUNCTION: SCUS_943.58:0x80015948
-void func_80015948(unsigned char *first_data, int first_bank,
+void TransferSoundBanks(unsigned char *first_data, int first_bank,
                    unsigned char *second_data, int second_bank)
 {
-    unsigned long addr;
+    unsigned long address;
     SpuVoiceAttr voice;
 
     SpuSetKey(0, 0xFFFFFF);
@@ -2928,53 +3021,53 @@ void func_80015948(unsigned char *first_data, int first_bank,
     voice.rr = 0;
     voice.sl = 0xF;
     SpuSetVoiceAttr(&voice);
-    addr = 0x1010;
+    address = 0x1010;
     if (first_bank >= 0) {
-        D_80058F80 = first_bank;
-        D_80058F84 = addr;
-        D_80058F88 = D_800478D8[first_bank].offsets[D_800478D8[first_bank].sample_count];
-        D_80058F8C = D_800478D8[first_bank].offsets;
-        D_80058F90 = D_800478D8[first_bank].sample_count;
+        gSoundTransferBanks[0].bank_index = first_bank;
+        gSoundTransferBanks[0].transfer_start = address;
+        gSoundTransferBanks[0].size = gSoundBankFiles[first_bank].offsets[gSoundBankFiles[first_bank].sample_count];
+        gSoundTransferBanks[0].offsets = gSoundBankFiles[first_bank].offsets;
+        gSoundTransferBanks[0].sample_count = gSoundBankFiles[first_bank].sample_count;
         SpuSetTransferStartAddr(0x1010);
-        SpuRead(first_data, D_80058F88);
+        SpuRead(first_data, gSoundTransferBanks[0].size);
         VSync(0);
         SpuIsTransferCompleted(1);
-        addr = ((D_80058F88 + 0xF) & ~0xFUL) + 0x1010;
+        address = ((gSoundTransferBanks[0].size + 0xF) & ~0xFUL) + 0x1010;
     }
     if (second_bank >= 0) {
-        D_80058F94 = second_bank;
-        D_80058F98 = addr;
-        D_80058F9C = D_800478D8[second_bank].offsets[D_800478D8[second_bank].sample_count];
-        D_80058FA0 = D_800478D8[second_bank].offsets;
-        D_80058FA4 = D_800478D8[second_bank].sample_count;
-        D_80057FC0 = D_800478D8[second_bank].pitch;
-        SpuSetTransferStartAddr(addr);
-        SpuRead(second_data, D_80058F9C);
+        gSoundTransferBanks[1].bank_index = second_bank;
+        gSoundTransferBanks[1].transfer_start = address;
+        gSoundTransferBanks[1].size = gSoundBankFiles[second_bank].offsets[gSoundBankFiles[second_bank].sample_count];
+        gSoundTransferBanks[1].offsets = gSoundBankFiles[second_bank].offsets;
+        gSoundTransferBanks[1].sample_count = gSoundBankFiles[second_bank].sample_count;
+        gCardAudioSettings.pitch = gSoundBankFiles[second_bank].pitch;
+        SpuSetTransferStartAddr(address);
+        SpuRead(second_data, gSoundTransferBanks[1].size);
         VSync(0);
         SpuIsTransferCompleted(1);
     }
-    D_8005AB2C = 0;
-    D_80050568 = 0;
+    gPendingVoiceMask = 0;
+    gSoundTransferStatus = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80015C8C
-void func_80015C8C(int pitch, unsigned long voices, int sample, int volume)
+void PlayPitchedSample(int pitch, unsigned long voices, int sample, int volume)
 {
     SpuVoiceAttr voice;
     short level;
 
-    if (D_80050568 == 0 && sample < D_80058F90) {
+    if (gSoundTransferStatus == 0 && sample < gSoundTransferBanks[0].sample_count) {
         voice.voice = voices;
         voice.mask = 0x93;
         if (pitch != 0) {
             voice.pitch = pitch;
         } else {
-            voice.pitch = D_80057FC0;
+            voice.pitch = gCardAudioSettings.pitch;
         }
         if (voices == 0x800000) {
-            level = ((volume * D_80057FBE) >> 2) - 1;
+            level = ((volume * gCardAudioSettings.saved_cd_volume) >> 2) - 1;
         } else {
-            level = ((volume * D_80057FBC) >> 2) - 1;
+            level = ((volume * gCardAudioSettings.music_volume) >> 2) - 1;
         }
         if (level > 0) {
             voice.volume.left = level < 0x4000 ? level : 0x3FFF;
@@ -2982,13 +3075,13 @@ void func_80015C8C(int pitch, unsigned long voices, int sample, int volume)
             voice.volume.left = 0;
         }
         voice.volume.right = voice.volume.left = voice.volume.left;
-        voice.addr = D_80058F84 + D_80058F8C[sample];
+        voice.addr = gSoundTransferBanks[0].transfer_start + gSoundTransferBanks[0].offsets[sample];
         SpuSetKeyOnWithAttr(&voice);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80015D84
-void func_80015D84(unsigned long voices, int volume)
+void SetVoiceVolume(unsigned long voices, int volume)
 {
     SpuVoiceAttr voice;
     short level;
@@ -2996,9 +3089,9 @@ void func_80015D84(unsigned long voices, int volume)
     voice.mask = 3;
     voice.voice = voices;
     if (voices == 0x800000) {
-        level = ((volume * D_80057FBE) >> 2) - 1;
+        level = ((volume * gCardAudioSettings.saved_cd_volume) >> 2) - 1;
     } else {
-        level = ((volume * D_80057FBC) >> 2) - 1;
+        level = ((volume * gCardAudioSettings.music_volume) >> 2) - 1;
     }
     if (level > 0) {
         voice.volume.left = level < 0x4000 ? level : 0x3FFF;
@@ -3010,57 +3103,57 @@ void func_80015D84(unsigned long voices, int volume)
 }
 
 // FUNCTION: SCUS_943.58:0x80015E18
-void func_80015E18(unsigned long voices, int sample)
+void PlaySampleOnVoices(unsigned long voices, int sample)
 {
     SpuVoiceAttr voice;
     short level;
 
-    if (D_80050568 == 0) {
+    if (gSoundTransferStatus == 0) {
         voice.voice = voices;
         voice.mask = 0x93;
-        voice.pitch = D_80057FC0;
-        level = D_80057FBA * 0x20 - 1;
+        voice.pitch = gCardAudioSettings.pitch;
+        level = gCardAudioSettings.effect_volume * 0x20 - 1;
         if (level > 0) {
             voice.volume.left = level < 0x4000 ? level : 0x3FFF;
         } else {
             voice.volume.left = 0;
         }
         voice.volume.right = voice.volume.left = voice.volume.left;
-        voice.addr = D_80058F98 + D_80058FA0[sample];
+        voice.addr = gSoundTransferBanks[1].transfer_start + gSoundTransferBanks[1].offsets[sample];
         SpuSetKeyOnWithAttr(&voice);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80015EC8
-void func_80015EC8(int volume, int effect_volume, int cd_volume)
+void SetAudioMix(int volume, int effect_volume, int cd_volume)
 {
     CdlATV mix;
     short music = volume;
     short effects = effect_volume;
-    short cd = cd_volume;
+    short cd_level = cd_volume;
 
     if ((unsigned short)volume < 0x100) {
-        D_80057FBC = music;
+        gCardAudioSettings.music_volume = music;
     }
     if ((unsigned short)effect_volume < 0x100) {
-        D_80057FBA = effects;
+        gCardAudioSettings.effect_volume = effects;
     }
     if ((unsigned short)cd_volume < 0x100) {
-        D_80057FB8 = D_80057FBE = cd;
+        gCardAudioSettings.cd_volume = gCardAudioSettings.saved_cd_volume = cd_level;
     }
     mix.val3 = 0;
     mix.val1 = 0;
-    mix.val0 = mix.val2 = D_80057FB8 / 2;
+    mix.val0 = mix.val2 = gCardAudioSettings.cd_volume / 2;
     CdMix(&mix);
 }
 
 // FUNCTION: SCUS_943.58:0x80015F68
-int func_80015F68(void)
+int AcquireSoundFlag(void)
 {
     int result;
 
-    if (D_800478D0 == 0) {
-        D_800478D0 = 1;
+    if (gSoundLock == 0) {
+        gSoundLock = 1;
         result = 0;
     } else {
         result = -1;
@@ -3069,12 +3162,12 @@ int func_80015F68(void)
 }
 
 // FUNCTION: SCUS_943.58:0x80015F98
-int func_80015F98(void)
+int ReleaseSoundFlag(void)
 {
     int result;
 
-    if (D_800478D0 != 0) {
-        D_800478D0 = 0;
+    if (gSoundLock != 0) {
+        gSoundLock = 0;
         result = 0;
     } else {
         result = -1;
@@ -3083,18 +3176,18 @@ int func_80015F98(void)
 }
 
 // FUNCTION: SCUS_943.58:0x80015FC8
-void func_80015FC8(void)
+void ResetSoundPlayback(void)
 {
-    unsigned char mode[8];
+    unsigned char cd_mode_bytes[8];
 
     SpuSetKey(0, 0xFFFFFF);
-    mode[0] = 0xA0;
-    CdControl(0x0E, mode, 0);
-    D_80050568 = 0;
+    cd_mode_bytes[0] = 0xA0;
+    CdControl(0x0E, cd_mode_bytes, 0);
+    gSoundTransferStatus = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016010
-void func_80016010(int first_bank, int second_bank, unsigned char mode)
+void BeginSoundBankLoad(int first_bank, int second_bank, unsigned char voice_mode)
 {
     SoundDiscTransfer *request;
     SoundDiscTransfer *active;
@@ -3102,71 +3195,71 @@ void func_80016010(int first_bank, int second_bank, unsigned char mode)
     int bank;
     int file_index;
 
-    request = func_8001F1A0(0x81C);
-    D_80058F80 = first_bank;
-    D_80058F84 = 0x1010;
-    D_80058F88 = D_800478D8[first_bank].offsets[D_800478D8[first_bank].sample_count];
-    D_80058F8C = D_800478D8[first_bank].offsets;
-    sound_bank_sample_count = D_800478D8[first_bank].sample_count;
-    file_index = D_800478D4[first_bank].file_index;
-    D_80047CF4 = request;
+    request = AllocateFromHeapStart(0x81C);
+    gSoundTransferBanks[0].bank_index = first_bank;
+    gSoundTransferBanks[0].transfer_start = 0x1010;
+    gSoundTransferBanks[0].size = gSoundBankFiles[first_bank].offsets[gSoundBankFiles[first_bank].sample_count];
+    gSoundTransferBanks[0].offsets = gSoundBankFiles[first_bank].offsets;
+    gSoundTransferBanks[0].sample_count = gSoundBankFiles[first_bank].sample_count;
+    file_index = gSoundBankFiles[first_bank].file_index;
+    gSoundDiscTransfer = request;
     /* Copy the aligned CdlLOC representation: direct SDK struct assignment
        emits unaligned load/store pairs with this compiler. */
-    *(unsigned long *)&request->positions[0] = *(unsigned long *)&disc_file_records[file_index].pos;
-    request->sizes[0] = disc_file_records[D_800478D4[first_bank].file_index].size;
+    *(unsigned long *)&request->positions[0] = *(unsigned long *)&gDiscFileRecords[file_index].pos;
+    request->sizes[0] = gDiscFileRecords[gSoundBankFiles[first_bank].file_index].size;
     if (second_bank >= 0) {
-        second_addr = ((D_80058F88 + 0x800) & ~0x7FFUL) + 0x1010;
-        D_80058F94 = second_bank;
-        D_80058F98 = second_addr;
-        D_80058F9C = D_800478D8[second_bank].offsets[D_800478D8[second_bank].sample_count];
-        D_80058FA0 = D_800478D8[second_bank].offsets;
-        D_80058FA4 = D_800478D8[second_bank].sample_count;
-        sound_bank_pitch = D_800478D8[second_bank].pitch;
-        *(unsigned long *)&request->positions[1] = *(unsigned long *)&disc_file_records[D_800478D4[second_bank].file_index].pos;
-        request->sizes[1] = disc_file_records[D_800478D4[second_bank].file_index].size;
+        second_addr = ((gSoundTransferBanks[0].size + 0x800) & ~0x7FFUL) + 0x1010;
+        gSoundTransferBanks[1].bank_index = second_bank;
+        gSoundTransferBanks[1].transfer_start = second_addr;
+        gSoundTransferBanks[1].size = gSoundBankFiles[second_bank].offsets[gSoundBankFiles[second_bank].sample_count];
+        gSoundTransferBanks[1].offsets = gSoundBankFiles[second_bank].offsets;
+        gSoundTransferBanks[1].sample_count = gSoundBankFiles[second_bank].sample_count;
+        gCardAudioSettings.pitch = gSoundBankFiles[second_bank].pitch;
+        *(unsigned long *)&request->positions[1] = *(unsigned long *)&gDiscFileRecords[gSoundBankFiles[second_bank].file_index].pos;
+        request->sizes[1] = gDiscFileRecords[gSoundBankFiles[second_bank].file_index].size;
         bank = 1;
     } else {
         bank = 0;
     }
-    active = D_80047CF4;
+    active = gSoundDiscTransfer;
     active->bank_index = bank;
-    active->voice = mode;
-    func_80016278();
+    active->voice = voice_mode;
+    StartSoundBankRead();
 }
 
 // FUNCTION: SCUS_943.58:0x80016220
-int func_80016220(void)
+int PollSoundBankLoad(void)
 {
-    if (D_80050568 == 0 && D_80047CF4 != 0) {
-        func_8001F378(D_80047CF4);
-        D_80047CF4 = 0;
+    if (gSoundTransferStatus == 0 && gSoundDiscTransfer != 0) {
+        FreeHeapBlock(gSoundDiscTransfer);
+        gSoundDiscTransfer = 0;
     }
-    return (short)sound_transfer_status;
+    return (short)gSoundTransferStatus;
 }
 
 // FUNCTION: SCUS_943.58:0x80016278
-void func_80016278(void)
+void StartSoundBankRead(void)
 {
     int sector;
     unsigned long size;
     SoundDiscTransfer *transfer;
-    SoundDiscTransfer *current;
+    SoundDiscTransfer *current_sound_disc_transfer;
 
-    sector = CdPosToInt(&sound_disc_transfer->positions[sound_disc_transfer->bank_index]);
-    transfer = sound_disc_transfer;
+    sector = CdPosToInt(&((SoundDiscTransfer *)gSoundDiscTransfer)->positions[((SoundDiscTransfer *)gSoundDiscTransfer)->bank_index]);
+    transfer = gSoundDiscTransfer;
     transfer->sector = sector - 1;
     size = transfer->sizes[transfer->bank_index];
     transfer->transfer_pending = 0;
-    current = sound_disc_transfer;
+    current_sound_disc_transfer = gSoundDiscTransfer;
     transfer->remaining = (size + 0x7FFU) >> 11;
-    sound_transfer_status = 2;
-    SpuSetTransferStartAddr(sound_transfer_banks[current->bank_index].transfer_start);
-    CdReadyCallback(func_80016354);
-    CdControl(6, (unsigned char *)&sound_disc_transfer->positions[sound_disc_transfer->bank_index], 0);
+    gSoundTransferStatus = 2;
+    SpuSetTransferStartAddr(gSoundTransferBanks[current_sound_disc_transfer->bank_index].transfer_start);
+    CdReadyCallback(HandleSoundBankSector);
+    CdControl(6, (unsigned char *)&((SoundDiscTransfer *)gSoundDiscTransfer)->positions[((SoundDiscTransfer *)gSoundDiscTransfer)->bank_index], 0);
 }
 
 // FUNCTION: SCUS_943.58:0x800166A4
-void func_800166A4(void)
+void ResetVoiceQueue(void)
 {
     unsigned char *slot;
     int remaining;
@@ -3174,9 +3267,9 @@ void func_800166A4(void)
 
     empty = 0xFF;
     remaining = 63;
-    slot = &D_80058CC8[63];
-    D_80058B10 = 0;
-    D_8005A7B8 = 0;
+    slot = &gVoiceQueue[63];
+    gVoiceQueueHead = 0;
+    gVoiceQueueTail = 0;
     do {
         *slot = empty;
         remaining--;
@@ -3185,155 +3278,159 @@ void func_800166A4(void)
 }
 
 // FUNCTION: SCUS_943.58:0x800166DC
-int func_800166DC(unsigned char command)
+int QueueVoiceCommand(unsigned char command)
 {
-    if (D_80058CC8[D_8005A7B8] != 0xFF) {
+    if (gVoiceQueue[gVoiceQueueTail] != 0xFF) {
         return -1;
     }
-    D_80058CC8[D_8005A7B8] = command;
-    D_8005A7B8 = (D_8005A7B8 + 1) % 64;
+    gVoiceQueue[gVoiceQueueTail] = command;
+    gVoiceQueueTail = (gVoiceQueueTail + 1) % 64;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016748
-void func_80016748(void)
+void ProcessVoiceQueue(void)
 {
-    if (D_80058CC8[D_80058B10] != 0xFF &&
+    if (gVoiceQueue[gVoiceQueueHead] != 0xFF &&
         SpuGetKeyStatus(0x20000) != 1) {
-        func_80016A24(0x20000, D_80058CC8[D_80058B10]);
-        D_80058CC8[D_80058B10] = 0xFF;
-        D_80058B10 = (D_80058B10 + 1) % 64;
+        QueueVoiceSample(0x20000, gVoiceQueue[gVoiceQueueHead]);
+        gVoiceQueue[gVoiceQueueHead] = 0xFF;
+        gVoiceQueueHead = (gVoiceQueueHead + 1) % 64;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80016804
-void func_80016804(void)
+void ResetSoundQueue(void)
 {
-    int index;
+    int command_index;
 
-    index = 0;
-    D_8005A7AC = 0;
-    D_80058B0C = 0;
+    command_index = 0;
+    gSoundQueueTail = 0;
+    gSoundQueueHead = 0;
     do {
-        sound_commands[index].command = 0xFF;
-        sound_commands[index].sample_index = 0xFF;
-        sound_commands[index].volume = 0;
-        index++;
-    } while (index < 16);
-    D_8005AB2C = 0;
+        gSoundCommands[command_index].command = 0xFF;
+        gSoundCommands[command_index].sample_index = 0xFF;
+        gSoundCommands[command_index].volume = 0;
+        command_index++;
+    } while (command_index < 16);
+    gPendingVoiceMask = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016860
-int func_80016860(int sample_index, unsigned char volume)
+int QueueSample(int sample_index, unsigned char volume)
 {
-    int index;
+    int command_index;
 
-    if (sound_transfer_status != 0) {
+    if (gSoundTransferStatus != 0) {
         return -1;
     }
-    if (sample_index >= sound_transfer_banks[0].sample_count) {
+    if (sample_index >= gSoundTransferBanks[0].sample_count) {
         return -1;
     }
-    index = D_8005A7AC;
-    if (sound_commands[index].command != 0xFF) {
+    command_index = gSoundQueueTail;
+    if (gSoundCommands[command_index].command != 0xFF) {
         return -1;
     }
-    sound_commands[index].sample_index = sample_index;
-    sound_commands[index].command = 0;
-    sound_commands[D_8005A7AC].volume = volume;
-    D_8005A7AC = (D_8005A7AC + 1) % 16;
+    gSoundCommands[command_index].sample_index = sample_index;
+    gSoundCommands[command_index].command = 0;
+    gSoundCommands[gSoundQueueTail].volume = volume;
+    gSoundQueueTail = (gSoundQueueTail + 1) % 16;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016928
-int func_80016928(int sample_index, unsigned char volume, int pitch_adjustment)
+int QueuePitchedSample(int sample_index, unsigned char volume, int pitch_adjustment)
 {
-    int index;
+    int command_index;
 
-    if (sound_transfer_status != 0) {
+    if (gSoundTransferStatus != 0) {
         return -1;
     }
-    if (sample_index >= sound_transfer_banks[0].sample_count) {
+    if (sample_index >= gSoundTransferBanks[0].sample_count) {
         return -1;
     }
-    index = D_8005A7AC;
-    if (pending_sound_commands[index].command != 0xFF) {
+    command_index = gSoundQueueTail;
+    if (gSoundCommands[command_index].command != 0xFF) {
         return -1;
     }
-    pending_sound_commands[index].sample_index = sample_index;
-    pending_sound_commands[index].command = 1;
-    pending_sound_commands[D_8005A7AC].volume = volume;
-    pending_sound_commands[D_8005A7AC].pitch = (pitch_adjustment + 0x100) * 0x5CE / 0x100;
-    D_8005A7AC = (D_8005A7AC + 1) % 16;
+    gSoundCommands[command_index].sample_index = sample_index;
+    gSoundCommands[command_index].command = 1;
+    gSoundCommands[gSoundQueueTail].volume = volume;
+    gSoundCommands[gSoundQueueTail].pitch = (pitch_adjustment + 0x100) * 0x5CE / 0x100;
+    gSoundQueueTail = (gSoundQueueTail + 1) % 16;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016A24
-int func_80016A24(unsigned long voice_bit, int sample_index)
+int QueueVoiceSample(unsigned long voice_bit, int sample_index)
 {
-    int index;
+    int command_index;
+    int volume;
 
-    if (sound_transfer_status != 0) {
+    if (gSoundTransferStatus != 0) {
         return -1;
     }
-    if (sample_index >= sound_transfer_banks[1].sample_count) {
+    if (sample_index >= gSoundTransferBanks[1].sample_count) {
         return -1;
     }
-    index = D_8005A7AC;
-    if (sound_commands[index].command != 0xFF) {
+    command_index = gSoundQueueTail;
+    if (gSoundCommands[command_index].command != 0xFF) {
         return -1;
     }
-    sound_commands[index].sample_index = sample_index;
-    sound_commands[index].command = voice_bit;
-    sound_commands[D_8005A7AC].volume = 0x80;
-    D_8005A7AC = (D_8005A7AC + 1) % 16;
+    volume = 0x80;
+    gSoundCommands[command_index].sample_index = sample_index;
+    gSoundCommands[command_index].command = voice_bit;
+    gSoundCommands[gSoundQueueTail].volume = volume;
+    gSoundQueueTail = (gSoundQueueTail + 1) % 16;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016AEC
-void func_80016AEC(void)
+void FlushSoundQueue(void)
 {
-    int index;
+    int command_index;
     int next_voice;
     unsigned long command;
     unsigned long voices;
+    unsigned long queued_command;
     int level;
     SpuVoiceAttr voice;
 
     voices = 0;
-    index = D_80058B0C;
-    next_voice = D_800478CC;
-    while (index != D_8005A7AC) {
-        if (sound_commands[index].command != 0xFF) {
-            if (sound_commands[index].command >= 16) {
+    command_index = gSoundQueueHead;
+    next_voice = gNextSampleVoice;
+    while (command_index != gSoundQueueTail) {
+        queued_command = gSoundCommands[command_index].command;
+        if (queued_command != 0xFF) {
+            if (queued_command >= 16) {
                 /* The reference explicitly rereads the queued voice mask. */
-                voices |= pending_sound_commands[index].command;
-                D_8005AB2C |= sound_commands[index].command;
+                voices |= gSoundCommands[command_index].command;
+                gPendingVoiceMask |= queued_command;
             } else {
-                switch (sound_commands[index].command) {
+                switch (queued_command) {
                 case 0:
                     next_voice = (next_voice + 1) % 8;
                     voices |= 1 << next_voice;
-                    D_8005AB2C |= 1 << next_voice;
+                    gPendingVoiceMask |= 1 << next_voice;
                     break;
                 case 1:
                     voices |= 0x8000;
-                    D_8005AB2C |= 0x8000;
+                    gPendingVoiceMask |= 0x8000;
                     break;
                 }
             }
         }
-        index = (index + 1) % 16;
+        command_index = (command_index + 1) % 16;
     }
-    SpuSetKey(0, D_8005AB2C);
-    while (D_80058B0C != D_8005A7AC) {
-        command = sound_commands[D_80058B0C].command;
+    SpuSetKey(0, gPendingVoiceMask);
+    while (gSoundQueueHead != gSoundQueueTail) {
+        command = gSoundCommands[gSoundQueueHead].command;
         if (command != 0xFF) {
             if (command >= 16) {
                 voice.voice = command;
                 voice.mask = 0x93;
-                voice.pitch = D_80057FC0;
-                level = D_80057FBA * 0x20 - 1;
+                voice.pitch = gCardAudioSettings.pitch;
+                level = gCardAudioSettings.effect_volume * 0x20 - 1;
                 if (level > 0) {
                     if (level < 0x4000) {
                         voice.volume.left = level;
@@ -3344,17 +3441,17 @@ void func_80016AEC(void)
                     voice.volume.left = 0;
                 }
                 voice.volume.right = voice.volume.left = voice.volume.left;
-                voice.addr = sound_transfer_banks[1].transfer_start +
-                    sound_transfer_banks[1].offsets[sound_commands[D_80058B0C].sample_index];
+                voice.addr = gSoundTransferBanks[1].transfer_start +
+                    gSoundTransferBanks[1].offsets[gSoundCommands[gSoundQueueHead].sample_index];
                 SpuSetVoiceAttr(&voice);
             } else {
                 switch (command) {
                 case 0:
-                    D_800478CC = (D_800478CC + 1) % 8;
-                    voice.voice = 1 << D_800478CC;
+                    gNextSampleVoice = (gNextSampleVoice + 1) % 8;
+                    voice.voice = 1 << gNextSampleVoice;
                     voice.mask = 0x93;
                     voice.pitch = 0x5CE;
-                    level = ((sound_commands[D_80058B0C].volume * D_80057FBC) >> 2) - 1;
+                    level = ((gSoundCommands[gSoundQueueHead].volume * gCardAudioSettings.music_volume) >> 2) - 1;
                     if (level > 0) {
                         if (level < 0x4000) {
                             voice.volume.left = level;
@@ -3365,15 +3462,15 @@ void func_80016AEC(void)
                         voice.volume.left = 0;
                     }
                     voice.volume.right = voice.volume.left = voice.volume.left;
-                    voice.addr = sound_transfer_banks[0].transfer_start +
-                        sound_transfer_banks[0].offsets[sound_commands[D_80058B0C].sample_index];
+                    voice.addr = gSoundTransferBanks[0].transfer_start +
+                        gSoundTransferBanks[0].offsets[gSoundCommands[gSoundQueueHead].sample_index];
                     SpuSetVoiceAttr(&voice);
                     break;
                 case 1:
                     voice.voice = 0x8000;
                     voice.mask = 0x93;
-                    voice.pitch = sound_commands[D_80058B0C].pitch;
-                    level = ((sound_commands[D_80058B0C].volume * D_80057FBC) >> 2) - 1;
+                    voice.pitch = gSoundCommands[gSoundQueueHead].pitch;
+                    level = ((gSoundCommands[gSoundQueueHead].volume * gCardAudioSettings.music_volume) >> 2) - 1;
                     if (level > 0) {
                         if (level < 0x4000) {
                             voice.volume.left = level;
@@ -3384,174 +3481,174 @@ void func_80016AEC(void)
                         voice.volume.left = 0;
                     }
                     voice.volume.right = voice.volume.left = voice.volume.left;
-                    voice.addr = sound_transfer_banks[0].transfer_start +
-                        sound_transfer_banks[0].offsets[sound_commands[D_80058B0C].sample_index];
+                    voice.addr = gSoundTransferBanks[0].transfer_start +
+                        gSoundTransferBanks[0].offsets[gSoundCommands[gSoundQueueHead].sample_index];
                     SpuSetVoiceAttr(&voice);
                     break;
                 }
             }
             voices |= voice.voice;
-            sound_commands[D_80058B0C].command = 0xFF;
+            gSoundCommands[gSoundQueueHead].command = 0xFF;
         }
-        D_80058B0C = (D_80058B0C + 1) % 16;
+        gSoundQueueHead = (gSoundQueueHead + 1) % 16;
     }
     SpuSetKey(1, voices);
-    D_8005AB2C = 0;
+    gPendingVoiceMask = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016EE4
-void func_80016EE4(void)
+void IndexCdAudioTracks(void)
 {
-    char *filename = D_80010214;
-    int index;
+    char *filename = gCdTrackFilename;
+    int track_index;
     int track;
     int current_track;
-    CdlLOC *position;
+    CdlLOC *disc_position;
     CdlFILE file;
 
-    cd_audio_current_pos.sector = 0;
-    cd_audio_current_pos.second = 0;
-    cd_audio_current_minute = 0;
-    cd_audio_current_pos.track = 0;
-    cd_audio_pending_pos.sector = 0;
-    cd_audio_pending_pos.second = 0;
-    cd_audio_pending_minute = 0;
-    cd_audio_pending_pos.track = 0;
-    for (index = 1; index < 26; index++) {
-        cd_audio_starts[index].track = 255;
+    gCdAudioCurrentPosition.sector = 0;
+    gCdAudioCurrentPosition.second = 0;
+    *(volatile unsigned char *)(unsigned long)&gCdAudioCurrentPosition = 0;
+    gCdAudioCurrentPosition.track = 0;
+    gCdAudioPendingPosition.sector = 0;
+    gCdAudioPendingPosition.second = 0;
+    *(volatile unsigned char *)(unsigned long)&gCdAudioPendingPosition = 0;
+    gCdAudioPendingPosition.track = 0;
+    for (track_index = 1; track_index < 26; track_index++) {
+        gCdAudioStarts[track_index].track = 255;
     }
-    position = &cd_audio_starts[2];
-    D_80058048 = 1;
-    D_80047D0C = 0;
+    disc_position = &gCdAudioStarts[2];
+    gLastCdTrack = 1;
+    gTrimTrackEnding = 0;
     for (track = 2; track < 26; track++) {
         filename[9] = track + 63;
         current_track = track;
         if (CdSearchFile(&file, filename) == 0) {
             return;
         }
-        D_80058048++;
-        *position = file.pos;
-        cd_audio_starts[track].track = current_track;
+        gLastCdTrack++;
+        *disc_position = file.pos;
+        gCdAudioStarts[track].track = current_track;
         CdIntToPos(CdPosToInt(&file.pos) + ((file.size + 2047) >> 11),
-                   &cd_audio_ends[track]);
-        position++;
+                   &gCdAudioEnds[track]);
+        disc_position++;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80017044
-void func_80017044(int track)
+void SeekCdAudioTrack(int track)
 {
-    CdControlF(0x16, &cd_audio_starts[track].minute);
+    CdControlF(0x16, &gCdAudioStarts[track].minute);
 }
 
 // FUNCTION: SCUS_943.58:0x80017074
-void func_80017074(int track, int mode)
+void PlayCdAudioTrack(int track, int playback_mode)
 {
-    int index;
-    int first;
-    int second;
-    int temporary;
+    int playlist_index;
+    int first_track_index;
+    int second_track_index;
+    int saved_track;
     short *source;
     int *destination;
-    unsigned char parameter[8];
+    unsigned char cd_parameters[8];
 
-    if (track <= D_80058048) {
-        CdReadyCallback(func_80017470);
-        parameter[0] = 4;
-        CdControl(14, parameter, 0);
-        D_80050684 = 0;
+    if (track <= gLastCdTrack) {
+        CdReadyCallback(HandleCdAudioEvent);
+        cd_parameters[0] = 4;
+        CdControl(14, cd_parameters, 0);
+        gCdPlaylistIndex = 0;
         if (track == 0) {
-            mode = 5;
-            index = 0;
-            destination = D_80050640;
-            source = D_80047CF8;
+            playback_mode = 5;
+            playlist_index = 0;
+            destination = gCdPlaylist;
+            source = gCdTrackOrder;
             do {
                 *destination++ = *source++;
-                index++;
-            } while (index < 10);
-            index = 0;
+                playlist_index++;
+            } while (playlist_index < 10);
+            playlist_index = 0;
             do {
-                index++;
-                first = rand() % 10;
-                second = rand() % 10;
-                temporary = D_80050640[first];
-                D_80050640[first] = D_80050640[second];
-                D_80050640[second] = temporary;
-            } while (index < 100);
-            track = D_80050640[0];
+                playlist_index++;
+                first_track_index = rand() % 10;
+                second_track_index = rand() % 10;
+                saved_track = gCdPlaylist[first_track_index];
+                gCdPlaylist[first_track_index] = gCdPlaylist[second_track_index];
+                gCdPlaylist[second_track_index] = saved_track;
+            } while (playlist_index < 100);
+            track = gCdPlaylist[0];
         }
-        D_80050678 = cd_audio_ends[track];
-        D_80050678.track = track;
-        D_8005067C = CdPosToInt(&D_80050678);
-        if (D_80047D0C != 0) {
-            D_8005067C -= 75;
+        gCdTrackEnd = gCdAudioEnds[track];
+        gCdTrackEnd.track = track;
+        gCdEndSector = CdPosToInt(&gCdTrackEnd);
+        if (gTrimTrackEnding != 0) {
+            gCdEndSector -= 75;
         }
-        D_80050680 = mode;
-        D_80050690 = cd_audio_starts[track];
-        D_80050694 = mode;
-        CdControlF(3, &cd_audio_starts[track].minute);
-        func_80015EC8(-1, -1, -1);
+        gCdPlaybackMode = playback_mode;
+        gCdPlaybackPosition = gCdAudioStarts[track];
+        gCdResumeMode = playback_mode;
+        CdControlF(3, &gCdAudioStarts[track].minute);
+        SetAudioMix(-1, -1, -1);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001728C
-void func_8001728C(void)
+void StopCdAudio(void)
 {
     CdControlF(9, 0);
-    D_80050680 = 0;
+    gCdPlaybackMode = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x800172B8
-void func_800172B8(void)
+void PauseCdAudio(void)
 {
     int status;
-    unsigned char result[8];
+    unsigned char cd_response[8];
 
-    status = CdControl(1, 0, result);
-    if (status == 1 && (result[0] & 0x80)) {
-        status = CdControl(0x11, 0, result);
+    status = CdControl(1, 0, cd_response);
+    if (status == 1 && (cd_response[0] & 0x80)) {
+        status = CdControl(0x11, 0, cd_response);
         if (status == 1) {
-            D_80050690.minute = result[5];
-            D_80050690.second = result[6];
-            D_80050690.sector = result[7];
-            D_80050690.track = result[0];
+            gCdPlaybackPosition.minute = cd_response[5];
+            gCdPlaybackPosition.second = cd_response[6];
+            gCdPlaybackPosition.sector = cd_response[7];
+            gCdPlaybackPosition.track = cd_response[0];
         } else {
-            D_80050690 = cd_audio_starts[D_80050678.track];
+            gCdPlaybackPosition = gCdAudioStarts[gCdTrackEnd.track];
         }
         CdControlF(9, 0);
     }
-    if (D_80050680 != 6) {
-        D_80050694 = D_80050680;
-        D_80050680 = 6;
+    if (gCdPlaybackMode != 6) {
+        gCdResumeMode = gCdPlaybackMode;
+        gCdPlaybackMode = 6;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x800173C0
-void func_800173C0(void)
+void ResumeCdAudio(void)
 {
-    unsigned char result[8];
+    unsigned char cd_response[8];
 
-    if (D_80050680 == 6) {
-        CdControl(1, 0, result);
-        if ((result[0] & 0x80) == 0) {
-            D_80050680 = D_80050694;
-            CdControlF(3, &D_80050690.minute);
+    if (gCdPlaybackMode == 6) {
+        CdControl(1, 0, cd_response);
+        if ((cd_response[0] & 0x80) == 0) {
+            gCdPlaybackMode = gCdResumeMode;
+            CdControlF(3, &gCdPlaybackPosition.minute);
         }
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001742C
-void func_8001742C(int fade_step)
+void FadeCdAudio(int fade_step)
 {
-    if (D_80050680 - 1U < 2) {
-        D_8005068C = D_80057FB8;
-        D_80050688 = fade_step;
-        D_80050680 = 3;
+    if (gCdPlaybackMode - 1U < 2) {
+        gCdFadeVolume = gCardAudioSettings.cd_volume;
+        gCdFadeStep = fade_step;
+        gCdPlaybackMode = 3;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001787C
-void func_8001787C(void)
+void InitializeMemoryCards(void)
 {
     InitCARD(1);
     StartCARD();
@@ -3559,64 +3656,64 @@ void func_8001787C(void)
 }
 
 // FUNCTION: SCUS_943.58:0x800178AC
-void func_800178AC(void)
+void StopMemoryCards(void)
 {
     StopCARD();
 }
 
 // FUNCTION: SCUS_943.58:0x80017A00
-void func_80017A00(long *events)
+void CloseCardEvents(long *events)
 {
-    int i;
+    int event_index;
 
     EnterCriticalSection();
-    for (i = 0; i < 8; i++) {
-        CloseEvent(events[i]);
+    for (event_index = 0; event_index < 8; event_index++) {
+        CloseEvent(events[event_index]);
     }
     ExitCriticalSection();
 }
 
 // FUNCTION: SCUS_943.58:0x80017A58
-int func_80017A58(long *events)
+int WaitForCardEvent(long *events)
 {
-    int index;
+    int event_index;
     long *event;
 
     do {
-        index = 0;
+        event_index = 0;
         event = events;
         do {
             if (TestEvent(*event) != 0) {
-                return index;
+                return event_index;
             }
-            index++;
+            event_index++;
             event++;
-        } while (index < 4);
+        } while (event_index < 4);
     } while (1);
 }
 
 // FUNCTION: SCUS_943.58:0x80017AC0
-int func_80017AC0(long *events)
+int PollCardEvent(long *events)
 {
-    int index;
+    int event_index;
     long *event;
 
-    index = 0;
+    event_index = 0;
     event = events;
     do {
         if (TestEvent(*event) != 0) {
-            return index;
+            return event_index;
         }
-        index++;
+        event_index++;
         event++;
-    } while (index < 4);
+    } while (event_index < 4);
     return -1;
 }
 
 // FUNCTION: SCUS_943.58:0x800178CC
-void func_800178CC(long *events)
+void OpenCardEvents(long *events)
 {
-    int i;
+    int event_index;
 
     EnterCriticalSection();
     events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
@@ -3628,36 +3725,36 @@ void func_800178CC(long *events)
     events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
     events[7] = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
     ExitCriticalSection();
-    for (i = 0; i < 8; i++) {
-        EnableEvent(events[i]);
+    for (event_index = 0; event_index < 8; event_index++) {
+        EnableEvent(events[event_index]);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80017B18
-void func_80017B18(long *events)
+void ClearCardEvents(long *events)
 {
     long event;
-    int i;
+    int event_index;
     long *cursor;
 
-    i = 0;
+    event_index = 0;
     cursor = events;
     do {
         event = *cursor;
         cursor++;
-        i++;
+        event_index++;
         TestEvent(event);
-    } while (i < 4);
+    } while (event_index < 4);
 }
 
 // FUNCTION: SCUS_943.58:0x80017B64
-int func_80017B64(long *events)
+int QueryCardStatus(long *events)
 {
     CardResultTable results;
     long event;
-    int i;
+    int event_index;
     long *cursor;
-    int index;
+    int event_index_2;
     int retries;
     long *flush_cursor;
     int clear_index;
@@ -3665,15 +3762,15 @@ int func_80017B64(long *events)
     int poll_index;
     long *poll_cursor;
 
-    results = card_result_table;
-    i = 0;
+    results = gCardResultTable;
+    event_index = 0;
     cursor = events;
     do {
         event = *cursor;
         cursor++;
-        i++;
+        event_index++;
         TestEvent(event);
-    } while (i < 4);
+    } while (event_index < 4);
     retries = 0;
     do {
         _card_info(0);
@@ -3682,7 +3779,7 @@ int func_80017B64(long *events)
             poll_cursor = events;
             do {
                 if (TestEvent(*poll_cursor) != 0) {
-                    index = poll_index;
+                    event_index_2 = poll_index;
                     goto info_event;
                 }
                 poll_index++;
@@ -3690,16 +3787,16 @@ int func_80017B64(long *events)
             } while (poll_index < 4);
         } while (1);
 info_event:
-        if (index == 0) {
+        if (event_index_2 == 0) {
             break;
         }
         clear_index = 0;
-        if (index == 3) {
+        if (event_index_2 == 3) {
             goto clear_flush;
         }
         retries++;
     } while (retries < 16);
-    if (index == 3) {
+    if (event_index_2 == 3) {
         clear_index = 0;
 clear_flush:
         flush_cursor = events + 4;
@@ -3728,51 +3825,51 @@ clear_event:
             }
             retries++;
         } while (retries < 16);
-        index = 3;
+        event_index_2 = 3;
         if (clear_index != 0) {
-            index = 4;
+            event_index_2 = 4;
         }
     }
-    return results.entries[index];
+    return results.entries[event_index_2];
 }
 
 // FUNCTION: SCUS_943.58:0x80017CFC
-int func_80017CFC(long *events)
+int LoadCardDirectory(long *events)
 {
     CardLoadResultTable results;
     long event;
-    int i;
+    int event_index;
     long *cursor;
-    int index;
+    int event_index_2;
     int retries;
     int result_offset;
     long status;
 
-    results = card_load_result_table;
-    i = 0;
+    results = gCardLoadResultTable;
+    event_index = 0;
     cursor = events;
     do {
         event = *cursor;
         cursor++;
-        i++;
+        event_index++;
         TestEvent(event);
-    } while (i < 4);
+    } while (event_index < 4);
     retries = 0;
     do {
         _card_load(0);
         do {
-            index = 0;
+            event_index_2 = 0;
             do {
-                status = TestEvent(events[index]);
-                result_offset = index * sizeof(int);
+                status = TestEvent(events[event_index_2]);
+                result_offset = event_index_2 * sizeof(int);
                 if (status != 0) {
                     goto load_event;
                 }
-                index++;
-            } while (index < 4);
+                event_index_2++;
+            } while (event_index_2 < 4);
         } while (1);
 load_event:
-        if (index == 0) {
+        if (event_index_2 == 0) {
             break;
         }
         retries++;
@@ -3782,10 +3879,10 @@ load_event:
 
 
 // FUNCTION: SCUS_943.58:0x80018044
-int func_80018044(unsigned char *destination, int mode, int frame_count,
+int BuildCardHeader(unsigned char *destination, int icon_mode, int frame_count,
                   unsigned char *palette, unsigned char *frames, char *title)
 {
-    int i;
+    int byte_index;
     int size;
     int result;
     unsigned char character;
@@ -3793,104 +3890,104 @@ int func_80018044(unsigned char *destination, int mode, int frame_count,
 
     result = frame_count + 1;
     size = result * 128;
-    for (i = 0; i < size; i++) {
-        destination[i] = 0;
+    for (byte_index = 0; byte_index < size; byte_index++) {
+        destination[byte_index] = 0;
     }
     destination[0] = 0x53;
     destination[1] = 0x43;
     destination[2] = frame_count % 4 + 0x10;
-    destination[3] = mode;
+    destination[3] = icon_mode;
     title_cursor = title;
-    for (i = 0; i < 64; i += 2) {
+    for (byte_index = 0; byte_index < 64; byte_index += 2) {
         character = *title_cursor;
         if (character == 0) {
             break;
         }
-        (destination + i)[4] = character;
-        (destination + i)[5] = title_cursor[1];
+        (destination + byte_index)[4] = character;
+        (destination + byte_index)[5] = title_cursor[1];
         title_cursor += 2;
     }
-    for (i = 0; i < 32; i++) {
-        (destination + i)[0x60] = *palette;
+    for (byte_index = 0; byte_index < 32; byte_index++) {
+        (destination + byte_index)[0x60] = *palette;
         palette++;
     }
-    for (i = 0; i < frame_count; i++, destination += 128) {
-        mode = 0;
-        size = i * 128;
+    for (byte_index = 0; byte_index < frame_count; byte_index++, destination += 128) {
+        icon_mode = 0;
+        size = byte_index * 128;
         palette = destination + 128;
         do {
-            *palette = frames[size + mode];
-            mode++;
+            *palette = frames[size + icon_mode];
+            icon_mode++;
             palette++;
-        } while (mode < 128);
+        } while (icon_mode < 128);
     }
     return result;
 }
 
 
 // FUNCTION: SCUS_943.58:0x80018150
-long func_80018150(char *filename, unsigned long blocks)
+long OpenOrCreateCardFile(char *filename, unsigned long blocks)
 {
-    long fd;
+    long file_descriptor;
 
-    fd = open(filename, 1);
-    if (fd < 0) {
-        fd = open(filename, (blocks << 16) | 0x200);
+    file_descriptor = open(filename, 1);
+    if (file_descriptor < 0) {
+        file_descriptor = open(filename, (blocks << 16) | 0x200);
     }
-    if (fd >= 0) {
-        close(fd);
+    if (file_descriptor >= 0) {
+        close(file_descriptor);
     }
-    if (fd >= 0) {
-        fd = open(filename, 0x8002);
+    if (file_descriptor >= 0) {
+        file_descriptor = open(filename, 0x8002);
     }
-    return fd;
+    return file_descriptor;
 }
 
 // FUNCTION: SCUS_943.58:0x800181D4
-unsigned int func_800181D4(unsigned char *data, unsigned int length)
+unsigned int ComputeSaveChecksum(unsigned char *save_bytes, unsigned int length)
 {
-    unsigned int value;
+    unsigned int source_byte;
     unsigned int left_shift;
     unsigned int right_shift;
-    unsigned int index;
+    unsigned int byte_index;
     unsigned int checksum;
     /* Preserve the original unused eight-byte stack allocation. */
     unsigned char stack_space[8];
 
     checksum = 0x6B383658;
-    index = 0;
+    byte_index = 0;
     if (length != 0) {
         do {
-            value = *data;
-            data++;
-            left_shift = index & 0x1F;
-            right_shift = 32 - index;
-            index++;
-            checksum ^= (value << left_shift) |
-                        (value << (right_shift & 0x1F));
-        } while (index < length);
+            source_byte = *save_bytes;
+            save_bytes++;
+            left_shift = byte_index & 0x1F;
+            right_shift = 32 - byte_index;
+            byte_index++;
+            checksum ^= (source_byte << left_shift) |
+                        (source_byte << (right_shift & 0x1F));
+        } while (byte_index < length);
     }
     return checksum;
 }
 
 // FUNCTION: SCUS_943.58:0x80018230
-int func_80018230(void)
+int EnableAndSaveGame(void)
 {
-    D_80047D10 = 1;
-    D_80047D14 = 0;
-    return func_80018808();
+    gSavingEnabled = 1;
+    gSavePending = 0;
+    return WriteGameSave();
 }
 
 // FUNCTION: SCUS_943.58:0x80018264
-void func_80018264(void)
+void DisableGameSaving(void)
 {
-    D_80047D10 = 0;
-    D_80047D14 = 0;
+    gSavingEnabled = 0;
+    gSavePending = 0;
 }
 
 
 // FUNCTION: SCUS_943.58:0x80018604
-TILE *func_80018604(unsigned long *ordering_table, TILE *tile)
+TILE *AppendMessageTile(unsigned long *ordering_table, TILE *tile)
 {
     ((PrimitiveTag *)tile)->length = 3;
     tile->code = 0x60;
@@ -3907,7 +4004,7 @@ TILE *func_80018604(unsigned long *ordering_table, TILE *tile)
 }
 
 // FUNCTION: SCUS_943.58:0x80017DE8
-int func_80017DE8(void)
+int FormatMemoryCard(void)
 {
     long events[8];
     int result;
@@ -3916,7 +4013,7 @@ int func_80017DE8(void)
     result = card_format_load_result(events);
     card_format_close_events(events);
     if (result == 1) {
-        result = format(card_format_device) - 1;
+        result = format(gCardFormatDevice) - 1;
     } else {
         result = -1;
     }
@@ -3924,13 +4021,13 @@ int func_80017DE8(void)
 }
 
 // FUNCTION: SCUS_943.58:0x8001827C
-void func_8001827C(void)
+void ShowCardMessage(void)
 {
     DRAWENV draw;
     DISPENV disp;
     unsigned char packets[4096];
-    RECT texture = card_message_texture;
-    CardMessageColors colors = card_message_colors;
+    RECT texture = gCardMessageTexture;
+    CardMessageColors colors = gCardMessageColors;
     unsigned long ordering_table[2];
     unsigned char *packet;
     int result;
@@ -3938,7 +4035,7 @@ void func_8001827C(void)
     unsigned int previous;
     unsigned int buttons;
 
-    if (D_80047D10 == 0 || D_80047D14 == 0)
+    if (gSavingEnabled == 0 || gSavePending == 0)
         return;
     SetDefDrawEnv(&draw, 0, 0, 320, 240);
     draw.dtd = 0;
@@ -3950,50 +4047,50 @@ void func_8001827C(void)
     PutDispEnv(&disp);
     ClearOTag(ordering_table, 1);
     packet = packets;
-    packet = func_80012C30(ordering_table, packet, &texture, 0x733E,
-                           176, 192, card_saving_text, &colors.normal, 0);
-    func_80018604(ordering_table, (TILE *)packet);
+    packet = DrawString(ordering_table, packet, &texture, 0x733E,
+                           176, 192, gCardSavingText, &colors.normal, 0);
+    AppendMessageTile(ordering_table, (TILE *)packet);
     DrawOTag(ordering_table);
     DrawSync(0);
     SetDispMask(1);
-    result = func_80018808();
+    result = WriteGameSave();
     ClearOTag(ordering_table, 1);
     packet = packets;
     if (result < 0) {
         switch (result) {
         case -1:
-            packet = func_80012C30(ordering_table, packet, &texture, 0x733E,
-                                   100, 114, card_missing_text, &colors.error, 0);
+            packet = DrawString(ordering_table, packet, &texture, 0x733E,
+                                   100, 114, gCardMissingText, &colors.error, 0);
             break;
         case -2:
         case -3:
         case -7:
-            packet = func_80012C30(ordering_table, packet, &texture, 0x733E,
-                                   32, 114, card_changed_text, &colors.error, 0);
+            packet = DrawString(ordering_table, packet, &texture, 0x733E,
+                                   32, 114, gCardChangedText, &colors.error, 0);
             break;
         default:
-            packet = func_80012C30(ordering_table, packet, &texture, 0x733E,
-                                   112, 114, card_write_error_text, &colors.error, 0);
+            packet = DrawString(ordering_table, packet, &texture, 0x733E,
+                                   112, 114, gCardWriteErrorText, &colors.error, 0);
             break;
         }
-        packet = func_80012C30(ordering_table, packet, &texture, 0x733E,
-                               108, 138, card_not_saved_text, &colors.error, 0);
-        packet = func_80012C30(ordering_table, packet, &texture, 0x733E,
-                               104, 162, card_save_off_text, &colors.error, 0);
+        packet = DrawString(ordering_table, packet, &texture, 0x733E,
+                               108, 138, gCardNotSavedText, &colors.error, 0);
+        packet = DrawString(ordering_table, packet, &texture, 0x733E,
+                               104, 162, gCardSaveOffText, &colors.error, 0);
         frames = 180;
     } else {
-        packet = func_80012C30(ordering_table, packet, &texture, 0x733E,
-                               160, 192, card_saved_text, &colors.normal, 0);
+        packet = DrawString(ordering_table, packet, &texture, 0x733E,
+                               160, 192, gCardSavedText, &colors.normal, 0);
         frames = 120;
     }
-    func_80018604(ordering_table, (TILE *)packet);
+    AppendMessageTile(ordering_table, (TILE *)packet);
     DrawOTag(ordering_table);
     DrawSync(0);
     SetDispMask(1);
     buttons = ~0U;
     while (--frames > 0) {
         previous = buttons;
-        buttons = func_8001B320(0, 0);
+        buttons = ReadController(0, 0);
         if (buttons != (previous & buttons))
             break;
         VSync(0);
@@ -4001,26 +4098,26 @@ void func_8001827C(void)
 }
 
 // FUNCTION: SCUS_943.58:0x80018678
-int func_80018678(void)
+int CheckGameSave(void)
 {
-    unsigned char data[128];
+    unsigned char header_bytes[128];
     long events[8];
     int result;
     int status;
-    int fd;
+    int file_descriptor;
 
     result = 0;
-    func_800178CC(events);
-    status = func_80017B64(events);
+    OpenCardEvents(events);
+    status = QueryCardStatus(events);
     if (status >= 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
-            fd = open(card_save_filename, 1);
-            if (fd >= 0) {
-                lseek(fd, 0x200, 0);
-                status = read(fd, data, 128);
+            file_descriptor = open(gCardSaveFilename, 1);
+            if (file_descriptor >= 0) {
+                lseek(file_descriptor, 0x200, 0);
+                status = read(file_descriptor, header_bytes, 128);
                 if (status == 128) {
-                    status = func_80018768(data);
+                    status = ValidateSaveSignature(header_bytes);
                     result = -4;
                     if (status >= 0) {
                         result = status & 1;
@@ -4028,7 +4125,7 @@ int func_80018678(void)
                 } else {
                     result = -6;
                 }
-                close(fd);
+                close(file_descriptor);
             }
         } else {
             result = -6;
@@ -4039,68 +4136,68 @@ int func_80018678(void)
     } else {
         result = -1;
     }
-    func_80017A00(events);
+    CloseCardEvents(events);
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x80018768
-int func_80018768(unsigned char *data)
+int ValidateSaveSignature(unsigned char *header_bytes)
 {
-    int result = 0;
-    unsigned char *expected = card_save_signature;
-    CardSaveHeader *header = (CardSaveHeader *)data;
-    unsigned char *cursor = data;
+    int validation_status = 0;
+    unsigned char *expected = gCardSaveSignature;
+    CardSaveHeader *card_save_header = (CardSaveHeader *)header_bytes;
+    unsigned char *cursor = header_bytes;
 
     do {
         if (*cursor != *expected++) {
             return -1;
         }
         cursor++;
-    } while ((int)expected < (int)(card_save_signature + 7));
-    if (func_800181D4((unsigned char *)&header->data_offset, 16) != header->checksum) {
+    } while ((int)expected < (int)(gCardSaveSignature + 7));
+    if (ComputeSaveChecksum((unsigned char *)&card_save_header->data_offset, 16) != card_save_header->checksum) {
         return -2;
     }
-    if (header->data_offset != 0) {
-        result = 1;
+    if (card_save_header->data_offset != 0) {
+        validation_status = 1;
     }
-    return result;
+    return validation_status;
 }
 
 // FUNCTION: SCUS_943.58:0x80018808
-int func_80018808(void)
+int WriteGameSave(void)
 {
     CardSaveBlock block;
     long events[8];
     int result = 0;
     int status;
-    int fd;
+    int file_descriptor;
 
-    if (D_80047D10 == 0) {
+    if (gSavingEnabled == 0) {
         return 0;
     }
-    D_80047D10 = 0;
-    func_800178CC(events);
-    status = func_80017B64(events);
+    gSavingEnabled = 0;
+    OpenCardEvents(events);
+    status = QueryCardStatus(events);
     if (status == 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
-            fd = func_80018968(card_save_filename, &block);
-            if (fd >= 0) {
+            file_descriptor = PrepareGameSaveFile(gCardSaveFilename, &block);
+            if (file_descriptor >= 0) {
                 block.header.data_offset = 28;
-                func_80018CC0(block.payload);
+                PackGameSave(block.payload);
                 ((CardSaveHeaderTail *)block.header.unknown_10)->data_checksum =
-                    func_800181D4(block.payload, 0x998);
-                block.header.checksum = func_800181D4(
+                    ComputeSaveChecksum(block.payload, 0x998);
+                block.header.checksum = ComputeSaveChecksum(
                     (unsigned char *)&block.header.data_offset, 16);
-                lseek(fd, 0, 0);
-                write(fd, &block, 0x2000);
-                if (func_80017A58(events) > 0) {
+                lseek(file_descriptor, 0, 0);
+                write(file_descriptor, &block, 0x2000);
+                if (WaitForCardEvent(events) > 0) {
                     result = -6;
                 } else {
-                    D_80047D10 = 1;
-                    D_80047D14 = 0;
+                    gSavingEnabled = 1;
+                    gSavePending = 0;
                 }
-                close(fd);
+                close(file_descriptor);
             } else {
                 result = -3;
             }
@@ -4116,121 +4213,121 @@ int func_80018808(void)
             result = -7;
         }
     }
-    func_80017A00(events);
+    CloseCardEvents(events);
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x80018968
-int func_80018968(char *filename, CardSaveBlock *block)
+int PrepareGameSaveFile(char *filename, CardSaveBlock *block)
 {
     CardSaveTitle title;
     CardSavePalette palette;
     CardSaveFrames frames;
-    int fd;
-    CardSaveHeader *header;
+    int file_descriptor;
+    CardSaveHeader *card_save_header;
     int initialize = 0;
-    unsigned char *signature = card_save_signature;
+    unsigned char *signature = gCardSaveSignature;
     unsigned char *expected;
     unsigned char *output;
-    int i;
+    int byte_index;
 
-    title = card_save_title;
-    palette = card_save_palette;
-    frames = card_save_frames;
-    fd = open(filename, 1);
-    header = &block->header;
-    if (fd >= 0) {
-        read(fd, block, 0x2000);
-        close(fd);
-        for (i = 0; i < 8; i++) {
-            if (header->signature[i] != signature[i]) {
+    title = gCardSaveTitle;
+    palette = gCardSavePalette;
+    frames = gCardSaveFrames;
+    file_descriptor = open(filename, 1);
+    card_save_header = &block->header;
+    if (file_descriptor >= 0) {
+        read(file_descriptor, block, 0x2000);
+        close(file_descriptor);
+        for (byte_index = 0; byte_index < 8; byte_index++) {
+            if (card_save_header->signature[byte_index] != signature[byte_index]) {
                 initialize = 1;
             }
         }
     } else {
-        fd = open(filename, 0x10200);
-        if (fd >= 0) {
-            close(fd);
+        file_descriptor = open(filename, 0x10200);
+        if (file_descriptor >= 0) {
+            close(file_descriptor);
             initialize = 1;
         }
     }
     if (initialize) {
-        if (fd < 0) {
-            return fd;
+        if (file_descriptor < 0) {
+            return file_descriptor;
         }
-        for (i = 0x1fff; i >= 0; i--) {
-            ((unsigned char *)block)[i] = 0;
+        for (byte_index = 0x1fff; byte_index >= 0; byte_index--) {
+            ((unsigned char *)block)[byte_index] = 0;
         }
-        func_80018044(block->card_header, 1, 3, palette.bytes, frames.bytes, title.text);
-        output = header->signature;
+        BuildCardHeader(block->card_header, 1, 3, palette.bytes, frames.bytes, title.text);
+        output = card_save_header->signature;
         expected = signature;
         do {
             *output = *expected;
             output++;
             expected++;
-        } while ((int)output < (int)(header->signature + 8));
-        header->data_offset = 0;
-        ((CardSaveHeaderTail *)header->unknown_10)->unknown_10 = 0;
-        ((CardSaveHeaderTail *)header->unknown_10)->data_checksum = 0;
-        ((CardSaveHeaderTail *)header->unknown_10)->unknown_18 = 0;
+        } while ((int)output < (int)(card_save_header->signature + 8));
+        card_save_header->data_offset = 0;
+        ((CardSaveHeaderTail *)card_save_header->unknown_10)->unknown_10 = 0;
+        ((CardSaveHeaderTail *)card_save_header->unknown_10)->data_checksum = 0;
+        ((CardSaveHeaderTail *)card_save_header->unknown_10)->unknown_18 = 0;
     }
-    if (fd >= 0) {
-        fd = open(filename, 0x8002);
+    if (file_descriptor >= 0) {
+        file_descriptor = open(filename, 0x8002);
     }
-    return fd;
+    return file_descriptor;
 }
 
 // FUNCTION: SCUS_943.58:0x80018CC0
-void func_80018CC0(unsigned char *data)
+void PackGameSave(unsigned char *payload_bytes)
 {
-    CardGamePayload *save = (CardGamePayload *)data;
-    int i;
+    CardGamePayload *save = (CardGamePayload *)payload_bytes;
+    int record_index;
 
     save->size = 0x998;
-    save->settings = card_game_settings;
-    save->audio = card_audio_settings;
-    save->options = card_game_options;
-    for (i = 0; i < 10; i++) {
+    save->settings = gGameState.settings;
+    save->audio = gCardAudioSettings;
+    save->options = (*(CardGameSettings *)&gPadCalibration);
+    for (record_index = 0; record_index < 10; record_index++) {
         /* Preserve the shared base used to address the resident record table. */
-        save->records[i] = ((CardGameRecord *)((unsigned char *)&card_game_settings + 0x570))[i];
+        save->records[record_index] = ((CardGameRecord *)((unsigned char *)&gGameState.settings + 0x570))[record_index];
     }
-    for (i = 0; i < 3; i++) {
-        save->results[i] = card_game_results[i];
+    for (record_index = 0; record_index < 3; record_index++) {
+        save->results[record_index] = ((struct CardGameResult *)gGameState.results)[record_index];
     }
-    save->progress = card_game_progress;
-    for (i = 0; i < 3; i++) {
-        save->entries[i] = card_game_entries[i];
+    save->progress = (*(struct CardGameProgress *)&gGameState.progress);
+    for (record_index = 0; record_index < 3; record_index++) {
+        save->entries[record_index] = ((struct CardGameEntry *)gGameState.entries)[record_index];
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80018F44
-int func_80018F44(void)
+int ReadGameSave(void)
 {
     CardLoadBlock block;
     long events[8];
     int result = 0;
     int status;
-    int fd;
+    int file_descriptor;
 
-    func_800178CC(events);
-    status = func_80017B64(events);
+    OpenCardEvents(events);
+    status = QueryCardStatus(events);
     if (status >= 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
-            fd = open(card_load_filename, 1);
-            if (fd >= 0) {
-                lseek(fd, 0x200, 0);
-                if (read(fd, &block, 0xA80) == 0xA80) {
-                    status = func_80019058(&block.header);
+            file_descriptor = open(gCardLoadFilename, 1);
+            if (file_descriptor >= 0) {
+                lseek(file_descriptor, 0x200, 0);
+                if (read(file_descriptor, &block, 0xA80) == 0xA80) {
+                    status = ValidateGameHeader(&block.header);
                     if (status >= 0 && (status & 1) != 0) {
-                        result = func_80019154(&block.header, &block.payload) == 0;
+                        result = UnpackGameSave(&block.header, &block.payload) == 0;
                     } else {
                         result = -4;
                     }
                 } else {
                     result = -6;
                 }
-                close(fd);
+                close(file_descriptor);
             }
         } else {
             result = -6;
@@ -4241,104 +4338,104 @@ int func_80018F44(void)
     } else {
         result = -1;
     }
-    func_80017A00(events);
-    D_80047D10 = result > 0;
+    CloseCardEvents(events);
+    gSavingEnabled = result > 0;
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x80019058
-int func_80019058(CardSaveHeader *input)
+int ValidateGameHeader(CardSaveHeader *input_card_save_header)
 {
-    int result = 0;
-    unsigned char *signature = card_load_signature;
+    int validation_status = 0;
+    unsigned char *signature = gCardLoadSignature;
     unsigned char *expected = signature;
-    CardSaveHeader *header = input;
-    CardGamePayload *payload = (CardGamePayload *)((unsigned char *)header + header->data_offset);
+    CardSaveHeader *card_save_header = input_card_save_header;
+    CardGamePayload *payload = (CardGamePayload *)((unsigned char *)card_save_header + card_save_header->data_offset);
     int version;
 
     do {
-        if (*(unsigned char *)input != *expected++) {
+        if (*(unsigned char *)input_card_save_header != *expected++) {
             return -1;
         }
         /* Walk the serialized signature one byte at a time. */
-        input = (CardSaveHeader *)((unsigned char *)input + 1);
+        input_card_save_header = (CardSaveHeader *)((unsigned char *)input_card_save_header + 1);
     } while ((int)expected < (int)(signature + 7));
-    version = header->signature[7];
+    version = card_save_header->signature[7];
     if (version != signature[7]) {
-        D_80045370 = version;
+        gSaveVersion = version;
         if (version <= 0) {
-            D_80045370 = 1;
+            gSaveVersion = 1;
         }
     }
-    if (func_800181D4((unsigned char *)&header->data_offset, 16) != header->checksum) {
+    if (ComputeSaveChecksum((unsigned char *)&card_save_header->data_offset, 16) != card_save_header->checksum) {
         return -2;
     }
-    if (header->data_offset != 0) {
-        result = 0x10000;
-        if (func_800181D4((unsigned char *)payload, 0x998) ==
-            ((CardSaveHeaderTail *)header->unknown_10)->data_checksum) {
-            result = 1;
+    if (card_save_header->data_offset != 0) {
+        validation_status = 0x10000;
+        if (ComputeSaveChecksum((unsigned char *)payload, 0x998) ==
+            ((CardSaveHeaderTail *)card_save_header->unknown_10)->data_checksum) {
+            validation_status = 1;
         }
     }
-    return result;
+    return validation_status;
 }
 
 // FUNCTION: SCUS_943.58:0x80019154
-int func_80019154(CardSaveHeader *header, CardGamePayload *payload)
+int UnpackGameSave(CardSaveHeader *card_save_header, CardGamePayload *payload)
 {
-    int i;
+    int record_index;
 
     if (payload->size != 0x998) {
         return -1;
     }
-    if (func_800181D4((unsigned char *)payload, 0x998) !=
-        ((CardSaveHeaderTail *)header->unknown_10)->data_checksum) {
+    if (ComputeSaveChecksum((unsigned char *)payload, 0x998) !=
+        ((CardSaveHeaderTail *)card_save_header->unknown_10)->data_checksum) {
         return -2;
     }
-    card_game_settings = payload->settings;
-    card_audio_settings = payload->audio;
-    card_game_options = payload->options;
-    for (i = 0; i < 10; i++) {
-        ((CardGameRecord *)((unsigned char *)&card_game_settings + 0x570))[i] = payload->records[i];
+    gGameState.settings = payload->settings;
+    gCardAudioSettings = payload->audio;
+    (*(CardGameSettings *)&gPadCalibration) = payload->options;
+    for (record_index = 0; record_index < 10; record_index++) {
+        ((CardGameRecord *)((unsigned char *)&gGameState.settings + 0x570))[record_index] = payload->records[record_index];
     }
-    for (i = 0; i < 3; i++) {
-        card_game_results[i] = payload->results[i];
+    for (record_index = 0; record_index < 3; record_index++) {
+        ((struct CardGameResult *)gGameState.results)[record_index] = payload->results[record_index];
     }
-    card_game_progress = payload->progress;
-    for (i = 0; i < 3; i++) {
-        card_game_entries[i] = payload->entries[i];
+    (*(struct CardGameProgress *)&gGameState.progress) = payload->progress;
+    for (record_index = 0; record_index < 3; record_index++) {
+        ((struct CardGameEntry *)gGameState.entries)[record_index] = payload->entries[record_index];
     }
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80019428
-int func_80019428(void)
+int ReadExtraSave(void)
 {
     CardExtraLoadBlock block;
     long events[8];
     int result = 0;
     int status;
-    int fd;
+    int file_descriptor;
 
-    func_800178CC(events);
-    status = func_80017B64(events);
+    OpenCardEvents(events);
+    status = QueryCardStatus(events);
     if (status >= 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
-            fd = open(card_extra_load_filename, 1);
-            if (fd >= 0) {
-                lseek(fd, 0x200, 0);
-                if (read(fd, &block, 0xA80) == 0xA80) {
-                    status = func_80019530(&block.header);
+            file_descriptor = open(gCardExtraLoadFilename, 1);
+            if (file_descriptor >= 0) {
+                lseek(file_descriptor, 0x200, 0);
+                if (read(file_descriptor, &block, 0xA80) == 0xA80) {
+                    status = ValidateExtraHeader(&block.header);
                     if (status >= 0 && (status & 2) != 0) {
-                        result = func_800195F8(&block.header, &block.extra) == 0;
+                        result = UnpackExtraSave(&block.header, &block.extra) == 0;
                     } else {
                         result = -4;
                     }
                 } else {
                     result = -6;
                 }
-                close(fd);
+                close(file_descriptor);
             }
         } else {
             result = -6;
@@ -4349,41 +4446,41 @@ int func_80019428(void)
     } else {
         result = -1;
     }
-    func_80017A00(events);
+    CloseCardEvents(events);
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x80019530
-int func_80019530(CardSaveHeader *input)
+int ValidateExtraHeader(CardSaveHeader *input_card_save_header)
 {
-    int result = 0;
-    unsigned char *signature = card_extra_load_signature;
+    int validation_status = 0;
+    unsigned char *signature = gCardExtraLoadSignature;
     unsigned char *expected = signature;
-    CardSaveHeader *header = input;
-    CardExtraPayload *payload = (CardExtraPayload *)((unsigned char *)header +
-        ((CardSaveHeaderTail *)header->unknown_10)->unknown_10);
+    CardSaveHeader *card_save_header = input_card_save_header;
+    CardExtraPayload *payload = (CardExtraPayload *)((unsigned char *)card_save_header +
+        ((CardSaveHeaderTail *)card_save_header->unknown_10)->unknown_10);
 
     do {
-        if (*(unsigned char *)input != *expected++) {
+        if (*(unsigned char *)input_card_save_header != *expected++) {
             return -1;
         }
-        input = (CardSaveHeader *)((unsigned char *)input + 1);
+        input_card_save_header = (CardSaveHeader *)((unsigned char *)input_card_save_header + 1);
     } while ((int)expected < (int)(signature + 8));
-    if (func_800181D4((unsigned char *)&header->data_offset, 16) != header->checksum) {
+    if (ComputeSaveChecksum((unsigned char *)&card_save_header->data_offset, 16) != card_save_header->checksum) {
         return -2;
     }
-    if (((CardSaveHeaderTail *)header->unknown_10)->unknown_10 != 0) {
-        result = 0x20000;
-        if (func_800181D4((unsigned char *)payload, 0xC4) ==
-            ((CardSaveHeaderTail *)header->unknown_10)->unknown_18) {
-            result = 2;
+    if (((CardSaveHeaderTail *)card_save_header->unknown_10)->unknown_10 != 0) {
+        validation_status = 0x20000;
+        if (ComputeSaveChecksum((unsigned char *)payload, 0xC4) ==
+            ((CardSaveHeaderTail *)card_save_header->unknown_10)->unknown_18) {
+            validation_status = 2;
         }
     }
-    return result;
+    return validation_status;
 }
 
 // FUNCTION: SCUS_943.58:0x800195F8
-int func_800195F8(CardSaveHeader *header, CardExtraPayload *payload)
+int UnpackExtraSave(CardSaveHeader *card_save_header, CardExtraPayload *payload)
 {
     volatile int *selected;
     int row;
@@ -4399,28 +4496,28 @@ int func_800195F8(CardSaveHeader *header, CardExtraPayload *payload)
     if (payload->size != 0xC4) {
         return -1;
     }
-    if (func_800181D4((unsigned char *)payload, 0xC4) !=
-        ((CardSaveHeaderTail *)header->unknown_10)->unknown_18) {
+    if (ComputeSaveChecksum((unsigned char *)payload, 0xC4) !=
+        ((CardSaveHeaderTail *)card_save_header->unknown_10)->unknown_18) {
         return -2;
     }
-    selected = &card_extra_selected_record;
+    selected = &gGameState.selected_record;
     *selected = payload->selected_record;
-    card_extra_setting_5 = ((volatile unsigned short *)payload)[3 + 5];
-    card_extra_setting_6 = ((volatile unsigned short *)payload)[3 + 6];
-    card_extra_setting_0 = ((volatile unsigned short *)payload)[3 + 0];
+    (*(volatile short *)&gGameState.options[4]) = ((volatile unsigned short *)payload)[3 + 5];
+    (*(volatile unsigned short *)&gGameState.options[5]) = ((volatile unsigned short *)payload)[3 + 6];
+    (*(volatile unsigned short *)&gGameState.players[0].rider) = ((volatile unsigned short *)payload)[3 + 0];
     row = 0;
-    card_extra_setting_1 = ((volatile unsigned short *)payload)[3 + 1];
+    (*(volatile unsigned short *)&gGameState.players[0].board) = ((volatile unsigned short *)payload)[3 + 1];
     cursor = (volatile unsigned short *)payload;
-    card_extra_setting_2 = cursor[3 + 2];
+    (*(volatile unsigned short *)&gGameState.players[0].variant) = cursor[3 + 2];
     offset = 0;
-    card_extra_setting_3 = cursor[3 + 3];
-    card_extra_setting_4 = cursor[3 + 4];
+    (*(volatile unsigned short *)&gGameState.players[0].board_option) = cursor[3 + 3];
+    (*(volatile unsigned short *)&gGameState.players[0].extra) = cursor[3 + 4];
     values = cursor;
     destination = (unsigned short *)((unsigned char *)selected + 0xA0);
     do {
         column = 0;
         output = destination;
-        *(unsigned short *)((unsigned char *)&card_extra_record_value + offset) = values[10];
+        *(unsigned short *)((unsigned char *)&gGameState.courses[0].value + offset) = values[10];
         source = cursor + 18;
         do {
             *output = *source++;
@@ -4433,18 +4530,18 @@ int func_800195F8(CardSaveHeader *header, CardExtraPayload *payload)
         row++;
         values++;
     } while (row < 8);
-    mode = *(short *)&card_extra_setting_5;
+    mode = *(short *)&(*(volatile short *)&gGameState.options[4]);
     if (mode == 0) {
         mode = 9;
     } else {
         mode = 10;
     }
-    card_extra_mode = mode;
+    gGameState.options[7] = mode;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80019748
-int func_80019748(unsigned int slot, CardGhostPayload *data, unsigned int length)
+int WriteGhostSave(unsigned int slot, CardGhostPayload *ghost_payload, unsigned int length)
 {
     long events[8];
     CardGhostFilename filename;
@@ -4452,31 +4549,31 @@ int func_80019748(unsigned int slot, CardGhostPayload *data, unsigned int length
     unsigned char *payload;
     int result = 0;
     int status;
-    int fd;
+    int file_descriptor;
 
-    filename = card_ghost_filename;
+    filename = gCardGhostFilename;
     if (slot >= 2) {
         return -6;
     }
     filename.text[22] = slot + '1';
-    block = func_8001F1A0(0x4000);
-    func_800178CC(events);
-    status = func_80017B64(events);
+    block = AllocateFromHeapStart(0x4000);
+    OpenCardEvents(events);
+    status = QueryCardStatus(events);
     if (status >= 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
-            fd = func_80019920(filename.text, block, slot, data->title_index);
-            if (fd >= 0) {
+            file_descriptor = PrepareGhostFile(filename.text, block, slot, ghost_payload->title_index);
+            if (file_descriptor >= 0) {
                 payload = block->payload;
                 block->data_offset = 24;
                 block->data_size = length;
-                func_8001A3DC(payload, data, length);
-                block->data_checksum = func_800181D4(payload, length);
-                block->checksum = func_800181D4((unsigned char *)&block->data_offset, 12);
-                lseek(fd, 0, 0);
-                write(fd, block, 0x4000);
-                func_80017A58(events);
-                close(fd);
+                CopyGhostData(payload, ghost_payload, length);
+                block->data_checksum = ComputeSaveChecksum(payload, length);
+                block->checksum = ComputeSaveChecksum((unsigned char *)&block->data_offset, 12);
+                lseek(file_descriptor, 0, 0);
+                write(file_descriptor, block, 0x4000);
+                WaitForCardEvent(events);
+                close(file_descriptor);
             } else {
                 result = -3;
             }
@@ -4489,13 +4586,13 @@ int func_80019748(unsigned int slot, CardGhostPayload *data, unsigned int length
     } else {
         result = -1;
     }
-    func_80017A00(events);
-    func_8001F378(block);
+    CloseCardEvents(events);
+    FreeHeapBlock(block);
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x80019920
-int func_80019920(char *filename, CardGhostSaveBlock *block,
+int PrepareGhostFile(char *filename, CardGhostSaveBlock *block,
                   unsigned int slot, int title_index)
 {
     CardSaveTitle title;
@@ -4515,29 +4612,29 @@ int func_80019920(char *filename, CardGhostSaveBlock *block,
     CardGhostFrame frame_6;
     CardGhostAssetPointers frames;
     CardGhostAssetPointers palettes;
-    CardGhostAssetPointers temporary;
-    int fd;
+    CardGhostAssetPointers asset_pointers;
+    int file_descriptor;
     int available = 1;
     unsigned char *output;
-    int i;
+    int byte_index;
     unsigned char *expected;
-    CardGhostHeader *header;
+    CardGhostHeader *card_ghost_header;
 
-    title = card_ghost_title;
-    palette_0 = card_ghost_palette_0;
-    frame_0 = card_ghost_frame_0;
-    palette_1 = card_ghost_palette_1;
-    frame_1 = card_ghost_frame_1;
-    palette_2 = card_ghost_palette_2;
-    frame_2 = card_ghost_frame_2;
-    palette_3 = card_ghost_palette_3;
-    frame_3 = card_ghost_frame_3;
-    palette_4 = card_ghost_palette_4;
-    frame_4 = card_ghost_frame_4;
-    palette_5 = card_ghost_palette_5;
-    frame_5 = card_ghost_frame_5;
-    palette_6 = card_ghost_palette_6;
-    frame_6 = card_ghost_frame_6;
+    title = gCardGhostTitle;
+    palette_0 = gCardGhostPalette0;
+    frame_0 = gCardGhostFrame0;
+    palette_1 = gCardGhostPalette1;
+    frame_1 = gCardGhostFrame1;
+    palette_2 = gCardGhostPalette2;
+    frame_2 = gCardGhostFrame2;
+    palette_3 = gCardGhostPalette3;
+    frame_3 = gCardGhostFrame3;
+    palette_4 = gCardGhostPalette4;
+    frame_4 = gCardGhostFrame4;
+    palette_5 = gCardGhostPalette5;
+    frame_5 = gCardGhostFrame5;
+    palette_6 = gCardGhostPalette6;
+    frame_6 = gCardGhostFrame6;
     palettes.entries[0] = frame_0.bytes;
     palettes.entries[1] = frame_1.bytes;
     palettes.entries[2] = frame_2.bytes;
@@ -4546,71 +4643,71 @@ int func_80019920(char *filename, CardGhostSaveBlock *block,
     palettes.entries[5] = frame_5.bytes;
     palettes.entries[6] = frame_6.bytes;
     frames = palettes;
-    temporary.entries[0] = palette_0.bytes;
-    temporary.entries[1] = palette_1.bytes;
-    temporary.entries[2] = palette_2.bytes;
-    temporary.entries[3] = palette_3.bytes;
-    temporary.entries[4] = palette_4.bytes;
-    temporary.entries[5] = palette_5.bytes;
-    temporary.entries[6] = palette_6.bytes;
-    palettes = temporary;
+    asset_pointers.entries[0] = palette_0.bytes;
+    asset_pointers.entries[1] = palette_1.bytes;
+    asset_pointers.entries[2] = palette_2.bytes;
+    asset_pointers.entries[3] = palette_3.bytes;
+    asset_pointers.entries[4] = palette_4.bytes;
+    asset_pointers.entries[5] = palette_5.bytes;
+    asset_pointers.entries[6] = palette_6.bytes;
+    palettes = asset_pointers;
     title.text[59] = slot + 'P';
-    fd = open(filename, 1);
-    if (fd < 0) {
-        fd = open(filename, 0x20200);
-        if (fd < 0) {
+    file_descriptor = open(filename, 1);
+    if (file_descriptor < 0) {
+        file_descriptor = open(filename, 0x20200);
+        if (file_descriptor < 0) {
             goto unavailable;
         }
     }
-    close(fd);
+    close(file_descriptor);
     goto opened;
 unavailable:
     available = 0;
 opened:
     if (available) {
-        fd = open(filename, 0x8002);
+        file_descriptor = open(filename, 0x8002);
     }
-    for (i = 0x1FFF; i >= 0; i--) {
-        ((unsigned char *)block)[i] = 0;
+    for (byte_index = 0x1FFF; byte_index >= 0; byte_index--) {
+        ((unsigned char *)block)[byte_index] = 0;
     }
-    func_80018044((unsigned char *)block, 2, 1, palettes.entries[title_index],
+    BuildCardHeader((unsigned char *)block, 2, 1, palettes.entries[title_index],
                   frames.entries[title_index], title.text);
-    header = (CardGhostHeader *)block->signature;
-    output = header->signature;
-    expected = card_ghost_signature;
+    card_ghost_header = (CardGhostHeader *)block->signature;
+    output = card_ghost_header->signature;
+    expected = gCardGhostSignature;
     do {
         *output = *expected;
         output++;
         expected++;
-    } while ((int)output < (int)(header->signature + 8));
-    header->data_offset = 0;
-    header->data_size = 0;
-    header->data_checksum = 0;
-    return fd;
+    } while ((int)output < (int)(card_ghost_header->signature + 8));
+    card_ghost_header->data_offset = 0;
+    card_ghost_header->data_size = 0;
+    card_ghost_header->data_checksum = 0;
+    return file_descriptor;
 }
 
 // FUNCTION: SCUS_943.58:0x8001A3DC
-void func_8001A3DC(void *destination, void *source, unsigned int length)
+void CopyGhostData(void *destination, void *source, unsigned int length)
 {
     unsigned char scratch[8];
     unsigned char *output = destination;
     unsigned char *input = source;
     unsigned int copied = 0;
-    unsigned char value;
+    unsigned char source_byte;
 
     if (length != 0) {
         do {
-            value = *input;
+            source_byte = *input;
             input++;
             copied++;
-            *output = value;
+            *output = source_byte;
             output++;
         } while (copied < length);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001A410
-unsigned short func_8001A410(unsigned int *data)
+unsigned short ScanGhostSlots(unsigned int *slot_summaries)
 {
     int status;
     int slot;
@@ -4619,13 +4716,13 @@ unsigned short func_8001A410(unsigned int *data)
 
     result = 0;
 
-    func_800178CC(events);
-    status = func_80017B64(events);
+    OpenCardEvents(events);
+    status = QueryCardStatus(events);
     if (status >= 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
             for (slot = 0; slot < 2; slot++) {
-                if (func_8001A4D4(slot, data + slot * 4) == 0) {
+                if (ReadGhostSlotInfo(slot, slot_summaries + slot * 4) == 0) {
                     result |= 1 << slot;
                 }
             }
@@ -4638,67 +4735,67 @@ unsigned short func_8001A410(unsigned int *data)
     } else {
         result = 0xFFFF;
     }
-    func_80017A00(events);
+    CloseCardEvents(events);
     return result & 0xFFFF;
 }
 
 // FUNCTION: SCUS_943.58:0x8001A4D4
-int func_8001A4D4(int slot, unsigned int *data)
+int ReadGhostSlotInfo(int slot, unsigned int *slot_summary)
 {
     CardGhostReadWindow block;
     CardGhostFilename filename;
     int result;
-    int fd;
+    int file_descriptor;
 
-    filename = card_ghost_read_filename;
+    filename = gCardGhostReadFilename;
     result = -1;
     filename.text[22] = slot + '1';
-    fd = open(filename.text, 1);
-    if (fd >= 0) {
-        lseek(fd, 0x100, 0);
-        if (read(fd, &block, 0x80) == 0x80) {
-            if (func_8001A608(&block.header, 0) == 0) {
+    file_descriptor = open(filename.text, 1);
+    if (file_descriptor >= 0) {
+        lseek(file_descriptor, 0x100, 0);
+        if (read(file_descriptor, &block, 0x80) == 0x80) {
+            if (ValidateGhostSave(&block.header, 0) == 0) {
                 result = 0;
-                *(CardGhostSummary *)data = *(CardGhostSummary *)
+                *(CardGhostSummary *)slot_summary = *(CardGhostSummary *)
                     ((unsigned char *)&block + block.header.data_offset);
             }
         }
-        close(fd);
+        close(file_descriptor);
     }
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x8001A6B8
-int func_8001A6B8(int slot, unsigned char *destination)
+int ReadGhostSave(int slot, unsigned char *destination)
 {
     CardGhostFilename filename;
     long events[8];
     CardGhostHeader *block;
     int status;
     int result;
-    int fd;
+    int file_descriptor;
 
-    filename = card_ghost_read_filename;
-    block = func_8001F1A0(0x3F00);
-    func_800178CC(events);
+    filename = gCardGhostReadFilename;
+    block = AllocateFromHeapStart(0x3F00);
+    OpenCardEvents(events);
     filename.text[22] = slot + '1';
-    status = func_80017B64(events);
+    status = QueryCardStatus(events);
     if (status >= 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
-            fd = open(filename.text, 1);
-            if (fd >= 0) {
-                lseek(fd, 0x100, 0);
-                if (read(fd, block, 0x3F00) == 0x3F00) {
+            file_descriptor = open(filename.text, 1);
+            if (file_descriptor >= 0) {
+                lseek(file_descriptor, 0x100, 0);
+                if (read(file_descriptor, block, 0x3F00) == 0x3F00) {
                     status = card_ghost_read_validate(block);
                     if (status == 0) {
-                        unsigned int i = 0;
-                        CardGhostHeader *header = block;
-                        unsigned char *source = (unsigned char *)header + header->data_offset;
-                        while (i < header->data_size) {
+                        unsigned int byte_index = 0;
+                        CardGhostHeader *card_ghost_header = block;
+                        unsigned char *source = (unsigned char *)card_ghost_header + card_ghost_header->data_offset;
+                        while (byte_index < card_ghost_header->data_size) {
                             *destination = *source;
                             source++;
-                            i++;
+                            byte_index++;
                             destination++;
                         }
                         result = 1;
@@ -4708,7 +4805,7 @@ int func_8001A6B8(int slot, unsigned char *destination)
                 } else {
                     result = -6;
                 }
-                close(fd);
+                close(file_descriptor);
             } else {
                 result = -6;
             }
@@ -4721,42 +4818,42 @@ int func_8001A6B8(int slot, unsigned char *destination)
     } else {
         result = -1;
     }
-    func_80017A00(events);
+    CloseCardEvents(events);
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x8001A900
-int func_8001A900(unsigned int slot, short selected_record,
-                  unsigned short *values, unsigned char *data)
+int WriteBoardSave(unsigned int slot, short selected_record,
+                  unsigned short *values, unsigned char *board_pixels)
 {
     long events[8];
     CardGhostFilename filename;
     CardBoardSaveBlock *block;
     int result;
     int status;
-    int fd;
+    int file_descriptor;
 
-    filename = card_board_filename;
+    filename = gCardBoardFilename;
     if (slot >= 7) {
         return -6;
     }
     filename.text[22] = slot + '1';
-    block = func_8001F1A0(0x4000);
-    func_800178CC(events);
-    status = func_80017B64(events);
+    block = AllocateFromHeapStart(0x4000);
+    OpenCardEvents(events);
+    status = QueryCardStatus(events);
     if (status >= 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
-            fd = func_8001AAD0(filename.text, block, slot);
-            if (fd >= 0) {
+            file_descriptor = PrepareBoardFile(filename.text, block, slot);
+            if (file_descriptor >= 0) {
                 block->record.selected_record = selected_record;
-                func_8001ADC8(&block->record, values, data);
-                block->record.checksum = func_800181D4(
+                PackBoardRecord(&block->record, values, board_pixels);
+                block->record.checksum = ComputeSaveChecksum(
                     (unsigned char *)block->record.values, 0x2200);
-                lseek(fd, 0, 0);
-                write(fd, block, 0x4000);
-                result = -(unsigned int)(func_80017A58(events) > 0) & -6;
-                close(fd);
+                lseek(file_descriptor, 0, 0);
+                write(file_descriptor, block, 0x4000);
+                result = -(unsigned int)(WaitForCardEvent(events) > 0) & -6;
+                close(file_descriptor);
             } else {
                 result = -3;
             }
@@ -4769,46 +4866,46 @@ int func_8001A900(unsigned int slot, short selected_record,
     } else {
         result = -1;
     }
-    func_80017A00(events);
-    func_8001F378(block);
+    CloseCardEvents(events);
+    FreeHeapBlock(block);
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x8001AAD0
-int func_8001AAD0(char *filename, CardBoardSaveBlock *block, unsigned int slot)
+int PrepareBoardFile(char *filename, CardBoardSaveBlock *block, unsigned int slot)
 {
     CardSaveTitle title;
     CardSavePalette palette;
     CardSaveFrames frames;
-    int fd;
+    int file_descriptor;
     int available = 1;
     unsigned char *output;
     unsigned char *expected;
-    CardBoardRecord *record;
+    CardBoardRecord *card_board_record;
     unsigned char *end;
     unsigned char *clear_cursor;
 
-    title = card_board_title;
-    palette = card_board_palette;
-    frames = card_board_frames;
+    title = gCardBoardTitle;
+    palette = gCardBoardPalette;
+    frames = gCardBoardFrames;
     if ((int)slot > 0) {
         title.text[62] = 0x82;
         title.text[63] = slot + 'P';
     }
-    fd = open(filename, 1);
-    if (fd < 0) {
-        fd = open(filename, 0x20200);
-        if (fd < 0) {
+    file_descriptor = open(filename, 1);
+    if (file_descriptor < 0) {
+        file_descriptor = open(filename, 0x20200);
+        if (file_descriptor < 0) {
             goto unavailable;
         }
     }
-    close(fd);
+    close(file_descriptor);
     goto opened;
 unavailable:
     available = 0;
 opened:
     if (available) {
-        fd = open(filename, 0x8002);
+        file_descriptor = open(filename, 0x8002);
     }
     clear_cursor = (unsigned char *)block;
     end = (unsigned char *)block + 0x2280;
@@ -4816,54 +4913,54 @@ opened:
         *clear_cursor = 0;
         clear_cursor++;
     } while (clear_cursor < end);
-    func_80018044((unsigned char *)block, 2, 1, palette.bytes, frames.bytes, title.text);
-    record = &block->record;
-    output = record->signature;
-    expected = card_board_signature;
+    BuildCardHeader((unsigned char *)block, 2, 1, palette.bytes, frames.bytes, title.text);
+    card_board_record = &block->record;
+    output = card_board_record->signature;
+    expected = gCardBoardSignature;
     do {
         *output = *expected;
         output++;
         expected++;
-    } while ((int)output < (int)(record->signature + 8));
-    record->selected_record = 0;
-    record->checksum = 0;
-    return fd;
+    } while ((int)output < (int)(card_board_record->signature + 8));
+    card_board_record->selected_record = 0;
+    card_board_record->checksum = 0;
+    return file_descriptor;
 }
 
 // FUNCTION: SCUS_943.58:0x8001ADC8
-void func_8001ADC8(CardBoardRecord *record, unsigned short *values, unsigned char *data)
+void PackBoardRecord(CardBoardRecord *card_board_record, unsigned short *values, unsigned char *board_pixels)
 {
-    int i;
+    int element_index;
 
-    for (i = 0; i < 256; i++) {
-        record->values[i] = values[i];
+    for (element_index = 0; element_index < 256; element_index++) {
+        card_board_record->values[element_index] = values[element_index];
     }
-    for (i = 0; i < 8192; i++) {
-        record->data[i] = data[i];
+    for (element_index = 0; element_index < 8192; element_index++) {
+        card_board_record->data[element_index] = board_pixels[element_index];
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001AE14
-unsigned int func_8001AE14(short *results)
+unsigned int ScanBoardSlots(short *results)
 {
-    int value;
+    int selected_record;
     int status;
     unsigned int slot;
     int result;
     long events[8];
 
     result = 0;
-    func_800178CC(events);
-    status = func_80017B64(events);
+    OpenCardEvents(events);
+    status = QueryCardStatus(events);
     if (status >= 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
             for (slot = 0; (int)slot < 7; slot++) {
-                value = (short)func_8001AEE0(slot);
-                if (value >= 0) {
+                selected_record = (short)ReadSelectedBoardIndex(slot);
+                if (selected_record >= 0) {
                     result |= 1 << slot;
                 }
-                results[slot] = value;
+                results[slot] = selected_record;
             }
         } else {
             result = -6;
@@ -4874,41 +4971,41 @@ unsigned int func_8001AE14(short *results)
     } else {
         result = -1;
     }
-    func_80017A00(events);
+    CloseCardEvents(events);
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x8001AFD0
-int func_8001AFD0(int slot, unsigned short *values, unsigned char *data)
+int ReadBoardSave(int slot, unsigned short *values, unsigned char *board_pixels)
 {
     long events[8];
     CardGhostFilename filename;
-    CardBoardRecord *record;
+    CardBoardRecord *card_board_record;
     int status;
     int result;
-    int fd;
-    int i;
+    int file_descriptor;
+    int element_index;
 
-    filename = card_board_read_filename;
-    record = func_8001F1A0(0x4000);
+    filename = gCardBoardReadFilename;
+    card_board_record = AllocateFromHeapStart(0x4000);
     filename.text[22] = slot + '1';
-    func_800178CC(events);
-    status = func_80017B64(events);
+    OpenCardEvents(events);
+    status = QueryCardStatus(events);
     if (status >= 0) {
-        status = func_80017CFC(events);
+        status = LoadCardDirectory(events);
         if (status == 0) {
-            fd = open(filename.text, 1);
-            if (fd >= 0) {
-                lseek(fd, 0x200, 0);
-                if (read(fd, record, 0x2280) == 0x2280) {
-                    if (func_8001B1AC(record) == 0) {
-                        CardBoardRecord *source = record;
-                        result = source->selected_record;
-                        for (i = 0; i < 256; i++) {
-                            values[i] = source->values[i];
+            file_descriptor = open(filename.text, 1);
+            if (file_descriptor >= 0) {
+                lseek(file_descriptor, 0x200, 0);
+                if (read(file_descriptor, card_board_record, 0x2280) == 0x2280) {
+                    if (ValidateBoardRecord(card_board_record) == 0) {
+                        CardBoardRecord *source_card_board_record = card_board_record;
+                        result = source_card_board_record->selected_record;
+                        for (element_index = 0; element_index < 256; element_index++) {
+                            values[element_index] = source_card_board_record->values[element_index];
                         }
-                        for (i = 0; i < 8192; i++) {
-                            data[i] = source->data[i];
+                        for (element_index = 0; element_index < 8192; element_index++) {
+                            board_pixels[element_index] = source_card_board_record->data[element_index];
                         }
                     } else {
                         result = -4;
@@ -4916,7 +5013,7 @@ int func_8001AFD0(int slot, unsigned short *values, unsigned char *data)
                 } else {
                     result = -6;
                 }
-                close(fd);
+                close(file_descriptor);
             } else {
                 result = -5;
             }
@@ -4929,75 +5026,75 @@ int func_8001AFD0(int slot, unsigned short *values, unsigned char *data)
     } else {
         result = -1;
     }
-    func_80017A00(events);
+    CloseCardEvents(events);
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x8001B1AC
-int func_8001B1AC(CardBoardRecord *record)
+int ValidateBoardRecord(CardBoardRecord *card_board_record)
 {
-    unsigned char *expected = card_board_read_signature;
-    CardBoardRecord *header = record;
+    unsigned char *expected = gCardBoardReadSignature;
+    CardBoardRecord *header = card_board_record;
 
     do {
-        if (*(unsigned char *)record != *expected) {
+        if (*(unsigned char *)card_board_record != *expected) {
             return -1;
         }
         expected++;
-        record = (CardBoardRecord *)((unsigned char *)record + 1);
-    } while ((int)expected < (int)(card_board_read_signature + 8));
-    return -(unsigned int)(func_800181D4((unsigned char *)header->values, 0x2200) !=
+        card_board_record = (CardBoardRecord *)((unsigned char *)card_board_record + 1);
+    } while ((int)expected < (int)(gCardBoardReadSignature + 8));
+    return -(unsigned int)(ComputeSaveChecksum((unsigned char *)header->values, 0x2200) !=
                             header->checksum) & -2;
 }
 
 // FUNCTION: SCUS_943.58:0x8001B228
-void func_8001B228(void)
+void InitializeControllers(void)
 {
-    int i = 0;
+    int byte_index = 0;
 
     do {
-        pad_send_buffers[0][i] = 0;
-        pad_send_buffers[1][i] = 0;
-        i++;
-    } while (i < 34);
-    card_game_options.values[0] = card_game_options.values[1] = 128;
-    card_game_options.values[2] = card_game_options.values[6] = 24;
-    card_game_options.values[3] = card_game_options.values[7] = 96;
-    card_game_options.values[8] = card_game_options.values[4] = card_game_options.values[5] = 128;
-    card_game_options.values[9] = 8;
-    card_game_options.values[10] = 100;
-    card_game_options.values[11] = 8;
-    card_game_options.values[12] = 200;
-    InitPAD(pad_receive_buffers[0], 34, pad_receive_buffers[1], 34);
-    SendPAD(pad_send_buffers[0], 34, pad_send_buffers[1], 34);
+        gPadSendBuffers[0][byte_index] = 0;
+        gPadSendBuffers[1][byte_index] = 0;
+        byte_index++;
+    } while (byte_index < 34);
+    (*(CardGameSettings *)&gPadCalibration).values[0] = (*(CardGameSettings *)&gPadCalibration).values[1] = 128;
+    (*(CardGameSettings *)&gPadCalibration).values[2] = (*(CardGameSettings *)&gPadCalibration).values[6] = 24;
+    (*(CardGameSettings *)&gPadCalibration).values[3] = (*(CardGameSettings *)&gPadCalibration).values[7] = 96;
+    (*(CardGameSettings *)&gPadCalibration).values[8] = (*(CardGameSettings *)&gPadCalibration).values[4] = (*(CardGameSettings *)&gPadCalibration).values[5] = 128;
+    (*(CardGameSettings *)&gPadCalibration).values[9] = 8;
+    (*(CardGameSettings *)&gPadCalibration).values[10] = 100;
+    (*(CardGameSettings *)&gPadCalibration).values[11] = 8;
+    (*(CardGameSettings *)&gPadCalibration).values[12] = 200;
+    InitPAD(gPadReceiveBuffers[0], 34, gPadReceiveBuffers[1], 34);
+    SendPAD(gPadSendBuffers[0], 34, gPadSendBuffers[1], 34);
     StartPAD();
 }
 
 // FUNCTION: SCUS_943.58:0x8001B320
-unsigned int func_8001B320(int port, unsigned char *state)
+unsigned int ReadController(int port, unsigned char *controller_state)
 {
     unsigned int buttons;
     unsigned int original;
 
-    if (pad_receive_buffers[port][0] == 0) {
-        if (state != 0)
-            state[4] = pad_receive_buffers[port][1];
-        if (pad_receive_buffers[port][1] == 0x41 ||
-            pad_receive_buffers[port][1] == 0x53 ||
-            pad_receive_buffers[port][1] == 0x73) {
-            buttons = ~(pad_receive_buffers[port][2] << 8 |
-                        pad_receive_buffers[port][3]) & 0xffff;
+    if (gPadReceiveBuffers[port][0] == 0) {
+        if (controller_state != 0)
+            controller_state[4] = gPadReceiveBuffers[port][1];
+        if (gPadReceiveBuffers[port][1] == 0x41 ||
+            gPadReceiveBuffers[port][1] == 0x53 ||
+            gPadReceiveBuffers[port][1] == 0x73) {
+            buttons = ~(gPadReceiveBuffers[port][2] << 8 |
+                        gPadReceiveBuffers[port][3]) & 0xffff;
         } else {
             buttons = 0;
         }
-        switch (pad_receive_buffers[port][1]) {
+        switch (gPadReceiveBuffers[port][1]) {
         case 0x53:
             original = buttons;
-            if (state != 0) {
-                state[0] = pad_receive_buffers[port][4];
-                state[1] = pad_receive_buffers[port][5];
-                state[2] = pad_receive_buffers[port][6];
-                state[3] = pad_receive_buffers[port][7];
+            if (controller_state != 0) {
+                controller_state[0] = gPadReceiveBuffers[port][4];
+                controller_state[1] = gPadReceiveBuffers[port][5];
+                controller_state[2] = gPadReceiveBuffers[port][6];
+                controller_state[3] = gPadReceiveBuffers[port][7];
             }
             buttons &= 0xff61;
             buttons |= (original & 4) << 5;
@@ -5008,75 +5105,75 @@ unsigned int func_8001B320(int port, unsigned char *state)
             buttons |= original;
             break;
         case 0x73:
-            if (state != 0) {
-                state[0] = pad_receive_buffers[port][4];
-                state[1] = pad_receive_buffers[port][5];
-                state[2] = pad_receive_buffers[port][6];
-                state[3] = pad_receive_buffers[port][7];
+            if (controller_state != 0) {
+                controller_state[0] = gPadReceiveBuffers[port][4];
+                controller_state[1] = gPadReceiveBuffers[port][5];
+                controller_state[2] = gPadReceiveBuffers[port][6];
+                controller_state[3] = gPadReceiveBuffers[port][7];
             }
             break;
         case 0x12:
-            if (state != 0) {
-                state[0] = pad_receive_buffers[port][4];
-                state[1] = pad_receive_buffers[port][5];
-                state[2] = ~pad_receive_buffers[port][2];
-                state[3] = ~pad_receive_buffers[port][3];
+            if (controller_state != 0) {
+                controller_state[0] = gPadReceiveBuffers[port][4];
+                controller_state[1] = gPadReceiveBuffers[port][5];
+                controller_state[2] = ~gPadReceiveBuffers[port][2];
+                controller_state[3] = ~gPadReceiveBuffers[port][3];
                 buttons &= ~3;
             }
             break;
         case 0x41:
         default:
-            if (state != 0) {
-                state[0] = 0;
-                state[1] = 0;
-                state[2] = 0;
-                state[3] = 0;
+            if (controller_state != 0) {
+                controller_state[0] = 0;
+                controller_state[1] = 0;
+                controller_state[2] = 0;
+                controller_state[3] = 0;
             }
             break;
         }
     } else {
         buttons = 0xffff0000;
-        if (state != 0) {
-            state[0] = 0;
-            state[1] = 0;
-            state[2] = 0;
-            state[3] = 0;
-            state[4] = 0;
+        if (controller_state != 0) {
+            controller_state[0] = 0;
+            controller_state[1] = 0;
+            controller_state[2] = 0;
+            controller_state[3] = 0;
+            controller_state[4] = 0;
         }
     }
     return buttons;
 }
 
 // FUNCTION: SCUS_943.58:0x8001B5B4
-int func_8001B5B4(int port, int countdown)
+int SetRumbleTimer(int port, int countdown)
 {
     int previous;
 
-    previous = (&D_80047D18)[port];
-    (&D_80047D18)[port] = countdown;
+    previous = (gRumbleTimers)[port];
+    (gRumbleTimers)[port] = countdown;
     return previous;
 }
 
 // FUNCTION: SCUS_943.58:0x8001B9A4
-void func_8001B9A4(void)
+void InitializeSerialLink(void)
 {
-    D_80050698 = -1;
-    D_8005069C = -1;
-    D_800506B0 = 500000;
-    D_800506B4 = 500000;
+    gSerialReadHandle = -1;
+    gSerialWriteHandle = -1;
+    gSerialReadTimeout = 500000;
+    gSerialWriteTimeout = 500000;
     AddCOMB();
     EnterCriticalSection();
-    D_80050698 = open(sio_filename, 1);
-    D_8005069C = open(sio_filename, 2);
+    gSerialReadHandle = open(gSioFilename, 1);
+    gSerialWriteHandle = open(gSioFilename, 2);
     ExitCriticalSection();
     _comb_control(1, 3, 0x1FA400);
     _comb_control(1, 4, 8);
-    _comb_control(4, 0, (unsigned int)func_8001C068);
-    func_8001BF08();
+    _comb_control(4, 0, (unsigned int)HandleSerialEvent);
+    ResetSerialConnection();
 }
 
 // FUNCTION: SCUS_943.58:0x8001BAFC
-unsigned char func_8001BAFC(unsigned char length, unsigned char *data, unsigned char status)
+unsigned char ExchangeSerialBlock(unsigned char length, unsigned char *transfer_buffer, unsigned char status)
 {
     unsigned char result = 0;
     unsigned char *send;
@@ -5084,46 +5181,46 @@ unsigned char func_8001BAFC(unsigned char length, unsigned char *data, unsigned 
     unsigned char *input;
     unsigned char *source;
     unsigned char *status_byte;
-    int i;
+    int byte_index;
 
-    if (D_8005AB5C >= 3)
+    if (gSerialLinkState >= 3)
         goto inactive;
-    if (D_8005AB5C <= 0)
+    if (gSerialLinkState <= 0)
         goto inactive;
     {
-        input = data;
-        send = D_800506A0;
+        input = transfer_buffer;
+        send = gSerialSendBuffer;
         do {
-            if ((int)send < (int)(D_800506A0 + length))
+            if ((int)send < (int)(gSerialSendBuffer + length))
                 *send = *input;
             else
                 *send = 0;
             send++;
             input++;
-        } while ((int)send < (int)(D_800506A0 + 8));
-        status_byte = &D_800506A7;
+        } while ((int)send < (int)(gSerialSendBuffer + 8));
+        status_byte = &gSerialSendStatus;
         *status_byte = status;
-        D_800506B0 = 500000;
-        D_800506B4 = 500000;
-        if (D_8005AB5C == 1) {
-            write(D_8005069C, status_byte - 7, 8);
-            if (D_8005AB5C != -1)
-                read(D_80050698, D_800506A8, 8);
+        gSerialReadTimeout = 500000;
+        gSerialWriteTimeout = 500000;
+        if (gSerialLinkState == 1) {
+            write(gSerialWriteHandle, status_byte - 7, 8);
+            if (gSerialLinkState != -1)
+                read(gSerialReadHandle, gSerialReceiveBuffer, 8);
         } else {
-            read(D_80050698, D_800506A8, 8);
-            if (D_8005AB5C != -1)
-                write(D_8005069C, status_byte - 7, 8);
+            read(gSerialReadHandle, gSerialReceiveBuffer, 8);
+            if (gSerialLinkState != -1)
+                write(gSerialWriteHandle, status_byte - 7, 8);
         }
-        for (i = 0; i < length; i++)
-            data[i] = D_800506A8[i];
-        result = D_800506AF;
+        for (byte_index = 0; byte_index < length; byte_index++)
+            transfer_buffer[byte_index] = gSerialReceiveBuffer[byte_index];
+        result = gSerialReceiveStatus;
         goto done;
     }
 inactive:
     {
         if (length != 0) {
-            source = data;
-            destination = (unsigned char *)(length + (int)data);
+            source = transfer_buffer;
+            destination = (unsigned char *)(length + (int)transfer_buffer);
             do {
                 *source++ = 0;
             } while ((int)source < (int)destination);
@@ -5134,56 +5231,56 @@ done:
 }
 
 // FUNCTION: SCUS_943.58:0x8001BCB4
-unsigned char func_8001BCB4(int countdown, unsigned char value)
+unsigned char ExchangeSerialByte(int countdown, unsigned char transfer_byte)
 {
-    int i;
+    int byte_index;
     unsigned char *cursor;
     unsigned char *status_byte;
 
     if (countdown < 0)
         countdown = 5000000;
-    i = 7;
-    cursor = &D_800506A7;
+    byte_index = 7;
+    cursor = &gSerialSendStatus;
     do {
-        *cursor = value;
-        i--;
+        *cursor = transfer_byte;
+        byte_index--;
         cursor--;
-    } while (i >= 0);
-    status_byte = &D_800506A7;
+    } while (byte_index >= 0);
+    status_byte = &gSerialSendStatus;
     *status_byte = 0xdd;
-    D_800506B0 = countdown;
-    D_800506B4 = countdown;
-    if (D_8005AB5C >= 3)
+    gSerialReadTimeout = countdown;
+    gSerialWriteTimeout = countdown;
+    if (gSerialLinkState >= 3)
         goto inactive;
-    if (D_8005AB5C <= 0)
+    if (gSerialLinkState <= 0)
         goto inactive;
-    if (D_8005AB5C == 1) {
-        write(D_8005069C, status_byte - 7, 8);
-        if (D_8005AB5C != -1)
-            read(D_80050698, D_800506A8, 8);
+    if (gSerialLinkState == 1) {
+        write(gSerialWriteHandle, status_byte - 7, 8);
+        if (gSerialLinkState != -1)
+            read(gSerialReadHandle, gSerialReceiveBuffer, 8);
     } else {
-        read(D_80050698, D_800506A8, 8);
-        if (D_8005AB5C != -1)
-            write(D_8005069C, status_byte - 7, 8);
+        read(gSerialReadHandle, gSerialReceiveBuffer, 8);
+        if (gSerialLinkState != -1)
+            write(gSerialWriteHandle, status_byte - 7, 8);
     }
-    value = D_800506A8[0];
+    transfer_byte = gSerialReceiveBuffer[0];
     goto done;
 inactive:
-    value = 0;
+    transfer_byte = 0;
 done:
-    return value;
+    return transfer_byte;
 }
 
 // FUNCTION: SCUS_943.58:0x8001BF08
-void func_8001BF08(void)
+void ResetSerialConnection(void)
 {
-    D_8005AB5C = 0;
+    gSerialLinkState = 0;
     _comb_control(2, 0, 0);
     _comb_control(1, 1, 3);
 }
 
 // FUNCTION: SCUS_943.58:0x8001BF48
-int func_8001BF48(int countdown)
+int WaitForSerialConnection(int countdown)
 {
     int result = -1;
     int remaining = countdown;
@@ -5195,7 +5292,7 @@ int func_8001BF48(int countdown)
             _comb_control(5, 0, 0);
             SetDispMask(1);
             VSync(0);
-            D_8005AB5C = 1;
+            gSerialLinkState = 1;
             result = 0;
             break;
         }
@@ -5205,7 +5302,7 @@ int func_8001BF48(int countdown)
 }
 
 // FUNCTION: SCUS_943.58:0x8001BFFC
-int func_8001BFFC(void)
+int SynchronizeSerialLink(void)
 {
     unsigned int status;
 
@@ -5216,31 +5313,31 @@ int func_8001BFFC(void)
     _comb_control(5, 0, 0);
     SetDispMask(1);
     VSync(0);
-    D_8005AB5C = 2;
+    gSerialLinkState = 2;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001C068
-int func_8001C068(int event)
+int HandleSerialEvent(int event)
 {
-    int keepGoing = 1;
+    int keep_going = 1;
 
     if (event == 1) {
-        if (--D_800506B0 == 0) {
-            D_8005AB5C = -1;
-            keepGoing = 0;
+        if (--gSerialReadTimeout == 0) {
+            gSerialLinkState = -1;
+            keep_going = 0;
         }
     } else if (event == 2) {
-        if (--D_800506B4 == 0) {
-            D_8005AB5C = -1;
-            keepGoing = 0;
+        if (--gSerialWriteTimeout == 0) {
+            gSerialLinkState = -1;
+            keep_going = 0;
         }
     }
-    return keepGoing;
+    return keep_going;
 }
 
 // FUNCTION: SCUS_943.58:0x8001C0D4
-void func_8001C0D4(unsigned int *words)
+void ClearLoadState(unsigned int *words)
 {
     int remaining = 15;
 
@@ -5253,50 +5350,50 @@ void func_8001C0D4(unsigned int *words)
 }
 
 // FUNCTION: SCUS_943.58:0x8001C0F4
-int func_8001C0F4(int *state, int enabled)
+int InitializeBootState(int *load_state, int enabled)
 {
     int remaining = 15;
-    int *cursor = state + 15;
+    int *cursor = load_state + 15;
 
     do {
         *cursor = 0;
         remaining--;
         cursor--;
     } while (remaining >= 0);
-    state[0] = 0;
-    state[1] = 0;
+    load_state[0] = 0;
+    load_state[1] = 0;
     if (enabled != 0) {
-        state[2] = -1;
+        load_state[2] = -1;
     } else {
-        state[2] = 0;
+        load_state[2] = 0;
     }
     return 3;
 }
 
 // FUNCTION: SCUS_943.58:0x8001C130
-int func_8001C130(FileLoadState *state, short mode)
+int QueueFileSet(FileLoadState *file_load_state, short load_mode)
 {
     int remaining = 15;
-    unsigned int *cursor = (unsigned int *)state + 15;
+    unsigned int *cursor = (unsigned int *)file_load_state + 15;
 
     do {
         *cursor = 0;
         remaining--;
         cursor--;
     } while (remaining >= 0);
-    state->active = 1;
-    func_80013B60(0x5B, 0, 0, 0x104);
-    func_80013B60(0x5C, 0, (int)&state->file_5c, 1);
-    func_80013B60(0x13, 0, (int)&state->file_13, 1);
-    func_80013B60(0x14, 0, (int)&state->file_14, 1);
-    state->mode = mode;
-    func_80013B60(0x17, 0, (int)&state->file_17, 1);
-    func_80013B60(0x18, 0, (int)&state->file_18, 1);
+    file_load_state->active = 1;
+    QueueDiscRead(0x5B, 0, 0, 0x104);
+    QueueDiscRead(0x5C, 0, (int)&file_load_state->file_5c, 1);
+    QueueDiscRead(0x13, 0, (int)&file_load_state->file_13, 1);
+    QueueDiscRead(0x14, 0, (int)&file_load_state->file_14, 1);
+    file_load_state->mode = load_mode;
+    QueueDiscRead(0x17, 0, (int)&file_load_state->file_17, 1);
+    QueueDiscRead(0x18, 0, (int)&file_load_state->file_18, 1);
     return 6;
 }
 
 // FUNCTION: SCUS_943.58:0x8001C208
-int func_8001C208(ModeAssetLoadState *state, short selection)
+int QueueModeAssets(ModeAssetLoadState *mode_asset_load_state, short selection)
 {
     ModeAssetFileIndices file_indices;
     int remaining;
@@ -5304,29 +5401,29 @@ int func_8001C208(ModeAssetLoadState *state, short selection)
     int file_index;
     int *mode;
 
-    file_indices = mode_asset_file_indices;
+    file_indices = gModeAssetFileIndices;
     remaining = 15;
-    cursor = (unsigned int *)state + 15;
+    cursor = (unsigned int *)mode_asset_load_state + 15;
     do {
         *cursor = 0;
         remaining--;
         cursor--;
     } while (remaining >= 0);
-    state->active = 2;
-    state->flags = 0x4000;
-    mode = &D_800570E0;
+    mode_asset_load_state->active = 2;
+    mode_asset_load_state->flags = 0x4000;
+    mode = &gGameState.mode;
     if (*mode == 0) {
-        D_800570DC = card_extra_selected_record;
+        gGameState.selection = gGameState.selected_record;
     }
-    func_80013B60(0x5D, 0, 0, 0x104);
+    QueueDiscRead(0x5D, 0, 0, 0x104);
     file_index = 0x5E;
-    if (D_800570EA != 0 && *mode != 0) {
+    if (gGameState.options[3] != 0 && *mode != 0) {
         file_index = 0x5F;
     }
-    func_80013B60(file_index, 0, (int)&state->base_asset, 1);
-    switch (D_800570E0) {
+    QueueDiscRead(file_index, 0, (int)&mode_asset_load_state->base_asset, 1);
+    switch (gGameState.mode) {
     case 0:
-        func_80013B60(file_indices.entries[D_800570DC], 0, (int)&state->mode_asset, 1);
+        QueueDiscRead(file_indices.entries[gGameState.selection], 0, (int)&mode_asset_load_state->mode_asset, 1);
         goto done;
     case 2:
     case 3:
@@ -5345,95 +5442,95 @@ int func_8001C208(ModeAssetLoadState *state, short selection)
     default:
         goto done;
     }
-    func_80013B60(file_index, 0, (int)&state->mode_asset, 1);
+    QueueDiscRead(file_index, 0, (int)&mode_asset_load_state->mode_asset, 1);
 done:
-    state->selection = selection;
+    mode_asset_load_state->selection = selection;
     return 6;
 }
 
 // FUNCTION: SCUS_943.58:0x8001C3C4
-int func_8001C3C4(AssetLoadState *state, short *selection)
+int QueueSelectedAssets(AssetLoadState *asset_load_state, short *selection)
 {
     AssetFileIndices tables[4];
     int remaining;
     unsigned int *cursor;
 
-    tables[0] = asset_file_indices_0;
-    tables[1] = asset_file_indices_1;
-    tables[2] = asset_file_indices_2;
-    tables[3] = asset_file_indices_3;
+    tables[0] = gAssetFileIndices0;
+    tables[1] = gAssetFileIndices1;
+    tables[2] = gAssetFileIndices2;
+    tables[3] = gAssetFileIndices3;
     remaining = 15;
-    cursor = (unsigned int *)state + 15;
+    cursor = (unsigned int *)asset_load_state + 15;
     do {
         *cursor = 0;
         remaining--;
         cursor--;
     } while (remaining >= 0);
-    state->active = 13;
-    func_80013B60(0x6E, 0, 0, 0x104);
-    func_80013B60(0x6F, 0, (int)&state->assets[0], 1);
-    func_80013B60(tables[0].entries[*(short *)&card_extra_setting_0], 0, (int)&state->assets[1], 1);
-    func_80013B60(tables[1].entries[selection[0]], 0, (int)&state->assets[2], 1);
-    func_80013B60(tables[2].entries[selection[1]], 0, (int)&state->assets[3], 1);
-    func_80013B60(tables[3].entries[selection[2]], 0, (int)&state->assets[4], 1);
-    func_80013B60(0x3E, 0, (int)&state->assets[5], 1);
-    func_80013B60(0x3F, 0, (int)&state->assets[6], 1);
+    asset_load_state->active = 13;
+    QueueDiscRead(0x6E, 0, 0, 0x104);
+    QueueDiscRead(0x6F, 0, (int)&asset_load_state->assets[0], 1);
+    QueueDiscRead(tables[0].entries[*(short *)&(*(volatile unsigned short *)&gGameState.players[0].rider)], 0, (int)&asset_load_state->assets[1], 1);
+    QueueDiscRead(tables[1].entries[selection[0]], 0, (int)&asset_load_state->assets[2], 1);
+    QueueDiscRead(tables[2].entries[selection[1]], 0, (int)&asset_load_state->assets[3], 1);
+    QueueDiscRead(tables[3].entries[selection[2]], 0, (int)&asset_load_state->assets[4], 1);
+    QueueDiscRead(0x3E, 0, (int)&asset_load_state->assets[5], 1);
+    QueueDiscRead(0x3F, 0, (int)&asset_load_state->assets[6], 1);
     return 6;
 }
 
 // FUNCTION: SCUS_943.58:0x8001C628
-int func_8001C628(File56LoadState *state)
+int QueueFile56(File56LoadState *file56_load_state)
 {
     int remaining = 15;
-    unsigned int *cursor = (unsigned int *)state + 15;
+    unsigned int *cursor = (unsigned int *)file56_load_state + 15;
 
     do {
         *cursor = 0;
         remaining--;
         cursor--;
     } while (remaining >= 0);
-    state->active = 3;
-    state->unknown_04 = 0;
-    func_80013B60(0x56, 0, (int)&state->file_56, 1);
+    file56_load_state->active = 3;
+    file56_load_state->unknown_04 = 0;
+    QueueDiscRead(0x56, 0, (int)&file56_load_state->file_56, 1);
     return 3;
 }
 
 // FUNCTION: SCUS_943.58:0x8001C67C
-void func_8001C67C(unsigned int *state, int mode)
+void InitializeCourseSelection(unsigned int *load_state, int load_mode)
 {
     int remaining;
     unsigned int *cursor;
 
-    if (D_800570E0 == 6) {
-        card_extra_setting_0 = 0;
-        card_extra_setting_1 = 0;
-        card_extra_setting_2 = 0;
-        card_extra_setting_3 = 0;
-        card_extra_setting_4 = 0;
+    if (gGameState.mode == 6) {
+        (*(volatile unsigned short *)&gGameState.players[0].rider) = 0;
+        (*(volatile unsigned short *)&gGameState.players[0].board) = 0;
+        (*(volatile unsigned short *)&gGameState.players[0].variant) = 0;
+        (*(volatile unsigned short *)&gGameState.players[0].board_option) = 0;
+        (*(volatile unsigned short *)&gGameState.players[0].extra) = 0;
     }
     remaining = 15;
-    cursor = state + 15;
+    cursor = load_state + 15;
     do {
         *cursor = 0;
         remaining--;
         cursor--;
     } while (remaining >= 0);
-    func_8001C6EC(state, mode);
+    PrepareCourseLoad(load_state, load_mode);
 }
 
 // FUNCTION: SCUS_943.58:0x8001C6EC
-int func_8001C6EC(unsigned int *state, int mode)
+int PrepareCourseLoad(unsigned int *load_state, int load_mode)
 {
     short indices[16];
-    short *selection = (short *)&card_extra_setting_0;
+    short *selection = (short *)&(*(volatile unsigned short *)&gGameState.players[0].rider);
     int *selected = (int *)(selection + 40);
     int result;
     int alternate;
-    int flag;
+    int status_flag;
     CourseProgressRecord *progress;
     int count;
     unsigned short initial;
-    int i;
+    int player_index;
     int sum;
     short *record;
     short *cursor;
@@ -5441,156 +5538,156 @@ int func_8001C6EC(unsigned int *state, int mode)
     short *limits;
     short *thresholds;
 
-    *(ModeAssetFileIndices *)indices = course_selection_indices;
+    *(ModeAssetFileIndices *)indices = gCourseSelectionIndices;
     result = 6;
-    flag = *(short *)&card_extra_setting_5;
+    status_flag = *(short *)&(*(volatile short *)&gGameState.options[4]);
     initial = *selected;
-    *(int *)&((CourseLoadState *)state)->unknown_00[1] = 4;
-    alternate = (unsigned int)flag > 0;
-    switch (D_800570E0) {
+    *(int *)&((CourseLoadState *)load_state)->unknown_00[1] = 4;
+    alternate = (unsigned int)status_flag > 0;
+    switch (gGameState.mode) {
     case 0:
         selected[1] = 0;
 
         sum = 0;
         do {
-            progress = (CourseProgressRecord *)&card_extra_record_value + sum;
-            i = 0;
+            progress = (CourseProgressRecord *)&gGameState.courses[0].value + sum;
+            player_index = 0;
 
             progress->selection = selection[1];
 
             do {
-                progress->player_index[i] = -1;
-                ((CoursePlayerProgress *)progress)[i].flag_06 = 0;
-                ((CoursePlayerProgress *)progress)[i].flag_28 = 0;
+                progress->player_index[player_index] = -1;
+                ((CoursePlayerProgress *)progress)[player_index].flag_06 = 0;
+                ((CoursePlayerProgress *)progress)[player_index].flag_28 = 0;
 
-                i++;
+                player_index++;
                 progress->unknown_8e = 0;
                 progress->unknown_90 = 0;
-            } while (i < 2);
+            } while (player_index < 2);
             if (*selected == 0) {
                 selected[2] = 7;
-                for (i = 9; i >= 0; i--)
-                    progress->history[i] = -1;
+                for (player_index = 9; player_index >= 0; player_index--)
+                    progress->history[player_index] = -1;
             }
             sum++;
 
         } while (sum < 8);
-        i = indices[*selected] + 10;
+        player_index = indices[*selected] + 10;
         switch (*selected) {
         case 1: selection[10] = 16; break;
         case 6: selection[10] = 17; break;
-        default: selection[10] = i; break;
+        default: selection[10] = player_index; break;
         }
-        func_8001CC14((CourseLoadState *)state, selection, *selected, mode);
+        LoadCourseAssets((CourseLoadState *)load_state, selection, *selected, load_mode);
         result = 7;
-        selection[10] = i;
-        ((CourseLoadState *)state)->unknown_00[0] = 5;
-        ((CourseLoadState *)state)->unknown_00[1] = 0x6ba70;
+        selection[10] = player_index;
+        ((CourseLoadState *)load_state)->unknown_00[0] = 5;
+        ((CourseLoadState *)load_state)->unknown_00[1] = 0x6ba70;
         break;
     case 1:
         selection[10] = initial;
-        func_8001CC14((CourseLoadState *)state, selection, *selected, mode);
+        LoadCourseAssets((CourseLoadState *)load_state, selection, *selected, load_mode);
         result = 7;
-        ((CourseLoadState *)state)->unknown_00[0] = 6;
-        ((CourseLoadState *)state)->unknown_00[1] = 0x5ca70;
+        ((CourseLoadState *)load_state)->unknown_00[0] = 6;
+        ((CourseLoadState *)load_state)->unknown_00[1] = 0x5ca70;
         break;
     case 5:
-        func_8001D5C8((CourseLoadState *)state, selection, selection[10]);
-        ((CourseLoadState *)state)->unknown_00[0] = 9;
-        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
+        QueueCourseVariantAssets((CourseLoadState *)load_state, selection, selection[10]);
+        ((CourseLoadState *)load_state)->unknown_00[0] = 9;
+        ((CourseLoadState *)load_state)->unknown_00[1] = 0x4000;
         break;
     case 6:
-        func_8001D5C8((CourseLoadState *)state, selection, selection[10]);
-        ((CourseLoadState *)state)->unknown_00[0] = 10;
-        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
+        QueueCourseVariantAssets((CourseLoadState *)load_state, selection, selection[10]);
+        ((CourseLoadState *)load_state)->unknown_00[0] = 10;
+        ((CourseLoadState *)load_state)->unknown_00[1] = 0x4000;
         break;
     case 7:
-        func_8001D5C8((CourseLoadState *)state, selection, selection[10]);
-        ((CourseLoadState *)state)->unknown_00[0] = 11;
-        ((CourseLoadState *)state)->unknown_00[1] = 0xbe00;
+        QueueCourseVariantAssets((CourseLoadState *)load_state, selection, selection[10]);
+        ((CourseLoadState *)load_state)->unknown_00[0] = 11;
+        ((CourseLoadState *)load_state)->unknown_00[1] = 0xbe00;
         break;
     case 8:
-        func_8001D5C8((CourseLoadState *)state, selection, selection[10]);
-        ((CourseLoadState *)state)->unknown_00[0] = 12;
-        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
+        QueueCourseVariantAssets((CourseLoadState *)load_state, selection, selection[10]);
+        ((CourseLoadState *)load_state)->unknown_00[0] = 12;
+        ((CourseLoadState *)load_state)->unknown_00[1] = 0x4000;
         break;
     case 4:
-        ((unsigned int *)state)[11] = 0;
-        func_8001D0EC((CourseLoadState *)state, selection);
-        if ((unsigned int)(D_8005AB5C - 1) < 2) {
-            ((CourseLoadState *)state)->unknown_00[0] = 8;
+        ((unsigned int *)load_state)[11] = 0;
+        QueueCourseAssets((CourseLoadState *)load_state, selection);
+        if ((unsigned int)(gSerialLinkState - 1) < 2) {
+            ((CourseLoadState *)load_state)->unknown_00[0] = 8;
         } else {
             *(int *)(selection + 12) = 2;
-            ((CourseLoadState *)state)->unknown_00[0] = 7;
+            ((CourseLoadState *)load_state)->unknown_00[0] = 7;
         }
-        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
+        ((CourseLoadState *)load_state)->unknown_00[1] = 0x4000;
         break;
     case 3:
-        ((unsigned int *)state)[11] = 0;
-        func_8001D0EC((CourseLoadState *)state, selection);
-        ((CourseLoadState *)state)->unknown_00[0] = 4;
-        ((CourseLoadState *)state)->unknown_00[1] = 0xbe00;
+        ((unsigned int *)load_state)[11] = 0;
+        QueueCourseAssets((CourseLoadState *)load_state, selection);
+        ((CourseLoadState *)load_state)->unknown_00[0] = 4;
+        ((CourseLoadState *)load_state)->unknown_00[1] = 0xbe00;
         break;
     default:
-        ((CourseLoadState *)state)->unknown_00[1] = 0x4000;
-        ((CourseLoadState *)state)->unknown_00[0] = 7;
-        ((unsigned int *)state)[11] = mode;
-        i = func_8001D8B4((SelectionRecord *)(0x801f1e00 - ((CourseLoadState *)state)->unknown_00[1]));
-        switch (mode) {
+        ((CourseLoadState *)load_state)->unknown_00[1] = 0x4000;
+        ((CourseLoadState *)load_state)->unknown_00[0] = 7;
+        ((unsigned int *)load_state)[11] = load_mode;
+        player_index = ResolveSelectionRecord((SelectionRecord *)(0x801f1e00 - ((CourseLoadState *)load_state)->unknown_00[1]));
+        switch (load_mode) {
         case 1:
             *(SelectionSettings *)selection = *(SelectionSettings *)(selection + 5);
-            selection[10] = i;
+            selection[10] = player_index;
             break;
         case 2:
-            ((unsigned int *)state)[11] = ~func_8001D968();
+            ((unsigned int *)load_state)[11] = ~CycleSelectionRecord();
             *(SelectionSettings *)(selection + 5) = *(SelectionSettings *)selection;
             break;
         }
-        func_8001D0EC((CourseLoadState *)state, selection);
+        QueueCourseAssets((CourseLoadState *)load_state, selection);
         break;
     }
-    if (((CourseLoadState *)state)->unknown_00[0] != 8)
-        func_8001BF08();
+    if (((CourseLoadState *)load_state)->unknown_00[0] != 8)
+        ResetSerialConnection();
     sum = 0;
     if ((unsigned int)*(int *)(selection + 12) < 2) {
         record = (short *)((char *)selected + (selection[0] * 0xa8 + 12));
-        i = 0;
+        player_index = 0;
         if (*selected > 0) {
-            thresholds = &course_score_thresholds;
+            thresholds = &(*(short *)&gCourseScoreThresholds);
             count = *selected;
             do {
-                if (record[0x4a + i] >= 0)
-                    sum += thresholds[record[0x4a + i]];
-                i++;
-            } while (i < count);
+                if (record[0x4a + player_index] >= 0)
+                    sum += thresholds[record[0x4a + player_index]];
+                player_index++;
+            } while (player_index < count);
         }
-        limit_base = &course_score_limits;
+        limit_base = gCourseScoreLimits;
         limits = (short *)((char *)limit_base + alternate * 20);
-        i = limits[*selected];
-        D_80058090.index = *selected;
-        D_80058090.value_0c = sum;
-        D_80058090.value_08 = i;
-        D_80058090.value_10 = selected[2];
-        i -= sum;
-        cursor = &D_80010CD6;
+        player_index = limits[*selected];
+        gLoadingDisplayData.index = *selected;
+        gLoadingDisplayData.value_0c = sum;
+        gLoadingDisplayData.value_08 = player_index;
+        gLoadingDisplayData.value_10 = selected[2];
+        player_index -= sum;
+        cursor = &gCourseScoreThresholds[1];
         for (sum = 0; sum < 7; sum++, cursor++) {
-            if (*cursor < i) {
-                i = sum;
+            if (*cursor < player_index) {
+                player_index = sum;
                 break;
             }
         }
         if (sum >= 7)
-            i = -1;
-        D_80058090.value_14 = i;
+            player_index = -1;
+        gLoadingDisplayData.value_14 = player_index;
         if (*(int *)(selection + 12) == 0)
-            D_80058090.variant = 0;
+            gLoadingDisplayData.variant = 0;
         else
-            D_80058090.variant = 1;
+            gLoadingDisplayData.variant = 1;
     }
     return result;
 }
 // FUNCTION: SCUS_943.58:0x8001CC14
-void func_8001CC14(CourseLoadState *state, short *selection, int course, int mode)
+void LoadCourseAssets(CourseLoadState *course_load_state, short *selection, int course, int load_mode)
 {
     CourseAssetPaths board_paths;
     CourseAssetPaths paths;
@@ -5603,7 +5700,7 @@ void func_8001CC14(CourseLoadState *state, short *selection, int course, int mod
     int data_file;
     int data_index;
     int board_file;
-    int index;
+    int course_file_variant_index;
     int variant;
     int base_file;
     int width;
@@ -5611,34 +5708,34 @@ void func_8001CC14(CourseLoadState *state, short *selection, int course, int mod
     int buffer_size;
     int selected_file;
     RECT board_rect;
-    RECT rect;
+    RECT rectangle;
     RECT *save_rect;
     u_long *saved;
     CourseImageData *images;
 
     data_index = selection[10];
     variant = selection[2] * 3 + selection[3];
-    index = selection[0];
-    board_paths = course_board_paths;
-    paths = course_paths;
-    loading_paths = course_loading_paths;
-    file_indices = course_file_indices;
-    alt_file_indices = course_alt_file_indices;
+    course_file_variant_index = selection[0];
+    board_paths = gCourseBoardPaths;
+    paths = gCoursePaths;
+    loading_paths = gCourseLoadingPaths;
+    file_indices = gCourseFileIndices;
+    alt_file_indices = gCourseAltFileIndices;
     alternate_file = course + 0x12D;
     other_alternate_file = course + 0x137;
-    board_rect = course_board_rect;
-    rect = course_rect;
+    board_rect = gCourseBoardRect;
+    rectangle = gCourseRect;
     data_file = data_index + 0xEF;
     base_file = variant + 0xB4;
-    variant_file = index * 9 + base_file;
-    board_file = course_file_variants[index] * 4 + 0xE8;
-    height = rect.h;
-    width = rect.w;
+    variant_file = course_file_variant_index * 9 + base_file;
+    board_file = gCourseFileVariants[course_file_variant_index] * 4 + 0xE8;
+    height = rectangle.h;
+    width = rectangle.w;
     height *= 2;
     buffer_size = width * height;
-    saved = func_8001F1A0(buffer_size * 2);
-    if (mode >= 0) {
-        if (mode < 2) goto board;
+    saved = AllocateFromHeapStart(buffer_size * 2);
+    if (load_mode >= 0) {
+        if (load_mode < 2) goto board;
     }
     goto alternate;
 board:
@@ -5646,64 +5743,64 @@ board:
         save_rect = &board_rect;
         StoreImage(save_rect, saved);
         DrawSync(0);
-        func_8001EB28(board_paths.entries[course]);
-        func_8001EB28(course_board_effect_path);
-        func_8001EB28(course_effect_path);
+        LoadPackedTexture(board_paths.entries[course]);
+        LoadPackedTexture(gCourseBoardEffectPath);
+        LoadPackedTexture(gCourseEffectPath);
         LoadImage(save_rect, saved);
         DrawSync(0);
     }
     goto restored;
 alternate:
     {
-        save_rect = &rect;
+        save_rect = &rectangle;
         StoreImage(save_rect, saved);
         DrawSync(0);
-        func_8001EB28(paths.entries[course]);
+        LoadPackedTexture(paths.entries[course]);
         LoadImage(save_rect, saved);
         DrawSync(0);
-        func_80013B60(0x90, 0, 0, 0x104);
+        QueueDiscRead(0x90, 0, 0, 0x104);
     }
 restored:
-    func_8001F378(saved);
-    state->workspace = (char *)0x80195394;
-    func_80013B60(data_file, 0, (int)&state->course_data, 1);
-    switch (mode) {
+    FreeHeapBlock(saved);
+    course_load_state->workspace = (char *)0x80195394;
+    QueueDiscRead(data_file, 0, (int)&course_load_state->course_data, 1);
+    switch (load_mode) {
     case 0:
-        func_80013B60(board_file, state->workspace, 0, 1);
+        QueueDiscRead(board_file, course_load_state->workspace, 0, 1);
     case 1:
-        func_80013B60(file_indices.entries[index], 0, (int)&state->geometry, 1);
-        state->images = (CourseImageData *)(state->workspace - 0xF000);
-        func_8001E8E0(loading_paths.entries[course], state->images);
-        if (mode == 1) {
+        QueueDiscRead(file_indices.entries[course_file_variant_index], 0, (int)&course_load_state->geometry, 1);
+        course_load_state->images = (CourseImageData *)(course_load_state->workspace - 0xF000);
+        ReadDiscFile(loading_paths.entries[course], course_load_state->images);
+        if (load_mode == 1) {
             DrawSync(0);
-            images = state->images;
-            func_8001EC78((unsigned int *)images + images->image_offset_1);
-            func_8001EC78((unsigned int *)images + images->image_offset_2);
+            images = course_load_state->images;
+            UploadTim((unsigned int *)images + images->image_offset_1);
+            UploadTim((unsigned int *)images + images->image_offset_2);
             DrawSync(0);
         }
         break;
     case 2:
-        func_80013B60(alt_file_indices.entries[index], 0, (int)&state->geometry, 1);
+        QueueDiscRead(alt_file_indices.entries[course_file_variant_index], 0, (int)&course_load_state->geometry, 1);
         selected_file = alternate_file;
-        if (*(short *)&card_extra_setting_5 != 0) {
+        if (*(short *)&(*(volatile short *)&gGameState.options[4]) != 0) {
             selected_file = other_alternate_file;
         }
-        func_80013B60(selected_file, 0, (int)&state->alternate_data, 1);
+        QueueDiscRead(selected_file, 0, (int)&course_load_state->alternate_data, 1);
         break;
     }
-    func_80013B60(variant_file, 0, (int)&state->variant_data, 1);
-    func_80013B60(0xE4, 0, (int)&state->common_data, 1);
-    if (mode == 2) {
-        func_80013B60(0x91, 0, (int)&state->extra_data, 1);
+    QueueDiscRead(variant_file, 0, (int)&course_load_state->variant_data, 1);
+    QueueDiscRead(0xE4, 0, (int)&course_load_state->common_data, 1);
+    if (load_mode == 2) {
+        QueueDiscRead(0x91, 0, (int)&course_load_state->extra_data, 1);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001D0EC
 
-void func_8001D0EC(CourseLoadState *state, short *selection)
+void QueueCourseAssets(CourseLoadState *course_load_state, short *selection)
 
 {
-  int player;
+  int player_index;
   int second_player;
   unsigned int side;
   int file;
@@ -5732,8 +5829,8 @@ void func_8001D0EC(CourseLoadState *state, short *selection)
   second = (int)selection[5];
   second_category = selection[7];
   second_detail = selection[8];
-  files = player_file_indices;
-  alt_files = player_alt_file_indices;
+  files = gPlayerFileIndices;
+  alt_files = gPlayerAltFileIndices;
   /* Preserve the matching compiler's allocation of the two variant calculations. */
   do {
     do {
@@ -5771,60 +5868,60 @@ void func_8001D0EC(CourseLoadState *state, short *selection)
   global_file = course + 0x101;
   /* The random choice is retained even when mode 3 overrides its file. */
   side = (unsigned int)rand();
-  table_contribution = course_file_variants[first] * 4;
-  player = (int)side;
-  if (player < 0) {
-    player += 3;
+  table_contribution = gCourseFileVariants[first] * 4;
+  player_index = (int)side;
+  if (player_index < 0) {
+    player_index += 3;
   }
-  remainder = (int)side - (player >> 2) * 4;
+  remainder = (int)side - (player_index >> 2) * 4;
   remainder += 0xe5;
   random_file = table_contribution + remainder;
   if (*(int *)(selection + 12) == 3 && (course == 0 || course == 9))
     file_index = course == 0 ? 0x125 : 0x126;
   else
     file_index = global_file;
-  func_80013B60(file_index,(char *)0x0,0,0x104);
-  func_80013B60(0x129,(char *)0x0,0,0x104);
+  QueueDiscRead(file_index,(char *)0x0,0,0x104);
+  QueueDiscRead(0x129,(char *)0x0,0,0x104);
   if (*(int *)(selection + 0xc) == 3) {
-    func_80013B60(alternate_file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->course_data,1);
+    QueueDiscRead(alternate_file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->course_data,1);
     if (first < 5) {
       file = alt_files.entries[first];
     }
     else {
       file = files.entries[first];
     }
-    func_80013B60(file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->player_data[0],1);
+    QueueDiscRead(file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[0],1);
     if (second < 5) {
       file = alt_files.entries[second] + 5;
     }
     else {
       file = files.entries[second] + 7;
     }
-    func_80013B60(file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->player_data[1],1);
+    QueueDiscRead(file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[1],1);
     file = 0xee;
   }
   else {
-    func_80013B60(course_file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->course_data,1);
-    func_80013B60(files.entries[first],(char *)0x0,(int)&((PlayerAssetLoadState *)state)->player_data[0],1);
-    func_80013B60(files.entries[second] + 7,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->player_data[1],1);
+    QueueDiscRead(course_file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->course_data,1);
+    QueueDiscRead(files.entries[first],(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[0],1);
+    QueueDiscRead(files.entries[second] + 7,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[1],1);
     file = random_file;
   }
-  func_80013B60(file,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->variant_data,1);
-  func_80013B60(0xed,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->extra_data,1);
-  file = D_8005AB5C;
+  QueueDiscRead(file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->variant_data,1);
+  QueueDiscRead(0xed,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->extra_data,1);
+  file = gSerialLinkState;
   side = 0;
   if (1 < (unsigned int)file) {
     side = (unsigned int)(file != 3);
   }
   switch (first) {
-  case 4: func_80013B60(side + 0xd8, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[0], 1); break;
-  case 5: func_80013B60(side + 0xda, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[0], 1); break;
-  case 6: func_80013B60(side + 0xdc, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[0], 1); break;
+  case 4: QueueDiscRead(side + 0xd8, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[0], 1); break;
+  case 5: QueueDiscRead(side + 0xda, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[0], 1); break;
+  case 6: QueueDiscRead(side + 0xdc, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[0], 1); break;
   default:
     file = first_variant_file;
-    if (((PlayerAssetLoadState *)state)->mode < 2 && D_800570EA != 0) {
-      player = side == 0 ? first : second;
-      switch (player) {
+    if (((PlayerAssetLoadState *)course_load_state)->mode < 2 && gGameState.options[3] != 0) {
+      player_index = side == 0 ? first : second;
+      switch (player_index) {
       case 2: {
         short *variant_selection = selection;
         variant_selection += side * 5;
@@ -5832,67 +5929,67 @@ void func_8001D0EC(CourseLoadState *state, short *selection)
         break;
       }
       case 3: {
-        short *variant_selection = selection;
-        variant_selection += side * 5;
-        file = variant_selection[2] + 0xe1;
+        short *variant_selection_2 = selection;
+        variant_selection_2 += side * 5;
+        file = variant_selection_2[2] + 0xe1;
         break;
       }
       }
     }
-    func_80013B60(file, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[0], 1);
+    QueueDiscRead(file, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[0], 1);
     break;
   }
-  side = D_8005AB5C != 2;
+  side = gSerialLinkState != 2;
   switch (second) {
-  case 4: func_80013B60(side + 0xd8, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[1], 1); break;
-  case 5: func_80013B60(side + 0xda, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[1], 1); break;
-  case 6: func_80013B60(side + 0xdc, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[1], 1); break;
+  case 4: QueueDiscRead(side + 0xd8, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[1], 1); break;
+  case 5: QueueDiscRead(side + 0xda, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[1], 1); break;
+  case 6: QueueDiscRead(side + 0xdc, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[1], 1); break;
   default:
     file = second_variant_file;
-    if (((PlayerAssetLoadState *)state)->mode < 2 && D_800570EA != 0) {
+    if (((PlayerAssetLoadState *)course_load_state)->mode < 2 && gGameState.options[3] != 0) {
       second_player = side == 0 ? first : second;
       switch (second_player) {
       case 2: {
-        short *variant_selection = selection;
-        variant_selection += side * 5;
-        file = variant_selection[2] + 0xde;
+        short *variant_selection_3 = selection;
+        variant_selection_3 += side * 5;
+        file = variant_selection_3[2] + 0xde;
         break;
       }
       case 3: {
-        short *variant_selection = selection;
-        variant_selection += side * 5;
-        file = variant_selection[2] + 0xe1;
+        short *variant_selection_4 = selection;
+        variant_selection_4 += side * 5;
+        file = variant_selection_4[2] + 0xe1;
         break;
       }
       }
     }
-    func_80013B60(file, 0, (int)&((PlayerAssetLoadState *)state)->player_variants[1], 1);
+    QueueDiscRead(file, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[1], 1);
     break;
   }
-  func_80013B60(0xe4,(char *)0x0,(int)&((PlayerAssetLoadState *)state)->common_data,1);
+  QueueDiscRead(0xe4,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->common_data,1);
   return;
 }
 
 // FUNCTION: SCUS_943.58:0x8001D8B4
-unsigned int func_8001D8B4(SelectionRecord *record)
+unsigned int ResolveSelectionRecord(SelectionRecord *selection_record)
 {
-    short *settings = D_800570D2;
-    short category = record->category;
-    short index = record->index;
+    short *settings = (&gGameState.players[1].rider);
+    short category = selection_record->category;
+    short record_index = selection_record->index;
     unsigned int result = -1;
     short quotient;
     short derived;
 
-    if (record->active != 0) {
-        record->acknowledged = 1;
-        result = record->result;
+    if (selection_record->active != 0) {
+        selection_record->acknowledged = 1;
+        result = selection_record->result;
         settings[0] = category;
-        D_800570D4.low = index;
-        D_800570D6 = 0;
-        D_800570D8.low = 0;
+        gGameState.players[1].board = record_index;
+        gGameState.players[1].variant = 0;
+        (*(struct SelectionHalfwords *)&gGameState.players[1].board_option).low = 0;
         if (category < 5) {
-            quotient = index / 4;
-            if ((short)(index % 4) == 3) {
+            quotient = record_index / 4;
+            if ((short)(record_index % 4) == 3) {
                 derived = quotient + 0x12;
             } else {
                 derived = quotient * 6;
@@ -5906,27 +6003,27 @@ unsigned int func_8001D8B4(SelectionRecord *record)
 }
 
 // FUNCTION: SCUS_943.58:0x8001D968
-int func_8001D968(void)
+int CycleSelectionRecord(void)
 {
-    short *settings = (short *)&card_extra_setting_0;
+    short *settings = (short *)&(*(volatile unsigned short *)&gGameState.players[0].rider);
     int loaded[2];
     short category;
-    short index;
+    short record_index;
     short quotient;
     short derived;
     short previous;
 
-    if (func_8001E968(demo_paths[demo_index], (SelectionRecord **)loaded, 0) > 0) {
-        D_800570DC = *(unsigned char *)(loaded[0] + 9);
+    if (AllocateAndReadDiscFile(gDemoPaths[gDemoIndex], (SelectionRecord **)loaded, 0) > 0) {
+        gGameState.selection = *(unsigned char *)(loaded[0] + 9);
         category = *(short *)(loaded[0] + 10);
         settings[0] = category;
-        index = *(short *)(loaded[0] + 12);
-        card_extra_setting_2 = 0;
-        card_extra_setting_3 = 0;
-        card_extra_setting_1 = index;
+        record_index = *(short *)(loaded[0] + 12);
+        (*(volatile unsigned short *)&gGameState.players[0].variant) = 0;
+        (*(volatile unsigned short *)&gGameState.players[0].board_option) = 0;
+        (*(volatile unsigned short *)&gGameState.players[0].board) = record_index;
         if (category < 5) {
-            quotient = index / 4;
-            if ((short)(index % 4) == 3) {
+            quotient = record_index / 4;
+            if ((short)(record_index % 4) == 3) {
                 derived = quotient + 0x12;
             } else {
                 derived = quotient * 6;
@@ -5936,44 +6033,44 @@ int func_8001D968(void)
         }
         settings[4] = derived;
     }
-    previous = demo_index;
-    demo_index = (demo_index + 1) % 3;
+    previous = gDemoIndex;
+    gDemoIndex = (gDemoIndex + 1) % 3;
     return previous;
 }
 
 // FUNCTION: SCUS_943.58:0x8001DA98
-int func_8001DA98(unsigned int *records, unsigned int value)
+int FindAscendingRank(unsigned int *records, unsigned int candidate_value)
 {
-    int result = -1;
-    int index;
+    int insertion_rank = -1;
+    int rank_index;
 
-    for (index = 0; index < 3; index++, records += 3) {
-        if (value < *records) {
-            result = index;
+    for (rank_index = 0; rank_index < 3; rank_index++, records += 3) {
+        if (candidate_value < *records) {
+            insertion_rank = rank_index;
             break;
         }
     }
-    return result;
+    return insertion_rank;
 }
 
 // FUNCTION: SCUS_943.58:0x8001DAD4
-int func_8001DAD4(unsigned int *records, unsigned int value)
+int FindDescendingRank(unsigned int *records, unsigned int candidate_value)
 {
-    int result = -1;
-    int index;
+    int insertion_rank = -1;
+    int rank_index;
 
-    for (index = 0; index < 3; index++, records += 3) {
-        if (*records < value) {
-            result = index;
+    for (rank_index = 0; rank_index < 3; rank_index++, records += 3) {
+        if (*records < candidate_value) {
+            insertion_rank = rank_index;
             break;
         }
     }
-    return result;
+    return insertion_rank;
 }
 
 // FUNCTION: SCUS_943.58:0x8001DB10
-void func_8001DB10(unsigned long *ordering_table, unsigned char *packet,
-                   TriangleImage *image, int x, int y, int group_index,
+void DrawTriangleImage(unsigned long *ordering_table, unsigned char *packet,
+                   TriangleImage *image, int screen_x, int screen_y, int group_index,
                    int scale, CVECTOR *color)
 {
     CVECTOR default_color;
@@ -5983,48 +6080,48 @@ void func_8001DB10(unsigned long *ordering_table, unsigned char *packet,
     TriangleImageFace *faces;
     DVECTOR *vertices;
     POLY_F3 *primitive;
-    int index;
-    int first;
+    int triangle_index;
+    int first_triangle;
 
-    default_color = D_80011258;
+    default_color = gTriangleDefaultColor;
     if (color == 0)
         color = &default_color;
     group = (TriangleImageGroup *)((char *)image + 12);
     group += group_index;
     face_base = (char *)image + image->faces_offset;
     vertices = (DVECTOR *)((char *)image + image->vertices_offset);
-    first = group->first_triangle;
-    index = 0;
-    if (index < group->triangle_count) {
-        faces = (TriangleImageFace *)(first * 6 + (int)face_base);
+    first_triangle = group->first_triangle;
+    triangle_index = 0;
+    if (triangle_index < group->triangle_count) {
+        faces = (TriangleImageFace *)(first_triangle * 6 + (int)face_base);
         do {
-            face = &faces[index];
+            face = &faces[triangle_index];
             primitive = (POLY_F3 *)packet;
             packet += sizeof(POLY_F3);
             ((PrimitiveTag *)primitive)->length = 4;
             primitive->code = 0x20;
-            primitive->x0 = x + ((vertices[face->vertex0].vx * scale) >> 12);
-            primitive->y0 = y + ((vertices[face->vertex0].vy * scale) >> 12);
-            primitive->x1 = x + ((vertices[face->vertex1].vx * scale) >> 12);
-            primitive->y1 = y + ((vertices[face->vertex1].vy * scale) >> 12);
-            primitive->x2 = x + ((vertices[face->vertex2].vx * scale) >> 12);
-            primitive->y2 = y + ((vertices[face->vertex2].vy * scale) >> 12);
+            primitive->x0 = screen_x + ((vertices[face->vertex0].vx * scale) >> 12);
+            primitive->y0 = screen_y + ((vertices[face->vertex0].vy * scale) >> 12);
+            primitive->x1 = screen_x + ((vertices[face->vertex1].vx * scale) >> 12);
+            primitive->y1 = screen_y + ((vertices[face->vertex1].vy * scale) >> 12);
+            primitive->x2 = screen_x + ((vertices[face->vertex2].vx * scale) >> 12);
+            primitive->y2 = screen_y + ((vertices[face->vertex2].vy * scale) >> 12);
             primitive->r0 = color->r;
             primitive->g0 = color->g;
             primitive->b0 = color->b;
             primitive->code |= 2;
             ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
             ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
-        } while (++index < group->triangle_count);
+        } while (++triangle_index < group->triangle_count);
     }
     /* Keep this block: it preserves the packet cursor allocation. */
     do {
-        func_80012B6C(ordering_table, (DR_TPAGE *)packet, 0x20);
+        AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 0x20);
     } while (0);
 }
 
 // FUNCTION: SCUS_943.58:0x8001DD60
-void func_8001DD60(unsigned long *ordering_table, TILE_16 *tile, int row,
+void AppendGridTile(unsigned long *ordering_table, TILE_16 *tile, int row,
                    int column, CVECTOR *color)
 {
     ((PrimitiveTag *)tile)->length = 2;
@@ -6037,39 +6134,39 @@ void func_8001DD60(unsigned long *ordering_table, TILE_16 *tile, int row,
     tile->code |= 2;
     ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
     ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
-    func_80012B6C(ordering_table, (DR_TPAGE *)(tile + 1), 0x20);
+    AppendTexturePage(ordering_table, (DR_TPAGE *)(tile + 1), 0x20);
 }
 
 // FUNCTION: SCUS_943.58:0x8001DE20
-void func_8001DE20(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+void DrawSpriteGrid(unsigned long *ordering_table, SPRT *sprite, int screen_x, int screen_y,
                    int offset_x, int offset_y)
 {
     BackgroundTextures textures;
     int row;
     int column;
-    textures = D_8001125C;
+    textures = gGridTextures;
     for (row = 0; row < 5; row++) {
         for (column = 0; column < 4; column++) {
             /* Legacy calls pass promoted coordinates; the callee stores halfwords. */
             sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                      func_80012950)(ordering_table, sprite, column * 64 - 32 + x + offset_x,
+                      AppendShadedSprite)(ordering_table, sprite, column * 64 - 32 + screen_x + offset_x,
                                     row * 48 + offset_y, &textures.entries[0], 128);
         }
     }
-    sprite = (SPRT *)func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+    sprite = (SPRT *)AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x16);
     for (row = 0; row < 5; row++) {
         for (column = 0; column < 2; column++) {
             sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-                      func_80012950)(ordering_table, sprite, column * 64 + 224 + offset_x,
-                                    row * 48 + y + offset_y, &textures.entries[1], 128);
+                      AppendShadedSprite)(ordering_table, sprite, column * 64 + 224 + offset_x,
+                                    row * 48 + screen_y + offset_y, &textures.entries[1], 128);
         }
     }
-    func_80012B6C(ordering_table, (DR_TPAGE *)sprite, 0x16);
+    AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x16);
 }
 
 // FUNCTION: SCUS_943.58:0x8001DFCC
-unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char *packet,
-                            short x, short y, short width, int height, int border,
+unsigned char *DrawBeveledPanel(unsigned long *ordering_table, unsigned char *packet,
+                            short screen_x, short screen_y, short width, int height, int border,
                             CVECTOR *color, unsigned int shade, unsigned int flags)
 {
     LINE_F4 *light = (LINE_F4 *)packet;
@@ -6077,7 +6174,7 @@ unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char *packe
     LINE_F2 *bottom;
     LINE_F2 *top;
     POLY_G4 *fill;
-    DR_TPAGE *mode;
+    DR_TPAGE *texture_page;
     short upper;
     short fill_height;
     unsigned long command;
@@ -6102,14 +6199,14 @@ unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char *packe
     ((PrimitiveTag *)top)->length = 3;
     top->code = 0x40;
 
-    light->x0 = light->x1 = bottom->x0 = x - 4;
+    light->x0 = light->x1 = bottom->x0 = screen_x - 4;
     light->x2 = dark->x0 = bottom->x1 = light->x1 + 2;
-    upper = y - border;
+    upper = screen_y - border;
     light->y2 = light->y3 = top->y0 = upper;
     light->y1 = dark->y3 = top->y1 = upper + 2;
-    dark->x2 = dark->x3 = top->x1 = x + width + 4;
-    light->x3 = dark->x1 = top->x0 = x + width + 2;
-    dark->y0 = dark->y1 = bottom->y1 = y + height + border;
+    dark->x2 = dark->x3 = top->x1 = screen_x + width + 4;
+    light->x3 = dark->x1 = top->x0 = screen_x + width + 2;
+    dark->y0 = dark->y1 = bottom->y1 = screen_y + height + border;
     light->y0 = dark->y2 = bottom->y0 = dark->y1 - 2;
     light->r0 = light->g0 = light->b0 = (shade * 255) >> 7;
     dark->r0 = dark->g0 = dark->b0 = (shade * 5) >> 2;
@@ -6129,13 +6226,13 @@ unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char *packe
     fill_height = height + border * 2 + 1;
     fill = (POLY_G4 *)packet;
     packet += sizeof(POLY_G4);
-    fill->x0 = x - 3;
+    fill->x0 = screen_x - 3;
     fill->y0 = upper + 1;
-    fill->x1 = x + width;
+    fill->x1 = screen_x + width;
     fill->y1 = upper + 1;
-    fill->x2 = x - 3;
+    fill->x2 = screen_x - 3;
     fill->y2 = upper + fill_height;
-    fill->x3 = x + width;
+    fill->x3 = screen_x + width;
     fill->y3 = upper + fill_height;
     /* Copy the packed CVECTOR word, including its command byte. */
     *(unsigned long *)&fill->r0 = *(unsigned long *)&fill->r3 = *(unsigned long *)color;
@@ -6153,9 +6250,9 @@ unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char *packe
     ((PrimitiveTag *)fill)->address = ((PrimitiveTag *)ordering_table)->address;
     ((PrimitiveTag *)ordering_table)->address = (unsigned long)fill;
 
-    mode = (DR_TPAGE *)packet;
+    texture_page = (DR_TPAGE *)packet;
     packet += sizeof(DR_TPAGE);
-    ((PrimitiveTag *)mode)->length = 1;
+    ((PrimitiveTag *)texture_page)->length = 1;
     if (GetGraphType() == 1 || GetGraphType() == 2) {
         command = 0xE1000800;
     } else {
@@ -6163,37 +6260,37 @@ unsigned char *func_8001DFCC(unsigned long *ordering_table, unsigned char *packe
     }
     draw_mode = (flags & 3) << 5;
     draw_mode |= command;
-    mode->code[0] = draw_mode;
-    mode->tag = (mode->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
-    *ordering_table = (*ordering_table & 0xFF000000) | ((unsigned long)mode & 0xFFFFFF);
+    texture_page->code[0] = draw_mode;
+    texture_page->tag = (texture_page->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
+    *ordering_table = (*ordering_table & 0xFF000000) | ((unsigned long)texture_page & 0xFFFFFF);
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E414
-void func_8001E414(void)
+void ResetCounters(void)
 {
-    int i;
+    int bank_index;
 
-    D_80058000 = 0;
-    for (i = 0; i < 2; i++) {
-        D_80058004[i][0] = 0;
-        D_80058004[i][1] = 0;
-        D_80058004[i][2] = 0;
-        D_80058004[i][3] = 0;
+    gSessionEvents = 0;
+    for (bank_index = 0; bank_index < 2; bank_index++) {
+        gSessionCategoryCounters[bank_index][0] = 0;
+        gSessionCategoryCounters[bank_index][1] = 0;
+        gSessionCategoryCounters[bank_index][2] = 0;
+        gSessionCategoryCounters[bank_index][3] = 0;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001E468
-void func_8001E468(int bank, int category, int row)
+void IncrementCategoryCounter(int bank, int category, int row)
 {
     int (*counters)[4];
 
     if (bank == 0) {
-        counters = D_80057FE0;
-        D_80057FDC++;
+        counters = gCategoryCounters;
+        gTotalEvents++;
     } else {
-        counters = D_80058004;
-        D_80058000++;
+        counters = gSessionCategoryCounters;
+        gSessionEvents++;
     }
     if (row >= 0) {
         switch (category) {
@@ -6214,39 +6311,39 @@ void func_8001E468(int bank, int category, int row)
 }
 
 // FUNCTION: SCUS_943.58:0x8001E560
-void func_8001E560(char *name, void *buffer)
+void InitializeFrameCapture(char *name, void *buffer)
 {
-    int i;
+    int byte_index;
 
-    for (i = 0; i < 256; i++, name++) {
-        D_80058D10[i] = *name;
+    for (byte_index = 0; byte_index < 256; byte_index++, name++) {
+        gCaptureFilename[byte_index] = *name;
         if (*name == '\0') {
             break;
         }
     }
-    D_80058C40 = buffer;
-    D_8005AB54 = 0;
+    gCaptureBuffer = buffer;
+    gCaptureFrameIndex = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E5AC
-int func_8001E5AC(int page)
+int CaptureFrame(int page)
 {
     char filename[256];
-    char *src;
+    char *source;
     char *dst;
     int number;
 
-    if ((unsigned int)D_8005AB54 >= 1000) {
+    if ((unsigned int)gCaptureFrameIndex >= 1000) {
         return 1;
     }
 
-    src = D_80058D10;
+    source = gCaptureFilename;
     dst = filename;
-    while (*src != '\0') {
-        *dst++ = *src++;
+    while (*source != '\0') {
+        *dst++ = *source++;
     }
 
-    number = D_8005AB54;
+    number = gCaptureFrameIndex;
     dst[2] = '0' + number % 10;
     number /= 10;
     dst[1] = '0' + number % 10;
@@ -6259,79 +6356,79 @@ int func_8001E5AC(int page)
     dst[7] = '\0';
 
     DrawSync(0);
-    func_8001E6F4(filename, 0, page << 8, 320, 240, D_80058C40);
-    D_8005AB54++;
+    WriteVramImage(filename, 0, page << 8, 320, 240, gCaptureBuffer);
+    gCaptureFrameIndex++;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E6F4
-int func_8001E6F4(char *filename, int x, int y, int width, int height, void *buffer)
+int WriteVramImage(char *filename, int x, int y, int width, int height, void *buffer)
 {
-    BmpHeaderBuffer *header;
-    RECT rect;
+    BmpHeaderBuffer *bmp_header_buffer;
+    RECT rectangle;
     unsigned short *pixels;
     char *row;
-    int fd;
-    int i;
+    int file_descriptor;
+    int pixel_index;
     int line;
 
-    fd = PCcreat(filename, 1);
-    if (fd < 0) {
+    file_descriptor = PCcreat(filename, 1);
+    if (file_descriptor < 0) {
         return -1;
     }
 
-    header = buffer;
-    header->signature[0] = 'B';
-    header->signature[1] = 'M';
-    header->file_size = width * 3 * height + 54;
-    header->reserved1 = 0;
-    header->reserved2 = 0;
-    header->pixel_offset = 54;
-    header->info_size = 40;
-    header->width = width;
-    header->height = height;
-    header->planes = 1;
-    header->bits_per_pixel = 24;
-    header->compression = 0;
-    header->image_size = 0;
-    header->x_pixels_per_meter = 0;
-    header->y_pixels_per_meter = 0;
-    header->colors_used = 0;
-    header->important_colors = 0;
-    PCread(fd, header->signature, 54);
+    bmp_header_buffer = buffer;
+    bmp_header_buffer->signature[0] = 'B';
+    bmp_header_buffer->signature[1] = 'M';
+    bmp_header_buffer->file_size = width * 3 * height + 54;
+    bmp_header_buffer->reserved1 = 0;
+    bmp_header_buffer->reserved2 = 0;
+    bmp_header_buffer->pixel_offset = 54;
+    bmp_header_buffer->info_size = 40;
+    bmp_header_buffer->width = width;
+    bmp_header_buffer->height = height;
+    bmp_header_buffer->planes = 1;
+    bmp_header_buffer->bits_per_pixel = 24;
+    bmp_header_buffer->compression = 0;
+    bmp_header_buffer->image_size = 0;
+    bmp_header_buffer->x_pixels_per_meter = 0;
+    bmp_header_buffer->y_pixels_per_meter = 0;
+    bmp_header_buffer->colors_used = 0;
+    bmp_header_buffer->important_colors = 0;
+    PCread(file_descriptor, bmp_header_buffer->signature, 54);
 
     pixels = buffer;
     row = (char *)(pixels + 1024);
-    rect.x = x;
-    rect.w = width;
-    rect.h = 1;
+    rectangle.x = x;
+    rectangle.w = width;
+    rectangle.h = 1;
     DrawSync(0);
     for (line = height - 1; line >= 0; line--) {
-        rect.y = y + line;
-        StoreImage(&rect, buffer);
+        rectangle.y = y + line;
+        StoreImage(&rectangle, buffer);
         DrawSync(0);
-        for (i = 0; i < width; i++) {
-            row[i * 3 + 2] = (pixels[i] << 3) & 0xf8;
-            row[i * 3 + 1] = (pixels[i] >> 2) & 0xf8;
-            row[i * 3] = (pixels[i] >> 7) & 0xf8;
+        for (pixel_index = 0; pixel_index < width; pixel_index++) {
+            row[pixel_index * 3 + 2] = (pixels[pixel_index] << 3) & 0xf8;
+            row[pixel_index * 3 + 1] = (pixels[pixel_index] >> 2) & 0xf8;
+            row[pixel_index * 3] = (pixels[pixel_index] >> 7) & 0xf8;
         }
-        PCread(fd, row, width * 3);
+        PCread(file_descriptor, row, width * 3);
     }
-    func_80044830(fd);
+    func_80044830(file_descriptor);
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E8C0
-void func_8001E8C0(void)
+void InitializeCd(void)
 {
     CdInit();
 }
 
 // FUNCTION: SCUS_943.58:0x8001E968
-int func_8001E968(char *filename, SelectionRecord **destination, int allocator)
+int AllocateAndReadDiscFile(char *filename, SelectionRecord **destination, int allocator)
 {
     CdlFILE file;
-    unsigned char result[8];
+    unsigned char cd_response[8];
     SelectionRecord *buffer;
     int allocation_size;
 
@@ -6340,9 +6437,9 @@ int func_8001E968(char *filename, SelectionRecord **destination, int allocator)
     }
     allocation_size = (file.size + 0x7FF) & ~0x7FF;
     if (allocator != 0) {
-        buffer = func_8001F28C(allocation_size);
+        buffer = AllocateFromHeapEnd(allocation_size);
     } else {
-        buffer = func_8001F1A0(allocation_size);
+        buffer = AllocateFromHeapStart(allocation_size);
     }
     *destination = buffer;
     if (buffer == 0) {
@@ -6352,21 +6449,21 @@ int func_8001E968(char *filename, SelectionRecord **destination, int allocator)
         while (CdControlB(2, (unsigned char *)&file.pos, 0) == 0) {
         }
         CdRead(allocation_size / 2048, (unsigned long *)buffer, 0x80);
-    } while (CdReadSync(0, result) != 0);
-    func_8001F4A8(buffer, file.size);
+    } while (CdReadSync(0, cd_response) != 0);
+    ResizeHeapBlock(buffer, file.size);
     return file.size;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EA54
-void *func_8001EA54(char *filename, void *destination, int sector_offset, int sector_count)
+void *ReadDiscSectors(char *filename, void *destination, int sector_offset, int sector_count)
 {
     CdlFILE file;
-    unsigned char result[8];
-    CdlLOC position;
+    unsigned char cd_response[8];
+    CdlLOC disc_position;
     unsigned long *buffer;
 
     if (destination == 0) {
-        buffer = func_8001F1A0(sector_count << 11);
+        buffer = AllocateFromHeapStart(sector_count << 11);
         if (buffer == 0) {
             return 0;
         }
@@ -6376,27 +6473,27 @@ void *func_8001EA54(char *filename, void *destination, int sector_offset, int se
     if (CdSearchFile(&file, filename) == 0) {
         return 0;
     }
-    CdIntToPos(CdPosToInt(&file.pos) + sector_offset, &position);
+    CdIntToPos(CdPosToInt(&file.pos) + sector_offset, &disc_position);
     do {
-        while (CdControlB(2, (unsigned char *)&position, 0) == 0) {
+        while (CdControlB(2, (unsigned char *)&disc_position, 0) == 0) {
         }
         CdRead(sector_count, buffer, 0x80);
-    } while (CdReadSync(0, result) != 0);
+    } while (CdReadSync(0, cd_response) != 0);
     return buffer;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EB28
-int func_8001EB28(char *path)
+int LoadPackedTexture(char *path)
 {
     SelectionRecord *buffer;
     int result;
 
-    if (func_8001E968(path, &buffer, 0) < 0) {
+    if (AllocateAndReadDiscFile(path, &buffer, 0) < 0) {
         return -1;
     }
-    result = func_8001EEE0(buffer);
+    result = UploadPackedTexture(buffer);
     DrawSync(0);
-    func_8001F378(buffer);
+    FreeHeapBlock(buffer);
     if (result == 0) {
         return -1;
     }
@@ -6404,123 +6501,123 @@ int func_8001EB28(char *path)
 }
 
 // FUNCTION: SCUS_943.58:0x8001EB94
-void func_8001EB94(int texture_x, int texture_y, int clut_x, short clut_y)
+void InitializeTextureState(int texture_x, int texture_y, int clut_x, short clut_y)
 {
-    D_8005AB28 = (texture_x % 64) * 4;
-    D_8005AB30 = texture_y % 256;
-    D_80058F68 = (clut_y << 6) | ((clut_x >> 4) & 0x3F);
-    D_8005A7B0 = ((texture_y & 0x100) >> 4) | ((texture_x & 0x3C0) >> 6);
-    D_8005AB22 = 0x80;
-    D_8005AB21 = 0x80;
-    D_8005AB20 = 0x80;
-    D_80058B14 = 320;
-    D_80058B16 = 240;
-    D_8005802C = 0;
+    gTextureU = (texture_x % 64) * 4;
+    gTextureV = texture_y % 256;
+    gTextureClut = (clut_y << 6) | ((clut_x >> 4) & 0x3F);
+    gTexturePage = ((texture_y & 0x100) >> 4) | ((texture_x & 0x3C0) >> 6);
+    gTextureBlue = 0x80;
+    gTextureGreen = 0x80;
+    gTextureRed = 0x80;
+    gTextureWidth = 320;
+    gTextureHeight = 240;
+    gTextureMode = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EC50
-void func_8001EC50(short width, short height)
+void SetTextureSize(short width, short height)
 {
-    D_80058B14 = width;
-    D_80058B16 = height;
+    gTextureWidth = width;
+    gTextureHeight = height;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EC68
-void func_8001EC68(int value)
+void SetTextureMode(int texture_mode)
 {
-    D_8005802C = value;
+    gTextureMode = texture_mode;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EC78
-int func_8001EC78(void *data)
+int UploadTim(void *tim_data)
 {
     int uploaded = 0;
-    RECT rect;
-    unsigned long flags;
+    RECT rectangle;
+    unsigned long tim_flags;
 
-    data += 4;
-    flags = *((unsigned long *)data)++;
+    tim_data += 4;
+    tim_flags = *((unsigned long *)tim_data)++;
 
-    if (flags & 8) {
-        data += 4;
-        rect.x = *((unsigned short *)data)++;
-        rect.y = *((unsigned short *)data)++;
-        rect.w = *((unsigned short *)data)++;
-        rect.h = *((unsigned short *)data)++;
-        LoadImage(&rect, (unsigned long *)data);
+    if (tim_flags & 8) {
+        tim_data += 4;
+        rectangle.x = *((unsigned short *)tim_data)++;
+        rectangle.y = *((unsigned short *)tim_data)++;
+        rectangle.w = *((unsigned short *)tim_data)++;
+        rectangle.h = *((unsigned short *)tim_data)++;
+        LoadImage(&rectangle, (unsigned long *)tim_data);
         uploaded = 2;
-        data += rect.h * rect.w * 2;
+        tim_data += rectangle.h * rectangle.w * 2;
     }
-    data += 4;
-    rect.x = *((unsigned short *)data)++;
-    rect.y = *((unsigned short *)data)++;
-    rect.w = *((unsigned short *)data)++;
-    rect.h = *((unsigned short *)data)++;
-    if (rect.w > 0 && rect.h > 0) {
-        LoadImage(&rect, (unsigned long *)data);
+    tim_data += 4;
+    rectangle.x = *((unsigned short *)tim_data)++;
+    rectangle.y = *((unsigned short *)tim_data)++;
+    rectangle.w = *((unsigned short *)tim_data)++;
+    rectangle.h = *((unsigned short *)tim_data)++;
+    if (rectangle.w > 0 && rectangle.h > 0) {
+        LoadImage(&rectangle, (unsigned long *)tim_data);
         uploaded++;
     }
     return uploaded;
 }
 
 // FUNCTION: SCUS_943.58:0x8001ED74
-int func_8001ED74(void *data, int clut_x, int clut_y, int image_x, int image_y)
+int UploadTimAt(void *tim_data, int clut_x, int clut_y, int image_x, int image_y)
 {
     int uploaded = 0;
-    RECT rect;
-    unsigned long flags;
+    RECT rectangle;
+    unsigned long tim_flags;
 
-    data += 4;
-    flags = *((unsigned long *)data)++;
-    if (flags & 8) {
-        data += 4;
-        rect.x = *((unsigned short *)data)++;
-        rect.y = *((unsigned short *)data)++;
-        rect.w = *((unsigned short *)data)++;
-        rect.h = *((unsigned short *)data)++;
-        rect.x = clut_x >= 0 ? clut_x : rect.x;
-        rect.y = clut_y >= 0 ? clut_y : rect.y;
-        LoadImage(&rect, (unsigned long *)data);
+    tim_data += 4;
+    tim_flags = *((unsigned long *)tim_data)++;
+    if (tim_flags & 8) {
+        tim_data += 4;
+        rectangle.x = *((unsigned short *)tim_data)++;
+        rectangle.y = *((unsigned short *)tim_data)++;
+        rectangle.w = *((unsigned short *)tim_data)++;
+        rectangle.h = *((unsigned short *)tim_data)++;
+        rectangle.x = clut_x >= 0 ? clut_x : rectangle.x;
+        rectangle.y = clut_y >= 0 ? clut_y : rectangle.y;
+        LoadImage(&rectangle, (unsigned long *)tim_data);
         uploaded += 2;
-        data += rect.h * rect.w * 2;
+        tim_data += rectangle.h * rectangle.w * 2;
     }
-    data += 4;
-    rect.x = *((unsigned short *)data)++;
-    rect.y = *((unsigned short *)data)++;
-    rect.w = *((unsigned short *)data)++;
-    rect.h = *((unsigned short *)data)++;
-    rect.x = image_x >= 0 ? image_x : rect.x;
-    rect.y = image_y >= 0 ? image_y : rect.y;
-    if (rect.w > 0 && rect.h > 0) {
-        LoadImage(&rect, (unsigned long *)data);
+    tim_data += 4;
+    rectangle.x = *((unsigned short *)tim_data)++;
+    rectangle.y = *((unsigned short *)tim_data)++;
+    rectangle.w = *((unsigned short *)tim_data)++;
+    rectangle.h = *((unsigned short *)tim_data)++;
+    rectangle.x = image_x >= 0 ? image_x : rectangle.x;
+    rectangle.y = image_y >= 0 ? image_y : rectangle.y;
+    if (rectangle.w > 0 && rectangle.h > 0) {
+        LoadImage(&rectangle, (unsigned long *)tim_data);
         uploaded++;
     }
     return uploaded;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EEE0
-int func_8001EEE0(void *data)
+int UploadPackedTexture(void *texture_data)
 {
     int uploaded = 0;
     RECT clut;
     RECT image;
 
-    data += 4;
-    clut.x = *((unsigned short *)data)++;
-    clut.y = *((unsigned short *)data)++;
-    clut.w = *((unsigned short *)data)++;
-    clut.h = *((unsigned short *)data)++;
-    image.x = *((unsigned short *)data)++;
-    image.y = *((unsigned short *)data)++;
-    image.w = *((unsigned short *)data)++;
-    image.h = *((unsigned short *)data)++;
+    texture_data += 4;
+    clut.x = *((unsigned short *)texture_data)++;
+    clut.y = *((unsigned short *)texture_data)++;
+    clut.w = *((unsigned short *)texture_data)++;
+    clut.h = *((unsigned short *)texture_data)++;
+    image.x = *((unsigned short *)texture_data)++;
+    image.y = *((unsigned short *)texture_data)++;
+    image.w = *((unsigned short *)texture_data)++;
+    image.h = *((unsigned short *)texture_data)++;
     if (clut.w > 0 && clut.h > 0) {
-        LoadImage(&clut, (unsigned long *)data);
+        LoadImage(&clut, (unsigned long *)texture_data);
         uploaded = 2;
-        data += clut.w * clut.h * 2;
+        texture_data += clut.w * clut.h * 2;
     }
     if (image.w > 0 && image.h > 0) {
-        LoadImage(&image, (unsigned long *)data);
+        LoadImage(&image, (unsigned long *)texture_data);
         uploaded++;
     }
     if (uploaded == 0) {
@@ -6530,32 +6627,32 @@ int func_8001EEE0(void *data)
 }
 
 // FUNCTION: SCUS_943.58:0x8001EFE4
-int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y)
+int UploadPackedTextureAt(void *texture_data, int clut_x, int clut_y, int image_x, int image_y)
 {
     int uploaded = 0;
     RECT clut;
     RECT image;
 
-    data += 4;
-    clut.x = *((unsigned short *)data)++;
-    clut.y = *((unsigned short *)data)++;
-    clut.w = *((unsigned short *)data)++;
-    clut.h = *((unsigned short *)data)++;
-    image.x = *((unsigned short *)data)++;
-    image.y = *((unsigned short *)data)++;
-    image.w = *((unsigned short *)data)++;
-    image.h = *((unsigned short *)data)++;
+    texture_data += 4;
+    clut.x = *((unsigned short *)texture_data)++;
+    clut.y = *((unsigned short *)texture_data)++;
+    clut.w = *((unsigned short *)texture_data)++;
+    clut.h = *((unsigned short *)texture_data)++;
+    image.x = *((unsigned short *)texture_data)++;
+    image.y = *((unsigned short *)texture_data)++;
+    image.w = *((unsigned short *)texture_data)++;
+    image.h = *((unsigned short *)texture_data)++;
     clut.x = clut_x >= 0 ? clut_x : clut.x;
     clut.y = clut_y >= 0 ? clut_y : clut.y;
     image.x = image_x >= 0 ? image_x : image.x;
     image.y = image_y >= 0 ? image_y : image.y;
     if (clut.w > 0 && clut.h > 0) {
-        LoadImage(&clut, (unsigned long *)data);
+        LoadImage(&clut, (unsigned long *)texture_data);
         uploaded += 2;
-        data += clut.w * clut.h * 2;
+        texture_data += clut.w * clut.h * 2;
     }
     if (image.w > 0 && image.h > 0) {
-        LoadImage(&image, (unsigned long *)data);
+        LoadImage(&image, (unsigned long *)texture_data);
         uploaded++;
     }
     if (uploaded == 0) {
@@ -6565,7 +6662,7 @@ int func_8001EFE4(void *data, int clut_x, int clut_y, int image_x, int image_y)
 }
 
 // FUNCTION: SCUS_943.58:0x8001F150
-void func_8001F150(char *heap_start, char *heap_end)
+void InitializeHeap(char *heap_start, char *heap_end)
 {
     HeapBlock *block;
     unsigned int size;
@@ -6574,36 +6671,36 @@ void func_8001F150(char *heap_start, char *heap_end)
     heap_start = (char *)((unsigned int)heap_start & ~15U);
     block = (HeapBlock *)heap_start;
     heap_end = (char *)((unsigned int)heap_end & ~15U);
-    D_8005A7C0 = heap_end;
+    gHeapEnd = heap_end;
     size = (unsigned int)heap_end - (unsigned int)block - 16;
-    D_8005AB1C = block;
-    D_80058F7C = block;
+    gLastHeapBlock = block;
+    gFirstHeapBlock = block;
     block->previous = 0;
     block->next = 0;
     block->size = size;
     block->allocated = 0;
-    D_80058C14 = 0;
+    gHeapAllocationCount = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001F1A0
-void *func_8001F1A0(unsigned int size)
+void *AllocateFromHeapStart(unsigned int size)
 {
-    HeapBlock *block = D_80058F7C;
+    HeapBlock *block = gFirstHeapBlock;
     HeapBlock *remainder;
 
     size = (size + 15) & ~15U;
     for (;;) {
-        HeapBlock *next;
+        HeapBlock *next_heap_block;
 
         if (!block->allocated && block->size >= size) {
             break;
         }
-        next = block->next;
-        if (!next) {
+        next_heap_block = block->next;
+        if (!next_heap_block) {
             BREAK_1_7();
             return 0;
         }
-        block = next;
+        block = next_heap_block;
     }
 
     if (size + sizeof(HeapBlock) < block->size) {
@@ -6615,115 +6712,115 @@ void *func_8001F1A0(unsigned int size)
         block->next = remainder;
         block->size = size;
         if (remainder->next == 0) {
-            D_8005AB1C = remainder;
+            gLastHeapBlock = remainder;
         } else {
             remainder->next->previous = remainder;
         }
     }
     block->allocated = 1;
-    D_80058C14++;
+    gHeapAllocationCount++;
     return block + 1;
 }
 
 // FUNCTION: SCUS_943.58:0x8001F28C
-void *func_8001F28C(unsigned int size)
+void *AllocateFromHeapEnd(unsigned int size)
 {
-    HeapBlock *block = D_8005AB1C;
-    HeapBlock *previous;
+    HeapBlock *block = gLastHeapBlock;
+    HeapBlock *previous_heap_block;
 
     size = (size + 15) & ~15U;
     do {
         if (block->allocated == 0 && block->size >= size) {
             goto found;
         }
-        previous = block->previous;
-        if (previous == 0) {
+        previous_heap_block = block->previous;
+        if (previous_heap_block == 0) {
             BREAK_1_7();
             return 0;
         }
-        block = previous;
+        block = previous_heap_block;
     } while (1);
 
 found:
     if (size + sizeof(HeapBlock) < block->size) {
-        previous = block;
+        previous_heap_block = block;
         block = (HeapBlock *)((char *)block + (block->size - size));
-        block->previous = previous;
-        block->next = previous->next;
+        block->previous = previous_heap_block;
+        block->next = previous_heap_block->next;
         block->size = size;
-        previous->next = block;
-        previous->allocated = 0;
-        previous->size = previous->size - size - sizeof(HeapBlock);
+        previous_heap_block->next = block;
+        previous_heap_block->allocated = 0;
+        previous_heap_block->size = previous_heap_block->size - size - sizeof(HeapBlock);
         if (block->next == 0) {
-            D_8005AB1C = block;
+            gLastHeapBlock = block;
         } else {
             block->next->previous = block;
         }
     }
     block->allocated = 1;
-    D_80058C14++;
+    gHeapAllocationCount++;
     return block + 1;
 }
 
 // FUNCTION: SCUS_943.58:0x8001F378
-int func_8001F378(void *allocation)
+int FreeHeapBlock(void *allocation)
 {
-    HeapBlock *previous;
-    HeapBlock *next;
+    HeapBlock *previous_heap_block;
+    HeapBlock *next_heap_block;
     HeapBlock *block;
 
     if (allocation == 0) {
         return -1;
     }
-    previous = ((HeapBlock *)allocation)[-1].previous;
-    next = ((HeapBlock *)allocation)[-1].next;
+    previous_heap_block = ((HeapBlock *)allocation)[-1].previous;
+    next_heap_block = ((HeapBlock *)allocation)[-1].next;
     block = (HeapBlock *)allocation - 1;
-    if (previous != 0 && previous->allocated == 0) {
-        if (next != 0 && next->allocated == 0) {
-            previous->next = next->next;
-            previous->size += 32 + (block->size + next->size);
-            if (next->next != 0) {
-                next->next->previous = previous;
+    if (previous_heap_block != 0 && previous_heap_block->allocated == 0) {
+        if (next_heap_block != 0 && next_heap_block->allocated == 0) {
+            previous_heap_block->next = next_heap_block->next;
+            previous_heap_block->size += 32 + (block->size + next_heap_block->size);
+            if (next_heap_block->next != 0) {
+                next_heap_block->next->previous = previous_heap_block;
             } else {
-                D_8005AB1C = previous;
+                gLastHeapBlock = previous_heap_block;
             }
         } else {
-            previous->next = next;
-            previous->size += 16 + block->size;
-            if (next != 0) {
-                next->previous = previous;
+            previous_heap_block->next = next_heap_block;
+            previous_heap_block->size += 16 + block->size;
+            if (next_heap_block != 0) {
+                next_heap_block->previous = previous_heap_block;
             } else {
-                D_8005AB1C = previous;
+                gLastHeapBlock = previous_heap_block;
             }
         }
-        previous->allocated = 0;
+        previous_heap_block->allocated = 0;
     } else {
-        if (next != 0 && next->allocated == 0) {
-            block->next = next->next;
-            block->size += 16 + next->size;
-            if (next->next != 0) {
-                next->next->previous = block;
+        if (next_heap_block != 0 && next_heap_block->allocated == 0) {
+            block->next = next_heap_block->next;
+            block->size += 16 + next_heap_block->size;
+            if (next_heap_block->next != 0) {
+                next_heap_block->next->previous = block;
             } else {
-                D_8005AB1C = block;
+                gLastHeapBlock = block;
             }
         }
         block->allocated = 0;
     }
-    D_80058C14--;
+    gHeapAllocationCount--;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001F4A8
-void *func_8001F4A8(void *allocation, unsigned int size)
+void *ResizeHeapBlock(void *allocation, unsigned int size)
 {
     unsigned int aligned_size;
-    HeapBlock *next;
+    HeapBlock *next_heap_block;
     HeapBlock *block;
     HeapBlock *split;
-    HeapBlock saved;
+    HeapBlock saved_heap_block;
 
     aligned_size = (size + 15) & ~15U;
-    next = ((HeapBlock *)allocation)[-1].next;
+    next_heap_block = ((HeapBlock *)allocation)[-1].next;
     block = (HeapBlock *)allocation - 1;
     if (((HeapBlock *)allocation)[-1].allocated == 0) {
         return 0;
@@ -6731,7 +6828,7 @@ void *func_8001F4A8(void *allocation, unsigned int size)
     if (size == ((HeapBlock *)allocation)[-1].size) {
         return allocation;
     }
-    if (next == 0 || next->allocated == 1) {
+    if (next_heap_block == 0 || next_heap_block->allocated == 1) {
         if (((HeapBlock *)allocation)[-1].size < size) {
             return 0;
         }
@@ -6743,18 +6840,18 @@ void *func_8001F4A8(void *allocation, unsigned int size)
         ((HeapBlock *)allocation)[-1].next = split;
         ((HeapBlock *)allocation)[-1].size = aligned_size;
         if (split->next == 0) {
-            D_8005AB1C = split;
+            gLastHeapBlock = split;
         }
     } else {
-        saved = *next;
-        saved.size = 16 + ((HeapBlock *)allocation)[-1].size + saved.size;
-        if (saved.size < aligned_size) {
+        saved_heap_block = *next_heap_block;
+        saved_heap_block.size = 16 + ((HeapBlock *)allocation)[-1].size + saved_heap_block.size;
+        if (saved_heap_block.size < aligned_size) {
             return 0;
         }
         split = (HeapBlock *)((char *)block + aligned_size + 16);
         split->previous = block;
-        split->next = saved.next;
-        split->size = saved.size - aligned_size - 16;
+        split->next = saved_heap_block.next;
+        split->size = saved_heap_block.size - aligned_size - 16;
         split->allocated = 0;
         ((HeapBlock *)allocation)[-1].next = split;
         ((HeapBlock *)allocation)[-1].size = aligned_size;
@@ -6917,14 +7014,14 @@ int SioSyncroRead(unsigned char *destination, int count)
 }
 
 // FUNCTION: SCUS_943.58:0x80016354
-void func_80016354(unsigned char status, unsigned char *result)
+void HandleSoundBankSector(unsigned char status, unsigned char *result)
 {
-    CdlLOC position[2];
+    CdlLOC disc_position[2];
     SpuVoiceAttr voice;
     int sector;
     unsigned long size;
     SoundDiscTransfer *transfer;
-    SoundDiscTransfer *current;
+    SoundDiscTransfer *current_sound_disc_transfer;
     SoundDiscTransfer *active;
     short level;
     int sample;
@@ -6934,22 +7031,22 @@ void func_80016354(unsigned char status, unsigned char *result)
     CdReadyCallback(0);
     switch (status) {
     case 1:
-        CdGetSector(sound_disc_transfer->data, 3);
-        position[0] = *(CdlLOC *)sound_disc_transfer->data;
-        sector = CdPosToInt((CdlLOC *)sound_disc_transfer->data);
-        if ((sound_disc_transfer->transfer_pending && !SpuIsTransferCompleted(0)) ||
-            sector != sound_disc_transfer->sector + 1) {
-            CdIntToPos(sound_disc_transfer->sector + 1, position);
-            CdReadyCallback(func_80016354);
-            CdControl(6, (unsigned char *)position, 0);
+        CdGetSector(((SoundDiscTransfer *)gSoundDiscTransfer)->data, 3);
+        disc_position[0] = *(CdlLOC *)((SoundDiscTransfer *)gSoundDiscTransfer)->data;
+        sector = CdPosToInt((CdlLOC *)((SoundDiscTransfer *)gSoundDiscTransfer)->data);
+        if ((((SoundDiscTransfer *)gSoundDiscTransfer)->transfer_pending && !SpuIsTransferCompleted(0)) ||
+            sector != ((SoundDiscTransfer *)gSoundDiscTransfer)->sector + 1) {
+            CdIntToPos(((SoundDiscTransfer *)gSoundDiscTransfer)->sector + 1, disc_position);
+            CdReadyCallback(HandleSoundBankSector);
+            CdControl(6, (unsigned char *)disc_position, 0);
             break;
         }
-        CdGetSector(sound_disc_transfer->data, 0x200);
-        SpuWritePartly(sound_disc_transfer->data, 0x800);
-        active = sound_disc_transfer;
+        CdGetSector(((SoundDiscTransfer *)gSoundDiscTransfer)->data, 0x200);
+        SpuWritePartly(((SoundDiscTransfer *)gSoundDiscTransfer)->data, 0x800);
+        active = gSoundDiscTransfer;
         if (--active->remaining != 0) {
             active->sector++;
-            CdReadyCallback(func_80016354);
+            CdReadyCallback(HandleSoundBankSector);
             break;
         }
         if (--active->bank_index < 0) {
@@ -6957,17 +7054,17 @@ void func_80016354(unsigned char status, unsigned char *result)
         }
         CdControl(9, 0, 0);
     case 5:
-        sector = CdPosToInt(&sound_disc_transfer->positions[sound_disc_transfer->bank_index]);
-        transfer = sound_disc_transfer;
+        sector = CdPosToInt(&((SoundDiscTransfer *)gSoundDiscTransfer)->positions[((SoundDiscTransfer *)gSoundDiscTransfer)->bank_index]);
+        transfer = gSoundDiscTransfer;
         transfer->sector = sector - 1;
         size = transfer->sizes[transfer->bank_index];
         transfer->transfer_pending = 0;
-        current = sound_disc_transfer;
+        current_sound_disc_transfer = gSoundDiscTransfer;
         transfer->remaining = (size + 0x7FFU) >> 11;
-        sound_transfer_status = 2;
-        SpuSetTransferStartAddr(sound_transfer_banks[current->bank_index].transfer_start);
-        CdReadyCallback(func_80016354);
-        CdControl(6, (unsigned char *)&sound_disc_transfer->positions[sound_disc_transfer->bank_index], 0);
+        gSoundTransferStatus = 2;
+        SpuSetTransferStartAddr(gSoundTransferBanks[current_sound_disc_transfer->bank_index].transfer_start);
+        CdReadyCallback(HandleSoundBankSector);
+        CdControl(6, (unsigned char *)&((SoundDiscTransfer *)gSoundDiscTransfer)->positions[((SoundDiscTransfer *)gSoundDiscTransfer)->bank_index], 0);
         break;
     }
     goto done;
@@ -6976,12 +7073,12 @@ completed:
     CdControl(9, 0, 0);
     pitch = 0x1000;
     voices = 0x800000;
-    sound_transfer_status = 0;
-    sample = sound_disc_transfer->voice;
-    if (sound_transfer_status == 0 && sample < sound_transfer_banks[0].sample_count) {
+    gSoundTransferStatus = 0;
+    sample = ((SoundDiscTransfer *)gSoundDiscTransfer)->voice;
+    if (gSoundTransferStatus == 0 && sample < gSoundTransferBanks[0].sample_count) {
         voice.voice = voices;
         voice.mask = 0x93;
-        level = D_80057FBE * 0x20 - 1;
+        level = gCardAudioSettings.saved_cd_volume * 0x20 - 1;
         voice.pitch = pitch;
         if (level > 0) {
             voice.volume.left = level < 0x4000 ? level : 0x3FFF;
@@ -6989,33 +7086,33 @@ completed:
             voice.volume.left = 0;
         }
         voice.volume.right = voice.volume.left = voice.volume.left;
-        voice.addr = sound_transfer_banks[0].transfer_start +
-            sound_transfer_banks[0].offsets[sample];
+        voice.addr = gSoundTransferBanks[0].transfer_start +
+            gSoundTransferBanks[0].offsets[sample];
         SpuSetKeyOnWithAttr(&voice);
     }
 
 done:
-    sound_disc_transfer->transfer_pending = 1;
+    ((SoundDiscTransfer *)gSoundDiscTransfer)->transfer_pending = 1;
 }
 
 // FUNCTION: SCUS_943.58:0x8001A608
-int func_8001A608(CardGhostHeader *input, int check_payload)
+int ValidateGhostSave(CardGhostHeader *input_card_ghost_header, int check_payload)
 {
-    unsigned char *expected = card_ghost_read_signature;
-    CardGhostHeader *header = input;
-    unsigned char *payload = (unsigned char *)header + header->data_offset;
+    unsigned char *expected = gCardGhostReadSignature;
+    CardGhostHeader *card_ghost_header = input_card_ghost_header;
+    unsigned char *payload = (unsigned char *)card_ghost_header + card_ghost_header->data_offset;
 
     do {
-        if (*(unsigned char *)input != *expected++) {
+        if (*(unsigned char *)input_card_ghost_header != *expected++) {
             return -1;
         }
-        input = (CardGhostHeader *)((unsigned char *)input + 1);
-    } while ((int)expected < (int)(card_ghost_read_signature + 8));
-    if (func_800181D4((unsigned char *)&header->data_offset, 12) != header->checksum) {
+        input_card_ghost_header = (CardGhostHeader *)((unsigned char *)input_card_ghost_header + 1);
+    } while ((int)expected < (int)(gCardGhostReadSignature + 8));
+    if (ComputeSaveChecksum((unsigned char *)&card_ghost_header->data_offset, 12) != card_ghost_header->checksum) {
         return -2;
     }
     if (check_payload != 0) {
-        if (func_800181D4(payload, header->data_size) != header->data_checksum) {
+        if (ComputeSaveChecksum(payload, card_ghost_header->data_size) != card_ghost_header->data_checksum) {
             return -1;
         }
     }
@@ -7023,74 +7120,74 @@ int func_8001A608(CardGhostHeader *input, int check_payload)
 }
 
 // FUNCTION: SCUS_943.58:0x8001AEE0
-int func_8001AEE0(int slot)
+int ReadSelectedBoardIndex(int slot)
 {
     CardBoardReadWindow block;
     CardGhostFilename filename;
-    int fd;
+    int file_descriptor;
     int result;
 
-    filename = card_board_read_filename;
+    filename = gCardBoardReadFilename;
     result = -1;
     filename.text[22] = slot + '1';
-    fd = open(filename.text, 1);
-    if (fd >= 0) {
-        lseek(fd, 0x200, 0);
-        if (read(fd, &block, 0x80) == 0x80) {
+    file_descriptor = open(filename.text, 1);
+    if (file_descriptor >= 0) {
+        lseek(file_descriptor, 0x200, 0);
+        if (read(file_descriptor, &block, 0x80) == 0x80) {
             result = block.selected_record;
         }
-        close(fd);
+        close(file_descriptor);
     }
     return (short)result;
 }
 
 // FUNCTION: SCUS_943.58:0x8001B59C
-void func_8001B59C(void)
+void ResetRumbleTimers(void)
 {
-    D_80047D18 = 0;
-    D_80047D1C = 0;
+    gRumbleTimers[0] = 0;
+    gRumbleTimers[1] = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001B64C
-void func_8001B64C(void)
+void StopRumble(void)
 {
     int port;
 
     for (port = 0; port < 2; port++) {
-        pad_send_buffers[port][0] = 1;
-        pad_send_buffers[port][1] = 0x40;
-        pad_send_buffers[port][2] = 0;
-        (&D_80047D18)[port] = 0;
+        gPadSendBuffers[port][0] = 1;
+        gPadSendBuffers[port][1] = 0x40;
+        gPadSendBuffers[port][2] = 0;
+        (gRumbleTimers)[port] = 0;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001BA78
-void func_8001BA78(void)
+void ShutdownSerialLink(void)
 {
     EnterCriticalSection();
-    func_8001BF08();
-    if (D_80050698 != -1) {
-        close(D_80050698);
-        D_80050698 = -1;
+    ResetSerialConnection();
+    if (gSerialReadHandle != -1) {
+        close(gSerialReadHandle);
+        gSerialReadHandle = -1;
     }
-    if (D_8005069C != -1) {
-        close(D_8005069C);
-        D_8005069C = -1;
+    if (gSerialWriteHandle != -1) {
+        close(gSerialWriteHandle);
+        gSerialWriteHandle = -1;
     }
     DelCOMB();
     ExitCriticalSection();
 }
 
 // FUNCTION: SCUS_943.58:0x8001BDD8
-int func_8001BDD8(int countdown)
+int UpdateSerialConnection(int countdown)
 {
     unsigned int status;
 
     if (countdown < 0)
         countdown = 500000;
-    switch (D_8005AB5C) {
+    switch (gSerialLinkState) {
     case 0:
-        D_8005AB5C = 3;
+        gSerialLinkState = 3;
         status = _comb_control(0, 0, 0);
         if ((status & 0x180) == 0x180) {
             _comb_control(1, 1, 2);
@@ -7099,7 +7196,7 @@ int func_8001BDD8(int countdown)
         status = _comb_control(0, 0, 0);
         if ((status & 0x180) == 0x100) {
             _comb_control(1, 1, 1);
-            func_8001BFFC();
+            SynchronizeSerialLink();
             break;
         }
         goto reset;
@@ -7107,26 +7204,26 @@ int func_8001BDD8(int countdown)
         status = _comb_control(0, 0, 0);
         if ((status & 0x180) == 0x80) {
 wait_ready:
-            func_8001BF48(countdown);
+            WaitForSerialConnection(countdown);
         }
         break;
     default:
         status = _comb_control(0, 0, 0);
         if ((status & 0x180) == 0x180) {
 reset:
-            D_8005AB5C = 0;
+            gSerialLinkState = 0;
             _comb_control(1, 1, 3);
         }
         break;
     }
-    return D_8005AB5C;
+    return gSerialLinkState;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E8E0
-int func_8001E8E0(char *path, void *destination)
+int ReadDiscFile(char *path, void *destination)
 {
     CdlFILE file;
-    unsigned char result[8];
+    unsigned char cd_response[8];
 
     if (CdSearchFile(&file, path) == 0) {
         return -1;
@@ -7135,7 +7232,7 @@ int func_8001E8E0(char *path, void *destination)
         while (CdControlB(2, (unsigned char *)&file.pos, 0) == 0) {
         }
         CdRead((file.size + 0x7FF) >> 11, destination, 0x80);
-    } while (CdReadSync(0, result) != 0);
+    } while (CdReadSync(0, cd_response) != 0);
     return file.size;
 }
 
@@ -7147,92 +7244,92 @@ int SioAnsyncWrite(unsigned char *source, int count)
 }
 
 // FUNCTION: SCUS_943.58:0x80017470
-void func_80017470(unsigned char status, unsigned char *result)
+void HandleCdAudioEvent(unsigned char status, unsigned char *result)
 {
-    int index;
+    int result_index;
     int step;
     int fade;
     int track;
     unsigned char *source;
     CdlATV volume;
 
-    if (D_80050680 == 0) {
+    if (gCdPlaybackMode == 0) {
         CdControlF(9, 0);
         return;
     }
-    if (D_80050680 == 6) {
+    if (gCdPlaybackMode == 6) {
         cd_audio_poll();
         return;
     }
-    if (D_80050680 == 3) {
+    if (gCdPlaybackMode == 3) {
         volume.val3 = 0;
         volume.val1 = 0;
-        volume.val0 = volume.val2 = D_8005068C / 2;
+        volume.val0 = volume.val2 = gCdFadeVolume / 2;
         CdMix(&volume);
-        fade = D_8005068C;
+        fade = gCdFadeVolume;
         if (fade < 33) {
-            step = D_80050688 / 2;
+            step = gCdFadeStep / 2;
         } else {
-            step = D_80050688;
+            step = gCdFadeStep;
         }
-        D_8005068C = fade - step;
-        if (D_8005068C <= 0) {
+        gCdFadeVolume = fade - step;
+        if (gCdFadeVolume <= 0) {
             CdControlF(9, 0);
-            D_80050680 = 0;
+            gCdPlaybackMode = 0;
         }
     }
-    index = 0;
+    result_index = 0;
     source = result;
     do {
-        cd_audio_result[index] = *source++;
-        index++;
-    } while (index < 8);
+        gCdAudioResult[result_index] = *source++;
+        result_index++;
+    } while (result_index < 8);
     if (result[4] & 0x80) {
-        cd_audio_pending_minute = result[3];
-        cd_audio_pending_pos.second = result[4];
-        cd_audio_pending_pos.sector = result[5];
-        cd_audio_pending_pos.track = result[1];
+        gCdAudioPendingPosition.minute = result[3];
+        gCdAudioPendingPosition.second = result[4];
+        gCdAudioPendingPosition.sector = result[5];
+        gCdAudioPendingPosition.track = result[1];
         return;
     }
-    cd_audio_current_pos.minute = result[3];
-    cd_audio_current_pos.second = result[4];
-    cd_audio_current_pos.sector = result[5];
-    cd_audio_current_pos.track = result[1];
-    if (CdPosToInt((CdlLOC *)&cd_audio_current_pos) <= D_8005067C) {
+    ((volatile CdlLOC *)&gCdAudioCurrentPosition.minute)->minute = result[3];
+    gCdAudioCurrentPosition.second = result[4];
+    gCdAudioCurrentPosition.sector = result[5];
+    gCdAudioCurrentPosition.track = result[1];
+    if (CdPosToInt((CdlLOC *)&(*((volatile CdlLOC *)&gCdAudioCurrentPosition.minute))) <= gCdEndSector) {
         return;
     }
-    switch (D_80050680) {
+    switch (gCdPlaybackMode) {
     case 1:
     case 3:
         CdControlF(9, 0);
-        D_80050680 = 0;
+        gCdPlaybackMode = 0;
         break;
     case 2:
-        CdControlF(3, &cd_audio_starts[D_80050678.track].minute);
-        D_80050684++;
+        CdControlF(3, &gCdAudioStarts[gCdTrackEnd.track].minute);
+        gCdPlaylistIndex++;
         break;
     case 5:
-        D_80050684++;
-        if (D_80050684 >= 10) {
-            D_80050684 = 0;
+        gCdPlaylistIndex++;
+        if (gCdPlaylistIndex >= 10) {
+            gCdPlaylistIndex = 0;
         }
-        track = D_80050640[D_80050684];
-        D_80050678 = cd_audio_ends[track];
-        D_80050678.track = track;
-        D_8005067C = CdPosToInt(&D_80050678);
-        if (D_80047D0C != 0) {
-            D_8005067C -= 75;
+        track = gCdPlaylist[gCdPlaylistIndex];
+        gCdTrackEnd = gCdAudioEnds[track];
+        gCdTrackEnd.track = track;
+        gCdEndSector = CdPosToInt(&gCdTrackEnd);
+        if (gTrimTrackEnding != 0) {
+            gCdEndSector -= 75;
         }
-        CdControlF(3, &cd_audio_starts[D_80050678.track].minute);
+        CdControlF(3, &gCdAudioStarts[gCdTrackEnd.track].minute);
         break;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001D5C8
-void func_8001D5C8(CourseLoadState *state, short *selection, int course)
+void QueueCourseVariantAssets(CourseLoadState *course_load_state, short *selection, int course)
 {
     PlayerFileIndices file_indices;
-    int index;
+    int course_file_variant_index;
     int variant;
     int subvariant;
     int data_file;
@@ -7247,10 +7344,10 @@ void func_8001D5C8(CourseLoadState *state, short *selection, int course)
     int base_file;
     int index_base;
 
-    index = selection[0];
+    course_file_variant_index = selection[0];
     variant = selection[2];
     subvariant = selection[3];
-    file_indices = player_file_indices;
+    file_indices = gPlayerFileIndices;
     data_file = course + 0xEF;
     preload_file = course + 0x101;
     do {
@@ -7259,53 +7356,53 @@ void func_8001D5C8(CourseLoadState *state, short *selection, int course)
         base_file += subvariant;
     } while (0);
     do {
-        index_base = index * 9;
+        index_base = course_file_variant_index * 9;
     } while (0);
     base_file += 0xB4;
     variant_file = index_base + base_file;
     random_value = rand();
-    random_base = course_file_variants[index] * 4;
+    random_base = gCourseFileVariants[course_file_variant_index] * 4;
     random_offset = random_value % 4 + 0xE5;
     random_file = random_base + random_offset;
-    func_80013B60(preload_file, 0, 0, 0x104);
+    QueueDiscRead(preload_file, 0, 0, 0x104);
     common_file = 0xED;
     switch (*(int *)(selection + 12)) {
     case 5:
-        func_80013B60(0x128, 0, 0, 0x104);
-        func_80013B60(0x127, 0, 0, 0x104);
+        QueueDiscRead(0x128, 0, 0, 0x104);
+        QueueDiscRead(0x127, 0, 0, 0x104);
         break;
     case 6:
-        func_80013B60(0x12A, 0, 0, 0x104);
+        QueueDiscRead(0x12A, 0, 0, 0x104);
         break;
     case 7:
-        func_80013B60(0x12B, 0, 0, 0x104);
+        QueueDiscRead(0x12B, 0, 0, 0x104);
         break;
     case 8:
-        func_80013B60(0x12C, 0, 0, 0x104);
+        QueueDiscRead(0x12C, 0, 0, 0x104);
         break;
     default:
-        func_80013B60(0x129, 0, 0, 0x104);
+        QueueDiscRead(0x129, 0, 0, 0x104);
         break;
     }
-    func_80013B60(data_file, 0, (int)&((CourseRandomLoadState *)state)->course_data, 1);
-    func_80013B60(file_indices.entries[index], 0, (int)&((CourseRandomLoadState *)state)->geometry, 1);
+    QueueDiscRead(data_file, 0, (int)&((CourseRandomLoadState *)course_load_state)->course_data, 1);
+    QueueDiscRead(file_indices.entries[course_file_variant_index], 0, (int)&((CourseRandomLoadState *)course_load_state)->geometry, 1);
     switch (*(int *)(selection + 12)) {
     case 6:
-        func_80013B60(random_file, 0, (int)&((CourseRandomLoadState *)state)->workspace, 1);
+        QueueDiscRead(random_file, 0, (int)&((CourseRandomLoadState *)course_load_state)->workspace, 1);
         break;
     case 8:
-        if (index < 6) {
-            func_80013B60(random_file, 0, (int)&((CourseRandomLoadState *)state)->workspace, 1);
+        if (course_file_variant_index < 6) {
+            QueueDiscRead(random_file, 0, (int)&((CourseRandomLoadState *)course_load_state)->workspace, 1);
         } else {
-            func_80013B60(common_file, 0, (int)&((CourseRandomLoadState *)state)->alternate_data, 1);
+            QueueDiscRead(common_file, 0, (int)&((CourseRandomLoadState *)course_load_state)->alternate_data, 1);
         }
         break;
     default:
-        func_80013B60(random_file, 0, (int)&((CourseRandomLoadState *)state)->workspace, 1);
-        func_80013B60(common_file, 0, (int)&((CourseRandomLoadState *)state)->alternate_data, 1);
+        QueueDiscRead(random_file, 0, (int)&((CourseRandomLoadState *)course_load_state)->workspace, 1);
+        QueueDiscRead(common_file, 0, (int)&((CourseRandomLoadState *)course_load_state)->alternate_data, 1);
         break;
     }
-    switch (index) {
+    switch (course_file_variant_index) {
     case 4:
         selected_file = 0xD8;
         break;
@@ -7317,16 +7414,16 @@ void func_8001D5C8(CourseLoadState *state, short *selection, int course)
         break;
     default:
         selected_file = variant_file;
-        if (D_800570EA != 0) {
-            switch (index) {
+        if (gGameState.options[3] != 0) {
+            switch (course_file_variant_index) {
             case 2: selected_file = selection[2] + 0xDE; break;
             case 3: selected_file = selection[2] + 0xE1; break;
             }
         }
         break;
     }
-    func_80013B60(selected_file, 0, (int)&((CourseRandomLoadState *)state)->variant_data, 1);
-    func_80013B60(0xE4, 0, (int)&((CourseRandomLoadState *)state)->common_data, 1);
+    QueueDiscRead(selected_file, 0, (int)&((CourseRandomLoadState *)course_load_state)->variant_data, 1);
+    QueueDiscRead(0xE4, 0, (int)&((CourseRandomLoadState *)course_load_state)->common_data, 1);
 }
 
 // FUNCTION: SCUS_943.58:0x8003D498
@@ -11215,11 +11312,11 @@ void PAD_dr(void)
 }
 
 // FUNCTION: SCUS_943.58:0x800140A0
-void func_800140A0(unsigned char status, unsigned char *result)
+void HandleDiscSector(unsigned char status, unsigned char *result)
 {
-    CdlLOC position;
-    unsigned char data[2048];
-    int index;
+    CdlLOC disc_position;
+    unsigned char sector_buffer[2048];
+    int request_index;
     int current;
     int next;
     int sector;
@@ -11227,132 +11324,132 @@ void func_800140A0(unsigned char status, unsigned char *result)
     unsigned long words;
 
     CdReadyCallback(0);
-    D_80045358++;
+    gDiscSectorCallbacks++;
     if (status != 1) {
         if (status == 5) {
-            int errors = D_8004535C;
-            int failed = D_80045368;
-            D_8004535C = errors + 1;
-            (void)D_8004535C;
-            func_80013FB8(failed);
+            int errors = gDiscReadErrors;
+            int failed = gDiscQueueHead;
+            gDiscReadErrors = errors + 1;
+            (void)gDiscReadErrors;
+            StartDiscRead(failed);
         }
         return;
     }
 
-    CdGetSector(data, 3);
-    sector = CdPosToInt((CdlLOC *)data);
-    index = D_80045368;
-    if (sector != D_800502E8[index].sector) {
-        CdIntToPos(D_800502E8[index].sector, &position);
-        CdReadyCallback(func_800140A0);
-        CdControl(6, (unsigned char *)&position, 0);
-        D_80045360++;
+    CdGetSector(sector_buffer, 3);
+    sector = CdPosToInt((CdlLOC *)sector_buffer);
+    request_index = gDiscQueueHead;
+    if (sector != gSharedReadRequests[request_index].sector) {
+        CdIntToPos(gSharedReadRequests[request_index].sector, &disc_position);
+        CdReadyCallback(HandleDiscSector);
+        CdControl(6, (unsigned char *)&disc_position, 0);
+        gDiscReadRetries++;
         return;
     }
 
-    bytes = D_800502E8[index].remaining;
+    bytes = gSharedReadRequests[request_index].remaining;
     bytes = bytes > 2048 ? 2048 : bytes;
     words = (bytes + 3) >> 2;
-    CdGetSector(D_800502E8[index].cursor, words);
-    current = D_80045368;
-    D_800502E8[current].cursor += words * 4;
-    D_800502E8[current].remaining -= bytes;
-    if ((int)D_800502E8[current].remaining > 0) {
-        CdReadyCallback(func_800140A0);
-        next = D_80045368;
-        sector = D_800502E8[next].sector;
+    CdGetSector(gSharedReadRequests[request_index].cursor, words);
+    current = gDiscQueueHead;
+    gSharedReadRequests[current].cursor += words * 4;
+    gSharedReadRequests[current].remaining -= bytes;
+    if ((int)gSharedReadRequests[current].remaining > 0) {
+        CdReadyCallback(HandleDiscSector);
+        next = gDiscQueueHead;
+        sector = gSharedReadRequests[next].sector;
         sector++;
-        D_800502E8[next].sector = sector;
-        D_80045354 = sector;
-        D_80045350 = VSync(-1);
+        gSharedReadRequests[next].sector = sector;
+        gDiscReadSector = sector;
+        gDiscReadStartFrame = VSync(-1);
     } else {
-        D_800502E8[current].flags &= 0xFFFE;
+        gSharedReadRequests[current].flags &= 0xFFFE;
         CdControl(9, 0, 0);
-        D_80045354 = 0;
+        gDiscReadSector = 0;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001B5D0
-void func_8001B5D0(void)
+void UpdateRumble(void)
 {
     int port;
 
     for (port = 0; port < 2; port++) {
-        if (--(&D_80047D18)[port] >= 0) {
-            pad_send_buffers[port][0] = 1;
-            pad_send_buffers[port][1] = 0x40;
-            pad_send_buffers[port][2] = 1;
+        if (--(gRumbleTimers)[port] >= 0) {
+            gPadSendBuffers[port][0] = 1;
+            gPadSendBuffers[port][1] = 0x40;
+            gPadSendBuffers[port][2] = 1;
         } else {
-            pad_send_buffers[port][0] = 1;
-            pad_send_buffers[port][1] = 0x40;
-            pad_send_buffers[port][2] = 0;
-            (&D_80047D18)[port] = 0;
+            gPadSendBuffers[port][0] = 1;
+            gPadSendBuffers[port][1] = 0x40;
+            gPadSendBuffers[port][2] = 0;
+            (gRumbleTimers)[port] = 0;
         }
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001B6A8
-void func_8001B6A8(unsigned char *input, unsigned char *output)
+void DecodeControllerState(unsigned char *input, unsigned char *output)
 {
-    int i;
+    int axis_index;
     short delta;
     short negative;
 
     switch (input[4]) {
     case 0x53:
     case 0x73:
-        for (i = 0; i < 4; i++) {
-            delta = input[i] - pad_calibration.sticks[i / 2].center[i % 2];
+        for (axis_index = 0; axis_index < 4; axis_index++) {
+            delta = input[axis_index] - gPadCalibration.sticks[axis_index / 2].center[axis_index % 2];
             if (delta < 0) {
                 delta = -delta;
                 negative = -1;
             } else {
                 negative = 0;
             }
-            delta -= pad_calibration.sticks[i / 2].deadZone;
+            delta -= gPadCalibration.sticks[axis_index / 2].deadZone;
             if (delta < 0) {
                 delta = 0;
-            } else if (delta > pad_calibration.sticks[i / 2].range) {
+            } else if (delta > gPadCalibration.sticks[axis_index / 2].range) {
                 delta = 127;
             } else {
-                delta = delta * 127 / pad_calibration.sticks[i / 2].range;
+                delta = delta * 127 / gPadCalibration.sticks[axis_index / 2].range;
             }
-            output[i] = negative ? -delta + 128 : delta + 128;
+            output[axis_index] = negative ? -delta + 128 : delta + 128;
         }
         break;
 
     case 0x23:
-        delta = input[0] - pad_calibration.twistCenter;
+        delta = input[0] - gPadCalibration.twistCenter;
         if (delta < 0) {
             delta = -delta;
             negative = -1;
         } else {
             negative = 0;
         }
-        delta -= pad_calibration.twistDeadZone;
+        delta -= gPadCalibration.twistDeadZone;
         if (delta < 0) {
             delta = 0;
-        } else if (delta > pad_calibration.twistRange) {
+        } else if (delta > gPadCalibration.twistRange) {
             delta = 127;
         } else {
-            delta = delta * 127 / pad_calibration.twistRange;
+            delta = delta * 127 / gPadCalibration.twistRange;
         }
         output[0] = negative ? -delta + 128 : delta + 128;
-        for (i = 1; i < 4; i++) {
-            delta = input[i] - pad_calibration.buttonDeadZone;
+        for (axis_index = 1; axis_index < 4; axis_index++) {
+            delta = input[axis_index] - gPadCalibration.buttonDeadZone;
             if (delta < 0) {
-                output[i] = 0;
-            } else if (delta > pad_calibration.buttonRange) {
-                output[i] = 255;
+                output[axis_index] = 0;
+            } else if (delta > gPadCalibration.buttonRange) {
+                output[axis_index] = 255;
             } else {
-                output[i] = delta * 255 / pad_calibration.buttonRange;
+                output[axis_index] = delta * 255 / gPadCalibration.buttonRange;
             }
         }
         break;
 
     default:
-        for (i = 0; i < 4; i++) {
-            output[i] = input[i];
+        for (axis_index = 0; axis_index < 4; axis_index++) {
+            output[axis_index] = input[axis_index];
         }
         break;
     }

@@ -359,7 +359,7 @@ typedef struct HpRider {
     HpRiderProfile *profile;
     short variant;
     unsigned char alternate;
-    unsigned char unknown_5b;
+    volatile unsigned char unknown_5b;
     short course_value;
     short course_flag;
     short interval;
@@ -594,7 +594,7 @@ typedef struct HpScoreRecord {
     unsigned char unknown_18[0x1c];
 } HpScoreRecord;
 
-void func_8006C1A0(int course, int direction);
+void HpOrientCourseVectors(int course, int direction);
 
 typedef struct HpSurfacePlayer {
     HpStartLocation location;
@@ -605,7 +605,7 @@ typedef struct HpSurfacePlayer {
     short start;
 } HpSurfacePlayer;
 
-int func_8006F358(HpSurfacePlayer *player);
+int HpRefreshPlayerSurface(HpSurfacePlayer *player);
 
 typedef struct HpGeometryHeader {
     unsigned int unknown_00;
@@ -615,7 +615,7 @@ typedef struct HpGeometryHeader {
     int offset_0c;
 } HpGeometryHeader;
 
-void func_80070524(unsigned char *scene, HpGeometryHeader *geometry);
+void HpBindCourseGeometry(unsigned char *scene, HpGeometryHeader *geometry);
 
 typedef struct HpCourseRecord {
     short value;
@@ -782,7 +782,7 @@ typedef struct HpEffects {
     short value_12;
 } HpEffects;
 
-HpEffects *func_800798D0(int count, CVECTOR *color);
+HpEffects *HpAllocateTrail(int count, CVECTOR *color);
 
 typedef struct HpModelResources {
     unsigned int unknown_00;
@@ -791,7 +791,7 @@ typedef struct HpModelResources {
     void *data;
 } HpModelResources;
 
-void func_8007F834(HpModelResources *resources);
+void HpPrepareModelResources(HpModelResources *resources);
 
 typedef struct HpRelativeVectorHeader {
     unsigned int unknown_00;
@@ -800,7 +800,7 @@ typedef struct HpRelativeVectorHeader {
     unsigned int offset;
 } HpRelativeVectorHeader;
 
-void func_8007FF80(HpRelativeVectorHeader *data);
+void HpPrepareRelativeVectors(HpRelativeVectorHeader *data);
 
 typedef struct HpMenuTextures {
     SpriteTexture entries[3];
@@ -868,7 +868,7 @@ typedef struct HpRelativeTableHeader {
     unsigned char count;
 } HpRelativeTableHeader;
 
-unsigned int func_8008ABA8(HpRelativeTableHeader *table);
+unsigned int HpRelocateRelativeTable(HpRelativeTableHeader *table);
 
 /* Text advance view of the shared font record. */
 typedef struct HpHudFontAdvance {
@@ -880,7 +880,7 @@ typedef struct HpHudFontAdvance {
     unsigned char unknown_24[0x10];
 } HpHudFontAdvance;
 
-int func_800912C8(unsigned int *entry);
+int HpRelocatePointerTable(unsigned int *entry);
 
 typedef struct HpCollisionPlayer {
     unsigned char unknown_0000[0x84];
@@ -979,7 +979,7 @@ typedef struct HpBounceTimes {
     short entries[4];
 } HpBounceTimes;
 
-#define HP_PATH_CONTROLS(row) ((BpPathControls *)&D_8009AAE8[row])
+#define HP_PATH_CONTROLS(row) ((BpPathControls *)&gHpPathRows[row])
 
 typedef struct HpRunPlayer {
     unsigned char unknown_0000[0x28];
@@ -1552,4 +1552,59 @@ typedef struct HpRideUpdate {
     HpStartRecord *record;
 } HpRideUpdate;
 
+
+/* Shared declarations for authored storage objects. */
+extern const int gHpSoundPitch[5];
+extern const int gHpSoundSample[5];
+extern const int gHpNoiseScale[5];
+extern const int gHpNoiseBase[5];
+extern const int gHpNoiseVolume[5];
+extern const int gHpVoiceVolume[5];
+extern HpScoreLabelPositions gHpScoreLabelPositions;
+extern int gHpCourseTargetTimes[10];
+extern short gHpTrickSoundTable[6];
+extern short gHpAlternateTrickSounds[8];
+extern short gHpTrickSoundIndices[14];
+extern short gHpTrickVoiceTable[2];
+extern int gHpCourseValueTables[16][3];
+extern short gHpBannerSpacing[12];
+extern RacePadState gHpControllerBuffers[2];
+
+
+/* Image-local names for shared DATA initializers. */
+
+extern int gHpPauseOptionCount;
+extern RaceModeValue gHpEffectCourseIds[4];
+extern RaceVolumeRange gHpMenuRanges[16];
+extern RaceCourseColors gHpCourseColors[16];
+extern RaceSkyAngles gHpPlayerSetupModes[16];
+extern const int gHpPrimaryCoordinateIndices[12];
+extern const int gHpAlternateCoordinateIndices[7];
+extern const unsigned char gHpAnimationIndices[101];
+extern BpRiderTuningEntry gHpRiderTuning[14];
+extern RaceRespawnStart gHpCourseStartTables[10][58];
+extern int gHpCourseProgressLimits[10][2];
+extern unsigned short gHpPathLayouts[5][6];
+extern BpCameraRecord gHpCourseCameraRecords[405];
+extern BpCourseRecordList gHpCameraRecordLists[16];
+
+extern unsigned short gHpUpMask;
+extern unsigned short gHpDownMask;
+extern unsigned short gHpLeftMask;
+extern unsigned short gHpRightMask;
+extern unsigned short gHpTriangleMask;
+extern unsigned short gHpCrossMask;
+extern unsigned short gHpSquareMask;
+extern unsigned short gHpCircleMask;
+extern unsigned short gHpBit9Mask;
+extern unsigned short gHpBit10Mask;
+extern unsigned short gHpSelectMask;
+extern unsigned short gHpR1Mask;
+extern unsigned short gHpR2Mask;
+extern unsigned short gHpL1Mask;
+extern unsigned short gHpL2Mask;
+extern unsigned short gHpStartMask;
+
+extern volatile short gHpPauseMenuX;
+extern short gHpPauseMenuY;
 #endif

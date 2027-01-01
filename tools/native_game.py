@@ -34,16 +34,16 @@ def frontend(path):
         # At all five call sites in SBC2:8005E16C the matching compiler
         # leaves the scratch pointer in a3 for the adjacent draw paths.
         # Clang cannot infer this argument from the K&R declaration.
-        call = 'func_800862D0(object, ot, shift);'
+        call = 'func_800862D0(model_object, ordering_table, depth_shift);'
         if source.count(call) != 5:
             raise ValueError('Review SBC2 scratch argument sites')
-        source = source.replace(call, 'func_800862D0(object, ot, shift, scratch);')
+        source = source.replace(call, 'func_800862D0(model_object, ordering_table, depth_shift, scratch);')
     # GCC 2 accepts postincrement of a cast lvalue. Preserve the pointee
     # stride and postincrement in the four resident texture upload functions.
-    source = re.sub(r'\*\(\((unsigned (?:short|long)) \*\)data\)\+\+',
-                    r'*(*((\1 **)&data))++', source)
+    source = re.sub(r'\*\(\((unsigned (?:short|long)) \*\)(\w+)\)\+\+',
+                    r'*(*((\1 **)&\2))++', source)
     # Preserve pre-ANSI declarations for calls that pass unused registers.
-    for n in re.findall(r'^extern void (func_\w+)\(\);',prefix,re.M):
+    for n in re.findall(r'^extern void ([A-Za-z_]\w+)\(\);',prefix,re.M):
         source = re.sub(r'(?<!void )\b'+n+r'\(', '((void (*)())'+n+')(',source)
     source = source.replace('extern char *strcpy(char *destination, char *source);','')
     c = OUT / (image + '.c')
@@ -76,7 +76,8 @@ def lower(image, ir, functions, addresses, resident):
         declarations += [f'declare {t} @cb_load_{t}(ptr)', f'declare void @cb_store_{t}({t}, ptr)']
     native = {n:'cb_'+image+'_'+n for n in functions}
     native.update({n:'cb_main_'+n for n in resident if n not in native})
-    native.setdefault('func_8005AB6C', 'cb_enter')
+    entry = json.loads(Path('docs/function-names.json').read_text()).get(image.upper()+'.BIN:0x8005AB6C', 'func_8005AB6C')
+    native.setdefault(entry, 'cb_enter')
     internals = set(re.findall(r'^define internal .*?@(\w+)\(', ir, re.M))
     def symbol(m):
         name = m[1]
@@ -165,10 +166,10 @@ def lower(image, ir, functions, addresses, resident):
     # functions. Preserve it across the native guest-stack epilogue.
     if image == 'main':
         for addr in ('8001DE20','8001C67C','8001DB10','8001DD60'):
-            start = text.index('define hidden void @cb_main_func_'+addr+'(')
+            start = text.index('define hidden void @cb_main_'+json.loads(Path('docs/function-names.json').read_text())['SCUS_943.58:0x'+addr]+'(')
             end = text.index('\n}', start)
             body = text[start:end]
-            result = re.search(r'  (%\d+) = call (ptr|i32) @cb_main_func_(?:80012B6C|8001C6EC)\(.*\)\n'
+            result = re.search(r'  (%\d+) = call (ptr|i32) @cb_main_(?:AppendTexturePage|PrepareCourseLoad)\(.*\)\n'
                                r'(?:  br label %\d+\n\d+: +; preds = %\d+\n)?'
                                r'  call void @cb_restore\(i32 %frame\)\n  ret void$',body)
             if not result or body.count('ret void') != 1:

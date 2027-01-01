@@ -8,9 +8,9 @@
 static inline void BpSetupTNF3Division(BpGT3Division *divp, TMD_P_TNF3 *face,
                                        CVECTOR *color, GsOT_TAG *tag)
 {
-    divp->level = D_8005AB58;
-    divp->width = D_80058E10;
-    divp->height = D_80058E18;
+    divp->level = gTriangleSubdivisionEnabled;
+    divp->width = gScreenWidth;
+    divp->height = gScreenHeight;
     divp->clut = face->clut;
     divp->tpage = face->tpage;
     divp->color = *color;

@@ -35,7 +35,7 @@ static inline void OmtDrawTimeDigits(GsOT_TAG *tag, SPRT *sprite, int x, int y,
         if (digits[count] >= 0) {
             saved_u = sprite->u0;
             sprite->u0 += sprite->w * digits[count];
-            func_80090874(tag, sprite);
+            OmtAppendSpriteCopy(tag, sprite);
             sprite->u0 = saved_u;
             sprite->x0 += width;
         } else if (padding >= 0) {

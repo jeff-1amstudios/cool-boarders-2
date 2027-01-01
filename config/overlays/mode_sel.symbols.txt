@@ -1,325 +1,314 @@
 // MODE_SEL.BIN; reference SHA-256 is pinned in config/overlays.json.
-D_8005AB68 = 0x8005AB68; // type:u32 size:0x4
+gModeSelOverlayHeader = 0x8005AB68; // type:u32 size:0x4
 func_8005AB6C = 0x8005AB6C; // type:func
-func_8005B3C8 = 0x8005B3C8; // type:func
-D_80082C7A = 0x80082C7A; // size:0x2
-D_80082C72 = 0x80082C72; // size:0x2
-D_800714A0 = 0x800714A0; // size:0x2
-D_80057106 = 0x80057106; // size:0x2
-D_80057104 = 0x80057104; // size:0x2
-D_800570F0 = 0x800570F0; // size:0x2
-D_800570EE = 0x800570EE; // size:0x2
-card_extra_setting_5 = 0x800570EC; // size:0x2
-card_extra_mode = 0x800570F2; // size:0x2
+ModeSelUpdateModeSelection = 0x8005B3C8; // type:func
+gModeSelFirstPressedButtons = 0x80082C7A; // size:0x2
+gModeSelFirstButtons = 0x80082C72; // size:0x2
+gModeSelModeOptionEnabled = 0x800714A0; // size:0x2
+gAlternateModeUnlockFlags = 0x80057106; // size:0x2
+gModeUnlockFlags = 0x80057104; // size:0x2
+gModeSelectionFlag = 0x800570F0; // size:0x2
+gCardExtraSetting6 = 0x800570EE; // absolute:True
+gCardExtraSetting5 = 0x800570EC; // size:0x2
+gCardExtraMode = 0x800570F2; // size:0x2
 rand = 0x800449F8; // type:func
-func_80015B70 = 0x80015B70; // type:func
-func_80015E18 = 0x80015E18; // type:func
-func_8005BF1C = 0x8005BF1C; // type:func
-D_800570E0 = 0x800570E0; // type:s32 size:0x4
-D_800570DC = 0x800570DC; // size:0x2
-D_800570CC = 0x800570CC; // size:0x2
-D_800570CE = 0x800570CE; // size:0x2
-D_800570D6 = 0x800570D6; // size:0x2
-D_800570D8 = 0x800570D8; // size:0x4
-func_8005C078 = 0x8005C078; // type:func
+PlaySample = 0x80015B70; // type:func
+PlaySampleOnVoices = 0x80015E18; // type:func
+ModeSelApplyModeSelection = 0x8005BF1C; // type:func
+gGameMode = 0x800570E0; // type:s32 size:0x4
+gSelectedRecord = 0x800570DC; // size:0x2
+gCardExtraSetting3 = 0x800570CE; // absolute:True
+gSelectionVariant = 0x800570D6; // size:0x2
+gSelectionFlags = 0x800570D8; // size:0x4
+ModeSelDrawModeBackground = 0x8005C078; // type:func
 GsGetActiveBuff = 0x8002E158; // type:func
 GetClut = 0x80028B0C; // type:func
 GetGraphType = 0x800296D0; // type:func
 GetTPage = 0x80028A3C; // type:func
-D_80071488 = 0x80071488; // size:0x8
-D_80071490 = 0x80071490; // size:0x8
-D_80071498 = 0x80071498; // size:0x2
-D_800714A4 = 0x800714A4; // size:0x4
-D_800714AC = 0x800714AC; // size:0x4
-D_800714B0 = 0x800714B0; // size:0x4
-D_800714B4 = 0x800714B4; // size:0x2
-D_80082C7E = 0x80082C7E; // size:0x2
-D_80082C7C = 0x80082C7C; // size:0x2
-D_80082C74 = 0x80082C74; // size:0x2
-D_80082C76 = 0x80082C76; // size:0x2
-D_80082C78 = 0x80082C78; // size:0x2
-func_8005C5C0 = 0x8005C5C0; // type:func
-func_80012770 = 0x80012770; // type:func
+gModeSelOrderingTableTags = 0x80071488; // size:0x8
+gModeSelPacketBuffers = 0x80071490; // size:0x8
+gModeSelShowFrameStats = 0x80071498; // size:0x2
+gModeSelPressedButtons = 0x800714A4; // size:0x4
+gModeSelPreviousButtons = 0x800714AC; // size:0x4
+gModeSelModeFrameCounter = 0x800714B0; // size:0x4
+gModeSelVSyncInterval = 0x800714B4; // size:0x2
+gModeSelSelectionState = 0x80082C7E; // size:0x2
+gModeSelSecondPressedButtons = 0x80082C7C; // size:0x2
+gModeSelSecondButtons = 0x80082C74; // size:0x2
+gModeSelFirstRepeatedButtons = 0x80082C76; // size:0x2
+gModeSelSecondRepeatedButtons = 0x80082C78; // size:0x2
+ModeSelInitializeModeGraphics = 0x8005C5C0; // type:func
+ConfigureDisplay = 0x80012770; // type:func
 GsSetProjection = 0x8002EE40; // type:func
-func_8001F1A0 = 0x8001F1A0; // type:func
+AllocateFromHeapStart = 0x8001F1A0; // type:func
 GsSetWorkBase = 0x8002F750; // type:func
 GsSetRefView2 = 0x8002F760; // type:func
 GsClearOt = 0x8002F6AC; // type:func
 GsSetLightMode = 0x8002F434; // type:func
 GsSetFlatLight = 0x8002EE70; // type:func
 GsSetAmbient = 0x8002F640; // type:func
-func_8005C7D4 = 0x8005C7D4; // type:func
-func_8005C93C = 0x8005C93C; // type:func
+ModeSelPresentModeFrame = 0x8005C7D4; // type:func
+ModeSelReadModeInput = 0x8005C93C; // type:func
 FntFlush = 0x80028344; // type:func
 DrawSync = 0x800297E8; // type:func
 VSync = 0x8003BD60; // type:func
 GsSwapDispBuff = 0x8002E4A4; // type:func
 GsSortClear = 0x8002E01C; // type:func
 GsDrawOt = 0x8002F688; // type:func
-D_800714B8 = 0x800714B8; // size:0x1
-D_800714BC = 0x800714BC; // size:0x1
-D_8005AB5C = 0x8005AB5C; // size:0x4
-ending_selection_view = 0x800570C8;
-func_8006EE30 = 0x8006EE30; // type:func
-func_8006EF94 = 0x8006EF94; // type:func
-func_8001BF08 = 0x8001BF08; // type:func
-D_8007149C = 0x8007149C; // size:0x2
-D_800714A8 = 0x800714A8; // size:0x4
-func_8001B320 = 0x8001B320; // type:func
-func_8005CA78 = 0x8005CA78; // type:func
-D_8006FBC4 = 0x8006FBC4; // size:0xE
-D_80071440 = 0x80071440; // size:0x2
-D_80071444 = 0x80071444; // size:0x2
-D_80071448 = 0x80071448; // size:0x2
-D_8007144C = 0x8007144C; // size:0x10
-func_8005CC60 = 0x8005CC60; // type:func
-D_8006FBD4 = 0x8006FBD4; // size:0x24
-D_8007145C = 0x8007145C; // size:0x2
-D_80071460 = 0x80071460; // size:0x2
-D_80071464 = 0x80071464; // size:0x2
-D_800570EA = 0x800570EA; // size:0x2
-func_8005CE90 = 0x8005CE90; // type:func
-D_8006FBF8 = 0x8006FBF8; // size:0xE
-D_80071468 = 0x80071468; // size:0x2
-D_8007146C = 0x8007146C; // size:0x2
-D_80071470 = 0x80071470; // size:0x2
-D_80071474 = 0x80071474; // size:0x10
-func_8005D078 = 0x8005D078; // type:func
-D_80071484 = 0x80071484; // size:0x2
-func_8005D0FC = 0x8005D0FC; // type:func
-func_80064504 = 0x80064504; // type:func
-D_80071510 = 0x80071510; // size:0x120
-D_80071630 = 0x80071630; // size:0x120
-D_80071750 = 0x80071750; // size:0x120
-D_80071870 = 0x80071870; // size:0x120
-D_80071990 = 0x80071990; // size:0x120
-D_80071AB0 = 0x80071AB0; // size:0x120
-D_80071BD0 = 0x80071BD0; // size:0x2
-D_80071BD2 = 0x80071BD2; // size:0x2
-D_80071BD4 = 0x80071BD4; // size:0x2
-D_80071BD6 = 0x80071BD6; // size:0x2
-D_80071BD8 = 0x80071BD8; // size:0x2
-D_80071BDA = 0x80071BDA; // size:0x2
-func_8005E7D4 = 0x8005E7D4; // type:func
-func_800630C0 = 0x800630C0; // type:func
-func_8006348C = 0x8006348C; // type:func
-func_80062544 = 0x80062544; // type:func
-func_80062B00 = 0x80062B00; // type:func
-func_8005E85C = 0x8005E85C; // type:func
-D_8006FC60 = 0x8006FC60; // size:0xE
-D_800714C4 = 0x800714C4; // size:0x2
-D_800714C8 = 0x800714C8; // size:0x2
-D_800714CC = 0x800714CC; // size:0x2
-D_800714CE = 0x800714CE; // size:0x2
-D_8007150C = 0x8007150C; // size:0x4
+gModeSelLocalSelection = 0x800714B8; // size:0x1
+gModeSelRemoteSelection = 0x800714BC; // size:0x1
+gSerialLinkState = 0x8005AB5C; // size:0x4
+gCardExtraSetting0 = 0x800570C8; // absolute:True
+ModeSelExchangeModeSelection = 0x8006EE30; // type:func
+ModeSelGetSelectionLinkState = 0x8006EF94; // type:func
+ResetSerialConnection = 0x8001BF08; // type:func
+gModeSelButtonRepeatTimer = 0x8007149C; // size:0x2
+gModeSelRepeatedButtons = 0x800714A8; // size:0x4
+ReadController = 0x8001B320; // type:func
+ModeSelAdvanceSelectionSequence = 0x8005CA78; // type:func
+gModeSelModeSequence = 0x8006FBC4; // size:0xE
+gModeSelSequenceTimer = 0x80071440; // size:0x2
+gModeSelPreviousSelection = 0x80071444; // size:0x2
+gModeSelSequenceLength = 0x80071448; // size:0x2
+gModeSelSequenceHistory = 0x8007144C; // size:0x10
+ModeSelCheckButtonSequence = 0x8005CC60; // type:func
+gModeSelButtonSequence = 0x8006FBD4; // size:0x24
+gModeSelButtonSequenceStep = 0x8007145C; // size:0x2
+gModeSelButtonSequenceIndex = 0x80071460; // size:0x2
+gModeSelButtonSequenceTimer = 0x80071464; // size:0x2
+gModeAssetFlag = 0x800570EA; // size:0x2
+ModeSelAdvanceAlternateSelectionSequence = 0x8005CE90; // type:func
+gModeSelAlternateModeSequence = 0x8006FBF8; // size:0xE
+gModeSelAlternateSequenceTimer = 0x80071468; // size:0x2
+gModeSelPreviousAlternateSelection = 0x8007146C; // size:0x2
+gModeSelAlternateSequenceLength = 0x80071470; // size:0x2
+gModeSelAlternateSequenceHistory = 0x80071474; // size:0x10
+ModeSelResetModeFlags = 0x8005D078; // type:func
+gModeSelModeResetCount = 0x80071484; // size:0x2
+ModeSelLoadModeResources = 0x8005D0FC; // type:func
+ModeSelUploadModeTexture = 0x80064504; // type:func
+gModeSelModeTexturesA = 0x80071510; // size:0x120
+gModeSelModeTextureCountA = 0x80071BD0; // size:0x2
+ModeSelDrawModeMenu = 0x8005E7D4; // type:func
+ModeSelDrawModeBackdrop = 0x800630C0; // type:func
+ModeSelDrawCenterModeItem = 0x8006348C; // type:func
+ModeSelDrawLeftModeItem = 0x80062544; // type:func
+ModeSelDrawRightModeItem = 0x80062B00; // type:func
+ModeSelDrawTopModeItem = 0x8005E85C; // type:func
+gModeSelModeItemOffsets = 0x8006FC60; // size:0xE
+gModeSelTopItemSelection = 0x800714C4; // size:0x2
+gModeSelTopItemFrame = 0x800714C8; // size:0x2
+gModeSelTopItemTimer = 0x800714CC; // size:0x2
+gModeSelTopItemPhase = 0x800714CE; // size:0x2
+gModeSelModeQuad = 0x8007150C; // size:0x4
 
-D_800714D0 = 0x800714D0; // size:0x2
-D_800714D4 = 0x800714D4; // size:0x2
-D_800714D8 = 0x800714D8; // size:0x2
-D_800714DA = 0x800714DA; // size:0x2
+gModeSelBottomItemSelection = 0x800714D0; // size:0x2
+gModeSelBottomItemFrame = 0x800714D4; // size:0x2
+gModeSelBottomItemTimer = 0x800714D8; // size:0x2
+gModeSelBottomItemPhase = 0x800714DA; // size:0x2
 
-func_80060F38 = 0x80060F38; // type:func
-D_800714E4 = 0x800714E4; // size:0x2
-D_800714E8 = 0x800714E8; // size:0x2
-D_800714EA = 0x800714EA; // size:0x2
-D_800714EC = 0x800714EC; // size:0x2
+ModeSelDrawMiddleModeItem = 0x80060F38; // type:func
+gModeSelMiddleItemSelection = 0x800714E4; // size:0x2
+gModeSelMiddleItemFrame = 0x800714E8; // size:0x2
+gModeSelMiddleItemTimer = 0x800714EA; // size:0x2
+gModeSelMiddleItemPhase = 0x800714EC; // size:0x2
 
-D_800714F0 = 0x800714F0; // size:0x2
-D_800714F4 = 0x800714F4; // size:0x2
+gModeSelLeftItemSelection = 0x800714F0; // size:0x2
+gModeSelLeftItemFrame = 0x800714F4; // size:0x2
 
-D_800714F8 = 0x800714F8; // size:0x2
-D_800714FC = 0x800714FC; // size:0x2
+gModeSelRightItemSelection = 0x800714F8; // size:0x2
+gModeSelRightItemFrame = 0x800714FC; // size:0x2
 
-func_80063C58 = 0x80063C58; // type:func
-func_80063FC4 = 0x80063FC4; // type:func
-func_800641F0 = 0x800641F0; // type:func
-D_80071500 = 0x80071500; // size:0x2
-D_80071504 = 0x80071504; // size:0x2
-D_80071508 = 0x80071508; // size:0x2
+ModeSelDrawModeEffects = 0x80063C58; // type:func
+ModeSelDrawRandomModeEffect = 0x80063FC4; // type:func
+ModeSelDrawIndexedModeEffect = 0x800641F0; // type:func
+gModeSelModeEffectFrame = 0x80071500; // size:0x2
+gModeSelModeEffectTimer = 0x80071504; // size:0x2
+gModeSelPreviousEffectMode = 0x80071508; // size:0x2
 
-func_80064668 = 0x80064668; // type:func
-D_80058ACC = 0x80058ACC; // size:0x4
-D_80047D10 = 0x80047D10; // size:0x2
-card_game_settings = 0x800570F4; // size:0x1a
+ModeSelRunOptionsMenu = 0x80064668; // type:func
+gPacketCursor = 0x80058ACC; // size:0x4
+gSavingEnabled = 0x80047D10; // size:0x2
+gCardGameSettings = 0x800570F4; // size:0x1a
 func_80067878 = 0x80067878; // type:func
-func_800648B4 = 0x800648B4; // type:func
+ModeSelDrawOptionsMenu = 0x800648B4; // type:func
 func_8006717C = 0x8006717C; // type:func
-func_800681B0 = 0x800681B0; // type:func
+ModeSelPlaySelectedMovie = 0x800681B0; // type:func
 func_80065BD4 = 0x80065BD4; // type:func
-func_80065D70 = 0x80065D70; // type:func
-func_80066018 = 0x80066018; // type:func
-func_80066208 = 0x80066208; // type:func
-func_80017074 = 0x80017074; // type:func
-func_80018264 = 0x80018264; // type:func
+ModeSelRunAudioOptions = 0x80065D70; // type:func
+ModeSelRunRecordOptions = 0x80066018; // type:func
+ModeSelRunSettingsSelection = 0x80066208; // type:func
+PlayCdAudioTrack = 0x80017074; // type:func
+DisableGameSaving = 0x80018264; // type:func
 
-func_80064940 = 0x80064940; // type:func
-func_80064B04 = 0x80064B04; // type:func
-func_80064E3C = 0x80064E3C; // type:func
-func_80065094 = 0x80065094; // type:func
-func_800652E0 = 0x800652E0; // type:func
-func_80065530 = 0x80065530; // type:func
-func_80065780 = 0x80065780; // type:func
+ModeSelDrawOptionsFrame = 0x80064940; // type:func
+ModeSelDrawOptionLabels = 0x80064B04; // type:func
+ModeSelDrawLowerOption = 0x80064E3C; // type:func
+ModeSelDrawAudioOptions = 0x80065094; // type:func
+ModeSelDrawRightOptions = 0x800652E0; // type:func
+ModeSelDrawRecordOptions = 0x80065530; // type:func
+ModeSelDrawRecordOptionMarker = 0x80065780; // type:func
 
-D_80071BF4 = 0x80071BF4; // size:0x4
+gModeSelOptionsQuad = 0x80071BF4; // size:0x4
 
-func_80065978 = 0x80065978; // type:func
-D_8006FCC0 = 0x8006FCC0; // size:0x3
-D_8006FCC4 = 0x8006FCC4; // size:0x4
+ModeSelDrawOptionText = 0x80065978; // type:func
+gModeSelOnLabel = 0x8006FCC0; // size:0x3
+gModeSelOffLabel = 0x8006FCC4; // size:0x4
 
 strlen = 0x800449B8; // type:func
 
-card_audio_settings = 0x80057FB8; // size:0xa
-func_800665D0 = 0x800665D0; // type:func
-func_80066B4C = 0x80066B4C; // type:func
-func_800672D0 = 0x800672D0; // type:func
-func_80067594 = 0x80067594; // type:func
-func_80015EC8 = 0x80015EC8; // type:func
-D_8006FCC8 = 0x8006FCC8; // size:0x5
+gCardAudioSettings = 0x80057FB8; // absolute:True
+ModeSelDrawAudioSelection = 0x800665D0; // type:func
+ModeSelDrawVolumeValues = 0x80066B4C; // type:func
+ModeSelDrawOptionCaption = 0x800672D0; // type:func
+ModeSelDrawButtonIcon = 0x80067594; // type:func
+SetAudioMix = 0x80015EC8; // type:func
+gModeSelExitLabel = 0x8006FCC8; // size:0x5
 
-func_80066DA0 = 0x80066DA0; // type:func
-func_80068B2C = 0x80068B2C; // type:func
-func_8006CD48 = 0x8006CD48; // type:func
-func_8006B7DC = 0x8006B7DC; // type:func
-func_8006DE8C = 0x8006DE8C; // type:func
+ModeSelDrawRecordChoices = 0x80066DA0; // type:func
+ModeSelRunRecordBrowser = 0x80068B2C; // type:func
+ModeSelShowRecordPage = 0x8006CD48; // type:func
+ModeSelRunRecordSelection = 0x8006B7DC; // type:func
+ModeSelShowHalfpipeRecords = 0x8006DE8C; // type:func
 
-D_800704E4 = 0x800704E4; // size:0x4
-D_8006FCD0 = 0x8006FCD0; // size:0x4
+gModeSelSettingsNameTable = 0x800704E4; // size:0x4
+gModeSelVolumeFormat = 0x8006FCD0; // size:0x4
 
-func_80068140 = 0x80068140; // type:func
-D_80071BF0 = 0x80071BF0; // type:s16 size:0x2
-D_8006FFB8 = 0x8006FFB8; // type:char size:0x1F
-D_8006FFD8 = 0x8006FFD8; // size:0xc
-D_8006FFE4 = 0x8006FFE4; // size:0xc
-disc_file_records = 0x800580A8;
-func_80068230 = 0x80068230; // type:func
+ModeSelDrawBlinkingPrompt = 0x80068140; // type:func
+gModeSelPromptBlinkTimer = 0x80071BF0; // type:s16 size:0x2
+gModeSelStartPrompt = 0x8006FFB8; // type:char size:0x1F
+gModeSelMovieFileIndices = 0x8006FFD8; // size:0xc
+gModeSelMovieFrameCounts = 0x8006FFE4; // size:0xc
+gDiscFileRecords = 0x800580A8; // absolute:True
+ModeSelPlayMovieStream = 0x80068230; // type:func
 
-D_80082C3C = 0x80082C3C; // size:0x4
-D_80082C38 = 0x80082C38; // size:0x4
-D_80071BF8 = 0x80071BF8; // size:0x4
-D_80071BFC = 0x80071BFC; // size:0x4
-D_80071C00 = 0x80071C00; // size:0x38
-D_80071C38 = 0x80071C38; // size:0x11000
-func_800685A8 = 0x800685A8; // type:func
-func_8006864C = 0x8006864C; // type:func
-func_80068788 = 0x80068788; // type:func
-func_800688FC = 0x800688FC; // type:func
-func_80068708 = 0x80068708; // type:func
-func_80068AB4 = 0x80068AB4; // type:func
+gModeSelMovieHeight = 0x80082C3C; // size:0x4
+gModeSelMovieWidth = 0x80082C38; // size:0x4
+gModeSelMovieFramesRemaining = 0x80071BF8; // size:0x4
+gModeSelMovieFrameCount = 0x80071BFC; // size:0x4
+gModeSelMovieState = 0x80071C00; // size:0x38
+gModeSelMovieVlcTable = 0x80071C38; // size:0x11000
+ModeSelAllocateMovieBuffers = 0x800685A8; // type:func
+ModeSelInitializeMovieStream = 0x8006864C; // type:func
+ModeSelHandleMovieSlice = 0x80068788; // type:func
+ModeSelDecodeMovieFrame = 0x800688FC; // type:func
+ModeSelStartMovieRead = 0x80068708; // type:func
+ModeSelWaitForMovieFrame = 0x80068AB4; // type:func
 
-func_8006898C = 0x8006898C; // type:func
+ModeSelReadMovieBitstream = 0x8006898C; // type:func
 DecDCTvlc2 = 0x8006F738; // type:func
 
-D_8004534C = 0x8004534C; // size:0x2
-D_80047DC0 = 0x80047DC0; // size:0x2
-func_80012868 = 0x80012868; // type:func
+gDisplayBuffer = 0x8004534C; // size:0x2
+gMenuPulsePhase = 0x80047DC0; // size:0x2
+InitializeRenderBuffers = 0x80012868; // type:func
 func_80068E34 = 0x80068E34; // type:func
-func_80069954 = 0x80069954; // type:func
+ModeSelDrawMenuValue = 0x80069954; // type:func
 func_80069BC4 = 0x80069BC4; // type:func
 func_8006A220 = 0x8006A220; // type:func
 func_8006A8AC = 0x8006A8AC; // type:func
 
-func_8006AD0C = 0x8006AD0C; // type:func
-func_80012950 = 0x80012950; // type:func
-func_80012AE8 = 0x80012AE8; // type:func
-func_80012B6C = 0x80012B6C; // type:func
-D_80070068 = 0x80070068; // size:0x1e
-D_80070088 = 0x80070088; // size:0x1c
-D_800700A4 = 0x800700A4; // size:0xe
-D_800700B4 = 0x800700B4; // size:0x78
-func_8006B318 = 0x8006B318; // type:func
-func_80012C30 = 0x80012C30; // type:func
-D_8006FFFC = 0x8006FFFC; // size:0x8
-D_80070004 = 0x80070004; // size:0x4
+ModeSelDrawEntryLabel = 0x8006AD0C; // type:func
+AppendShadedSprite = 0x80012950; // type:func
+AppendSprite16 = 0x80012AE8; // type:func
+AppendTexturePage = 0x80012B6C; // type:func
+gModeSelEntryLabels = 0x80070068; // size:0x1e
+gModeSelEntryIcons = 0x80070088; // size:0x1c
+gModeSelEntryPages = 0x800700A4; // size:0xe
+gModeSelEntryExtras = 0x800700B4; // size:0x78
+ModeSelDrawMenuText = 0x8006B318; // type:func
+DrawString = 0x80012C30; // type:func
+gModeSelEventMenuFont = 0x8006FFFC; // size:0x8
+gModeSelEventMenuColor = 0x80070004; // size:0x4
 
-D_8007012C = 0x8007012C; // size:0xA
+gModeSelNumberTexture = 0x8007012C; // size:0xA
 
-D_80070138 = 0x80070138; // size:0x8
+gModeSelPairedIcons = 0x80070138; // size:0x8
 
-func_8006BAB4 = 0x8006BAB4; // type:func
+ModeSelDrawRecordPage = 0x8006BAB4; // type:func
 
-D_80070140 = 0x80070140; // size:0xA
-D_8007014C = 0x8007014C; // size:0x8
-D_80070154 = 0x80070154; // size:0x4
-D_80070158 = 0x80070158; // size:0x14
-D_80047DEC = 0x80047DEC;
+gModeSelRecordTitle = 0x80070140; // size:0xA
+gModeSelRecordOptionsFont = 0x8007014C; // size:0x8
+gModeSelRecordOptionsColor = 0x80070154; // size:0x4
+gModeSelRecordPageArrows = 0x80070158; // size:0x14
+gRecordOptionLabels = 0x80047DEC;
 func_8006BFB0 = 0x8006BFB0; // type:func
 
 D_8007016C = 0x8007016C; // size:0x8
 D_80070174 = 0x80070174; // size:0x14
-card_game_results = 0x80057DE4; // size:0x138
-func_8006C550 = 0x8006C550; // type:func
-func_8006C970 = 0x8006C970; // type:func
-func_8006C9F8 = 0x8006C9F8; // type:func
-D_80070188 = 0x80070188; // size:0x1E
-D_800701A8 = 0x800701A8; // size:0x1C
-D_800701C4 = 0x800701C4; // size:0xE
-D_800701D4 = 0x800701D4; // size:0x78
+gCardGameResults = 0x80057DE4; // size:0x138
+ModeSelDrawAlternateEntryLabel = 0x8006C550; // type:func
+ModeSelDrawRecordMenuText = 0x8006C970; // type:func
+ModeSelDrawRecordNumber = 0x8006C9F8; // type:func
+gModeSelAlternateEntryLabels = 0x80070188; // size:0x1E
+gModeSelAlternateEntryIcons = 0x800701A8; // size:0x1C
+gModeSelAlternateEntryPages = 0x800701C4; // size:0xE
+gModeSelAlternateEntryExtras = 0x800701D4; // size:0x78
 
-D_8007024C = 0x8007024C; // size:0xA
+gModeSelRecordNumberTexture = 0x8007024C; // size:0xA
 
-func_8006D008 = 0x8006D008; // type:func
+ModeSelDrawRecordSelection = 0x8006D008; // type:func
 
-D_80070258 = 0x80070258; // size:0xA
-func_8006D100 = 0x8006D100; // type:func
+gModeSelRecordSelectionTexture = 0x80070258; // size:0xA
+ModeSelDrawRecordPanel = 0x8006D100; // type:func
 
-D_80070264 = 0x80070264; // size:0x8
-D_8007026C = 0x8007026C; // size:0x14
-card_game_progress = 0x80057F1C; // size:0x6C
+gModeSelRecordMenuColors = 0x80070264; // size:0x8
+gModeSelRecordProgressTextures = 0x8007026C; // size:0x14
+gCardGameProgress = 0x80057F1C; // size:0x6C
 func_8006D55C = 0x8006D55C; // type:func
-func_8006D97C = 0x8006D97C; // type:func
+ModeSelDrawRecordText = 0x8006D97C; // type:func
 func_8006DA44 = 0x8006DA44; // type:func
-func_8001DFCC = 0x8001DFCC; // type:func
-D_80070344 = 0x80070344; // size:0x8
-D_8007034C = 0x8007034C; // size:0x4
-func_8006DFF0 = 0x8006DFF0; // type:func
+DrawBeveledPanel = 0x8001DFCC; // type:func
+gModeSelRecordTextTexture = 0x80070344; // size:0x8
+gModeSelRecordTextColor = 0x8007034C; // size:0x4
+ModeSelDrawGameRecordSelection = 0x8006DFF0; // type:func
 
-D_80070368 = 0x80070368; // size:0xA
-func_8006E0E8 = 0x8006E0E8; // type:func
+gModeSelGameRecordSelectionTexture = 0x80070368; // size:0xA
+ModeSelDrawGameRecords = 0x8006E0E8; // type:func
 
-D_80070374 = 0x80070374; // size:0x8
-D_8007037C = 0x8007037C; // size:0xA
-card_game_entries = 0x80057F88; // size:0x30
-func_8006E3AC = 0x8006E3AC; // type:func
+gModeSelGameRecordColors = 0x80070374; // size:0x8
+gModeSelGameRecordTexture = 0x8007037C; // size:0xA
+gCardGameEntries = 0x80057F88; // size:0x30
+ModeSelDrawGameEntry = 0x8006E3AC; // type:func
 
-D_80070388 = 0x80070388; // size:0x1E
+gModeSelGameEntryLabels = 0x80070388; // size:0x1E
 func_8006E604 = 0x8006E604; // type:func
-func_8006E778 = 0x8006E778; // type:func
-func_8006EB50 = 0x8006EB50; // type:func
+ModeSelDrawEntryValue = 0x8006E778; // type:func
+ModeSelDrawEntryPair = 0x8006EB50; // type:func
 
-D_800703A8 = 0x800703A8; // size:0x6E
-func_800129E8 = 0x800129E8; // type:func
-D_80070418 = 0x80070418; // size:0x8
-D_80070420 = 0x80070420; // size:0x8
-D_80070428 = 0x80070428; // size:0x4
-D_8007042C = 0x8007042C; // size:0x2
-D_80070430 = 0x80070430; // size:0x2
+gModeSelEntryStripTextures = 0x800703A8; // size:0x6E
+AppendColoredSprite = 0x800129E8; // type:func
+gModeSelEntryFont = 0x80070418; // size:0x8
+gModeSelEntryDigits = 0x80070420; // size:0x8
+gModeSelEntryColor = 0x80070428; // size:0x4
+gModeSelEntryCLabel = 0x8007042C; // size:0x2
+gModeSelEntryULabel = 0x80070430; // size:0x2
 
-D_80082C40 = 0x80082C40; // size:0x1
-D_80082C44 = 0x80082C44; // size:0x1
-func_8001BDD8 = 0x8001BDD8; // type:func
-func_8001BAFC = 0x8001BAFC; // type:func
-func_8005C308 = 0x8005C308; // type:func
-D_80058B08 = 0x80058B08; // size:0x4
-func_8006ECF8 = 0x8006ECF8; // type:func
-func_80015948 = 0x80015948; // type:func
-func_8001F378 = 0x8001F378; // type:func
-func_8001579C = 0x8001579C; // type:func
-func_8001EEE0 = 0x8001EEE0; // type:func
-func_8001E414 = 0x8001E414; // type:func
-func_8001728C = 0x8001728C; // type:func
-func_8001C628 = 0x8001C628; // type:func
-func_8001C208 = 0x8001C208; // type:func
-func_8001C67C = 0x8001C67C; // type:func
-func_8001EFE4 = 0x8001EFE4; // type:func
+gModeSelSelectionLinkState = 0x80082C40; // size:0x1
+gModeSelSelectionLinkCode = 0x80082C44; // size:0x1
+UpdateSerialConnection = 0x8001BDD8; // type:func
+ExchangeSerialBlock = 0x8001BAFC; // type:func
+ModeSelDrawModeSidePanels = 0x8005C308; // type:func
+gMovieCdInterruptPending = 0x80058B08; // size:0x4
+ModeSelSynchronizeSelection = 0x8006ECF8; // type:func
+TransferSoundBanks = 0x80015948; // type:func
+FreeHeapBlock = 0x8001F378; // type:func
+ReadRandomLoadingImage = 0x8001579C; // type:func
+UploadPackedTexture = 0x8001EEE0; // type:func
+ResetCounters = 0x8001E414; // type:func
+StopCdAudio = 0x8001728C; // type:func
+QueueFile56 = 0x8001C628; // type:func
+QueueModeAssets = 0x8001C208; // type:func
+InitializeCourseSelection = 0x8001C67C; // type:func
+UploadPackedTextureAt = 0x8001EFE4; // type:func
 func_8005E560 = 0x8005E560; // type:func
 func_8005B7D4 = 0x8005B7D4; // type:func
 D_80082C48 = 0x80082C48; // size:0x1a
 D_80082C68 = 0x80082C68; // size:0xa
-D_800570CA = 0x800570CA; // size:0x2
-card_extra_setting_4 = 0x800570D0; // size:0x2
-D_800570DE = 0x800570DE; // size:0x2
-D_800570FC = 0x800570FC; // size:0x2
-card_extra_selected_record = 0x80057118; // size:0x4
+gCardExtraSetting1 = 0x800570CA; // absolute:True
+gCardExtraSetting4 = 0x800570D0; // absolute:True
+gBoardSelection = 0x800570DE; // size:0x2
+gPrimaryBoardMask = 0x800570FC; // absolute:True
+gCardExtraSelectedRecord = 0x80057118; // size:0x4
 D_8006FC08 = 0x8006FC08; // size:0xC
 D_8006FC14 = 0x8006FC14; // size:0x8
 D_8006FC1C = 0x8006FC1C; // size:0xA
@@ -329,7 +318,7 @@ D_8006FC40 = 0x8006FC40; // size:0x8
 D_8006FC48 = 0x8006FC48; // size:0x18
 D_800704E0 = 0x800704E0; // size:0x2
 D_800714C0 = 0x800714C0; // size:0x2
-func_8005F9C0 = 0x8005F9C0; // type:func
+ModeSelDrawBottomModeItem = 0x8005F9C0; // type:func
 func_80060B34 = 0x80060B34; // type:func
 func_80062110 = 0x80062110; // type:func
 func_800638D8 = 0x800638D8; // type:func
@@ -347,21 +336,20 @@ func_80045300 = 0x80045300; // type:func
 
 D_8006FFF0 = 0x8006FFF0; // size:0xa
 D_80070008 = 0x80070008; // size:0x14
-D_80047DC4 = 0x80047DC4; // size:0x28
-func_8006B6F0 = 0x8006B6F0; // type:func
+gEventMenuLabels = 0x80047DC4; // absolute:True
+ModeSelDrawPairedIcons = 0x8006B6F0; // type:func
 
 D_8007001C = 0x8007001C; // size:0x8
 D_80070024 = 0x80070024; // size:0x14
 D_80070038 = 0x80070038; // size:0x3
-D_80070039 = 0x80070039; // size:0x1
-card_game_records = 0x80057664; // size:0x780
+gCardGameRecords = 0x80057664; // size:0x780
 D_80057670 = 0x80057670;
-func_8006B12C = 0x8006B12C; // type:func
+ModeSelDrawHighlightedTime = 0x8006B12C; // type:func
 
 D_8007003C = 0x8007003C; // size:0x8
 D_80070044 = 0x80070044; // size:0x14
 D_80057694 = 0x80057694;
-func_8006B3A0 = 0x8006B3A0; // type:func
+ModeSelDrawHighlightedNumber = 0x8006B3A0; // type:func
 
 D_80070058 = 0x80070058; // size:0x4
 D_8007005C = 0x8007005C; // size:0xa
@@ -374,3 +362,349 @@ D_80070280 = 0x80070280; // size:0x1E
 D_800702A0 = 0x800702A0; // size:0x1C
 D_800702BC = 0x800702BC; // size:0xE
 D_800702CC = 0x800702CC; // size:0x78
+
+gVoiceQueue = 0x80058CC8; // absolute:True
+
+gTextureMode = 0x8005802C; // absolute:True
+
+gGraphType = 0x8004E050; // absolute:True
+
+gGraphDebug = 0x8004E052; // absolute:True
+
+gTimCursor = 0x80054C08; // absolute:True
+
+gMenuBuffer = 0x8005AB3C; // absolute:True
+
+gNearClip = 0x8005AB24; // absolute:True
+
+gPadEventPatchTemplate = 0x8003D0B8; // absolute:True
+
+gPadEventPatchStorage = 0x8003D0C8; // absolute:True
+
+gBackupUnitMetadata = 0x8003CA88; // absolute:True
+
+gExitMetadata = 0x80044944; // absolute:True
+
+gDisplayScreenY = 0x80058C0A; // absolute:True
+
+gDisplayScreenHeight = 0x80058C0E; // absolute:True
+
+gDrawEnvironment = 0x80058BA0; // absolute:True
+
+gSavedDrawEnvironment = 0x80058E68; // absolute:True
+
+gDisplayEnvironment = 0x80058C00; // absolute:True
+
+gSavedDisplayEnvironment = 0x80058EC8; // absolute:True
+
+gDisplayRect = 0x80058F70; // absolute:True
+
+gSavedDisplayRect = 0x8005AA90; // absolute:True
+
+gFirstBufferX = 0x80058030; // absolute:True
+
+gFirstBufferY = 0x80058032; // absolute:True
+
+gSecondBufferX = 0x80058034; // absolute:True
+
+gSecondBufferY = 0x80058036; // absolute:True
+
+gSavedFirstBufferX = 0x80058ADC; // absolute:True
+
+gSavedFirstBufferY = 0x80058ADE; // absolute:True
+
+gSavedSecondBufferX = 0x80058B00; // absolute:True
+
+gSavedSecondBufferY = 0x80058B02; // absolute:True
+
+gDisplayWidth = 0x80058C04; // absolute:True
+
+gDisplayHeight = 0x80058C06; // absolute:True
+
+gDrawClipWidth = 0x80058BA4; // absolute:True
+
+gDrawClipHeight = 0x80058BA6; // absolute:True
+
+gDrawOffsetX = 0x80058BA8; // absolute:True
+
+gDrawOffsetY = 0x80058BAA; // absolute:True
+
+gDisplayRectWidth = 0x80058F74; // absolute:True
+
+gDisplayRectHeight = 0x80058F76; // absolute:True
+
+gDisplayInterlace = 0x80058C10; // absolute:True
+
+gDrawDither = 0x80058BB6; // absolute:True
+
+gDrawToDisplay = 0x80058BB7; // absolute:True
+
+gScreenWidth = 0x80058E10; // absolute:True
+
+gScreenHeight = 0x80058E18; // absolute:True
+
+
+gInitFileSize = 0x800580AC; // absolute:True
+
+gDiscQueueTail = 0x80045364; // absolute:True
+
+gSharedReadRequests = 0x800502E8; // absolute:True
+
+gDiscReadSector = 0x80045354; // absolute:True
+
+gDiscReadQueue = 0x80045350; // absolute:True
+
+gDiscSectorCallbacks = 0x80045358; // absolute:True
+
+gDiscReadErrors = 0x8004535C; // absolute:True
+
+gDiscReadRetries = 0x80045360; // absolute:True
+
+gDiscQueueHead = 0x80045368; // absolute:True
+
+gLoadingDisplayData = 0x80058090; // absolute:True
+
+gSpuCommonAttributes = 0x80058068; // absolute:True
+
+gPendingVoiceMask = 0x8005AB2C; // absolute:True
+
+gSoundTransferStatus = 0x80050568; // absolute:True
+
+
+gEffectVolume = 0x80057FBC; // absolute:True
+
+gNextSampleVoice = 0x800478CC; // absolute:True
+
+gPrimarySampleOffsets = 0x80058F8C; // absolute:True
+
+gPrimaryBankAddress = 0x80058F84; // absolute:True
+
+gLoadingImagePath = 0x80010200; // absolute:True
+
+gSoundBankDescriptors = 0x800478D8; // absolute:True
+
+gSoundTransferBanks = 0x80058F80; // absolute:True
+
+gPrimaryBankSize = 0x80058F88; // absolute:True
+
+gSecondaryBankIndex = 0x80058F94; // absolute:True
+
+gSecondaryBankAddress = 0x80058F98; // absolute:True
+
+gSecondaryBankSize = 0x80058F9C; // absolute:True
+
+gSecondarySampleOffsets = 0x80058FA0; // absolute:True
+
+gSecondarySampleCount = 0x80058FA4; // absolute:True
+
+
+gFirstBankSampleCount = 0x800478DC; // absolute:True
+
+gFirstBankPitch = 0x800478E0; // absolute:True
+
+gPitchedSampleVolume = 0x80057FBE; // absolute:True
+
+gSampleBankVolume = 0x80057FBA; // absolute:True
+
+gSoundLock = 0x800478D0; // absolute:True
+
+gSoundDiscTransfer = 0x80047CF4; // absolute:True
+
+
+gSoundBankFiles = 0x800478D4; // absolute:True
+
+gVoiceQueueHead = 0x80058B10; // absolute:True
+
+gVoiceQueueTail = 0x8005A7B8; // absolute:True
+
+gSoundQueueTail = 0x8005A7AC; // absolute:True
+
+gSoundQueueHead = 0x80058B0C; // absolute:True
+
+gLastCdTrack = 0x80058048; // absolute:True
+
+gTrimTrackEnding = 0x80047D0C; // absolute:True
+
+gCdTrackFilename = 0x80010214; // absolute:True
+
+gCdTrackOrder = 0x80047CF8; // absolute:True
+
+gCdAudioPlayback = 0x80050640; // absolute:True
+
+gCdTrackEnd = 0x80050678; // absolute:True
+
+gCdEndSector = 0x8005067C; // absolute:True
+
+gCdPlaybackMode = 0x80050680; // absolute:True
+
+gCdPlaylistIndex = 0x80050684; // absolute:True
+
+gCdPlaybackPosition = 0x80050690; // absolute:True
+
+gCdResumeMode = 0x80050694; // absolute:True
+
+gCdFadeStep = 0x80050688; // absolute:True
+
+gCdFadeVolume = 0x8005068C; // absolute:True
+
+gSavePending = 0x80047D14; // absolute:True
+
+gSaveVersion = 0x80045370; // absolute:True
+
+gRumbleTimers = 0x80047D18; // absolute:True
+
+gSerialReadHandle = 0x80050698; // absolute:True
+
+gSerialWriteHandle = 0x8005069C; // absolute:True
+
+gSerialReadTimeout = 0x800506B0; // absolute:True
+
+gSerialWriteTimeout = 0x800506B4; // absolute:True
+
+gSerialSendBuffer = 0x800506A0; // absolute:True
+
+gSerialSendStatus = 0x800506A7; // absolute:True
+
+gSerialReceiveBuffer = 0x800506A8; // absolute:True
+
+gSerialReceiveStatus = 0x800506AF; // absolute:True
+
+gSelectionSettings = 0x800570D2; // absolute:True
+
+gSelectionIndex = 0x800570D4; // absolute:True
+
+gGridTextures = 0x8001125C; // absolute:True
+
+gSessionEvents = 0x80058000; // absolute:True
+
+gSessionCategoryCounters = 0x80058004; // absolute:True
+
+gTotalEvents = 0x80057FDC; // absolute:True
+
+gCategoryCounters = 0x80057FE0; // absolute:True
+
+gCaptureFilename = 0x80058D10; // absolute:True
+
+gCaptureBuffer = 0x80058C40; // absolute:True
+
+gCaptureFrameIndex = 0x8005AB54; // absolute:True
+
+gTextureU = 0x8005AB28; // absolute:True
+
+gTextureV = 0x8005AB30; // absolute:True
+
+gTextureClut = 0x80058F68; // absolute:True
+
+gTextureBlue = 0x8005AB22; // absolute:True
+
+gTextureGreen = 0x8005AB21; // absolute:True
+
+gTextureRed = 0x8005AB20; // absolute:True
+
+gTextureWidth = 0x80058B14; // absolute:True
+
+gTexturePage = 0x8005A7B0; // absolute:True
+
+gTextureHeight = 0x80058B16; // absolute:True
+
+gHeapEnd = 0x8005A7C0; // absolute:True
+
+gLastHeapBlock = 0x8005AB1C; // absolute:True
+
+gFirstHeapBlock = 0x80058F7C; // absolute:True
+
+gHeapAllocationCount = 0x80058C14; // absolute:True
+
+gDrawBufferOffset = 0x8005AB44; // absolute:True
+
+gDrawBufferX0 = 0x8005805C; // absolute:True
+
+gDrawBufferY0 = 0x8005805E; // absolute:True
+
+gDrawBufferX1 = 0x80058060; // absolute:True
+
+gDrawBufferY1 = 0x80058062; // absolute:True
+
+gVideoMode = 0x8004F3B4; // absolute:True
+
+gSerialDriver = 0x8004F404; // absolute:True
+
+gSerialDeviceName = 0x80011A48; // absolute:True
+
+gSerialRegisters = 0x8004F3CC; // absolute:True
+
+gSpuStarted = 0x8004F8C4; // absolute:True
+
+gSpuTransferCallback = 0x8004F900; // absolute:True
+
+gSpuTransferState = 0x8004F904; // absolute:True
+
+gSpuTransferEvent = 0x8004F45C; // absolute:True
+
+gStreamMaskState = 0x8005AB48; // absolute:True
+
+gStreamMask = 0x80058B54; // absolute:True
+
+gStreamFrameIndex = 0x8005AB40; // absolute:True
+
+gSerialReadFlags = 0x80054C60; // absolute:True
+
+gSerialControlFlags = 0x80054C62; // absolute:True
+
+gSerialReadStatus = 0x80054C66; // absolute:True
+
+gSerialPollCallback = 0x80054C68; // absolute:True
+
+gSerialStatusTable = 0x8004F3FC; // absolute:True
+
+gSecondRumbleTimer = 0x80047D1C; // absolute:True
+
+gSerialWriteState = 0x80054C6C; // absolute:True
+
+gSerialWriteBuffer = 0x80054C70; // absolute:True
+
+gSerialWriteCount = 0x80054C74; // absolute:True
+
+gSerialWriteLength = 0x80054C78; // absolute:True
+
+gLoadingFonts = 0x800100E8; // absolute:True
+
+gLoadingTitle = 0x80010108; // absolute:True
+
+gLoadingSubtitle = 0x80010128; // absolute:True
+
+gLoadingDigits = 0x80010134; // absolute:True
+
+gLoadingVariants = 0x80010138; // absolute:True
+
+gLoadingLabels = 0x80010160; // absolute:True
+
+gLoadingPositions = 0x80010188; // absolute:True
+
+gLoadingNumberTexture = 0x800101A8; // absolute:True
+
+gLoadingPrompt = 0x800101B0; // absolute:True
+
+gLoadingMarker = 0x800101BC; // absolute:True
+
+gLoadingRanks = 0x800101C8; // absolute:True
+
+gLoadingMissingTexture = 0x800101DC; // absolute:True
+
+gLoadingBanner = 0x800101E4; // absolute:True
+
+gLoadingEmblem = 0x800101F0; // absolute:True
+
+gLoadingPulseText = 0x800101FC; // absolute:True
+
+gCourseScoreThresholdTail = 0x80010CD6; // absolute:True
+
+gTriangleDefaultColor = 0x80011258; // absolute:True
+
+gSerialControlTable = 0x8004F3E8; // absolute:True
+
+gGeometryState = 0x8004862C; // absolute:True
+
+gSerialIoRegisters = 0x80054C58; // absolute:True
+
+gCardExtraSetting2 = 0x800570CC; // absolute:True

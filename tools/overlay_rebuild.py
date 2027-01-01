@@ -12,7 +12,7 @@ import sys
 import yaml
 
 import data_decomp
-from rebuild import ROOT, PREFIX, build_many, compile_c, compile_text, run
+from rebuild import absolute_symbols_script, ROOT, PREFIX, build_many, compile_c, compile_text, run
 from c_sources import source_path
 from overlays import load
 
@@ -142,9 +142,14 @@ def link(config, output):
     options = config["options"]
     elf = ROOT / options["elf_path"]
     sdk = ROOT / 'config/sdk' / (slug(config['name']) + '.ld')
+    absolutes = absolute_symbols_script(options["symbol_addrs_path"], elf.parent / "absolute_symbols.ld")
+    resident = elf.parent / "resident_symbols.ld"
+    bindings = re.findall(r"^(\w+) = (0x[0-9A-Fa-f]+);", (ROOT / "symbol_addrs.txt").read_text(), re.M)
+    resident.write_text("".join(f"PROVIDE({name} = {address});\n" for name, address in bindings
+                                if int(address, 16) < 0x8005AB68))
     sdk_args = ['-T', 'config/sdk/resident.ld'] + (['-T', sdk] if sdk.is_file() else [])
     run([str(PREFIX) + "ld", "-EL", "-e", "func_8005AB6C", "-T", options["ld_script_path"],
-         *sdk_args,
+         *sdk_args, "-T", absolutes, "-T", resident,
          "-T", options["undefined_funcs_auto_path"], "-T", options["undefined_syms_auto_path"],
          "-Map", elf.with_suffix(".map"), "-o", elf])
     run([str(PREFIX) + "objcopy", "-O", "binary", elf, output])

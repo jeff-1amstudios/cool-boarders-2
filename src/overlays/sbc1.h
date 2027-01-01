@@ -102,7 +102,7 @@ typedef union SbcPitchWork {
     short *cursor;
 } SbcPitchWork;
 
-int func_80060370(SbcBoardPlayer *player, int active, int frozen);
+int Sbc1UpdateMotionTransform(SbcBoardPlayer *player, int active, int frozen);
 
 typedef struct SbcSpeedParameters {
     unsigned char unknown_00[0xE];
@@ -126,11 +126,11 @@ typedef struct SbcSpeedPlayer {
     int braking;
 } SbcSpeedPlayer;
 
-void func_80063794(BpStartPlayer *player, int course, int side);
+void Sbc1SetStartPosition(BpStartPlayer *player, int course, int side);
 
-void func_80063CE0(BpPlayer *player, int reverse);
+void Sbc1ResetPlayerState(BpPlayer *player, int reverse);
 
-void func_80064C9C(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
+void Sbc1StartAnimation(BpAnimationPlayback *playback, int animation, int mode, int end_frame);
 
 typedef struct SbcScoreTable {
     short values[2][3][8];
@@ -162,7 +162,7 @@ typedef struct SbcInputResults {
     int second;
 } SbcInputResults;
 
-void func_8006A144(SbcInputPlayer *player, unsigned int side);
+void Sbc1UpdateInputOffsets(SbcInputPlayer *player, unsigned int side);
 
 typedef struct SbcScoreLines {
     char text[2][256];
@@ -373,7 +373,7 @@ typedef struct SbcScrollingTable {
     BpPackedVector vectors[2][4];
 } SbcScrollingTable;
 
-void func_8007F6A0(BpModelResources *resources);
+void Sbc1PrepareModelResources(BpModelResources *resources);
 
 typedef struct SbcRelativeVectorHeader {
     unsigned int unknown_00;
@@ -382,7 +382,7 @@ typedef struct SbcRelativeVectorHeader {
     unsigned int offset;
 } SbcRelativeVectorHeader;
 
-void func_8007FDEC(SbcRelativeVectorHeader *data);
+void Sbc1PrepareRelativeVectors(SbcRelativeVectorHeader *data);
 
 typedef struct SbcRankings {
     int player_by_rank[8];
@@ -398,7 +398,7 @@ typedef struct SbcRankingRecord {
     short entries[4];
 } SbcRankingRecord;
 
-void func_80081080(int mode, int *ranks, SbcRankingRecord *records);
+void Sbc1BuildRankings(int mode, int *ranks, SbcRankingRecord *records);
 
 /* Scratch shared by the score accumulation and ranking phases. */
 typedef union SbcRankingWork {
@@ -436,7 +436,7 @@ static __inline__ int sbc_result_shift_offset(int shift, int column)
     return offset;
 }
 
-int func_8008A0F0(unsigned int *entry);
+int Sbc1RelocatePointerTable(unsigned int *entry);
 
 typedef struct SbcScoreTextures {
     SpriteTexture entries[7];
@@ -452,7 +452,7 @@ typedef struct SbcScoreTimings {
     SbcScoreTiming entries[7];
 } SbcScoreTimings;
 
-#define SBC1_PATH_CONTROLS(row) ((BpPathControls *)&D_8008FCA8[row])
+#define SBC1_PATH_CONTROLS(row) ((BpPathControls *)&gSbc1PathRows[row])
 
 typedef struct SbcRacePlayer {
     unsigned char unknown_0000[0x28];
@@ -664,4 +664,49 @@ typedef union SbcTextureSource {
     void **entries;
 } SbcTextureSource;
 
+
+/* Shared declarations for authored storage objects. */
+extern short gSbc1ModePairs[8];
+extern long gSbc1SoundPitch[5];
+extern long gSbc1SoundSample[5];
+extern RaceSkyAngles gSbc1RaceSkyAngles[16];
+extern int gSbc1CourseTargetTimes[10];
+extern short gSbc1BannerSpacing[12];
+extern SbcRankings gSbc1RaceRankings;
+extern RacePadState gSbc1ControllerBuffers[2];
+extern BpFont gSbc1Fonts[8];
+
+
+/* Image-local names for shared DATA initializers. */
+
+extern int gSbc1PauseOptionCount;
+extern RaceVolumeRange gSbc1MenuRanges[16];
+extern RaceCourseColors gSbc1CourseColors[16];
+extern const int gSbc1PrimaryCoordinateIndices[12];
+extern const int gSbc1AlternateCoordinateIndices[7];
+extern const unsigned char gSbc1AnimationIndices[101];
+extern BpRiderTuningEntry gSbc1RiderTuning[14];
+extern RaceRespawnStart gSbc1CourseStartTables[10][58];
+extern int gSbc1CourseProgressLimits[10][2];
+extern unsigned short gSbc1PathLayouts[5][6];
+
+extern unsigned short gSbc1UpMask;
+extern unsigned short gSbc1DownMask;
+extern unsigned short gSbc1LeftMask;
+extern unsigned short gSbc1RightMask;
+extern unsigned short gSbc1TriangleMask;
+extern unsigned short gSbc1CrossMask;
+extern unsigned short gSbc1SquareMask;
+extern unsigned short gSbc1CircleMask;
+extern unsigned short gSbc1Bit9Mask;
+extern unsigned short gSbc1Bit10Mask;
+extern unsigned short gSbc1SelectMask;
+extern unsigned short gSbc1R1Mask;
+extern unsigned short gSbc1R2Mask;
+extern unsigned short gSbc1L1Mask;
+extern unsigned short gSbc1L2Mask;
+extern unsigned short gSbc1StartMask;
+
+extern volatile short gSbc1PauseMenuX;
+extern short gSbc1PauseMenuY;
 #endif

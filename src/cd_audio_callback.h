@@ -11,18 +11,18 @@ static __inline__ void cd_audio_poll(void)
     if (control_status == 1 && (response[0] & 0x80)) {
         control_status = CdControl(0x11, 0, response);
         if (control_status == 1) {
-            D_80050690.minute = response[5];
-            D_80050690.second = response[6];
-            D_80050690.sector = response[7];
-            D_80050690.track = response[0];
+            gCdPlaybackPosition.minute = response[5];
+            gCdPlaybackPosition.second = response[6];
+            gCdPlaybackPosition.sector = response[7];
+            gCdPlaybackPosition.track = response[0];
         } else {
-            D_80050690 = cd_audio_starts[D_80050678.track];
+            gCdPlaybackPosition = gCdAudioStarts[gCdTrackEnd.track];
         }
         CdControlF(9, 0);
     }
-    if (D_80050680 != 6) {
-        D_80050694 = D_80050680;
-        D_80050680 = 6;
+    if (gCdPlaybackMode != 6) {
+        gCdResumeMode = gCdPlaybackMode;
+        gCdPlaybackMode = 6;
     }
 }
 
