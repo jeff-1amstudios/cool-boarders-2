@@ -127,3 +127,38 @@ PSX `-O2 -G0 -mips1`, maspsx
 `4ffa8b5106f9780d5d4aa7609f184949433ddbbc`
 `--aspsx-version 2.56 --expand-div -G0`, GNU as
 `-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`.
+
+## TYPE-003 — Verified: canonical storage boundaries affect address reuse
+
+Accepted source: `50727ee3169ededd4a442f4486267ed8d55cbe18`.
+
+Scope: the 2027-01-01 [global storage migration](../global-layout.md), particularly
+`MAIN_SEL.BIN:0x8006AA78`, `MAIN_SEL.BIN:0x8006EFE4` and
+`MAIN_SEL.BIN:0x800615F8`. The complete resident executable and all 14 overlays
+compare exactly after removing overlapping C global declarations and artificial
+wrapper unions. This verifies a matching representation, not the original
+program's variable declarations.
+
+Distinguish an object's extent from an interior label before replacing aliases
+mechanically. The selection renderer now has a 21-pointer quad table at
+`0x8007CC04` and a separate triangle pointer at `0x8007CC58`. The setup's observed
+22-slot traversal is preserved explicitly before it replaces the triangle slot.
+Treating the triangle pointer as element 21 of an overlapping 22-element global
+instead caused the old compiler to materialize that interior address and subtract
+84 when forming the quad-table base, adding four text bytes. Disjoint declarations
+preserve the same 88-byte storage interval and recover the reference.
+
+Likewise, actual indexed fields can avoid residual address uses: the two-player
+rider settings use an array of short-pair records rather than scalar-stride views
+through interior labels. Keep qualifiers precise. The resident sound queue uses a
+volatile command word with ordinary payload fields; making the entire array
+volatile introduced additional accesses. See `SCUS_943.58:0x80016928`,
+`0x80016A24` and `0x80016AEC`. None of these observations establishes a universal
+volatile rule or permits guessing array capacities.
+
+Recipe: old-gcc 0.17 gcc-2.7.2-psx `-O2 -G0 -mips1`; maspsx
+`4ffa8b5106f9780d5d4aa7609f184949433ddbbc`,
+`--aspsx-version 2.56 --expand-div -G0`; GNU as
+`-EL -march=r3000 -mtune=r3000 -mabi=32 -O1 -G0 -no-pad-sections`;
+32-bit pointers/longs and 16-bit shorts. The linked migration record contains the
+15 pinned/rebuilt SHA-256 values. No new function match is counted by this refactor.
