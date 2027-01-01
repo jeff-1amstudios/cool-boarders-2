@@ -5,6 +5,30 @@ race code. SDL3 handles stereo output, presentation, timing, folder
 selection, keyboard input and gamepads. Keep game binaries and disc
 assets local.
 
+## GitHub Actions packages
+
+Download the Linux x64, Windows x64 or macOS arm64 artifact from a
+[Native packages run](https://github.com/jeff-1amstudios/cool-boarders-2/actions/workflows/native.yml).
+Extract the downloaded archive and keep its contents together.
+Linux requires SDL3 and OpenSSL 3. Select your own extracted USA disc
+folder on first launch. See below for the optional music tracks.
+
+Pushes to `main` and manual runs build the native preview. CI uses
+`CB2_TRACKED_SYMBOLS=1` to resolve guest addresses from the tracked symbol
+files and naming inventories. Local builds still use validated linker maps.
+This workflow does not perform the PS1 byte comparisons.
+
+For a fork, generate the index from a verified USA extraction and set the
+repository Actions variable once from the repository root:
+
+```sh
+tools/.venv/bin/python tools/native_disc.py
+gzip -cn build/native/disc.tsv | base64 | tr -d '\n' | gh variable set CB2_USA_DISC_INDEX
+```
+
+The workflow checks the decoded index against its pinned SHA-256. Only
+file metadata goes into the variable. Keep the extraction and BINs local.
+
 ## Build and play
 
 Use a 64-bit little-endian host, Clang with the wasm32 frontend, GNU Make,

@@ -22,7 +22,7 @@ jobs:
           - platform: windows-x64
             runner: windows-2025
           - platform: macos-arm64
-            runner: macos-15
+            runner: macos-latest
     defaults:
       run:
         shell: bash
@@ -31,11 +31,11 @@ jobs:
       CB2_TRACKED_SYMBOLS: '1'
       PIP_NO_CACHE_DIR: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -88,10 +88,11 @@ jobs:
           curl -fsSL --retry 3 https://github.com/libsdl-org/SDL/releases/download/release-3.4.16/SDL3-3.4.16.tar.gz -o tools/SDL.tar.gz
           echo '7322236cd12090c3eb40b9728be4d49c76f66ad17d04369584d4ecad5cf77c68  tools/SDL.tar.gz' | shasum -a 256 -c -
           tar -C tools -xzf tools/SDL.tar.gz
-          cmake -S tools/SDL3-3.4.16 -B tools/sdl-build -G Ninja \
+          # Linux only links against this build. The desktop SDL3 runtime comes from the user.
+          cmake -S tools/SDL3-3.4.16 -B tools/sdl-build \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/tools/sdl" \
-            -DCMAKE_INSTALL_LIBDIR=lib -DSDL_TEST_LIBRARY=OFF -DSDL_SHARED=ON
-          cmake --build tools/sdl-build --target install
+            -DCMAKE_INSTALL_LIBDIR=lib -DSDL_TEST_LIBRARY=OFF -DSDL_SHARED=ON -DSDL_UNIX_CONSOLE_BUILD=ON
+          cmake --build tools/sdl-build --target install --parallel 4
           echo "PKG_CONFIG_PATH=$PWD/tools/sdl/lib/pkgconfig" >> "$GITHUB_ENV"
 
       - name: Compile, audit and package
@@ -115,9 +116,8 @@ jobs:
               7z a cb2-windows-x64.zip cb2-win32 ;;
           esac
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: cb2-${{ matrix.platform }}
+          archive: false
           path: build/native/cb2-${{ matrix.platform }}.*
           if-no-files-found: error
-          compression-level: 0
