@@ -1,0 +1,123 @@
+name: Native packages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-24.04
+          - platform: windows-x64
+            runner: windows-2025
+          - platform: macos-arm64
+            runner: macos-15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      CB2_TRACKED_SYMBOLS: '1'
+      PIP_NO_CACHE_DIR: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare native build inputs
+        env:
+          DISC_INDEX: ${{ vars.CB2_USA_DISC_INDEX }}
+        run: |
+          python -m venv tools/.venv
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            echo "$GITHUB_WORKSPACE/tools/.venv/Scripts" >> "$GITHUB_PATH"
+            source tools/.venv/Scripts/activate
+          else
+            echo "$PWD/tools/.venv/bin" >> "$GITHUB_PATH"
+            source tools/.venv/bin/activate
+          fi
+          grep '^PyYAML==' tools/requirements.lock > tools/native-requirements.txt
+          python -m pip install -r tools/native-requirements.txt
+          python - <<'PY'
+          import base64, gzip, hashlib, os, pathlib
+          data = gzip.decompress(base64.b64decode(os.environ['DISC_INDEX']))
+          if hashlib.sha256(data).hexdigest() != 'cc9d549e4873216ab0f641068e4954ca65ac50719dfdeabc8aadcc0b70ade13b':
+              raise SystemExit('Missing or invalid CB2_USA_DISC_INDEX')
+          dest = pathlib.Path('build/native/disc.tsv')
+          dest.parent.mkdir(parents=True, exist_ok=True)
+          dest.write_bytes(data)
+          PY
+
+      - name: Install Windows Clang and SDL3
+        if: runner.os == 'Windows'
+        id: msys
+        uses: msys2/setup-msys2@v2
+        with:
+          location: ${{ github.workspace }}\tools
+          msystem: CLANG64
+          install: >-
+            mingw-w64-clang-x86_64-clang
+            mingw-w64-clang-x86_64-llvm
+            mingw-w64-clang-x86_64-pkgconf
+            mingw-w64-clang-x86_64-sdl3
+
+      - name: Select MinGW toolchain
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          "${{ steps.msys.outputs.msys2-location }}\clang64\bin" >> $env:GITHUB_PATH
+
+      - name: Build SDL 3.4.16
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL --retry 3 https://github.com/libsdl-org/SDL/releases/download/release-3.4.16/SDL3-3.4.16.tar.gz -o tools/SDL.tar.gz
+          echo '7322236cd12090c3eb40b9728be4d49c76f66ad17d04369584d4ecad5cf77c68  tools/SDL.tar.gz' | shasum -a 256 -c -
+          tar -C tools -xzf tools/SDL.tar.gz
+          cmake -S tools/SDL3-3.4.16 -B tools/sdl-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/tools/sdl" \
+            -DCMAKE_INSTALL_LIBDIR=lib -DSDL_TEST_LIBRARY=OFF -DSDL_SHARED=ON
+          cmake --build tools/sdl-build --target install
+          echo "PKG_CONFIG_PATH=$PWD/tools/sdl/lib/pkgconfig" >> "$GITHUB_ENV"
+
+      - name: Compile, audit and package
+        run: |
+          python tools/native_abi.py
+          python tools/native_build.py
+          python tools/native_abi.py --audit
+          python tools/native_game.py
+          python tools/native_link.py
+          python tools/native_package.py
+
+      - name: Archive package
+        working-directory: build/native
+        run: |
+          case "$RUNNER_OS" in
+            Linux)
+              tar -czf cb2-linux-x64.tar.gz cb2-linux ;;
+            macOS)
+              ditto -c -k --keepParent 'Cool Boarders 2.app' cb2-macos-arm64.zip ;;
+            Windows)
+              7z a cb2-windows-x64.zip cb2-win32 ;;
+          esac
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cb2-${{ matrix.platform }}
+          path: build/native/cb2-${{ matrix.platform }}.*
+          if-no-files-found: error
+          compression-level: 0

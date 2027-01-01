@@ -5,6 +5,7 @@ arithmetic. No WebAssembly module is emitted or executed. Translate only
 storage, symbols, calls and stack addresses before native code generation.
 """
 from pathlib import Path
+import os
 import re
 import json
 import subprocess as sp
@@ -20,6 +21,23 @@ IMAGES = json.loads(Path('config/overlays.json').read_text())['overlays']
 
 def run(args):
     sp.run(args, check=True)
+
+
+def guest_addresses(image):
+    main = image == 'main'
+    key = 'SCUS_943.58' if main else image.upper() + '.BIN'
+    path = Path('symbol_addrs.txt' if main else f'config/overlays/{image}.symbols.txt')
+    addresses = {n: int(a, 16) for n, a in re.findall(
+        r'^(\w+)\s*=\s*(0x80[\da-fA-F]{6});', path.read_text(), re.M)}
+    for kind in ('function', 'global'):
+        for identity, name in json.loads(Path(f'docs/{kind}-names.json').read_text()).items():
+            owner, address = identity.split(':')
+            if owner == key:
+                addresses.setdefault(name, int(address, 16))
+    if main:
+        # The resident loader calls the shared overlay entry point indirectly.
+        addresses.setdefault("func_8005AB6C", 0x8005AB6C)
+    return addresses
 
 
 def frontend(path):
@@ -58,8 +76,14 @@ def frontend(path):
     names = re.findall(r'^define hidden .*?@(\w+)\(', ir, re.M)
     if len(names) != len(chosen):
         raise ValueError((image, len(names), len(chosen)))
-    mapfile = Path('build/scus_943.58.map') if image == 'main' else Path('build/overlays')/image/'overlay.map'
-    addresses = {n:int(a,16) for a,n in re.findall(r'^\s*(0x80[0-9a-fA-F]{6})\s+(\w+)(?=\s|$)', mapfile.read_text(), re.M)}
+    if os.environ.get('CB2_TRACKED_SYMBOLS') == '1':
+        addresses = guest_addresses(image)
+        for name in names:
+            if re.fullmatch(r'func_[0-9a-fA-F]{8}', name):
+                addresses.setdefault(name, int(name[5:], 16))
+    else:
+        mapfile = Path('build/scus_943.58.map') if image == 'main' else Path('build/overlays')/image/'overlay.map'
+        addresses = {n:int(a,16) for a,n in re.findall(r'^\s*(0x80[0-9a-fA-F]{6})\s+(\w+)(?=\s|$)', mapfile.read_text(), re.M)}
     symbols = {n:addresses[n] for n in names}
     assert set(symbols.values()) == {int(k.split(":")[1],16) for k in chosen}
     print(image, len(symbols), '/', len(game), flush=True)
