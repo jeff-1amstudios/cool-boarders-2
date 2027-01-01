@@ -63,7 +63,7 @@ jobs:
           dest.write_bytes(data)
           PY
 
-      - name: Install Windows Clang and SDL3
+      - name: Install Windows Clang
         if: runner.os == 'Windows'
         id: msys
         uses: msys2/setup-msys2@v2
@@ -74,13 +74,20 @@ jobs:
             mingw-w64-clang-x86_64-clang
             mingw-w64-clang-x86_64-llvm
             mingw-w64-clang-x86_64-pkgconf
-            mingw-w64-clang-x86_64-sdl3
 
-      - name: Select MinGW toolchain
+      - name: Select MinGW toolchain and standalone SDL3
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           "${{ steps.msys.outputs.msys2-location }}\clang64\bin" >> $env:GITHUB_PATH
+
+          # The MSYS2 SDL3.dll also needs libiconv. Use SDL's standalone MinGW distribution.
+          curl.exe -fsSL --retry 3 https://github.com/libsdl-org/SDL/releases/download/release-3.4.16/SDL3-devel-3.4.16-mingw.tar.gz -o tools/SDL.tar.gz
+          if ((Get-FileHash tools/SDL.tar.gz).Hash -ne 'c7ef65bd72eabac6e5b535411dbd8d5824d0aab24fd62ff8812666b336f18a9c') {
+            throw 'Invalid SDL3 archive'
+          }
+          tar -C tools -xzf tools/SDL.tar.gz
+          "PKG_CONFIG_PATH=$env:GITHUB_WORKSPACE/tools/SDL3-3.4.16/x86_64-w64-mingw32/lib/pkgconfig" >> $env:GITHUB_ENV
 
       - name: Build SDL 3.4.16
         if: runner.os != 'Windows'
