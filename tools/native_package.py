@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import sys
-from native_build import MAC, WINDOWS, EXE, pkg, PSYZ, CORE, DSP, LIBSPU, UNITS, STACK
+from native_build import MAC, WINDOWS, EXE, pkg, STACK, SPU_BACKEND
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build/native"
@@ -15,24 +15,10 @@ APP = BUILD / (f"{NAME}.app" if MAC else f"cb2-{sys.platform}")
 
 
 def sdk_sources(folder):
-    """Ship the exact DSP source, generated adaptation and upstream notices."""
+    """Ship notices for psxstack and the bundled SDL runtime."""
     shutil.copyfile(STACK/"LICENSE", folder/"psxstack-LICENSE.txt")
-    dest = folder / "PsyZ"
-    for source in [PSYZ/"LICENSE", CORE/"LICENSE", CORE/"spu_voice.h", CORE/"spu_gauss.h",
-                   PSYZ/"decomp/LICENSE", LIBSPU/"libspu_private.h", LIBSPU/"libdma.h",
-                   *(LIBSPU/(name+".c") for name in UNITS),
-                   *(PSYZ/"psyz/include/psyz").glob("*.h")]:
-        target = dest / source.relative_to(PSYZ)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
-    shutil.copyfile(DSP/"psyz_spu.c", dest/"psyz/src/psyz/psyz_spu.c")
-    shutil.copyfile(ROOT/"native/audio.h", dest/"psyz/src/psyz/audio.h")
-    revision = subprocess.check_output(["git", "-C", PSYZ, "rev-parse", "HEAD"], text=True).strip()
-    (dest/"README.txt").write_text(
-        f"Source https://github.com/Xeeynamo/psyz/tree/{revision}\n"
-        "The mixer adds shared noise selection before ADSR.\n"
-        "Build with common.h, libgte.h, libspu.h and psyz.h from psyz/include at that revision.\n"
-    )
+    shutil.copyfile(ROOT/"docs/licenses/SDL3.txt", folder/"SDL3-LICENSE.txt")
+    (folder/"audio-backend.txt").write_text(SPU_BACKEND + "\n")
 
 
 def mac_bundle(staged, binary, index):

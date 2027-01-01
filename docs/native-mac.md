@@ -13,9 +13,9 @@ Python with the repository dependencies, `nm` or `llvm-nm`, and SDL3
 or keep additional tools in `tools/`. Set `CLANG` and `NM` if the tools
 have versioned names. Set `PKG_CONFIG_PATH` for a local SDL3 installation.
 
-Git fetches [PsyZ and psxstack](native-reuse.md) into `tools/vendor/` on
-the first native build. For offline builds, prepare both checkouts at
-the revisions in `config/sdk/portable.yaml` ahead of time.
+Git fetches [psxstack](native-reuse.md) into `tools/vendor/` on
+the first native build. For offline builds, prepare that checkout at
+the revision in `config/sdk/portable.yaml` ahead of time.
 The build leaves an existing checkout in place and checks its revision.
 
 The native build consumes the validated PS1 linker maps and USA extraction.
@@ -136,11 +136,11 @@ before restarting.
 
 ## SPU and music playback
 
-PsyZ mixes 24 voices and the CD input at 44.1 kHz. The platform translates
-guest addresses and supplies synchronous bank transfers, a shared noise
-generator and SDL3 output. Headless replays run the same DSP without SDL
-audio. See the [implementation and SDK review](native-reuse.md).
-
+psxstack mixes 24 voices and the CD input at 44.1 kHz. The platform
+translates guest addresses and supplies synchronous bank transfers, the
+drive channel matrix and SDL3 output. Headless replays run the same DSP
+without SDL audio. See [audio migration and comparison results](audio-backends.md)
+and the [implementation review](native-reuse.md).
 
 The original game looks up `CDDA/BGMA.DA` through `CDDA/BGMT.DA`.
 The disc adapter maps these logical files to tracks 02–21 using the

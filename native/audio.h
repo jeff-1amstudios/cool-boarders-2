@@ -13,8 +13,12 @@ void cb_audio_music(const int16_t *samples, unsigned frames);
 void cb_audio_matrix(const uint8_t mix[4]);
 unsigned cb_audio_position(void);
 void cb_audio_tick(void);
-short cb_spu_noise(unsigned control);
 void cb_audio_lock(void);
 void cb_audio_unlock(void);
+/* The psxstack adapter owns DSP initialization and CD input consumption. */
+void cb_spu_init(void);
+const char *cb_spu_name(void);
+void cb_spu_render(int16_t *out, int frames);
+unsigned cb_audio_cd_frame(int16_t out[2]);
 
 #endif

@@ -1,5 +1,4 @@
 #include "audio.h"
-#include <psyz.h>
 
 #include <SDL3/SDL_audio.h>
 #include <SDL3/SDL_init.h>
@@ -10,13 +9,12 @@
 
 enum { FRAMES = 512 };
 static SDL_AudioStream *output;
+static FILE *capture;
 /* The drive owns this snapshot. Detach it under the mixer lock before
  * releasing it, so the audio thread never opens or reads a disc file. */
 static const int16_t *music;
 static unsigned music_frames, cursor;
 static uint8_t matrix[4] = {128, 0, 128, 0};
-static int noise_timer;
-static uint16_t noise_level;
 /* SDL holds its stream lock throughout the playback callback. The game
  * thread takes the same lock when replacing source data. In headless mode
  * there is no callback and all mixer access is on the game thread. */
@@ -50,7 +48,11 @@ void cb_audio_tick(void)
 {
     if (!output) {
         int16_t scratch[735 * 2];
-        Psyz_SpuPullSamples(scratch, 735);
+        cb_spu_render(scratch, 735);
+        if (capture && fwrite(scratch, sizeof *scratch, 735 * 2, capture) != 735 * 2) {
+            perror("Audio capture");
+            exit(2);
+        }
     }
 }
 
@@ -60,26 +62,6 @@ unsigned cb_audio_position(void)
     unsigned position = cursor;
     cb_audio_unlock();
     return position;
-}
-
-/* The SPU advances one feedback shift register at 44.1 kHz regardless of
- * how many voices select noise. Keep its phase across key and clock changes.
- * https://psx-spx.consoledev.net/soundprocessingunitspu/#spu-noise-generator */
-short cb_spu_noise(unsigned control)
-{
-    unsigned noise_clock = (control >> 8) & 63;
-    int step = 4 + (noise_clock & 3);
-    int period = 0x20000 >> (noise_clock >> 2);
-    noise_timer -= step;
-    if (noise_timer < 0) {
-        unsigned bits = noise_level;
-        unsigned feedback = (bits >> 15) ^ (bits >> 12) ^ (bits >> 11) ^ (bits >> 10) ^ 1;
-        noise_level = (uint16_t)((bits << 1) | (feedback & 1));
-        noise_timer += period;
-        if (noise_timer < 0)
-            noise_timer += period;
-    }
-    return (short)noise_level;
 }
 
 static int16_t clipped(int value)
@@ -94,9 +76,9 @@ static int16_t clipped(int value)
 /* Supply only the frame being mixed. No queued data survives a track
  * change, and the drive reports the playback position without read-ahead.
  * SDL already holds the stream lock here. */
-size_t Psyz_CdPullSamples(short *out, size_t frames)
+unsigned cb_audio_cd_frame(int16_t out[2])
 {
-    if (!frames || cursor >= music_frames) return 0;
+    if (cursor >= music_frames) return 0;
     int left = music[2 * cursor], right = music[2 * cursor + 1];
     ++cursor;
     out[0] = clipped((left * matrix[0] + right * matrix[3]) >> 7);
@@ -114,7 +96,7 @@ static void SDLCALL fill(void *userdata, SDL_AudioStream *stream, int needed, in
     const int frame_bytes = 2 * sizeof(*pcm);
     while (needed > 0) {
         int frames = needed >= (int)sizeof pcm ? FRAMES : (needed + frame_bytes - 1) / frame_bytes;
-        Psyz_SpuPullSamples(pcm, frames);
+        cb_spu_render(pcm, frames);
         if (!SDL_PutAudioStreamData(stream, pcm, frames * frame_bytes))
             return;
         needed -= frames * frame_bytes;
@@ -123,10 +105,16 @@ static void SDLCALL fill(void *userdata, SDL_AudioStream *stream, int needed, in
 
 void cb_audio_init(int headless)
 {
-    noise_timer = noise_level = 0;
-    Psyz_SpuInit();
-    if (headless)
+    cb_spu_init();
+    fprintf(stderr, "Audio backend: %s\n", cb_spu_name());
+    if (headless) {
+        const char *path = getenv("CB2_AUDIO_CAPTURE");
+        if (path && *path) {
+            capture = fopen(path, "wb");
+            if (!capture) { perror(path); exit(2); }
+        }
         return;
+    }
 
     const SDL_AudioSpec format = {.format = SDL_AUDIO_S16, .channels = 2, .freq = 44100};
     bool initialized = SDL_InitSubSystem(SDL_INIT_AUDIO);
@@ -149,4 +137,8 @@ void cb_audio_destroy(void)
         SDL_QuitSubSystem(SDL_INIT_AUDIO);
     }
     cb_audio_music(NULL, 0);
+    if (capture) {
+        if (fclose(capture)) { perror("Audio capture"); _Exit(2); }
+        capture = NULL;
+    }
 }

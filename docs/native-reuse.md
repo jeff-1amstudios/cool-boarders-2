@@ -8,37 +8,16 @@ below use the [pinned revisions](../config/sdk/portable.yaml). The native build 
 
 ## Audio now in use
 
-- [PsyZ's mixer](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/psyz/src/psyz/psyz_spu.c)
-  and [voice engine](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/psyz/src/psyz/spu_voice.h)
-  replace our one-shot decoder, linear resampler, mono voice mixer and
-  estimated playback timers. The DSP owns 512 KiB of SPU RAM, ADPCM
-  decoding, loop handling, Gaussian interpolation, ADSR, stereo gains,
-  reverb and capture. The game controls which features are enabled.
-- [Thirteen libspu units](../tools/native_build.py) supply ten SDK entry
-  points plus internal helpers. These handle key state, noise registers,
-  voice and common attributes, transfer mode and address, and bank writes.
-  The game's symbol SpuRead at 0x8003F6B8 actually uploads a bank. We
-  route it to SpuWrite. SpuSetKeyOnWithAttr performs both operations while
-  holding the SDL stream lock.
-- [Our adapter](../native/spu.c) translates guest memory, resets hardware,
-  handles mute and replaces DMA with immediate transfers. SpuStart needs
-  no interrupt handler and transfer completion always succeeds. No timing
-  or DMA interrupt accuracy is implied. The four attribute layouts come
-  from the project's SDK declarations with compile-time size checks.
-- [The audio backend](../native/audio.c) supplies disc PCM, the drive's
-  channel matrix and a shared noise generator. The pinned mixer stores the
-  noise selection bits but always samples ADPCM. The native build generates
-  a copy under `build/native/psyz/` that clocks noise once per sample and
-  selects it before each affected voice's envelope. CD input advances one
-  stereo frame per tick so a track change leaves no audio in the DSP ring.
-- The build uses PsyZ's [MPL-2.0 runtime and public psyz/ headers](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/LICENSE)
-  and [MIT decomp sources](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/decomp/LICENSE).
-  The build includes upstream common.h, libspu.h and psyz.h, which also
-  pulls in libgte.h. PsyZ labels these top-level headers “Unlicensed”.
-  Packages reference them by revision and include the selected MIT and
-  MPL sources, modified mixer and notices. The adapter converts the game's
-  32-bit attributes to PsyZ's host structures field by field because
-  PsyZ uses pointer-sized u_long for masks and addresses.
+The native build uses psxstack's SPU core, DSP and selected LIBSPU wrappers
+at the same pin as its memory card implementation. [Our adapter](../native/spu.c)
+handles guest attributes, key status, noise registers and synchronous bank
+transfers. [SDL audio](../native/audio.c) supplies the drive PCM and channel
+matrix. The upstream DSP owns the voices, envelopes, interpolation, loops,
+noise and reverb. No PsyZ code or headers are linked or packaged.
+
+See [the audio migration and comparison](audio-backends.md) for the historical
+comparison results, exercised game paths and upstream wrapper
+limitations. PsyZ remains in the SDK inventory as reference material.
 
 ## Other code we wrote and could reuse
 

@@ -14,7 +14,7 @@ the build first if game sources or splits have changed.
 
 ## SDL3 integration
 
-The [SDL3 preview](native-mac.md) uses the project’s platform layer, PsyZ’s SPU and psxstack’s memory cards.
+The [SDL3 preview](native-mac.md) uses the project’s platform layer and psxstack’s SPU and memory cards.
 See the [native reuse review](native-reuse.md) for subsystem decisions.
 The arm64 link resolves 206 of the 207 names directly through `psx_`
 bindings. The PS1 compiler startup hook `__main` has no native import.
@@ -85,7 +85,7 @@ memory at `0x8005AB6C` remain outside the inventory.
 
 | Project | Eligible candidates | Stubs | Treatment |
 | --- | ---: | ---: | --- |
-| PsyZ | 127 | 11 | [MIT decomp sources](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/decomp/LICENSE) and [MPL-2.0 runtime directories](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/LICENSE). The SPU build uses [top-level headers](native-reuse.md) labelled “Unlicensed” directly from the pinned checkout. |
+| PsyZ | 127 | 11 | [MIT decomp sources](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/decomp/LICENSE) and [MPL-2.0 runtime directories](https://github.com/Xeeynamo/psyz/blob/67331e494120d5e56c9be097482407a893bc8522/LICENSE). Reference only; the native build now uses psxstack audio. |
 | PsyCross | 86 | 22 | [MIT](https://github.com/OpenDriver2/PsyCross/blob/20a3af486d01b494075f0e1fe3a473972f16128c/LICENSE) |
 | psxstack | 113 | 6 | [MIT](https://github.com/gascarcella/psxstack/blob/40071978ec43f76757a5e7fc5c89ee680bccd3bb/LICENSE). Review [dependencies](https://github.com/gascarcella/psxstack/blob/40071978ec43f76757a5e7fc5c89ee680bccd3bb/docs/THIRD_PARTY.md) separately. |
 | [CB2 Remastered](https://github.com/dkati/cool_boarders_2_remastered/tree/b523be6bb666c1d8f669044724689cfa2fb27f0a) | 0 | 28 | Reference only. 150 bodies or aliases and eight partials. |

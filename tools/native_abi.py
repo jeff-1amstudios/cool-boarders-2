@@ -38,7 +38,7 @@ def generate():
             raise ValueError(f'Review guest address layout in {name}')
         body = re.sub(r'\blong\b', 'int32_t', fixed(body))
         if name.startswith('Spu'):
-            # PsyZ uses pointer-sized u_long. Preserve the game's 32-bit layout separately.
+            # Keep guest attribute layouts separate from host SDK declarations.
             name = 'Guest' + name
             body = re.sub(r'\bSpu', 'GuestSpu', body)
         lines.append(f'typedef {body} {name};')

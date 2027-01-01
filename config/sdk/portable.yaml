@@ -61,22 +61,22 @@ native:
   open: {status: integrated, evidence: "native/cards.c via psxstack open"}
   read: {status: integrated, evidence: "native/cards.c via psxstack read"}
   write: {status: integrated, evidence: "native/cards.c via psxstack write"}
-  SpuGetKeyStatus: {status: integrated, evidence: "native/spu.c via PsyZ SpuGetKeyStatus"}
-  SpuInit: {status: integrated, evidence: "native/spu.c via PsyZ reset and local register defaults"}
+  SpuGetKeyStatus: {status: integrated, evidence: "native/spu.c via psxstack ENVX and adapter key state"}
+  SpuInit: {status: integrated, evidence: "native/spu.c via psxstack reset and local register defaults"}
   SpuIsTransferCompleted: {status: integrated, evidence: "native/spu.c via synchronous completion only"}
   SpuQuit: {status: integrated, evidence: "native/spu.c via key off all voices"}
-  SpuRead: {status: integrated, evidence: "native/spu.c via PsyZ SpuWrite for the resident upload alias"}
-  SpuSetCommonAttr: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetCommonAttr"}
-  SpuSetKey: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetKey"}
-  SpuSetKeyOnWithAttr: {status: integrated, evidence: "native/spu.c via PsyZ voice attributes and key on under one lock"}
+  SpuRead: {status: integrated, evidence: "native/spu.c via psxstack SPU DMA for the resident upload alias"}
+  SpuSetCommonAttr: {status: integrated, evidence: "native/spu.c via psxstack SpuSetCommonAttr"}
+  SpuSetKey: {status: integrated, evidence: "native/spu.c via psxstack key registers"}
+  SpuSetKeyOnWithAttr: {status: integrated, evidence: "native/spu.c via psxstack voice attributes and key on under one lock"}
   SpuSetMute: {status: integrated, evidence: "native/spu.c via SPUCNT bit 14"}
-  SpuSetNoiseClock: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetNoiseClock"}
-  SpuSetNoiseVoice: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetNoiseVoice"}
-  SpuSetTransferMode: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetTransferMode"}
-  SpuSetTransferStartAddr: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetTransferStartAddr"}
-  SpuSetVoiceAttr: {status: integrated, evidence: "native/spu.c via PsyZ SpuSetVoiceAttr"}
+  SpuSetNoiseClock: {status: integrated, evidence: "native/spu.c via psxstack SPUCNT noise clock"}
+  SpuSetNoiseVoice: {status: integrated, evidence: "native/spu.c via psxstack noise voice registers"}
+  SpuSetTransferMode: {status: integrated, evidence: "native/spu.c via synchronous host transfer mode"}
+  SpuSetTransferStartAddr: {status: integrated, evidence: "native/spu.c via adapter transfer address"}
+  SpuSetVoiceAttr: {status: integrated, evidence: "native/spu.c via psxstack SpuSetVoiceAttr"}
   SpuStart: {status: integrated, evidence: "native/spu.c via synchronous transfers require no DMA handler"}
-  SpuWritePartly: {status: integrated, evidence: "native/spu.c via PsyZ SpuWritePartly"}
+  SpuWritePartly: {status: integrated, evidence: "native/spu.c via psxstack SPU DMA and advancing address"}
 review:
   CD and streaming:
     CdControl: [body decomp/src/libcd/sys.c#L122, body src/psx/LIBCD.C#L332, body psyq/libcd.c#L475, body port/cdrom.c#L300, asm src/libraries/libcd/38-s_016/CdControl.c]

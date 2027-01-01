@@ -34,10 +34,12 @@ def frontend(path):
         # At all five call sites in SBC2:8005E16C the matching compiler
         # leaves the scratch pointer in a3 for the adjacent draw paths.
         # Clang cannot infer this argument from the K&R declaration.
-        call = 'func_800862D0(model_object, ordering_table, depth_shift);'
+        draw = json.loads(Path('docs/function-names.json').read_text()).get(
+            'SBC2.BIN:0x800862D0', 'func_800862D0')
+        call = draw + '(model_object, ordering_table, depth_shift);'
         if source.count(call) != 5:
             raise ValueError('Review SBC2 scratch argument sites')
-        source = source.replace(call, 'func_800862D0(model_object, ordering_table, depth_shift, scratch);')
+        source = source.replace(call, draw + '(model_object, ordering_table, depth_shift, scratch);')
     # GCC 2 accepts postincrement of a cast lvalue. Preserve the pointee
     # stride and postincrement in the four resident texture upload functions.
     source = re.sub(r'\*\(\((unsigned (?:short|long)) \*\)(\w+)\)\+\+',
@@ -76,8 +78,9 @@ def lower(image, ir, functions, addresses, resident):
         declarations += [f'declare {t} @cb_load_{t}(ptr)', f'declare void @cb_store_{t}({t}, ptr)']
     native = {n:'cb_'+image+'_'+n for n in functions}
     native.update({n:'cb_main_'+n for n in resident if n not in native})
-    entry = json.loads(Path('docs/function-names.json').read_text()).get(image.upper()+'.BIN:0x8005AB6C', 'func_8005AB6C')
-    native.setdefault(entry, 'cb_enter')
+    for name, address in addresses.items():
+        if address == 0x8005AB6C:
+            native.setdefault(name, 'cb_enter')
     internals = set(re.findall(r'^define internal .*?@(\w+)\(', ir, re.M))
     def symbol(m):
         name = m[1]

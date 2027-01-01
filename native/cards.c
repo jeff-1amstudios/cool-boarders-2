@@ -31,7 +31,7 @@ void psyq_trace_printf(const char *fmt, ...)
 
 void port_unimplemented(const char *fn)
 {
-    fprintf(stderr, "Unsupported card operation %s\n", fn);
+    fprintf(stderr, "Unsupported PS1 operation %s\n", fn);
     abort();
 }
 

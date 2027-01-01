@@ -64,18 +64,68 @@ category, source file and declaration. `make data-assets` extracts the card
 icons, debug font and compressed movie decoder tables under ignored
 `orig/embedded/`, including PNG previews and decoded tables.
 
-## Portable SDK
+## Native PC preview
 
-Run `make native-run` after the PS1 build to play the
-[SDL3 preview](docs/native-mac.md) using your local USA extraction.
-`make native-package` stages a local macOS, Linux or Windows build under
-`build/native/`. Gameplay has been exercised on Apple Silicon. Linux and
-Windows x86-64 builds have been cross-linked only.
-Free Style and Competition have verified race finishes. Split screen and
-two-console link play (`make native-link-play`) also reach gameplay.
-Music plays directly from the local track BINs in memory. Enable **Auto Save** in
-Options to use a [persistent memory card](docs/native-mac.md#memory-cards).
-Movie audio and full championship verification remain open.
+The recovered game C runs on a 64-bit host with the original menus, loader,
+race logic and 32-bit guest memory layout. SDL3 provides the window, input
+and audio output; psxstack now supplies both the SPU and memory cards.
+PsyZ has been removed from the runtime and packaging. Native progress is
+separate from the exact PS1 binary rebuild above.
+
+As of **1 January 2027**, Apple Silicon macOS verification includes:
+
+- Free Style and Competition race finishes, replay, rankings and retry.
+- Split-screen gameplay and two local consoles connected for link play.
+- Big Air, Trick Master, Half Pipe and Board Park reaching gameplay;
+  Board Edit changes reopened in the same session.
+- CD music streamed from the local track BINs in memory, and persistent
+  memory cards with Auto Save settings surviving a restart.
+- A psxstack audio migration checked against the previous backend over
+  the opening and a 155-second race/retry replay. Game events and all 413
+  captured frames matched; audio differences are recorded in the
+  [migration notes](docs/audio-backends.md).
+
+Native framebuffer captures on Apple Silicon macOS, taken during a recorded
+controller replay:
+
+| Title screen | Free Style at White Resort |
+| --- | --- |
+| ![Cool Boarders 2 title screen from the native macOS build](docs/images/native-macos-title.png) | ![Free Style racing at White Resort from the native macOS build](docs/images/native-macos-race.png) |
+
+```sh
+make native-run        # build and play using your local USA disc extraction
+make native-package    # stage a local package under build/native/
+make native-link-play  # launch two locally connected consoles
+```
+
+The macOS package is an ad hoc signed `.app` with SDL3 bundled. Linux and
+Windows x86-64 builds have been cross-linked only; gameplay on those hosts
+is still unverified. Movie audio, a complete championship, physical
+controllers, and ghost/board save coverage remain open. See the
+[native build, controls and verification guide](docs/native-mac.md).
+
+## Runtime dependencies and attribution
+
+These are the native C runtime dependencies. Game assets come from your own
+disc dump and are not bundled. Python, the matching toolchain and the SDK
+comparison repositories are development tools, not native runtime dependencies.
+
+| Dependency | Runtime use | Attribution / license |
+| --- | --- | --- |
+| [psxstack](https://github.com/gascarcella/psxstack/tree/40071978ec43f76757a5e7fc5c89ee680bccd3bb) | SPU core/DSP, selected LIBSPU wrappers, LIBCARD and LIBMCRD. Pinned at `40071978ec43`. | Copyright © 2026 Gabriel Scarcella; [MIT](https://github.com/gascarcella/psxstack/blob/40071978ec43f76757a5e7fc5c89ee680bccd3bb/LICENSE). Packages include `psxstack-LICENSE.txt`. |
+| [SDL3](https://www.libsdl.org/) | Window, presentation, keyboard/gamepads, timing, folder selection and audio output. Requires 3.2+; the current macOS build uses 3.4.16. | Copyright © 1997–2026 Sam Lantinga and SDL contributors; [zlib license](docs/licenses/SDL3.txt). Packages include `SDL3-LICENSE.txt`; macOS and Windows also bundle SDL3. |
+| [CommonCrypto](https://github.com/apple-oss-distributions/CommonCrypto) — macOS | SHA-256 verification of local disc data and overlays. | Apple system component supplied with macOS; no separate crypto library is bundled. |
+| [Windows CNG](https://learn.microsoft.com/en-us/windows/win32/seccng/cng-portal) — Windows | SHA-256 through `bcrypt`. | Microsoft Windows system component. |
+| [OpenSSL libcrypto](https://openssl-library.org/) — Linux | SHA-256 through the host's OpenSSL library. | The OpenSSL Project and contributors; OpenSSL 3+ uses [Apache-2.0](https://openssl-library.org/source/license/index.html). Older host releases have their release-specific OpenSSL/SSLeay terms. |
+| Platform C/POSIX and math runtime | Standard C, allocation, files, timing, sockets and math; macOS `libSystem`, Linux libc/libm, or the Windows C runtime selected by the toolchain. | Supplied by the OS/toolchain under its own terms. |
+
+SDL also uses the host's graphics, audio, input and window-system libraries.
+On macOS these are Apple system frameworks and the Objective-C runtime;
+Linux backend dependencies depend on how SDL was built. See
+[SDL's credits](https://github.com/libsdl-org/SDL/blob/release-3.4.16/CREDITS.md)
+for its contributors. No PsyZ code or headers are required by the native build.
+
+## Portable SDK comparison
 
 Run `make portable-sdk-progress` after a full build for the
 [native SDK tracker](docs/portable-sdk.md). It compares the APIs referenced
