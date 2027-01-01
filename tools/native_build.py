@@ -7,6 +7,8 @@ import shutil
 import subprocess as sp
 import sys
 
+from native_disc import write_track_pins
+
 OUT = Path('build/native')
 WINDOWS = sys.platform == 'win32'
 MAC = sys.platform == 'darwin'
@@ -93,6 +95,7 @@ def platform_objects():
 
 def compile_platform():
     (OUT/'platform').mkdir(parents=True, exist_ok=True)
+    write_track_pins(OUT/'track_pins.inc')
     pkg('--atleast-version=3.2.0')
     print('SDL', pkg('--modversion'), 'target', target(), 'SPU', SPU_BACKEND, 'GPU', GPU_BACKEND)
     flags = CFLAGS + shlex.split(pkg('--cflags'))

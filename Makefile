@@ -84,7 +84,6 @@ native-platform:
 
 native-audit: native-platform
 	$(NATIVE_PYTHON) tools/native_abi.py --audit
-	$(NATIVE_PYTHON) tools/native_disc.py
 
 native-mac: native
 

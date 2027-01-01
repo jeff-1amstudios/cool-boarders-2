@@ -173,7 +173,7 @@ int main(int argc, char **argv)
 {
     int headless = 0;
     enum { PATH_CAP = 4096 };
-    char index_path[PATH_CAP], disc_path[PATH_CAP];
+    char disc_path[PATH_CAP];
     const char *dir = SDL_GetBasePath();
     if (!dir) stop(SDL_GetError());
     atexit(SDL_Quit);
@@ -182,9 +182,7 @@ int main(int argc, char **argv)
     const char suffix[] = "/Contents/Resources/";
     int bundled = strlen(dir) >= sizeof suffix - 1 &&
                   !strcmp(dir + strlen(dir) - (sizeof suffix - 1), suffix);
-    int n = snprintf(index_path, sizeof index_path, "%sdisc.tsv", dir);
-    if (n < 0 || n >= PATH_CAP) stop("Invalid index path");
-    const char *root=getenv("CB2_DISC"), *manifest=index_path;
+    const char *cue = getenv("CB2_DISC");
     for (int i=1;i<argc;++i) {
         if (!strcmp(argv[i],"--headless")) headless = 1;
         else if (!strcmp(argv[i],"--input") && i+1<argc) {
@@ -195,28 +193,36 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i],"--trace")) verbose = 1;
         else if (!strcmp(argv[i],"--trace-from") && i+1<argc) verbose = 1+atoi(argv[++i]);
         else if (!strcmp(argv[i],"--frames") && i+1<argc) limit = strtoul(argv[++i],NULL,10);
-        else if (!strcmp(argv[i],"--disc") && i+1<argc) root = argv[++i];
-        else if (!strcmp(argv[i],"--manifest") && i+1<argc) manifest = argv[++i];
+        else if (!strcmp(argv[i],"--disc") && i+1<argc) cue = argv[++i];
         else return 2;
     }
-    if (!root || !*root) {
-        n=snprintf(disc_path,sizeof disc_path,"%s%sorig/disc/files",dir,
-                   bundled ? "../../../../../" : "../../");
-        if (n<0 || n>=PATH_CAP) stop("Invalid extraction path");
-        /* Linux and Windows packages sit one directory below the CLI. */
+    if (!cue || !*cue) {
+        const char *image = "orig/images/Cool_Boarders_2_USA/Cool Boarders 2 (USA).cue";
+        int n = snprintf(disc_path, sizeof disc_path, "%s%s%s", dir,
+                         bundled ? "../../../../../" : "../../", image);
+        if (n < 0 || n >= PATH_CAP) stop("Invalid CUE path");
         if (!bundled && !SDL_GetPathInfo(disc_path, NULL)) {
-            n = snprintf(disc_path, sizeof disc_path, "%s../../../orig/disc/files", dir);
-            if (n < 0 || n >= PATH_CAP) stop("Invalid extraction path");
+            n = snprintf(disc_path, sizeof disc_path, "%s../../../%s", dir, image);
+            if (n < 0 || n >= PATH_CAP) stop("Invalid CUE path");
         }
         if (!SDL_GetPathInfo(disc_path, NULL)) {
-            if (headless) stop("Provide --disc DIR for the local extraction");
-            if (cb_window_choose_disc(disc_path,sizeof disc_path)) return 0;
+            if (headless) stop("Provide --disc PATH to the USA CUE file");
+            cue = NULL;
+        } else {
+            cue = disc_path;
         }
-        root=disc_path;
     }
     setbuf(stdout,NULL);
-    if (cb_memory_init() || !cb_disc_init(root,manifest)) stop("Cannot mount disc");
+    while (!cue || !cb_disc_init(cue)) {
+        if (headless) stop("Cannot mount USA BIN/CUE");
+        if (cue)
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Cannot mount disc",
+                "Select the USA multi-track CUE file with its BIN files in the same folder.", NULL);
+        if (cb_window_choose_disc(disc_path, sizeof disc_path)) return 0;
+        cue = disc_path;
+    }
     atexit(shutdown_platform);
+    if (cb_memory_init()) stop("Cannot initialize guest memory");
     uint32_t lba,size;
     if (!cb_disc_find("SCUS_943.58",&lba,&size) || size != 0x41000 ||
         !cb_disc_read(lba,0x800,cb_ptr(0x80010000,size-0x800),size-0x800))

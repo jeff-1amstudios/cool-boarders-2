@@ -22,7 +22,7 @@ def sdk_sources(folder):
     (folder/"graphics-backend.txt").write_text(GPU_BACKEND + "\n")
 
 
-def mac_bundle(staged, binary, index):
+def mac_bundle(staged, binary):
     contents = staged / "Contents"
     macos = contents / "MacOS"
     resources = contents / "Resources"
@@ -31,7 +31,6 @@ def mac_bundle(staged, binary, index):
         folder.mkdir(parents=True)
     executable = macos / binary.name
     shutil.copy(binary, executable)
-    shutil.copyfile(index, resources / index.name)
     sdk_sources(resources)
 
     # Resolve the SDL install name recorded by the user's pkg-config build.
@@ -68,18 +67,16 @@ def mac_bundle(staged, binary, index):
 
 def main():
     binary = EXE.resolve()
-    index = BUILD / "disc.tsv"
-    if not binary.is_file() or not index.is_file():
-        raise SystemExit("Missing native executable or disc index. Build with make native first.")
+    if not binary.is_file():
+        raise SystemExit("Missing native executable. Build with make native first.")
     with tempfile.TemporaryDirectory(dir=BUILD, prefix=".package-") as tmp:
         staged = Path(tmp) / APP.name
         if MAC:
-            mac_bundle(staged, binary, index)
+            mac_bundle(staged, binary)
         else:
             staged.mkdir()
             sdk_sources(staged)
             shutil.copy(binary, staged / binary.name)
-            shutil.copyfile(index, staged / index.name)
             if WINDOWS:
                 shutil.copyfile(Path(pkg("--variable=prefix")) / "bin/SDL3.dll", staged / "SDL3.dll")
         # Leave a previous working build in place until signing succeeds.

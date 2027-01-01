@@ -22,21 +22,21 @@ static int error(const char *operation)
     return -1;
 }
 
-/* SDL may invoke the dialog callback off the main thread. The folder list
+/* SDL may invoke the dialog callback off the main thread. The file list
  * belongs to SDL only for the duration of the callback. */
 typedef struct {
     char *path;
     size_t capacity;
     atomic_int done;
-} FolderChoice;
+} FileChoice;
 
-static void SDLCALL choose_folder(void *userdata, const char *const *paths, int filter)
+static void SDLCALL choose_file(void *userdata, const char *const *paths, int filter)
 {
     (void)filter;
-    FolderChoice *choice = userdata;
+    FileChoice *choice = userdata;
     int result = -1;
     if (!paths)
-        error("Cannot open disc folder picker");
+        error("Cannot open CUE picker");
     else if (paths[0]) {
         size_t size = strlen(paths[0]) + 1;
         if (size <= choice->capacity) {
@@ -49,52 +49,24 @@ static void SDLCALL choose_folder(void *userdata, const char *const *paths, int 
     atomic_store(&choice->done, result);
 }
 
-static bool contains_file(const char *root, const char *name)
-{
-    char *path = NULL;
-    SDL_PathInfo info;
-    if (SDL_asprintf(&path, "%s/%s", root, name) < 0)
-        return false;
-    bool found = SDL_GetPathInfo(path, &info) && info.type == SDL_PATHTYPE_FILE;
-    SDL_free(path);
-    return found;
-}
-
 int cb_window_choose_disc(char *path, size_t capacity)
 {
     if (!path || !capacity || !SDL_IsMainThread())
         return -1;
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
         return error("Cannot initialize SDL video");
-    SDL_PropertiesID props = SDL_CreateProperties();
-    int result = -1;
-    if (props) {
-        SDL_SetStringProperty(props, SDL_PROP_FILE_DIALOG_TITLE_STRING,
-                              "Cool Boarders 2 — Choose the extracted USA disc folder");
-        SDL_SetStringProperty(props, SDL_PROP_FILE_DIALOG_ACCEPT_STRING, "Use Disc");
-        for (;;) {
-            FolderChoice choice = {.path = path, .capacity = capacity, .done = 0};
-            SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFOLDER, choose_folder, &choice, props);
-            int status;
-            while (!(status = atomic_load(&choice.done))) {
-                SDL_Event event;
-                SDL_WaitEventTimeout(&event, 16);
-            }
-            if (status < 0)
-                break;
-            if (status == 1 && contains_file(path, "SCUS_943.58") && contains_file(path, "INIT.BIN")) {
-                result = 0;
-                break;
-            }
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Couldn't open this disc folder",
-                "Select the extracted USA disc folder containing SCUS_943.58 and INIT.BIN.", NULL);
-        }
-        SDL_DestroyProperties(props);
-    } else {
-        error("Cannot configure disc folder picker");
+    const SDL_DialogFileFilter filter = {"CUE sheet", "cue"};
+    FileChoice choice = {.path = path, .capacity = capacity, .done = 0};
+    SDL_ShowOpenFileDialog(choose_file, &choice, NULL, &filter, 1, NULL, false);
+    int status;
+    while (!(status = atomic_load(&choice.done))) {
+        SDL_Event event;
+        SDL_WaitEventTimeout(&event, 16);
     }
+    if (status == 2)
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Cannot open CUE", "Path too long.", NULL);
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
-    return result;
+    return status == 1 ? 0 : -1;
 }
 
 /* Preserve assignments across hotplug and use the same device ordering in

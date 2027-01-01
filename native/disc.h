@@ -4,9 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Mount the extracted data track. These three operations return 1 on success,
+/* Mount the USA multi-BIN CUE. Return 1 on success,
  * 0 on failure. LBA is relative to data track sector zero, before MSF bias. */
-int cb_disc_init(const char *root, const char *manifest);
+int cb_disc_init(const char *cue);
 int cb_disc_find(const char *psx_path, uint32_t *lba, uint32_t *size);
 /* Logical bytes remaining in the file containing lba, or zero in gaps. */
 uint32_t cb_disc_remaining(uint32_t lba);

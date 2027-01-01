@@ -93,10 +93,13 @@ controller replay:
 | ![Cool Boarders 2 title screen from the native macOS build](docs/images/native-macos-title.png) | ![Free Style racing at White Resort from the native macOS build](docs/images/native-macos-race.png) |
 
 ```sh
-make native-run        # build and play using your local USA disc extraction
+make native-run        # build and play using your local USA BIN/CUE
 make native-package    # stage a local package under build/native/
 make native-link-play  # launch two locally connected consoles
 ```
+
+Select the USA CUE file when prompted, or set `CB2_DISC` to its path.
+Keep all 21 BIN tracks alongside it. Native play requires no extraction.
 
 The macOS package is an ad hoc signed `.app` with SDL3 bundled. Linux and
 Windows x86-64 builds have been cross-linked only; gameplay on those hosts
@@ -118,7 +121,7 @@ comparison repositories are development tools, not native runtime dependencies.
 | Dependency | Runtime use | Attribution / license |
 | --- | --- | --- |
 | [psxstack](https://github.com/gascarcella/psxstack/tree/40071978ec43f76757a5e7fc5c89ee680bccd3bb) | SPU core/DSP, selected LIBSPU wrappers, LIBCARD, LIBMCRD and the software GPU. Pinned at `40071978ec43`. | Copyright © 2026 Gabriel Scarcella; [MIT](https://github.com/gascarcella/psxstack/blob/40071978ec43f76757a5e7fc5c89ee680bccd3bb/LICENSE). Packages include `psxstack-LICENSE.txt`. |
-| [SDL3](https://www.libsdl.org/) | Window, presentation, keyboard/gamepads, timing, folder selection and audio output. Requires 3.2+; the current macOS build uses 3.4.16. | Copyright © 1997–2026 Sam Lantinga and SDL contributors; [zlib license](docs/licenses/SDL3.txt). Packages include `SDL3-LICENSE.txt`; macOS and Windows also bundle SDL3. |
+| [SDL3](https://www.libsdl.org/) | Window, presentation, keyboard/gamepads, timing, file selection and audio output. Requires 3.2+; the current macOS build uses 3.4.16. | Copyright © 1997–2026 Sam Lantinga and SDL contributors; [zlib license](docs/licenses/SDL3.txt). Packages include `SDL3-LICENSE.txt`; macOS and Windows also bundle SDL3. |
 | [CommonCrypto](https://github.com/apple-oss-distributions/CommonCrypto) — macOS | SHA-256 verification of local disc data and overlays. | Apple system component supplied with macOS; no separate crypto library is bundled. |
 | [Windows CNG](https://learn.microsoft.com/en-us/windows/win32/seccng/cng-portal) — Windows | SHA-256 through `bcrypt`. | Microsoft Windows system component. |
 | [OpenSSL libcrypto](https://openssl-library.org/) — Linux | SHA-256 through the host's OpenSSL library. | The OpenSSL Project and contributors; OpenSSL 3+ uses [Apache-2.0](https://openssl-library.org/source/license/index.html). Older host releases have their release-specific OpenSSL/SSLeay terms. |

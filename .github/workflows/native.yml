@@ -40,8 +40,6 @@ jobs:
           python-version: '3.12'
 
       - name: Prepare native build inputs
-        env:
-          DISC_INDEX: ${{ vars.CB2_USA_DISC_INDEX }}
         run: |
           python -m venv tools/.venv
           if [[ "$RUNNER_OS" == Windows ]]; then
@@ -53,15 +51,6 @@ jobs:
           fi
           grep '^PyYAML==' tools/requirements.lock > tools/native-requirements.txt
           python -m pip install -r tools/native-requirements.txt
-          python - <<'PY'
-          import base64, gzip, hashlib, os, pathlib
-          data = gzip.decompress(base64.b64decode(os.environ['DISC_INDEX']))
-          if hashlib.sha256(data).hexdigest() != 'cc9d549e4873216ab0f641068e4954ca65ac50719dfdeabc8aadcc0b70ade13b':
-              raise SystemExit('Missing or invalid CB2_USA_DISC_INDEX')
-          dest = pathlib.Path('build/native/disc.tsv')
-          dest.parent.mkdir(parents=True, exist_ok=True)
-          dest.write_bytes(data)
-          PY
 
       - name: Install Windows Clang
         if: runner.os == 'Windows'

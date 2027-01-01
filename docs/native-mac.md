@@ -1,7 +1,7 @@
 # Native SDL3 preview
 
 This build runs the recovered game with its original menus, loader and
-race code. SDL3 handles stereo output, presentation, timing, folder
+race code. SDL3 handles stereo output, presentation, timing, file
 selection, keyboard input and gamepads. Keep game binaries and disc
 assets local.
 
@@ -10,24 +10,13 @@ assets local.
 Download the Linux x64, Windows x64 or macOS arm64 artifact from a
 [Native packages run](https://github.com/jeff-1amstudios/cool-boarders-2/actions/workflows/native.yml).
 Extract the downloaded archive and keep its contents together.
-Linux requires SDL3 and OpenSSL 3. Select your own extracted USA disc
-folder on first launch. See below for the optional music tracks.
+Linux requires SDL3 and OpenSSL 3. Choose your USA CUE sheet when
+prompted. Keep the BIN files beside it with the names listed in the CUE.
 
 Pushes to `main` and manual runs build the native preview. CI uses
 `CB2_TRACKED_SYMBOLS=1` to resolve guest addresses from the tracked symbol
 files and naming inventories. Local builds still use validated linker maps.
 This workflow does not perform the PS1 byte comparisons.
-
-For a fork, generate the index from a verified USA extraction and set the
-repository Actions variable once from the repository root:
-
-```sh
-tools/.venv/bin/python tools/native_disc.py
-gzip -cn build/native/disc.tsv | base64 | tr -d '\n' | gh variable set CB2_USA_DISC_INDEX
-```
-
-The workflow checks the decoded index against its pinned SHA-256. Only
-file metadata goes into the variable. Keep the extraction and BINs local.
 
 ## Build and play
 
@@ -42,19 +31,11 @@ the first native build. For offline builds, prepare that checkout at
 the revision in `config/sdk/portable.yaml` ahead of time.
 The build leaves an existing checkout in place and checks its revision.
 
-The native build consumes the validated PS1 linker maps and USA extraction.
-Run the [repository setup](setup.md) and `make validate` first. To build on
-another OS without bringing up the PS1 toolchain there, copy the following
-local inputs from a validated checkout of the same revision, preserving
-their relative paths.
-
-- `build/scus_943.58.map` and `build/overlays/*/overlay.map`
-- `orig/disc/files/`, `orig/disc/manifest.json` and `orig/disc/layout.xml`
-- The original track BINs for music
-
-Create the Python environment separately on each host. Keep generated
-objects and tool installations local to each machine. The disc importer
-uses POSIX pipes, so prepare the extraction on macOS or Linux.
+Local builds use the linker maps from `make validate` by default. For
+a standalone native build without the matching toolchain or extracted
+game files, use `CB2_TRACKED_SYMBOLS=1 make native-package`. Both paths
+compile the track sizes and SHA-256 hashes from `config/usa-disc.json`.
+Only the running game needs the disc image.
 
 ```sh
 make native
@@ -70,16 +51,20 @@ make native-run
 | Linux | OpenSSL development headers and libcrypto, SDL3 runtime | `cb2-linux/` |
 | Windows | MinGW-compatible Clang, e.g. MSYS2 CLANG64, with native Python and Windows CNG | `cb2-win32/` with SDL3.dll |
 
-The executable looks for `orig/disc/files` relative to the build. If moved,
-choose the extracted folder containing `SCUS_943.58` and `INIT.BIN` when
-prompted. Set `CB2_DISC` or pass `--disc DIR` to specify it explicitly.
-Keep the packaged `disc.tsv` with the executable.
+The runtime reads the USA multi-BIN dump directly. It looks for
+`orig/images/Cool_Boarders_2_USA/Cool Boarders 2 (USA).cue` relative to
+the build or prompts for a CUE file. Pass `--disc PATH` or set `CB2_DISC`
+to a CUE file for an explicit location, including for headless runs.
 
-For music, keep the original USA multi-BIN image in
-`orig/images/Cool_Boarders_2_USA/` alongside the standard extraction.
-Set `CB2_IMAGE_DIR` to the folder containing the original track BINs
-if they are elsewhere. The game can still run silently for CD-DA when
-the image is missing. Existing WAV exports are ignored.
+```sh
+build/native/cb2 --disc "/path/to/Cool Boarders 2 (USA).cue"
+```
+
+Use the 21-track layout with one BIN per track. Track 01 is MODE2/2352.
+Tracks 02–21 contain CD audio with a two-second pregap in each BIN.
+The CUE must list all tracks. Missing audio BINs leave the corresponding
+music unavailable. Single-BIN dumps, cooked ISO files and extracted
+directories are unsupported by this runtime.
 
 Press Return to skip the opening movie and again at the title. Choose
 **Free Style** with Down, confirm with Return, then confirm **1P**.
@@ -112,9 +97,10 @@ launcher supports local play only.
 ## How the port works
 
 - `make native-platform` compiles the platform objects. `make native-audit`
-  checks layouts and exports, validates the image hashes and indexes 325
-  data files plus 20 virtual CD-DA entries. The disc adapter checks each
-  file before serving its data.
+  checks layouts and exports. At startup the runtime verifies Track 01
+  and keeps its 148 MiB snapshot in memory. It reads the ISO 9660 directory
+  records for 325 data files and 20 CD-DA entries. Sector reads skip each
+  raw sector's sync bytes, header and XA subheader.
 - `make native` also compiles and links 163 resident functions and
   3,390 functions across 14 overlays for the host CPU. The Clang
   wasm32 frontend supplies 32-bit C layouts and emits LLVM IR only.
