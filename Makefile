@@ -71,25 +71,19 @@ data-list data-progress data-match:
 data-assets:
 	$(PYTHON) tools/extract_embedded.py
 
-# Windows virtual environments use Scripts instead of bin.
-NATIVE_PYTHON := $(if $(wildcard tools/.venv/Scripts/python.exe),tools/.venv/Scripts/python.exe,$(PYTHON))
 NATIVE_EXE := build/native/cb2$(if $(filter Windows_NT,$(OS)),.exe)
+.PHONY: native native-mac native-headless native-run native-package native-configure
 
-# Native targets use the symbol maps produced by make validate.
-.PHONY: native-audit native-platform native native-mac native-headless native-run native-package
-
-native-platform:
-	$(NATIVE_PYTHON) tools/native_abi.py
-	$(NATIVE_PYTHON) tools/native_build.py
-
-native-audit: native-platform
-	$(NATIVE_PYTHON) tools/native_abi.py --audit
+native-configure:
+	cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release
 
 native-mac: native
 
-native: native-audit
-	$(NATIVE_PYTHON) tools/native_game.py
-	$(NATIVE_PYTHON) tools/native_link.py
+native: native-configure
+	cmake --build build/native --parallel --target cb2
+
+native-package: native-configure
+	cmake --build build/native --parallel --target native-package
 
 native-run: native
 	$(NATIVE_EXE)
@@ -97,9 +91,7 @@ native-run: native
 native-headless: native
 	$(NATIVE_EXE) --headless --frames $(or $(FRAMES),3100) $(if $(INPUT),--input "$(INPUT)")
 
-native-package: native
-	$(NATIVE_PYTHON) tools/native_package.py
-
+# Optional two-process launcher, separate from compiling and packaging.
 .PHONY: native-link-play
 native-link-play: native
-	$(NATIVE_PYTHON) tools/native_pair.py
+	$(if $(wildcard tools/.venv/Scripts/python.exe),tools/.venv/Scripts/python.exe,$(PYTHON)) tools/native_pair.py

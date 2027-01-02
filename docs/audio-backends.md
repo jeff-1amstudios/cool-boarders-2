@@ -5,8 +5,8 @@ removed from the build and packaging. Build with `make native` or
 `make native-package`; no backend-selection environment variable is needed.
 Matching PS1 C and original-image compiler recipes are unchanged.
 
-The native build links psxstack's `runtime/spu.c`, `runtime/spu_dsp.c` and
-the `SpuSetVoiceAttr` / `SpuSetCommonAttr` portion of `psyq/libspu.c`, at
+The native build compiles psxstack's `runtime/spu.c`, `runtime/spu_dsp.c`,
+`psyq/libspu.c` and `psyq/libsnd_spu.c` at
 revision `40071978ec43f76757a5e7fc5c89ee680bccd3bb`. It links no PsyZ objects
 or headers. The existing SDL output, drive PCM, channel matrix and guest
 attribute layouts are shared by both backends.
@@ -16,10 +16,9 @@ noise and synchronous transfer calls over the upstream SPU registers. It
 preserves the resident `SpuRead`-as-upload identification, eight-byte address
 rounding, and key-on-with-attributes lock. CD input is queued only for the
 samples about to render, so pause/track changes leave no queued old track.
-The upstream DSP is unmodified. Only the unused, separate
-`SpuClearReverbWorkArea` wrapper is omitted from the generated LIBSPU unit;
-the game does not import that function. Tool-provided sources are extracted
-from the pinned Git objects into ignored `tools/build/psxstack-audio/`.
+CMake builds these sources unchanged from the pinned Git tree under
+`tools/build/`. The upstream LIBSND SPU file supplies the reverb helper
+referenced by `SpuClearReverbWorkArea`. The game does not call that wrapper.
 
 The pinned psxstack wrapper explicitly rejects note-to-pitch attributes and
 volume sweep modes. CB2's exercised calls use direct pitches and volumes.

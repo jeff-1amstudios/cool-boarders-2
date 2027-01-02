@@ -776,9 +776,9 @@
     "type": "void *"
   },
   "FREE.BIN:0x8009DEF4": {
-    "object": "D_8009DE74",
+    "object": "gFreeRiders",
     "offset": "0x80",
-    "expression": "D_8009DE74[0].unknown_0080[0]",
+    "expression": "gFreeRiders[0].unknown_0080[0]",
     "type": "unsigned char"
   },
   "HP.BIN:0x80091862": {

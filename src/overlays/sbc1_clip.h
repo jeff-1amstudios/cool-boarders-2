@@ -4,11 +4,12 @@
 /* Inlined form of Sbc1GetClipCode. */
 static inline short BpClipCode(short x, short y)
 {
-    short code = x < gSbc1ClipLeft;
+    GAME_FRAME(0x00000000, 0)
+    short code = x < GAME_GLOBAL(gSbc1ClipLeft);
 
-    if (gSbc1ClipRight < x) code |= 2;
-    if (y < gSbc1ClipTop) code |= 4;
-    if (gSbc1ClipBottom < y) code |= 8;
+    if (GAME_GLOBAL(gSbc1ClipRight) < x) code |= 2;
+    if (y < GAME_GLOBAL(gSbc1ClipTop)) code |= 4;
+    if (GAME_GLOBAL(gSbc1ClipBottom) < y) code |= 8;
     return code;
 }
 

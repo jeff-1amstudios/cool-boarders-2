@@ -19,18 +19,21 @@ uint32_t psx_RotMatrix(uint32_t angles, uint32_t matrix);
 uint32_t psx_ApplyMatrixSV(uint32_t matrix, uint32_t input, uint32_t output);
 uint32_t psx_RotTransSV(uint32_t vertex, uint32_t output, uint32_t flag);
 uint32_t psx_RotTransPers(uint32_t vertex, uint32_t screen, uint32_t depth, uint32_t flag);
+/* The game passes native pointers. On arm64 Darwin, arguments after the
+ * eighth occupy stack slots of their declared width. Preserve those slots
+ * before taking each low word for the register-level implementation. */
 uint32_t psx_RotAverageNclip3(uint32_t a, uint32_t b, uint32_t c,
                               uint32_t sa, uint32_t sb, uint32_t sc,
-                              uint32_t depth, uint32_t otz, uint32_t flag);
+                              uint32_t depth, uint32_t otz, uintptr_t flag);
 uint32_t psx_RotAverageNclip4(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                               uint32_t sa, uint32_t sb, uint32_t sc, uint32_t sd,
-                              uint32_t depth, uint32_t otz, uint32_t flag);
+                              uintptr_t depth, uintptr_t otz, uintptr_t flag);
 uint32_t psx_RotTransPers4(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                            uint32_t sa, uint32_t sb, uint32_t sc, uint32_t sd,
-                           uint32_t depth, uint32_t flag);
+                           uintptr_t depth, uintptr_t flag);
 uint32_t psx_RotAverage4(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                          uint32_t sa, uint32_t sb, uint32_t sc, uint32_t sd,
-                         uint32_t depth, uint32_t flag);
+                         uintptr_t depth, uintptr_t flag);
 uint32_t psx_TransMatrix(uint32_t matrix, uint32_t translation);
 uint32_t psx_ScaleMatrix(uint32_t matrix, uint32_t scale);
 uint32_t psx_RotMatrixX(uint32_t angle, uint32_t matrix);
@@ -63,6 +66,6 @@ uint32_t psx_Clip3GP(uint32_t a, uint32_t b, uint32_t c, uint32_t ca, uint32_t c
 uint32_t psx_Clip3FTP(uint32_t a, uint32_t b, uint32_t c, uint32_t ua, uint32_t ub,
                       uint32_t uc, uint32_t output);
 uint32_t psx_Clip3GTP(uint32_t a, uint32_t b, uint32_t c, uint32_t ua, uint32_t ub,
-                      uint32_t uc, uint32_t ca, uint32_t cb, uint32_t cc, uint32_t output);
+                      uint32_t uc, uint32_t ca, uint32_t cb, uintptr_t cc, uintptr_t output);
 
 #endif

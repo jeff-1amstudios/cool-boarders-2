@@ -61,7 +61,7 @@ typedef struct SbcBoardState {
     GsCOORDINATE2 coordinate;
     short height;
     unsigned char unknown_086[0x8A];
-    short *angle_buffer;
+    short * GAME_PTR angle_buffer;
     short pitch;
     short unknown_116;
     int heading;
@@ -85,7 +85,7 @@ typedef struct SbcBoardPlayer {
     unsigned char unknown_040[0x19a];
     short heading;
     unsigned char unknown_1dc[0x4fc];
-    SbcBoardState *board;
+    SbcBoardState * GAME_PTR board;
     unsigned char unknown_6dc[0x6c];
     int word_748;
     unsigned char unknown_74c[0x500];
@@ -99,7 +99,7 @@ typedef struct SbcBoardPlayer {
 typedef union SbcPitchWork {
     int value;
     unsigned int bits;
-    short *cursor;
+    short * GAME_PTR cursor;
 } SbcPitchWork;
 
 int Sbc1UpdateMotionTransform(SbcBoardPlayer *player, int active, int frozen);
@@ -116,7 +116,7 @@ typedef struct SbcSpeedPlayer {
     int mode;
     int active;
     unsigned char unknown_73c[0x4F4];
-    SbcSpeedParameters *parameters;
+    SbcSpeedParameters * GAME_PTR parameters;
     unsigned char unknown_c34[0x20];
     int status;
     unsigned char unknown_c58[0x3C78];
@@ -285,7 +285,7 @@ typedef struct SbcEventPlayer {
     unsigned char unknown_7e0[0x40];
     SbcEdgeHistory history;
     short unknown_846;
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     BpRunScore score;
     short limit;
     short count;
@@ -295,7 +295,7 @@ typedef struct SbcEventPlayer {
     unsigned char unknown_cb0[0x3C66];
     signed char mode;
     unsigned char volume;
-    unsigned char *settings;
+    unsigned char * GAME_PTR settings;
 } SbcEventPlayer;
 
 typedef struct SbcImpactTable {
@@ -323,7 +323,7 @@ typedef struct SbcImpactPlayer {
     unsigned char unknown_000[0x1DA];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    short *board_state;
+    short * GAME_PTR board_state;
     unsigned char unknown_6dc[0x58];
     SbcImpactMotion motion;
     unsigned char unknown_774[0x4D8];
@@ -339,7 +339,7 @@ typedef struct SbcImpactPlayer {
     unsigned char unknown_4912[4];
     signed char mode;
     unsigned char volume;
-    unsigned char *settings;
+    unsigned char * GAME_PTR settings;
 } SbcImpactPlayer;
 
 typedef struct SbcEdgeCollisionPlayer {
@@ -403,7 +403,7 @@ void Sbc1BuildRankings(int mode, int *ranks, SbcRankingRecord *records);
 /* Scratch shared by the score accumulation and ranking phases. */
 typedef union SbcRankingWork {
     int index;
-    int *sum;
+    int * GAME_PTR sum;
 } SbcRankingWork;
 
 typedef struct SbcResultTextures {
@@ -411,7 +411,7 @@ typedef struct SbcResultTextures {
 } SbcResultTextures;
 
 typedef struct SbcResultLabels {
-    unsigned char *entries[4];
+    unsigned char * GAME_PTR entries[4];
 } SbcResultLabels;
 
 typedef struct SbcResultColors {
@@ -420,18 +420,21 @@ typedef struct SbcResultColors {
 
 static __inline__ int sbc_result_center_offset(short width, int center)
 {
+    GAME_FRAME(0x00000000, 0)
     int offset = width / 2 - center;
     return offset;
 }
 
 static __inline__ int sbc_result_label_position(int x)
 {
+    GAME_FRAME(0x00000000, 0)
     int position = x + 112;
     return position;
 }
 
 static __inline__ int sbc_result_shift_offset(int shift, int column)
 {
+    GAME_FRAME(0x00000000, 0)
     int offset = shift - column;
     return offset;
 }
@@ -452,7 +455,7 @@ typedef struct SbcScoreTimings {
     SbcScoreTiming entries[7];
 } SbcScoreTimings;
 
-#define SBC1_PATH_CONTROLS(row) ((BpPathControls *)&gSbc1PathRows[row])
+#define SBC1_PATH_CONTROLS(row) ((BpPathControls *)&GAME_LOAD(GAME_GLOBAL(gSbc1PathRows))[row])
 
 typedef struct SbcRacePlayer {
     unsigned char unknown_0000[0x28];
@@ -462,7 +465,7 @@ typedef struct SbcRacePlayer {
     unsigned char unknown_01dc[4];
     int distance;
     unsigned char unknown_01e4[0x4F4];
-    BpViewState *view;
+    BpViewState * GAME_PTR view;
     unsigned char unknown_06dc[0x20];
     int speed_limit;
     unsigned char unknown_0700[0xAC];
@@ -473,7 +476,7 @@ typedef struct SbcRacePlayer {
     unsigned char unknown_07dc[0x24];
     int remaining;
     unsigned char unknown_0804[0x44];
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     BpRunScore score;
     short score_limit;
     short score_index;
@@ -498,12 +501,12 @@ typedef struct SbcRacePlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_48f4[0x18];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned short active;
     unsigned char unknown_4912[4];
     signed char status;
     unsigned char volume;
-    short *settings;
+    short * GAME_PTR settings;
 } SbcRacePlayer;
 
 typedef struct SbcExpiryFrames {
@@ -519,12 +522,12 @@ typedef struct SbcScoreState {
 } SbcScoreState;
 
 typedef union SbcPlayerWork {
-    struct BpRunPlayer *player;
+    struct BpRunPlayer * GAME_PTR player;
     int offset;
 } SbcPlayerWork;
 
 typedef union SbcTextWork {
-    char *text;
+    char * GAME_PTR text;
     int offset;
 } SbcTextWork;
 
@@ -534,7 +537,7 @@ typedef struct SbcSoundTable {
 
 typedef struct SbcResultState {
     int mode;
-    SbcScoreState *scores;
+    SbcScoreState * GAME_PTR scores;
     int player;
     int unknown_0c;
     int rank;
@@ -628,11 +631,11 @@ typedef struct SbcPmdG4Compact {
     unsigned char unknown_48[0x10];
 } SbcPmdG4Compact;
 
-void func_80088E60(GsDOBJ3 *object);
+void Sbc1PrepareObjectGroups(GsDOBJ3 *object);
 
 typedef union SbcPmdWork {
     unsigned int flags;
-    GsDOBJ3 *object;
+    GsDOBJ3 * GAME_PTR object;
 } SbcPmdWork;
 
 typedef struct SbcMenuTextures {
@@ -649,64 +652,65 @@ typedef struct SbcMenuColumns {
 
 static __inline__ int sbc_menu_position(int origin, int offset)
 {
+    GAME_FRAME(0x00000000, 0)
     int position = origin + offset;
     return position;
 }
 
 typedef union SbcLoadWork {
-    short *settings;
+    short * GAME_PTR settings;
     int animation_count;
 } SbcLoadWork;
 
 /* The image and the relocated texture table share a local pointer. */
 typedef union SbcTextureSource {
-    void *image;
-    void **entries;
+    void * GAME_PTR image;
+    void * GAME_PTR * GAME_PTR entries;
 } SbcTextureSource;
 
 
 /* Shared declarations for authored storage objects. */
-extern short gSbc1ModePairs[8];
-extern long gSbc1SoundPitch[5];
-extern long gSbc1SoundSample[5];
-extern RaceSkyAngles gSbc1RaceSkyAngles[16];
-extern int gSbc1CourseTargetTimes[10];
-extern short gSbc1BannerSpacing[12];
-extern SbcRankings gSbc1RaceRankings;
-extern RacePadState gSbc1ControllerBuffers[2];
-extern BpFont gSbc1Fonts[8];
+extern short gSbc1ModePairs[8]; GAME_ADDRESS(gSbc1ModePairs, 0x8008A680)
+extern GameLong gSbc1SoundPitch[5]; GAME_ADDRESS(gSbc1SoundPitch, 0x8008BA90)
+extern GameLong gSbc1SoundSample[5]; GAME_ADDRESS(gSbc1SoundSample, 0x8008BAA4)
+extern RaceSkyAngles gSbc1RaceSkyAngles[16]; GAME_ADDRESS(gSbc1RaceSkyAngles, 0x8008C370)
+extern int gSbc1CourseTargetTimes[10]; GAME_ADDRESS(gSbc1CourseTargetTimes, 0x8008C3B4)
+extern short gSbc1BannerSpacing[12]; GAME_ADDRESS(gSbc1BannerSpacing, 0x8008E518)
+extern SbcRankings gSbc1RaceRankings; GAME_ADDRESS(gSbc1RaceRankings, 0x8008E620)
+extern RacePadState gSbc1ControllerBuffers[2]; GAME_ADDRESS(gSbc1ControllerBuffers, 0x8008FBE4)
+extern BpFont gSbc1Fonts[8]; GAME_ADDRESS(gSbc1Fonts, 0x80090A20)
 
 
 /* Image-local names for shared DATA initializers. */
 
-extern int gSbc1PauseOptionCount;
-extern RaceVolumeRange gSbc1MenuRanges[16];
-extern RaceCourseColors gSbc1CourseColors[16];
-extern const int gSbc1PrimaryCoordinateIndices[12];
-extern const int gSbc1AlternateCoordinateIndices[7];
-extern const unsigned char gSbc1AnimationIndices[101];
-extern BpRiderTuningEntry gSbc1RiderTuning[14];
-extern RaceRespawnStart gSbc1CourseStartTables[10][58];
-extern int gSbc1CourseProgressLimits[10][2];
-extern unsigned short gSbc1PathLayouts[5][6];
+extern int gSbc1PauseOptionCount; GAME_ADDRESS(gSbc1PauseOptionCount, 0x8008A690)
+extern RaceVolumeRange gSbc1MenuRanges[16]; GAME_ADDRESS(gSbc1MenuRanges, 0x8008C2B0)
+extern RaceCourseColors gSbc1CourseColors[16]; GAME_ADDRESS(gSbc1CourseColors, 0x8008C2F0)
+extern const int gSbc1PrimaryCoordinateIndices[12]; GAME_ADDRESS(gSbc1PrimaryCoordinateIndices, 0x8008C3DC)
+extern const int gSbc1AlternateCoordinateIndices[7]; GAME_ADDRESS(gSbc1AlternateCoordinateIndices, 0x8008C40C)
+extern const unsigned char gSbc1AnimationIndices[101]; GAME_ADDRESS(gSbc1AnimationIndices, 0x8008C4AC)
+extern BpRiderTuningEntry gSbc1RiderTuning[14]; GAME_ADDRESS(gSbc1RiderTuning, 0x8008C60C)
+extern RaceRespawnStart gSbc1CourseStartTables[10][58]; GAME_ADDRESS(gSbc1CourseStartTables, 0x8008C928)
+extern int gSbc1CourseProgressLimits[10][2]; GAME_ADDRESS(gSbc1CourseProgressLimits, 0x8008E538)
+extern unsigned short gSbc1PathLayouts[5][6]; GAME_ADDRESS(gSbc1PathLayouts, 0x8008E594)
 
-extern unsigned short gSbc1UpMask;
-extern unsigned short gSbc1DownMask;
-extern unsigned short gSbc1LeftMask;
-extern unsigned short gSbc1RightMask;
-extern unsigned short gSbc1TriangleMask;
-extern unsigned short gSbc1CrossMask;
-extern unsigned short gSbc1SquareMask;
-extern unsigned short gSbc1CircleMask;
-extern unsigned short gSbc1Bit9Mask;
-extern unsigned short gSbc1Bit10Mask;
-extern unsigned short gSbc1SelectMask;
-extern unsigned short gSbc1R1Mask;
-extern unsigned short gSbc1R2Mask;
-extern unsigned short gSbc1L1Mask;
-extern unsigned short gSbc1L2Mask;
-extern unsigned short gSbc1StartMask;
+extern unsigned short gSbc1UpMask; GAME_ADDRESS(gSbc1UpMask, 0x8008E5EC)
+extern unsigned short gSbc1DownMask; GAME_ADDRESS(gSbc1DownMask, 0x8008E5EE)
+extern unsigned short gSbc1LeftMask; GAME_ADDRESS(gSbc1LeftMask, 0x8008E5F0)
+extern unsigned short gSbc1RightMask; GAME_ADDRESS(gSbc1RightMask, 0x8008E5F2)
+extern unsigned short gSbc1TriangleMask; GAME_ADDRESS(gSbc1TriangleMask, 0x8008E5F4)
+extern unsigned short gSbc1CrossMask; GAME_ADDRESS(gSbc1CrossMask, 0x8008E5F6)
+extern unsigned short gSbc1SquareMask; GAME_ADDRESS(gSbc1SquareMask, 0x8008E5F8)
+extern unsigned short gSbc1CircleMask; GAME_ADDRESS(gSbc1CircleMask, 0x8008E5FA)
+extern unsigned short gSbc1Bit9Mask; GAME_ADDRESS(gSbc1Bit9Mask, 0x8008E5FC)
+extern unsigned short gSbc1Bit10Mask; GAME_ADDRESS(gSbc1Bit10Mask, 0x8008E5FE)
+extern unsigned short gSbc1SelectMask; GAME_ADDRESS(gSbc1SelectMask, 0x8008E600)
+extern unsigned short gSbc1R1Mask; GAME_ADDRESS(gSbc1R1Mask, 0x8008E602)
+extern unsigned short gSbc1R2Mask; GAME_ADDRESS(gSbc1R2Mask, 0x8008E604)
+extern unsigned short gSbc1L1Mask; GAME_ADDRESS(gSbc1L1Mask, 0x8008E606)
+extern unsigned short gSbc1L2Mask; GAME_ADDRESS(gSbc1L2Mask, 0x8008E608)
+extern unsigned short gSbc1StartMask; GAME_ADDRESS(gSbc1StartMask, 0x8008E60A)
 
-extern volatile short gSbc1PauseMenuX;
-extern short gSbc1PauseMenuY;
+extern volatile short gSbc1PauseMenuX; GAME_ADDRESS(gSbc1PauseMenuX, 0x8008A694)
+extern short gSbc1PauseMenuY; GAME_ADDRESS(gSbc1PauseMenuY, 0x8008A696)
 #endif

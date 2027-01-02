@@ -6,7 +6,7 @@ typedef struct VsRenderEntryView {
     unsigned char unknown_00[12];
     short related[3];
     unsigned char unknown_12[14];
-    GsDOBJ2 *objects[6];
+    GsDOBJ2 * GAME_PTR objects[6];
 } VsRenderEntryView;
 
 #endif

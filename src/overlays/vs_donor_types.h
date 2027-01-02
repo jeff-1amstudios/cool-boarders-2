@@ -3,11 +3,11 @@
 
 typedef struct VsDonorPlayer {
     unsigned char unknown_0000[0x1F4];
-    void *buffer_1f4;
-    void *buffer_1f8;
-    void *buffer_1fc;
+    void * GAME_PTR buffer_1f4;
+    void * GAME_PTR buffer_1f8;
+    void * GAME_PTR buffer_1fc;
     unsigned char unknown_0200[0x4714];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned char unknown_4918[12];
 } VsDonorPlayer;
 
@@ -68,7 +68,7 @@ typedef struct VsDonorSetupLink {
     unsigned char unknown_00[0x1C];
     int value;
     unsigned char unknown_20[0x28];
-    int *progress;
+    int * GAME_PTR progress;
 } VsDonorSetupLink;
 
 typedef struct VsDonorMotionSample {
@@ -163,7 +163,7 @@ typedef struct VsDonorGeometryHeader {
 
 typedef union VsDonorSceneObjectReference {
     unsigned int index;
-    GsDOBJ2 *object;
+    GsDOBJ2 * GAME_PTR object;
 } VsDonorSceneObjectReference;
 
 typedef struct VsDonorCamera {
@@ -180,9 +180,9 @@ typedef struct VsDonorCamera {
 
 typedef struct VsDonorPlayerRankingView {
     unsigned char unknown_0000[0x84];
-    long x;
-    long y;
-    long z;
+    GameLong x;
+    GameLong y;
+    GameLong z;
     unsigned char unknown_0090[4];
     short entry;
 } VsDonorPlayerRankingView;
@@ -210,18 +210,18 @@ typedef struct VsDonorResourceArchive {
     unsigned char unknown_00[2];
     unsigned char relocated;
     unsigned char count;
-    void *entries[1];
+    void * GAME_PTR entries[1];
 } VsDonorResourceArchive;
 
 typedef union VsDonorAssetScratch {
-    void *image;
-    void **archive;
+    void * GAME_PTR image;
+    void * GAME_PTR * GAME_PTR archive;
 } VsDonorAssetScratch;
 
 typedef union VsDonorTextureScratch {
     int character;
-    RECT *rectangle;
-    unsigned long *model;
+    RECT * GAME_PTR rectangle;
+    GameULong * GAME_PTR model;
 } VsDonorTextureScratch;
 
 typedef struct VsDonorHudSlot {
@@ -234,7 +234,7 @@ typedef struct VsDonorPlayerHudView {
     unsigned char unknown_0000[0x3C];
     short state;
     unsigned char unknown_003e[0x69A];
-    short *surface;
+    short * GAME_PTR surface;
     unsigned char unknown_06dc[0x28];
     int progress;
     unsigned char unknown_0708[0x2C];
@@ -246,7 +246,7 @@ typedef struct VsDonorPlayerHudView {
     unsigned char unknown_07c2[6];
     VsDonorHudState hud;
     unsigned char unknown_0828[0x28];
-    VsDonorHudEntry *entries;
+    VsDonorHudEntry * GAME_PTR entries;
     unsigned char unknown_0854[0x36];
     short entry_count;
     unsigned char unknown_088c[0x42A];
@@ -267,7 +267,7 @@ typedef struct VsDonorMotionState {
     int history_a[16];
     int history_b[16];
     short angles[4];
-    short *angle_buffer;
+    short * GAME_PTR angle_buffer;
     short mode;
     short unknown_116;
     int value;
@@ -292,7 +292,7 @@ typedef struct VsDonorPlayerCameraView {
     unsigned char unknown_0010[0x20];
     int target_y;
     unsigned char unknown_0034[0x6A4];
-    VsDonorCameraModeView *camera;
+    VsDonorCameraModeView * GAME_PTR camera;
     unsigned char unknown_06dc[0x4242];
     signed char secondary_view;
 } VsDonorPlayerCameraView;
@@ -308,7 +308,7 @@ typedef struct VsDonorObjectState {
     unsigned char flag;
     unsigned char index;
     VsDonorObjectParameters parameters;
-    VsDonorObjectEntry *entry;
+    VsDonorObjectEntry * GAME_PTR entry;
     short count;
     unsigned char reverse;
     unsigned char flag_5b;
@@ -323,7 +323,7 @@ typedef struct VsDonorObjectState {
     VsDonorSetupValues values;
     unsigned int word_0c;
     unsigned char unknown_0080[0x1200];
-    VsDonorSetupLink *link;
+    VsDonorSetupLink * GAME_PTR link;
     short value;
 } VsDonorObjectState;
 
@@ -385,7 +385,7 @@ typedef struct VsDonorPlayerReset {
 } VsDonorPlayerReset;
 
 typedef struct VsDonorStartLocation {
-    VsDonorSceneEntry *entry;
+    VsDonorSceneEntry * GAME_PTR entry;
     int x, y, z;
     unsigned char unknown_10[4];
     short related[3];
@@ -407,11 +407,11 @@ typedef struct VsDonorPlaybackRecord {
 } VsDonorPlaybackRecord;
 
 typedef struct VsDonorSceneModelView {
-    long position[3];
+    GameLong position[3];
     short linked_entries[3];
     unsigned char unknown_12[6];
-    unsigned char *data_18;
-    unsigned char *data_1c;
+    unsigned char * GAME_PTR data_18;
+    unsigned char * GAME_PTR data_1c;
     VsDonorSceneObjectReference objects[6];
 } VsDonorSceneModelView;
 
@@ -422,7 +422,7 @@ typedef struct VsDonorSpawnMotion {
 
 typedef struct VsDonorPlaybackResetView {
     unsigned char unknown_0000[0x850];
-    VsDonorResultEntry *entries;
+    VsDonorResultEntry * GAME_PTR entries;
     VsDonorResultEntry current_entry;
     unsigned char unknown_0888[0x434];
     int history_count;
@@ -438,7 +438,7 @@ typedef struct VsDonorPlayerCollisionView {
     unsigned char unknown_00ec[0xEE];
     short heading;
     unsigned char unknown_01dc[0xA5C];
-    VsDonorCollisionSurface *surface;
+    VsDonorCollisionSurface * GAME_PTR surface;
     unsigned char unknown_0c3c[0x18];
     short forward_order;
     unsigned char unknown_0c56[0x3C92];
@@ -446,7 +446,7 @@ typedef struct VsDonorPlayerCollisionView {
     unsigned char unknown_48f8[8];
     int collision_distance;
     unsigned char unknown_4904[0x1C];
-    VsDonorObjectState *object;
+    VsDonorObjectState * GAME_PTR object;
 } VsDonorPlayerCollisionView;
 
 typedef struct VsDonorPlayerInit {
@@ -455,7 +455,7 @@ typedef struct VsDonorPlayerInit {
     VsDonorSurfaceState extra_surface;
     GsCOORDINATE2 coordinate;
     unsigned char unknown_01d8[0x500];
-    VsDonorSpawnMotion *motion;
+    VsDonorSpawnMotion * GAME_PTR motion;
     VsDonorObjectParameters parameters;
     short value_072c;
     short mode;
@@ -497,13 +497,13 @@ typedef struct VsDonorPlayerInit {
     int word_0818;
     int word_081c;
     int word_0820;
-    GsDOBJ2 *auxiliary;
+    GsDOBJ2 * GAME_PTR auxiliary;
     short values_0828[12];
     short value_0840;
     short values_0842[5];
     short value_084c;
     unsigned char unknown_084e[0x2];
-    VsDonorResultEntry *entries;
+    VsDonorResultEntry * GAME_PTR entries;
     unsigned char unknown_0854[0x1];
     unsigned char byte_0855;
     unsigned char byte_0856;
@@ -535,7 +535,7 @@ typedef struct VsDonorPlayerInit {
     short entry_index;
     int word_088c;
     VsDonorMoveState moves[13];
-    VsDonorObjectEntry *entry;
+    VsDonorObjectEntry * GAME_PTR entry;
     short value_0c3c;
     short value_0c3e;
     short value_0c40;
@@ -573,7 +573,7 @@ typedef struct VsDonorPlayerInit {
     short spawn_count;
     signed char secondary_view;
     unsigned char spawn_flags;
-    VsDonorObjectState *spawn;
+    VsDonorObjectState * GAME_PTR spawn;
 } VsDonorPlayerInit;
 
 typedef struct VsDonorCoursePlayer {

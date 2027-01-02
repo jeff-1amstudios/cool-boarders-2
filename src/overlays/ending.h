@@ -15,12 +15,12 @@ typedef struct EndingSaveView {
 
 typedef union EndingModelObject {
     int index;
-    GsDOBJ2 *object;
+    GsDOBJ2 * GAME_PTR object;
 } EndingModelObject;
 
 typedef struct EndingModelPart {
     VECTOR translation;
-    long unknown_10[4];
+    GameLong unknown_10[4];
     EndingModelObject primary;
     EndingModelObject secondary;
     EndingModelObject detail;
@@ -31,12 +31,12 @@ typedef struct EndingModelPart {
 
 typedef struct EndingAnimatedModel {
     GsCOORDINATE2 coordinate;
-    unsigned long *model;
+    GameULong * GAME_PTR model;
     unsigned char object_table[12];
     GsDOBJ2 objects[32];
     unsigned char unknown_260[0xF00];
-    void *animations[4];
-    void *animation_cursor;
+    void * GAME_PTR animations[4];
+    void * GAME_PTR animation_cursor;
     short durations[4];
     short starts[4];
     short frame;
@@ -64,14 +64,14 @@ typedef struct EndingLabelCounts {
 } EndingLabelCounts;
 
 typedef struct EndingCoordinateEntry {
-    unsigned long flags;
-    GsCOORDINATE2 *coordinate;
+    GameULong flags;
+    GsCOORDINATE2 * GAME_PTR coordinate;
     int unknown_08;
     int id;
 } EndingCoordinateEntry;
 
 typedef struct EndingCoordinateTable {
-    EndingCoordinateEntry *entries;
+    EndingCoordinateEntry * GAME_PTR entries;
     int count;
     int capacity;
 } EndingCoordinateTable;
@@ -87,9 +87,9 @@ typedef struct EndingFileChoices {
 } EndingFileChoices;
 
 typedef struct EndingMovieState {
-    unsigned long *input[2];
+    GameULong * GAME_PTR input[2];
     int input_index;
-    unsigned long *output[2];
+    GameULong * GAME_PTR output[2];
     int output_index;
     RECT display[2];
     int display_index;
@@ -98,9 +98,9 @@ typedef struct EndingMovieState {
 } EndingMovieState;
 
 typedef struct EndingMovieFrameHeader {
-    unsigned long unknown_00[2];
-    unsigned long frame;
-    unsigned long unknown_0c;
+    GameULong unknown_00[2];
+    GameULong frame;
+    GameULong unknown_0c;
     unsigned short width;
     unsigned short height;
 } EndingMovieFrameHeader;
@@ -114,7 +114,7 @@ typedef struct EndingPositions {
 } EndingPositions;
 
 typedef struct EndingModeNames {
-    char *names[3];
+    char * GAME_PTR names[3];
 } EndingModeNames;
 
 #endif

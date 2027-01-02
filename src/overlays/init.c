@@ -1,16 +1,16 @@
 #include "init.h"
 
-extern void func_8005ADC4(void);
+extern void InitInitializeDefaultGameState(void);
 extern int ReadGameSave(void);
 extern void InitShowStartupScreen(void);
-extern void IndexDiscFiles(char **filenames, int count);
-extern int func_8005B694(int mode);
+extern void IndexDiscFiles(char * GAME_PTR *filenames, int count);
+extern int InitRunStartupImageEffect(int mode);
 extern int QueueFileSet(FileLoadState *state, short mode);
-extern char *gInitDiscFilenames[324];
+extern char * GAME_PTR gInitDiscFilenames[324]; GAME_ADDRESS(gInitDiscFilenames, 0x8005F280)
 
 extern int LoadPackedTexture(char *path);
-extern InitWarningColumns gInitWarningColumns;
-extern char gInitWarningTexturePath[20];
+extern InitWarningColumns gInitWarningColumns; GAME_ADDRESS(gInitWarningColumns, 0x8005CBBC)
+extern char gInitWarningTexturePath[20]; GAME_ADDRESS(gInitWarningTexturePath, 0x8005CBC8)
 extern void *AllocateFromHeapStart(unsigned int size);
 
 extern int gTotalEvents;
@@ -18,30 +18,30 @@ extern int gCategoryCounters[2][4];
 extern int gSessionEvents;
 extern int gSessionCategoryCounters[2][4];
 
-extern char D_8005CB88[10];
-extern char D_8005CB94[20];
-extern char D_8005CBA8[18];
+extern char gInitMisty360Text[10]; GAME_ADDRESS(gInitMisty360Text, 0x8005CB88)
+extern char gInitMisty360IndyGrabText[20]; GAME_ADDRESS(gInitMisty360IndyGrabText, 0x8005CB94)
+extern char gInitMctwistIndyGrabText[18]; GAME_ADDRESS(gInitMctwistIndyGrabText, 0x8005CBA8)
 
-extern unsigned int D_8005ECB0[10][3];
-extern InitScore D_8005ED28[10][3];
-extern InitScore D_8005EE90[10][3];
-extern InitScore D_8005EFF8[10][3];
-extern unsigned int D_8005F160[10];
-extern char *D_8005F188[10];
-extern InitScore D_8005F1B0[3][3];
-extern char *D_8005F21C[3];
-extern InitScore D_8005F228[3];
-extern char *D_8005F24C;
-extern InitEntryView D_8005F250[3];
+extern unsigned int gInitDefaultRecordHeaders[10][3]; GAME_ADDRESS(gInitDefaultRecordHeaders, 0x8005ECB0)
+extern InitScore gInitDefaultTimeRecords[10][3]; GAME_ADDRESS(gInitDefaultTimeRecords, 0x8005ED28)
+extern InitScore gInitDefaultScoreRecords[10][3]; GAME_ADDRESS(gInitDefaultScoreRecords, 0x8005EE90)
+extern InitScore gInitDefaultTrickRecords[10][3]; GAME_ADDRESS(gInitDefaultTrickRecords, 0x8005EFF8)
+extern unsigned int gInitDefaultRecordValues[10]; GAME_ADDRESS(gInitDefaultRecordValues, 0x8005F160)
+extern char * GAME_PTR gInitDefaultRecordNames[10]; GAME_ADDRESS(gInitDefaultRecordNames, 0x8005F188)
+extern InitScore gInitDefaultResultScores[3][3]; GAME_ADDRESS(gInitDefaultResultScores, 0x8005F1B0)
+extern char * GAME_PTR gInitDefaultResultNames[3]; GAME_ADDRESS(gInitDefaultResultNames, 0x8005F21C)
+extern InitScore gInitDefaultProgressScores[3]; GAME_ADDRESS(gInitDefaultProgressScores, 0x8005F228)
+extern char * GAME_PTR gInitDefaultProgressName; GAME_ADDRESS(gInitDefaultProgressName, 0x8005F24C)
+extern InitEntryView gInitDefaultEntryViews[3]; GAME_ADDRESS(gInitDefaultEntryViews, 0x8005F250)
 
-extern int AllocateAndReadDiscFile(char *filename, SelectionRecord **destination, int allocator);
+extern int AllocateAndReadDiscFile(char *filename, SelectionRecord * GAME_PTR *destination, int allocator);
 extern int FreeHeapBlock(void *allocation);
 extern void TransferSoundBanks(unsigned char *first_data, int first_bank,
                           unsigned char *second_data, int second_bank);
 extern unsigned int ReadController(int port, unsigned char *state);
-extern void PlaySampleOnVoices(unsigned long voices, int sample);
-extern char D_8005CBDC[18];
-extern char D_8005CBF0[20];
+extern void PlaySampleOnVoices(GameULong voices, int sample);
+extern char gInitStartupEffectFilename[18]; GAME_ADDRESS(gInitStartupEffectFilename, 0x8005CBDC)
+extern char gInitStartupSoundFilename[20]; GAME_ADDRESS(gInitStartupSoundFilename, 0x8005CBF0)
 
 extern char disc_path_8005ECA4[];
 extern char disc_path_8005EC94[];
@@ -363,14 +363,15 @@ extern char disc_path_8005CC4C[];
 extern char disc_path_8005CC34[];
 extern char disc_path_8005CC1C[];
 
+#ifndef CB2_NATIVE
 // DATA: INIT.BIN:0x8005CB88 size=0xA
-char D_8005CB88[10] = "Misty 360";
+char gInitMisty360Text[10] = "Misty 360";
 
 // DATA: INIT.BIN:0x8005CB94 size=0x14
-char D_8005CB94[20] = "Misty 360 Indy Grab";
+char gInitMisty360IndyGrabText[20] = "Misty 360 Indy Grab";
 
 // DATA: INIT.BIN:0x8005CBA8 size=0x12
-char D_8005CBA8[18] = "Mctwist Indy Grab";
+char gInitMctwistIndyGrabText[18] = "Mctwist Indy Grab";
 
 // DATA: INIT.BIN:0x8005CBBC size=0xC
 InitWarningColumns gInitWarningColumns = {
@@ -381,10 +382,10 @@ InitWarningColumns gInitWarningColumns = {
 char gInitWarningTexturePath[20] = "\\LOAD\\WARNING.FBD;1";
 
 // DATA: INIT.BIN:0x8005CBDC size=0x12
-char D_8005CBDC[18] = "\\ETC\\PRESENTS.DAT";
+char gInitStartupEffectFilename[18] = "\\ETC\\PRESENTS.DAT";
 
 // DATA: INIT.BIN:0x8005CBF0 size=0x14
-char D_8005CBF0[20] = "\\SOUND\\ETC\\UEP.VB;1";
+char gInitStartupSoundFilename[20] = "\\SOUND\\ETC\\UEP.VB;1";
 
 // DATA: INIT.BIN:0x8005CC1C size=0x17
 char disc_path_8005CC1C[] = "\\DATA\\DEMO\\DEMO2.DEM;1";
@@ -1344,7 +1345,7 @@ char disc_path_8005EC94[] = "\\MODE_SEL.BIN;1";
 char disc_path_8005ECA4[] = "\\INIT.BIN;1";
 
 // DATA: INIT.BIN:0x8005ECB0 size=0x78
-unsigned int D_8005ECB0[10][3] = {
+unsigned int gInitDefaultRecordHeaders[10][3] = {
     { 33000, 17000, 55000 },
     { 22000, 30000, 56000 },
     { 39000, 35000, 27000 },
@@ -1358,7 +1359,7 @@ unsigned int D_8005ECB0[10][3] = {
 };
 
 // DATA: INIT.BIN:0x8005ED28 size=0x168
-InitScore D_8005ED28[10][3] = {
+InitScore gInitDefaultTimeRecords[10][3] = {
     {
         { 105000, { { 85, 77, 69, 64 } }, 0, 8, 0 },
         { 110000, { { 85, 77, 69, 64 } }, 1, 9, 0 },
@@ -1412,7 +1413,7 @@ InitScore D_8005ED28[10][3] = {
 };
 
 // DATA: INIT.BIN:0x8005EE90 size=0x168
-InitScore D_8005EE90[10][3] = {
+InitScore gInitDefaultScoreRecords[10][3] = {
     {
         { 2500, { { 85, 77, 69, 64 } }, 3, 0, 0 },
         { 2000, { { 85, 77, 69, 64 } }, 0, 1, 0 },
@@ -1466,7 +1467,7 @@ InitScore D_8005EE90[10][3] = {
 };
 
 // DATA: INIT.BIN:0x8005EFF8 size=0x168
-InitScore D_8005EFF8[10][3] = {
+InitScore gInitDefaultTrickRecords[10][3] = {
     {
         { 5000, { { 85, 77, 69, 64 } }, 1, 4, 0 },
         { 4000, { { 85, 77, 69, 64 } }, 2, 5, 0 },
@@ -1520,17 +1521,17 @@ InitScore D_8005EFF8[10][3] = {
 };
 
 // DATA: INIT.BIN:0x8005F160 size=0x28
-unsigned int D_8005F160[10] = {
+unsigned int gInitDefaultRecordValues[10] = {
 600, 600, 600, 600, 600, 600, 600, 600, 600, 600
 };
 
 // DATA: INIT.BIN:0x8005F188 size=0x28
-char *D_8005F188[10] = {
-D_8005CB88, D_8005CB88, D_8005CB88, D_8005CB88, D_8005CB88, D_8005CB88, D_8005CB88, D_8005CB88, D_8005CB88, D_8005CB88
+char *gInitDefaultRecordNames[10] = {
+gInitMisty360Text, gInitMisty360Text, gInitMisty360Text, gInitMisty360Text, gInitMisty360Text, gInitMisty360Text, gInitMisty360Text, gInitMisty360Text, gInitMisty360Text, gInitMisty360Text
 };
 
 // DATA: INIT.BIN:0x8005F1B0 size=0x6C
-InitScore D_8005F1B0[3][3] = {
+InitScore gInitDefaultResultScores[3][3] = {
     {
         { 600, { { 70, 85, 90, 89 } }, 1, 4, 0 },
         { 400, { { 79, 83, 77, 73 } }, 2, 5, 0 },
@@ -1549,22 +1550,22 @@ InitScore D_8005F1B0[3][3] = {
 };
 
 // DATA: INIT.BIN:0x8005F21C size=0xC
-char *D_8005F21C[3] = {
-D_8005CB94, D_8005CB94, D_8005CB94
+char *gInitDefaultResultNames[3] = {
+gInitMisty360IndyGrabText, gInitMisty360IndyGrabText, gInitMisty360IndyGrabText
 };
 
 // DATA: INIT.BIN:0x8005F228 size=0x24
-InitScore D_8005F228[3] = {
+InitScore gInitDefaultProgressScores[3] = {
     { 300, { { 65, 84, 83, 58 } }, 1, 0, 0 },
     { 250, { { 65, 84, 83, 58 } }, 2, 1, 0 },
     { 200, { { 65, 84, 83, 58 } }, 3, 2, 0 }
 };
 
 // DATA: INIT.BIN:0x8005F24C size=0x4
-char *D_8005F24C = D_8005CBA8;
+char *gInitDefaultProgressName = gInitMctwistIndyGrabText;
 
 // DATA: INIT.BIN:0x8005F250 size=0x30
-InitEntryView D_8005F250[3] = {
+InitEntryView gInitDefaultEntryViews[3] = {
     { { { 84, 65, 77, 58 } }, 4, 64, 0, 0, 900000 },
     { { { 84, 65, 77, 92 } }, 6, 43, 0, 0, 600000 },
     { { { 84, 65, 77, 91 } }, 8, 25, 0, 0, 300000 }
@@ -1654,18 +1655,20 @@ char *gInitDiscFilenames[324] = {
     disc_path_8005CCD4, disc_path_8005CCB8, disc_path_8005CC9C, disc_path_8005CC80,
     disc_path_8005CC64, disc_path_8005CC4C, disc_path_8005CC34, disc_path_8005CC1C
 };
+#endif
 
 // FUNCTION: INIT.BIN:0x8005AB6C
 int InitRunInitializationOverlay(FileLoadState *file_load_state)
 {
-    srand(VSync(-1));
-    if (file_load_state->file_5c == (char *)-1) {
-        func_8005ADC4();
+    GAME_FRAME(0x8005AB6C, 0)
+    PSYQ(srand)(PSYQ(VSync)(-1));
+    if (GAME_LOAD(file_load_state->file_5c) == GAME_LOAD((char *)-1)) {
+        InitInitializeDefaultGameState();
         if (ReadGameSave() == -1) {
             InitShowStartupScreen();
         }
-        IndexDiscFiles(gInitDiscFilenames, 324);
-        func_8005B694(0);
+        IndexDiscFiles(GAME_GLOBAL(gInitDiscFilenames), 324);
+        InitRunStartupImageEffect(0);
     }
     QueueFileSet(file_load_state, 0);
     return 6;
@@ -1674,50 +1677,57 @@ int InitRunInitializationOverlay(FileLoadState *file_load_state)
 // FUNCTION: INIT.BIN:0x8005AC00
 void InitShowStartupScreen(void)
 {
+    GAME_FRAME(0x8005AC00, 5)
     DRAWENV draw;
+    GAME_LOCAL(draw, 0)
     DISPENV disp;
+    GAME_LOCAL(disp, 1)
     SPRT sprite;
+    GAME_LOCAL(sprite, 2)
     DR_TPAGE texture_page;
+    GAME_LOCAL(texture_page, 3)
     InitWarningColumns columns;
+    GAME_LOCAL(columns, 4)
     int column_index;
 
-    columns = gInitWarningColumns;
-    SetDispMask(1);
-    LoadPackedTexture(gInitWarningTexturePath);
-    SetDefDrawEnv(&draw, 0, 0, 320, 240);
-    draw.dtd = 0;
-    draw.dfe = 1;
-    draw.r0 = draw.g0 = draw.b0 = 128;
-    draw.isbg = 1;
-    draw.r0 = draw.g0 = draw.b0 = 0;
-    SetDefDispEnv(&disp, 0, 0, 320, 240);
-    disp.screen.h = 240;
-    disp.screen.y = 0;
-    PutDrawEnv(&draw);
-    PutDispEnv(&disp);
+    GAME_VAR(columns) = GAME_GLOBAL(gInitWarningColumns);
+    PSYQ(SetDispMask)(1);
+    LoadPackedTexture(GAME_GLOBAL(gInitWarningTexturePath));
+    PSYQ(SetDefDrawEnv)(&GAME_VAR(draw), 0, 0, 320, 240);
+    GAME_VAR(draw).dtd = 0;
+    GAME_VAR(draw).dfe = 1;
+    GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 128;
+    GAME_VAR(draw).isbg = 1;
+    GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 0;
+    PSYQ(SetDefDispEnv)(&GAME_VAR(disp), 0, 0, 320, 240);
+    GAME_VAR(disp).screen.h = 240;
+    GAME_VAR(disp).screen.y = 0;
+    PSYQ(PutDrawEnv)(&GAME_VAR(draw));
+    PSYQ(PutDispEnv)(&GAME_VAR(disp));
     for (column_index = 0; column_index < 2; column_index++) {
-        SetDrawTPage(&texture_page, 1, 0, (((unsigned int)(columns.x[column_index] / 4) >> 6) & 15) | 16);
-        DrawPrim(&texture_page);
-        SetSprt(&sprite);
-        sprite.x0 = columns.x[column_index];
-        sprite.y0 = 0;
-        sprite.w = columns.x[column_index + 1] - columns.x[column_index];
-        sprite.h = 240;
-        sprite.u0 = 0;
-        sprite.v0 = 0;
-        sprite.r0 = 128;
-        sprite.g0 = 128;
-        sprite.b0 = 128;
-        sprite.clut = 0x7fc0;
-        DrawPrim(&sprite);
-        DrawSync(0);
+        PSYQ(SetDrawTPage)(&GAME_VAR(texture_page), 1, 0, (((unsigned int)(GAME_VAR(columns).x[column_index] / 4) >> 6) & 15) | 16);
+        PSYQ(DrawPrim)(&GAME_VAR(texture_page));
+        PSYQ(SetSprt)(&GAME_VAR(sprite));
+        GAME_VAR(sprite).x0 = GAME_VAR(columns).x[column_index];
+        GAME_VAR(sprite).y0 = 0;
+        GAME_VAR(sprite).w = GAME_VAR(columns).x[column_index + 1] - GAME_VAR(columns).x[column_index];
+        GAME_VAR(sprite).h = 240;
+        GAME_VAR(sprite).u0 = 0;
+        GAME_VAR(sprite).v0 = 0;
+        GAME_VAR(sprite).r0 = 128;
+        GAME_VAR(sprite).g0 = 128;
+        GAME_VAR(sprite).b0 = 128;
+        GAME_VAR(sprite).clut = 0x7fc0;
+        PSYQ(DrawPrim)(&GAME_VAR(sprite));
+        PSYQ(DrawSync)(0);
     }
-    SetDispMask(1);
+    PSYQ(SetDispMask)(1);
 }
 
 // FUNCTION: INIT.BIN:0x8005C2A4
 int InitInitializeEffectPoints(InitEffectPoint *points, int *effect_mode, int count)
 {
+    GAME_FRAME(0x8005C2A4, 0)
     int point_index;
     int time;
     int width = 960;
@@ -1725,16 +1735,16 @@ int InitInitializeEffectPoints(InitEffectPoint *points, int *effect_mode, int co
     int tick;
 
     *effect_mode = 11;
-    tick = VSync(-1);
-    time = tick + VSync(1);
+    tick = PSYQ(VSync)(-1);
+    time = tick + PSYQ(VSync)(1);
     switch (time % 7) {
     case 1:
         *effect_mode = 10;
         width = 1120;
         for (point_index = 0; point_index < count; point_index++) {
-            points[point_index].x = ((rsin((time << 12) / 48) * 384) >> 12) + 320;
-            points[point_index].y = ((rcos((time << 12) / 34) * 384) >> 12) + 240;
-            points[point_index].angle = rsin(time * 19);
+            points[point_index].x = ((PSYQ(rsin)((time << 12) / 48) * 384) >> 12) + 320;
+            points[point_index].y = ((PSYQ(rcos)((time << 12) / 34) * 384) >> 12) + 240;
+            points[point_index].angle = PSYQ(rsin)(time * 19);
             points[point_index].scale = 512;
             time++;
         }
@@ -1755,7 +1765,7 @@ int InitInitializeEffectPoints(InitEffectPoint *points, int *effect_mode, int co
     case 3:
         *effect_mode = 9;
         width = 800;
-        direction = (rand() % 2) * 512;
+        direction = (PSYQ(rand)() % 2) * 512;
         for (point_index = 0; point_index < count; point_index++) {
             int offset_2 = point_index - 160;
             points[point_index].x = count - offset_2;
@@ -1785,7 +1795,7 @@ int InitInitializeEffectPoints(InitEffectPoint *points, int *effect_mode, int co
         width = 800;
         for (point_index = 0; point_index < count; point_index++) {
             int offset_4;
-            offset_4 = (rsin(time * 57) >> 5) + 160;
+            offset_4 = (PSYQ(rsin)(time * 57) >> 5) + 160;
             points[point_index].x = point_index + offset_4;
             points[point_index].y = 240;
             points[point_index].angle = 0;
@@ -1798,9 +1808,9 @@ int InitInitializeEffectPoints(InitEffectPoint *points, int *effect_mode, int co
         width = 800;
         for (point_index = 0; point_index < count; point_index++) {
             int offset_5;
-            offset_5 = (rsin(time * 57) >> 5) + 160;
+            offset_5 = (PSYQ(rsin)(time * 57) >> 5) + 160;
             points[point_index].x = point_index + offset_5;
-            points[point_index].y = (rsin(time * 72) >> 5) + 240;
+            points[point_index].y = (PSYQ(rsin)(time * 72) >> 5) + 240;
             points[point_index].angle = 0;
             points[point_index].scale = 512;
             time++;
@@ -1809,10 +1819,10 @@ int InitInitializeEffectPoints(InitEffectPoint *points, int *effect_mode, int co
     default:
         *effect_mode = 8;
         for (point_index = 0; point_index < count; point_index++) {
-            points[point_index].x = rand() % 640;
-            points[point_index].y = rand() % 480;
-            points[point_index].angle = rand() % 8192 - 4096;
-            points[point_index].scale = rand() % 512 + 4;
+            points[point_index].x = PSYQ(rand)() % 640;
+            points[point_index].y = PSYQ(rand)() % 480;
+            points[point_index].angle = PSYQ(rand)() % 8192 - 4096;
+            points[point_index].scale = PSYQ(rand)() % 512 + 4;
         }
         break;
     }
@@ -1822,62 +1832,67 @@ int InitInitializeEffectPoints(InitEffectPoint *points, int *effect_mode, int co
 // FUNCTION: INIT.BIN:0x8005C7C0
 void InitCopyStartupTexture(void)
 {
+    GAME_FRAME(0x8005C7C0, 1)
     InitPaletteTransfer transfer;
+    GAME_LOCAL(transfer, 0)
     int pixel_index;
 
-    transfer.rect.x = 0x300;
-    transfer.rect.y = 0x1ff;
-    transfer.rect.w = 0x100;
-    transfer.rect.h = 1;
-    StoreImage(&transfer.rect, (u_long *)transfer.pixels);
-    DrawSync(0);
+    GAME_VAR(transfer).rect.x = 0x300;
+    GAME_VAR(transfer).rect.y = 0x1ff;
+    GAME_VAR(transfer).rect.w = 0x100;
+    GAME_VAR(transfer).rect.h = 1;
+    PSYQ(StoreImage)(&GAME_VAR(transfer).rect, (u_long *)GAME_VAR(transfer).pixels);
+    PSYQ(DrawSync)(0);
     for (pixel_index = 0; pixel_index < 256; pixel_index++) {
-        if (transfer.pixels[pixel_index] != 0) {
-            transfer.pixels[pixel_index] = (0x7fff - (transfer.pixels[pixel_index] & 0x7fff)) | 0x8000;
+        if (GAME_VAR(transfer).pixels[pixel_index] != 0) {
+            GAME_VAR(transfer).pixels[pixel_index] = (0x7fff - (GAME_VAR(transfer).pixels[pixel_index] & 0x7fff)) | 0x8000;
         }
     }
-    transfer.rect.x = 0x300;
-    transfer.rect.y = 0x1fe;
-    transfer.rect.w = 0x100;
-    transfer.rect.h = 1;
-    LoadImage(&transfer.rect, (u_long *)transfer.pixels);
-    DrawSync(0);
+    GAME_VAR(transfer).rect.x = 0x300;
+    GAME_VAR(transfer).rect.y = 0x1fe;
+    GAME_VAR(transfer).rect.w = 0x100;
+    GAME_VAR(transfer).rect.h = 1;
+    PSYQ(LoadImage)(&GAME_VAR(transfer).rect, (u_long *)GAME_VAR(transfer).pixels);
+    PSYQ(DrawSync)(0);
 }
 
 // FUNCTION: INIT.BIN:0x8005C87C
 int InitUploadStartupImage(unsigned short *pixels, int x, int y, int image_x, int image_y)
 {
+    GAME_FRAME(0x8005C87C, 2)
     RECT palette;
+    GAME_LOCAL(palette, 0)
     RECT image;
+    GAME_LOCAL(image, 1)
     int loaded = 0;
     int pixel_index;
     int result;
 
     pixels += 2;
-    palette.x = *pixels++;
-    palette.y = *pixels++;
-    palette.w = *pixels++;
-    palette.h = *pixels++;
-    image.x = *pixels++;
-    image.y = *pixels++;
-    image.w = *pixels++;
-    image.h = *pixels++;
-    palette.x = x >= 0 ? x : palette.x;
-    palette.y = y >= 0 ? y : palette.y;
-    image.x = image_x >= 0 ? image_x : image.x;
-    image.y = image_y >= 0 ? image_y : image.y;
-    if (palette.w > 0 && palette.h > 0) {
-        for (pixel_index = 0; pixel_index < palette.w * palette.h; pixel_index++) {
+    GAME_VAR(palette).x = *pixels++;
+    GAME_VAR(palette).y = *pixels++;
+    GAME_VAR(palette).w = *pixels++;
+    GAME_VAR(palette).h = *pixels++;
+    GAME_VAR(image).x = *pixels++;
+    GAME_VAR(image).y = *pixels++;
+    GAME_VAR(image).w = *pixels++;
+    GAME_VAR(image).h = *pixels++;
+    GAME_VAR(palette).x = x >= 0 ? x : GAME_VAR(palette).x;
+    GAME_VAR(palette).y = y >= 0 ? y : GAME_VAR(palette).y;
+    GAME_VAR(image).x = image_x >= 0 ? image_x : GAME_VAR(image).x;
+    GAME_VAR(image).y = image_y >= 0 ? image_y : GAME_VAR(image).y;
+    if (GAME_VAR(palette).w > 0 && GAME_VAR(palette).h > 0) {
+        for (pixel_index = 0; pixel_index < GAME_VAR(palette).w * GAME_VAR(palette).h; pixel_index++) {
             if (pixels[pixel_index] != 0) {
                 pixels[pixel_index] |= 0x8000;
             }
         }
-        LoadImage(&palette, (u_long *)pixels);
+        PSYQ(LoadImage)(&GAME_VAR(palette), (u_long *)pixels);
         loaded += 2;
-        pixels += palette.w * palette.h;
+        pixels += GAME_VAR(palette).w * GAME_VAR(palette).h;
     }
-    if (image.w > 0 && image.h > 0) {
-        LoadImage(&image, (u_long *)pixels);
+    if (GAME_VAR(image).w > 0 && GAME_VAR(image).h > 0) {
+        PSYQ(LoadImage)(&GAME_VAR(image), (u_long *)pixels);
         loaded++;
     }
     result = -1;
@@ -1888,8 +1903,9 @@ int InitUploadStartupImage(unsigned short *pixels, int x, int y, int image_x, in
 }
 
 // FUNCTION: INIT.BIN:0x8005CA34
-unsigned int InitDecodeLzP1(unsigned char *source, unsigned char **destination)
+unsigned int InitDecodeLzP1(unsigned char *source, unsigned char * GAME_PTR *destination)
 {
+    GAME_FRAME(0x8005CA34, 0)
     unsigned int size;
     unsigned int produced;
     unsigned char *output;
@@ -1930,199 +1946,211 @@ unsigned int InitDecodeLzP1(unsigned char *source, unsigned char **destination)
 }
 
 // FUNCTION: INIT.BIN:0x8005ADC4
-void func_8005ADC4(void)
+void InitInitializeDefaultGameState(void)
 {
+    GAME_FRAME(0x8005ADC4, 0)
     int i, j, k;
 
-    gGameState.mode = 1;
-    gGameState.unknown_16 = 0;
-    gGameState.selection = 0;
+    GAME_GLOBAL(gGameState).mode = 1;
+    GAME_GLOBAL(gGameState).unknown_16 = 0;
+    GAME_GLOBAL(gGameState).selection = 0;
     for (i = 0; i < 2; i++) {
-        gGameState.players[i].rider = 0;
-        gGameState.players[i].board = 0;
-        gGameState.players[i].variant = i;
-        gGameState.players[i].board_option = i;
-        gGameState.players[i].extra = 0;
+        GAME_GLOBAL(gGameState).players[i].rider = 0;
+        GAME_GLOBAL(gGameState).players[i].board = 0;
+        GAME_GLOBAL(gGameState).players[i].variant = i;
+        GAME_GLOBAL(gGameState).players[i].board_option = i;
+        GAME_GLOBAL(gGameState).players[i].extra = 0;
     }
 
-    gGameState.options[0] = 0;
-    gGameState.options[1] = 0;
-    gGameState.options[2] = 0;
-    gGameState.options[3] = 0;
-    gGameState.options[4] = 0;
-    gGameState.options[5] = 0;
-    gGameState.options[6] = 0;
-    gGameState.options[7] = 9;
-    ((unsigned char *)&gGameState.settings)[0] = 0;
-    ((unsigned char *)&gGameState.settings)[1] = 0;
-    ((unsigned char *)&gGameState.settings)[2] = 0;
-    ((unsigned char *)&gGameState.settings)[3] = 0;
-    gGameState.settings.values[2] = 0;
-    gGameState.settings.values[3] = 0;
-    gGameState.settings.values[4] = 3;
-    gGameState.settings.values[5] = 0;
-    gGameState.settings.values[6] = 15;
-    gGameState.settings.values[7] = 0;
-    gGameState.settings.values[8] = 0;
-    gGameState.settings.values[9] = 0;
-    gGameState.settings.values[11] = 0;
-    gGameState.settings.values[12] = 0;
-    gGameState.settings.values[10] = 0;
-    gGameState.audio.cd_volume = 0;
-    gGameState.audio.effect_volume = 0;
-    gGameState.audio.music_volume = -1;
-    gGameState.audio.saved_cd_volume = -1;
-    gGameState.selected_record = 0;
-    gGameState.unknown_54 = 0;
-    gGameState.unknown_58 = 0;
+    GAME_GLOBAL(gGameState).options[0] = 0;
+    GAME_GLOBAL(gGameState).options[1] = 0;
+    GAME_GLOBAL(gGameState).options[2] = 0;
+    GAME_GLOBAL(gGameState).options[3] = 0;
+    GAME_GLOBAL(gGameState).options[4] = 0;
+    GAME_GLOBAL(gGameState).options[5] = 0;
+    GAME_GLOBAL(gGameState).options[6] = 0;
+    GAME_GLOBAL(gGameState).options[7] = 9;
+    ((unsigned char *)&GAME_GLOBAL(gGameState).settings)[0] = 0;
+    ((unsigned char *)&GAME_GLOBAL(gGameState).settings)[1] = 0;
+    ((unsigned char *)&GAME_GLOBAL(gGameState).settings)[2] = 0;
+    ((unsigned char *)&GAME_GLOBAL(gGameState).settings)[3] = 0;
+    GAME_GLOBAL(gGameState).settings.values[2] = 0;
+    GAME_GLOBAL(gGameState).settings.values[3] = 0;
+    GAME_GLOBAL(gGameState).settings.values[4] = 3;
+    GAME_GLOBAL(gGameState).settings.values[5] = 0;
+    GAME_GLOBAL(gGameState).settings.values[6] = 15;
+    GAME_GLOBAL(gGameState).settings.values[7] = 0;
+    GAME_GLOBAL(gGameState).settings.values[8] = 0;
+    GAME_GLOBAL(gGameState).settings.values[9] = 0;
+    GAME_GLOBAL(gGameState).settings.values[11] = 0;
+    GAME_GLOBAL(gGameState).settings.values[12] = 0;
+    GAME_GLOBAL(gGameState).settings.values[10] = 0;
+    GAME_GLOBAL(gGameState).audio.cd_volume = 0;
+    GAME_GLOBAL(gGameState).audio.effect_volume = 0;
+    GAME_GLOBAL(gGameState).audio.music_volume = -1;
+    GAME_GLOBAL(gGameState).audio.saved_cd_volume = -1;
+    GAME_GLOBAL(gGameState).selected_record = 0;
+    GAME_GLOBAL(gGameState).unknown_54 = 0;
+    GAME_GLOBAL(gGameState).unknown_58 = 0;
 
     /* Each course holds two 34-byte strings for each player. */
     for (i = 0; i < 8; i++) {
-        gGameState.courses[i].value = 0;
-        gGameState.courses[i].flag = -1;
-        gGameState.courses[i].unknown_02 = -1;
+        GAME_GLOBAL(gGameState).courses[i].value = 0;
+        GAME_GLOBAL(gGameState).courses[i].flag = -1;
+        GAME_GLOBAL(gGameState).courses[i].unknown_02 = -1;
         for (j = 0; j < 4; j++) {
             for (k = 33; k >= 0; k--) {
-                gGameState.courses[i].data[j / 2][j % 2][k] = 0;
+                GAME_GLOBAL(gGameState).courses[i].data[j / 2][j % 2][k] = 0;
             }
         }
-        gGameState.courses[i].state = 0;
-        gGameState.courses[i].word_90 = 0;
+        GAME_GLOBAL(gGameState).courses[i].state = 0;
+        GAME_GLOBAL(gGameState).courses[i].word_90 = 0;
         for (j = 9; j >= 0; j--) {
-            gGameState.courses[i].values[j] = -1;
+            GAME_GLOBAL(gGameState).courses[i].values[j] = -1;
         }
     }
 
     /* Copy the four-byte initials and leave the score padding intact. */
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
-            gGameState.records[i].header[j] = D_8005ECB0[i][j];
+            GAME_GLOBAL(gGameState).records[i].header[j] = GAME_GLOBAL(gInitDefaultRecordHeaders)[i][j];
         }
         for (j = 0; j < 3; j++) {
-            gGameState.records[i].time[j].value = D_8005ED28[i][j].value;
+            GAME_GLOBAL(gGameState).records[i].time[j].value = GAME_GLOBAL(gInitDefaultTimeRecords)[i][j].value;
             for (k = 0; k < 4; k++) {
-                gGameState.records[i].time[j].name.bytes[k] =
-                    D_8005ED28[i][j].name.bytes[k];
+                GAME_GLOBAL(gGameState).records[i].time[j].name.bytes[k] =
+                    GAME_GLOBAL(gInitDefaultTimeRecords)[i][j].name.bytes[k];
             }
-            gGameState.records[i].time[j].flags = D_8005ED28[i][j].flags;
-            gGameState.records[i].time[j].character = D_8005ED28[i][j].character;
+            GAME_GLOBAL(gGameState).records[i].time[j].flags = GAME_GLOBAL(gInitDefaultTimeRecords)[i][j].flags;
+            GAME_GLOBAL(gGameState).records[i].time[j].character = GAME_GLOBAL(gInitDefaultTimeRecords)[i][j].character;
         }
         for (j = 0; j < 3; j++) {
-            gGameState.records[i].score[j].value = D_8005EE90[i][j].value;
+            GAME_GLOBAL(gGameState).records[i].score[j].value = GAME_GLOBAL(gInitDefaultScoreRecords)[i][j].value;
             for (k = 0; k < 4; k++) {
-                gGameState.records[i].score[j].name.bytes[k] =
-                    D_8005EE90[i][j].name.bytes[k];
+                GAME_GLOBAL(gGameState).records[i].score[j].name.bytes[k] =
+                    GAME_GLOBAL(gInitDefaultScoreRecords)[i][j].name.bytes[k];
             }
-            gGameState.records[i].score[j].flags = D_8005EE90[i][j].flags;
-            gGameState.records[i].score[j].character =
-                D_8005EE90[i][j].character;
+            GAME_GLOBAL(gGameState).records[i].score[j].flags = GAME_GLOBAL(gInitDefaultScoreRecords)[i][j].flags;
+            GAME_GLOBAL(gGameState).records[i].score[j].character =
+                GAME_GLOBAL(gInitDefaultScoreRecords)[i][j].character;
         }
         for (j = 0; j < 3; j++) {
-            gGameState.records[i].trick[j].value = D_8005EFF8[i][j].value;
+            GAME_GLOBAL(gGameState).records[i].trick[j].value = GAME_GLOBAL(gInitDefaultTrickRecords)[i][j].value;
             for (k = 0; k < 4; k++) {
-                gGameState.records[i].trick[j].name.bytes[k] =
-                    D_8005EFF8[i][j].name.bytes[k];
+                GAME_GLOBAL(gGameState).records[i].trick[j].name.bytes[k] =
+                    GAME_GLOBAL(gInitDefaultTrickRecords)[i][j].name.bytes[k];
             }
-            gGameState.records[i].trick[j].flags = D_8005EFF8[i][j].flags;
-            gGameState.records[i].trick[j].character =
-                D_8005EFF8[i][j].character;
+            GAME_GLOBAL(gGameState).records[i].trick[j].flags = GAME_GLOBAL(gInitDefaultTrickRecords)[i][j].flags;
+            GAME_GLOBAL(gGameState).records[i].trick[j].character =
+                GAME_GLOBAL(gInitDefaultTrickRecords)[i][j].character;
         }
-        gGameState.records[i].value = D_8005F160[i];
+        GAME_GLOBAL(gGameState).records[i].value = GAME_GLOBAL(gInitDefaultRecordValues)[i];
         for (j = 0; j < 34; j++) {
-            gGameState.records[i].name[j] = 0;
-            gGameState.records[i].extra_name[j] = 0;
+            GAME_GLOBAL(gGameState).records[i].name[j] = 0;
+            GAME_GLOBAL(gGameState).records[i].extra_name[j] = 0;
         }
         for (j = 0; j < 34; j++) {
-            if (!D_8005F188[i][j]) {
+            if (!GAME_LOAD(GAME_GLOBAL(gInitDefaultRecordNames)[i])[j]) {
                 break;
             }
-            gGameState.records[i].name[j] = D_8005F188[i][j];
+            GAME_GLOBAL(gGameState).records[i].name[j] = GAME_LOAD(GAME_GLOBAL(gInitDefaultRecordNames)[i])[j];
         }
     }
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            gGameState.results[i].scores[j].value = D_8005F1B0[i][j].value;
+            GAME_GLOBAL(gGameState).results[i].scores[j].value = GAME_GLOBAL(gInitDefaultResultScores)[i][j].value;
             for (k = 0; k < 4; k++) {
-                gGameState.results[i].scores[j].name.bytes[k] =
-                    D_8005F1B0[i][j].name.bytes[k];
+                GAME_GLOBAL(gGameState).results[i].scores[j].name.bytes[k] =
+                    GAME_GLOBAL(gInitDefaultResultScores)[i][j].name.bytes[k];
             }
-            gGameState.results[i].scores[j].flags = D_8005F1B0[i][j].flags;
-            gGameState.results[i].scores[j].character =
-                D_8005F1B0[i][j].character;
+            GAME_GLOBAL(gGameState).results[i].scores[j].flags = GAME_GLOBAL(gInitDefaultResultScores)[i][j].flags;
+            GAME_GLOBAL(gGameState).results[i].scores[j].character =
+                GAME_GLOBAL(gInitDefaultResultScores)[i][j].character;
         }
         for (j = 0; j < 34; j++) {
-            gGameState.results[i].name[j] = 0;
-            gGameState.results[i].extra_name[j] = 0;
+            GAME_GLOBAL(gGameState).results[i].name[j] = 0;
+            GAME_GLOBAL(gGameState).results[i].extra_name[j] = 0;
         }
         for (j = 0; j < 34; j++) {
-            if (!D_8005F21C[i][j]) {
+            if (!GAME_LOAD(GAME_GLOBAL(gInitDefaultResultNames)[i])[j]) {
                 break;
             }
-            gGameState.results[i].name[j] = D_8005F21C[i][j];
+            GAME_GLOBAL(gGameState).results[i].name[j] = GAME_LOAD(GAME_GLOBAL(gInitDefaultResultNames)[i])[j];
         }
     }
 
     for (j = 0; j < 3; j++) {
-        gGameState.progress.scores[j].value = D_8005F228[j].value;
+        GAME_GLOBAL(gGameState).progress.scores[j].value = GAME_GLOBAL(gInitDefaultProgressScores)[j].value;
         for (k = 0; k < 4; k++) {
-            gGameState.progress.scores[j].name.bytes[k] =
-                D_8005F228[j].name.bytes[k];
+            GAME_GLOBAL(gGameState).progress.scores[j].name.bytes[k] =
+                GAME_GLOBAL(gInitDefaultProgressScores)[j].name.bytes[k];
         }
-        gGameState.progress.scores[j].flags = D_8005F228[j].flags;
-        gGameState.progress.scores[j].character = D_8005F228[j].character;
+        GAME_GLOBAL(gGameState).progress.scores[j].flags = GAME_GLOBAL(gInitDefaultProgressScores)[j].flags;
+        GAME_GLOBAL(gGameState).progress.scores[j].character = GAME_GLOBAL(gInitDefaultProgressScores)[j].character;
     }
     for (j = 0; j < 34; j++) {
-        gGameState.progress.name[j] = 0;
-        gGameState.progress.extra_name[j] = 0;
+        GAME_GLOBAL(gGameState).progress.name[j] = 0;
+        GAME_GLOBAL(gGameState).progress.extra_name[j] = 0;
     }
-    gGameState.progress.value = 800;
+    GAME_GLOBAL(gGameState).progress.value = 800;
     for (j = 0; j < 34; j++) {
-        if (!D_8005F24C[j]) {
+        if (!GAME_LOAD(GAME_GLOBAL(gInitDefaultProgressName))[j]) {
             break;
         }
-        gGameState.progress.name[j] = D_8005F24C[j];
+        GAME_GLOBAL(gGameState).progress.name[j] = GAME_LOAD(GAME_GLOBAL(gInitDefaultProgressName))[j];
     }
 
     for (j = 0; j < 3; j++) {
         for (k = 0; k < 4; k++) {
-            gGameState.entries[j].name.bytes[k] = D_8005F250[j].name.bytes[k];
+            GAME_GLOBAL(gGameState).entries[j].name.bytes[k] = GAME_GLOBAL(gInitDefaultEntryViews)[j].name.bytes[k];
         }
-        gGameState.entries[j].a = D_8005F250[j].a;
-        gGameState.entries[j].b = D_8005F250[j].b;
-        gGameState.entries[j].c = D_8005F250[j].c;
-        gGameState.entries[j].value = D_8005F250[j].value;
+        GAME_GLOBAL(gGameState).entries[j].a = GAME_GLOBAL(gInitDefaultEntryViews)[j].a;
+        GAME_GLOBAL(gGameState).entries[j].b = GAME_GLOBAL(gInitDefaultEntryViews)[j].b;
+        GAME_GLOBAL(gGameState).entries[j].c = GAME_GLOBAL(gInitDefaultEntryViews)[j].c;
+        GAME_GLOBAL(gGameState).entries[j].value = GAME_GLOBAL(gInitDefaultEntryViews)[j].value;
     }
 
-    gTotalEvents = 0;
+    GAME_GLOBAL(gTotalEvents) = 0;
     for (i = 0; i < 2; i++) {
-        gCategoryCounters[i][0] = 0;
-        gCategoryCounters[i][1] = 0;
-        gCategoryCounters[i][2] = 0;
-        gCategoryCounters[i][3] = 0;
+        GAME_GLOBAL(gCategoryCounters)[i][0] = 0;
+        GAME_GLOBAL(gCategoryCounters)[i][1] = 0;
+        GAME_GLOBAL(gCategoryCounters)[i][2] = 0;
+        GAME_GLOBAL(gCategoryCounters)[i][3] = 0;
     }
-    gSessionEvents = 0;
+    GAME_GLOBAL(gSessionEvents) = 0;
     for (i = 0; i < 2; i++) {
-        gSessionCategoryCounters[i][0] = 0;
-        gSessionCategoryCounters[i][1] = 0;
-        gSessionCategoryCounters[i][2] = 0;
-        gSessionCategoryCounters[i][3] = 0;
+        GAME_GLOBAL(gSessionCategoryCounters)[i][0] = 0;
+        GAME_GLOBAL(gSessionCategoryCounters)[i][1] = 0;
+        GAME_GLOBAL(gSessionCategoryCounters)[i][2] = 0;
+        GAME_GLOBAL(gSessionCategoryCounters)[i][3] = 0;
     }
 }
 
 // FUNCTION: INIT.BIN:0x8005B694
-int func_8005B694(int mode)
+int InitRunStartupImageEffect(int mode)
 {
-    void *buffers[2];
-    unsigned long ordering_tables[2];
+    GAME_FRAME(0x8005B694, 10)
+    void * GAME_PTR buffers[2];
+    GAME_LOCAL(buffers, 0)
+    GameULong ordering_tables[2];
+    GAME_LOCAL(ordering_tables, 1)
     DRAWENV draw;
+    GAME_LOCAL(draw, 2)
     DISPENV disp;
+    GAME_LOCAL(disp, 3)
     RECT clear;
-    int *archive;
-    unsigned char *first_image;
-    unsigned char *second_image;
+    GAME_LOCAL(clear, 4)
+    int * GAME_PTR archive;
+    GAME_LOCAL(archive, 5)
+    unsigned char * GAME_PTR first_image;
+    GAME_LOCAL(first_image, 6)
+    unsigned char * GAME_PTR second_image;
+    GAME_LOCAL(second_image, 7)
     int spacing;
-    unsigned char *sound;
+    GAME_LOCAL(spacing, 8)
+    unsigned char * GAME_PTR sound;
+    GAME_LOCAL(sound, 9)
     int buffer_index;
     unsigned int previous_buttons;
     int frame;
@@ -2131,7 +2159,7 @@ int func_8005B694(int mode)
     int duration;
     unsigned int buttons, old_buttons;
     unsigned char *cursor;
-    unsigned long *ot;
+    GameULong *ot;
     int i, progress, remaining, scale, cosine, sine;
     int intensity, x_distance;
     int end_frame;
@@ -2139,46 +2167,46 @@ int func_8005B694(int mode)
     DR_TPAGE *page;
 
     /* The archive directory stores offsets in words. */
-    AllocateAndReadDiscFile(D_8005CBDC, (SelectionRecord **)&archive, 0);
-    InitDecodeLzP1((unsigned char *)(archive + archive[1]), &first_image);
+    AllocateAndReadDiscFile(GAME_GLOBAL(gInitStartupEffectFilename), (SelectionRecord * GAME_PTR *)&GAME_VAR(archive), 0);
+    InitDecodeLzP1((unsigned char *)(GAME_LOAD(GAME_VAR(archive)) + GAME_LOAD(GAME_VAR(archive))[1]), &GAME_VAR(first_image));
     buffer_index = 0;
     previous_buttons = -1;
     frame = 0;
     skipped = 0;
-    InitDecodeLzP1((unsigned char *)(archive + archive[3]), &second_image);
-    InitUploadStartupImage((unsigned short *)first_image, 0x300, 0x1fd, 0x280, 0x100);
-    InitUploadStartupImage((unsigned short *)second_image, 0x300, 0x1ff, 0x280, 0);
-    FreeHeapBlock(archive);
-    DrawSync(0);
-    FreeHeapBlock(first_image);
-    FreeHeapBlock(second_image);
+    InitDecodeLzP1((unsigned char *)(GAME_LOAD(GAME_VAR(archive)) + GAME_LOAD(GAME_VAR(archive))[3]), &GAME_VAR(second_image));
+    InitUploadStartupImage((unsigned short *)GAME_LOAD(GAME_VAR(first_image)), 0x300, 0x1fd, 0x280, 0x100);
+    InitUploadStartupImage((unsigned short *)GAME_LOAD(GAME_VAR(second_image)), 0x300, 0x1ff, 0x280, 0);
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(archive)));
+    PSYQ(DrawSync)(0);
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(first_image)));
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(second_image)));
     InitCopyStartupTexture();
     columns = AllocateFromHeapStart(320 * sizeof(*columns));
-    duration = InitInitializeEffectPoints(columns, &spacing, 320);
-    AllocateAndReadDiscFile(D_8005CBF0, (SelectionRecord **)&sound, 0);
-    TransferSoundBanks(0, -1, sound, 0);
-    SetDefDrawEnv(&draw, 0, 0, 640, 480);
-    draw.r0 = draw.g0 = draw.b0 = 0;
-    draw.isbg = 1;
-    SetDefDispEnv(&disp, 0, 0, 640, 480);
-    disp.screen.h = 239;
-    disp.screen.y = 0;
-    buffers[0] = AllocateFromHeapStart(0x10000);
-    buffers[1] = AllocateFromHeapStart(0x10000);
-    clear.w = 640;
-    clear.x = 0;
-    clear.y = 0;
-    clear.h = 512;
-    ClearImage(&clear, 0, 0, 0);
-    DrawSync(0);
-    PutDispEnv(&disp);
-    PutDrawEnv(&draw);
-    VSync(0);
+    duration = InitInitializeEffectPoints(columns, &GAME_VAR(spacing), 320);
+    AllocateAndReadDiscFile(GAME_GLOBAL(gInitStartupSoundFilename), (SelectionRecord * GAME_PTR *)&GAME_VAR(sound), 0);
+    TransferSoundBanks(0, -1, GAME_LOAD(GAME_VAR(sound)), 0);
+    PSYQ(SetDefDrawEnv)(&GAME_VAR(draw), 0, 0, 640, 480);
+    GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 0;
+    GAME_VAR(draw).isbg = 1;
+    PSYQ(SetDefDispEnv)(&GAME_VAR(disp), 0, 0, 640, 480);
+    GAME_VAR(disp).screen.h = 239;
+    GAME_VAR(disp).screen.y = 0;
+    GAME_VAR(buffers)[0] = AllocateFromHeapStart(0x10000);
+    GAME_VAR(buffers)[1] = AllocateFromHeapStart(0x10000);
+    GAME_VAR(clear).w = 640;
+    GAME_VAR(clear).x = 0;
+    GAME_VAR(clear).y = 0;
+    GAME_VAR(clear).h = 512;
+    PSYQ(ClearImage)(&GAME_VAR(clear), 0, 0, 0);
+    PSYQ(DrawSync)(0);
+    PSYQ(PutDispEnv)(&GAME_VAR(disp));
+    PSYQ(PutDrawEnv)(&GAME_VAR(draw));
+    PSYQ(VSync)(0);
 
     while (1) {
         int animation_frames = duration / 16;
 
-        if (spacing * 20 + animation_frames + 270 < frame) break;
+        if (GAME_VAR(spacing) * 20 + animation_frames + 270 < frame) break;
         old_buttons = previous_buttons;
         previous_buttons = ReadController(0, 0);
         buttons = previous_buttons ^ (old_buttons & previous_buttons);
@@ -2188,23 +2216,23 @@ int func_8005B694(int mode)
         }
         {
             int ticks = duration / 16;
-            int offset = spacing * 20 + 135;
+            int offset = GAME_VAR(spacing) * 20 + 135;
             if (frame == ticks + offset) PlaySampleOnVoices(0x20000, 0);
         }
-        cursor = buffers[buffer_index];
-        ot = &ordering_tables[buffer_index];
-        ClearOTag(ot, 1);
+        cursor = GAME_LOAD(GAME_VAR(buffers)[buffer_index]);
+        ot = &GAME_VAR(ordering_tables)[buffer_index];
+        PSYQ(ClearOTag)(ot, 1);
 
         /* Animate one narrow textured quad per column. */
         if (frame > 135) {
             progress = (frame - 135) * 16;
-            for (i = 0; i < 320; i++, progress -= spacing) {
+            for (i = 0; i < 320; i++, progress -= GAME_VAR(spacing)) {
                 if (progress >= 0 && progress <= duration) {
                     remaining = duration - progress;
                     scale = columns[i].scale + (256 - columns[i].scale) * progress / duration;
-                    cosine = rcos(columns[i].angle * remaining / duration);
+                    cosine = PSYQ(rcos)(columns[i].angle * remaining / duration);
                     cosine = (cosine * scale) >> 12;
-                    sine = (rsin(columns[i].angle * remaining / duration) * scale) >> 12;
+                    sine = (PSYQ(rsin)(columns[i].angle * remaining / duration) * scale) >> 12;
                     poly = (POLY_FT4 *)cursor;
                     cursor += sizeof(POLY_FT4);
                     ((PrimitiveTag *)poly)->length = 9;
@@ -2217,7 +2245,7 @@ int func_8005B694(int mode)
                     poly->y1 = poly->y0 + cosine;
 
                     poly->r0 = poly->g0 = poly->b0 = intensity;
-                    if (abs(poly->x0 - poly->x1) > abs(poly->y0 - poly->y1)) {
+                    if (PSYQ(abs)(poly->x0 - poly->x1) > PSYQ(abs)(poly->y0 - poly->y1)) {
                         poly->x2 = poly->x0;
                         poly->x3 = poly->x1;
                         poly->y2 = poly->y0 + 2;
@@ -2235,7 +2263,7 @@ int func_8005B694(int mode)
                     poly->tpage = (((i / 4 + 640) & 0x3ff) >> 6) | 0x40;
                     poly->code |= 2;
                     ((PrimitiveTag *)poly)->address = ((PrimitiveTag *)ot)->address;
-                    ((PrimitiveTag *)ot)->address = (unsigned long)poly;
+                    ((PrimitiveTag *)ot)->address = (GameULong)poly;
                 }
             }
         }
@@ -2262,17 +2290,17 @@ int func_8005B694(int mode)
                 page = (DR_TPAGE *)cursor;
                 cursor += sizeof(DR_TPAGE);
                 ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
-                ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
-                SetDrawTPage(page, 0, 0, ((((640 - i) / 4 + 640) & 0x3ff) >> 6) | 0x30);
+                ((PrimitiveTag *)ot)->address = (GameULong)sprite;
+                PSYQ(SetDrawTPage)(page, 0, 0, ((((640 - i) / 4 + 640) & 0x3ff) >> 6) | 0x30);
                 ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ot)->address;
-                ((PrimitiveTag *)ot)->address = (unsigned long)page;
+                ((PrimitiveTag *)ot)->address = (GameULong)page;
                 if (i <= 256) i = 0;
                 else i -= 256;
             } while (i > 0);
         }
 
         /* Replace the settled columns with full-height sprites. */
-        progress = ((frame - 135) * 16 - duration) / spacing;
+        progress = ((frame - 135) * 16 - duration) / GAME_VAR(spacing);
         if (progress > 320) progress = 320;
         for (i = 0; progress > 0; progress -= 256) {
             SPRT *sprite = (SPRT *)cursor;
@@ -2288,7 +2316,7 @@ int func_8005B694(int mode)
             sprite->v0 = 0;
             {
                 int ticks = duration / 16;
-                int offset = spacing * 20 + 135;
+                int offset = GAME_VAR(spacing) * 20 + 135;
                 end_frame = ticks + offset;
             }
             if (frame < end_frame + 120) sprite->r0 = sprite->g0 = sprite->b0 = 128;
@@ -2299,51 +2327,51 @@ int func_8005B694(int mode)
             page = (DR_TPAGE *)cursor;
             sprite->clut = 0x7ff0;
             ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ot)->address;
-            ((PrimitiveTag *)ot)->address = (unsigned long)sprite;
+            ((PrimitiveTag *)ot)->address = (GameULong)sprite;
             cursor += sizeof(DR_TPAGE);
-            SetDrawTPage(page, 0, 0, (((i / 4 + 640) & 0x3ff) >> 6) | 0x20);
+            PSYQ(SetDrawTPage)(page, 0, 0, (((i / 4 + 640) & 0x3ff) >> 6) | 0x20);
             i += 256;
             ((PrimitiveTag *)page)->address = ((PrimitiveTag *)ot)->address;
-            ((PrimitiveTag *)ot)->address = (unsigned long)page;
+            ((PrimitiveTag *)ot)->address = (GameULong)page;
         }
 
         if (frame >= 0) {
-            if (frame < 135) draw.r0 = draw.g0 = draw.b0 = 0;
-            else if (frame < 150) draw.r0 = draw.g0 = draw.b0 = (frame - 134) * 255 / 16;
+            if (frame < 135) GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 0;
+            else if (frame < 150) GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = (frame - 134) * 255 / 16;
             else {
                 int ticks = duration / 16;
-                int offset = spacing * 20 + 135;
+                int offset = GAME_VAR(spacing) * 20 + 135;
                 end_frame = ticks + offset;
-                if (frame < end_frame + 120) draw.r0 = draw.g0 = draw.b0 = 255;
+                if (frame < end_frame + 120) GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 255;
                 else if (frame < end_frame + 135) {
                     progress = duration / 16 + offset + 135 - frame;
-                    draw.r0 = draw.g0 = draw.b0 = (progress + 1) * 255 / 16;
-                } else draw.r0 = draw.g0 = draw.b0 = 0;
+                    GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = (progress + 1) * 255 / 16;
+                } else GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 0;
             }
         }
-        VSync(0);
-        ResetGraph(1);
-        PutDrawEnv(&draw);
-        DrawOTag(ot);
+        PSYQ(VSync)(0);
+        PSYQ(ResetGraph)(1);
+        PSYQ(PutDrawEnv)(&GAME_VAR(draw));
+        PSYQ(DrawOTag)(ot);
         buffer_index = (buffer_index + 1) % 2;
         frame++;
     }
 
-    DrawSync(0);
-    SpuSetKey(0, 0x20000);
-    FreeHeapBlock(buffers[0]);
-    FreeHeapBlock(buffers[1]);
+    PSYQ(DrawSync)(0);
+    PSYQ(SpuSetKey)(0, 0x20000);
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(buffers)[0]));
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(buffers)[1]));
     FreeHeapBlock(columns);
-    SetDefDispEnv(&disp, 0, 0, 320, 240);
-    VSync(0);
-    SetDispMask(0);
-    PutDispEnv(&disp);
-    clear.w = 320;
-    clear.x = 0;
-    clear.y = 0;
-    clear.h = 512;
-    ClearImage(&clear, 0, 0, 0);
-    DrawSync(0);
-    SetDispMask(1);
+    PSYQ(SetDefDispEnv)(&GAME_VAR(disp), 0, 0, 320, 240);
+    PSYQ(VSync)(0);
+    PSYQ(SetDispMask)(0);
+    PSYQ(PutDispEnv)(&GAME_VAR(disp));
+    GAME_VAR(clear).w = 320;
+    GAME_VAR(clear).x = 0;
+    GAME_VAR(clear).y = 0;
+    GAME_VAR(clear).h = 512;
+    PSYQ(ClearImage)(&GAME_VAR(clear), 0, 0, 0);
+    PSYQ(DrawSync)(0);
+    PSYQ(SetDispMask)(1);
     return skipped;
 }

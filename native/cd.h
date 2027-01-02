@@ -8,7 +8,7 @@ void cb_cd_tick(void);
 void cb_cd_vblank(void);
 void cb_cd_destroy(void);
 
-/* PsyQ CD ABI. All addresses are guest addresses. */
+typedef void (*CDCallback)(unsigned char status, unsigned char *result);
 uint32_t psx_CdInit(void);
 uint32_t psx_CdFlush(void);
 uint32_t psx_CdSearchFile(uint32_t file, uint32_t name);
@@ -17,9 +17,9 @@ uint32_t psx_CdPosToInt(uint32_t pos);
 uint32_t psx_CdControl(uint32_t command, uint32_t param, uint32_t result);
 uint32_t psx_CdControlB(uint32_t command, uint32_t param, uint32_t result);
 uint32_t psx_CdControlF(uint32_t command, uint32_t param);
-uint32_t psx_CdReadyCallback(uint32_t callback);
+CDCallback psx_CdReadyCallback(CDCallback callback);
 uint32_t psx_CdSync(uint32_t mode, uint32_t result);
-uint32_t psx_CdSyncCallback(uint32_t callback);
+CDCallback psx_CdSyncCallback(CDCallback callback);
 uint32_t psx_CdGetSector(uint32_t destination, uint32_t words);
 uint32_t psx_CdRead(uint32_t sectors, uint32_t destination, uint32_t mode);
 uint32_t psx_CdReadSync(uint32_t mode, uint32_t result);

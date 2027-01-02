@@ -1,7 +1,6 @@
 #include "audio.h"
 #include "devices.h"
 #include "memory.h"
-#include "native_sdk.h"
 #include <psxstack/spu.h>
 #include <psxstack/psyq/libspu.h>
 #include <spu_internal.h>
@@ -10,9 +9,9 @@
 
 /* psxstack uses fixed-width guest-compatible attributes. Keep this check
  * beside the memcpy conversions. */
-_Static_assert(sizeof(SpuVoiceAttr) == sizeof(GuestSpuVoiceAttr), "SPU voice ABI");
-_Static_assert(offsetof(SpuVoiceAttr, addr) == offsetof(GuestSpuVoiceAttr, addr), "SPU address ABI");
-_Static_assert(sizeof(SpuCommonAttr) == sizeof(GuestSpuCommonAttr), "SPU common ABI");
+_Static_assert(sizeof(SpuVoiceAttr) == 64, "SPU voice ABI");
+_Static_assert(offsetof(SpuVoiceAttr, addr) == 28, "SPU address ABI");
+_Static_assert(sizeof(SpuCommonAttr) == 40, "SPU common ABI");
 
 static uint32_t keyed, transfer_address;
 

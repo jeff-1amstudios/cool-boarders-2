@@ -8,9 +8,10 @@
 static inline void BpSetupTNF3Division(BpGT3Division *divp, TMD_P_TNF3 *face,
                                        CVECTOR *color, GsOT_TAG *tag)
 {
-    divp->level = gTriangleSubdivisionEnabled;
-    divp->width = gScreenWidth;
-    divp->height = gScreenHeight;
+    GAME_FRAME(0x00000000, 0)
+    divp->level = GAME_GLOBAL(gTriangleSubdivisionEnabled);
+    divp->width = GAME_GLOBAL(gScreenWidth);
+    divp->height = GAME_GLOBAL(gScreenHeight);
     divp->clut = face->clut;
     divp->tpage = face->tpage;
     divp->color = *color;
@@ -22,6 +23,7 @@ static inline void BpSetupTNF3Division(BpGT3Division *divp, TMD_P_TNF3 *face,
 
 static inline int BpTriangleNeedsClip(DVECTOR *screen)
 {
+    GAME_FRAME(0x00000000, 0)
     short a, b, c;
 
     a = BpClipCode(screen[0].vx, screen[0].vy);

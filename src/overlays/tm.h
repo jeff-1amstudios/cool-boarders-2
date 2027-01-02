@@ -31,23 +31,23 @@ void TmResetPlayerState(BpPlayer *player, int reverse);
 
 typedef struct TmSetupData {
     unsigned int word_00;
-    unsigned char *data;
+    unsigned char * GAME_PTR data;
 } TmSetupData;
 
 typedef struct TmSetupRecord {
     unsigned int word_00;
     int count;
-    TmSetupData *next;
+    TmSetupData * GAME_PTR next;
 } TmSetupRecord;
 
 typedef struct TmSetupWork {
     BpSetupValues values;
     unsigned int word_0c;
     BpSetupInputs inputs;
-    TmSetupRecord *records[101];
-    int *order;
+    TmSetupRecord * GAME_PTR records[101];
+    int * GAME_PTR order;
     int counts[101];
-    unsigned char *data[101];
+    unsigned char * GAME_PTR data[101];
     int selected;
     int previous;
     int progress;
@@ -125,7 +125,7 @@ void TmResetMotionHistory(BpMotionPlayer *player);
 
 typedef struct TmRunScoreBuffer {
     unsigned char unknown_0000[0x848];
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     BpRunScore current_score;
     short capacity;
     short count;
@@ -156,7 +156,7 @@ typedef struct TmHudEntry {
 void TmDrawScoreEntry(GsOT *ot, TmHudEntry *entry, int *state, int direction, int shift, int extra);
 
 typedef struct TmScoreLabels {
-    char *text[14];
+    char * GAME_PTR text[14];
 } TmScoreLabels;
 
 void TmDrawScoreDetails(GsOT *ot, TmHudEntry *entry);
@@ -240,7 +240,7 @@ typedef struct TmFramePlayer {
     unsigned char unknown_01e0[0x4E4];
     int animation;
     unsigned char unknown_06c8[0x10];
-    BpMotionState *motion;
+    BpMotionState * GAME_PTR motion;
     unsigned char unknown_06dc[0x57C];
     int secondary_dirty;
     MATRIX secondary_matrix;
@@ -251,7 +251,7 @@ typedef struct TmFramePlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_48f4[0x18];
-    void *effects;
+    void * GAME_PTR effects;
 } TmFramePlayer;
 
 void TmStepPlayerSequence(BpMotionPlayer *player, int animation, int step, int mode);
@@ -278,13 +278,13 @@ typedef struct TmRespawnPlayer {
     int animation;
     int animation_frame;
     unsigned char unknown_06cc[0xC];
-    BpMotionState *motion;
+    BpMotionState * GAME_PTR motion;
     unsigned char unknown_06dc[0x50];
     short start_mode;
     unsigned char unknown_072e[0x7E];
     unsigned char fade;
     unsigned char unknown_07ad[0x9B];
-    unsigned char *records;
+    unsigned char * GAME_PTR records;
     unsigned char unknown_084c[0x28];
     int saved_28;
     int saved_2c;
@@ -307,7 +307,7 @@ typedef struct TmRespawnPlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_48f4[0x18];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned char unknown_4910[6];
     unsigned char status;
 } TmRespawnPlayer;
@@ -335,24 +335,24 @@ int TmCheckTrickRequirements(GsOT *ot, TmPlayerFeedback *feedback, int buttons);
 
 typedef struct TmCourseSegment {
     unsigned char unknown_00[0x20];
-    GsDOBJ2 *objects[6];
+    GsDOBJ2 * GAME_PTR objects[6];
 } TmCourseSegment;
 
 void TmDrawCourseSegment(GsOT *ot, int *position, int segment, int course,
                   int direction, int offset);
 
 typedef struct TmCourseResources {
-    TmCourseSegment *segments;
-    unsigned char *scene;
+    TmCourseSegment * GAME_PTR segments;
+    unsigned char * GAME_PTR scene;
     unsigned char unknown_008[0x4EC];
 } TmCourseResources;
 
 void TmInitializeTrainingCourses(void);
 
 typedef struct TmCoursePosition {
-    long x;
-    long y;
-    long z;
+    GameLong x;
+    GameLong y;
+    GameLong z;
 } TmCoursePosition;
 
 typedef struct TmPositionedCourseSegment {
@@ -361,7 +361,7 @@ typedef struct TmPositionedCourseSegment {
 } TmPositionedCourseSegment;
 
 typedef struct TmCoursePlacementView {
-    TmPositionedCourseSegment *segments;
+    TmPositionedCourseSegment * GAME_PTR segments;
     unsigned char unknown_004[0x210];
     GsCOORDINATE2 coordinates[8];
     TmCoursePosition positions[8];
@@ -460,7 +460,7 @@ typedef struct TmEffectEntry {
 } TmEffectEntry;
 
 typedef struct TmEffects {
-    TmEffectEntry *entries;
+    TmEffectEntry * GAME_PTR entries;
     int count;
     int value_08;
     short unknown_0c;
@@ -558,7 +558,7 @@ void TmDrawEffectObject(GsOT *ot, short kind, short flags, int index,
 
 void TmInitializeCourseCamera(short value);
 
-void TmDrawChallengeRow(GsOT_TAG *tag, PACKET *packet, short row, short column, short mode);
+GAME_RESULT(PACKET *) TmDrawChallengeRow(GsOT_TAG *tag, PACKET *packet, short row, short column, short mode);
 
 short TmGetGlyphWidth(short glyph);
 
@@ -576,24 +576,24 @@ typedef struct TmMenuColors {
     CVECTOR entries[2];
 } TmMenuColors;
 
-PACKET *TmDrawGameRecords(unsigned long *ordering_table, PACKET *packet,
+PACKET *TmDrawGameRecords(GameULong *ordering_table, PACKET *packet,
                       int x, int y, int selection, int phase);
 
 typedef struct TmMenuRowTextures {
     SpriteTexture entries[3];
 } TmMenuRowTextures;
 
-PACKET *TmDrawGameEntry(unsigned long *ordering_table, PACKET *packet,
+PACKET *TmDrawGameEntry(GameULong *ordering_table, PACKET *packet,
                       int x, int y, int row, CardGameEntry *entry, int selected);
 
 typedef struct TmStripTextures {
     SpriteTexture entries[11];
 } TmStripTextures;
 
-PACKET *TmDrawEntryValue(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *TmDrawEntryValue(GameULong *ot, PACKET *packet, int x, int y,
                       unsigned int value, int selected);
 
-PACKET *TmDrawEntryPair(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *TmDrawEntryPair(GameULong *ot, PACKET *packet, int x, int y,
                       unsigned int first, unsigned int second);
 
 typedef struct TmCardEntryRankingView {
@@ -607,7 +607,7 @@ typedef struct TmCardEntryRankingView {
 
 int TmRankTrainingEntry(CardGameEntry *entry, int level, int first, unsigned int time);
 
-DR_TPAGE *TmAppendGridTile(unsigned long *ordering_table, TILE_16 *tile, int row,
+DR_TPAGE *TmAppendGridTile(GameULong *ordering_table, TILE_16 *tile, int row,
                    int column, CVECTOR *color);
 
 int TmRunTrainingResults(int first, int second, int third, int fourth, int fifth);
@@ -625,13 +625,13 @@ typedef struct TmResultLabelPositions {
     TmResultLabelPosition entries[6];
 } TmResultLabelPositions;
 
-PACKET *TmDrawTrainingResults(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *TmDrawTrainingResults(GameULong *ot, PACKET *packet, int x, int y,
                       int selection, int first, int second, int third,
                       int fourth, int fifth, int progress);
 
 void TmSphericalToVector(int radius, SVECTOR *rotation, SVECTOR *result);
 
-long TmVectorToAngles(long x, long y, long z, short *angles);
+GameLong TmVectorToAngles(GameLong x, GameLong y, GameLong z, short *angles);
 
 void TmEncodeKidBlocks(unsigned char *source, BpKidHeader *dest, unsigned int sourceSize,
                    unsigned int capacity, unsigned char blockSize);
@@ -699,28 +699,28 @@ void TmSetSceneLights(GsF_LIGHT *first, GsF_LIGHT *second, GsF_LIGHT *third);
 
 BpAnimationFrame *TmApplyAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                 BpAnimationState *state, const int *coordinate_indices,
-                                unsigned long *pmd, int mode);
+                                GameULong *pmd, int mode);
 
-GsDOBJ3 *TmFindActiveObject(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *TmFindActiveObject(BpAnimationState *state, GameULong id);
 
-GsDOBJ3 *TmLinkAnimationObject(BpAnimationState *state, unsigned long id, const unsigned long *ids);
+GsDOBJ3 *TmLinkAnimationObject(BpAnimationState *state, GameULong id, const GameULong *ids);
 
-GsDOBJ3 *TmActivateAnimationObject(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *TmActivateAnimationObject(BpAnimationState *state, GameULong id);
 
-GsDOBJ3 *TmRemoveAnimationObject(BpAnimationState *state, unsigned long id);
+GsDOBJ3 *TmRemoveAnimationObject(BpAnimationState *state, GameULong id);
 
 void TmSwapAnimationObjects(BpAnimationState *state, const int *indices,
-                   unsigned long source_id, int target_index);
+                   GameULong source_id, int target_index);
 
 int TmRelocatePointerTable(unsigned int *entry);
 
 BpAnimationFrame *TmApplyAlternateAnimationFrame(unsigned int frame_index, BpAnimationFrame *frame,
                                 BpAnimationState *state, const int *coordinate_indices,
-                                unsigned long *pmd, int mode);
+                                GameULong *pmd, int mode);
 
-void func_8005B6E8(void);
+void TmFreePlayerResources(void);
 
-int func_8005B46C(void);
+int TmAllocatePlayerResources(void);
 
 typedef struct TmOpponentInfo {
     unsigned short kind;
@@ -746,7 +746,7 @@ typedef struct TmGameplayPlayer {
     unsigned char unknown_01dc[0x4];
     int render_state;
     unsigned char unknown_01e4[0x4F4];
-    BpViewState *event_state;
+    BpViewState * GAME_PTR event_state;
     unsigned char unknown_06dc[0x20];
     int speed_limit;
     unsigned char unknown_0700[0x68];
@@ -759,7 +759,7 @@ typedef struct TmGameplayPlayer {
     unsigned char unknown_07d8[0x24];
     TmOpponent opponent;
     unsigned char unknown_0804[0x44];
-    BpRunScore *replay_data;
+    BpRunScore * GAME_PTR replay_data;
     unsigned char unknown_084c[0x36];
     short replay_index;
     unsigned char unknown_0884[0x424];
@@ -782,12 +782,12 @@ typedef struct TmGameplayPlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_48f4[0x18];
-    TmEffects *intro_object;
+    TmEffects * GAME_PTR intro_object;
     short action;
     unsigned char unknown_4912[0x4];
     signed char action_phase;
     unsigned char unknown_4917[0x1];
-    BpRider *rider;
+    BpRider * GAME_PTR rider;
 } TmGameplayPlayer;
 
 typedef struct TmCameraState {
@@ -800,25 +800,25 @@ typedef struct TmCameraState {
 
 typedef union TmCameraWork {
     int value;
-    TmCameraState *camera;
+    TmCameraState * GAME_PTR camera;
 } TmCameraWork;
 
-void func_8006B5F4(BpPlayer *player);
+void TmUpdateCourseProgress(BpPlayer *player);
 
-void func_8006A448(GsOT *ot, TmPlayerFeedback *feedback, int *position, int changing, int limit);
+void TmDrawTrickFeedback(GsOT *ot, TmPlayerFeedback *feedback, int *position, int changing, int limit);
 
-void func_8006ADB4(GsOT *ot, int *times, int laps, BpRunScore *entries,
+void TmDrawRunSplits(GsOT *ot, int *times, int laps, BpRunScore *entries,
                    int count, int x, int y, int mode, int penalty);
 
-void func_8006B1A0(GsOT *ot, int *counter, int different, int value, int direction);
+void TmDrawSlidingCounter(GsOT *ot, int *counter, int different, int value, int direction);
 
-int func_8006BFF8(BpCoursePlayer *player, int mode);
+int TmResolveSurfaceContact(BpCoursePlayer *player, int mode);
 
 typedef struct TmTriggerChoices {
     short samples[3];
 } TmTriggerChoices;
 
-void func_8006FC30(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
+void TmCheckCourseCrossings(BpCoursePlayer *player, VECTOR *previous, VECTOR *position);
 
 typedef struct TmFinishAnimation {
     int animations[2];
@@ -827,18 +827,18 @@ typedef struct TmFinishAnimation {
     int unused;
 } TmFinishAnimation;
 
-int func_80072D10(GsOT *ot, char **items, int count, int x, int y,
+int TmUpdateOptionMenu(GsOT *ot, char * GAME_PTR *items, int count, int x, int y,
                   unsigned int buttons, unsigned int previous_buttons);
 
 typedef struct TmTransitionPlayer {
     unsigned char unknown_0000[0x28];
     BpSurfaceState surfaces[3];
     unsigned char unknown_0130[0x5A8];
-    BpMotionState *motion;
+    BpMotionState * GAME_PTR motion;
     unsigned char unknown_06dc[0xFC];
     int feedback[2];
     unsigned char unknown_07e0[0x68];
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     BpRunScore current_score;
     short capacity;
     short count;
@@ -848,26 +848,26 @@ typedef struct TmTransitionPlayer {
     unsigned char volume;
 } TmTransitionPlayer;
 
-void func_800752F8(GsOT *ot, short reverse);
+void TmDrawTrainingChallengeFeedback(GsOT *ot, short reverse);
 
-void func_8007705C(GsOT *ot, int x, int y, unsigned int time);
+void TmDrawTimeSprites(GsOT *ot, int x, int y, unsigned int time);
 
-PACKET *func_8007AFF4(GsOT_TAG *tag, PACKET *packets, int frame);
+PACKET *TmAppendTransitionParticles(GsOT_TAG *tag, PACKET *packets, int frame);
 
 typedef struct TmProgressRange {
     int maximum;
     int divisor;
 } TmProgressRange;
 
-int func_8007DAB0(int mode, int value);
+int TmScaleCourseProgress(int mode, int value);
 
-int func_8007E090(int distance, short angle, int enabled, int mode, int boosted);
+int TmUpdateSpatialSound(int distance, short angle, int enabled, int mode, int boosted);
 
 typedef struct TmSteeringChances {
     short values[8];
 } TmSteeringChances;
 
-unsigned int func_8007E9C0(int player, short row, int x, int z, int unused_5,
+unsigned int TmGenerateRacerInput(int player, short row, int x, int z, int unused_5,
                          short heading, int speed, int max_speed, short disabled,
                          int unused_10, int direction, short reverse);
 
@@ -881,23 +881,23 @@ typedef struct TmSteeringPathRow {
     unsigned short flags[8];
 } TmSteeringPathRow;
 
-int func_800811DC(BpCameraPlayer *player);
+int TmUpdateCourseCamera(BpCameraPlayer *player);
 
-PACKET *func_80087C70(GsOT_TAG *tag, PACKET *packet, int value, int *state);
+PACKET *TmAppendResultStrip(GsOT_TAG *tag, PACKET *packet, int value, int *state);
 
-int func_8006DC98(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+int TmIntersectCollisionGeometry(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
                   SVECTOR *hit_start, SVECTOR *hit_end, int mode);
 
-PACKET *func_800888EC(unsigned long *ordering_table, PACKET *packet,
+PACKET *TmAppendFormattedRecordTime(GameULong *ordering_table, PACKET *packet,
                       int x, int y, int time);
 
-int func_80088FE0(int level, int first, int second, unsigned int difference);
+int TmProcessTrainingRecord(int level, int first, int second, unsigned int difference);
 
 typedef struct TmProgressVertices {
     TmResultLabelPosition entries[3];
 } TmProgressVertices;
 
-PACKET *func_8008A6E0(unsigned long *ot, PACKET *packet, int x, int progress);
+PACKET *TmDrawTrainingProgress(GameULong *ot, PACKET *packet, int x, int progress);
 
 typedef struct TmTexturedTriangle {
     POLY_FT3 packets[2];
@@ -979,70 +979,70 @@ typedef struct TmCompactGouraudQuad {
     unsigned char geometry[0x10];
 } TmCompactGouraudQuad;
 
-void func_80090634(GsDOBJ3 *object);
+void TmPrepareObjectGroups(GsDOBJ3 *object);
 
-void func_80090D28(BpAnimationState *state, GsDOBJ3 *objects,
+void TmInitializeAnimationObjects(BpAnimationState *state, GsDOBJ3 *objects,
                    GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters,
-                   int object_count, unsigned long *pmd);
+                   int object_count, GameULong *pmd);
 
-void *func_80090F40(void *command, BpAnimationState *state,
-                    const int *coordinate_indices, unsigned long *pmd, int mode);
+void *TmExecuteAnimationCommand(void *command, BpAnimationState *state,
+                    const int *coordinate_indices, GameULong *pmd, int mode);
 
 
 /* Shared declarations for authored storage objects. */
-extern const int gTmNoisePitches[5];
-extern const int gTmNoiseSampleIndices[5];
-extern const SbcSoundTable gTmNoiseScale;
-extern const SbcSoundTable gTmNoiseBase;
-extern const SbcSoundTable gTmNoiseVolume;
-extern const SbcSoundTable gTmVoiceVolume;
-extern int gTmCourseTargetTimes[10];
-extern int gTmTrickScoreTable[13];
-extern unsigned short gTmLevelBonuses[16];
-extern unsigned short gTmAngleBonuses[8];
-extern int gTmCourseValueTables[16][3];
-extern short gTmTrainingCourseIndices[4];
-extern short gTmBannerSpacing[12];
-extern short gTmChallengeGlyphs[19][10][11];
-extern short gTmChallengeGlyphCounts[19][10];
-extern RacePadState gTmControllerBuffers[2];
-extern u_long gTmCoursePalette[16];
-extern TmCourseResources gTmCourseResources[13];
+extern const int gTmNoisePitches[5]; GAME_ADDRESS(gTmNoisePitches, 0x800930D8)
+extern const int gTmNoiseSampleIndices[5]; GAME_ADDRESS(gTmNoiseSampleIndices, 0x800930EC)
+extern const SbcSoundTable gTmNoiseScale; GAME_ADDRESS(gTmNoiseScale, 0x80093100)
+extern const SbcSoundTable gTmNoiseBase; GAME_ADDRESS(gTmNoiseBase, 0x80093114)
+extern const SbcSoundTable gTmNoiseVolume; GAME_ADDRESS(gTmNoiseVolume, 0x80093128)
+extern const SbcSoundTable gTmVoiceVolume; GAME_ADDRESS(gTmVoiceVolume, 0x8009313C)
+extern int gTmCourseTargetTimes[10]; GAME_ADDRESS(gTmCourseTargetTimes, 0x80093EA8)
+extern int gTmTrickScoreTable[13]; GAME_ADDRESS(gTmTrickScoreTable, 0x80094010)
+extern unsigned short gTmLevelBonuses[16]; GAME_ADDRESS(gTmLevelBonuses, 0x80094044)
+extern unsigned short gTmAngleBonuses[8]; GAME_ADDRESS(gTmAngleBonuses, 0x80094064)
+extern int gTmCourseValueTables[16][3]; GAME_ADDRESS(gTmCourseValueTables, 0x80095F4C)
+extern short gTmTrainingCourseIndices[4]; GAME_ADDRESS(gTmTrainingCourseIndices, 0x80096010)
+extern short gTmBannerSpacing[12]; GAME_ADDRESS(gTmBannerSpacing, 0x80096928)
+extern short gTmChallengeGlyphs[19][10][11]; GAME_ADDRESS(gTmChallengeGlyphs, 0x8009A360)
+extern short gTmChallengeGlyphCounts[19][10]; GAME_ADDRESS(gTmChallengeGlyphCounts, 0x8009B3B4)
+extern RacePadState gTmControllerBuffers[2]; GAME_ADDRESS(gTmControllerBuffers, 0x8009CADC)
+extern u_long gTmCoursePalette[16]; GAME_ADDRESS(gTmCoursePalette, 0x8009CF20)
+extern TmCourseResources gTmCourseResources[13]; GAME_ADDRESS(gTmCourseResources, 0x8009DD18)
 
 
 /* Image-local names for shared DATA initializers. */
 
-extern int gTmPauseOptionCount;
-extern RaceVolumeRange gTmMenuRanges[16];
-extern RaceCourseColors gTmCourseColors[16];
-extern RaceSkyAngles gTmPlayerSetupModes[16];
-extern const int gTmPrimaryCoordinateIndices[12];
-extern const int gTmAlternateCoordinateIndices[7];
-extern const unsigned char gTmAnimationIndices[101];
-extern BpRiderTuningEntry gTmRiderTuning[14];
-extern RaceRespawnStart gTmCourseStartTables[10][58];
-extern int gTmCourseProgressLimits[10][2];
-extern unsigned short gTmPathLayouts[5][6];
-extern BpCameraRecord gTmCourseCameraRecords[405];
-extern BpCourseRecordList gTmCameraRecordLists[16];
+extern int gTmPauseOptionCount; GAME_ADDRESS(gTmPauseOptionCount, 0x80091E54)
+extern RaceVolumeRange gTmMenuRanges[16]; GAME_ADDRESS(gTmMenuRanges, 0x80093DA4)
+extern RaceCourseColors gTmCourseColors[16]; GAME_ADDRESS(gTmCourseColors, 0x80093DE4)
+extern RaceSkyAngles gTmPlayerSetupModes[16]; GAME_ADDRESS(gTmPlayerSetupModes, 0x80093E64)
+extern const int gTmPrimaryCoordinateIndices[12]; GAME_ADDRESS(gTmPrimaryCoordinateIndices, 0x80093ED0)
+extern const int gTmAlternateCoordinateIndices[7]; GAME_ADDRESS(gTmAlternateCoordinateIndices, 0x80093F00)
+extern const unsigned char gTmAnimationIndices[101]; GAME_ADDRESS(gTmAnimationIndices, 0x80093FA0)
+extern BpRiderTuningEntry gTmRiderTuning[14]; GAME_ADDRESS(gTmRiderTuning, 0x80094100)
+extern RaceRespawnStart gTmCourseStartTables[10][58]; GAME_ADDRESS(gTmCourseStartTables, 0x8009441C)
+extern int gTmCourseProgressLimits[10][2]; GAME_ADDRESS(gTmCourseProgressLimits, 0x80096948)
+extern unsigned short gTmPathLayouts[5][6]; GAME_ADDRESS(gTmPathLayouts, 0x800969A4)
+extern BpCameraRecord gTmCourseCameraRecords[405]; GAME_ADDRESS(gTmCourseCameraRecords, 0x800969E8)
+extern BpCourseRecordList gTmCameraRecordLists[16]; GAME_ADDRESS(gTmCameraRecordLists, 0x8009A2DC)
 
-extern unsigned short gTmUpMask;
-extern unsigned short gTmDownMask;
-extern unsigned short gTmLeftMask;
-extern unsigned short gTmRightMask;
-extern unsigned short gTmTriangleMask;
-extern unsigned short gTmCrossMask;
-extern unsigned short gTmSquareMask;
-extern unsigned short gTmCircleMask;
-extern unsigned short gTmBit9Mask;
-extern unsigned short gTmBit10Mask;
-extern unsigned short gTmSelectMask;
-extern unsigned short gTmR1Mask;
-extern unsigned short gTmR2Mask;
-extern unsigned short gTmL1Mask;
-extern unsigned short gTmL2Mask;
-extern unsigned short gTmStartMask;
+extern unsigned short gTmUpMask; GAME_ADDRESS(gTmUpMask, 0x8009B530)
+extern unsigned short gTmDownMask; GAME_ADDRESS(gTmDownMask, 0x8009B532)
+extern unsigned short gTmLeftMask; GAME_ADDRESS(gTmLeftMask, 0x8009B534)
+extern unsigned short gTmRightMask; GAME_ADDRESS(gTmRightMask, 0x8009B536)
+extern unsigned short gTmTriangleMask; GAME_ADDRESS(gTmTriangleMask, 0x8009B538)
+extern unsigned short gTmCrossMask; GAME_ADDRESS(gTmCrossMask, 0x8009B53A)
+extern unsigned short gTmSquareMask; GAME_ADDRESS(gTmSquareMask, 0x8009B53C)
+extern unsigned short gTmCircleMask; GAME_ADDRESS(gTmCircleMask, 0x8009B53E)
+extern unsigned short gTmBit9Mask; GAME_ADDRESS(gTmBit9Mask, 0x8009B540)
+extern unsigned short gTmBit10Mask; GAME_ADDRESS(gTmBit10Mask, 0x8009B542)
+extern unsigned short gTmSelectMask; GAME_ADDRESS(gTmSelectMask, 0x8009B544)
+extern unsigned short gTmR1Mask; GAME_ADDRESS(gTmR1Mask, 0x8009B546)
+extern unsigned short gTmR2Mask; GAME_ADDRESS(gTmR2Mask, 0x8009B548)
+extern unsigned short gTmL1Mask; GAME_ADDRESS(gTmL1Mask, 0x8009B54A)
+extern unsigned short gTmL2Mask; GAME_ADDRESS(gTmL2Mask, 0x8009B54C)
+extern unsigned short gTmStartMask; GAME_ADDRESS(gTmStartMask, 0x8009B54E)
 
-extern volatile short gTmPauseMenuX;
-extern short gTmPauseMenuY;
+extern volatile short gTmPauseMenuX; GAME_ADDRESS(gTmPauseMenuX, 0x80091E58)
+extern short gTmPauseMenuY; GAME_ADDRESS(gTmPauseMenuY, 0x80091E5A)
 #endif

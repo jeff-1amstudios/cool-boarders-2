@@ -26,31 +26,10 @@ jobs:
     defaults:
       run:
         shell: bash
-    env:
-      PYTHONUTF8: '1'
-      CB2_TRACKED_SYMBOLS: '1'
-      PIP_NO_CACHE_DIR: '1'
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-
-      - name: Prepare native build inputs
-        run: |
-          python -m venv tools/.venv
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            echo "$GITHUB_WORKSPACE/tools/.venv/Scripts" >> "$GITHUB_PATH"
-            source tools/.venv/Scripts/activate
-          else
-            echo "$PWD/tools/.venv/bin" >> "$GITHUB_PATH"
-            source tools/.venv/bin/activate
-          fi
-          grep '^PyYAML==' tools/requirements.lock > tools/native-requirements.txt
-          python -m pip install -r tools/native-requirements.txt
 
       - name: Install Windows Clang
         if: runner.os == 'Windows'
@@ -91,14 +70,14 @@ jobs:
           cmake --build tools/sdl-build --target install --parallel 4
           echo "PKG_CONFIG_PATH=$PWD/tools/sdl/lib/pkgconfig" >> "$GITHUB_ENV"
 
-      - name: Compile, audit and package
+      - name: Compile and package
         run: |
-          python tools/native_abi.py
-          python tools/native_build.py
-          python tools/native_abi.py --audit
-          python tools/native_game.py
-          python tools/native_link.py
-          python tools/native_package.py
+          args=()
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            args=(-G Ninja)
+          fi
+          cmake -S . -B build/native "${args[@]}" -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/native --target native-package --parallel 4
 
       - name: Archive package
         working-directory: build/native

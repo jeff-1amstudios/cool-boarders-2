@@ -5,18 +5,18 @@
 
 int BdeditRunBoardEditorOverlay(FileLoadState *state);
 
-unsigned char *BdeditDrawBoardEditor(unsigned long *ot, unsigned char *packet,
-                          int selection, unsigned char **planes,
+unsigned char *BdeditDrawBoardEditor(GameULong *ot, unsigned char *packet,
+                          int selection, unsigned char * GAME_PTR *planes,
                           CVECTOR *palette, short *cursor,
                           int mode, unsigned char *mask, int value9, int flags);
 
-void BdeditInitializeBoardPlanes(unsigned char **planes);
+void BdeditInitializeBoardPlanes(unsigned char * GAME_PTR *planes);
 
 typedef struct BdEditPixelMasks {
     unsigned short values[4];
 } BdEditPixelMasks;
 
-void BdeditUnpackBoardPlanes(unsigned char **planes, unsigned char *packed);
+void BdeditUnpackBoardPlanes(unsigned char * GAME_PTR *planes, unsigned char *packed);
 
 typedef struct BdEditTextureChoices {
     SpriteTexture entries[3];
@@ -28,7 +28,7 @@ typedef struct BdEditMenuTextures {
     SpriteTexture entries[9][2];
 } BdEditMenuTextures;
 
-void BdeditPackBoardPlanes(unsigned char **planes, unsigned char *packed);
+void BdeditPackBoardPlanes(unsigned char * GAME_PTR *planes, unsigned char *packed);
 
 typedef struct BdEditHitRegions {
     int entries[5][5];
@@ -54,12 +54,12 @@ void BdeditLoadBoardMask(unsigned char *mask);
 
 typedef union BdEditPrimitiveLink {
     PrimitiveTag tag;
-    unsigned long word;
+    GameULong word;
 } BdEditPrimitiveLink;
 
-unsigned char *BdeditUpdateBoardPicker(unsigned long *ot, unsigned char *packet, void *unused,
+unsigned char *BdeditUpdateBoardPicker(GameULong *ot, unsigned char *packet, void *unused,
                             unsigned int buttons, unsigned int pressed, int *state,
-                            unsigned char **planes, CVECTOR *palette,
+                            unsigned char * GAME_PTR *planes, CVECTOR *palette,
                             unsigned short *packed);
 
 typedef struct BdEditMenuColors {
@@ -71,26 +71,27 @@ typedef struct BdEditBoardPositions {
 } BdEditBoardPositions;
 
 typedef struct BdEditBoardLabels {
-    unsigned char *entries[4];
+    unsigned char * GAME_PTR entries[4];
 } BdEditBoardLabels;
 
 typedef struct BdEditToolLabels {
-    unsigned char *entries[9];
+    unsigned char * GAME_PTR entries[9];
 } BdEditToolLabels;
 
 static __inline__ int bdedit_update_menu(int selection, int *cursor,
-                                         unsigned int *flags, char **message,
+                                         unsigned int *flags, char * GAME_PTR *message,
                                          int *timer, unsigned int buttons,
                                          unsigned int pressed, unsigned int released)
 {
-    extern int BdeditUpdateEditorMenu(int, int *, unsigned int *, char **, int *,
+    GAME_FRAME(0x00000000, 0)
+    extern int BdeditUpdateEditorMenu(int, int *, unsigned int *, char * GAME_PTR *, int *,
                              unsigned int, unsigned int, unsigned int);
     int next = BdeditUpdateEditorMenu(selection, cursor, flags, message, timer,
                              buttons, pressed, released);
     return next;
 }
 
-unsigned char *BdeditDrawBorderedGradient(unsigned long *ot, unsigned char *packet,
+unsigned char *BdeditDrawBorderedGradient(GameULong *ot, unsigned char *packet,
                           int x, int y, int w, int h,
                           CVECTOR *border, CVECTOR *fill, unsigned char flags);
 

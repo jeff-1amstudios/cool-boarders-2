@@ -1,5 +1,5 @@
 /* Convert register arguments at the SDK boundary, never guest structures. */
-#include "native_sdk.h"
+#include "sdk.h"
 #include "memory.h"
 #include <stdlib.h>
 #include <string.h>

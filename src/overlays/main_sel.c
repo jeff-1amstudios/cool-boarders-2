@@ -1,156 +1,156 @@
 #include "main_sel.h"
 
-extern unsigned short gMainSelFirstPressedButtons;
-extern unsigned short gMainSelSecondPressedButtons;
-extern unsigned short gMainSelFirstButtons;
-extern unsigned short gMainSelSecondButtons;
-extern short gMainSelPlayerSelectionState;
+extern unsigned short gMainSelFirstPressedButtons; GAME_ADDRESS(gMainSelFirstPressedButtons, 0x8007CDAE)
+extern unsigned short gMainSelSecondPressedButtons; GAME_ADDRESS(gMainSelSecondPressedButtons, 0x8007CDB0)
+extern unsigned short gMainSelFirstButtons; GAME_ADDRESS(gMainSelFirstButtons, 0x8007CDA6)
+extern unsigned short gMainSelSecondButtons; GAME_ADDRESS(gMainSelSecondButtons, 0x8007CDA8)
+extern short gMainSelPlayerSelectionState; GAME_ADDRESS(gMainSelPlayerSelectionState, 0x8007AE3C)
 extern int PlaySample(int sample, int volume);
 
-extern GsOT_TAG gMainSelSelectionTag;
-extern short gMainSelShowFrameStats;
-extern short gMainSelVSyncInterval;
-extern PACKET *gMainSelPacketBuffers[2];
-extern unsigned char gMainSelRemoteSelection;
-extern unsigned char gMainSelLocalSelection;
+extern GsOT_TAG gMainSelSelectionTag; GAME_ADDRESS(gMainSelSelectionTag, 0x8007AE40)
+extern short gMainSelShowFrameStats; GAME_ADDRESS(gMainSelShowFrameStats, 0x8007AE24)
+extern short gMainSelVSyncInterval; GAME_ADDRESS(gMainSelVSyncInterval, 0x8007CDA4)
+extern PACKET * GAME_PTR gMainSelPacketBuffers[2]; GAME_ADDRESS(gMainSelPacketBuffers, 0x8007AE1C)
+extern unsigned char gMainSelRemoteSelection; GAME_ADDRESS(gMainSelRemoteSelection, 0x8007AE50)
+extern unsigned char gMainSelLocalSelection; GAME_ADDRESS(gMainSelLocalSelection, 0x8007AE4C)
 extern int gSerialLinkState;
 extern void MainSelReadSelectionInput(void);
-extern int func_80079CD4(int index, EndingSelectionView *selection, short *settings, int fade);
+extern int MainSelExchangeModeSelection(int index, EndingSelectionView *selection, short *settings, int fade);
 extern int MainSelGetSelectionLinkState(void);
-extern unsigned char gMainSelSelectionLinkState;
-extern unsigned char gMainSelSelectionLinkCode;
+extern unsigned char gMainSelSelectionLinkState; GAME_ADDRESS(gMainSelSelectionLinkState, 0x8007CD98)
+extern unsigned char gMainSelSelectionLinkCode; GAME_ADDRESS(gMainSelSelectionLinkCode, 0x8007CD9C)
 extern void ResetSerialConnection(void);
 
 extern unsigned int ReadController(int port, unsigned char *state);
-extern short gMainSelButtonRepeatTimer;
-extern unsigned int gMainSelPressedButtons;
-extern unsigned int gMainSelRepeatedButtons;
-extern unsigned int gMainSelPreviousButtons;
-extern short gMainSelFirstRepeatedButtons;
-extern short gMainSelSecondRepeatedButtons;
+extern short gMainSelButtonRepeatTimer; GAME_ADDRESS(gMainSelButtonRepeatTimer, 0x8007AE28)
+extern unsigned int gMainSelPressedButtons; GAME_ADDRESS(gMainSelPressedButtons, 0x8007AE2C)
+extern unsigned int gMainSelRepeatedButtons; GAME_ADDRESS(gMainSelRepeatedButtons, 0x8007AE30)
+extern unsigned int gMainSelPreviousButtons; GAME_ADDRESS(gMainSelPreviousButtons, 0x8007AE34)
+extern short gMainSelFirstRepeatedButtons; GAME_ADDRESS(gMainSelFirstRepeatedButtons, 0x8007CDAA)
+extern short gMainSelSecondRepeatedButtons; GAME_ADDRESS(gMainSelSecondRepeatedButtons, 0x8007CDAC)
 
 extern PACKET *MainSelDrawSelectionBackground(GsOT *tables, PACKET *cursor, short selection);
-extern PACKET *func_800718B0(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *MainSelUpdateSelectionOptions(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *MainSelUpdateRiderSelection(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *MainSelUpdateBoardSelection(GsOT *tables, PACKET *cursor, int selection);
-extern PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *MainSelUpdateMeshSelection(GsOT *tables, PACKET *cursor, int selection);
 
-extern POLY_FT4 *gMainSelSelectionQuad;
+extern POLY_FT4 * GAME_PTR gMainSelSelectionQuad; GAME_ADDRESS(gMainSelSelectionQuad, 0x8007AE58)
 
-extern SelectionExpansion gMainSelSelectionExpansion;
-extern short gMainSelExpansionFrame;
-extern unsigned long gMainSelTextureScrollBuffer;
+extern SelectionExpansion gMainSelSelectionExpansion; GAME_ADDRESS(gMainSelSelectionExpansion, 0x80079ED4)
+extern short gMainSelExpansionFrame; GAME_ADDRESS(gMainSelExpansionFrame, 0x8007AE54)
+extern GameULong gMainSelTextureScrollBuffer; GAME_ADDRESS(gMainSelTextureScrollBuffer, 0x8007AE60)
 
-extern SelectionScreenOffsets gMainSelScreenOffsets;
-extern short gMainSelSelectionOffsetFrame;
+extern SelectionScreenOffsets gMainSelScreenOffsets; GAME_ADDRESS(gMainSelScreenOffsets, 0x80079EDC)
+extern short gMainSelSelectionOffsetFrame; GAME_ADDRESS(gMainSelSelectionOffsetFrame, 0x8007AC18)
 extern DISPENV gDisplayEnvironment;
 
-extern short gMainSelQuadFrames[6];
-extern short gMainSelQuadStartX[6];
-extern short gMainSelQuadStartY[6];
-extern short gMainSelQuadDeltaX[6];
-extern short gMainSelQuadDeltaY[6];
-extern short gMainSelQuadWidths[6];
-extern short gMainSelQuadHeights[6];
-extern short gMainSelQuadAngles[6];
-extern SVECTOR gMainSelQuadRotations[6];
+extern short gMainSelQuadFrames[6]; GAME_ADDRESS(gMainSelQuadFrames, 0x8007AE90)
+extern short gMainSelQuadStartX[6]; GAME_ADDRESS(gMainSelQuadStartX, 0x8007AE9C)
+extern short gMainSelQuadStartY[6]; GAME_ADDRESS(gMainSelQuadStartY, 0x8007AEA8)
+extern short gMainSelQuadDeltaX[6]; GAME_ADDRESS(gMainSelQuadDeltaX, 0x8007AEB4)
+extern short gMainSelQuadDeltaY[6]; GAME_ADDRESS(gMainSelQuadDeltaY, 0x8007AEC0)
+extern short gMainSelQuadWidths[6]; GAME_ADDRESS(gMainSelQuadWidths, 0x8007AECC)
+extern short gMainSelQuadHeights[6]; GAME_ADDRESS(gMainSelQuadHeights, 0x8007AED8)
+extern short gMainSelQuadAngles[6]; GAME_ADDRESS(gMainSelQuadAngles, 0x8007AEE4)
+extern SVECTOR gMainSelQuadRotations[6]; GAME_ADDRESS(gMainSelQuadRotations, 0x8007AEF0)
 
 extern PACKET *MainSelDrawSelectionBackdrop(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *MainSelDrawSelectionColumns(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *MainSelDrawLowerPanels(GsOT *tables, PACKET *cursor, int selection);
 extern PACKET *MainSelDrawLowerLabels(GsOT *tables, PACKET *cursor, int selection);
 
-extern POLY_FT4 *gMainSelColumnQuad;
-extern short gMainSelLabelFrame;
+extern POLY_FT4 * GAME_PTR gMainSelColumnQuad; GAME_ADDRESS(gMainSelColumnQuad, 0x8007AF24)
+extern short gMainSelLabelFrame; GAME_ADDRESS(gMainSelLabelFrame, 0x8007AF28)
 
 extern short MainSelCycleAvailableRiders(short selection, int direction);
-extern PACKET *func_8006299C(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+extern PACKET *MainSelAppendRiderSelectionHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 extern PACKET *MainSelDrawRiderIcon(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
 extern PACKET *MainSelDrawRiderItem(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
 extern PACKET *MainSelDrawRiderLabel(GsOT *tables, PACKET *cursor, short selection);
 
 extern PACKET *MainSelDrawRiderHeading(GsOT *tables, PACKET *cursor);
 
-extern PACKET *gPacketCursor;
-extern SelectionCameraPosition gMainSelRiderCameraPosition;
-extern short gMainSelRiderRotation[3];
-extern short gMainSelRiderSelections[2];
-extern SelectionRiderSettings gMainSelRiderSettings[2];
-extern RECT gMainSelRiderPanelRect;
-extern POLY_FT4 *gMainSelRiderQuad;
+extern PACKET * GAME_PTR gPacketCursor;
+extern SelectionCameraPosition gMainSelRiderCameraPosition; GAME_ADDRESS(gMainSelRiderCameraPosition, 0x8007C028)
+extern short gMainSelRiderRotation[3]; GAME_ADDRESS(gMainSelRiderRotation, 0x8007C038)
+extern short gMainSelRiderSelections[2]; GAME_ADDRESS(gMainSelRiderSelections, 0x8007AF38)
+extern SelectionRiderSettings gMainSelRiderSettings[2]; GAME_ADDRESS(gMainSelRiderSettings, 0x8007AF3C)
+extern RECT gMainSelRiderPanelRect; GAME_ADDRESS(gMainSelRiderPanelRect, 0x8007AFD4)
+extern POLY_FT4 * GAME_PTR gMainSelRiderQuad; GAME_ADDRESS(gMainSelRiderQuad, 0x8007AF34)
 extern void MainSelSetRiderLights(void);
 extern void MainSelInitializeRiderPreview(short selection);
-extern void func_80063D18(short *settings, int selection);
-extern short func_80060C8C(GsOT *tables, int player);
-extern short func_800615F8(GsOT *tables, int player);
+extern void MainSelUploadRiderVariantTextures(short *settings, int selection);
+extern short MainSelRunRiderSelectionTransition(GsOT *tables, int player);
+extern short MainSelRunRiderVariantTransition(GsOT *tables, int player);
 
-extern SelectionSetupTable gMainSelRiderSetupTable;
-extern SelectionSetupPairs gMainSelRiderSetupPairs;
-extern short gMainSelRiderModelCounts[6];
-extern short gMainSelRiderModelTable[7][6];
-extern short gMainSelRiderModelPairs[6][2];
-extern GsCOORDINATE2 gMainSelRiderRoot;
-extern short gMainSelRiderStartFrames[7][2];
-extern short gMainSelRiderEndFrames[7][2];
-extern unsigned long *gMainSelRiderVariants[7][2];
-extern unsigned long *gMainSelRiderModels[12];
-extern unsigned long *gMainSelRiderAnimations[12];
-extern unsigned long *gMainSelRiderAccessoryModels[7];
-extern unsigned long *gMainSelPrimaryRiderVariants[7];
-extern unsigned long *gMainSelAlternateRiderVariants[7];
-extern unsigned char gMainSelRiderTint3Red;
-extern unsigned char gMainSelRiderTint3Blue;
-extern unsigned char gMainSelRiderTint1Red;
-extern unsigned char gMainSelRiderTint2Red;
-extern unsigned char gMainSelRiderTint1Green;
-extern unsigned char gMainSelRiderTint2Green;
-extern unsigned char gMainSelRiderTint1Blue;
-extern unsigned char gMainSelRiderTint2Blue;
-extern unsigned char gMainSelRiderTint4Red;
-extern unsigned char gMainSelRiderTint3Green;
-extern unsigned char gMainSelRiderTint4Green;
-extern unsigned char gMainSelRiderTint4Blue;
-extern unsigned char gMainSelRiderTint5Red;
-extern unsigned char gMainSelRiderTint6Red;
-extern unsigned char gMainSelRiderTint5Green;
-extern unsigned char gMainSelRiderTint6Green;
-extern unsigned char gMainSelRiderTint5Blue;
-extern unsigned char gMainSelRiderTint6Blue;
+extern SelectionSetupTable gMainSelRiderSetupTable; GAME_ADDRESS(gMainSelRiderSetupTable, 0x80079F20)
+extern SelectionSetupPairs gMainSelRiderSetupPairs; GAME_ADDRESS(gMainSelRiderSetupPairs, 0x80079F74)
+extern short gMainSelRiderModelCounts[6]; GAME_ADDRESS(gMainSelRiderModelCounts, 0x8007AF44)
+extern short gMainSelRiderModelTable[7][6]; GAME_ADDRESS(gMainSelRiderModelTable, 0x8007AF50)
+extern short gMainSelRiderModelPairs[6][2]; GAME_ADDRESS(gMainSelRiderModelPairs, 0x8007AFA4)
+extern GsCOORDINATE2 gMainSelRiderRoot; GAME_ADDRESS(gMainSelRiderRoot, 0x8007AFDC)
+extern short gMainSelRiderStartFrames[7][2]; GAME_ADDRESS(gMainSelRiderStartFrames, 0x8007C040)
+extern short gMainSelRiderEndFrames[7][2]; GAME_ADDRESS(gMainSelRiderEndFrames, 0x8007C05C)
+extern GameULong * GAME_PTR gMainSelRiderVariants[7][2]; GAME_ADDRESS(gMainSelRiderVariants, 0x8007C078)
+extern GameULong * GAME_PTR gMainSelRiderModels[12]; GAME_ADDRESS(gMainSelRiderModels, 0x8007C0B0)
+extern GameULong * GAME_PTR gMainSelRiderAnimations[12]; GAME_ADDRESS(gMainSelRiderAnimations, 0x8007C0E0)
+extern GameULong * GAME_PTR gMainSelRiderAccessoryModels[7]; GAME_ADDRESS(gMainSelRiderAccessoryModels, 0x8007C110)
+extern GameULong * GAME_PTR gMainSelPrimaryRiderVariants[7]; GAME_ADDRESS(gMainSelPrimaryRiderVariants, 0x8007C12C)
+extern GameULong * GAME_PTR gMainSelAlternateRiderVariants[7]; GAME_ADDRESS(gMainSelAlternateRiderVariants, 0x8007C148)
+extern unsigned char gMainSelRiderTint3Red; GAME_ADDRESS(gMainSelRiderTint3Red, 0x8007AFC4)
+extern unsigned char gMainSelRiderTint3Blue; GAME_ADDRESS(gMainSelRiderTint3Blue, 0x8007AFC6)
+extern unsigned char gMainSelRiderTint1Red; GAME_ADDRESS(gMainSelRiderTint1Red, 0x8007AFBC)
+extern unsigned char gMainSelRiderTint2Red; GAME_ADDRESS(gMainSelRiderTint2Red, 0x8007AFC0)
+extern unsigned char gMainSelRiderTint1Green; GAME_ADDRESS(gMainSelRiderTint1Green, 0x8007AFBD)
+extern unsigned char gMainSelRiderTint2Green; GAME_ADDRESS(gMainSelRiderTint2Green, 0x8007AFC1)
+extern unsigned char gMainSelRiderTint1Blue; GAME_ADDRESS(gMainSelRiderTint1Blue, 0x8007AFBE)
+extern unsigned char gMainSelRiderTint2Blue; GAME_ADDRESS(gMainSelRiderTint2Blue, 0x8007AFC2)
+extern unsigned char gMainSelRiderTint4Red; GAME_ADDRESS(gMainSelRiderTint4Red, 0x8007AFC8)
+extern unsigned char gMainSelRiderTint3Green; GAME_ADDRESS(gMainSelRiderTint3Green, 0x8007AFC5)
+extern unsigned char gMainSelRiderTint4Green; GAME_ADDRESS(gMainSelRiderTint4Green, 0x8007AFC9)
+extern unsigned char gMainSelRiderTint4Blue; GAME_ADDRESS(gMainSelRiderTint4Blue, 0x8007AFCA)
+extern unsigned char gMainSelRiderTint5Red; GAME_ADDRESS(gMainSelRiderTint5Red, 0x8007AFCC)
+extern unsigned char gMainSelRiderTint6Red; GAME_ADDRESS(gMainSelRiderTint6Red, 0x8007AFD0)
+extern unsigned char gMainSelRiderTint5Green; GAME_ADDRESS(gMainSelRiderTint5Green, 0x8007AFCD)
+extern unsigned char gMainSelRiderTint6Green; GAME_ADDRESS(gMainSelRiderTint6Green, 0x8007AFD1)
+extern unsigned char gMainSelRiderTint5Blue; GAME_ADDRESS(gMainSelRiderTint5Blue, 0x8007AFCE)
+extern unsigned char gMainSelRiderTint6Blue; GAME_ADDRESS(gMainSelRiderTint6Blue, 0x8007AFD2)
 
-extern PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y, short value, short variant, unsigned char *colors);
+extern PACKET *MainSelAppendSelectionGradientBar(GsOT *tables, PACKET *cursor, short x, short y, short value, short variant, unsigned char *colors);
 extern int MainSelDrawRiderModel(GsOT *tables, short selection, short x, short mode, SelectionCameraPosition *position, short *rotation);
 
-extern EndingCoordinateTable gMainSelRiderCoordinateTable;
-extern EndingCoordinateEntry gMainSelRiderCoordinateEntries[30];
-extern GsCOORDINATE2 gMainSelRiderCoordinates[30];
-extern GsCOORD2PARAM gMainSelRiderParameters[30];
+extern EndingCoordinateTable gMainSelRiderCoordinateTable; GAME_ADDRESS(gMainSelRiderCoordinateTable, 0x8007B02C)
+extern EndingCoordinateEntry gMainSelRiderCoordinateEntries[30]; GAME_ADDRESS(gMainSelRiderCoordinateEntries, 0x8007B038)
+extern GsCOORDINATE2 gMainSelRiderCoordinates[30]; GAME_ADDRESS(gMainSelRiderCoordinates, 0x8007B218)
+extern GsCOORD2PARAM gMainSelRiderParameters[30]; GAME_ADDRESS(gMainSelRiderParameters, 0x8007BB78)
 extern void MainSelInitializeCoordinateTable(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
                          GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters, int capacity);
-extern unsigned long *MainSelApplyAnimationFrame(unsigned int frame, unsigned long *model,
+extern GameULong *MainSelApplyAnimationFrame(unsigned int frame, GameULong *model,
                                     EndingCoordinateTable *table, void *state,
-                                    unsigned long *animation, int mode);
+                                    GameULong *animation, int mode);
 extern void MainSelSelectRiderVariant(short selection, short variant);
-extern unsigned long *gMainSelActiveRiderVariant;
-extern short gMainSelRiderFrame;
+extern GameULong * GAME_PTR gMainSelActiveRiderVariant; GAME_ADDRESS(gMainSelActiveRiderVariant, 0x8007C164)
+extern short gMainSelRiderFrame; GAME_ADDRESS(gMainSelRiderFrame, 0x8007C168)
 
 extern MATRIX gIdentityMatrix;
 
-extern short gMainSelPreviousBoard;
-extern short gMainSelBoardCount;
-extern unsigned short gMainSelBoardOffset;
-extern PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+extern short gMainSelPreviousBoard; GAME_ADDRESS(gMainSelPreviousBoard, 0x8007C1B4)
+extern short gMainSelBoardCount; GAME_ADDRESS(gMainSelBoardCount, 0x8007C1B8)
+extern unsigned short gMainSelBoardOffset; GAME_ADDRESS(gMainSelBoardOffset, 0x8007C1BC)
+extern PACKET *MainSelAppendBoardSelectionHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 extern PACKET *MainSelDrawWideBoardHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 extern PACKET *MainSelDrawNarrowBoardHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 
-extern SelectionModelColors gMainSelBoardModelColors;
-extern GsDOBJ2 *gMainSelBoardObjects;
-extern GsCOORDINATE2 *gMainSelBoardCoordinates;
+extern SelectionModelColors gMainSelBoardModelColors; GAME_ADDRESS(gMainSelBoardModelColors, 0x8007A0B8)
+extern GsDOBJ2 * GAME_PTR gMainSelBoardObjects; GAME_ADDRESS(gMainSelBoardObjects, 0x8007C1C0)
+extern GsCOORDINATE2 * GAME_PTR gMainSelBoardCoordinates; GAME_ADDRESS(gMainSelBoardCoordinates, 0x8007C1C4)
 extern void *AllocateFromHeapStart(unsigned int size);
 
-extern short gMainSelSelectedBoard;
-extern VECTOR gMainSelBoardPosition;
-extern SVECTOR gMainSelBoardRotation;
-extern PACKET *func_8005E3F0(GsOT *tables, PACKET *cursor, char *text, short x, short y, short style, short font);
+extern short gMainSelSelectedBoard; GAME_ADDRESS(gMainSelSelectedBoard, 0x8007C1B0)
+extern VECTOR gMainSelBoardPosition; GAME_ADDRESS(gMainSelBoardPosition, 0x8007C3A8)
+extern SVECTOR gMainSelBoardRotation; GAME_ADDRESS(gMainSelBoardRotation, 0x8007C3B8)
+extern PACKET *MainSelAppendSelectionText(GsOT *tables, PACKET *cursor, char *text, short x, short y, short style, short font);
 extern PACKET *MainSelDrawBoardStats(GsOT *tables, PACKET *cursor, short y);
 extern PACKET *MainSelDrawStatBars(GsOT *tables, PACKET *cursor, short y);
 extern PACKET *MainSelDrawBoardResults(GsOT *tables, PACKET *cursor, short y);
@@ -162,170 +162,170 @@ extern PACKET *MainSelDrawCappedBoardValue(GsOT *tables, PACKET *cursor, short y
 extern PACKET *MainSelDrawBoardPanelStrip(GsOT *tables, PACKET *cursor, short y);
 extern void MainSelDrawBoardModel(GsOT *tables, VECTOR *position, SVECTOR *rotation);
 
-extern POLY_FT4 *gMainSelBoardHeaderQuad;
+extern POLY_FT4 * GAME_PTR gMainSelBoardHeaderQuad; GAME_ADDRESS(gMainSelBoardHeaderQuad, 0x8007C184)
 
-extern SelectionStatTable gMainSelBoardScores;
-extern SelectionStatTable gMainSelBoardSpeeds;
-extern SelectionStatTable gMainSelBoardDistances;
-extern SelectionTimeTable gMainSelBoardTimes;
-extern unsigned int gMainSelBoardStatTotal;
-extern char gMainSelScoreFormat[4];
-extern char gMainSelSpeedFormat[8];
-extern char gMainSelTimeFormat[14];
+extern SelectionStatTable gMainSelBoardScores; GAME_ADDRESS(gMainSelBoardScores, 0x8007A174)
+extern SelectionStatTable gMainSelBoardSpeeds; GAME_ADDRESS(gMainSelBoardSpeeds, 0x8007A188)
+extern SelectionStatTable gMainSelBoardDistances; GAME_ADDRESS(gMainSelBoardDistances, 0x8007A19C)
+extern SelectionTimeTable gMainSelBoardTimes; GAME_ADDRESS(gMainSelBoardTimes, 0x8007A1B0)
+extern unsigned int gMainSelBoardStatTotal; GAME_ADDRESS(gMainSelBoardStatTotal, 0x8007C174)
+extern char gMainSelScoreFormat[4]; GAME_ADDRESS(gMainSelScoreFormat, 0x8007A1EC)
+extern char gMainSelSpeedFormat[8]; GAME_ADDRESS(gMainSelSpeedFormat, 0x8007A1F0)
+extern char gMainSelTimeFormat[14]; GAME_ADDRESS(gMainSelTimeFormat, 0x8007A1F8)
 extern PACKET *MainSelDrawStatIcons(GsOT *tables, PACKET *cursor, short y);
 
-extern SelectionResultTable gMainSelBoardResultScores;
-extern SelectionResultTable gMainSelBoardResultSpeeds;
-extern unsigned int gMainSelBoardResultTotal;
-extern char gMainSelMissingResultText[5];
+extern SelectionResultTable gMainSelBoardResultScores; GAME_ADDRESS(gMainSelBoardResultScores, 0x8007A208)
+extern SelectionResultTable gMainSelBoardResultSpeeds; GAME_ADDRESS(gMainSelBoardResultSpeeds, 0x8007A210)
+extern unsigned int gMainSelBoardResultTotal; GAME_ADDRESS(gMainSelBoardResultTotal, 0x8007C178)
+extern char gMainSelMissingResultText[5]; GAME_ADDRESS(gMainSelMissingResultText, 0x8007A218)
 
-extern unsigned int gMainSelScaledBoardValue;
-extern char gMainSelThreeDigitFormat[4];
-extern char gMainSelTwoDigitFormat[4];
-extern char gMainSelFractionFormat[6];
+extern unsigned int gMainSelScaledBoardValue; GAME_ADDRESS(gMainSelScaledBoardValue, 0x8007C17C)
+extern char gMainSelThreeDigitFormat[4]; GAME_ADDRESS(gMainSelThreeDigitFormat, 0x8007A220)
+extern char gMainSelTwoDigitFormat[4]; GAME_ADDRESS(gMainSelTwoDigitFormat, 0x8007A224)
+extern char gMainSelFractionFormat[6]; GAME_ADDRESS(gMainSelFractionFormat, 0x8007A228)
 
-extern unsigned int gMainSelCappedBoardValue;
-extern char gMainSelFourDigitFormat[4];
+extern unsigned int gMainSelCappedBoardValue; GAME_ADDRESS(gMainSelCappedBoardValue, 0x8007C180)
+extern char gMainSelFourDigitFormat[4]; GAME_ADDRESS(gMainSelFourDigitFormat, 0x8007A230)
 
 extern void MainSelSetModelLights(GsF_LIGHT *lights, short ambient_divisor);
 
-extern short gMainSelBoardTexturePhase;
-extern unsigned long gMainSelBoardTextureBackup[256];
-extern unsigned long gMainSelBoardTextureBuffer[256];
+extern short gMainSelBoardTexturePhase; GAME_ADDRESS(gMainSelBoardTexturePhase, 0x8007ACA4)
+extern GameULong gMainSelBoardTextureBackup[256]; GAME_ADDRESS(gMainSelBoardTextureBackup, 0x8007C3C0)
+extern GameULong gMainSelBoardTextureBuffer[256]; GAME_ADDRESS(gMainSelBoardTextureBuffer, 0x8007C7C0)
 
-extern RECT gMainSelMeshPanelRect;
-extern POLY_FT4 *gMainSelBoardQuad;
-extern short func_8006AF98(GsOT *tables, short player);
+extern RECT gMainSelMeshPanelRect; GAME_ADDRESS(gMainSelMeshPanelRect, 0x8007CCE4)
+extern POLY_FT4 * GAME_PTR gMainSelBoardQuad; GAME_ADDRESS(gMainSelBoardQuad, 0x8007CBD0)
+extern short MainSelRunMeshSelectionTransition(GsOT *tables, short player);
 extern short MainSelRunMeshSelection(GsOT *tables, short player);
 
-extern SelectionVertexTable gMainSelMeshVertices;
-extern SelectionQuadTable gMainSelMeshQuads;
-extern SelectionQuadPairs gMainSelMeshQuadPairs;
-extern short gMainSelMeshVertexPositions[6][3];
-extern short gMainSelMeshQuadVertices[3][4][3];
-extern short gMainSelMeshPairs[3][2];
-extern unsigned long *gMainSelMeshBuffers[21];
-extern unsigned long *gMainSelFirstTriangleBuffer;
-extern short gMainSelMeshTriangleCounts[22];
-extern unsigned long *gMainSelSecondMeshBuffer;
-extern unsigned long *gMainSelThirdMeshBuffer;
-extern short gMainSelSecondMeshQuadCount;
-extern short gMainSelThirdMeshQuadCount;
-extern short func_800705F0(unsigned long *model, unsigned long *buffer, int index);
-extern short MainSelReadModelTriangles(unsigned long *model, unsigned long *buffer, int index);
-extern short MainSelReadModelQuads(unsigned long *model, unsigned long *buffer);
+extern SelectionVertexTable gMainSelMeshVertices; GAME_ADDRESS(gMainSelMeshVertices, 0x8007A234)
+extern SelectionQuadTable gMainSelMeshQuads; GAME_ADDRESS(gMainSelMeshQuads, 0x8007A258)
+extern SelectionQuadPairs gMainSelMeshQuadPairs; GAME_ADDRESS(gMainSelMeshQuadPairs, 0x8007A2A0)
+extern short gMainSelMeshVertexPositions[6][3]; GAME_ADDRESS(gMainSelMeshVertexPositions, 0x8007CCEC)
+extern short gMainSelMeshQuadVertices[3][4][3]; GAME_ADDRESS(gMainSelMeshQuadVertices, 0x8007CC78)
+extern short gMainSelMeshPairs[3][2]; GAME_ADDRESS(gMainSelMeshPairs, 0x8007CCC0)
+extern GameULong * GAME_PTR gMainSelMeshBuffers[21]; GAME_ADDRESS(gMainSelMeshBuffers, 0x8007CC04)
+extern GameULong * GAME_PTR gMainSelFirstTriangleBuffer; GAME_ADDRESS(gMainSelFirstTriangleBuffer, 0x8007CC58)
+extern short gMainSelMeshTriangleCounts[22]; GAME_ADDRESS(gMainSelMeshTriangleCounts, 0x8007CBD4)
+extern GameULong * GAME_PTR gMainSelSecondMeshBuffer; GAME_ADDRESS(gMainSelSecondMeshBuffer, 0x8007CC5C)
+extern GameULong * GAME_PTR gMainSelThirdMeshBuffer; GAME_ADDRESS(gMainSelThirdMeshBuffer, 0x8007CC60)
+extern short gMainSelSecondMeshQuadCount; GAME_ADDRESS(gMainSelSecondMeshQuadCount, 0x8007CC00)
+extern short gMainSelThirdMeshQuadCount; GAME_ADDRESS(gMainSelThirdMeshQuadCount, 0x8007CC02)
+extern short MainSelBuildSelectionMeshQuads(GameULong *model, GameULong *buffer, int index);
+extern short MainSelReadModelTriangles(GameULong *model, GameULong *buffer, int index);
+extern short MainSelReadModelQuads(GameULong *model, GameULong *buffer);
 
-extern unsigned char gMainSelMeshTint3Red;
-extern unsigned char gMainSelMeshTint3Blue;
-extern unsigned char gMainSelMeshTint1Red;
-extern unsigned char gMainSelMeshTint2Red;
-extern unsigned char gMainSelMeshTint1Green;
-extern unsigned char gMainSelMeshTint2Green;
-extern unsigned char gMainSelMeshTint1Blue;
-extern unsigned char gMainSelMeshTint2Blue;
-extern unsigned char gMainSelMeshTint4Red;
-extern unsigned char gMainSelMeshTint3Green;
-extern unsigned char gMainSelMeshTint4Green;
-extern unsigned char gMainSelMeshTint4Blue;
-extern unsigned char gMainSelMeshTint5Red;
-extern unsigned char gMainSelMeshTint6Red;
-extern unsigned char gMainSelMeshTint5Green;
-extern unsigned char gMainSelMeshTint6Green;
-extern unsigned char gMainSelMeshTint5Blue;
-extern unsigned char gMainSelMeshTint6Blue;
+extern unsigned char gMainSelMeshTint3Red; GAME_ADDRESS(gMainSelMeshTint3Red, 0x8007CCD4)
+extern unsigned char gMainSelMeshTint3Blue; GAME_ADDRESS(gMainSelMeshTint3Blue, 0x8007CCD6)
+extern unsigned char gMainSelMeshTint1Red; GAME_ADDRESS(gMainSelMeshTint1Red, 0x8007CCCC)
+extern unsigned char gMainSelMeshTint2Red; GAME_ADDRESS(gMainSelMeshTint2Red, 0x8007CCD0)
+extern unsigned char gMainSelMeshTint1Green; GAME_ADDRESS(gMainSelMeshTint1Green, 0x8007CCCD)
+extern unsigned char gMainSelMeshTint2Green; GAME_ADDRESS(gMainSelMeshTint2Green, 0x8007CCD1)
+extern unsigned char gMainSelMeshTint1Blue; GAME_ADDRESS(gMainSelMeshTint1Blue, 0x8007CCCE)
+extern unsigned char gMainSelMeshTint2Blue; GAME_ADDRESS(gMainSelMeshTint2Blue, 0x8007CCD2)
+extern unsigned char gMainSelMeshTint4Red; GAME_ADDRESS(gMainSelMeshTint4Red, 0x8007CCD8)
+extern unsigned char gMainSelMeshTint3Green; GAME_ADDRESS(gMainSelMeshTint3Green, 0x8007CCD5)
+extern unsigned char gMainSelMeshTint4Green; GAME_ADDRESS(gMainSelMeshTint4Green, 0x8007CCD9)
+extern unsigned char gMainSelMeshTint4Blue; GAME_ADDRESS(gMainSelMeshTint4Blue, 0x8007CCDA)
+extern unsigned char gMainSelMeshTint5Red; GAME_ADDRESS(gMainSelMeshTint5Red, 0x8007CCDC)
+extern unsigned char gMainSelMeshTint6Red; GAME_ADDRESS(gMainSelMeshTint6Red, 0x8007CCE0)
+extern unsigned char gMainSelMeshTint5Green; GAME_ADDRESS(gMainSelMeshTint5Green, 0x8007CCDD)
+extern unsigned char gMainSelMeshTint6Green; GAME_ADDRESS(gMainSelMeshTint6Green, 0x8007CCE1)
+extern unsigned char gMainSelMeshTint5Blue; GAME_ADDRESS(gMainSelMeshTint5Blue, 0x8007CCDE)
+extern unsigned char gMainSelMeshTint6Blue; GAME_ADDRESS(gMainSelMeshTint6Blue, 0x8007CCE2)
 
-extern SelectionMotionWeights gMainSelMotionWeights;
-extern SelectionMotionDeltas gMainSelMotionDeltas;
+extern SelectionMotionWeights gMainSelMotionWeights; GAME_ADDRESS(gMainSelMotionWeights, 0x8007A2C0)
+extern SelectionMotionDeltas gMainSelMotionDeltas; GAME_ADDRESS(gMainSelMotionDeltas, 0x8007A2D4)
 extern PACKET *MainSelDrawMeshSelection(GsOT *tables, PACKET *cursor, short selection);
 extern PACKET *MainSelDrawMeshMarker(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 extern PACKET *MainSelDrawMeshItem(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
 extern PACKET *MainSelDrawMeshLabel(GsOT *tables, PACKET *cursor, short x, short y, short selection, short item);
-extern PACKET *func_8006E9E0(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+extern PACKET *MainSelAppendMeshSelectionHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 extern PACKET *MainSelDrawMeshHeading(GsOT *tables, PACKET *cursor);
-extern void func_8006EFE4(GsOT *tables, short brightness, short model, short player, VECTOR *position, SVECTOR *rotation, SVECTOR *scale);
+extern void MainSelDrawSelectionMesh(GsOT *tables, short brightness, short model, short player, VECTOR *position, SVECTOR *rotation, SVECTOR *scale);
 
 extern void StopCdAudio(void);
 extern void PlayCdAudioTrack(int track, int mode);
 
-extern short gMainSelSelectionPage;
-extern int *gMainSelSelectionMode;
+extern short gMainSelSelectionPage; GAME_ADDRESS(gMainSelSelectionPage, 0x8007CD40)
+extern int * GAME_PTR gMainSelSelectionMode; GAME_ADDRESS(gMainSelSelectionMode, 0x8007CDA0)
 
-extern SelectionCardMessages gMainSelGhostCardMessages;
-extern char gMainSelConfirmCancelText[16];
-extern char gMainSelAnyButtonText[36];
-extern short gMainSelGhostDialogPhase;
-extern short gMainSelGhostMessageTimer;
-extern short gMainSelGhostRetryTimer;
-extern short gMainSelGhostSlotMask;
-extern SelectionCardSlotSummary gMainSelGhostSlotData[2];
+extern SelectionCardMessages gMainSelGhostCardMessages; GAME_ADDRESS(gMainSelGhostCardMessages, 0x8007A5F8)
+extern char gMainSelConfirmCancelText[16]; GAME_ADDRESS(gMainSelConfirmCancelText, 0x8007A628)
+extern char gMainSelAnyButtonText[36]; GAME_ADDRESS(gMainSelAnyButtonText, 0x8007A638)
+extern short gMainSelGhostDialogPhase; GAME_ADDRESS(gMainSelGhostDialogPhase, 0x8007CD28)
+extern short gMainSelGhostMessageTimer; GAME_ADDRESS(gMainSelGhostMessageTimer, 0x8007CD2C)
+extern short gMainSelGhostRetryTimer; GAME_ADDRESS(gMainSelGhostRetryTimer, 0x8007CD30)
+extern short gMainSelGhostSlotMask; GAME_ADDRESS(gMainSelGhostSlotMask, 0x8007CD44)
+extern SelectionCardSlotSummary gMainSelGhostSlotData[2]; GAME_ADDRESS(gMainSelGhostSlotData, 0x8007CD48)
 extern unsigned short ScanGhostSlots(unsigned int *data);
 extern int ReadGhostSave(int slot, unsigned char *destination);
 extern int WriteGhostSave(unsigned int slot, CardGhostPayload *data, unsigned int length);
 extern int FormatMemoryCard(void);
-extern PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short buttons);
+extern PACKET *MainSelAppendButtonIcon(GsOT *tables, PACKET *cursor, short x, short y, short buttons);
 
-extern GsF_LIGHT gMainSelSceneLights[3];
+extern GsF_LIGHT gMainSelSceneLights[3]; GAME_ADDRESS(gMainSelSceneLights, 0x8007CD68)
 
-extern SpriteTexture gMainSelRecordMenuTexture;
-extern RECT gMainSelEventMenuFont;
-extern CVECTOR gMainSelEventMenuColor;
+extern SpriteTexture gMainSelRecordMenuTexture; GAME_ADDRESS(gMainSelRecordMenuTexture, 0x8007A8C8)
+extern RECT gMainSelEventMenuFont; GAME_ADDRESS(gMainSelEventMenuFont, 0x8007A8D4)
+extern CVECTOR gMainSelEventMenuColor; GAME_ADDRESS(gMainSelEventMenuColor, 0x8007A8DC)
 extern unsigned short gMenuPulsePhase;
-extern SPRT *AppendShadedSprite(unsigned long *, SPRT *, short, short, SpriteTexture *, unsigned char);
-extern DR_TPAGE *AppendTexturePage(unsigned long *, DR_TPAGE *, unsigned int);
-extern unsigned char *DrawString(unsigned long *, unsigned char *, RECT *, unsigned short,
+extern SPRT *AppendShadedSprite(GameULong *, SPRT *, short, short, SpriteTexture *, unsigned char);
+extern DR_TPAGE *AppendTexturePage(GameULong *, DR_TPAGE *, unsigned int);
+extern unsigned char *DrawString(GameULong *, unsigned char *, RECT *, unsigned short,
                                     int, int, unsigned char *, CVECTOR *, unsigned short);
-extern unsigned char *MainSelDrawMenuValue(unsigned long *, unsigned char *, int, int, int, int, int, int);
-extern unsigned char *func_80075E78(unsigned long *, unsigned char *, int, int, int, int, int, int);
-extern unsigned char *func_800764D4(unsigned long *, unsigned char *, int, int, int, int, int, int);
-extern unsigned char *func_80076B60(unsigned long *, unsigned char *, int, int, int, int, int, int);
-extern unsigned char *MainSelDrawSpacedIcons(unsigned long *, unsigned char *, int, int, int);
+extern unsigned char *MainSelDrawMenuValue(GameULong *, unsigned char *, int, int, int, int, int, int);
+extern unsigned char *MainSelDrawTimeRecordPanel(GameULong *, unsigned char *, int, int, int, int, int, int);
+extern unsigned char *MainSelDrawScoreRecordPanel(GameULong *, unsigned char *, int, int, int, int, int, int);
+extern unsigned char *MainSelDrawTrickRecordPanel(GameULong *, unsigned char *, int, int, int, int, int, int);
+extern unsigned char *MainSelDrawSpacedIcons(GameULong *, unsigned char *, int, int, int);
 
-extern SelectionLabelTextures gMainSelRecordLabels;
-extern SelectionIconTextures gMainSelRecordIcons;
-extern SelectionIconPages gMainSelRecordPages;
-extern SelectionDetailTextures gMainSelRecordDetails;
-extern SPRT_16 *AppendSprite16(unsigned long *, SPRT_16 *, short, short, Sprite16Texture *, unsigned char);
+extern SelectionLabelTextures gMainSelRecordLabels; GAME_ADDRESS(gMainSelRecordLabels, 0x8007A92C)
+extern SelectionIconTextures gMainSelRecordIcons; GAME_ADDRESS(gMainSelRecordIcons, 0x8007A94C)
+extern SelectionIconPages gMainSelRecordPages; GAME_ADDRESS(gMainSelRecordPages, 0x8007A968)
+extern SelectionDetailTextures gMainSelRecordDetails; GAME_ADDRESS(gMainSelRecordDetails, 0x8007A978)
+extern SPRT_16 *AppendSprite16(GameULong *, SPRT_16 *, short, short, Sprite16Texture *, unsigned char);
 
-extern SpriteTexture gMainSelNumberTexture;
-extern SelectionCursorTextures gMainSelCursorTextures;
+extern SpriteTexture gMainSelNumberTexture; GAME_ADDRESS(gMainSelNumberTexture, 0x8007A9F0)
+extern SelectionCursorTextures gMainSelCursorTextures; GAME_ADDRESS(gMainSelCursorTextures, 0x8007A9FC)
 
-extern SpriteTexture gMainSelRecordOptionsTexture;
-extern RECT gMainSelRecordOptionsFont;
-extern CVECTOR gMainSelRecordOptionsColor;
-extern unsigned char *func_80077E1C(unsigned long *, unsigned char *, int, int, int, int, int);
+extern SpriteTexture gMainSelRecordOptionsTexture; GAME_ADDRESS(gMainSelRecordOptionsTexture, 0x8007AA04)
+extern RECT gMainSelRecordOptionsFont; GAME_ADDRESS(gMainSelRecordOptionsFont, 0x8007AA10)
+extern CVECTOR gMainSelRecordOptionsColor; GAME_ADDRESS(gMainSelRecordOptionsColor, 0x8007AA18)
+extern unsigned char *MainSelDrawRecordEntryPanel(GameULong *, unsigned char *, int, int, int, int, int);
 
-extern SelectionLabelTextures gMainSelAlternateRecordLabels;
-extern SelectionIconTextures gMainSelAlternateRecordIcons;
-extern SelectionIconPages gMainSelAlternateRecordPages;
-extern SelectionDetailTextures gMainSelAlternateRecordDetails;
+extern SelectionLabelTextures gMainSelAlternateRecordLabels; GAME_ADDRESS(gMainSelAlternateRecordLabels, 0x8007AA38)
+extern SelectionIconTextures gMainSelAlternateRecordIcons; GAME_ADDRESS(gMainSelAlternateRecordIcons, 0x8007AA58)
+extern SelectionIconPages gMainSelAlternateRecordPages; GAME_ADDRESS(gMainSelAlternateRecordPages, 0x8007AA74)
+extern SelectionDetailTextures gMainSelAlternateRecordDetails; GAME_ADDRESS(gMainSelAlternateRecordDetails, 0x8007AA84)
 
-extern SpriteTexture gMainSelRecordNumberTexture;
+extern SpriteTexture gMainSelRecordNumberTexture; GAME_ADDRESS(gMainSelRecordNumberTexture, 0x8007AAFC)
 
-extern SpriteTexture gMainSelRecordSelectionTexture;
-extern unsigned char *MainSelDrawRecordPanel(unsigned long *, unsigned char *, int, int, int, int);
+extern SpriteTexture gMainSelRecordSelectionTexture; GAME_ADDRESS(gMainSelRecordSelectionTexture, 0x8007AB08)
+extern unsigned char *MainSelDrawRecordPanel(GameULong *, unsigned char *, int, int, int, int);
 
-extern SelectionMenuColors gMainSelRecordMenuColors;
-extern SelectionProgressTextures gMainSelRecordProgressTextures;
-extern PACKET *MainSelDrawHalfpipeRecordLabel(unsigned long *ordering_table, PACKET *packet,
+extern SelectionMenuColors gMainSelRecordMenuColors; GAME_ADDRESS(gMainSelRecordMenuColors, 0x8007AB14)
+extern SelectionProgressTextures gMainSelRecordProgressTextures; GAME_ADDRESS(gMainSelRecordProgressTextures, 0x8007AB1C)
+extern PACKET *MainSelDrawHalfpipeRecordLabel(GameULong *ordering_table, PACKET *packet,
                             int x, int y, int index, unsigned int *record, int selected);
-extern PACKET *MainSelDrawRecordValue(unsigned long *ordering_table, PACKET *packet,
+extern PACKET *MainSelDrawRecordValue(GameULong *ordering_table, PACKET *packet,
                             int x, int y, unsigned int value, int selected, int mode);
-extern PACKET *MainSelDrawRecordText(unsigned long *ordering_table, PACKET *packet,
+extern PACKET *MainSelDrawRecordText(GameULong *ordering_table, PACKET *packet,
                             int x, int y, unsigned char *record);
-extern unsigned char *DrawBeveledPanel(unsigned long *ordering_table, unsigned char *packet,
+extern unsigned char *DrawBeveledPanel(GameULong *ordering_table, unsigned char *packet,
                             short x, short y, short width, int height, int border,
                             CVECTOR *color, unsigned int shade, unsigned int flags);
 
-extern SelectionLabelTextures gMainSelHalfpipeRecordLabels;
-extern SelectionIconTextures gMainSelHalfpipeRecordIcons;
-extern SelectionIconPages gMainSelHalfpipeRecordPages;
-extern SelectionDetailTextures gMainSelHalfpipeRecordDetails;
+extern SelectionLabelTextures gMainSelHalfpipeRecordLabels; GAME_ADDRESS(gMainSelHalfpipeRecordLabels, 0x8007AB30)
+extern SelectionIconTextures gMainSelHalfpipeRecordIcons; GAME_ADDRESS(gMainSelHalfpipeRecordIcons, 0x8007AB50)
+extern SelectionIconPages gMainSelHalfpipeRecordPages; GAME_ADDRESS(gMainSelHalfpipeRecordPages, 0x8007AB6C)
+extern SelectionDetailTextures gMainSelHalfpipeRecordDetails; GAME_ADDRESS(gMainSelHalfpipeRecordDetails, 0x8007AB7C)
 
-extern RECT gMainSelRecordTextTexture;
-extern CVECTOR gMainSelRecordTextColor;
+extern RECT gMainSelRecordTextTexture; GAME_ADDRESS(gMainSelRecordTextTexture, 0x8007ABF4)
+extern CVECTOR gMainSelRecordTextColor; GAME_ADDRESS(gMainSelRecordTextColor, 0x8007ABFC)
 
-extern SpriteTexture gMainSelRecordValueSuffix;
-extern SpriteTexture gMainSelRecordValueSeparator;
+extern SpriteTexture gMainSelRecordValueSuffix; GAME_ADDRESS(gMainSelRecordValueSuffix, 0x8007AC00)
+extern SpriteTexture gMainSelRecordValueSeparator; GAME_ADDRESS(gMainSelRecordValueSeparator, 0x8007AC0C)
 
 extern void InitializeRenderBuffers(RenderBuffer *buffers, unsigned int size);
 extern int FreeHeapBlock(void *allocation);
@@ -334,114 +334,114 @@ extern short gDisplayBuffer;
 extern void ResetSoundPlayback(void);
 extern void BeginSoundBankLoad(int first_bank, int second_bank, int mode);
 extern int PollSoundBankLoad(void);
-extern void PlaySampleOnVoices(unsigned long voices, int sample);
+extern void PlaySampleOnVoices(GameULong voices, int sample);
 extern unsigned char ExchangeSerialByte(int countdown, unsigned char value);
-extern void PlayPitchedSample(int pitch, unsigned long voices, int sample, int volume);
+extern void PlayPitchedSample(int pitch, GameULong voices, int sample, int volume);
 extern int QueueFileSet(FileLoadState *state, short mode);
 extern int InitializeCourseSelection(unsigned int *state, int mode);
-extern void func_8005BA2C(GsOT *tables);
-extern PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short mode);
-extern short func_80071110(GsOT *tables);
-extern void func_80064D54(GsOT *tables);
-extern char D_80079E48[15];
+extern void MainSelInitializeSelectionGraphics(GsOT *tables);
+extern PACKET *MainSelAppendSelectionIcons(GsOT *tables, PACKET *cursor, short mode);
+extern short MainSelRunOptionsTransition(GsOT *tables);
+extern void MainSelRunBoardSelectionTransition(GsOT *tables);
+extern char gMainSelLoadingText[15]; GAME_ADDRESS(gMainSelLoadingText, 0x80079E48)
 
 extern void ConfigureDisplay(int width, int height);
-extern GsOT_TAG *D_8007AE14[2];
-extern int D_8007AE38;
+extern GsOT_TAG * GAME_PTR gMainSelOrderingTableTags[2]; GAME_ADDRESS(gMainSelOrderingTableTags, 0x8007AE14)
+extern int D_8007AE38; GAME_ADDRESS(D_8007AE38, 0x8007AE38)
 
-extern MainSelBarHeights D_80079EC0;
-extern POLY_F4 *D_8007AE5C;
+extern MainSelBarHeights gMainSelBarHeights; GAME_ADDRESS(gMainSelBarHeights, 0x80079EC0)
+extern POLY_F4 * GAME_PTR gMainSelGradientBarQuad; GAME_ADDRESS(gMainSelGradientBarQuad, 0x8007AE5C)
 
-extern POLY_FT4 *D_8007AF20;
+extern POLY_FT4 * GAME_PTR gMainSelTextQuad; GAME_ADDRESS(gMainSelTextQuad, 0x8007AF20)
 
-extern SelectionMovementTable D_80079F8C;
-extern void func_80063F6C(GsOT *tables, short player);
+extern SelectionMovementTable gMainSelMovementTable; GAME_ADDRESS(gMainSelMovementTable, 0x80079F8C)
+extern void MainSelRunRiderConfirmation(GsOT *tables, short player);
 
 /* Second setting of each pair in D_8007AF3C. */
 
-extern SelectionHeadingExpansion D_80079FA0;
-extern short D_8007AF2C;
-extern short D_8007AF30;
+extern SelectionHeadingExpansion gMainSelHeadingExpansion; GAME_ADDRESS(gMainSelHeadingExpansion, 0x80079FA0)
+extern short gMainSelRiderHeaderPulseStep; GAME_ADDRESS(gMainSelRiderHeaderPulseStep, 0x8007AF2C)
+extern short gMainSelRiderHeaderPulseTimer; GAME_ADDRESS(gMainSelRiderHeaderPulseTimer, 0x8007AF30)
 
 extern void SetAudioMix(int volume, int effect_volume, int cd_volume);
 
-extern SelectionSlideSteps D_8007A0A8;
+extern SelectionSlideSteps gMainSelBoardSlideSteps; GAME_ADDRESS(gMainSelBoardSlideSteps, 0x8007A0A8)
 
-extern SelectionPulseOffsets D_8007A164;
-extern short D_8007C16C;
-extern short D_8007C170;
+extern SelectionPulseOffsets gMainSelBoardHeaderPulseOffsets; GAME_ADDRESS(gMainSelBoardHeaderPulseOffsets, 0x8007A164)
+extern short gMainSelBoardHeaderPulseStep; GAME_ADDRESS(gMainSelBoardHeaderPulseStep, 0x8007C16C)
+extern short gMainSelBoardHeaderPulseTimer; GAME_ADDRESS(gMainSelBoardHeaderPulseTimer, 0x8007C170)
 
-extern SVECTOR D_8007CBC0;
+extern SVECTOR gMainSelMeshPreviewRotation; GAME_ADDRESS(gMainSelMeshPreviewRotation, 0x8007CBC0)
 
-extern SelectionMotionWeights D_8007A2AC;
+extern SelectionMotionWeights gMainSelMeshMotionWeights; GAME_ADDRESS(gMainSelMeshMotionWeights, 0x8007A2AC)
 
-extern SelectionPulseOffsets D_8007A31C;
-extern short D_8007CBC8;
-extern short D_8007CBCC;
+extern SelectionPulseOffsets gMainSelMeshHeaderPulseOffsets; GAME_ADDRESS(gMainSelMeshHeaderPulseOffsets, 0x8007A31C)
+extern short gMainSelMeshHeaderPulseStep; GAME_ADDRESS(gMainSelMeshHeaderPulseStep, 0x8007CBC8)
+extern short gMainSelMeshHeaderPulseTimer; GAME_ADDRESS(gMainSelMeshHeaderPulseTimer, 0x8007CBCC)
 
-extern SelectionCursorPositions D_8007A32C;
-extern POLY_FT4 *D_8007CD34;
-extern short D_8007CD38;
-extern short D_8007CD3A;
-extern short D_8007CD3C;
-extern short D_8007CD3E;
-extern PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection);
-extern PACKET *func_80072368(GsOT *tables, PACKET *cursor, int selection, int x, int y);
-extern void func_80073980(GsOT *tables, int selection);
+extern SelectionCursorPositions gMainSelCursorPositions; GAME_ADDRESS(gMainSelCursorPositions, 0x8007A32C)
+extern POLY_FT4 * GAME_PTR gMainSelOptionsQuad; GAME_ADDRESS(gMainSelOptionsQuad, 0x8007CD34)
+extern short gMainSelOptionsPanelX; GAME_ADDRESS(gMainSelOptionsPanelX, 0x8007CD38)
+extern short gMainSelOptionsPanelY; GAME_ADDRESS(gMainSelOptionsPanelY, 0x8007CD3A)
+extern short gMainSelOptionsPanelWidth; GAME_ADDRESS(gMainSelOptionsPanelWidth, 0x8007CD3C)
+extern short gMainSelOptionsPanelHeight; GAME_ADDRESS(gMainSelOptionsPanelHeight, 0x8007CD3E)
+extern PACKET *MainSelDrawOptionSettings(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *MainSelAppendGhostOptionHeader(GsOT *tables, PACKET *cursor, int selection, int x, int y);
+extern void MainSelRunGhostCardOptions(GsOT *tables, int selection);
 
-extern PACKET *func_80071CEC(GsOT *tables, PACKET *cursor, int selection);
-extern PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *MainSelAppendOptionsHeader(GsOT *tables, PACKET *cursor, int selection);
+extern PACKET *MainSelAppendCourseOptionHeader(GsOT *tables, PACKET *cursor, int selection);
 
-extern SelectionSlideSteps D_8007A33C;
-extern short D_8007CD10;
-extern short D_8007CD14;
+extern SelectionSlideSteps gMainSelOptionSlideSteps; GAME_ADDRESS(gMainSelOptionSlideSteps, 0x8007A33C)
+extern short gMainSelOptionsHeaderPulseStep; GAME_ADDRESS(gMainSelOptionsHeaderPulseStep, 0x8007CD10)
+extern short gMainSelOptionsHeaderPulseTimer; GAME_ADDRESS(gMainSelOptionsHeaderPulseTimer, 0x8007CD14)
 
-extern short D_8007CD18;
-extern short D_8007CD1C;
+extern short gMainSelGhostHeaderPulseStep; GAME_ADDRESS(gMainSelGhostHeaderPulseStep, 0x8007CD18)
+extern short gMainSelGhostHeaderPulseTimer; GAME_ADDRESS(gMainSelGhostHeaderPulseTimer, 0x8007CD1C)
 
-extern char D_8007A34C[3];
-extern char D_8007ACA8[14][26];
-extern short D_8007CD20;
-extern short D_8007CD24;
+extern char gMainSelStringFormat[3]; GAME_ADDRESS(gMainSelStringFormat, 0x8007A34C)
+extern char gMainSelCourseTitleLines[14][26]; GAME_ADDRESS(gMainSelCourseTitleLines, 0x8007ACA8)
+extern short gMainSelCourseHeaderPulseStep; GAME_ADDRESS(gMainSelCourseHeaderPulseStep, 0x8007CD20)
+extern short gMainSelCourseHeaderPulseTimer; GAME_ADDRESS(gMainSelCourseHeaderPulseTimer, 0x8007CD24)
 
-extern SelectionOptionHeadings D_8007A350;
-extern SelectionOptionLabels D_8007A374;
-extern SelectionOptionFooter D_8007A3D4;
-extern SelectionOptionCounts D_8007A3E0;
-extern SelectionOptionOrigins D_8007A3E8;
-extern SelectionOptionOffsets D_8007A3F8;
-extern SelectionOptionFooterOffsets D_8007A438;
+extern SelectionOptionHeadings gMainSelOptionHeadings; GAME_ADDRESS(gMainSelOptionHeadings, 0x8007A350)
+extern SelectionOptionLabels gMainSelOptionLabels; GAME_ADDRESS(gMainSelOptionLabels, 0x8007A374)
+extern SelectionOptionFooter gMainSelOptionFooter; GAME_ADDRESS(gMainSelOptionFooter, 0x8007A3D4)
+extern SelectionOptionCounts gMainSelOptionCounts; GAME_ADDRESS(gMainSelOptionCounts, 0x8007A3E0)
+extern SelectionOptionOrigins gMainSelOptionOrigins; GAME_ADDRESS(gMainSelOptionOrigins, 0x8007A3E8)
+extern SelectionOptionOffsets gMainSelOptionOffsets; GAME_ADDRESS(gMainSelOptionOffsets, 0x8007A3F8)
+extern SelectionOptionFooterOffsets gMainSelOptionFooterOffsets; GAME_ADDRESS(gMainSelOptionFooterOffsets, 0x8007A438)
 
-extern SelectionMenuCoordinates D_8007A440;
-extern PACKET *func_8007467C(GsOT *tables, PACKET *cursor, int selection);
+extern SelectionMenuCoordinates gMainSelMenuCoordinates; GAME_ADDRESS(gMainSelMenuCoordinates, 0x8007A440)
+extern PACKET *MainSelDrawGhostSlotDetails(GsOT *tables, PACKET *cursor, int selection);
 
 #include "free.h"
 
-extern FreeRecordColors D_8007A8E0;
-extern BackgroundTextures D_8007A8E8;
-extern unsigned char D_8007A8FC[3];
+extern FreeRecordColors gMainSelTimeRecordColors; GAME_ADDRESS(gMainSelTimeRecordColors, 0x8007A8E0)
+extern BackgroundTextures gMainSelTimeRecordTextures; GAME_ADDRESS(gMainSelTimeRecordTextures, 0x8007A8E8)
+extern unsigned char gMainSelRecordStageLabel[3]; GAME_ADDRESS(gMainSelRecordStageLabel, 0x8007A8FC)
 
-extern FreeRecordColors D_8007A900;
-extern BackgroundTextures D_8007A908;
+extern FreeRecordColors gMainSelScoreRecordColors; GAME_ADDRESS(gMainSelScoreRecordColors, 0x8007A900)
+extern BackgroundTextures gMainSelScoreRecordTextures; GAME_ADDRESS(gMainSelScoreRecordTextures, 0x8007A908)
 
-extern CVECTOR D_8007A91C;
-extern SpriteTexture D_8007A920;
+extern CVECTOR gMainSelTrickRecordColor; GAME_ADDRESS(gMainSelTrickRecordColor, 0x8007A91C)
+extern SpriteTexture gMainSelTrickRecordTexture; GAME_ADDRESS(gMainSelTrickRecordTexture, 0x8007A920)
 
-extern SelectionMenuColors D_8007AA1C;
-extern BackgroundTextures D_8007AA24;
+extern SelectionMenuColors gMainSelRecordEntryColors; GAME_ADDRESS(gMainSelRecordEntryColors, 0x8007AA1C)
+extern BackgroundTextures gMainSelRecordEntryTextures; GAME_ADDRESS(gMainSelRecordEntryTextures, 0x8007AA24)
 
 extern int UpdateSerialConnection(int countdown);
 extern unsigned char ExchangeSerialBlock(unsigned char length, unsigned char *data, unsigned char status);
 
-extern SelectionCourseNames D_8007A780;
-extern SelectionPlayerNames D_8007A7DC;
-extern SelectionBoardNames D_8007A838;
-extern SelectionBoardTypes D_8007A86C;
-extern char D_8007A87C[8];
-extern char D_8007A884[7];
-extern char D_8007A88C[7];
-extern char D_8007A894[7];
-extern char D_8007A89C[2];
+extern SelectionCourseNames gMainSelCourseNames; GAME_ADDRESS(gMainSelCourseNames, 0x8007A780)
+extern SelectionPlayerNames gMainSelPlayerNames; GAME_ADDRESS(gMainSelPlayerNames, 0x8007A7DC)
+extern SelectionBoardNames gMainSelGhostBoardNames; GAME_ADDRESS(gMainSelGhostBoardNames, 0x8007A838)
+extern SelectionBoardTypes gMainSelBoardTypes; GAME_ADDRESS(gMainSelBoardTypes, 0x8007A86C)
+extern char gMainSelNoDataText[8]; GAME_ADDRESS(gMainSelNoDataText, 0x8007A87C)
+extern char gMainSelCourseText[7]; GAME_ADDRESS(gMainSelCourseText, 0x8007A884)
+extern char gMainSelPlayerText[7]; GAME_ADDRESS(gMainSelPlayerText, 0x8007A88C)
+extern char gMainSelBoardText[7]; GAME_ADDRESS(gMainSelBoardText, 0x8007A894)
+extern char gMainSelMirrorModeLabel[2]; GAME_ADDRESS(gMainSelMirrorModeLabel, 0x8007A89C)
 
 extern char text_8007A448[];
 extern char text_8007A46C[];
@@ -499,11 +499,12 @@ extern char menu_course_7A074[];
 extern char menu_course_7A088[];
 extern char menu_course_7A098[];
 
+#ifndef CB2_NATIVE
 // DATA: MAIN_SEL.BIN:0x80079E48 size=0xF
-char D_80079E48[15] = "NOW LOADING...";
+char gMainSelLoadingText[15] = "NOW LOADING...";
 
 // DATA: MAIN_SEL.BIN:0x80079EC0 size=0x14
-MainSelBarHeights D_80079EC0 = {
+MainSelBarHeights gMainSelBarHeights = {
 { 15, 16, 17, 18, 20, 22, 26, 30, 36, 42 }
 };
 
@@ -543,12 +544,12 @@ SelectionSetupPairs gMainSelRiderSetupPairs = {
 };
 
 // DATA: MAIN_SEL.BIN:0x80079F8C size=0x14
-SelectionMovementTable D_80079F8C = {
+SelectionMovementTable gMainSelMovementTable = {
 { 768, 1024, 1024, 1280, 1280, 1024, 768, 512, 256, 256 }
 };
 
 // DATA: MAIN_SEL.BIN:0x80079FA0 size=0xE
-SelectionHeadingExpansion D_80079FA0 = {
+SelectionHeadingExpansion gMainSelHeadingExpansion = {
 { 0, 20, 40, 20, 16, 12, 8 }
 };
 
@@ -601,7 +602,7 @@ char menu_course_7A088[] = "SUNSET DOWNHILL";
 char menu_course_7A098[] = "WHITE RESORT";
 
 // DATA: MAIN_SEL.BIN:0x8007A0A8 size=0x10
-SelectionSlideSteps D_8007A0A8 = {
+SelectionSlideSteps gMainSelBoardSlideSteps = {
 { 128, 256, 484, 788, 788, 484, 256, 128 }
 };
 
@@ -628,7 +629,7 @@ SelectionModelColors gMainSelBoardModelColors = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A164 size=0xE
-SelectionPulseOffsets D_8007A164 = {
+SelectionPulseOffsets gMainSelBoardHeaderPulseOffsets = {
 { 0, 20, 40, 20, 16, 12, 8 }
 };
 
@@ -724,7 +725,7 @@ SelectionQuadPairs gMainSelMeshQuadPairs = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A2AC size=0x14
-SelectionMotionWeights D_8007A2AC = {
+SelectionMotionWeights gMainSelMeshMotionWeights = {
 { 40, 60, 60, 80, 80, 60, 40, 30, 20, 10 }
 };
 
@@ -756,30 +757,30 @@ SelectionMotionDeltas gMainSelMotionDeltas = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A31C size=0xE
-SelectionPulseOffsets D_8007A31C = {
+SelectionPulseOffsets gMainSelMeshHeaderPulseOffsets = {
 { 0, 20, 40, 20, 16, 12, 8 }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A32C size=0x10
-SelectionCursorPositions D_8007A32C = {
+SelectionCursorPositions gMainSelCursorPositions = {
 { { 8, 62 }, { 168, 62 }, { 8, 118 }, { 168, 118 } }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A33C size=0x10
-SelectionSlideSteps D_8007A33C = {
+SelectionSlideSteps gMainSelOptionSlideSteps = {
 { 0, 15, 30, 20, 16, 12, 8, 0 }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A34C size=0x3
-char D_8007A34C[3] = "%s";
+char gMainSelStringFormat[3] = "%s";
 
 // DATA: MAIN_SEL.BIN:0x8007A350 size=0x24
-SelectionOptionHeadings D_8007A350 = {
+SelectionOptionHeadings gMainSelOptionHeadings = {
 { "GHOST", "RULES", "GHOST", "HANDICAP" }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A374 size=0x60
-SelectionOptionLabels D_8007A374 = {
+SelectionOptionLabels gMainSelOptionLabels = {
     {
         { 79, 70, 70, 0, 0, 0, 79, 78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
         {
@@ -793,22 +794,22 @@ SelectionOptionLabels D_8007A374 = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A3D4 size=0xC
-SelectionOptionFooter D_8007A3D4 = {
+SelectionOptionFooter gMainSelOptionFooter = {
 { "DATA1", "DATA2" }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A3E0 size=0x8
-SelectionOptionCounts D_8007A3E0 = {
+SelectionOptionCounts gMainSelOptionCounts = {
 { 2, 4, 3, 2 }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A3E8 size=0x10
-SelectionOptionOrigins D_8007A3E8 = {
+SelectionOptionOrigins gMainSelOptionOrigins = {
 { { 32, 64 }, { 192, 64 }, { 32, 120 }, { 192, 120 } }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A3F8 size=0x40
-SelectionOptionOffsets D_8007A3F8 = {
+SelectionOptionOffsets gMainSelOptionOffsets = {
     {
         { { 12, 16 }, { 76, 16 }, { 0 }, { 0 } },
         { { 12, 16 }, { 76, 16 }, { 12, 32 }, { 76, 32 } },
@@ -818,12 +819,12 @@ SelectionOptionOffsets D_8007A3F8 = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A438 size=0x8
-SelectionOptionFooterOffsets D_8007A438 = {
+SelectionOptionFooterOffsets gMainSelOptionFooterOffsets = {
 { { 0, 40 }, { 0, 64 } }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A440 size=0x8
-SelectionMenuCoordinates D_8007A440 = {
+SelectionMenuCoordinates gMainSelMenuCoordinates = {
 { { 8, 158 }, { 8, 182 } }
 };
 
@@ -908,7 +909,7 @@ char text_8007A760[] = "SNOW RUINS";
 char text_8007A76C[] = "DIVE INTO THE CAVE";
 
 // DATA: MAIN_SEL.BIN:0x8007A780 size=0x28
-SelectionCourseNames D_8007A780 = {
+SelectionCourseNames gMainSelCourseNames = {
     {
         text_8007A6DC, text_8007A6EC, text_8007A6FC, text_8007A710, text_8007A720, text_8007A730,
         text_8007A740, text_8007A750, text_8007A760, text_8007A76C
@@ -937,7 +938,7 @@ char text_8007A7CC[] = "GRAY";
 char text_8007A7D4[] = "SNOWMAN";
 
 // DATA: MAIN_SEL.BIN:0x8007A7DC size=0x20
-SelectionPlayerNames D_8007A7DC = {
+SelectionPlayerNames gMainSelPlayerNames = {
     {
         text_8007A7A8, text_8007A7B0, text_8007A7B4, text_8007A7BC, text_8007A7C4, text_8007A7CC,
         text_8007A7D4, 0
@@ -960,7 +961,7 @@ char text_8007A820[] = "GRAY     ";
 char text_8007A82C[] = "SNOWMAN  ";
 
 // DATA: MAIN_SEL.BIN:0x8007A838 size=0x14
-SelectionBoardNames D_8007A838 = {
+SelectionBoardNames gMainSelGhostBoardNames = {
     { text_8007A7FC, text_8007A808, text_8007A814, text_8007A820, text_8007A82C }
 };
 
@@ -977,24 +978,24 @@ char text_8007A85C[] = "TYPE_3 ";
 char text_8007A864[] = "SPECIAL";
 
 // DATA: MAIN_SEL.BIN:0x8007A86C size=0x10
-SelectionBoardTypes D_8007A86C = {
+SelectionBoardTypes gMainSelBoardTypes = {
 { text_8007A84C, text_8007A854, text_8007A85C, text_8007A864 }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A87C size=0x8
-char D_8007A87C[8] = "No Data";
+char gMainSelNoDataText[8] = "No Data";
 
 // DATA: MAIN_SEL.BIN:0x8007A884 size=0x7
-char D_8007A884[7] = "Course";
+char gMainSelCourseText[7] = "Course";
 
 // DATA: MAIN_SEL.BIN:0x8007A88C size=0x7
-char D_8007A88C[7] = "Player";
+char gMainSelPlayerText[7] = "Player";
 
 // DATA: MAIN_SEL.BIN:0x8007A894 size=0x7
-char D_8007A894[7] = "Board ";
+char gMainSelBoardText[7] = "Board ";
 
 // DATA: MAIN_SEL.BIN:0x8007A89C size=0x2
-char D_8007A89C[2] = "M";
+char gMainSelMirrorModeLabel[2] = "M";
 
 // DATA: MAIN_SEL.BIN:0x8007A8C8 size=0xA
 SpriteTexture gMainSelRecordMenuTexture = {
@@ -1012,35 +1013,35 @@ CVECTOR gMainSelEventMenuColor = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A8E0 size=0x8
-FreeRecordColors D_8007A8E0 = {
+FreeRecordColors gMainSelTimeRecordColors = {
 { { 0, 64, 128, 0 }, { 64, 64, 64, 0 } }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A8E8 size=0x14
-BackgroundTextures D_8007A8E8 = {
+BackgroundTextures gMainSelTimeRecordTextures = {
 { { 192, 128, 64, 16, 29811, 29 }, { 80, 176, 96, 16, 29810, 29 } }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A8FC size=0x3
-unsigned char D_8007A8FC[3] = "S1";
+unsigned char gMainSelRecordStageLabel[3] = "S1";
 
 // DATA: MAIN_SEL.BIN:0x8007A900 size=0x8
-FreeRecordColors D_8007A900 = {
+FreeRecordColors gMainSelScoreRecordColors = {
 { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A908 size=0x14
-BackgroundTextures D_8007A908 = {
+BackgroundTextures gMainSelScoreRecordTextures = {
 { { 192, 144, 64, 16, 29811, 29 }, { 96, 176, 96, 16, 29874, 28 } }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A91C size=0x4
-CVECTOR D_8007A91C = {
+CVECTOR gMainSelTrickRecordColor = {
 96, 48, 0, 0
 };
 
 // DATA: MAIN_SEL.BIN:0x8007A920 size=0xA
-SpriteTexture D_8007A920 = {
+SpriteTexture gMainSelTrickRecordTexture = {
 192, 160, 64, 16, 29811, 29
 };
 
@@ -1115,12 +1116,12 @@ CVECTOR gMainSelRecordOptionsColor = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007AA1C size=0x8
-SelectionMenuColors D_8007AA1C = {
+SelectionMenuColors gMainSelRecordEntryColors = {
 { { 64, 128, 0, 0 }, { 64, 64, 64, 0 } }
 };
 
 // DATA: MAIN_SEL.BIN:0x8007AA24 size=0x14
-BackgroundTextures D_8007AA24 = {
+BackgroundTextures gMainSelRecordEntryTextures = {
 { { 0, 176, 80, 16, 29875, 29 }, { 80, 176, 80, 16, 30004, 30 } }
 };
 
@@ -1279,7 +1280,7 @@ short gMainSelBoardNameIndices[10] = {
 short gMainSelBoardTexturePhase = 5;
 
 // DATA: MAIN_SEL.BIN:0x8007ACA8 size=0x16C
-char D_8007ACA8[14][26] = {
+char gMainSelCourseTitleLines[14][26] = {
     "  BIG BORN  ",
     {
         84, 72, 69, 32, 82, 69, 68, 32, 72, 79, 84, 32, 0, 32, 32, 32, 32, 32, 32, 32, 77, 65, 77, 77,
@@ -1312,7 +1313,7 @@ char D_8007ACA8[14][26] = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007AE14 size=0x8
-GsOT_TAG *D_8007AE14[2] = {
+GsOT_TAG *gMainSelOrderingTableTags[2] = {
 0
 };
 
@@ -1355,7 +1356,7 @@ short gMainSelExpansionFrame = 0;
 POLY_FT4 *gMainSelSelectionQuad = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007AE5C size=0x4
-POLY_F4 *D_8007AE5C = 0;
+POLY_F4 *gMainSelGradientBarQuad = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007AE60 size=0x4
 unsigned long gMainSelTextureScrollBuffer = 0;
@@ -1406,7 +1407,7 @@ SVECTOR gMainSelQuadRotations[6] = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007AF20 size=0x4
-POLY_FT4 *D_8007AF20 = 0;
+POLY_FT4 *gMainSelTextQuad = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007AF24 size=0x4
 POLY_FT4 *gMainSelColumnQuad = 0;
@@ -1415,10 +1416,10 @@ POLY_FT4 *gMainSelColumnQuad = 0;
 short gMainSelLabelFrame = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007AF2C size=0x2
-short D_8007AF2C = 0;
+short gMainSelRiderHeaderPulseStep = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007AF30 size=0x2
-short D_8007AF30 = 0;
+short gMainSelRiderHeaderPulseTimer = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007AF34 size=0x4
 POLY_FT4 *gMainSelRiderQuad = 0;
@@ -1553,10 +1554,10 @@ unsigned long *gMainSelActiveRiderVariant = 0;
 short gMainSelRiderFrame = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007C16C size=0x2
-short D_8007C16C = 0;
+short gMainSelBoardHeaderPulseStep = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007C170 size=0x2
-short D_8007C170 = 0;
+short gMainSelBoardHeaderPulseTimer = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007C174 size=0x4
 unsigned int gMainSelBoardStatTotal = 0;
@@ -1622,15 +1623,15 @@ unsigned long gMainSelBoardTextureBuffer[256] = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007CBC0 size=0x8
-SVECTOR D_8007CBC0 = {
+SVECTOR gMainSelMeshPreviewRotation = {
 0
 };
 
 // DATA: MAIN_SEL.BIN:0x8007CBC8 size=0x2
-short D_8007CBC8 = 0;
+short gMainSelMeshHeaderPulseStep = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CBCC size=0x2
-short D_8007CBCC = 0;
+short gMainSelMeshHeaderPulseTimer = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CBD0 size=0x4
 POLY_FT4 *gMainSelBoardQuad = 0;
@@ -1716,22 +1717,22 @@ short gMainSelMeshVertexPositions[6][3] = {
 };
 
 // DATA: MAIN_SEL.BIN:0x8007CD10 size=0x2
-short D_8007CD10 = 0;
+short gMainSelOptionsHeaderPulseStep = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD14 size=0x2
-short D_8007CD14 = 0;
+short gMainSelOptionsHeaderPulseTimer = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD18 size=0x2
-short D_8007CD18 = 0;
+short gMainSelGhostHeaderPulseStep = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD1C size=0x2
-short D_8007CD1C = 0;
+short gMainSelGhostHeaderPulseTimer = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD20 size=0x2
-short D_8007CD20 = 0;
+short gMainSelCourseHeaderPulseStep = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD24 size=0x2
-short D_8007CD24 = 0;
+short gMainSelCourseHeaderPulseTimer = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD28 size=0x2
 short gMainSelGhostDialogPhase = 0;
@@ -1743,13 +1744,13 @@ short gMainSelGhostMessageTimer = 0;
 short gMainSelGhostRetryTimer = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD34 size=0x4
-POLY_FT4 *D_8007CD34 = 0;
+POLY_FT4 *gMainSelOptionsQuad = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD38 size=0x2
-short D_8007CD38 = 0;
+short gMainSelOptionsPanelX = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD3C size=0x2
-short D_8007CD3C = 0;
+short gMainSelOptionsPanelWidth = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CD40 size=0x2
 short gMainSelSelectionPage = 0;
@@ -1784,30 +1785,33 @@ unsigned short gMainSelSecondButtons = 0;
 
 // DATA: MAIN_SEL.BIN:0x8007CDAC size=0x2
 short gMainSelSecondRepeatedButtons = 0;
+#endif
 
 // FUNCTION: MAIN_SEL.BIN:0x80079E38
 int MainSelGetSelectionLinkState(void)
 {
-    return gMainSelSelectionLinkState;
+    GAME_FRAME(0x80079E38, 0)
+    return GAME_GLOBAL(gMainSelSelectionLinkState);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005B6C8
 short MainSelUpdatePlayerSelection(short selection, short *selection_state)
 {
+    GAME_FRAME(0x8005B6C8, 0)
     unsigned int pressed_buttons;
     unsigned int held;
     short two_players = 0;
 
-    if (gGameState.mode == 3) {
+    if (GAME_GLOBAL(gGameState).mode == 3) {
         two_players = 1;
-        pressed_buttons = gMainSelFirstPressedButtons | gMainSelSecondPressedButtons;
-        held = gMainSelFirstButtons | gMainSelSecondButtons;
+        pressed_buttons = GAME_GLOBAL(gMainSelFirstPressedButtons) | GAME_GLOBAL(gMainSelSecondPressedButtons);
+        held = GAME_GLOBAL(gMainSelFirstButtons) | GAME_GLOBAL(gMainSelSecondButtons);
     } else {
-        pressed_buttons = gMainSelFirstPressedButtons;
-        held = gMainSelFirstButtons;
+        pressed_buttons = GAME_GLOBAL(gMainSelFirstPressedButtons);
+        held = GAME_GLOBAL(gMainSelFirstButtons);
     }
 
-    if (gGameState.mode != 4 && *selection_state != 0) {
+    if (GAME_GLOBAL(gGameState).mode != 4 && *selection_state != 0) {
         if (pressed_buttons & 0x40) {
             PlaySample(4, 127);
             return selection | 0x8000;
@@ -1828,7 +1832,7 @@ short MainSelUpdatePlayerSelection(short selection, short *selection_state)
             return selection & 0xf;
         }
     } else if (pressed_buttons & 0x30) {
-        if (gGameState.mode != 0) {
+        if (GAME_GLOBAL(gGameState).mode != 0) {
             PlaySample(5, 127);
         }
         return selection | 0x4000;
@@ -1838,12 +1842,12 @@ short MainSelUpdatePlayerSelection(short selection, short *selection_state)
         return selection;
     } else if (pressed_buttons & 0x40) {
         if (two_players && (selection == 0 || selection == 3)) {
-            if (gMainSelFirstPressedButtons & 0x40) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) {
                 PlaySample(4, 127);
-                gMainSelPlayerSelectionState = 0;
+                GAME_GLOBAL(gMainSelPlayerSelectionState) = 0;
             } else {
                 PlaySample(4, 127);
-                gMainSelPlayerSelectionState = 1;
+                GAME_GLOBAL(gMainSelPlayerSelectionState) = 1;
             }
         }
         return selection | 0x8000;
@@ -1852,7 +1856,7 @@ short MainSelUpdatePlayerSelection(short selection, short *selection_state)
         if (selection < 0) {
             selection += 6;
         }
-        if (selection == 1 && gGameState.mode != 2 && gGameState.mode != 3 && gGameState.mode != 4) {
+        if (selection == 1 && GAME_GLOBAL(gGameState).mode != 2 && GAME_GLOBAL(gGameState).mode != 3 && GAME_GLOBAL(gGameState).mode != 4) {
             selection = 5;
         }
     } else if (pressed_buttons & 0x4000) {
@@ -1860,7 +1864,7 @@ short MainSelUpdatePlayerSelection(short selection, short *selection_state)
         if (selection > 5) {
             selection -= 6;
         }
-        if (selection == 1 && gGameState.mode != 2 && gGameState.mode != 3 && gGameState.mode != 4) {
+        if (selection == 1 && GAME_GLOBAL(gGameState).mode != 2 && GAME_GLOBAL(gGameState).mode != 3 && GAME_GLOBAL(gGameState).mode != 4) {
             selection = 3;
         }
     } else if (pressed_buttons & 0x8000) {
@@ -1868,7 +1872,7 @@ short MainSelUpdatePlayerSelection(short selection, short *selection_state)
         if (selection % 2) {
             selection += 2;
         }
-        if (selection == 1 && gGameState.mode != 2 && gGameState.mode != 3 && gGameState.mode != 4) {
+        if (selection == 1 && GAME_GLOBAL(gGameState).mode != 2 && GAME_GLOBAL(gGameState).mode != 3 && GAME_GLOBAL(gGameState).mode != 4) {
             selection = 0;
         }
     } else if (pressed_buttons & 0x2000) {
@@ -1876,7 +1880,7 @@ short MainSelUpdatePlayerSelection(short selection, short *selection_state)
         if (!(selection % 2)) {
             selection -= 2;
         }
-        if (selection == 1 && gGameState.mode != 2 && gGameState.mode != 3 && gGameState.mode != 4) {
+        if (selection == 1 && GAME_GLOBAL(gGameState).mode != 2 && GAME_GLOBAL(gGameState).mode != 3 && GAME_GLOBAL(gGameState).mode != 4) {
             selection = 0;
         }
     }
@@ -1884,101 +1888,105 @@ short MainSelUpdatePlayerSelection(short selection, short *selection_state)
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005BA2C
-void func_8005BA2C(GsOT *ordering_tables)
+void MainSelInitializeSelectionGraphics(GsOT *ordering_tables)
 {
+    GAME_FRAME(0x8005BA2C, 2)
     GsF_LIGHT lights[3];
+    GAME_LOCAL(lights, 0)
     GsRVIEW2 view;
+    GAME_LOCAL(view, 1)
     short i;
     short active;
 
     ConfigureDisplay(320, 240);
-    GsSetProjection(512);
-    view.vpx = 0;
-    view.vpy = 0;
-    view.vpz = -1000;
-    view.vrx = 0;
-    view.vry = 0;
-    view.vrz = 0;
-    view.rz = 0;
-    view.super = 0;
-    GsSetRefView2(&view);
-    D_8007AE14[0] = AllocateFromHeapStart(0x8000);
-    D_8007AE14[1] = AllocateFromHeapStart(0x8000);
+    PSYQ(GsSetProjection)(512);
+    GAME_VAR(view).vpx = 0;
+    GAME_VAR(view).vpy = 0;
+    GAME_VAR(view).vpz = -1000;
+    GAME_VAR(view).vrx = 0;
+    GAME_VAR(view).vry = 0;
+    GAME_VAR(view).vrz = 0;
+    GAME_VAR(view).rz = 0;
+    GAME_VAR(view).super = 0;
+    PSYQ(GsSetRefView2)(&GAME_VAR(view));
+    GAME_GLOBAL(gMainSelOrderingTableTags)[0] = AllocateFromHeapStart(0x8000);
+    GAME_GLOBAL(gMainSelOrderingTableTags)[1] = AllocateFromHeapStart(0x8000);
     for (i = 0; i < 2; i++) {
         ordering_tables[i].length = 13;
         ordering_tables[i].point = 0;
         ordering_tables[i].offset = 0;
-        ordering_tables[i].org = D_8007AE14[i];
-        ordering_tables[i].tag = D_8007AE14[i] + 8191;
+        ordering_tables[i].org = GAME_LOAD(GAME_GLOBAL(gMainSelOrderingTableTags)[i]);
+        ordering_tables[i].tag = GAME_LOAD(GAME_GLOBAL(gMainSelOrderingTableTags)[i]) + 8191;
     }
     i = 0;
-    active = GsGetActiveBuff();
-    GsClearOt(0, 0, &ordering_tables[active]);
-    gMainSelPacketBuffers[0] = AllocateFromHeapStart(28000);
-    gMainSelPacketBuffers[1] = AllocateFromHeapStart(28000);
-    GsSetWorkBase(gMainSelPacketBuffers[active]);
-    gMainSelVSyncInterval = 2;
-    gMainSelShowFrameStats = 0;
-    GsSetLightMode(0);
+    active = PSYQ(GsGetActiveBuff)();
+    PSYQ(GsClearOt)(0, 0, &ordering_tables[active]);
+    GAME_GLOBAL(gMainSelPacketBuffers)[0] = AllocateFromHeapStart(28000);
+    GAME_GLOBAL(gMainSelPacketBuffers)[1] = AllocateFromHeapStart(28000);
+    PSYQ(GsSetWorkBase)(GAME_LOAD(GAME_GLOBAL(gMainSelPacketBuffers)[active]));
+    GAME_GLOBAL(gMainSelVSyncInterval) = 2;
+    GAME_GLOBAL(gMainSelShowFrameStats) = 0;
+    PSYQ(GsSetLightMode)(0);
     /* Only the first light is initialized before all three are submitted. */
-    lights[0].vz = 1;
-    lights[0].vx = 0;
-    lights[0].vy = 0;
-    lights[0].r = 127;
-    lights[0].g = 127;
-    lights[0].b = 127;
+    GAME_VAR(lights)[0].vz = 1;
+    GAME_VAR(lights)[0].vx = 0;
+    GAME_VAR(lights)[0].vy = 0;
+    GAME_VAR(lights)[0].r = 127;
+    GAME_VAR(lights)[0].g = 127;
+    GAME_VAR(lights)[0].b = 127;
     for (; i < 3; i++) {
-        GsSetFlatLight(i, &lights[i]);
+        PSYQ(GsSetFlatLight)(i, &GAME_VAR(lights)[i]);
     }
-    GsSetAmbient(0x800, 0x800, 0x800);
-    gMainSelPressedButtons = 0;
-    gMainSelPreviousButtons = 0;
-    D_8007AE38 = 0;
-    gMainSelFirstPressedButtons = 0;
-    gMainSelFirstButtons = 0;
-    gMainSelSecondPressedButtons = 0;
-    gMainSelSecondButtons = 0;
-    gMainSelFirstRepeatedButtons = 0;
-    gMainSelSecondRepeatedButtons = 0;
+    PSYQ(GsSetAmbient)(0x800, 0x800, 0x800);
+    GAME_GLOBAL(gMainSelPressedButtons) = 0;
+    GAME_GLOBAL(gMainSelPreviousButtons) = 0;
+    GAME_GLOBAL(D_8007AE38) = 0;
+    GAME_GLOBAL(gMainSelFirstPressedButtons) = 0;
+    GAME_GLOBAL(gMainSelFirstButtons) = 0;
+    GAME_GLOBAL(gMainSelSecondPressedButtons) = 0;
+    GAME_GLOBAL(gMainSelSecondButtons) = 0;
+    GAME_GLOBAL(gMainSelFirstRepeatedButtons) = 0;
+    GAME_GLOBAL(gMainSelSecondRepeatedButtons) = 0;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005BC48
 void MainSelPresentSelectionFrame(GsOT *ordering_tables)
 {
+    GAME_FRAME(0x8005BC48, 0)
     short buffer_index;
     GsOT *ordering_table;
     int *mode;
 
-    buffer_index = GsGetActiveBuff();
+    buffer_index = PSYQ(GsGetActiveBuff)();
     /* Byte address arithmetic preserves the original operand order. */
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    gMainSelSelectionTag.p = ordering_table->org[14].p;
-    ordering_table->org[14].p = (unsigned int)&gMainSelSelectionTag;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    GAME_GLOBAL(gMainSelSelectionTag).p = GAME_LOAD(ordering_table->org)[14].p;
+    GAME_LOAD(ordering_table->org)[14].p = (unsigned int)&GAME_GLOBAL(gMainSelSelectionTag);
     MainSelReadSelectionInput();
-    if (gMainSelShowFrameStats != 0) {
-        FntFlush(-1);
+    if (GAME_GLOBAL(gMainSelShowFrameStats) != 0) {
+        PSYQ(FntFlush)(-1);
     }
-    DrawSync(0);
-    VSync(gMainSelVSyncInterval);
-    GsSwapDispBuff();
-    GsSortClear(0, 0, 0, ordering_table);
-    GsDrawOt(ordering_table);
-    buffer_index = GsGetActiveBuff();
-    GsClearOt(0, 0, &ordering_tables[buffer_index]);
-    GsSetWorkBase(gMainSelPacketBuffers[buffer_index]);
+    PSYQ(DrawSync)(0);
+    PSYQ(VSync)(GAME_GLOBAL(gMainSelVSyncInterval));
+    PSYQ(GsSwapDispBuff)();
+    PSYQ(GsSortClear)(0, 0, 0, ordering_table);
+    PSYQ(GsDrawOt)(ordering_table);
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    PSYQ(GsClearOt)(0, 0, &ordering_tables[buffer_index]);
+    PSYQ(GsSetWorkBase)(GAME_LOAD(GAME_GLOBAL(gMainSelPacketBuffers)[buffer_index]));
     /* The settings views start 24 and 14 bytes before the shared mode word. */
-    mode = &gGameState.mode;
-    if (*mode == 4 && gMainSelRemoteSelection != 255) {
-        if (gSerialLinkState == -1) {
-            gMainSelLocalSelection = 255;
-            func_80079CD4(0, (EndingSelectionView *)((char *)mode - 24),
+    mode = &GAME_GLOBAL(gGameState).mode;
+    if (*mode == 4 && GAME_GLOBAL(gMainSelRemoteSelection) != 255) {
+        if (GAME_GLOBAL(gSerialLinkState) == -1) {
+            GAME_GLOBAL(gMainSelLocalSelection) = 255;
+            MainSelExchangeModeSelection(0, (EndingSelectionView *)((char *)mode - 24),
                           (short *)((char *)mode - 14), 255);
             ResetSerialConnection();
         } else {
-            gGameState.selection = func_80079CD4(
-                gGameState.selection, (EndingSelectionView *)((char *)mode - 24),
-                (short *)((char *)mode - 14), gMainSelLocalSelection);
-            gMainSelRemoteSelection = MainSelGetSelectionLinkState();
+            GAME_GLOBAL(gGameState).selection = MainSelExchangeModeSelection(
+                GAME_GLOBAL(gGameState).selection, (EndingSelectionView *)((char *)mode - 24),
+                (short *)((char *)mode - 14), GAME_GLOBAL(gMainSelLocalSelection));
+            GAME_GLOBAL(gMainSelRemoteSelection) = MainSelGetSelectionLinkState();
         }
     }
 }
@@ -1986,6 +1994,7 @@ void MainSelPresentSelectionFrame(GsOT *ordering_tables)
 // FUNCTION: MAIN_SEL.BIN:0x8005BE14
 void MainSelReadSelectionInput(void)
 {
+    GAME_FRAME(0x8005BE14, 0)
     unsigned int buttons;
 
     buttons = ReadController(0, 0);
@@ -1993,28 +2002,29 @@ void MainSelReadSelectionInput(void)
         buttons = 0;
     }
     buttons += ReadController(1, 0) << 16;
-    gMainSelPressedButtons = (buttons ^ gMainSelPreviousButtons) & buttons;
-    gMainSelRepeatedButtons = gMainSelPressedButtons;
-    if (gMainSelButtonRepeatTimer > 8) {
-        gMainSelRepeatedButtons = buttons;
+    GAME_GLOBAL(gMainSelPressedButtons) = (buttons ^ GAME_GLOBAL(gMainSelPreviousButtons)) & buttons;
+    GAME_GLOBAL(gMainSelRepeatedButtons) = GAME_GLOBAL(gMainSelPressedButtons);
+    if (GAME_GLOBAL(gMainSelButtonRepeatTimer) > 8) {
+        GAME_GLOBAL(gMainSelRepeatedButtons) = buttons;
     } else {
-        gMainSelButtonRepeatTimer++;
+        GAME_GLOBAL(gMainSelButtonRepeatTimer)++;
     }
-    if (gMainSelPreviousButtons != buttons) {
-        gMainSelButtonRepeatTimer = 0;
+    if (GAME_GLOBAL(gMainSelPreviousButtons) != buttons) {
+        GAME_GLOBAL(gMainSelButtonRepeatTimer) = 0;
     }
-    gMainSelSecondButtons = buttons >> 16;
-    gMainSelPreviousButtons = buttons;
-    gMainSelFirstButtons = buttons;
-    gMainSelFirstPressedButtons = gMainSelPressedButtons;
-    gMainSelSecondPressedButtons = gMainSelPressedButtons >> 16;
-    gMainSelFirstRepeatedButtons = gMainSelRepeatedButtons;
-    gMainSelSecondRepeatedButtons = gMainSelRepeatedButtons >> 16;
+    GAME_GLOBAL(gMainSelSecondButtons) = buttons >> 16;
+    GAME_GLOBAL(gMainSelPreviousButtons) = buttons;
+    GAME_GLOBAL(gMainSelFirstButtons) = buttons;
+    GAME_GLOBAL(gMainSelFirstPressedButtons) = GAME_GLOBAL(gMainSelPressedButtons);
+    GAME_GLOBAL(gMainSelSecondPressedButtons) = GAME_GLOBAL(gMainSelPressedButtons) >> 16;
+    GAME_GLOBAL(gMainSelFirstRepeatedButtons) = GAME_GLOBAL(gMainSelRepeatedButtons);
+    GAME_GLOBAL(gMainSelSecondRepeatedButtons) = GAME_GLOBAL(gMainSelRepeatedButtons) >> 16;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005BF24
 PACKET *MainSelDrawSelectionScreen(GsOT *ordering_tables, PACKET *packet_cursor, unsigned short selection)
 {
+    GAME_FRAME(0x8005BF24, 0)
     switch (selection & 0xf) {
     case 0:
     case 1:
@@ -2026,41 +2036,41 @@ PACKET *MainSelDrawSelectionScreen(GsOT *ordering_tables, PACKET *packet_cursor,
     case 11:
     case 13:
         packet_cursor = MainSelDrawSelectionBackground(ordering_tables, packet_cursor, 1);
-        packet_cursor = func_800718B0(ordering_tables, packet_cursor, (short)selection);
+        packet_cursor = MainSelUpdateSelectionOptions(ordering_tables, packet_cursor, (short)selection);
         packet_cursor = MainSelUpdateRiderSelection(ordering_tables, packet_cursor, (short)selection);
         packet_cursor = MainSelUpdateBoardSelection(ordering_tables, packet_cursor, (short)selection);
-        packet_cursor = func_800698C8(ordering_tables, packet_cursor, (short)selection);
+        packet_cursor = MainSelUpdateMeshSelection(ordering_tables, packet_cursor, (short)selection);
         break;
     case 12:
         packet_cursor = MainSelDrawSelectionBackground(ordering_tables, packet_cursor, 0);
         break;
     case 6:
         packet_cursor = MainSelDrawSelectionBackground(ordering_tables, packet_cursor, 1);
-        packet_cursor = func_800718B0(ordering_tables, packet_cursor, 11);
+        packet_cursor = MainSelUpdateSelectionOptions(ordering_tables, packet_cursor, 11);
         packet_cursor = MainSelUpdateRiderSelection(ordering_tables, packet_cursor, (short)selection);
         packet_cursor = MainSelUpdateBoardSelection(ordering_tables, packet_cursor, 11);
-        packet_cursor = func_800698C8(ordering_tables, packet_cursor, 11);
+        packet_cursor = MainSelUpdateMeshSelection(ordering_tables, packet_cursor, 11);
         break;
     case 7:
         packet_cursor = MainSelDrawSelectionBackground(ordering_tables, packet_cursor, 1);
-        packet_cursor = func_800718B0(ordering_tables, packet_cursor, 11);
+        packet_cursor = MainSelUpdateSelectionOptions(ordering_tables, packet_cursor, 11);
         packet_cursor = MainSelUpdateRiderSelection(ordering_tables, packet_cursor, 11);
         packet_cursor = MainSelUpdateBoardSelection(ordering_tables, packet_cursor, (short)selection);
-        packet_cursor = func_800698C8(ordering_tables, packet_cursor, 11);
+        packet_cursor = MainSelUpdateMeshSelection(ordering_tables, packet_cursor, 11);
         break;
     case 8:
         packet_cursor = MainSelDrawSelectionBackground(ordering_tables, packet_cursor, 1);
-        packet_cursor = func_800718B0(ordering_tables, packet_cursor, 11);
+        packet_cursor = MainSelUpdateSelectionOptions(ordering_tables, packet_cursor, 11);
         packet_cursor = MainSelUpdateRiderSelection(ordering_tables, packet_cursor, 11);
         packet_cursor = MainSelUpdateBoardSelection(ordering_tables, packet_cursor, 11);
-        packet_cursor = func_800698C8(ordering_tables, packet_cursor, (short)selection);
+        packet_cursor = MainSelUpdateMeshSelection(ordering_tables, packet_cursor, (short)selection);
         break;
     case 9:
         packet_cursor = MainSelDrawSelectionBackground(ordering_tables, packet_cursor, 1);
-        packet_cursor = func_800718B0(ordering_tables, packet_cursor, (short)selection);
+        packet_cursor = MainSelUpdateSelectionOptions(ordering_tables, packet_cursor, (short)selection);
         packet_cursor = MainSelUpdateRiderSelection(ordering_tables, packet_cursor, 11);
         packet_cursor = MainSelUpdateBoardSelection(ordering_tables, packet_cursor, 11);
-        packet_cursor = func_800698C8(ordering_tables, packet_cursor, 11);
+        packet_cursor = MainSelUpdateMeshSelection(ordering_tables, packet_cursor, 11);
         break;
     }
     return packet_cursor;
@@ -2069,40 +2079,41 @@ PACKET *MainSelDrawSelectionScreen(GsOT *ordering_tables, PACKET *packet_cursor,
 // FUNCTION: MAIN_SEL.BIN:0x8005C108
 PACKET *MainSelDrawSelectionStrip(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y, short upper)
 {
+    GAME_FRAME(0x8005C108, 0)
     short buffer_index;
     GsOT *ordering_table;
     POLY_FT4 *polygon;
 
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelSelectionQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelSelectionQuad)->length = 9;
-    gMainSelSelectionQuad->code = 0x2c;
-    gMainSelSelectionQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-    gMainSelSelectionQuad->clut = GetClut(0x3d0, 0x1c7);
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelSelectionQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->clut = PSYQ(GetClut)(0x3d0, 0x1c7);
     packet_cursor += sizeof(POLY_FT4);
-    gMainSelSelectionQuad->r0 = 0x7f;
-    gMainSelSelectionQuad->g0 = 0x7f;
-    gMainSelSelectionQuad->b0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->r0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->g0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->b0 = 0x7f;
     if (upper != 0) {
-        gMainSelSelectionQuad->u0 = 0xf0;
-        gMainSelSelectionQuad->v0 = 0;
-        gMainSelSelectionQuad->u1 = 0xff;
-        gMainSelSelectionQuad->v1 = 0;
-        gMainSelSelectionQuad->u2 = 0xf0;
-        gMainSelSelectionQuad->v2 = 0xf;
-        gMainSelSelectionQuad->u3 = 0xff;
-        gMainSelSelectionQuad->v3 = 0xf;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u0 = 0xf0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u1 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v1 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u2 = 0xf0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v2 = 0xf;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u3 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v3 = 0xf;
     } else {
-        gMainSelSelectionQuad->u0 = 0xf0;
-        gMainSelSelectionQuad->v0 = 0x10;
-        gMainSelSelectionQuad->u1 = 0xff;
-        gMainSelSelectionQuad->v1 = 0x10;
-        gMainSelSelectionQuad->u2 = 0xf0;
-        gMainSelSelectionQuad->v2 = 0x1f;
-        gMainSelSelectionQuad->u3 = 0xff;
-        gMainSelSelectionQuad->v3 = 0x1f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u0 = 0xf0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v0 = 0x10;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u1 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v1 = 0x10;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u2 = 0xf0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v2 = 0x1f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u3 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v3 = 0x1f;
     }
-    polygon = gMainSelSelectionQuad;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
     polygon->x0 = screen_x - 0xa0;
     polygon->y0 = screen_y - 0x78;
     polygon->x1 = screen_x - 0x90;
@@ -2111,56 +2122,59 @@ PACKET *MainSelDrawSelectionStrip(GsOT *ordering_tables, PACKET *packet_cursor, 
     polygon->y2 = screen_y - 0x68;
     polygon->x3 = screen_x - 0x90;
     polygon->y3 = screen_y - 0x68;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    ((PrimitiveTag *)polygon)->address = ordering_table->org[10].p;
-    ordering_table->org[10].p = (unsigned int)polygon;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    ((PrimitiveTag *)polygon)->address = GAME_LOAD(ordering_table->org)[10].p;
+    GAME_LOAD(ordering_table->org)[10].p = (unsigned int)polygon;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005C8F0
 PACKET *MainSelDrawSelectionMarker(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y, short selection)
 {
+    GAME_FRAME(0x8005C8F0, 2)
     PACKET *next_packet = packet_cursor + sizeof(POLY_FT4);
     short texture_u[8];
+    GAME_LOCAL(texture_u, 0)
     short texture_v[8];
+    GAME_LOCAL(texture_v, 1)
     short buffer_index;
     GsOT *ordering_table;
     POLY_FT4 *polygon;
 
-    texture_u[0] = 0xa0;
-    texture_v[0] = 0x0;
-    texture_u[1] = 0xa0;
-    texture_v[1] = 0xc;
-    texture_u[2] = 0xa0;
-    texture_v[2] = 0x18;
-    texture_u[3] = 0xa0;
-    texture_v[3] = 0x24;
-    texture_u[4] = 0xa0;
-    texture_v[4] = 0x30;
-    texture_u[5] = 0xa0;
-    texture_v[5] = 0x3c;
-    texture_u[6] = 0x70;
-    texture_v[6] = 0xe8;
-    texture_u[7] = 0x70;
-    texture_v[7] = 0xf4;
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelSelectionQuad = (PACKET *)packet_cursor;
-    ((PrimitiveTag *)gMainSelSelectionQuad)->length = 9;
-    gMainSelSelectionQuad->code = 0x2c;
-    gMainSelSelectionQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-    gMainSelSelectionQuad->clut = GetClut(0x3f0, 0x1c7);
-    gMainSelSelectionQuad->r0 = 0x7f;
-    gMainSelSelectionQuad->g0 = 0x7f;
-    gMainSelSelectionQuad->b0 = 0x7f;
-    gMainSelSelectionQuad->u0 = texture_u[selection];
-    gMainSelSelectionQuad->v0 = texture_v[selection];
-    gMainSelSelectionQuad->u1 = texture_u[selection] + 0x4f;
-    gMainSelSelectionQuad->v1 = texture_v[selection];
-    gMainSelSelectionQuad->u2 = texture_u[selection];
-    gMainSelSelectionQuad->v2 = texture_v[selection] + 0xb;
-    gMainSelSelectionQuad->u3 = texture_u[selection] + 0x4f;
-    gMainSelSelectionQuad->v3 = texture_v[selection] + 0xb;
-    polygon = gMainSelSelectionQuad;
+    GAME_VAR(texture_u)[0] = 0xa0;
+    GAME_VAR(texture_v)[0] = 0x0;
+    GAME_VAR(texture_u)[1] = 0xa0;
+    GAME_VAR(texture_v)[1] = 0xc;
+    GAME_VAR(texture_u)[2] = 0xa0;
+    GAME_VAR(texture_v)[2] = 0x18;
+    GAME_VAR(texture_u)[3] = 0xa0;
+    GAME_VAR(texture_v)[3] = 0x24;
+    GAME_VAR(texture_u)[4] = 0xa0;
+    GAME_VAR(texture_v)[4] = 0x30;
+    GAME_VAR(texture_u)[5] = 0xa0;
+    GAME_VAR(texture_v)[5] = 0x3c;
+    GAME_VAR(texture_u)[6] = 0x70;
+    GAME_VAR(texture_v)[6] = 0xe8;
+    GAME_VAR(texture_u)[7] = 0x70;
+    GAME_VAR(texture_v)[7] = 0xf4;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelSelectionQuad) = (PACKET *)packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->clut = PSYQ(GetClut)(0x3f0, 0x1c7);
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->r0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->g0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->b0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u0 = GAME_VAR(texture_u)[selection];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v0 = GAME_VAR(texture_v)[selection];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u1 = GAME_VAR(texture_u)[selection] + 0x4f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v1 = GAME_VAR(texture_v)[selection];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u2 = GAME_VAR(texture_u)[selection];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v2 = GAME_VAR(texture_v)[selection] + 0xb;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u3 = GAME_VAR(texture_u)[selection] + 0x4f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v3 = GAME_VAR(texture_v)[selection] + 0xb;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
     polygon->x0 = screen_x - 0xa0;
     polygon->y0 = screen_y - 0x78;
     polygon->x1 = screen_x - 0x50;
@@ -2169,133 +2183,137 @@ PACKET *MainSelDrawSelectionMarker(GsOT *ordering_tables, PACKET *packet_cursor,
     polygon->y2 = screen_y - 0x6c;
     polygon->x3 = screen_x - 0x50;
     polygon->y3 = screen_y - 0x6c;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    ((PrimitiveTag *)polygon)->address = ordering_table->org[13].p;
-    ordering_table->org[13].p = (unsigned int)polygon;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    ((PrimitiveTag *)polygon)->address = GAME_LOAD(ordering_table->org)[13].p;
+    GAME_LOAD(ordering_table->org)[13].p = (unsigned int)polygon;
     return next_packet;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005CB70
 PACKET *MainSelDrawExpandingSelection(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y, short selection, short variant, short active)
 {
+    GAME_FRAME(0x8005CB70, 3)
     short texture_u[4];
+    GAME_LOCAL(texture_u, 0)
     short texture_v[4];
-    SelectionExpansion expansion = gMainSelSelectionExpansion;
+    GAME_LOCAL(texture_v, 1)
+    SelectionExpansion expansion = GAME_GLOBAL(gMainSelSelectionExpansion);
+    GAME_COPY(expansion, 2)
     short buffer_index;
     unsigned char shade;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
 
     if (active != 0) {
-        gMainSelExpansionFrame++;
-        if (gMainSelExpansionFrame > 3) {
-            gMainSelExpansionFrame = 3;
+        GAME_GLOBAL(gMainSelExpansionFrame)++;
+        if (GAME_GLOBAL(gMainSelExpansionFrame) > 3) {
+            GAME_GLOBAL(gMainSelExpansionFrame) = 3;
         }
     } else {
-        gMainSelExpansionFrame = 0;
+        GAME_GLOBAL(gMainSelExpansionFrame) = 0;
     }
-    texture_u[0] = 0xe0;
-    texture_v[0] = 0x80;
-    texture_u[1] = 0xe0;
-    texture_v[1] = 0xb0;
-    texture_u[2] = 0xd0;
-    texture_v[2] = 0x48;
-    texture_u[3] = 0xe0;
-    texture_v[3] = 0xe0;
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelSelectionQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelSelectionQuad)->length = 9;
-    gMainSelSelectionQuad->code = 0x2c;
-    gMainSelSelectionQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-    gMainSelSelectionQuad->clut = GetClut(0x380, 0x1cf);
-    gMainSelSelectionQuad->u0 = texture_u[variant];
-    gMainSelSelectionQuad->v0 = texture_v[variant];
-    gMainSelSelectionQuad->u1 = texture_u[variant] + 0x1f;
-    gMainSelSelectionQuad->v1 = texture_v[variant];
-    gMainSelSelectionQuad->u2 = texture_u[variant];
-    gMainSelSelectionQuad->v2 = texture_v[variant] + 0x2f;
-    gMainSelSelectionQuad->u3 = texture_u[variant] + 0x1f;
-    gMainSelSelectionQuad->v3 = texture_v[variant] + 0x2f;
-    polygon = gMainSelSelectionQuad;
-    polygon->x0 = screen_x - (short)(expansion.values[gMainSelExpansionFrame] + 0xa0);
-    polygon->y0 = screen_y - (short)(expansion.values[gMainSelExpansionFrame] + 0x78);
-    polygon->x1 = screen_x + (short)(expansion.values[gMainSelExpansionFrame] - 0x80);
-    polygon->y1 = screen_y - (short)(expansion.values[gMainSelExpansionFrame] + 0x78);
-    polygon->x2 = screen_x - (short)(expansion.values[gMainSelExpansionFrame] + 0xa0);
-    polygon->y2 = screen_y + (short)(expansion.values[gMainSelExpansionFrame] - 0x48);
-    polygon->x3 = screen_x + (short)(expansion.values[gMainSelExpansionFrame] - 0x80);
-    polygon->y3 = screen_y + (short)(expansion.values[gMainSelExpansionFrame] - 0x48);
+    GAME_VAR(texture_u)[0] = 0xe0;
+    GAME_VAR(texture_v)[0] = 0x80;
+    GAME_VAR(texture_u)[1] = 0xe0;
+    GAME_VAR(texture_v)[1] = 0xb0;
+    GAME_VAR(texture_u)[2] = 0xd0;
+    GAME_VAR(texture_v)[2] = 0x48;
+    GAME_VAR(texture_u)[3] = 0xe0;
+    GAME_VAR(texture_v)[3] = 0xe0;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelSelectionQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->clut = PSYQ(GetClut)(0x380, 0x1cf);
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u0 = GAME_VAR(texture_u)[variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v0 = GAME_VAR(texture_v)[variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u1 = GAME_VAR(texture_u)[variant] + 0x1f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v1 = GAME_VAR(texture_v)[variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u2 = GAME_VAR(texture_u)[variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v2 = GAME_VAR(texture_v)[variant] + 0x2f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u3 = GAME_VAR(texture_u)[variant] + 0x1f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v3 = GAME_VAR(texture_v)[variant] + 0x2f;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
+    polygon->x0 = screen_x - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0xa0);
+    polygon->y0 = screen_y - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0x78);
+    polygon->x1 = screen_x + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x80);
+    polygon->y1 = screen_y - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0x78);
+    polygon->x2 = screen_x - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0xa0);
+    polygon->y2 = screen_y + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x48);
+    polygon->x3 = screen_x + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x80);
+    polygon->y3 = screen_y + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x48);
     packet_cursor += sizeof(POLY_FT4);
     if (selection == 10) {
         polygon->r0 = 0x7f;
-        gMainSelSelectionQuad->g0 = 0x7f;
-        gMainSelSelectionQuad->b0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->g0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->b0 = 0x7f;
     } else if (selection == 11) {
         polygon->r0 = 0x32;
-        gMainSelSelectionQuad->g0 = 0x32;
-        gMainSelSelectionQuad->b0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->g0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->b0 = 0x32;
     } else {
         polygon->r0 = 0x4c;
-        gMainSelSelectionQuad->g0 = 0x4c;
-        gMainSelSelectionQuad->b0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->g0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->b0 = 0x4c;
     }
     if (active != 0) {
-        ((PrimitiveTag *)gMainSelSelectionQuad)->address = ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[2].p;
-        ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[2].p = (unsigned int)gMainSelSelectionQuad;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->address = GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[2].p;
+        GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[2].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
     } else {
-        ((PrimitiveTag *)gMainSelSelectionQuad)->address = ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[8187].p;
-        ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[8187].p = (unsigned int)gMainSelSelectionQuad;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->address = GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[8187].p;
+        GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
     }
-    *(PACKET **)&gMainSelSelectionQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelSelectionQuad)->length = 9;
-    gMainSelSelectionQuad->code = 0x2c;
-    gMainSelSelectionQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-    gMainSelSelectionQuad->clut = GetClut(0x390, 0x1cf);
-    gMainSelSelectionQuad->u0 = texture_u[variant + 2];
-    gMainSelSelectionQuad->v0 = texture_v[variant + 2];
-    gMainSelSelectionQuad->u1 = texture_u[variant + 2] + 0x1f;
-    gMainSelSelectionQuad->v1 = texture_v[variant + 2];
-    gMainSelSelectionQuad->u2 = texture_u[variant + 2];
-    gMainSelSelectionQuad->v2 = texture_v[variant + 2] + 0x1f;
-    gMainSelSelectionQuad->u3 = texture_u[variant + 2] + 0x1f;
-    gMainSelSelectionQuad->v3 = texture_v[variant + 2] + 0x1f;
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelSelectionQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->clut = PSYQ(GetClut)(0x390, 0x1cf);
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u0 = GAME_VAR(texture_u)[variant + 2];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v0 = GAME_VAR(texture_v)[variant + 2];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u1 = GAME_VAR(texture_u)[variant + 2] + 0x1f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v1 = GAME_VAR(texture_v)[variant + 2];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u2 = GAME_VAR(texture_u)[variant + 2];
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v2 = GAME_VAR(texture_v)[variant + 2] + 0x1f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u3 = GAME_VAR(texture_u)[variant + 2] + 0x1f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v3 = GAME_VAR(texture_v)[variant + 2] + 0x1f;
     packet_cursor += sizeof(POLY_FT4);
     if (variant != 0) {
-        polygon = gMainSelSelectionQuad;
-        polygon->x0 = screen_x - (short)(expansion.values[gMainSelExpansionFrame] + 0xa0);
-        polygon->y0 = screen_y - (short)(expansion.values[gMainSelExpansionFrame] + 0x70);
-        polygon->x1 = screen_x + (short)(expansion.values[gMainSelExpansionFrame] - 0x80);
-        polygon->y1 = screen_y - (short)(expansion.values[gMainSelExpansionFrame] + 0x70);
-        polygon->x2 = screen_x - (short)(expansion.values[gMainSelExpansionFrame] + 0xa0);
-        polygon->y2 = screen_y + (short)(expansion.values[gMainSelExpansionFrame] - 0x50);
-        polygon->x3 = screen_x + (short)(expansion.values[gMainSelExpansionFrame] - 0x80);
-        polygon->y3 = screen_y + (short)(expansion.values[gMainSelExpansionFrame] - 0x50);
+        polygon = GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
+        polygon->x0 = screen_x - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0xa0);
+        polygon->y0 = screen_y - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0x70);
+        polygon->x1 = screen_x + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x80);
+        polygon->y1 = screen_y - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0x70);
+        polygon->x2 = screen_x - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0xa0);
+        polygon->y2 = screen_y + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x50);
+        polygon->x3 = screen_x + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x80);
+        polygon->y3 = screen_y + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x50);
     } else {
-        polygon = gMainSelSelectionQuad;
-        polygon->x0 = screen_x - (short)(expansion.values[gMainSelExpansionFrame] + 0xa0);
-        polygon->y0 = screen_y - (short)(expansion.values[gMainSelExpansionFrame] + 0x71);
-        polygon->x1 = screen_x + (short)(expansion.values[gMainSelExpansionFrame] - 0x80);
-        polygon->y1 = screen_y - (short)(expansion.values[gMainSelExpansionFrame] + 0x71);
-        polygon->x2 = screen_x - (short)(expansion.values[gMainSelExpansionFrame] + 0xa0);
-        polygon->y2 = screen_y + (short)(expansion.values[gMainSelExpansionFrame] - 0x51);
-        polygon->x3 = screen_x + (short)(expansion.values[gMainSelExpansionFrame] - 0x80);
-        polygon->y3 = screen_y + (short)(expansion.values[gMainSelExpansionFrame] - 0x51);
+        polygon = GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
+        polygon->x0 = screen_x - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0xa0);
+        polygon->y0 = screen_y - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0x71);
+        polygon->x1 = screen_x + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x80);
+        polygon->y1 = screen_y - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0x71);
+        polygon->x2 = screen_x - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] + 0xa0);
+        polygon->y2 = screen_y + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x51);
+        polygon->x3 = screen_x + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x80);
+        polygon->y3 = screen_y + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelExpansionFrame)] - 0x51);
     }
     if (selection == 10) {
-        gMainSelSelectionQuad->r0 = shade = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->r0 = shade = 0x7f;
     } else if (selection == 11) {
-        gMainSelSelectionQuad->r0 = shade = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->r0 = shade = 0x32;
     } else {
-        gMainSelSelectionQuad->r0 = shade = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->r0 = shade = 0x4c;
     }
-    gMainSelSelectionQuad->g0 = shade;
-    gMainSelSelectionQuad->b0 = shade;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->g0 = shade;
+    GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->b0 = shade;
     if (active != 0) {
-        ((PrimitiveTag *)gMainSelSelectionQuad)->address = ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[1].p;
-        ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[1].p = (unsigned int)gMainSelSelectionQuad;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->address = GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[1].p;
+        GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[1].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
     } else {
-        ((PrimitiveTag *)gMainSelSelectionQuad)->address = ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[8186].p;
-        ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[8186].p = (unsigned int)gMainSelSelectionQuad;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->address = GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[8186].p;
+        GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[8186].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
     }
     return packet_cursor;
 }
@@ -2303,145 +2321,158 @@ PACKET *MainSelDrawExpandingSelection(GsOT *ordering_tables, PACKET *packet_curs
 // FUNCTION: MAIN_SEL.BIN:0x8005D734
 void MainSelScrollSelectionTexture(void)
 {
+    GAME_FRAME(0x8005D734, 1)
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
 
-    rectangle.x = 0x3dc;
-    rectangle.y = 0x1c7;
-    rectangle.w = 1;
-    rectangle.h = 1;
-    StoreImage(&rectangle, &gMainSelTextureScrollBuffer);
-    rectangle.x = 0x3d1;
-    rectangle.w = 11;
-    MoveImage(&rectangle, 0x3d2, 0x1c7);
-    rectangle.x = 0x3d1;
-    rectangle.w = 1;
-    LoadImage(&rectangle, &gMainSelTextureScrollBuffer);
-    DrawSync(0);
+    GAME_VAR(rectangle).x = 0x3dc;
+    GAME_VAR(rectangle).y = 0x1c7;
+    GAME_VAR(rectangle).w = 1;
+    GAME_VAR(rectangle).h = 1;
+    PSYQ(StoreImage)(&GAME_VAR(rectangle), &GAME_GLOBAL(gMainSelTextureScrollBuffer));
+    GAME_VAR(rectangle).x = 0x3d1;
+    GAME_VAR(rectangle).w = 11;
+    PSYQ(MoveImage)(&GAME_VAR(rectangle), 0x3d2, 0x1c7);
+    GAME_VAR(rectangle).x = 0x3d1;
+    GAME_VAR(rectangle).w = 1;
+    PSYQ(LoadImage)(&GAME_VAR(rectangle), &GAME_GLOBAL(gMainSelTextureScrollBuffer));
+    PSYQ(DrawSync)(0);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005D7D0
-void MainSelUploadSelectionTim(unsigned long *image)
+void MainSelUploadSelectionTim(GameULong *image)
 {
+    GAME_FRAME(0x8005D7D0, 1)
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
 
     image++;
     if (*image++ & 8) {
         image++;
-        rectangle.x = (short)*image;
-        rectangle.y = ((unsigned short *)image)[1];
+        GAME_VAR(rectangle).x = (short)*image;
+        GAME_VAR(rectangle).y = ((unsigned short *)image)[1];
         image++;
-        rectangle.w = (short)*image;
-        rectangle.h = ((unsigned short *)image)[1];
+        GAME_VAR(rectangle).w = (short)*image;
+        GAME_VAR(rectangle).h = ((unsigned short *)image)[1];
         image++;
-        LoadImage(&rectangle, image);
-        image += rectangle.h * rectangle.w / 2;
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), image);
+        image += GAME_VAR(rectangle).h * GAME_VAR(rectangle).w / 2;
     }
     image++;
-    rectangle.x = (short)*image;
-    rectangle.y = ((unsigned short *)image)[1];
+    GAME_VAR(rectangle).x = (short)*image;
+    GAME_VAR(rectangle).y = ((unsigned short *)image)[1];
     image++;
-    rectangle.w = (short)*image;
-    rectangle.h = ((unsigned short *)image)[1];
+    GAME_VAR(rectangle).w = (short)*image;
+    GAME_VAR(rectangle).h = ((unsigned short *)image)[1];
     image++;
-    if (rectangle.w > 0 && rectangle.h > 0) {
-        LoadImage(&rectangle, image);
+    if (GAME_VAR(rectangle).w > 0 && GAME_VAR(rectangle).h > 0) {
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), image);
     }
-    DrawSync(0);
+    PSYQ(DrawSync)(0);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005D8C4
 int MainSelUpdateSelectionOffset(void)
 {
+    GAME_FRAME(0x8005D8C4, 1)
     /* The frame reserves 40 bytes; only the first 16 halfwords are copied. */
     short offsets[20];
+    GAME_LOCAL(offsets, 0)
     int offset_index;
 
-    *(SelectionScreenOffsets *)offsets = gMainSelScreenOffsets;
+    *(SelectionScreenOffsets *)GAME_VAR(offsets) = GAME_GLOBAL(gMainSelScreenOffsets);
 
-    if (gMainSelSelectionOffsetFrame == 15) {
-        gMainSelSelectionOffsetFrame = 0;
+    if (GAME_GLOBAL(gMainSelSelectionOffsetFrame) == 15) {
+        GAME_GLOBAL(gMainSelSelectionOffsetFrame) = 0;
     }
-    offset_index = gMainSelSelectionOffsetFrame;
-    gMainSelSelectionOffsetFrame = offset_index + 1;
-    gDisplayEnvironment.screen.y = offsets[offset_index];
-    return gMainSelSelectionOffsetFrame == 15;
+    offset_index = GAME_GLOBAL(gMainSelSelectionOffsetFrame);
+    GAME_GLOBAL(gMainSelSelectionOffsetFrame) = offset_index + 1;
+    GAME_GLOBAL(gDisplayEnvironment).screen.y = GAME_VAR(offsets)[offset_index];
+    return GAME_GLOBAL(gMainSelSelectionOffsetFrame) == 15;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005D9B4
 int MainSelAnimateSelectionQuad(GsOT *ordering_tables, RECT *rectangle, short direction, short slot, POLY_FT4 *quad)
 {
+    GAME_FRAME(0x8005D9B4, 6)
     MATRIX matrix;
+    GAME_LOCAL(matrix, 0)
     SVECTOR top_left, top_right, bottom_left, bottom_right;
+    GAME_LOCAL(top_left, 1)
+    GAME_LOCAL(top_right, 2)
+    GAME_LOCAL(bottom_left, 3)
+    GAME_LOCAL(bottom_right, 4)
     SVECTOR corner;
+    GAME_LOCAL(corner, 5)
     short buffer_index;
 
-    buffer_index = GsGetActiveBuff();
-    if (gMainSelQuadFrames[slot] == 10) {
-        gMainSelQuadRotations[slot].vx = 0;
-        gMainSelQuadRotations[slot].vy = 0;
-        gMainSelQuadRotations[slot].vz = 0;
-        gMainSelQuadFrames[slot] = 0;
-        gMainSelQuadWidths[slot] = rectangle->w;
-        gMainSelQuadHeights[slot] = rectangle->h;
-        gMainSelQuadStartX[slot] = rectangle->x + 160;
-        gMainSelQuadStartY[slot] = rectangle->y + 120;
-        gMainSelQuadDeltaX[slot] = (160 - (gMainSelQuadStartX[slot] + (short)(gMainSelQuadWidths[slot] / 2))) / 10;
-        gMainSelQuadDeltaY[slot] = (120 - (gMainSelQuadStartY[slot] + (short)(gMainSelQuadHeights[slot] / 2))) / 10;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    if (GAME_GLOBAL(gMainSelQuadFrames)[slot] == 10) {
+        GAME_GLOBAL(gMainSelQuadRotations)[slot].vx = 0;
+        GAME_GLOBAL(gMainSelQuadRotations)[slot].vy = 0;
+        GAME_GLOBAL(gMainSelQuadRotations)[slot].vz = 0;
+        GAME_GLOBAL(gMainSelQuadFrames)[slot] = 0;
+        GAME_GLOBAL(gMainSelQuadWidths)[slot] = rectangle->w;
+        GAME_GLOBAL(gMainSelQuadHeights)[slot] = rectangle->h;
+        GAME_GLOBAL(gMainSelQuadStartX)[slot] = rectangle->x + 160;
+        GAME_GLOBAL(gMainSelQuadStartY)[slot] = rectangle->y + 120;
+        GAME_GLOBAL(gMainSelQuadDeltaX)[slot] = (160 - (GAME_GLOBAL(gMainSelQuadStartX)[slot] + (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2))) / 10;
+        GAME_GLOBAL(gMainSelQuadDeltaY)[slot] = (120 - (GAME_GLOBAL(gMainSelQuadStartY)[slot] + (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2))) / 10;
         if (direction == 0) {
-            gMainSelQuadAngles[slot] = 0;
+            GAME_GLOBAL(gMainSelQuadAngles)[slot] = 0;
         } else {
-            gMainSelQuadAngles[slot] = 140;
+            GAME_GLOBAL(gMainSelQuadAngles)[slot] = 140;
         }
     }
     if (direction == 0) {
-        gMainSelQuadRotations[slot].vz += 410;
-        gMainSelQuadAngles[slot] += 14;
+        GAME_GLOBAL(gMainSelQuadRotations)[slot].vz += 410;
+        GAME_GLOBAL(gMainSelQuadAngles)[slot] += 14;
     } else {
-        gMainSelQuadRotations[slot].vz -= 410;
-        gMainSelQuadAngles[slot] -= 14;
+        GAME_GLOBAL(gMainSelQuadRotations)[slot].vz -= 410;
+        GAME_GLOBAL(gMainSelQuadAngles)[slot] -= 14;
     }
-    RotMatrix(&gMainSelQuadRotations[slot], &matrix);
-    corner.vx = -(short)(gMainSelQuadWidths[slot] / 2) - gMainSelQuadAngles[slot];
-    corner.vy = -(short)(gMainSelQuadHeights[slot] / 2) - gMainSelQuadAngles[slot];
-    corner.vz = 0;
-    ApplyMatrixSV(&matrix, &corner, &top_left);
-    corner.vx = (short)(gMainSelQuadWidths[slot] / 2) + gMainSelQuadAngles[slot];
-    corner.vy = -(short)(gMainSelQuadHeights[slot] / 2) - gMainSelQuadAngles[slot];
-    corner.vz = 0;
-    ApplyMatrixSV(&matrix, &corner, &top_right);
-    corner.vx = -(short)(gMainSelQuadWidths[slot] / 2) - gMainSelQuadAngles[slot];
-    corner.vy = (short)(gMainSelQuadHeights[slot] / 2) + gMainSelQuadAngles[slot];
-    corner.vz = 0;
-    ApplyMatrixSV(&matrix, &corner, &bottom_left);
-    corner.vx = (short)(gMainSelQuadWidths[slot] / 2) + gMainSelQuadAngles[slot];
-    corner.vy = (short)(gMainSelQuadHeights[slot] / 2) + gMainSelQuadAngles[slot];
-    corner.vz = 0;
-    ApplyMatrixSV(&matrix, &corner, &bottom_right);
+    PSYQ(RotMatrix)(&GAME_GLOBAL(gMainSelQuadRotations)[slot], &GAME_VAR(matrix));
+    GAME_VAR(corner).vx = -(short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) - GAME_GLOBAL(gMainSelQuadAngles)[slot];
+    GAME_VAR(corner).vy = -(short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) - GAME_GLOBAL(gMainSelQuadAngles)[slot];
+    GAME_VAR(corner).vz = 0;
+    PSYQ(ApplyMatrixSV)(&GAME_VAR(matrix), &GAME_VAR(corner), &GAME_VAR(top_left));
+    GAME_VAR(corner).vx = (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + GAME_GLOBAL(gMainSelQuadAngles)[slot];
+    GAME_VAR(corner).vy = -(short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) - GAME_GLOBAL(gMainSelQuadAngles)[slot];
+    GAME_VAR(corner).vz = 0;
+    PSYQ(ApplyMatrixSV)(&GAME_VAR(matrix), &GAME_VAR(corner), &GAME_VAR(top_right));
+    GAME_VAR(corner).vx = -(short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) - GAME_GLOBAL(gMainSelQuadAngles)[slot];
+    GAME_VAR(corner).vy = (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + GAME_GLOBAL(gMainSelQuadAngles)[slot];
+    GAME_VAR(corner).vz = 0;
+    PSYQ(ApplyMatrixSV)(&GAME_VAR(matrix), &GAME_VAR(corner), &GAME_VAR(bottom_left));
+    GAME_VAR(corner).vx = (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + GAME_GLOBAL(gMainSelQuadAngles)[slot];
+    GAME_VAR(corner).vy = (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + GAME_GLOBAL(gMainSelQuadAngles)[slot];
+    GAME_VAR(corner).vz = 0;
+    PSYQ(ApplyMatrixSV)(&GAME_VAR(matrix), &GAME_VAR(corner), &GAME_VAR(bottom_right));
     quad->r0 = 127;
     quad->g0 = 127;
     quad->b0 = 127;
     if (direction == 0) {
-        quad->x0 = top_left.vx + (short)(gMainSelQuadStartX[slot] - 160) + (short)(gMainSelQuadWidths[slot] / 2) + gMainSelQuadFrames[slot] * gMainSelQuadDeltaX[slot];
-        quad->y0 = top_left.vy + (short)(gMainSelQuadStartY[slot] - 120) + (short)(gMainSelQuadHeights[slot] / 2) + gMainSelQuadFrames[slot] * gMainSelQuadDeltaY[slot];
-        quad->x1 = top_right.vx + (short)(gMainSelQuadStartX[slot] - 160) + (short)(gMainSelQuadWidths[slot] / 2) + gMainSelQuadFrames[slot] * gMainSelQuadDeltaX[slot];
-        quad->y1 = top_right.vy + (short)(gMainSelQuadStartY[slot] - 120) + (short)(gMainSelQuadHeights[slot] / 2) + gMainSelQuadFrames[slot] * gMainSelQuadDeltaY[slot];
-        quad->x2 = bottom_left.vx + (short)(gMainSelQuadStartX[slot] - 160) + (short)(gMainSelQuadWidths[slot] / 2) + gMainSelQuadFrames[slot] * gMainSelQuadDeltaX[slot];
-        quad->y2 = bottom_left.vy + (short)(gMainSelQuadStartY[slot] - 120) + (short)(gMainSelQuadHeights[slot] / 2) + gMainSelQuadFrames[slot] * gMainSelQuadDeltaY[slot];
-        quad->x3 = bottom_right.vx + (short)(gMainSelQuadStartX[slot] - 160) + (short)(gMainSelQuadWidths[slot] / 2) + gMainSelQuadFrames[slot] * gMainSelQuadDeltaX[slot];
-        quad->y3 = bottom_right.vy + (short)(gMainSelQuadStartY[slot] - 120) + (short)(gMainSelQuadHeights[slot] / 2) + gMainSelQuadFrames[slot] * gMainSelQuadDeltaY[slot];
+        quad->x0 = GAME_VAR(top_left).vx + (short)(GAME_GLOBAL(gMainSelQuadStartX)[slot] - 160) + (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + GAME_GLOBAL(gMainSelQuadFrames)[slot] * GAME_GLOBAL(gMainSelQuadDeltaX)[slot];
+        quad->y0 = GAME_VAR(top_left).vy + (short)(GAME_GLOBAL(gMainSelQuadStartY)[slot] - 120) + (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + GAME_GLOBAL(gMainSelQuadFrames)[slot] * GAME_GLOBAL(gMainSelQuadDeltaY)[slot];
+        quad->x1 = GAME_VAR(top_right).vx + (short)(GAME_GLOBAL(gMainSelQuadStartX)[slot] - 160) + (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + GAME_GLOBAL(gMainSelQuadFrames)[slot] * GAME_GLOBAL(gMainSelQuadDeltaX)[slot];
+        quad->y1 = GAME_VAR(top_right).vy + (short)(GAME_GLOBAL(gMainSelQuadStartY)[slot] - 120) + (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + GAME_GLOBAL(gMainSelQuadFrames)[slot] * GAME_GLOBAL(gMainSelQuadDeltaY)[slot];
+        quad->x2 = GAME_VAR(bottom_left).vx + (short)(GAME_GLOBAL(gMainSelQuadStartX)[slot] - 160) + (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + GAME_GLOBAL(gMainSelQuadFrames)[slot] * GAME_GLOBAL(gMainSelQuadDeltaX)[slot];
+        quad->y2 = GAME_VAR(bottom_left).vy + (short)(GAME_GLOBAL(gMainSelQuadStartY)[slot] - 120) + (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + GAME_GLOBAL(gMainSelQuadFrames)[slot] * GAME_GLOBAL(gMainSelQuadDeltaY)[slot];
+        quad->x3 = GAME_VAR(bottom_right).vx + (short)(GAME_GLOBAL(gMainSelQuadStartX)[slot] - 160) + (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + GAME_GLOBAL(gMainSelQuadFrames)[slot] * GAME_GLOBAL(gMainSelQuadDeltaX)[slot];
+        quad->y3 = GAME_VAR(bottom_right).vy + (short)(GAME_GLOBAL(gMainSelQuadStartY)[slot] - 120) + (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + GAME_GLOBAL(gMainSelQuadFrames)[slot] * GAME_GLOBAL(gMainSelQuadDeltaY)[slot];
     } else {
-        quad->x0 = top_left.vx + (short)(gMainSelQuadStartX[slot] - 160) + (short)(gMainSelQuadWidths[slot] / 2) + (10 - gMainSelQuadFrames[slot]) * gMainSelQuadDeltaX[slot];
-        quad->y0 = top_left.vy + (short)(gMainSelQuadStartY[slot] - 120) + (short)(gMainSelQuadHeights[slot] / 2) + (10 - gMainSelQuadFrames[slot]) * gMainSelQuadDeltaY[slot];
-        quad->x1 = top_right.vx + (short)(gMainSelQuadStartX[slot] - 160) + (short)(gMainSelQuadWidths[slot] / 2) + (10 - gMainSelQuadFrames[slot]) * gMainSelQuadDeltaX[slot];
-        quad->y1 = top_right.vy + (short)(gMainSelQuadStartY[slot] - 120) + (short)(gMainSelQuadHeights[slot] / 2) + (10 - gMainSelQuadFrames[slot]) * gMainSelQuadDeltaY[slot];
-        quad->x2 = bottom_left.vx + (short)(gMainSelQuadStartX[slot] - 160) + (short)(gMainSelQuadWidths[slot] / 2) + (10 - gMainSelQuadFrames[slot]) * gMainSelQuadDeltaX[slot];
-        quad->y2 = bottom_left.vy + (short)(gMainSelQuadStartY[slot] - 120) + (short)(gMainSelQuadHeights[slot] / 2) + (10 - gMainSelQuadFrames[slot]) * gMainSelQuadDeltaY[slot];
-        quad->x3 = bottom_right.vx + (short)(gMainSelQuadStartX[slot] - 160) + (short)(gMainSelQuadWidths[slot] / 2) + (10 - gMainSelQuadFrames[slot]) * gMainSelQuadDeltaX[slot];
-        quad->y3 = bottom_right.vy + (short)(gMainSelQuadStartY[slot] - 120) + (short)(gMainSelQuadHeights[slot] / 2) + (10 - gMainSelQuadFrames[slot]) * gMainSelQuadDeltaY[slot];
+        quad->x0 = GAME_VAR(top_left).vx + (short)(GAME_GLOBAL(gMainSelQuadStartX)[slot] - 160) + (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + (10 - GAME_GLOBAL(gMainSelQuadFrames)[slot]) * GAME_GLOBAL(gMainSelQuadDeltaX)[slot];
+        quad->y0 = GAME_VAR(top_left).vy + (short)(GAME_GLOBAL(gMainSelQuadStartY)[slot] - 120) + (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + (10 - GAME_GLOBAL(gMainSelQuadFrames)[slot]) * GAME_GLOBAL(gMainSelQuadDeltaY)[slot];
+        quad->x1 = GAME_VAR(top_right).vx + (short)(GAME_GLOBAL(gMainSelQuadStartX)[slot] - 160) + (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + (10 - GAME_GLOBAL(gMainSelQuadFrames)[slot]) * GAME_GLOBAL(gMainSelQuadDeltaX)[slot];
+        quad->y1 = GAME_VAR(top_right).vy + (short)(GAME_GLOBAL(gMainSelQuadStartY)[slot] - 120) + (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + (10 - GAME_GLOBAL(gMainSelQuadFrames)[slot]) * GAME_GLOBAL(gMainSelQuadDeltaY)[slot];
+        quad->x2 = GAME_VAR(bottom_left).vx + (short)(GAME_GLOBAL(gMainSelQuadStartX)[slot] - 160) + (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + (10 - GAME_GLOBAL(gMainSelQuadFrames)[slot]) * GAME_GLOBAL(gMainSelQuadDeltaX)[slot];
+        quad->y2 = GAME_VAR(bottom_left).vy + (short)(GAME_GLOBAL(gMainSelQuadStartY)[slot] - 120) + (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + (10 - GAME_GLOBAL(gMainSelQuadFrames)[slot]) * GAME_GLOBAL(gMainSelQuadDeltaY)[slot];
+        quad->x3 = GAME_VAR(bottom_right).vx + (short)(GAME_GLOBAL(gMainSelQuadStartX)[slot] - 160) + (short)(GAME_GLOBAL(gMainSelQuadWidths)[slot] / 2) + (10 - GAME_GLOBAL(gMainSelQuadFrames)[slot]) * GAME_GLOBAL(gMainSelQuadDeltaX)[slot];
+        quad->y3 = GAME_VAR(bottom_right).vy + (short)(GAME_GLOBAL(gMainSelQuadStartY)[slot] - 120) + (short)(GAME_GLOBAL(gMainSelQuadHeights)[slot] / 2) + (10 - GAME_GLOBAL(gMainSelQuadFrames)[slot]) * GAME_GLOBAL(gMainSelQuadDeltaY)[slot];
     }
-    ((PrimitiveTag *)quad)->address = ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[1].p;
-    ((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables))->org[1].p = (unsigned int)quad;
-    if (++gMainSelQuadFrames[slot] == 10) {
+    ((PrimitiveTag *)quad)->address = GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[1].p;
+    GAME_LOAD((GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables)))->org)[1].p = (unsigned int)quad;
+    if (++GAME_GLOBAL(gMainSelQuadFrames)[slot] == 10) {
         if (direction == 1) {
             if (slot < 4) {
                 PlaySample(7, 127);
@@ -2455,10 +2486,11 @@ int MainSelAnimateSelectionQuad(GsOT *ordering_tables, RECT *rectangle, short di
 // FUNCTION: MAIN_SEL.BIN:0x8005E3AC
 void MainSelResetSelectionSlots(void)
 {
+    GAME_FRAME(0x8005E3AC, 0)
     short slot = 0;
 
     do {
-        gMainSelQuadFrames[slot] = 10;
+        GAME_GLOBAL(gMainSelQuadFrames)[slot] = 10;
         slot++;
     } while (slot < 6);
 }
@@ -2466,6 +2498,7 @@ void MainSelResetSelectionSlots(void)
 // FUNCTION: MAIN_SEL.BIN:0x8005EB14
 PACKET *MainSelDrawSelectionBackground(GsOT *ordering_tables, PACKET *packet_cursor, short selection)
 {
+    GAME_FRAME(0x8005EB14, 0)
     int mode = selection;
 
     packet_cursor = MainSelDrawSelectionBackdrop(ordering_tables, packet_cursor, mode);
@@ -2478,6 +2511,7 @@ PACKET *MainSelDrawSelectionBackground(GsOT *ordering_tables, PACKET *packet_cur
 // FUNCTION: MAIN_SEL.BIN:0x8005EB80
 PACKET *MainSelDrawSelectionColumns(GsOT *ordering_tables, PACKET *packet_cursor, int selection)
 {
+    GAME_FRAME(0x8005EB80, 0)
     short buffer_index;
     short column;
     short row;
@@ -2485,35 +2519,35 @@ PACKET *MainSelDrawSelectionColumns(GsOT *ordering_tables, PACKET *packet_cursor
     POLY_FT4 *polygon;
     GsOT *ordering_table;
 
-    buffer_index = GsGetActiveBuff();
+    buffer_index = PSYQ(GsGetActiveBuff)();
     column = 0;
     do {
         row = 0;
         do {
-            gMainSelColumnQuad = (POLY_FT4 *)packet_cursor;
+            GAME_GLOBAL(gMainSelColumnQuad) = (POLY_FT4 *)packet_cursor;
             packet_cursor += sizeof(POLY_FT4);
-            ((PrimitiveTag *)gMainSelColumnQuad)->length = 9;
-            gMainSelColumnQuad->code = 0x2c;
-            gMainSelColumnQuad->tpage = GetTPage(0, 0, 0x1c0, 0x100);
-            gMainSelColumnQuad->clut = GetClut(800, 0x1c7);
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad)))->length = 9;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->code = 0x2c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x1c0, 0x100);
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->clut = PSYQ(GetClut)(800, 0x1c7);
             if (active != 0) {
-                gMainSelColumnQuad->r0 = 0x4c;
-                gMainSelColumnQuad->g0 = 0x4c;
-                gMainSelColumnQuad->b0 = 0x4c;
+                GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->r0 = 0x4c;
+                GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->g0 = 0x4c;
+                GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->b0 = 0x4c;
             } else {
-                gMainSelColumnQuad->r0 = 0x32;
-                gMainSelColumnQuad->g0 = 0x32;
-                gMainSelColumnQuad->b0 = 0x32;
+                GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->r0 = 0x32;
+                GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->g0 = 0x32;
+                GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->b0 = 0x32;
             }
-            gMainSelColumnQuad->u0 = 0xc0;
-            gMainSelColumnQuad->v0 = 0xc0;
-            gMainSelColumnQuad->u1 = 0xff;
-            gMainSelColumnQuad->v1 = 0xc0;
-            gMainSelColumnQuad->u2 = 0xc0;
-            gMainSelColumnQuad->v2 = 0xff;
-            gMainSelColumnQuad->u3 = 0xff;
-            gMainSelColumnQuad->v3 = 0xff;
-            polygon = gMainSelColumnQuad;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u0 = 0xc0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v0 = 0xc0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u1 = 0xff;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v1 = 0xc0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u2 = 0xc0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v2 = 0xff;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u3 = 0xff;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v3 = 0xff;
+            polygon = GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad));
             polygon->x0 = column * 64 - 160;
             polygon->y0 = row * 64 - 120;
             polygon->x1 = column * 64 - 96;
@@ -2522,9 +2556,9 @@ PACKET *MainSelDrawSelectionColumns(GsOT *ordering_tables, PACKET *packet_cursor
             polygon->y2 = row * 64 - 56;
             polygon->x3 = column * 64 - 96;
             polygon->y3 = row * 64 - 56;
-            ordering_table = (GsOT *)((short)buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-            ((PrimitiveTag *)polygon)->address = ordering_table->org[8191].p;
-            ordering_table->org[8191].p = (unsigned int)polygon;
+            ordering_table = GAME_LOAD((GsOT *)((short)buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+            ((PrimitiveTag *)polygon)->address = GAME_LOAD(ordering_table->org)[8191].p;
+            GAME_LOAD(ordering_table->org)[8191].p = (unsigned int)polygon;
             row++;
         } while (row < 4);
         column++;
@@ -2535,36 +2569,37 @@ PACKET *MainSelDrawSelectionColumns(GsOT *ordering_tables, PACKET *packet_cursor
 // FUNCTION: MAIN_SEL.BIN:0x8005EE0C
 PACKET *MainSelDrawSelectionBackdrop(GsOT *ordering_tables, PACKET *packet_cursor, int selection)
 {
+    GAME_FRAME(0x8005EE0C, 0)
     short buffer_index;
     short active = selection;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
 
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelColumnQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelColumnQuad)->length = 9;
-    gMainSelColumnQuad->code = 0x2c;
-    gMainSelColumnQuad->tpage = GetTPage(1, 0, 0x200, 0x100);
-    gMainSelColumnQuad->clut = GetClut(0x300, 0x1c5);
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelColumnQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x200, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->clut = PSYQ(GetClut)(0x300, 0x1c5);
     packet_cursor += sizeof(POLY_FT4);
     if (active != 0) {
-        gMainSelColumnQuad->r0 = 0x4c;
-        gMainSelColumnQuad->g0 = 0x4c;
-        gMainSelColumnQuad->b0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->r0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->g0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->b0 = 0x4c;
     } else {
-        gMainSelColumnQuad->r0 = 0x32;
-        gMainSelColumnQuad->g0 = 0x32;
-        gMainSelColumnQuad->b0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->r0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->g0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->b0 = 0x32;
     }
-    gMainSelColumnQuad->u0 = 0;
-    gMainSelColumnQuad->v0 = 0;
-    gMainSelColumnQuad->u1 = 0x80;
-    gMainSelColumnQuad->v1 = 0;
-    gMainSelColumnQuad->u2 = 0;
-    gMainSelColumnQuad->v2 = 0x40;
-    gMainSelColumnQuad->u3 = 0x80;
-    gMainSelColumnQuad->v3 = 0x40;
-    polygon = gMainSelColumnQuad;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u1 = 0x80;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v1 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v2 = 0x40;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u3 = 0x80;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v3 = 0x40;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad));
     polygon->x0 = 32;
     polygon->y0 = -120;
     polygon->x1 = 160;
@@ -2573,91 +2608,100 @@ PACKET *MainSelDrawSelectionBackdrop(GsOT *ordering_tables, PACKET *packet_curso
     polygon->y2 = -56;
     polygon->x3 = 160;
     polygon->y3 = -56;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    ((PrimitiveTag *)polygon)->address = ordering_table->org[8191].p;
-    ordering_table->org[8191].p = (unsigned int)polygon;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    ((PrimitiveTag *)polygon)->address = GAME_LOAD(ordering_table->org)[8191].p;
+    GAME_LOAD(ordering_table->org)[8191].p = (unsigned int)polygon;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005EFF8
 PACKET *MainSelDrawLowerPanels(GsOT *ordering_tables, PACKET *packet_cursor, int selection)
 {
+    GAME_FRAME(0x8005EFF8, 8)
     short texture_x[3];
+    GAME_LOCAL(texture_x, 0)
     short texture_y[3];
+    GAME_LOCAL(texture_y, 1)
     short texture_u[3];
+    GAME_LOCAL(texture_u, 2)
     short texture_v[3];
+    GAME_LOCAL(texture_v, 3)
     short x[3];
+    GAME_LOCAL(x, 4)
     short y[3];
+    GAME_LOCAL(y, 5)
     short width[3];
+    GAME_LOCAL(width, 6)
     short height[3];
+    GAME_LOCAL(height, 7)
     short buffer_index;
     short width_index;
     short active = selection;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
 
-    texture_x[0] = 0x180;
-    texture_y[0] = 0x100;
-    texture_u[0] = 0;
-    texture_v[0] = 0;
-    x[0] = -160;
-    y[0] = 24;
-    width[0] = 128;
-    height[0] = 96;
-    texture_x[1] = 0x180;
-    texture_y[1] = 0x100;
-    texture_u[1] = 0;
-    texture_v[1] = 96;
-    x[1] = 32;
-    y[1] = 40;
-    width[1] = 128;
-    height[1] = 80;
-    texture_x[2] = 0x140;
-    texture_y[2] = 0;
-    texture_u[2] = 0;
-    texture_v[2] = 0;
-    x[2] = -32;
-    y[2] = 56;
-    width[2] = 64;
-    height[2] = 64;
-    buffer_index = GsGetActiveBuff();
+    GAME_VAR(texture_x)[0] = 0x180;
+    GAME_VAR(texture_y)[0] = 0x100;
+    GAME_VAR(texture_u)[0] = 0;
+    GAME_VAR(texture_v)[0] = 0;
+    GAME_VAR(x)[0] = -160;
+    GAME_VAR(y)[0] = 24;
+    GAME_VAR(width)[0] = 128;
+    GAME_VAR(height)[0] = 96;
+    GAME_VAR(texture_x)[1] = 0x180;
+    GAME_VAR(texture_y)[1] = 0x100;
+    GAME_VAR(texture_u)[1] = 0;
+    GAME_VAR(texture_v)[1] = 96;
+    GAME_VAR(x)[1] = 32;
+    GAME_VAR(y)[1] = 40;
+    GAME_VAR(width)[1] = 128;
+    GAME_VAR(height)[1] = 80;
+    GAME_VAR(texture_x)[2] = 0x140;
+    GAME_VAR(texture_y)[2] = 0;
+    GAME_VAR(texture_u)[2] = 0;
+    GAME_VAR(texture_v)[2] = 0;
+    GAME_VAR(x)[2] = -32;
+    GAME_VAR(y)[2] = 56;
+    GAME_VAR(width)[2] = 64;
+    GAME_VAR(height)[2] = 64;
+    buffer_index = PSYQ(GsGetActiveBuff)();
     width_index = 0;
     do {
-        gMainSelColumnQuad = (POLY_FT4 *)packet_cursor;
+        GAME_GLOBAL(gMainSelColumnQuad) = (POLY_FT4 *)packet_cursor;
         packet_cursor += sizeof(POLY_FT4);
-        ((PrimitiveTag *)gMainSelColumnQuad)->length = 9;
-        gMainSelColumnQuad->code = 0x2c;
-        gMainSelColumnQuad->tpage = GetTPage(1, 0, texture_x[width_index], texture_y[width_index]);
-        gMainSelColumnQuad->clut = GetClut(0x300, 0x1c1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->tpage = PSYQ(GetTPage)(1, 0, GAME_VAR(texture_x)[width_index], GAME_VAR(texture_y)[width_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->clut = PSYQ(GetClut)(0x300, 0x1c1);
         if (active != 0) {
-            gMainSelColumnQuad->r0 = 0x4c;
-            gMainSelColumnQuad->g0 = 0x4c;
-            gMainSelColumnQuad->b0 = 0x4c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->r0 = 0x4c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->g0 = 0x4c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->b0 = 0x4c;
         } else {
-            gMainSelColumnQuad->r0 = 0x32;
-            gMainSelColumnQuad->g0 = 0x32;
-            gMainSelColumnQuad->b0 = 0x32;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->r0 = 0x32;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->g0 = 0x32;
+            GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->b0 = 0x32;
         }
-        gMainSelColumnQuad->u0 = texture_u[width_index];
-        gMainSelColumnQuad->v0 = texture_v[width_index];
-        gMainSelColumnQuad->u1 = texture_u[width_index] + width[width_index];
-        gMainSelColumnQuad->v1 = texture_v[width_index];
-        gMainSelColumnQuad->u2 = texture_u[width_index];
-        gMainSelColumnQuad->v2 = texture_v[width_index] + height[width_index];
-        gMainSelColumnQuad->u3 = texture_u[width_index] + width[width_index];
-        gMainSelColumnQuad->v3 = texture_v[width_index] + height[width_index];
-        polygon = gMainSelColumnQuad;
-        polygon->x0 = x[width_index];
-        polygon->y0 = y[width_index];
-        polygon->x1 = x[width_index] + width[width_index];
-        polygon->y1 = y[width_index];
-        polygon->x2 = x[width_index];
-        polygon->y2 = y[width_index] + height[width_index];
-        polygon->x3 = x[width_index] + width[width_index];
-        polygon->y3 = y[width_index] + height[width_index];
-        ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-        ((PrimitiveTag *)polygon)->address = ordering_table->org[8189].p;
-        ordering_table->org[8189].p = (unsigned int)polygon;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u0 = GAME_VAR(texture_u)[width_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v0 = GAME_VAR(texture_v)[width_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u1 = GAME_VAR(texture_u)[width_index] + GAME_VAR(width)[width_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v1 = GAME_VAR(texture_v)[width_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u2 = GAME_VAR(texture_u)[width_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v2 = GAME_VAR(texture_v)[width_index] + GAME_VAR(height)[width_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u3 = GAME_VAR(texture_u)[width_index] + GAME_VAR(width)[width_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v3 = GAME_VAR(texture_v)[width_index] + GAME_VAR(height)[width_index];
+        polygon = GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad));
+        polygon->x0 = GAME_VAR(x)[width_index];
+        polygon->y0 = GAME_VAR(y)[width_index];
+        polygon->x1 = GAME_VAR(x)[width_index] + GAME_VAR(width)[width_index];
+        polygon->y1 = GAME_VAR(y)[width_index];
+        polygon->x2 = GAME_VAR(x)[width_index];
+        polygon->y2 = GAME_VAR(y)[width_index] + GAME_VAR(height)[width_index];
+        polygon->x3 = GAME_VAR(x)[width_index] + GAME_VAR(width)[width_index];
+        polygon->y3 = GAME_VAR(y)[width_index] + GAME_VAR(height)[width_index];
+        ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+        ((PrimitiveTag *)polygon)->address = GAME_LOAD(ordering_table->org)[8189].p;
+        GAME_LOAD(ordering_table->org)[8189].p = (unsigned int)polygon;
         width_index++;
     } while (width_index < 3);
     return packet_cursor;
@@ -2666,192 +2710,202 @@ PACKET *MainSelDrawLowerPanels(GsOT *ordering_tables, PACKET *packet_cursor, int
 // FUNCTION: MAIN_SEL.BIN:0x8005F350
 PACKET *MainSelDrawLowerLabels(GsOT *ordering_tables, PACKET *packet_cursor, int selection)
 {
+    GAME_FRAME(0x8005F350, 8)
     short texture_x[8];
+    GAME_LOCAL(texture_x, 0)
     short texture_y[8];
+    GAME_LOCAL(texture_y, 1)
     short texture_u[8];
+    GAME_LOCAL(texture_u, 2)
     short texture_v[8];
+    GAME_LOCAL(texture_v, 3)
     short x[8];
+    GAME_LOCAL(x, 4)
     short y[8];
+    GAME_LOCAL(y, 5)
     short clut_x[8];
+    GAME_LOCAL(clut_x, 6)
     short clut_y[8];
+    GAME_LOCAL(clut_y, 7)
     short buffer_index;
     short active = selection;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
 
-    texture_x[0] = 0x140;
-    texture_y[0] = 0;
-    clut_x[0] = 0x310;
-    clut_y[0] = 0x1cf;
-    texture_u[0] = 0;
-    texture_v[0] = 64;
-    x[0] = -140;
-    y[0] = 26;
-    texture_x[1] = 0x140;
-    texture_y[1] = 0;
-    clut_x[1] = 0x320;
-    clut_y[1] = 0x1cf;
-    texture_u[1] = 64;
-    texture_v[1] = 64;
-    x[1] = -137;
-    y[1] = 26;
-    texture_x[2] = 0x140;
-    texture_y[2] = 0;
-    clut_x[2] = 0x330;
-    clut_y[2] = 0x1cf;
-    texture_u[2] = 0;
-    texture_v[2] = 80;
-    x[2] = -139;
-    y[2] = 26;
-    texture_x[3] = 0x140;
-    texture_y[3] = 0;
-    clut_x[3] = 0x340;
-    clut_y[3] = 0x1cf;
-    texture_u[3] = 64;
-    texture_v[3] = 80;
-    x[3] = -140;
-    y[3] = 26;
-    texture_x[4] = 0x140;
-    texture_y[4] = 0;
-    clut_x[4] = 0x350;
-    clut_y[4] = 0x1cf;
-    texture_u[4] = 0;
-    texture_v[4] = 96;
-    x[4] = -138;
-    y[4] = 26;
-    texture_x[5] = 0x140;
-    texture_y[5] = 0;
-    clut_x[5] = 0x360;
-    clut_y[5] = 0x1cf;
-    texture_u[5] = 64;
-    texture_v[5] = 96;
-    x[5] = -139;
-    y[5] = 26;
-    gMainSelLabelFrame++;
-    if (gMainSelLabelFrame > 11) {
-        gMainSelLabelFrame = 0;
+    GAME_VAR(texture_x)[0] = 0x140;
+    GAME_VAR(texture_y)[0] = 0;
+    GAME_VAR(clut_x)[0] = 0x310;
+    GAME_VAR(clut_y)[0] = 0x1cf;
+    GAME_VAR(texture_u)[0] = 0;
+    GAME_VAR(texture_v)[0] = 64;
+    GAME_VAR(x)[0] = -140;
+    GAME_VAR(y)[0] = 26;
+    GAME_VAR(texture_x)[1] = 0x140;
+    GAME_VAR(texture_y)[1] = 0;
+    GAME_VAR(clut_x)[1] = 0x320;
+    GAME_VAR(clut_y)[1] = 0x1cf;
+    GAME_VAR(texture_u)[1] = 64;
+    GAME_VAR(texture_v)[1] = 64;
+    GAME_VAR(x)[1] = -137;
+    GAME_VAR(y)[1] = 26;
+    GAME_VAR(texture_x)[2] = 0x140;
+    GAME_VAR(texture_y)[2] = 0;
+    GAME_VAR(clut_x)[2] = 0x330;
+    GAME_VAR(clut_y)[2] = 0x1cf;
+    GAME_VAR(texture_u)[2] = 0;
+    GAME_VAR(texture_v)[2] = 80;
+    GAME_VAR(x)[2] = -139;
+    GAME_VAR(y)[2] = 26;
+    GAME_VAR(texture_x)[3] = 0x140;
+    GAME_VAR(texture_y)[3] = 0;
+    GAME_VAR(clut_x)[3] = 0x340;
+    GAME_VAR(clut_y)[3] = 0x1cf;
+    GAME_VAR(texture_u)[3] = 64;
+    GAME_VAR(texture_v)[3] = 80;
+    GAME_VAR(x)[3] = -140;
+    GAME_VAR(y)[3] = 26;
+    GAME_VAR(texture_x)[4] = 0x140;
+    GAME_VAR(texture_y)[4] = 0;
+    GAME_VAR(clut_x)[4] = 0x350;
+    GAME_VAR(clut_y)[4] = 0x1cf;
+    GAME_VAR(texture_u)[4] = 0;
+    GAME_VAR(texture_v)[4] = 96;
+    GAME_VAR(x)[4] = -138;
+    GAME_VAR(y)[4] = 26;
+    GAME_VAR(texture_x)[5] = 0x140;
+    GAME_VAR(texture_y)[5] = 0;
+    GAME_VAR(clut_x)[5] = 0x360;
+    GAME_VAR(clut_y)[5] = 0x1cf;
+    GAME_VAR(texture_u)[5] = 64;
+    GAME_VAR(texture_v)[5] = 96;
+    GAME_VAR(x)[5] = -139;
+    GAME_VAR(y)[5] = 26;
+    GAME_GLOBAL(gMainSelLabelFrame)++;
+    if (GAME_GLOBAL(gMainSelLabelFrame) > 11) {
+        GAME_GLOBAL(gMainSelLabelFrame) = 0;
     }
-    buffer_index = GsGetActiveBuff();
-    gMainSelColumnQuad = (POLY_FT4 *)packet_cursor;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    GAME_GLOBAL(gMainSelColumnQuad) = (POLY_FT4 *)packet_cursor;
     packet_cursor += sizeof(POLY_FT4);
-    ((PrimitiveTag *)gMainSelColumnQuad)->length = 9;
-    gMainSelColumnQuad->code = 0x2c;
-    gMainSelColumnQuad->tpage = GetTPage(0, 0, texture_x[gMainSelLabelFrame / 2], texture_y[gMainSelLabelFrame / 2]);
-    gMainSelColumnQuad->clut = GetClut(clut_x[gMainSelLabelFrame / 2], clut_y[gMainSelLabelFrame / 2]);
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->tpage = PSYQ(GetTPage)(0, 0, GAME_VAR(texture_x)[GAME_GLOBAL(gMainSelLabelFrame) / 2], GAME_VAR(texture_y)[GAME_GLOBAL(gMainSelLabelFrame) / 2]);
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[GAME_GLOBAL(gMainSelLabelFrame) / 2], GAME_VAR(clut_y)[GAME_GLOBAL(gMainSelLabelFrame) / 2]);
     if (active != 0) {
-        gMainSelColumnQuad->r0 = 0x4c;
-        gMainSelColumnQuad->g0 = 0x4c;
-        gMainSelColumnQuad->b0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->r0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->g0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->b0 = 0x4c;
     } else {
-        gMainSelColumnQuad->r0 = 0x32;
-        gMainSelColumnQuad->g0 = 0x32;
-        gMainSelColumnQuad->b0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->r0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->g0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->b0 = 0x32;
     }
-    gMainSelColumnQuad->u0 = texture_u[gMainSelLabelFrame / 2];
-    gMainSelColumnQuad->v0 = texture_v[gMainSelLabelFrame / 2];
-    gMainSelColumnQuad->u1 = texture_u[gMainSelLabelFrame / 2] + 64;
-    gMainSelColumnQuad->v1 = texture_v[gMainSelLabelFrame / 2];
-    gMainSelColumnQuad->u2 = texture_u[gMainSelLabelFrame / 2];
-    gMainSelColumnQuad->v2 = texture_v[gMainSelLabelFrame / 2] + 16;
-    gMainSelColumnQuad->u3 = texture_u[gMainSelLabelFrame / 2] + 64;
-    gMainSelColumnQuad->v3 = texture_v[gMainSelLabelFrame / 2] + 16;
-    polygon = gMainSelColumnQuad;
-    polygon->x0 = x[gMainSelLabelFrame / 2];
-    polygon->y0 = y[gMainSelLabelFrame / 2];
-    polygon->x1 = x[gMainSelLabelFrame / 2] + 64;
-    polygon->y1 = y[gMainSelLabelFrame / 2];
-    polygon->x2 = x[gMainSelLabelFrame / 2];
-    polygon->y2 = y[gMainSelLabelFrame / 2] + 16;
-    polygon->x3 = x[gMainSelLabelFrame / 2] + 64;
-    polygon->y3 = y[gMainSelLabelFrame / 2] + 16;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    ((PrimitiveTag *)polygon)->address = ordering_table->org[8186].p;
-    ordering_table->org[8186].p = (unsigned int)polygon;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u0 = GAME_VAR(texture_u)[GAME_GLOBAL(gMainSelLabelFrame) / 2];
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v0 = GAME_VAR(texture_v)[GAME_GLOBAL(gMainSelLabelFrame) / 2];
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u1 = GAME_VAR(texture_u)[GAME_GLOBAL(gMainSelLabelFrame) / 2] + 64;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v1 = GAME_VAR(texture_v)[GAME_GLOBAL(gMainSelLabelFrame) / 2];
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u2 = GAME_VAR(texture_u)[GAME_GLOBAL(gMainSelLabelFrame) / 2];
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v2 = GAME_VAR(texture_v)[GAME_GLOBAL(gMainSelLabelFrame) / 2] + 16;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->u3 = GAME_VAR(texture_u)[GAME_GLOBAL(gMainSelLabelFrame) / 2] + 64;
+    GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad))->v3 = GAME_VAR(texture_v)[GAME_GLOBAL(gMainSelLabelFrame) / 2] + 16;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelColumnQuad));
+    polygon->x0 = GAME_VAR(x)[GAME_GLOBAL(gMainSelLabelFrame) / 2];
+    polygon->y0 = GAME_VAR(y)[GAME_GLOBAL(gMainSelLabelFrame) / 2];
+    polygon->x1 = GAME_VAR(x)[GAME_GLOBAL(gMainSelLabelFrame) / 2] + 64;
+    polygon->y1 = GAME_VAR(y)[GAME_GLOBAL(gMainSelLabelFrame) / 2];
+    polygon->x2 = GAME_VAR(x)[GAME_GLOBAL(gMainSelLabelFrame) / 2];
+    polygon->y2 = GAME_VAR(y)[GAME_GLOBAL(gMainSelLabelFrame) / 2] + 16;
+    polygon->x3 = GAME_VAR(x)[GAME_GLOBAL(gMainSelLabelFrame) / 2] + 64;
+    polygon->y3 = GAME_VAR(y)[GAME_GLOBAL(gMainSelLabelFrame) / 2] + 16;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    ((PrimitiveTag *)polygon)->address = GAME_LOAD(ordering_table->org)[8186].p;
+    GAME_LOAD(ordering_table->org)[8186].p = (unsigned int)polygon;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005F890
 PACKET *MainSelUpdateRiderSelection(GsOT *ordering_tables, PACKET *packet_cursor, int selection)
 {
+    GAME_FRAME(0x8005F890, 0)
     short active = selection;
 
-    if (gGameState.mode == 3) {
-        if (((gMainSelFirstButtons & 8) || (gMainSelSecondButtons & 8)) && (active & 0xf) == 0) {
-            if (gMainSelFirstPressedButtons & 0x2000) {
+    if (GAME_GLOBAL(gGameState).mode == 3) {
+        if (((GAME_GLOBAL(gMainSelFirstButtons) & 8) || (GAME_GLOBAL(gMainSelSecondButtons) & 8)) && (active & 0xf) == 0) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) {
                 PlaySample(3, 127);
-                (*(short *)&gGameState) = MainSelCycleAvailableRiders((*(short *)&gGameState), -1);
-            } else if (gMainSelFirstPressedButtons & 0x8000) {
+                (*(short *)&GAME_GLOBAL(gGameState)) = MainSelCycleAvailableRiders((*(short *)&GAME_GLOBAL(gGameState)), -1);
+            } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) {
                 PlaySample(3, 127);
-                (*(short *)&gGameState) = MainSelCycleAvailableRiders((*(short *)&gGameState), 1);
+                (*(short *)&GAME_GLOBAL(gGameState)) = MainSelCycleAvailableRiders((*(short *)&GAME_GLOBAL(gGameState)), 1);
             }
-            if (gMainSelSecondPressedButtons & 0x2000) {
+            if (GAME_GLOBAL(gMainSelSecondPressedButtons) & 0x2000) {
                 PlaySample(3, 127);
-                (&gGameState.players[1].rider)[0] = MainSelCycleAvailableRiders((&gGameState.players[1].rider)[0], -1);
-            } else if (gMainSelSecondPressedButtons & 0x8000) {
+                (&GAME_GLOBAL(gGameState).players[1].rider)[0] = MainSelCycleAvailableRiders((&GAME_GLOBAL(gGameState).players[1].rider)[0], -1);
+            } else if (GAME_GLOBAL(gMainSelSecondPressedButtons) & 0x8000) {
                 PlaySample(3, 127);
-                (&gGameState.players[1].rider)[0] = MainSelCycleAvailableRiders((&gGameState.players[1].rider)[0], 1);
+                (&GAME_GLOBAL(gGameState).players[1].rider)[0] = MainSelCycleAvailableRiders((&GAME_GLOBAL(gGameState).players[1].rider)[0], 1);
             }
-            if ((*(short *)&gGameState) == (&gGameState.players[1].rider)[0] &&
-                (*(short *)((unsigned char *)&gGameState + 4)) == gGameState.players[1].variant &&
-                (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board_option)) == (*(short *)((unsigned char *)&gGameState + 4))) {
-                gGameState.players[1].variant++;
-                if (gGameState.players[1].variant > 2) {
-                    gGameState.players[1].variant = 0;
+            if ((*(short *)&GAME_GLOBAL(gGameState)) == (&GAME_GLOBAL(gGameState).players[1].rider)[0] &&
+                (*(short *)((unsigned char *)&GAME_GLOBAL(gGameState) + 4)) == GAME_GLOBAL(gGameState).players[1].variant &&
+                (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board_option)) == (*(short *)((unsigned char *)&GAME_GLOBAL(gGameState) + 4))) {
+                GAME_GLOBAL(gGameState).players[1].variant++;
+                if (GAME_GLOBAL(gGameState).players[1].variant > 2) {
+                    GAME_GLOBAL(gGameState).players[1].variant = 0;
                 }
             }
         }
-    } else if ((gGameState.mode != 0 || gGameState.selection == 0) && (gMainSelFirstButtons & 8) && active == 0) {
-        if (gMainSelFirstPressedButtons & 0x2000) {
+    } else if ((GAME_GLOBAL(gGameState).mode != 0 || GAME_GLOBAL(gGameState).selection == 0) && (GAME_GLOBAL(gMainSelFirstButtons) & 8) && active == 0) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) {
             PlaySample(3, 127);
-            (*(short *)&gGameState) = MainSelCycleAvailableRiders((*(short *)&gGameState), -1);
-        } else if (gMainSelFirstPressedButtons & 0x8000) {
+            (*(short *)&GAME_GLOBAL(gGameState)) = MainSelCycleAvailableRiders((*(short *)&GAME_GLOBAL(gGameState)), -1);
+        } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) {
             PlaySample(3, 127);
-            (*(short *)&gGameState) = MainSelCycleAvailableRiders((*(short *)&gGameState), 1);
+            (*(short *)&GAME_GLOBAL(gGameState)) = MainSelCycleAvailableRiders((*(short *)&GAME_GLOBAL(gGameState)), 1);
         }
     }
-    if (gGameState.options[3] != 0) {
-        if (gGameState.mode != 0 && (unsigned int)((unsigned short)(*(short *)&gGameState) - 2) < 2) {
-            (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board_option)) = (*(short *)((unsigned char *)&gGameState + 4));
+    if (GAME_GLOBAL(gGameState).options[3] != 0) {
+        if (GAME_GLOBAL(gGameState).mode != 0 && (unsigned int)((unsigned short)(*(short *)&GAME_GLOBAL(gGameState)) - 2) < 2) {
+            (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board_option)) = (*(short *)((unsigned char *)&GAME_GLOBAL(gGameState) + 4));
         }
-        if (gGameState.options[3] != 0 && gGameState.mode != 0 && (unsigned int)((unsigned short)(&gGameState.players[1].rider)[0] - 2) < 2) {
-            (*(struct SelectionHalfwords *)&gGameState.players[1].board_option).low = gGameState.players[1].variant;
+        if (GAME_GLOBAL(gGameState).options[3] != 0 && GAME_GLOBAL(gGameState).mode != 0 && (unsigned int)((unsigned short)(&GAME_GLOBAL(gGameState).players[1].rider)[0] - 2) < 2) {
+            (*(struct SelectionHalfwords *)&GAME_GLOBAL(gGameState).players[1].board_option).low = GAME_GLOBAL(gGameState).players[1].variant;
         }
     }
     if (active & 0x3000) {
         if ((active & 0xf) == 0) {
-            packet_cursor = func_8006299C(ordering_tables, packet_cursor, 4, 16, 10);
+            packet_cursor = MainSelAppendRiderSelectionHeader(ordering_tables, packet_cursor, 4, 16, 10);
         } else {
-            packet_cursor = func_8006299C(ordering_tables, packet_cursor, 4, 16, (short)active);
+            packet_cursor = MainSelAppendRiderSelectionHeader(ordering_tables, packet_cursor, 4, 16, (short)active);
         }
     } else if ((short)active == 6) {
-        packet_cursor = func_8006299C(ordering_tables, packet_cursor, 4, 16, 10);
+        packet_cursor = MainSelAppendRiderSelectionHeader(ordering_tables, packet_cursor, 4, 16, 10);
         active = 11;
     } else {
-        packet_cursor = func_8006299C(ordering_tables, packet_cursor, 4, 16, (short)active);
+        packet_cursor = MainSelAppendRiderSelectionHeader(ordering_tables, packet_cursor, 4, 16, (short)active);
     }
-    if (gGameState.mode == 3) {
+    if (GAME_GLOBAL(gGameState).mode == 3) {
         if ((active & 0xf) == 0) {
-            packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 152, 16, 10, (*(short *)&gGameState));
-            packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 152, 51, 10, (&gGameState.players[1].rider)[0]);
+            packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 152, 16, 10, (*(short *)&GAME_GLOBAL(gGameState)));
+            packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 152, 51, 10, (&GAME_GLOBAL(gGameState).players[1].rider)[0]);
             packet_cursor = MainSelDrawExpandingSelection(ordering_tables, packet_cursor, 119, 7, 10, 0, 1);
             packet_cursor = MainSelDrawExpandingSelection(ordering_tables, packet_cursor, 119, 42, 10, 1, 1);
         } else {
-            packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 152, 16, 11, (*(short *)&gGameState));
-            packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 152, 51, 11, (&gGameState.players[1].rider)[0]);
+            packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 152, 16, 11, (*(short *)&GAME_GLOBAL(gGameState)));
+            packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 152, 51, 11, (&GAME_GLOBAL(gGameState).players[1].rider)[0]);
             packet_cursor = MainSelDrawExpandingSelection(ordering_tables, packet_cursor, 119, 7, 11, 0, 0);
             packet_cursor = MainSelDrawExpandingSelection(ordering_tables, packet_cursor, 119, 42, 11, 1, 0);
         }
     } else {
-        packet_cursor = MainSelDrawRiderItem(ordering_tables, packet_cursor, 122, 12, (short)active, (*(short *)&gGameState));
-        packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 64, 54, (short)active, (*(short *)&gGameState));
+        packet_cursor = MainSelDrawRiderItem(ordering_tables, packet_cursor, 122, 12, (short)active, (*(short *)&GAME_GLOBAL(gGameState)));
+        packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 64, 54, (short)active, (*(short *)&GAME_GLOBAL(gGameState)));
     }
     packet_cursor = MainSelDrawRiderLabel(ordering_tables, packet_cursor, active & 0xf);
-    if (gGameState.mode == 4 && (*(short *)&gGameState) == (&gGameState.players[1].rider)[0] &&
-        (*(short *)((unsigned char *)&gGameState + 4)) == gGameState.players[1].variant &&
-        (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board_option)) == (*(struct SelectionHalfwords *)&gGameState.players[1].board_option).low && gSerialLinkState == 2) {
-        (*(short *)((unsigned char *)&gGameState + 4))++;
-        if ((*(short *)((unsigned char *)&gGameState + 4)) > 2) {
-            (*(short *)((unsigned char *)&gGameState + 4)) = 0;
+    if (GAME_GLOBAL(gGameState).mode == 4 && (*(short *)&GAME_GLOBAL(gGameState)) == (&GAME_GLOBAL(gGameState).players[1].rider)[0] &&
+        (*(short *)((unsigned char *)&GAME_GLOBAL(gGameState) + 4)) == GAME_GLOBAL(gGameState).players[1].variant &&
+        (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board_option)) == (*(struct SelectionHalfwords *)&GAME_GLOBAL(gGameState).players[1].board_option).low && GAME_GLOBAL(gSerialLinkState) == 2) {
+        (*(short *)((unsigned char *)&GAME_GLOBAL(gGameState) + 4))++;
+        if ((*(short *)((unsigned char *)&GAME_GLOBAL(gGameState) + 4)) > 2) {
+            (*(short *)((unsigned char *)&GAME_GLOBAL(gGameState) + 4)) = 0;
         }
     }
     return packet_cursor;
@@ -2860,114 +2914,116 @@ PACKET *MainSelUpdateRiderSelection(GsOT *ordering_tables, PACKET *packet_cursor
 // FUNCTION: MAIN_SEL.BIN:0x8005FE6C
 void MainSelRunRiderSelection(GsOT *ordering_tables, short player_index)
 {
+    GAME_FRAME(0x8005FE6C, 1)
     short settings[2];
+    GAME_LOCAL(settings, 0)
     short result;
     short saved_player;
     int *mode;
     unsigned short selection;
 
-    gMainSelRiderCameraPosition.y = -0x400;
-    gMainSelRiderCameraPosition.z = 0x2400;
-    gMainSelRiderCameraPosition.x = 0;
-    gMainSelRiderRotation[0] = 0;
-    gMainSelRiderRotation[1] = 0;
-    gMainSelRiderRotation[2] = 0;
-    gMainSelRiderSelections[0] = gGameState.players[0].rider;
-    gMainSelRiderSettings[0].variant = *(volatile unsigned short *)&gGameState.players[0].variant;
-    gMainSelRiderSettings[0].board_option = *(volatile unsigned short *)&gGameState.players[0].board_option;
-    gMainSelRiderSelections[1] = *(volatile unsigned short *)&gGameState.players[1].rider;
-    gMainSelRiderSettings[1].variant = *(volatile unsigned short *)&gGameState.players[1].variant;
-    gMainSelRiderSettings[1].board_option = *(volatile unsigned short *)&gGameState.players[1].board_option;
+    GAME_GLOBAL(gMainSelRiderCameraPosition).y = -0x400;
+    GAME_GLOBAL(gMainSelRiderCameraPosition).z = 0x2400;
+    GAME_GLOBAL(gMainSelRiderCameraPosition).x = 0;
+    GAME_GLOBAL(gMainSelRiderRotation)[0] = 0;
+    GAME_GLOBAL(gMainSelRiderRotation)[1] = 0;
+    GAME_GLOBAL(gMainSelRiderRotation)[2] = 0;
+    GAME_GLOBAL(gMainSelRiderSelections)[0] = GAME_GLOBAL(gGameState).players[0].rider;
+    GAME_GLOBAL(gMainSelRiderSettings)[0].variant = *(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].variant;
+    GAME_GLOBAL(gMainSelRiderSettings)[0].board_option = *(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board_option;
+    GAME_GLOBAL(gMainSelRiderSelections)[1] = *(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[1].rider;
+    GAME_GLOBAL(gMainSelRiderSettings)[1].variant = *(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[1].variant;
+    GAME_GLOBAL(gMainSelRiderSettings)[1].board_option = *(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[1].board_option;
     saved_player = player_index;
     MainSelSetRiderLights();
-    MainSelInitializeRiderPreview(gMainSelRiderSelections[player_index]);
-    settings[0] = 0;
-    settings[1] = 0;
-    func_80063D18(settings, 0);
-    func_80063D18(settings, 1);
-    func_80063D18(settings, 2);
-    func_80063D18(settings, 3);
-    if (gMainSelRiderSelections[player_index] < 4) {
-        func_80063D18((short *)&gMainSelRiderSettings[player_index], gMainSelRiderSelections[player_index]);
+    MainSelInitializeRiderPreview(GAME_GLOBAL(gMainSelRiderSelections)[player_index]);
+    GAME_VAR(settings)[0] = 0;
+    GAME_VAR(settings)[1] = 0;
+    MainSelUploadRiderVariantTextures(GAME_VAR(settings), 0);
+    MainSelUploadRiderVariantTextures(GAME_VAR(settings), 1);
+    MainSelUploadRiderVariantTextures(GAME_VAR(settings), 2);
+    MainSelUploadRiderVariantTextures(GAME_VAR(settings), 3);
+    if (GAME_GLOBAL(gMainSelRiderSelections)[player_index] < 4) {
+        MainSelUploadRiderVariantTextures((short *)&GAME_GLOBAL(gMainSelRiderSettings)[player_index], GAME_GLOBAL(gMainSelRiderSelections)[player_index]);
     }
-    gMainSelRiderPanelRect.x = -156;
-    gMainSelRiderPanelRect.y = -104;
-    gMainSelRiderPanelRect.w = 120;
-    gMainSelRiderPanelRect.h = 32;
+    GAME_GLOBAL(gMainSelRiderPanelRect).x = -156;
+    GAME_GLOBAL(gMainSelRiderPanelRect).y = -104;
+    GAME_GLOBAL(gMainSelRiderPanelRect).w = 120;
+    GAME_GLOBAL(gMainSelRiderPanelRect).h = 32;
     for (;;) {
-        gMainSelRiderQuad = (POLY_FT4 *)MainSelDrawSelectionScreen(ordering_tables, gPacketCursor, 11);
-        gPacketCursor = (PACKET *)(gMainSelRiderQuad + 1);
-        ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-        gMainSelRiderQuad->code = 0x2c;
-        gMainSelRiderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelRiderQuad->clut = GetClut(0x300, 0x1c2);
-        gMainSelRiderQuad->u0 = 0;
-        gMainSelRiderQuad->v0 = 0;
-        gMainSelRiderQuad->u1 = 119;
-        gMainSelRiderQuad->v1 = 0;
-        gMainSelRiderQuad->u2 = 0;
-        gMainSelRiderQuad->v2 = 31;
-        gMainSelRiderQuad->u3 = 119;
-        gMainSelRiderQuad->v3 = 31;
-        if ((short)MainSelAnimateSelectionQuad(ordering_tables, &gMainSelRiderPanelRect, 0, 0, gMainSelRiderQuad) != 0) {
+        GAME_GLOBAL(gMainSelRiderQuad) = (POLY_FT4 *)MainSelDrawSelectionScreen(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 11);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c2);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 31;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 31;
+        if ((short)MainSelAnimateSelectionQuad(ordering_tables, &GAME_GLOBAL(gMainSelRiderPanelRect), 0, 0, GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))) != 0) {
             break;
         }
         MainSelPresentSelectionFrame(ordering_tables);
     }
     MainSelPresentSelectionFrame(ordering_tables);
-    mode = &gGameState.mode;
+    mode = &GAME_GLOBAL(gGameState).mode;
     for (;;) {
         if (*mode != 0 || *(short *)((char *)mode - 4) == 0) {
-            result = func_80060C8C(ordering_tables, saved_player);
+            result = MainSelRunRiderSelectionTransition(ordering_tables, saved_player);
             if (result == 0) {
                 break;
             }
-            if (gMainSelRiderSelections[saved_player] > 3) {
+            if (GAME_GLOBAL(gMainSelRiderSelections)[saved_player] > 3) {
                 break;
             }
         }
-        result = func_800615F8(ordering_tables, saved_player);
+        result = MainSelRunRiderVariantTransition(ordering_tables, saved_player);
         if ((*mode == 0 && *(short *)((char *)mode - 4) != 0) || result == 1) {
             break;
         }
-        func_80063D18((short *)&gMainSelRiderSettings[saved_player], gMainSelRiderSelections[saved_player]);
+        MainSelUploadRiderVariantTextures((short *)&GAME_GLOBAL(gMainSelRiderSettings)[saved_player], GAME_GLOBAL(gMainSelRiderSelections)[saved_player]);
     }
     if (result != 0) {
-        (*(short *)&gGameState) = gMainSelRiderSelections[0];
-        (*(short *)((unsigned char *)&gGameState + 4)) = gMainSelRiderSettings[0].variant;
-        (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board_option)) = gMainSelRiderSettings[0].board_option;
-        gGameState.players[1].rider = gMainSelRiderSelections[1];
-        gGameState.players[1].variant = gMainSelRiderSettings[1].variant;
-        (*(struct SelectionHalfwords *)&gGameState.players[1].board_option).low = gMainSelRiderSettings[1].board_option;
+        (*(short *)&GAME_GLOBAL(gGameState)) = GAME_GLOBAL(gMainSelRiderSelections)[0];
+        (*(short *)((unsigned char *)&GAME_GLOBAL(gGameState) + 4)) = GAME_GLOBAL(gMainSelRiderSettings)[0].variant;
+        (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board_option)) = GAME_GLOBAL(gMainSelRiderSettings)[0].board_option;
+        GAME_GLOBAL(gGameState).players[1].rider = GAME_GLOBAL(gMainSelRiderSelections)[1];
+        GAME_GLOBAL(gGameState).players[1].variant = GAME_GLOBAL(gMainSelRiderSettings)[1].variant;
+        (*(struct SelectionHalfwords *)&GAME_GLOBAL(gGameState).players[1].board_option).low = GAME_GLOBAL(gMainSelRiderSettings)[1].board_option;
     }
     result = 0;
     selection = 11;
-    gMainSelRiderPanelRect.x = -156;
-    gMainSelRiderPanelRect.y = -104;
-    gMainSelRiderPanelRect.w = 120;
-    gMainSelRiderPanelRect.h = 32;
+    GAME_GLOBAL(gMainSelRiderPanelRect).x = -156;
+    GAME_GLOBAL(gMainSelRiderPanelRect).y = -104;
+    GAME_GLOBAL(gMainSelRiderPanelRect).w = 120;
+    GAME_GLOBAL(gMainSelRiderPanelRect).h = 32;
     for (;;) {
-        gMainSelRiderQuad = (POLY_FT4 *)MainSelDrawSelectionScreen(ordering_tables, gPacketCursor, selection);
-        gPacketCursor = (PACKET *)(gMainSelRiderQuad + 1);
-        ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-        gMainSelRiderQuad->code = 0x2c;
-        gMainSelRiderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelRiderQuad->clut = GetClut(0x300, 0x1c2);
-        gMainSelRiderQuad->u0 = 0;
-        gMainSelRiderQuad->v0 = 0;
-        gMainSelRiderQuad->u1 = 119;
-        gMainSelRiderQuad->v1 = 0;
-        gMainSelRiderQuad->u2 = 0;
-        gMainSelRiderQuad->v2 = 31;
-        gMainSelRiderQuad->u3 = 119;
-        gMainSelRiderQuad->v3 = 31;
+        GAME_GLOBAL(gMainSelRiderQuad) = (POLY_FT4 *)MainSelDrawSelectionScreen(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), selection);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c2);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 31;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 31;
         if (result != 0) {
             if ((short)MainSelUpdateSelectionOffset() != 0) {
                 MainSelPresentSelectionFrame(ordering_tables);
                 return;
             }
         } else {
-            result = MainSelAnimateSelectionQuad(ordering_tables, &gMainSelRiderPanelRect, 1, 0, gMainSelRiderQuad);
+            result = MainSelAnimateSelectionQuad(ordering_tables, &GAME_GLOBAL(gMainSelRiderPanelRect), 1, 0, GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)));
         }
         MainSelPresentSelectionFrame(ordering_tables);
         if (result != 0) {
@@ -2977,113 +3033,116 @@ void MainSelRunRiderSelection(GsOT *ordering_tables, short player_index)
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006040C
-void MainSelInitializeRiderModels(unsigned long *assets)
+void MainSelInitializeRiderModels(GameULong *assets)
 {
+    GAME_FRAME(0x8006040C, 2)
     SelectionSetupTable selection_setup_table;
+    GAME_LOCAL(selection_setup_table, 0)
     SelectionSetupPairs pairs;
+    GAME_LOCAL(pairs, 1)
     short rider_variant_index;
     short inner_index;
     int color64;
     int color127;
     int code;
 
-    selection_setup_table = gMainSelRiderSetupTable;
-    pairs = gMainSelRiderSetupPairs;
+    GAME_VAR(selection_setup_table) = GAME_GLOBAL(gMainSelRiderSetupTable);
+    GAME_VAR(pairs) = GAME_GLOBAL(gMainSelRiderSetupPairs);
     color64 = 64;
     color127 = 127;
     code = 96;
-    gMainSelRiderTint1Red = color64;
-    gMainSelRiderTint2Red = 0;
-    gMainSelRiderTint1Green = color127;
-    gMainSelRiderTint2Green = 0;
-    gMainSelRiderTint1Blue = color127;
-    gMainSelRiderTint2Blue = color127;
-    gMainSelRiderTint3Red = code;
-    gMainSelRiderTint3Blue = code;
-    gMainSelRiderTint4Red = 0;
-    gMainSelRiderTint3Green = color127;
-    gMainSelRiderTint4Green = color127;
-    gMainSelRiderTint4Blue = 0;
-    gMainSelRiderTint5Red = 192;
-    gMainSelRiderTint6Red = color127;
-    gMainSelRiderTint5Green = color64;
-    gMainSelRiderTint6Green = 0;
-    gMainSelRiderTint5Blue = color64;
-    gMainSelRiderTint6Blue = 0;
+    GAME_GLOBAL(gMainSelRiderTint1Red) = color64;
+    GAME_GLOBAL(gMainSelRiderTint2Red) = 0;
+    GAME_GLOBAL(gMainSelRiderTint1Green) = color127;
+    GAME_GLOBAL(gMainSelRiderTint2Green) = 0;
+    GAME_GLOBAL(gMainSelRiderTint1Blue) = color127;
+    GAME_GLOBAL(gMainSelRiderTint2Blue) = color127;
+    GAME_GLOBAL(gMainSelRiderTint3Red) = code;
+    GAME_GLOBAL(gMainSelRiderTint3Blue) = code;
+    GAME_GLOBAL(gMainSelRiderTint4Red) = 0;
+    GAME_GLOBAL(gMainSelRiderTint3Green) = color127;
+    GAME_GLOBAL(gMainSelRiderTint4Green) = color127;
+    GAME_GLOBAL(gMainSelRiderTint4Blue) = 0;
+    GAME_GLOBAL(gMainSelRiderTint5Red) = 192;
+    GAME_GLOBAL(gMainSelRiderTint6Red) = color127;
+    GAME_GLOBAL(gMainSelRiderTint5Green) = color64;
+    GAME_GLOBAL(gMainSelRiderTint6Green) = 0;
+    GAME_GLOBAL(gMainSelRiderTint5Blue) = color64;
+    GAME_GLOBAL(gMainSelRiderTint6Blue) = 0;
     for (rider_variant_index = 0; rider_variant_index < 6; rider_variant_index++) {
-        gMainSelRiderModelTable[0][rider_variant_index] = selection_setup_table.values[0][rider_variant_index];
-        gMainSelRiderModelTable[1][rider_variant_index] = selection_setup_table.values[1][rider_variant_index];
-        gMainSelRiderModelTable[2][rider_variant_index] = selection_setup_table.values[2][rider_variant_index];
-        gMainSelRiderModelTable[3][rider_variant_index] = selection_setup_table.values[3][rider_variant_index];
-        gMainSelRiderModelTable[4][rider_variant_index] = selection_setup_table.values[4][rider_variant_index];
-        gMainSelRiderModelTable[5][rider_variant_index] = selection_setup_table.values[5][rider_variant_index];
-        gMainSelRiderModelTable[6][rider_variant_index] = selection_setup_table.values[6][rider_variant_index];
-        gMainSelRiderModelPairs[rider_variant_index][0] = pairs.values[rider_variant_index][0];
-        gMainSelRiderModelPairs[rider_variant_index][1] = pairs.values[rider_variant_index][1];
+        GAME_GLOBAL(gMainSelRiderModelTable)[0][rider_variant_index] = GAME_VAR(selection_setup_table).values[0][rider_variant_index];
+        GAME_GLOBAL(gMainSelRiderModelTable)[1][rider_variant_index] = GAME_VAR(selection_setup_table).values[1][rider_variant_index];
+        GAME_GLOBAL(gMainSelRiderModelTable)[2][rider_variant_index] = GAME_VAR(selection_setup_table).values[2][rider_variant_index];
+        GAME_GLOBAL(gMainSelRiderModelTable)[3][rider_variant_index] = GAME_VAR(selection_setup_table).values[3][rider_variant_index];
+        GAME_GLOBAL(gMainSelRiderModelTable)[4][rider_variant_index] = GAME_VAR(selection_setup_table).values[4][rider_variant_index];
+        GAME_GLOBAL(gMainSelRiderModelTable)[5][rider_variant_index] = GAME_VAR(selection_setup_table).values[5][rider_variant_index];
+        GAME_GLOBAL(gMainSelRiderModelTable)[6][rider_variant_index] = GAME_VAR(selection_setup_table).values[6][rider_variant_index];
+        GAME_GLOBAL(gMainSelRiderModelPairs)[rider_variant_index][0] = GAME_VAR(pairs).values[rider_variant_index][0];
+        GAME_GLOBAL(gMainSelRiderModelPairs)[rider_variant_index][1] = GAME_VAR(pairs).values[rider_variant_index][1];
     }
-    gMainSelRiderModelCounts[0] = 3;
-    gMainSelRiderModelCounts[1] = 4;
-    gMainSelRiderModelCounts[2] = 5;
-    gMainSelRiderModelCounts[3] = 6;
-    gMainSelRiderModelCounts[4] = 7;
-    gMainSelRiderModelCounts[5] = 0;
-    gMainSelRiderModels[0] = assets + assets[1];
-    gMainSelRiderAnimations[0] = assets + assets[2];
-    gMainSelRiderModels[1] = assets + assets[3];
-    gMainSelRiderAnimations[1] = assets + assets[4];
-    gMainSelRiderModels[2] = assets + assets[5];
-    gMainSelRiderAnimations[2] = assets + assets[6];
-    gMainSelRiderModels[3] = assets + assets[10];
-    gMainSelRiderAnimations[3] = assets + assets[11];
-    gMainSelRiderModels[4] = assets + assets[12];
-    gMainSelRiderAnimations[4] = assets + assets[13];
-    gMainSelRiderModels[5] = assets + assets[14];
-    gMainSelRiderAnimations[5] = assets + assets[15];
-    gMainSelRiderModels[6] = assets + assets[19];
-    gMainSelRiderAnimations[6] = assets + assets[20];
-    gMainSelRiderModels[7] = assets + assets[21];
-    gMainSelRiderAnimations[7] = assets + assets[22];
-    gMainSelRiderModels[8] = assets + assets[23];
-    gMainSelRiderAnimations[8] = assets + assets[24];
-    gMainSelRiderModels[9] = assets + assets[28];
-    gMainSelRiderAnimations[9] = assets + assets[29];
-    gMainSelRiderModels[10] = assets + assets[30];
-    gMainSelRiderAnimations[10] = assets + assets[31];
-    gMainSelRiderModels[11] = assets + assets[32];
-    gMainSelRiderAnimations[11] = assets + assets[33];
-    gMainSelRiderAccessoryModels[0] = assets + assets[9];
-    gMainSelRiderAccessoryModels[1] = assets + assets[18];
-    gMainSelRiderAccessoryModels[2] = assets + assets[27];
-    gMainSelRiderAccessoryModels[3] = assets + assets[36];
-    gMainSelRiderAccessoryModels[4] = assets + assets[39];
-    gMainSelRiderAccessoryModels[5] = assets + assets[42];
-    gMainSelRiderAccessoryModels[6] = assets + assets[45];
+    GAME_GLOBAL(gMainSelRiderModelCounts)[0] = 3;
+    GAME_GLOBAL(gMainSelRiderModelCounts)[1] = 4;
+    GAME_GLOBAL(gMainSelRiderModelCounts)[2] = 5;
+    GAME_GLOBAL(gMainSelRiderModelCounts)[3] = 6;
+    GAME_GLOBAL(gMainSelRiderModelCounts)[4] = 7;
+    GAME_GLOBAL(gMainSelRiderModelCounts)[5] = 0;
+    GAME_GLOBAL(gMainSelRiderModels)[0] = assets + assets[1];
+    GAME_GLOBAL(gMainSelRiderAnimations)[0] = assets + assets[2];
+    GAME_GLOBAL(gMainSelRiderModels)[1] = assets + assets[3];
+    GAME_GLOBAL(gMainSelRiderAnimations)[1] = assets + assets[4];
+    GAME_GLOBAL(gMainSelRiderModels)[2] = assets + assets[5];
+    GAME_GLOBAL(gMainSelRiderAnimations)[2] = assets + assets[6];
+    GAME_GLOBAL(gMainSelRiderModels)[3] = assets + assets[10];
+    GAME_GLOBAL(gMainSelRiderAnimations)[3] = assets + assets[11];
+    GAME_GLOBAL(gMainSelRiderModels)[4] = assets + assets[12];
+    GAME_GLOBAL(gMainSelRiderAnimations)[4] = assets + assets[13];
+    GAME_GLOBAL(gMainSelRiderModels)[5] = assets + assets[14];
+    GAME_GLOBAL(gMainSelRiderAnimations)[5] = assets + assets[15];
+    GAME_GLOBAL(gMainSelRiderModels)[6] = assets + assets[19];
+    GAME_GLOBAL(gMainSelRiderAnimations)[6] = assets + assets[20];
+    GAME_GLOBAL(gMainSelRiderModels)[7] = assets + assets[21];
+    GAME_GLOBAL(gMainSelRiderAnimations)[7] = assets + assets[22];
+    GAME_GLOBAL(gMainSelRiderModels)[8] = assets + assets[23];
+    GAME_GLOBAL(gMainSelRiderAnimations)[8] = assets + assets[24];
+    GAME_GLOBAL(gMainSelRiderModels)[9] = assets + assets[28];
+    GAME_GLOBAL(gMainSelRiderAnimations)[9] = assets + assets[29];
+    GAME_GLOBAL(gMainSelRiderModels)[10] = assets + assets[30];
+    GAME_GLOBAL(gMainSelRiderAnimations)[10] = assets + assets[31];
+    GAME_GLOBAL(gMainSelRiderModels)[11] = assets + assets[32];
+    GAME_GLOBAL(gMainSelRiderAnimations)[11] = assets + assets[33];
+    GAME_GLOBAL(gMainSelRiderAccessoryModels)[0] = assets + assets[9];
+    GAME_GLOBAL(gMainSelRiderAccessoryModels)[1] = assets + assets[18];
+    GAME_GLOBAL(gMainSelRiderAccessoryModels)[2] = assets + assets[27];
+    GAME_GLOBAL(gMainSelRiderAccessoryModels)[3] = assets + assets[36];
+    GAME_GLOBAL(gMainSelRiderAccessoryModels)[4] = assets + assets[39];
+    GAME_GLOBAL(gMainSelRiderAccessoryModels)[5] = assets + assets[42];
+    GAME_GLOBAL(gMainSelRiderAccessoryModels)[6] = assets + assets[45];
     for (rider_variant_index = 0; rider_variant_index < 7; rider_variant_index++) {
-        GsMapModelingData(gMainSelRiderAccessoryModels[rider_variant_index] + 1);
+        PSYQ(GsMapModelingData)(GAME_LOAD(GAME_GLOBAL(gMainSelRiderAccessoryModels)[rider_variant_index]) + 1);
     }
-    gMainSelPrimaryRiderVariants[0] = assets + assets[7];
-    gMainSelAlternateRiderVariants[0] = assets + assets[8];
-    gMainSelPrimaryRiderVariants[1] = assets + assets[16];
-    gMainSelAlternateRiderVariants[1] = assets + assets[17];
-    gMainSelPrimaryRiderVariants[2] = assets + assets[25];
-    gMainSelAlternateRiderVariants[2] = assets + assets[26];
-    gMainSelPrimaryRiderVariants[3] = assets + assets[34];
-    gMainSelAlternateRiderVariants[3] = assets + assets[35];
-    gMainSelPrimaryRiderVariants[4] = assets + assets[37];
-    gMainSelAlternateRiderVariants[4] = assets + assets[38];
-    gMainSelPrimaryRiderVariants[5] = assets + assets[40];
-    gMainSelAlternateRiderVariants[5] = assets + assets[41];
-    gMainSelPrimaryRiderVariants[6] = assets + assets[43];
-    gMainSelAlternateRiderVariants[6] = assets + assets[44];
-    GsInitCoordinate2(0, &gMainSelRiderRoot);
+    GAME_GLOBAL(gMainSelPrimaryRiderVariants)[0] = assets + assets[7];
+    GAME_GLOBAL(gMainSelAlternateRiderVariants)[0] = assets + assets[8];
+    GAME_GLOBAL(gMainSelPrimaryRiderVariants)[1] = assets + assets[16];
+    GAME_GLOBAL(gMainSelAlternateRiderVariants)[1] = assets + assets[17];
+    GAME_GLOBAL(gMainSelPrimaryRiderVariants)[2] = assets + assets[25];
+    GAME_GLOBAL(gMainSelAlternateRiderVariants)[2] = assets + assets[26];
+    GAME_GLOBAL(gMainSelPrimaryRiderVariants)[3] = assets + assets[34];
+    GAME_GLOBAL(gMainSelAlternateRiderVariants)[3] = assets + assets[35];
+    GAME_GLOBAL(gMainSelPrimaryRiderVariants)[4] = assets + assets[37];
+    GAME_GLOBAL(gMainSelAlternateRiderVariants)[4] = assets + assets[38];
+    GAME_GLOBAL(gMainSelPrimaryRiderVariants)[5] = assets + assets[40];
+    GAME_GLOBAL(gMainSelAlternateRiderVariants)[5] = assets + assets[41];
+    GAME_GLOBAL(gMainSelPrimaryRiderVariants)[6] = assets + assets[43];
+    GAME_GLOBAL(gMainSelAlternateRiderVariants)[6] = assets + assets[44];
+    PSYQ(GsInitCoordinate2)(0, &GAME_GLOBAL(gMainSelRiderRoot));
     for (rider_variant_index = 0; rider_variant_index < 7; rider_variant_index++) {
-        gMainSelRiderVariants[rider_variant_index][0] = gMainSelPrimaryRiderVariants[rider_variant_index];
-        gMainSelRiderVariants[rider_variant_index][1] = gMainSelAlternateRiderVariants[rider_variant_index];
+        GAME_GLOBAL(gMainSelRiderVariants)[rider_variant_index][0] = GAME_LOAD(GAME_GLOBAL(gMainSelPrimaryRiderVariants)[rider_variant_index]);
+        GAME_GLOBAL(gMainSelRiderVariants)[rider_variant_index][1] = GAME_LOAD(GAME_GLOBAL(gMainSelAlternateRiderVariants)[rider_variant_index]);
     }
     for (rider_variant_index = 0; rider_variant_index < 7; rider_variant_index++) {
         for (inner_index = 0; inner_index < 2; inner_index++) {
-            gMainSelRiderStartFrames[rider_variant_index][inner_index] = gMainSelRiderVariants[rider_variant_index][inner_index][1];
-            gMainSelRiderEndFrames[rider_variant_index][inner_index] = gMainSelRiderVariants[rider_variant_index][inner_index][3];
+            GAME_GLOBAL(gMainSelRiderStartFrames)[rider_variant_index][inner_index] = GAME_LOAD(GAME_GLOBAL(gMainSelRiderVariants)[rider_variant_index][inner_index])[1];
+            GAME_GLOBAL(gMainSelRiderEndFrames)[rider_variant_index][inner_index] = GAME_LOAD(GAME_GLOBAL(gMainSelRiderVariants)[rider_variant_index][inner_index])[3];
         }
     }
 }
@@ -3091,74 +3150,77 @@ void MainSelInitializeRiderModels(unsigned long *assets)
 // FUNCTION: MAIN_SEL.BIN:0x80062250
 PACKET *MainSelDrawConfiguredRider(GsOT *ordering_tables, PACKET *packet_cursor, unsigned short player_index, short *settings, short show_heading)
 {
+    GAME_FRAME(0x80062250, 0)
     short rider_model_pair_index;
 
     if (show_heading != 0) {
-        packet_cursor = func_8006299C(ordering_tables, packet_cursor, 4, 16, 10);
+        packet_cursor = MainSelAppendRiderSelectionHeader(ordering_tables, packet_cursor, 4, 16, 10);
     }
-    packet_cursor = MainSelDrawRiderItem(ordering_tables, packet_cursor, 220, 16, 10, gMainSelRiderSelections[(short)player_index]);
-    packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 257, 58, 10, gMainSelRiderSelections[(short)player_index]);
+    packet_cursor = MainSelDrawRiderItem(ordering_tables, packet_cursor, 220, 16, 10, GAME_GLOBAL(gMainSelRiderSelections)[(short)player_index]);
+    packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 257, 58, 10, GAME_GLOBAL(gMainSelRiderSelections)[(short)player_index]);
     for (rider_model_pair_index = 0; rider_model_pair_index < 6; rider_model_pair_index++) {
-        packet_cursor = MainSelDrawSelectionMarker(ordering_tables, packet_cursor, gMainSelRiderModelPairs[rider_model_pair_index][0], gMainSelRiderModelPairs[rider_model_pair_index][1], gMainSelRiderModelCounts[rider_model_pair_index]);
+        packet_cursor = MainSelDrawSelectionMarker(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][0], GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][1], GAME_GLOBAL(gMainSelRiderModelCounts)[rider_model_pair_index]);
         if (rider_model_pair_index < 3) {
-            packet_cursor = func_8005C36C(ordering_tables, packet_cursor, (short)(gMainSelRiderModelPairs[rider_model_pair_index][0] + 80), gMainSelRiderModelPairs[rider_model_pair_index][1], settings[rider_model_pair_index], 0, &gMainSelRiderTint1Red + (short)(rider_model_pair_index % 3) * 8);
+            packet_cursor = MainSelAppendSelectionGradientBar(ordering_tables, packet_cursor, (short)(GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][0] + 80), GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][1], settings[rider_model_pair_index], 0, &GAME_GLOBAL(gMainSelRiderTint1Red) + (short)(rider_model_pair_index % 3) * 8);
         } else {
-            packet_cursor = func_8005C36C(ordering_tables, packet_cursor, gMainSelRiderModelPairs[rider_model_pair_index][0], gMainSelRiderModelPairs[rider_model_pair_index][1], settings[rider_model_pair_index], 1, &gMainSelRiderTint1Red + (short)(rider_model_pair_index % 3) * 8);
+            packet_cursor = MainSelAppendSelectionGradientBar(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][0], GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][1], settings[rider_model_pair_index], 1, &GAME_GLOBAL(gMainSelRiderTint1Red) + (short)(rider_model_pair_index % 3) * 8);
         }
     }
-    gPacketCursor = packet_cursor;
-    MainSelDrawRiderModel(ordering_tables, gMainSelRiderSelections[(short)player_index], 0, 1, &gMainSelRiderCameraPosition, gMainSelRiderRotation);
-    return gPacketCursor;
+    GAME_GLOBAL(gPacketCursor) = packet_cursor;
+    MainSelDrawRiderModel(ordering_tables, GAME_GLOBAL(gMainSelRiderSelections)[(short)player_index], 0, 1, &GAME_GLOBAL(gMainSelRiderCameraPosition), GAME_GLOBAL(gMainSelRiderRotation));
+    return GAME_LOAD(GAME_GLOBAL(gPacketCursor));
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800624A8
 PACKET *MainSelDrawSelectedRider(GsOT *ordering_tables, PACKET *packet_cursor, unsigned short player_index, short show_heading)
 {
+    GAME_FRAME(0x800624A8, 0)
     short rider_model_pair_index;
 
     if (show_heading != 0) {
-        packet_cursor = func_8006299C(ordering_tables, packet_cursor, 4, 16, 10);
+        packet_cursor = MainSelAppendRiderSelectionHeader(ordering_tables, packet_cursor, 4, 16, 10);
         packet_cursor = MainSelDrawRiderHeading(ordering_tables, packet_cursor);
     }
-    packet_cursor = MainSelDrawRiderItem(ordering_tables, packet_cursor, 220, 16, 10, gMainSelRiderSelections[(short)player_index]);
-    packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 257, 58, 10, gMainSelRiderSelections[(short)player_index]);
+    packet_cursor = MainSelDrawRiderItem(ordering_tables, packet_cursor, 220, 16, 10, GAME_GLOBAL(gMainSelRiderSelections)[(short)player_index]);
+    packet_cursor = MainSelDrawRiderIcon(ordering_tables, packet_cursor, 257, 58, 10, GAME_GLOBAL(gMainSelRiderSelections)[(short)player_index]);
     for (rider_model_pair_index = 0; rider_model_pair_index < 6; rider_model_pair_index++) {
-        packet_cursor = MainSelDrawSelectionMarker(ordering_tables, packet_cursor, gMainSelRiderModelPairs[rider_model_pair_index][0], gMainSelRiderModelPairs[rider_model_pair_index][1], gMainSelRiderModelCounts[rider_model_pair_index]);
+        packet_cursor = MainSelDrawSelectionMarker(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][0], GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][1], GAME_GLOBAL(gMainSelRiderModelCounts)[rider_model_pair_index]);
         if (rider_model_pair_index < 3) {
-            packet_cursor = func_8005C36C(ordering_tables, packet_cursor, (short)(gMainSelRiderModelPairs[rider_model_pair_index][0] + 80), gMainSelRiderModelPairs[rider_model_pair_index][1], (short)(gMainSelRiderModelTable[gMainSelRiderSelections[(short)player_index]][rider_model_pair_index] * 9), 0, &gMainSelRiderTint1Red + (short)(rider_model_pair_index % 3) * 8);
+            packet_cursor = MainSelAppendSelectionGradientBar(ordering_tables, packet_cursor, (short)(GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][0] + 80), GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][1], (short)(GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[(short)player_index]][rider_model_pair_index] * 9), 0, &GAME_GLOBAL(gMainSelRiderTint1Red) + (short)(rider_model_pair_index % 3) * 8);
         } else {
-            packet_cursor = func_8005C36C(ordering_tables, packet_cursor, gMainSelRiderModelPairs[rider_model_pair_index][0], gMainSelRiderModelPairs[rider_model_pair_index][1], (short)(gMainSelRiderModelTable[gMainSelRiderSelections[(short)player_index]][rider_model_pair_index] * 9), 1, &gMainSelRiderTint1Red + (short)(rider_model_pair_index % 3) * 8);
+            packet_cursor = MainSelAppendSelectionGradientBar(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][0], GAME_GLOBAL(gMainSelRiderModelPairs)[rider_model_pair_index][1], (short)(GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[(short)player_index]][rider_model_pair_index] * 9), 1, &GAME_GLOBAL(gMainSelRiderTint1Red) + (short)(rider_model_pair_index % 3) * 8);
         }
     }
-    gPacketCursor = packet_cursor;
-    MainSelDrawRiderModel(ordering_tables, gMainSelRiderSelections[(short)player_index], 0, 1, &gMainSelRiderCameraPosition, gMainSelRiderRotation);
-    return gPacketCursor;
+    GAME_GLOBAL(gPacketCursor) = packet_cursor;
+    MainSelDrawRiderModel(ordering_tables, GAME_GLOBAL(gMainSelRiderSelections)[(short)player_index], 0, 1, &GAME_GLOBAL(gMainSelRiderCameraPosition), GAME_GLOBAL(gMainSelRiderRotation));
+    return GAME_LOAD(GAME_GLOBAL(gPacketCursor));
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80062748
 PACKET *MainSelDrawRiderLabel(GsOT *ordering_tables, PACKET *packet_cursor, short selection)
 {
+    GAME_FRAME(0x80062748, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
     POLY_FT4 *linked;
 
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelRiderQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-    gMainSelRiderQuad->code = 0x2c;
-    gMainSelRiderQuad->tpage = GetTPage(0, 0, 0x200, 0x100);
-    gMainSelRiderQuad->clut = GetClut(0x330, 0x1c7);
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelRiderQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x200, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x330, 0x1c7);
     packet_cursor += sizeof(POLY_FT4);
-    gMainSelRiderQuad->u0 = 0;
-    gMainSelRiderQuad->v0 = 0x40;
-    gMainSelRiderQuad->u1 = 0xd0;
-    gMainSelRiderQuad->v1 = 0x40;
-    gMainSelRiderQuad->u2 = 0;
-    gMainSelRiderQuad->v2 = 0xa0;
-    gMainSelRiderQuad->u3 = 0xd0;
-    gMainSelRiderQuad->v3 = 0xa0;
-    polygon = gMainSelRiderQuad;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 0x40;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 0xd0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 0x40;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 0xa0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 0xd0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 0xa0;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     polygon->x0 = -156;
     polygon->y0 = -118;
     polygon->x1 = 52;
@@ -3169,51 +3231,52 @@ PACKET *MainSelDrawRiderLabel(GsOT *ordering_tables, PACKET *packet_cursor, shor
     polygon->y3 = -22;
     if (selection == 0 || selection == 10) {
         polygon->code &= 0xfd;
-        gMainSelRiderQuad->r0 = 127;
-        gMainSelRiderQuad->g0 = 127;
-        gMainSelRiderQuad->b0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->r0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 127;
     } else if (selection == 11) {
         polygon->code |= 2;
-        gMainSelRiderQuad->r0 = 50;
-        gMainSelRiderQuad->g0 = 50;
-        gMainSelRiderQuad->b0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->r0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 50;
     } else {
         polygon->code |= 2;
-        gMainSelRiderQuad->r0 = 76;
-        gMainSelRiderQuad->g0 = 76;
-        gMainSelRiderQuad->b0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->r0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 76;
     }
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelRiderQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[8190].p;
-    ordering_table->org[8190].p = (unsigned int)linked;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8190].p;
+    GAME_LOAD(ordering_table->org)[8190].p = (unsigned int)linked;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80062DD0
 PACKET *MainSelDrawRiderHeading(GsOT *ordering_tables, PACKET *packet_cursor)
 {
+    GAME_FRAME(0x80062DD0, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
     POLY_FT4 *linked;
 
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelRiderQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-    gMainSelRiderQuad->code = 0x2c;
-    gMainSelRiderQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelRiderQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
     packet_cursor += sizeof(POLY_FT4);
-    gMainSelRiderQuad->clut = GetClut(0x3f0, 0x1cf);
-    gMainSelRiderQuad->u0 = 0x50;
-    gMainSelRiderQuad->v0 = 0x18;
-    gMainSelRiderQuad->u1 = 0xa0;
-    gMainSelRiderQuad->v1 = 0x18;
-    gMainSelRiderQuad->u2 = 0x50;
-    gMainSelRiderQuad->v2 = 0x30;
-    gMainSelRiderQuad->u3 = 0xa0;
-    gMainSelRiderQuad->v3 = 0x30;
-    polygon = gMainSelRiderQuad;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x3f0, 0x1cf);
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 0x50;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 0x18;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 0xa0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 0x18;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 0x50;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 0x30;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 0xa0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 0x30;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     polygon->x0 = -80;
     polygon->y0 = -96;
     polygon->x1 = 0;
@@ -3223,96 +3286,103 @@ PACKET *MainSelDrawRiderHeading(GsOT *ordering_tables, PACKET *packet_cursor)
     polygon->x3 = 0;
     polygon->y3 = -72;
     polygon->r0 = 127;
-    gMainSelRiderQuad->g0 = 127;
-    gMainSelRiderQuad->b0 = 127;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelRiderQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[8184].p;
-    ordering_table->org[8184].p = (unsigned int)linked;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 127;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 127;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8184].p;
+    GAME_LOAD(ordering_table->org)[8184].p = (unsigned int)linked;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80062F94
 PACKET *MainSelDrawRiderItem(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y, short selection, short item)
 {
+    GAME_FRAME(0x80062F94, 6)
     short page_x[8];
+    GAME_LOCAL(page_x, 0)
     short page_y[8];
+    GAME_LOCAL(page_y, 1)
     short texture_u[8];
+    GAME_LOCAL(texture_u, 2)
     short texture_v[8];
+    GAME_LOCAL(texture_v, 3)
     short clut_x[8];
+    GAME_LOCAL(clut_x, 4)
     short clut_y[8];
+    GAME_LOCAL(clut_y, 5)
     short buffer_index;
     POLY_FT4 *polygon;
 
-    page_x[0] = 0x140;
-    page_y[0] = 0x100;
-    clut_x[0] = 0x300;
-    clut_y[0] = 0x1c8;
-    texture_u[0] = 0x0;
-    texture_v[0] = 0x50;
-    page_x[1] = 0x140;
-    page_y[1] = 0x100;
-    clut_x[1] = 0x300;
-    clut_y[1] = 0x1c9;
-    texture_u[1] = 0x40;
-    texture_v[1] = 0x50;
-    page_x[2] = 0x140;
-    page_y[2] = 0x100;
-    clut_x[2] = 0x300;
-    clut_y[2] = 0x1cb;
-    texture_u[2] = 0x40;
-    texture_v[2] = 0xa0;
-    page_x[3] = 0x140;
-    page_y[3] = 0x100;
-    clut_x[3] = 0x300;
-    clut_y[3] = 0x1ca;
-    texture_u[3] = 0x0;
-    texture_v[3] = 0xa0;
-    page_x[4] = 0x140;
-    page_y[4] = 0x100;
-    clut_x[4] = 0x300;
-    clut_y[4] = 0x1cd;
-    texture_u[4] = 0x40;
-    texture_v[4] = 0x0;
-    page_x[5] = 0x140;
-    page_y[5] = 0x100;
-    clut_x[5] = 0x300;
-    clut_y[5] = 0x1cc;
-    texture_u[5] = 0x0;
-    texture_v[5] = 0x0;
-    page_x[6] = 0x180;
-    page_y[6] = 0x100;
-    clut_x[6] = 0x300;
-    clut_y[6] = 0x1ce;
-    texture_u[6] = 0x0;
-    texture_v[6] = 0xb0;
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelRiderQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-    gMainSelRiderQuad->code = 0x2c;
-    gMainSelRiderQuad->tpage = GetTPage(1, 0, page_x[item], page_y[item]);
-    gMainSelRiderQuad->clut = GetClut(clut_x[item], clut_y[item]);
+    GAME_VAR(page_x)[0] = 0x140;
+    GAME_VAR(page_y)[0] = 0x100;
+    GAME_VAR(clut_x)[0] = 0x300;
+    GAME_VAR(clut_y)[0] = 0x1c8;
+    GAME_VAR(texture_u)[0] = 0x0;
+    GAME_VAR(texture_v)[0] = 0x50;
+    GAME_VAR(page_x)[1] = 0x140;
+    GAME_VAR(page_y)[1] = 0x100;
+    GAME_VAR(clut_x)[1] = 0x300;
+    GAME_VAR(clut_y)[1] = 0x1c9;
+    GAME_VAR(texture_u)[1] = 0x40;
+    GAME_VAR(texture_v)[1] = 0x50;
+    GAME_VAR(page_x)[2] = 0x140;
+    GAME_VAR(page_y)[2] = 0x100;
+    GAME_VAR(clut_x)[2] = 0x300;
+    GAME_VAR(clut_y)[2] = 0x1cb;
+    GAME_VAR(texture_u)[2] = 0x40;
+    GAME_VAR(texture_v)[2] = 0xa0;
+    GAME_VAR(page_x)[3] = 0x140;
+    GAME_VAR(page_y)[3] = 0x100;
+    GAME_VAR(clut_x)[3] = 0x300;
+    GAME_VAR(clut_y)[3] = 0x1ca;
+    GAME_VAR(texture_u)[3] = 0x0;
+    GAME_VAR(texture_v)[3] = 0xa0;
+    GAME_VAR(page_x)[4] = 0x140;
+    GAME_VAR(page_y)[4] = 0x100;
+    GAME_VAR(clut_x)[4] = 0x300;
+    GAME_VAR(clut_y)[4] = 0x1cd;
+    GAME_VAR(texture_u)[4] = 0x40;
+    GAME_VAR(texture_v)[4] = 0x0;
+    GAME_VAR(page_x)[5] = 0x140;
+    GAME_VAR(page_y)[5] = 0x100;
+    GAME_VAR(clut_x)[5] = 0x300;
+    GAME_VAR(clut_y)[5] = 0x1cc;
+    GAME_VAR(texture_u)[5] = 0x0;
+    GAME_VAR(texture_v)[5] = 0x0;
+    GAME_VAR(page_x)[6] = 0x180;
+    GAME_VAR(page_y)[6] = 0x100;
+    GAME_VAR(clut_x)[6] = 0x300;
+    GAME_VAR(clut_y)[6] = 0x1ce;
+    GAME_VAR(texture_u)[6] = 0x0;
+    GAME_VAR(texture_v)[6] = 0xb0;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelRiderQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(1, 0, GAME_VAR(page_x)[item], GAME_VAR(page_y)[item]);
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[item], GAME_VAR(clut_y)[item]);
     packet_cursor += sizeof(POLY_FT4);
     if (item == 6) {
-        gMainSelRiderQuad->u0 = texture_u[6];
-        gMainSelRiderQuad->v0 = texture_v[6];
-        gMainSelRiderQuad->u1 = texture_u[6] + 0x3f;
-        gMainSelRiderQuad->v1 = texture_v[6];
-        gMainSelRiderQuad->u2 = texture_u[6];
-        gMainSelRiderQuad->v2 = texture_v[6] + 0x4f;
-        gMainSelRiderQuad->u3 = texture_u[6] + 0x3f;
-        gMainSelRiderQuad->v3 = texture_v[6] + 0x4f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = GAME_VAR(texture_u)[6];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = GAME_VAR(texture_v)[6];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = GAME_VAR(texture_u)[6] + 0x3f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = GAME_VAR(texture_v)[6];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = GAME_VAR(texture_u)[6];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = GAME_VAR(texture_v)[6] + 0x4f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = GAME_VAR(texture_u)[6] + 0x3f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = GAME_VAR(texture_v)[6] + 0x4f;
     } else {
-        gMainSelRiderQuad->u0 = texture_u[item];
-        gMainSelRiderQuad->v0 = texture_v[item];
-        gMainSelRiderQuad->u1 = texture_u[item] + 0x40;
-        gMainSelRiderQuad->v1 = texture_v[item];
-        gMainSelRiderQuad->u2 = texture_u[item];
-        gMainSelRiderQuad->v2 = texture_v[item] + 0x50;
-        gMainSelRiderQuad->u3 = texture_u[item] + 0x40;
-        gMainSelRiderQuad->v3 = texture_v[item] + 0x50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = GAME_VAR(texture_u)[item];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = GAME_VAR(texture_v)[item];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = GAME_VAR(texture_u)[item] + 0x40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = GAME_VAR(texture_v)[item];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = GAME_VAR(texture_u)[item];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = GAME_VAR(texture_v)[item] + 0x50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = GAME_VAR(texture_u)[item] + 0x40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = GAME_VAR(texture_v)[item] + 0x50;
     }
-    polygon = gMainSelRiderQuad;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     polygon->x0 = screen_x - 0xa0;
     polygon->y0 = screen_y - 0x78;
     polygon->x1 = screen_x - 0x60;
@@ -3323,22 +3393,22 @@ PACKET *MainSelDrawRiderItem(GsOT *ordering_tables, PACKET *packet_cursor, short
     polygon->y3 = screen_y - 0x28;
     if (selection == 0 || selection == 10) {
         polygon->r0 = 127;
-        gMainSelRiderQuad->g0 = 127;
-        gMainSelRiderQuad->b0 = 127;
-        ((PrimitiveTag *)gMainSelRiderQuad)->address = ordering_tables[buffer_index].org[8184].p;
-        ordering_tables[buffer_index].org[8184].p = (unsigned int)gMainSelRiderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 127;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->address = GAME_LOAD(ordering_tables[buffer_index].org)[8184].p;
+        GAME_LOAD(ordering_tables[buffer_index].org)[8184].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     } else if (selection == 11) {
         polygon->r0 = 50;
-        gMainSelRiderQuad->g0 = 50;
-        gMainSelRiderQuad->b0 = 50;
-        ((PrimitiveTag *)gMainSelRiderQuad)->address = ordering_tables[buffer_index].org[8188].p;
-        ordering_tables[buffer_index].org[8188].p = (unsigned int)gMainSelRiderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 50;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->address = GAME_LOAD(ordering_tables[buffer_index].org)[8188].p;
+        GAME_LOAD(ordering_tables[buffer_index].org)[8188].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     } else {
         polygon->r0 = 76;
-        gMainSelRiderQuad->g0 = 76;
-        gMainSelRiderQuad->b0 = 76;
-        ((PrimitiveTag *)gMainSelRiderQuad)->address = ordering_tables[buffer_index].org[8188].p;
-        ordering_tables[buffer_index].org[8188].p = (unsigned int)gMainSelRiderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 76;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->address = GAME_LOAD(ordering_tables[buffer_index].org)[8188].p;
+        GAME_LOAD(ordering_tables[buffer_index].org)[8188].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     }
     return packet_cursor;
 }
@@ -3346,52 +3416,55 @@ PACKET *MainSelDrawRiderItem(GsOT *ordering_tables, PACKET *packet_cursor, short
 // FUNCTION: MAIN_SEL.BIN:0x80063414
 PACKET *MainSelDrawRiderIcon(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y, short selection, short item)
 {
+    GAME_FRAME(0x80063414, 2)
     short texture_u[8];
+    GAME_LOCAL(texture_u, 0)
     short texture_v[8];
+    GAME_LOCAL(texture_v, 1)
     short buffer_index;
     POLY_FT4 *polygon;
 
-    texture_u[0] = 0x50;
-    texture_v[0] = 0xa0;
-    texture_u[1] = 0xb0;
-    texture_v[1] = 0xa0;
-    texture_u[2] = 0x80;
-    texture_v[2] = 0xa0;
-    texture_u[3] = 0x50;
-    texture_v[3] = 0xc0;
-    texture_u[4] = 0x80;
-    texture_v[4] = 0xc0;
-    texture_u[5] = 0xb0;
-    texture_v[5] = 0xc0;
-    texture_u[6] = 0x80;
-    texture_v[6] = 0xe0;
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelRiderQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-    gMainSelRiderQuad->code = 0x2c;
-    gMainSelRiderQuad->tpage = GetTPage(0, 0, 0x140, 0);
+    GAME_VAR(texture_u)[0] = 0x50;
+    GAME_VAR(texture_v)[0] = 0xa0;
+    GAME_VAR(texture_u)[1] = 0xb0;
+    GAME_VAR(texture_v)[1] = 0xa0;
+    GAME_VAR(texture_u)[2] = 0x80;
+    GAME_VAR(texture_v)[2] = 0xa0;
+    GAME_VAR(texture_u)[3] = 0x50;
+    GAME_VAR(texture_v)[3] = 0xc0;
+    GAME_VAR(texture_u)[4] = 0x80;
+    GAME_VAR(texture_v)[4] = 0xc0;
+    GAME_VAR(texture_u)[5] = 0xb0;
+    GAME_VAR(texture_v)[5] = 0xc0;
+    GAME_VAR(texture_u)[6] = 0x80;
+    GAME_VAR(texture_v)[6] = 0xe0;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelRiderQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x140, 0);
     packet_cursor += sizeof(POLY_FT4);
-    gMainSelRiderQuad->clut = GetClut(0x300, 0x1d0);
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x300, 0x1d0);
     if (item == 6) {
-        gMainSelRiderQuad->u0 = texture_u[6];
-        gMainSelRiderQuad->v0 = texture_v[6];
-        gMainSelRiderQuad->u1 = texture_u[6] + 0x2f;
-        gMainSelRiderQuad->v1 = texture_v[6];
-        gMainSelRiderQuad->u2 = texture_u[6];
-        gMainSelRiderQuad->v2 = texture_v[6] + 0x1f;
-        gMainSelRiderQuad->u3 = texture_u[6] + 0x2f;
-        gMainSelRiderQuad->v3 = texture_v[6] + 0x1f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = GAME_VAR(texture_u)[6];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = GAME_VAR(texture_v)[6];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = GAME_VAR(texture_u)[6] + 0x2f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = GAME_VAR(texture_v)[6];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = GAME_VAR(texture_u)[6];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = GAME_VAR(texture_v)[6] + 0x1f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = GAME_VAR(texture_u)[6] + 0x2f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = GAME_VAR(texture_v)[6] + 0x1f;
     } else {
-        gMainSelRiderQuad->u0 = texture_u[item];
-        gMainSelRiderQuad->v0 = texture_v[item];
-        gMainSelRiderQuad->u1 = texture_u[item] + 0x30;
-        gMainSelRiderQuad->v1 = texture_v[item];
-        gMainSelRiderQuad->u2 = texture_u[item];
-        gMainSelRiderQuad->v2 = texture_v[item] + 0x20;
-        gMainSelRiderQuad->u3 = texture_u[item] + 0x30;
-        gMainSelRiderQuad->v3 = texture_v[item] + 0x20;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = GAME_VAR(texture_u)[item];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = GAME_VAR(texture_v)[item];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = GAME_VAR(texture_u)[item] + 0x30;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = GAME_VAR(texture_v)[item];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = GAME_VAR(texture_u)[item];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = GAME_VAR(texture_v)[item] + 0x20;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = GAME_VAR(texture_u)[item] + 0x30;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = GAME_VAR(texture_v)[item] + 0x20;
     }
-    polygon = gMainSelRiderQuad;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     polygon->x0 = screen_x - 0xa0;
     polygon->y0 = screen_y - 0x78;
     polygon->x1 = screen_x - 0x70;
@@ -3402,16 +3475,16 @@ PACKET *MainSelDrawRiderIcon(GsOT *ordering_tables, PACKET *packet_cursor, short
     polygon->y3 = screen_y - 0x58;
     if (selection == 0 || selection == 10) {
         polygon->r0 = 127;
-        gMainSelRiderQuad->g0 = 127;
-        gMainSelRiderQuad->b0 = 127;
-        ((PrimitiveTag *)gMainSelRiderQuad)->address = ordering_tables[buffer_index].org[8183].p;
-        ordering_tables[buffer_index].org[8183].p = (unsigned int)gMainSelRiderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 127;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->address = GAME_LOAD(ordering_tables[buffer_index].org)[8183].p;
+        GAME_LOAD(ordering_tables[buffer_index].org)[8183].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     } else {
         polygon->r0 = 76;
-        gMainSelRiderQuad->g0 = 76;
-        gMainSelRiderQuad->b0 = 76;
-        ((PrimitiveTag *)gMainSelRiderQuad)->address = ordering_tables[buffer_index].org[8183].p;
-        ordering_tables[buffer_index].org[8183].p = (unsigned int)gMainSelRiderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 76;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->address = GAME_LOAD(ordering_tables[buffer_index].org)[8183].p;
+        GAME_LOAD(ordering_tables[buffer_index].org)[8183].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     }
     return packet_cursor;
 }
@@ -3419,93 +3492,104 @@ PACKET *MainSelDrawRiderIcon(GsOT *ordering_tables, PACKET *packet_cursor, short
 // FUNCTION: MAIN_SEL.BIN:0x8006375C
 POLY_FT4 *MainSelDrawRiderVariant(GsOT *ordering_tables, POLY_FT4 *textured_quad_cursor, short variant)
 {
+    GAME_FRAME(0x8006375C, 10)
     short page_x[4];
+    GAME_LOCAL(page_x, 0)
     short page_y[4];
+    GAME_LOCAL(page_y, 1)
     short texture_u[4];
+    GAME_LOCAL(texture_u, 2)
     short texture_v[4];
+    GAME_LOCAL(texture_v, 3)
     short clut_x[4];
+    GAME_LOCAL(clut_x, 4)
     short clut_y[4];
+    GAME_LOCAL(clut_y, 5)
     short x[4];
+    GAME_LOCAL(x, 6)
     short y[4];
+    GAME_LOCAL(y, 7)
     short width[4];
+    GAME_LOCAL(width, 8)
     short height[4];
+    GAME_LOCAL(height, 9)
     short buffer_index;
     short texture_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    page_x[0] = 0x140;
-    page_y[0] = 0;
-    clut_x[0] = 0x3b0;
-    clut_y[0] = 0x1cf;
-    texture_u[0] = 0;
-    texture_v[0] = 0x90;
-    width[0] = 0x30;
-    height[0] = 0x10;
-    page_x[1] = 0x140;
-    page_y[1] = 0;
-    clut_x[1] = 0x3b0;
-    clut_y[1] = 0x1cf;
-    texture_u[1] = 0x30;
-    texture_v[1] = 0x90;
-    width[1] = 0x30;
-    height[1] = 0x10;
+    GAME_VAR(page_x)[0] = 0x140;
+    GAME_VAR(page_y)[0] = 0;
+    GAME_VAR(clut_x)[0] = 0x3b0;
+    GAME_VAR(clut_y)[0] = 0x1cf;
+    GAME_VAR(texture_u)[0] = 0;
+    GAME_VAR(texture_v)[0] = 0x90;
+    GAME_VAR(width)[0] = 0x30;
+    GAME_VAR(height)[0] = 0x10;
+    GAME_VAR(page_x)[1] = 0x140;
+    GAME_VAR(page_y)[1] = 0;
+    GAME_VAR(clut_x)[1] = 0x3b0;
+    GAME_VAR(clut_y)[1] = 0x1cf;
+    GAME_VAR(texture_u)[1] = 0x30;
+    GAME_VAR(texture_v)[1] = 0x90;
+    GAME_VAR(width)[1] = 0x30;
+    GAME_VAR(height)[1] = 0x10;
     if (variant == 0) {
-        x[0] = -0x18;
-        y[1] = -0x60;
-        texture_u[2] = 0x40;
-        y[0] = 0x10;
-        x[1] = 0;
-        texture_v[2] = 0xd0;
+        GAME_VAR(x)[0] = -0x18;
+        GAME_VAR(y)[1] = -0x60;
+        GAME_VAR(texture_u)[2] = 0x40;
+        GAME_VAR(y)[0] = 0x10;
+        GAME_VAR(x)[1] = 0;
+        GAME_VAR(texture_v)[2] = 0xd0;
     } else {
-        x[1] = -0x18;
-        y[1] = -0x20;
-        y[0] = -0x60;
-        texture_u[2] = 0x40;
-        x[0] = 0;
-        texture_v[2] = 0xe0;
+        GAME_VAR(x)[1] = -0x18;
+        GAME_VAR(y)[1] = -0x20;
+        GAME_VAR(y)[0] = -0x60;
+        GAME_VAR(texture_u)[2] = 0x40;
+        GAME_VAR(x)[0] = 0;
+        GAME_VAR(texture_v)[2] = 0xe0;
     }
-    page_x[2] = 0x140;
-    clut_x[2] = 0x310;
-    clut_y[2] = 0x1d0;
-    x[2] = 0x30;
-    y[2] = -0x60;
-    page_y[2] = 0;
-    width[2] = 0x10;
-    height[2] = 0x10;
-    buffer_index = GsGetActiveBuff();
+    GAME_VAR(page_x)[2] = 0x140;
+    GAME_VAR(clut_x)[2] = 0x310;
+    GAME_VAR(clut_y)[2] = 0x1d0;
+    GAME_VAR(x)[2] = 0x30;
+    GAME_VAR(y)[2] = -0x60;
+    GAME_VAR(page_y)[2] = 0;
+    GAME_VAR(width)[2] = 0x10;
+    GAME_VAR(height)[2] = 0x10;
+    buffer_index = PSYQ(GsGetActiveBuff)();
     texture_index = 0;
     do {
-        gMainSelRiderQuad = textured_quad_cursor++;
-        *((unsigned char *)gMainSelRiderQuad + 3) = 9;
-        gMainSelRiderQuad->code = 0x2c;
-        gMainSelRiderQuad->tpage = GetTPage(0, 0, page_x[texture_index], page_y[texture_index]);
-        gMainSelRiderQuad->clut = GetClut(clut_x[texture_index], clut_y[texture_index]);
-        gMainSelRiderQuad->u0 = texture_u[texture_index];
-        gMainSelRiderQuad->v0 = texture_v[texture_index];
-        gMainSelRiderQuad->u1 = texture_u[texture_index] + width[texture_index];
-        gMainSelRiderQuad->v1 = texture_v[texture_index];
-        gMainSelRiderQuad->u2 = texture_u[texture_index];
-        gMainSelRiderQuad->v2 = texture_v[texture_index] + height[texture_index];
-        gMainSelRiderQuad->u3 = texture_u[texture_index] + width[texture_index];
-        gMainSelRiderQuad->v3 = texture_v[texture_index] + height[texture_index];
-        polygon = gMainSelRiderQuad;
-        polygon->x0 = x[texture_index];
-        polygon->y0 = y[texture_index];
-        polygon->x1 = x[texture_index] + width[texture_index];
-        polygon->y1 = y[texture_index];
-        polygon->x2 = x[texture_index];
-        polygon->y2 = y[texture_index] + height[texture_index];
-        polygon->x3 = x[texture_index] + width[texture_index];
-        polygon->y3 = y[texture_index] + height[texture_index];
+        GAME_GLOBAL(gMainSelRiderQuad) = textured_quad_cursor++;
+        *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)) + 3) = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(0, 0, GAME_VAR(page_x)[texture_index], GAME_VAR(page_y)[texture_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[texture_index], GAME_VAR(clut_y)[texture_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = GAME_VAR(texture_u)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = GAME_VAR(texture_v)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = GAME_VAR(texture_u)[texture_index] + GAME_VAR(width)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = GAME_VAR(texture_v)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = GAME_VAR(texture_u)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = GAME_VAR(texture_v)[texture_index] + GAME_VAR(height)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = GAME_VAR(texture_u)[texture_index] + GAME_VAR(width)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = GAME_VAR(texture_v)[texture_index] + GAME_VAR(height)[texture_index];
+        polygon = GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
+        polygon->x0 = GAME_VAR(x)[texture_index];
+        polygon->y0 = GAME_VAR(y)[texture_index];
+        polygon->x1 = GAME_VAR(x)[texture_index] + GAME_VAR(width)[texture_index];
+        polygon->y1 = GAME_VAR(y)[texture_index];
+        polygon->x2 = GAME_VAR(x)[texture_index];
+        polygon->y2 = GAME_VAR(y)[texture_index] + GAME_VAR(height)[texture_index];
+        polygon->x3 = GAME_VAR(x)[texture_index] + GAME_VAR(width)[texture_index];
+        polygon->y3 = GAME_VAR(y)[texture_index] + GAME_VAR(height)[texture_index];
         polygon->r0 = 127;
-        gMainSelRiderQuad->g0 = 127;
-        gMainSelRiderQuad->b0 = 127;
-        ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-        linked = gMainSelRiderQuad;
-        ((PrimitiveTag *)linked)->address = ordering_table->org[1].p;
-        ordering_table->org[1].p = (unsigned int)linked;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 127;
+        ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+        linked = GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
+        ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[1].p;
+        GAME_LOAD(ordering_table->org)[1].p = (unsigned int)linked;
         texture_index++;
     } while (texture_index < 3);
     return textured_quad_cursor;
@@ -3514,40 +3598,42 @@ POLY_FT4 *MainSelDrawRiderVariant(GsOT *ordering_tables, POLY_FT4 *textured_quad
 // FUNCTION: MAIN_SEL.BIN:0x80063AE8
 short MainSelCycleAvailableRiders(short selection, int direction)
 {
+    GAME_FRAME(0x80063AE8, 1)
     short choices[7];
+    GAME_LOCAL(choices, 0)
     unsigned short *mask;
     short count = 0;
     unsigned short index;
 
     for (index = 0; (short)index < 7; index++) {
-        choices[(short)index] = -1;
-        mask = &(*(unsigned short *)&gGameState.settings.values[6]);
+        GAME_VAR(choices)[(short)index] = -1;
+        mask = &(*(unsigned short *)&GAME_GLOBAL(gGameState).settings.values[6]);
         if ((*mask >> (short)index) & 1) {
-            choices[count] = index;
+            GAME_VAR(choices)[count] = index;
             count++;
         }
     }
 
     count = 0;
     while (1) {
-        if ((short)choices[count] == selection) break;
+        if ((short)GAME_VAR(choices)[count] == selection) break;
         count++;
     }
     if ((short)direction < 0) {
         count++;
-        if (gGameState.mode == 2 || gGameState.mode == 8 || gGameState.mode == 5 ||
-            gGameState.mode == 3 || gGameState.mode == 4) {
+        if (GAME_GLOBAL(gGameState).mode == 2 || GAME_GLOBAL(gGameState).mode == 8 || GAME_GLOBAL(gGameState).mode == 5 ||
+            GAME_GLOBAL(gGameState).mode == 3 || GAME_GLOBAL(gGameState).mode == 4) {
             if (count >= 7) {
                 count = 0;
             }
-            if ((short)choices[count] < 0) {
+            if ((short)GAME_VAR(choices)[count] < 0) {
                 count = 0;
             }
-        } else if (gGameState.mode == 7) {
-            if (choices[count] == 6) {
+        } else if (GAME_GLOBAL(gGameState).mode == 7) {
+            if (GAME_VAR(choices)[count] == 6) {
                 count = 0;
             }
-            if ((short)choices[count] < 0) {
+            if ((short)GAME_VAR(choices)[count] < 0) {
                 count = 0;
             }
         } else {
@@ -3558,20 +3644,20 @@ short MainSelCycleAvailableRiders(short selection, int direction)
     } else {
         count--;
         if (count < 0) {
-            if (gGameState.mode == 2 || gGameState.mode == 8 || gGameState.mode == 5 ||
-                gGameState.mode == 3 || gGameState.mode == 4) {
+            if (GAME_GLOBAL(gGameState).mode == 2 || GAME_GLOBAL(gGameState).mode == 8 || GAME_GLOBAL(gGameState).mode == 5 ||
+                GAME_GLOBAL(gGameState).mode == 3 || GAME_GLOBAL(gGameState).mode == 4) {
                 count = 6;
                 while (1) {
-                    if ((short)choices[count] > 0) break;
+                    if ((short)GAME_VAR(choices)[count] > 0) break;
                     count--;
                 }
-            } else if (gGameState.mode == 7) {
+            } else if (GAME_GLOBAL(gGameState).mode == 7) {
                 count = 6;
                 while (1) {
-                    if ((short)choices[count] > 0) break;
+                    if ((short)GAME_VAR(choices)[count] > 0) break;
                     count--;
                 }
-                if (choices[count] == 6) {
+                if (GAME_VAR(choices)[count] == 6) {
                     count--;
                 }
             } else {
@@ -3579,99 +3665,105 @@ short MainSelCycleAvailableRiders(short selection, int direction)
             }
         }
     }
-    return choices[count];
+    return GAME_VAR(choices)[count];
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80063EA0
 void MainSelSetRiderLights(void)
 {
+    GAME_FRAME(0x80063EA0, 1)
     GsF_LIGHT lights[3];
+    GAME_LOCAL(lights, 0)
     short light_index;
 
-    lights[0].vx = 0;
-    lights[0].vy = 1;
-    lights[0].vz = 1;
-    lights[0].r = 0x60;
-    lights[0].g = 0x60;
-    lights[0].b = 0x60;
-    lights[1].vx = 0;
-    lights[1].vy = 0;
-    lights[1].vz = 1;
-    lights[1].r = 0x40;
-    lights[1].g = 0x40;
-    lights[1].b = 0x40;
-    lights[2].vx = 0;
-    lights[2].vy = -1;
-    lights[2].vz = 1;
-    lights[2].r = 0x20;
-    lights[2].g = 0x20;
-    lights[2].b = 0x20;
+    GAME_VAR(lights)[0].vx = 0;
+    GAME_VAR(lights)[0].vy = 1;
+    GAME_VAR(lights)[0].vz = 1;
+    GAME_VAR(lights)[0].r = 0x60;
+    GAME_VAR(lights)[0].g = 0x60;
+    GAME_VAR(lights)[0].b = 0x60;
+    GAME_VAR(lights)[1].vx = 0;
+    GAME_VAR(lights)[1].vy = 0;
+    GAME_VAR(lights)[1].vz = 1;
+    GAME_VAR(lights)[1].r = 0x40;
+    GAME_VAR(lights)[1].g = 0x40;
+    GAME_VAR(lights)[1].b = 0x40;
+    GAME_VAR(lights)[2].vx = 0;
+    GAME_VAR(lights)[2].vy = -1;
+    GAME_VAR(lights)[2].vz = 1;
+    GAME_VAR(lights)[2].r = 0x20;
+    GAME_VAR(lights)[2].g = 0x20;
+    GAME_VAR(lights)[2].b = 0x20;
     for (light_index = 0; light_index < 3; light_index++) {
-        GsSetFlatLight(light_index, &lights[light_index]);
+        PSYQ(GsSetFlatLight)(light_index, &GAME_VAR(lights)[light_index]);
     }
-    GsSetAmbient(0x800, 0x800, 0x800);
+    PSYQ(GsSetAmbient)(0x800, 0x800, 0x800);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80064674
 void MainSelInitializeRiderPreview(short selection)
 {
+    GAME_FRAME(0x80064674, 0)
     short chosen = 0;
     short rider_coordinate_entry_index;
 
-    MainSelInitializeCoordinateTable(&gMainSelRiderCoordinateTable, gMainSelRiderCoordinateEntries, gMainSelRiderCoordinates, gMainSelRiderParameters, 30);
-    MainSelApplyAnimationFrame(0, gMainSelRiderVariants[(short)selection][0] + 2, &gMainSelRiderCoordinateTable,
-                   ((unsigned char *)gMainSelRiderCoordinateIndices), gMainSelRiderAccessoryModels[(short)selection] + 1, 0);
+    MainSelInitializeCoordinateTable(&GAME_GLOBAL(gMainSelRiderCoordinateTable), GAME_GLOBAL(gMainSelRiderCoordinateEntries), GAME_GLOBAL(gMainSelRiderCoordinates), GAME_GLOBAL(gMainSelRiderParameters), 30);
+    MainSelApplyAnimationFrame(0, GAME_LOAD(GAME_GLOBAL(gMainSelRiderVariants)[(short)selection][0]) + 2, &GAME_GLOBAL(gMainSelRiderCoordinateTable),
+                   ((unsigned char *)GAME_GLOBAL(gMainSelRiderCoordinateIndices)), GAME_LOAD(GAME_GLOBAL(gMainSelRiderAccessoryModels)[(short)selection]) + 1, 0);
     for (rider_coordinate_entry_index = 0; rider_coordinate_entry_index < 30; rider_coordinate_entry_index++) {
-        if (gMainSelRiderCoordinateEntries[rider_coordinate_entry_index].id != -1 && gMainSelRiderCoordinateEntries[rider_coordinate_entry_index].coordinate->super == 0) {
+        if (GAME_GLOBAL(gMainSelRiderCoordinateEntries)[rider_coordinate_entry_index].id != -1 && GAME_LOAD(GAME_LOAD(GAME_GLOBAL(gMainSelRiderCoordinateEntries)[rider_coordinate_entry_index].coordinate)->super) == 0) {
             chosen = rider_coordinate_entry_index;
             break;
         }
     }
-    gMainSelRiderCoordinateEntries[chosen].coordinate->super = &gMainSelRiderRoot;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderCoordinateEntries)[chosen].coordinate)->super = &GAME_GLOBAL(gMainSelRiderRoot);
     MainSelSelectRiderVariant((short)selection, 0);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800647CC
 void MainSelSelectRiderVariant(short selection, short variant)
 {
-    gMainSelActiveRiderVariant = gMainSelRiderVariants[selection][variant] + 2;
-    gMainSelRiderFrame = gMainSelRiderEndFrames[selection][variant];
+    GAME_FRAME(0x800647CC, 0)
+    GAME_GLOBAL(gMainSelActiveRiderVariant) = GAME_LOAD(GAME_GLOBAL(gMainSelRiderVariants)[selection][variant]) + 2;
+    GAME_GLOBAL(gMainSelRiderFrame) = GAME_GLOBAL(gMainSelRiderEndFrames)[selection][variant];
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80064830
 int MainSelDrawRiderModel(GsOT *ordering_tables, short selection, short variant, short preview_mode,
                   SelectionCameraPosition *selection_camera_position, short *rotation)
 {
+    GAME_FRAME(0x80064830, 1)
     short buffer_index;
     short rider_coordinate_entry_index;
     MATRIX matrix;
+    GAME_LOCAL(matrix, 0)
 
-    buffer_index = GsGetActiveBuff();
+    buffer_index = PSYQ(GsGetActiveBuff)();
     if (preview_mode == 0) {
-        gMainSelActiveRiderVariant = MainSelApplyAnimationFrame(gMainSelRiderFrame, gMainSelActiveRiderVariant, &gMainSelRiderCoordinateTable,
-                                  ((unsigned char *)gMainSelRiderCoordinateIndices), gMainSelRiderAccessoryModels[selection] + 1, 2);
+        GAME_GLOBAL(gMainSelActiveRiderVariant) = MainSelApplyAnimationFrame(GAME_GLOBAL(gMainSelRiderFrame), GAME_LOAD(GAME_GLOBAL(gMainSelActiveRiderVariant)), &GAME_GLOBAL(gMainSelRiderCoordinateTable),
+                                  ((unsigned char *)GAME_GLOBAL(gMainSelRiderCoordinateIndices)), GAME_LOAD(GAME_GLOBAL(gMainSelRiderAccessoryModels)[selection]) + 1, 2);
     }
-    matrix = gIdentityMatrix;
-    RotMatrix((SVECTOR *)rotation, &matrix);
-    gMainSelRiderRoot.coord = matrix;
-    gMainSelRiderRoot.coord.t[0] = selection_camera_position->x;
-    gMainSelRiderRoot.coord.t[1] = selection_camera_position->y;
-    gMainSelRiderRoot.coord.t[2] = selection_camera_position->z;
-    gMainSelRiderRoot.flg = 0;
+    GAME_VAR(matrix) = GAME_GLOBAL(gIdentityMatrix);
+    PSYQ(RotMatrix)((SVECTOR *)rotation, &GAME_VAR(matrix));
+    GAME_GLOBAL(gMainSelRiderRoot).coord = GAME_VAR(matrix);
+    GAME_GLOBAL(gMainSelRiderRoot).coord.t[0] = selection_camera_position->x;
+    GAME_GLOBAL(gMainSelRiderRoot).coord.t[1] = selection_camera_position->y;
+    GAME_GLOBAL(gMainSelRiderRoot).coord.t[2] = selection_camera_position->z;
+    GAME_GLOBAL(gMainSelRiderRoot).flg = 0;
     for (rider_coordinate_entry_index = 0; rider_coordinate_entry_index < 30; rider_coordinate_entry_index++) {
-        gMainSelRiderCoordinateEntries[rider_coordinate_entry_index].coordinate->flg = 0;
-        if (gMainSelRiderCoordinateEntries[rider_coordinate_entry_index].id != -1 && gMainSelRiderCoordinateEntries[rider_coordinate_entry_index].unknown_08 != 0) {
-            GsGetLs(gMainSelRiderCoordinateEntries[rider_coordinate_entry_index].coordinate, &matrix);
-            GsSetLsMatrix(&matrix);
-            GsSetLightMatrix(&matrix);
-            GsSortObject4((GsDOBJ2 *)&gMainSelRiderCoordinateEntries[rider_coordinate_entry_index], &ordering_tables[buffer_index], 1,
-                          (unsigned long *)0x1F800000);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderCoordinateEntries)[rider_coordinate_entry_index].coordinate)->flg = 0;
+        if (GAME_GLOBAL(gMainSelRiderCoordinateEntries)[rider_coordinate_entry_index].id != -1 && GAME_GLOBAL(gMainSelRiderCoordinateEntries)[rider_coordinate_entry_index].unknown_08 != 0) {
+            PSYQ(GsGetLs)(GAME_LOAD(GAME_GLOBAL(gMainSelRiderCoordinateEntries)[rider_coordinate_entry_index].coordinate), &GAME_VAR(matrix));
+            PSYQ(GsSetLsMatrix)(&GAME_VAR(matrix));
+            PSYQ(GsSetLightMatrix)(&GAME_VAR(matrix));
+            PSYQ(GsSortObject4)((GsDOBJ2 *)&GAME_GLOBAL(gMainSelRiderCoordinateEntries)[rider_coordinate_entry_index], &ordering_tables[buffer_index], 1,
+                          GAME_LOAD((GameULong *)0x1F800000));
         }
     }
     if (preview_mode == 0) {
-        gMainSelRiderFrame++;
-        if (gMainSelRiderFrame == gMainSelRiderEndFrames[selection][variant] + gMainSelRiderStartFrames[selection][variant]) {
-            gMainSelRiderFrame--;
+        GAME_GLOBAL(gMainSelRiderFrame)++;
+        if (GAME_GLOBAL(gMainSelRiderFrame) == GAME_GLOBAL(gMainSelRiderEndFrames)[selection][variant] + GAME_GLOBAL(gMainSelRiderStartFrames)[selection][variant]) {
+            GAME_GLOBAL(gMainSelRiderFrame)--;
             return 0;
         }
         return 1;
@@ -3682,6 +3774,7 @@ int MainSelDrawRiderModel(GsOT *ordering_tables, short selection, short variant,
 // FUNCTION: MAIN_SEL.BIN:0x80064B04
 PACKET *MainSelUpdateBoardSelection(GsOT *ordering_tables, PACKET *packet_cursor, int selection)
 {
+    GAME_FRAME(0x80064B04, 0)
     int index;
     int updated;
     SelectionDrawContext context;
@@ -3690,18 +3783,18 @@ PACKET *MainSelUpdateBoardSelection(GsOT *ordering_tables, PACKET *packet_cursor
     int volume;
     unsigned short pressed_buttons;
 
-    gMainSelPreviousBoard = -1;
-    if (gSerialLinkState == 2) {
+    GAME_GLOBAL(gMainSelPreviousBoard) = -1;
+    if (GAME_GLOBAL(gSerialLinkState) == 2) {
         index = 0;
         pressed_buttons = 0;
-        MainSelUploadSelectionTim(gMainSelBoardTextures[gGameState.selection]);
+        MainSelUploadSelectionTim(GAME_LOAD(GAME_GLOBAL(gMainSelBoardTextures)[GAME_GLOBAL(gGameState).selection]));
     } else {
-        index = gMainSelFirstButtons | gMainSelSecondButtons;
-        pressed_buttons = gMainSelFirstPressedButtons | gMainSelSecondPressedButtons;
+        index = GAME_GLOBAL(gMainSelFirstButtons) | GAME_GLOBAL(gMainSelSecondButtons);
+        pressed_buttons = GAME_GLOBAL(gMainSelFirstPressedButtons) | GAME_GLOBAL(gMainSelSecondPressedButtons);
     }
-    context.state = &gGameState.mode;
-    if (*context.state != 0 && (index & 8) && (short)selection == 2) {
-        index = (unsigned short)gGameState.selection - gMainSelBoardOffset;
+    context.state = &GAME_GLOBAL(gGameState).mode;
+    if (*GAME_LOAD(context.state) != 0 && (index & 8) && (short)selection == 2) {
+        index = (unsigned short)GAME_GLOBAL(gGameState).selection - GAME_GLOBAL(gMainSelBoardOffset);
         if (pressed_buttons & 0x8000) {
             if ((short)index == 0) {
                 goto draw;
@@ -3710,7 +3803,7 @@ PACKET *MainSelUpdateBoardSelection(GsOT *ordering_tables, PACKET *packet_cursor
             volume = 127;
             updated = index - 1;
         } else {
-            if (!(pressed_buttons & 0x2000) || (short)index == gMainSelBoardCount - 1) {
+            if (!(pressed_buttons & 0x2000) || (short)index == GAME_GLOBAL(gMainSelBoardCount) - 1) {
                 goto draw;
             }
             sample = 3;
@@ -3718,166 +3811,170 @@ PACKET *MainSelUpdateBoardSelection(GsOT *ordering_tables, PACKET *packet_cursor
             updated = index + 1;
         }
         PlaySample(sample, volume);
-        MainSelUploadSelectionTim(gMainSelBoardTextures[(short)updated]);
-        updated += gMainSelBoardOffset;
-        gGameState.selection = updated;
-        mode = *context.state;
+        MainSelUploadSelectionTim(GAME_LOAD(GAME_GLOBAL(gMainSelBoardTextures)[(short)updated]));
+        updated += GAME_GLOBAL(gMainSelBoardOffset);
+        GAME_GLOBAL(gGameState).selection = updated;
+        mode = *GAME_LOAD(context.state);
         if ((unsigned int)(mode - 2) < 2 || mode == 4) {
-            if (gGameState.unknown_16 != 10) {
-                gGameState.unknown_16 = updated;
+            if (GAME_GLOBAL(gGameState).unknown_16 != 10) {
+                GAME_GLOBAL(gGameState).unknown_16 = updated;
             }
         }
     }
 draw:
     if ((short)selection == 7) {
-        packet_cursor = func_80066B00(ordering_tables, packet_cursor, 12, 82, 10);
+        packet_cursor = MainSelAppendBoardSelectionHeader(ordering_tables, packet_cursor, 12, 82, 10);
         selection = 11;
     } else {
-        packet_cursor = func_80066B00(ordering_tables, packet_cursor, 12, 82, (short)selection);
+        packet_cursor = MainSelAppendBoardSelectionHeader(ordering_tables, packet_cursor, 12, 82, (short)selection);
     }
     packet_cursor = MainSelDrawWideBoardHeader(ordering_tables, packet_cursor, 7, 81, (short)selection);
     context.tables = ordering_tables;
-    return MainSelDrawNarrowBoardHeader(context.tables, packet_cursor, 87, 89, (short)selection);
+    return MainSelDrawNarrowBoardHeader(GAME_LOAD(context.tables), packet_cursor, 87, 89, (short)selection);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80065BE8
-void MainSelInitializeBoardModels(unsigned long *assets)
+void MainSelInitializeBoardModels(GameULong *assets)
 {
-    unsigned long *models[10];
+    GAME_FRAME(0x80065BE8, 2)
+    GameULong * GAME_PTR models[10];
+    GAME_LOCAL(models, 0)
     SelectionModelColors colors;
+    GAME_LOCAL(colors, 1)
     short board_light_index;
 
-    colors = gMainSelBoardModelColors;
-    switch (gGameState.mode) {
+    GAME_VAR(colors) = GAME_GLOBAL(gMainSelBoardModelColors);
+    switch (GAME_GLOBAL(gGameState).mode) {
     case 0:
-        models[0] = assets + assets[8];
-        models[1] = assets + assets[10];
-        gMainSelBoardTextures[0] = assets + assets[9];
-        gMainSelBoardTextures[1] = assets + assets[11];
-        gMainSelBoardCount = 2;
-        gMainSelBoardOffset = gGameState.selection;
+        GAME_VAR(models)[0] = assets + assets[8];
+        GAME_VAR(models)[1] = assets + assets[10];
+        GAME_GLOBAL(gMainSelBoardTextures)[0] = assets + assets[9];
+        GAME_GLOBAL(gMainSelBoardTextures)[1] = assets + assets[11];
+        GAME_GLOBAL(gMainSelBoardCount) = 2;
+        GAME_GLOBAL(gMainSelBoardOffset) = GAME_GLOBAL(gGameState).selection;
         break;
     case 2:
     case 3:
     case 4:
-        models[0] = assets + assets[8];
-        models[1] = assets + assets[10];
-        models[2] = assets + assets[12];
-        models[3] = assets + assets[14];
-        models[4] = assets + assets[16];
-        models[5] = assets + assets[18];
-        models[6] = assets + assets[20];
-        models[7] = assets + assets[22];
-        models[8] = assets + assets[24];
-        models[9] = assets + assets[26];
-        gMainSelBoardTextures[0] = assets + assets[9];
-        gMainSelBoardTextures[1] = assets + assets[11];
-        gMainSelBoardTextures[2] = assets + assets[13];
-        gMainSelBoardTextures[3] = assets + assets[15];
-        gMainSelBoardTextures[4] = assets + assets[17];
-        gMainSelBoardTextures[5] = assets + assets[19];
-        gMainSelBoardTextures[6] = assets + assets[21];
-        gMainSelBoardTextures[7] = assets + assets[23];
-        gMainSelBoardTextures[8] = assets + assets[25];
-        gMainSelBoardTextures[9] = assets + assets[27];
-        if ((*(short *)&(*(volatile unsigned short *)&gGameState.options[5])) != 0) {
-            gMainSelBoardCount = (*(unsigned short *)&gGameState.settings.values[5]);
+        GAME_VAR(models)[0] = assets + assets[8];
+        GAME_VAR(models)[1] = assets + assets[10];
+        GAME_VAR(models)[2] = assets + assets[12];
+        GAME_VAR(models)[3] = assets + assets[14];
+        GAME_VAR(models)[4] = assets + assets[16];
+        GAME_VAR(models)[5] = assets + assets[18];
+        GAME_VAR(models)[6] = assets + assets[20];
+        GAME_VAR(models)[7] = assets + assets[22];
+        GAME_VAR(models)[8] = assets + assets[24];
+        GAME_VAR(models)[9] = assets + assets[26];
+        GAME_GLOBAL(gMainSelBoardTextures)[0] = assets + assets[9];
+        GAME_GLOBAL(gMainSelBoardTextures)[1] = assets + assets[11];
+        GAME_GLOBAL(gMainSelBoardTextures)[2] = assets + assets[13];
+        GAME_GLOBAL(gMainSelBoardTextures)[3] = assets + assets[15];
+        GAME_GLOBAL(gMainSelBoardTextures)[4] = assets + assets[17];
+        GAME_GLOBAL(gMainSelBoardTextures)[5] = assets + assets[19];
+        GAME_GLOBAL(gMainSelBoardTextures)[6] = assets + assets[21];
+        GAME_GLOBAL(gMainSelBoardTextures)[7] = assets + assets[23];
+        GAME_GLOBAL(gMainSelBoardTextures)[8] = assets + assets[25];
+        GAME_GLOBAL(gMainSelBoardTextures)[9] = assets + assets[27];
+        if ((*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).options[5])) != 0) {
+            GAME_GLOBAL(gMainSelBoardCount) = (*(unsigned short *)&GAME_GLOBAL(gGameState).settings.values[5]);
         } else {
-            gMainSelBoardCount = (*(unsigned short *)&gGameState.settings.values[4]);
+            GAME_GLOBAL(gMainSelBoardCount) = (*(unsigned short *)&GAME_GLOBAL(gGameState).settings.values[4]);
         }
-        gMainSelBoardOffset = 0;
+        GAME_GLOBAL(gMainSelBoardOffset) = 0;
         break;
     case 5:
-        models[0] = assets + assets[8];
-        models[1] = assets + assets[10];
-        models[2] = assets + assets[12];
-        gMainSelBoardTextures[0] = assets + assets[9];
-        gMainSelBoardTextures[1] = assets + assets[11];
-        gMainSelBoardTextures[2] = assets + assets[13];
-        gMainSelBoardCount = 3;
-        gMainSelBoardOffset = 10;
+        GAME_VAR(models)[0] = assets + assets[8];
+        GAME_VAR(models)[1] = assets + assets[10];
+        GAME_VAR(models)[2] = assets + assets[12];
+        GAME_GLOBAL(gMainSelBoardTextures)[0] = assets + assets[9];
+        GAME_GLOBAL(gMainSelBoardTextures)[1] = assets + assets[11];
+        GAME_GLOBAL(gMainSelBoardTextures)[2] = assets + assets[13];
+        GAME_GLOBAL(gMainSelBoardCount) = 3;
+        GAME_GLOBAL(gMainSelBoardOffset) = 10;
         break;
     case 7:
-        models[0] = assets + assets[8];
-        gMainSelBoardTextures[0] = assets + assets[9];
-        gMainSelBoardCount = 1;
-        gMainSelBoardOffset = 14;
+        GAME_VAR(models)[0] = assets + assets[8];
+        GAME_GLOBAL(gMainSelBoardTextures)[0] = assets + assets[9];
+        GAME_GLOBAL(gMainSelBoardCount) = 1;
+        GAME_GLOBAL(gMainSelBoardOffset) = 14;
         break;
     case 8:
-        models[0] = assets + assets[8];
-        gMainSelBoardTextures[0] = assets + assets[9];
-        gMainSelBoardCount = 1;
-        gMainSelBoardOffset = 15;
+        GAME_VAR(models)[0] = assets + assets[8];
+        GAME_GLOBAL(gMainSelBoardTextures)[0] = assets + assets[9];
+        GAME_GLOBAL(gMainSelBoardCount) = 1;
+        GAME_GLOBAL(gMainSelBoardOffset) = 15;
         break;
     }
-    MainSelUploadSelectionTim(gMainSelBoardTextures[gGameState.selection - (short)gMainSelBoardOffset]);
-    gMainSelBoardObjects = AllocateFromHeapStart(gMainSelBoardCount * sizeof(GsDOBJ2));
-    gMainSelBoardCoordinates = AllocateFromHeapStart(gMainSelBoardCount * sizeof(GsCOORDINATE2));
-    for (board_light_index = 0; board_light_index < gMainSelBoardCount; board_light_index++) {
-        if (gGameState.mode == 0 && board_light_index == 1) {
-            gMainSelBoardLights[1][0].vx = 0;
-            gMainSelBoardLights[1][0].vy = 0;
-            gMainSelBoardLights[1][0].vz = 1;
-            gMainSelBoardLights[1][1].vx = 0;
-            gMainSelBoardLights[1][1].vy = 0;
-            gMainSelBoardLights[1][1].vz = 1;
-            gMainSelBoardLights[1][2].vx = 0;
-            gMainSelBoardLights[1][2].vy = 0;
-            gMainSelBoardLights[1][2].vz = 1;
-            gMainSelBoardLights[1][0].r = colors.rgb[10][0];
-            gMainSelBoardLights[1][0].g = colors.rgb[10][1];
-            gMainSelBoardLights[1][0].b = colors.rgb[10][2];
-            gMainSelBoardLights[1][1].r = colors.rgb[10][0];
-            gMainSelBoardLights[1][1].g = colors.rgb[10][1];
-            gMainSelBoardLights[1][1].b = colors.rgb[10][2];
-            gMainSelBoardLights[1][2].r = colors.rgb[10][0];
-            gMainSelBoardLights[1][2].g = colors.rgb[10][1];
+    MainSelUploadSelectionTim(GAME_LOAD(GAME_GLOBAL(gMainSelBoardTextures)[GAME_GLOBAL(gGameState).selection - (short)GAME_GLOBAL(gMainSelBoardOffset)]));
+    GAME_GLOBAL(gMainSelBoardObjects) = AllocateFromHeapStart(GAME_GLOBAL(gMainSelBoardCount) * sizeof(GsDOBJ2));
+    GAME_GLOBAL(gMainSelBoardCoordinates) = AllocateFromHeapStart(GAME_GLOBAL(gMainSelBoardCount) * sizeof(GsCOORDINATE2));
+    for (board_light_index = 0; board_light_index < GAME_GLOBAL(gMainSelBoardCount); board_light_index++) {
+        if (GAME_GLOBAL(gGameState).mode == 0 && board_light_index == 1) {
+            GAME_GLOBAL(gMainSelBoardLights)[1][0].vx = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[1][0].vy = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[1][0].vz = 1;
+            GAME_GLOBAL(gMainSelBoardLights)[1][1].vx = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[1][1].vy = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[1][1].vz = 1;
+            GAME_GLOBAL(gMainSelBoardLights)[1][2].vx = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[1][2].vy = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[1][2].vz = 1;
+            GAME_GLOBAL(gMainSelBoardLights)[1][0].r = GAME_VAR(colors).rgb[10][0];
+            GAME_GLOBAL(gMainSelBoardLights)[1][0].g = GAME_VAR(colors).rgb[10][1];
+            GAME_GLOBAL(gMainSelBoardLights)[1][0].b = GAME_VAR(colors).rgb[10][2];
+            GAME_GLOBAL(gMainSelBoardLights)[1][1].r = GAME_VAR(colors).rgb[10][0];
+            GAME_GLOBAL(gMainSelBoardLights)[1][1].g = GAME_VAR(colors).rgb[10][1];
+            GAME_GLOBAL(gMainSelBoardLights)[1][1].b = GAME_VAR(colors).rgb[10][2];
+            GAME_GLOBAL(gMainSelBoardLights)[1][2].r = GAME_VAR(colors).rgb[10][0];
+            GAME_GLOBAL(gMainSelBoardLights)[1][2].g = GAME_VAR(colors).rgb[10][1];
             /* Pinned byte access to gMainSelBoardLights[1][2].b. */
-            *(unsigned char *)0x8007C226 = colors.rgb[10][2];
+            *GAME_LOAD((unsigned char *)0x8007C226) = GAME_VAR(colors).rgb[10][2];
         } else {
-            gMainSelBoardLights[board_light_index][0].vx = 0;
-            gMainSelBoardLights[board_light_index][0].vy = 0;
-            gMainSelBoardLights[board_light_index][0].vz = 1;
-            gMainSelBoardLights[board_light_index][0].r = colors.rgb[(short)gMainSelBoardOffset + board_light_index][0];
-            gMainSelBoardLights[board_light_index][0].g = colors.rgb[(short)gMainSelBoardOffset + board_light_index][1];
-            gMainSelBoardLights[board_light_index][0].b = colors.rgb[(short)gMainSelBoardOffset + board_light_index][2];
-            gMainSelBoardLights[board_light_index][1].vx = 0;
-            gMainSelBoardLights[board_light_index][1].vy = 0;
-            gMainSelBoardLights[board_light_index][1].vz = 1;
-            gMainSelBoardLights[board_light_index][1].r = colors.rgb[(short)gMainSelBoardOffset + board_light_index][0];
-            gMainSelBoardLights[board_light_index][1].g = colors.rgb[(short)gMainSelBoardOffset + board_light_index][1];
-            gMainSelBoardLights[board_light_index][1].b = colors.rgb[(short)gMainSelBoardOffset + board_light_index][2];
-            gMainSelBoardLights[board_light_index][2].vx = 0;
-            gMainSelBoardLights[board_light_index][2].vy = 0;
-            gMainSelBoardLights[board_light_index][2].vz = 1;
-            gMainSelBoardLights[board_light_index][2].r = colors.rgb[(short)gMainSelBoardOffset + board_light_index][0];
-            gMainSelBoardLights[board_light_index][2].g = colors.rgb[(short)gMainSelBoardOffset + board_light_index][1];
-            gMainSelBoardLights[board_light_index][2].b = colors.rgb[(short)gMainSelBoardOffset + board_light_index][2];
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][0].vx = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][0].vy = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][0].vz = 1;
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][0].r = GAME_VAR(colors).rgb[(short)GAME_GLOBAL(gMainSelBoardOffset) + board_light_index][0];
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][0].g = GAME_VAR(colors).rgb[(short)GAME_GLOBAL(gMainSelBoardOffset) + board_light_index][1];
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][0].b = GAME_VAR(colors).rgb[(short)GAME_GLOBAL(gMainSelBoardOffset) + board_light_index][2];
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][1].vx = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][1].vy = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][1].vz = 1;
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][1].r = GAME_VAR(colors).rgb[(short)GAME_GLOBAL(gMainSelBoardOffset) + board_light_index][0];
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][1].g = GAME_VAR(colors).rgb[(short)GAME_GLOBAL(gMainSelBoardOffset) + board_light_index][1];
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][1].b = GAME_VAR(colors).rgb[(short)GAME_GLOBAL(gMainSelBoardOffset) + board_light_index][2];
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][2].vx = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][2].vy = 0;
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][2].vz = 1;
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][2].r = GAME_VAR(colors).rgb[(short)GAME_GLOBAL(gMainSelBoardOffset) + board_light_index][0];
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][2].g = GAME_VAR(colors).rgb[(short)GAME_GLOBAL(gMainSelBoardOffset) + board_light_index][1];
+            GAME_GLOBAL(gMainSelBoardLights)[board_light_index][2].b = GAME_VAR(colors).rgb[(short)GAME_GLOBAL(gMainSelBoardOffset) + board_light_index][2];
         }
-        GsMapModelingData(models[board_light_index] + 1);
-        GsInitCoordinate2(0, &gMainSelBoardCoordinates[board_light_index]);
-        GsLinkObject4((unsigned long)(models[board_light_index] + 3), &gMainSelBoardObjects[board_light_index], 0);
-        gMainSelBoardObjects[board_light_index].coord2 = &gMainSelBoardCoordinates[board_light_index];
-        gMainSelBoardObjects[board_light_index].attribute = 0;
+        PSYQ(GsMapModelingData)(GAME_LOAD(GAME_VAR(models)[board_light_index]) + 1);
+        PSYQ(GsInitCoordinate2)(0, &GAME_LOAD(GAME_GLOBAL(gMainSelBoardCoordinates))[board_light_index]);
+        PSYQ(GsLinkObject4)((GameULong)(GAME_LOAD(GAME_VAR(models)[board_light_index]) + 3), &GAME_LOAD(GAME_GLOBAL(gMainSelBoardObjects))[board_light_index], 0);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardObjects))[board_light_index].coord2 = &GAME_LOAD(GAME_GLOBAL(gMainSelBoardCoordinates))[board_light_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardObjects))[board_light_index].attribute = 0;
     }
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80066468
 PACKET *MainSelDrawBoardPanel(GsOT *ordering_tables, PACKET *packet_cursor, short screen_y, short panel_mode, short show_heading)
 {
+    GAME_FRAME(0x80066468, 0)
     if (show_heading != 0) {
-        packet_cursor = func_80066B00(ordering_tables, packet_cursor, 8, (short)(screen_y + 16), 10);
+        packet_cursor = MainSelAppendBoardSelectionHeader(ordering_tables, packet_cursor, 8, (short)(screen_y + 16), 10);
     }
     packet_cursor = MainSelDrawWideBoardHeader(ordering_tables, packet_cursor, 3, (short)(screen_y + 15), 10);
     packet_cursor = MainSelDrawNarrowBoardHeader(ordering_tables, packet_cursor, 83, (short)(screen_y + 23), 10);
     switch (panel_mode) {
     case 0:
-        if (gMainSelSelectedBoard == (short)gMainSelBoardOffset) {
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelBoardNames[(short)gMainSelBoardOffset], 16, (short)(screen_y + 80), 1, 1);
+        if (GAME_GLOBAL(gMainSelSelectedBoard) == (short)GAME_GLOBAL(gMainSelBoardOffset)) {
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_GLOBAL(gMainSelBoardNames)[(short)GAME_GLOBAL(gMainSelBoardOffset)]), 16, (short)(screen_y + 80), 1, 1);
             packet_cursor = MainSelDrawBoardStats(ordering_tables, packet_cursor, screen_y);
             packet_cursor = MainSelDrawStatBars(ordering_tables, packet_cursor, screen_y);
         } else {
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelBoardNames[gMainSelBoardNameIndices[(short)gMainSelBoardOffset]], 16, (short)(screen_y + 80), 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_GLOBAL(gMainSelBoardNames)[GAME_GLOBAL(gMainSelBoardNameIndices)[(short)GAME_GLOBAL(gMainSelBoardOffset)]]), 16, (short)(screen_y + 80), 1, 1);
             packet_cursor = MainSelDrawBoardResults(ordering_tables, packet_cursor, screen_y);
             packet_cursor = MainSelDrawResultBars(ordering_tables, packet_cursor, screen_y);
         }
@@ -3885,58 +3982,59 @@ PACKET *MainSelDrawBoardPanel(GsOT *ordering_tables, PACKET *packet_cursor, shor
     case 2:
     case 3:
     case 4:
-        packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelBoardNames[gMainSelSelectedBoard], 16, (short)(screen_y + 80), 1, 1);
+        packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_GLOBAL(gMainSelBoardNames)[GAME_GLOBAL(gMainSelSelectedBoard)]), 16, (short)(screen_y + 80), 1, 1);
         packet_cursor = MainSelDrawBoardStats(ordering_tables, packet_cursor, screen_y);
         packet_cursor = MainSelDrawStatBars(ordering_tables, packet_cursor, screen_y);
-        if ((*(short *)&(*(volatile unsigned short *)&gGameState.options[5])) == 0) {
+        if ((*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).options[5])) == 0) {
             packet_cursor = MainSelDrawBoardHeading(ordering_tables, packet_cursor, screen_y);
         }
         break;
     case 5:
-        packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelBoardNames[gMainSelSelectedBoard], 16, (short)(screen_y + 80), 1, 1);
+        packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_GLOBAL(gMainSelBoardNames)[GAME_GLOBAL(gMainSelSelectedBoard)]), 16, (short)(screen_y + 80), 1, 1);
         packet_cursor = MainSelDrawBoardResults(ordering_tables, packet_cursor, screen_y);
         packet_cursor = MainSelDrawResultBars(ordering_tables, packet_cursor, screen_y);
         packet_cursor = MainSelDrawBoardHeading(ordering_tables, packet_cursor, screen_y);
         break;
     case 7:
-        packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelBoardNames[gMainSelSelectedBoard], 16, (short)(screen_y + 80), 1, 1);
+        packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_GLOBAL(gMainSelBoardNames)[GAME_GLOBAL(gMainSelSelectedBoard)]), 16, (short)(screen_y + 80), 1, 1);
         packet_cursor = MainSelDrawScaledBoardValue(ordering_tables, packet_cursor, screen_y);
         packet_cursor = MainSelDrawBoardGauge(ordering_tables, packet_cursor, screen_y);
         packet_cursor = MainSelDrawBoardHeading(ordering_tables, packet_cursor, screen_y);
         break;
     case 8:
-        packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelBoardNames[gMainSelSelectedBoard], 16, (short)(screen_y + 80), 1, 1);
+        packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_GLOBAL(gMainSelBoardNames)[GAME_GLOBAL(gMainSelSelectedBoard)]), 16, (short)(screen_y + 80), 1, 1);
         packet_cursor = MainSelDrawCappedBoardValue(ordering_tables, packet_cursor, screen_y);
         packet_cursor = MainSelDrawBoardPanelStrip(ordering_tables, packet_cursor, screen_y);
         break;
     }
-    gPacketCursor = packet_cursor;
-    MainSelDrawBoardModel(ordering_tables, &gMainSelBoardPosition, &gMainSelBoardRotation);
-    return gPacketCursor;
+    GAME_GLOBAL(gPacketCursor) = packet_cursor;
+    MainSelDrawBoardModel(ordering_tables, &GAME_GLOBAL(gMainSelBoardPosition), &GAME_GLOBAL(gMainSelBoardRotation));
+    return GAME_LOAD(GAME_GLOBAL(gPacketCursor));
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006688C
 PACKET *MainSelDrawWideBoardHeader(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y, short selection)
 {
+    GAME_FRAME(0x8006688C, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
 
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelBoardHeaderQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-    gMainSelBoardHeaderQuad->code = 0x2c;
-    gMainSelBoardHeaderQuad->tpage = GetTPage(0, 0, 0x200, 0x100);
-    gMainSelBoardHeaderQuad->clut = GetClut(0x340, 0x1c7);
-    gMainSelBoardHeaderQuad->u0 = 0;
-    gMainSelBoardHeaderQuad->v0 = 0xa0;
-    gMainSelBoardHeaderQuad->u1 = 0xcf;
-    gMainSelBoardHeaderQuad->v1 = 0xa0;
-    gMainSelBoardHeaderQuad->u2 = 0;
-    gMainSelBoardHeaderQuad->v2 = 0xff;
-    gMainSelBoardHeaderQuad->u3 = 0xcf;
-    gMainSelBoardHeaderQuad->v3 = 0xff;
-    polygon = gMainSelBoardHeaderQuad;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelBoardHeaderQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x200, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x340, 0x1c7);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0xa0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 0xcf;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0xa0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0xff;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 0xcf;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0xff;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     polygon->x0 = screen_x - 0xa0;
     polygon->y0 = screen_y - 0x78;
     polygon->x1 = screen_x + 0x30;
@@ -3948,48 +4046,49 @@ PACKET *MainSelDrawWideBoardHeader(GsOT *ordering_tables, PACKET *packet_cursor,
     packet_cursor += sizeof(POLY_FT4);
     if (selection == 2 || selection == 10) {
         polygon->code &= 0xfd;
-        gMainSelBoardHeaderQuad->r0 = 0x7f;
-        gMainSelBoardHeaderQuad->g0 = 0x7f;
-        gMainSelBoardHeaderQuad->b0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->r0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x7f;
     } else if (selection == 11) {
         polygon->code |= 2;
-        gMainSelBoardHeaderQuad->r0 = 0x32;
-        gMainSelBoardHeaderQuad->g0 = 0x32;
-        gMainSelBoardHeaderQuad->b0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->r0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x32;
     } else {
         polygon->code |= 2;
-        gMainSelBoardHeaderQuad->r0 = 0x4c;
-        gMainSelBoardHeaderQuad->g0 = 0x4c;
-        gMainSelBoardHeaderQuad->b0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->r0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x4c;
     }
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    ((PrimitiveTag *)gMainSelBoardHeaderQuad)->address = ordering_table->org[8190].p;
-    ordering_table->org[8190].p = (unsigned int)gMainSelBoardHeaderQuad;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->address = GAME_LOAD(ordering_table->org)[8190].p;
+    GAME_LOAD(ordering_table->org)[8190].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80066F44
 PACKET *MainSelDrawNarrowBoardHeader(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y, short selection)
 {
+    GAME_FRAME(0x80066F44, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
 
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelBoardHeaderQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-    gMainSelBoardHeaderQuad->code = 0x2c;
-    gMainSelBoardHeaderQuad->tpage = GetTPage(1, 0, 0x240, 0x100);
-    gMainSelBoardHeaderQuad->clut = GetClut(0x300, 0x1c6);
-    gMainSelBoardHeaderQuad->u0 = 0;
-    gMainSelBoardHeaderQuad->v0 = 0x80;
-    gMainSelBoardHeaderQuad->u1 = 0x70;
-    gMainSelBoardHeaderQuad->v1 = 0x80;
-    gMainSelBoardHeaderQuad->u2 = 0;
-    gMainSelBoardHeaderQuad->v2 = 0xd0;
-    gMainSelBoardHeaderQuad->u3 = 0x70;
-    gMainSelBoardHeaderQuad->v3 = 0xd0;
-    polygon = gMainSelBoardHeaderQuad;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelBoardHeaderQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x240, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c6);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0x80;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 0x70;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0x80;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0xd0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 0x70;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0xd0;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     polygon->x0 = screen_x - 0xa0;
     polygon->y0 = screen_y - 0x78;
     polygon->x1 = screen_x - 0x30;
@@ -4001,47 +4100,48 @@ PACKET *MainSelDrawNarrowBoardHeader(GsOT *ordering_tables, PACKET *packet_curso
     packet_cursor += sizeof(POLY_FT4);
     if (selection == 2 || selection == 10) {
         polygon->r0 = 0x7f;
-        gMainSelBoardHeaderQuad->g0 = 0x7f;
-        gMainSelBoardHeaderQuad->b0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x7f;
     } else if (selection == 11) {
         polygon->r0 = 0x32;
-        gMainSelBoardHeaderQuad->g0 = 0x32;
-        gMainSelBoardHeaderQuad->b0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x32;
     } else {
         polygon->r0 = 0x4c;
-        gMainSelBoardHeaderQuad->g0 = 0x4c;
-        gMainSelBoardHeaderQuad->b0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x4c;
     }
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    ((PrimitiveTag *)gMainSelBoardHeaderQuad)->address = ordering_table->org[8188].p;
-    ordering_table->org[8188].p = (unsigned int)gMainSelBoardHeaderQuad;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->address = GAME_LOAD(ordering_table->org)[8188].p;
+    GAME_LOAD(ordering_table->org)[8188].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80067168
 PACKET *MainSelDrawBoardHeading(GsOT *ordering_tables, PACKET *packet_cursor, short screen_y)
 {
+    GAME_FRAME(0x80067168, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
     POLY_FT4 *linked;
 
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelBoardHeaderQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-    gMainSelBoardHeaderQuad->code = 0x2c;
-    gMainSelBoardHeaderQuad->tpage = GetTPage(0, 0, 0x180, 0);
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelBoardHeaderQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x180, 0);
     packet_cursor += sizeof(POLY_FT4);
-    gMainSelBoardHeaderQuad->clut = GetClut(0x360, 0x1d2);
-    gMainSelBoardHeaderQuad->u0 = 0xd0;
-    gMainSelBoardHeaderQuad->v0 = 0x64;
-    gMainSelBoardHeaderQuad->u1 = 0xf8;
-    gMainSelBoardHeaderQuad->v1 = 0x64;
-    gMainSelBoardHeaderQuad->u2 = 0xd0;
-    gMainSelBoardHeaderQuad->v2 = 0x74;
-    gMainSelBoardHeaderQuad->u3 = 0xf8;
-    gMainSelBoardHeaderQuad->v3 = 0x74;
-    polygon = gMainSelBoardHeaderQuad;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x360, 0x1d2);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0xd0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0x64;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 0xf8;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0x64;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0xd0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0x74;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 0xf8;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0x74;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     polygon->x0 = 0x5a;
     polygon->y0 = screen_y + 0x58;
     polygon->x1 = 0x82;
@@ -4051,173 +4151,190 @@ PACKET *MainSelDrawBoardHeading(GsOT *ordering_tables, PACKET *packet_cursor, sh
     polygon->x3 = 0x82;
     polygon->y3 = screen_y + 0x68;
     polygon->r0 = 0x7f;
-    gMainSelBoardHeaderQuad->g0 = 0x7f;
-    gMainSelBoardHeaderQuad->b0 = 0x7f;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelBoardHeaderQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[8188].p;
-    ordering_table->org[8188].p = (unsigned int)linked;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x7f;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8188].p;
+    GAME_LOAD(ordering_table->org)[8188].p = (unsigned int)linked;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006733C
 PACKET *MainSelDrawBoardStats(GsOT *ordering_tables, PACKET *packet_cursor, short screen_y)
 {
+    GAME_FRAME(0x8006733C, 5)
     char text[16];
-    SelectionStatTable scores = gMainSelBoardScores;
-    SelectionStatTable speeds = gMainSelBoardSpeeds;
-    SelectionStatTable distances = gMainSelBoardDistances;
-    SelectionTimeTable times = gMainSelBoardTimes;
+    GAME_LOCAL(text, 0)
+    SelectionStatTable scores = GAME_GLOBAL(gMainSelBoardScores);
+    GAME_COPY(scores, 1)
+    SelectionStatTable speeds = GAME_GLOBAL(gMainSelBoardSpeeds);
+    GAME_COPY(speeds, 2)
+    SelectionStatTable distances = GAME_GLOBAL(gMainSelBoardDistances);
+    GAME_COPY(distances, 3)
+    SelectionTimeTable times = GAME_GLOBAL(gMainSelBoardTimes);
+    GAME_COPY(times, 4)
     unsigned int stat_value;
     unsigned int limit;
     unsigned int total_time;
     short row;
 
-    if (gMainSelPreviousBoard != gMainSelSelectedBoard) {
-        gMainSelBoardStatTotal = 0;
-        gMainSelPreviousBoard = gMainSelSelectedBoard;
+    if (GAME_GLOBAL(gMainSelPreviousBoard) != GAME_GLOBAL(gMainSelSelectedBoard)) {
+        GAME_GLOBAL(gMainSelBoardStatTotal) = 0;
+        GAME_GLOBAL(gMainSelPreviousBoard) = GAME_GLOBAL(gMainSelSelectedBoard);
     }
-    stat_value = gMainSelBoardStatTotal * 3;
-    if ((unsigned int)scores.values[gMainSelSelectedBoard] < stat_value)
-        stat_value = scores.values[gMainSelSelectedBoard];
-    sprintf(text, gMainSelScoreFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x100, (short)(screen_y + 0x17), 1, 1);
+    stat_value = GAME_GLOBAL(gMainSelBoardStatTotal) * 3;
+    if ((unsigned int)GAME_VAR(scores).values[GAME_GLOBAL(gMainSelSelectedBoard)] < stat_value)
+        stat_value = GAME_VAR(scores).values[GAME_GLOBAL(gMainSelSelectedBoard)];
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelScoreFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x100, (short)(screen_y + 0x17), 1, 1);
 
-    stat_value = gMainSelBoardStatTotal >> 3;
-    if ((unsigned int)speeds.values[gMainSelSelectedBoard] < stat_value)
-        stat_value = speeds.values[gMainSelSelectedBoard];
-    sprintf(text, gMainSelSpeedFormat, (short)((short)stat_value / 10), (short)((short)stat_value % 10));
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x108, (short)(screen_y + 0x2b), 1, 1);
+    stat_value = GAME_GLOBAL(gMainSelBoardStatTotal) >> 3;
+    if ((unsigned int)GAME_VAR(speeds).values[GAME_GLOBAL(gMainSelSelectedBoard)] < stat_value)
+        stat_value = GAME_VAR(speeds).values[GAME_GLOBAL(gMainSelSelectedBoard)];
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelSpeedFormat), (short)((short)stat_value / 10), (short)((short)stat_value % 10));
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x108, (short)(screen_y + 0x2b), 1, 1);
 
-    stat_value = gMainSelBoardStatTotal / 9;
-    if ((unsigned int)distances.values[gMainSelSelectedBoard] < stat_value)
-        stat_value = distances.values[gMainSelSelectedBoard];
-    sprintf(text, gMainSelSpeedFormat, (short)((short)stat_value / 10), (short)((short)stat_value % 10));
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x108, (short)(screen_y + 0x3f), 1, 1);
+    stat_value = GAME_GLOBAL(gMainSelBoardStatTotal) / 9;
+    if ((unsigned int)GAME_VAR(distances).values[GAME_GLOBAL(gMainSelSelectedBoard)] < stat_value)
+        stat_value = GAME_VAR(distances).values[GAME_GLOBAL(gMainSelSelectedBoard)];
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelSpeedFormat), (short)((short)stat_value / 10), (short)((short)stat_value % 10));
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x108, (short)(screen_y + 0x3f), 1, 1);
 
-    stat_value = gMainSelBoardStatTotal * 70;
-    if (gGameState.records[gMainSelSelectedBoard].time[0].value < stat_value)
-        stat_value = gGameState.records[gMainSelSelectedBoard].time[0].value;
-    sprintf(text, gMainSelTimeFormat, (short)(stat_value / 60000), (short)(stat_value / 1000 - (stat_value / 60000) * 60), (short)(stat_value % 1000));
+    stat_value = GAME_GLOBAL(gMainSelBoardStatTotal) * 70;
+    if (GAME_GLOBAL(gGameState).records[GAME_GLOBAL(gMainSelSelectedBoard)].time[0].value < stat_value)
+        stat_value = GAME_GLOBAL(gGameState).records[GAME_GLOBAL(gMainSelSelectedBoard)].time[0].value;
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelTimeFormat), (short)(stat_value / 60000), (short)(stat_value / 1000 - (stat_value / 60000) * 60), (short)(stat_value % 1000));
     row = screen_y + 0x6f;
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0xf5, row, 1, 1);
-    if (((int)(*(unsigned short *)&gGameState.settings.values[10]) >> gMainSelSelectedBoard) & 1)
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0xf5, row, 1, 1);
+    if (((int)(*(unsigned short *)&GAME_GLOBAL(gGameState).settings.values[10]) >> GAME_GLOBAL(gMainSelSelectedBoard)) & 1)
         packet_cursor = MainSelDrawStatIcons(ordering_tables, packet_cursor, row);
 
-    stat_value = gMainSelBoardStatTotal * 2;
-    limit = (short)gGameState.records[gMainSelSelectedBoard].score[0].value;
+    stat_value = GAME_GLOBAL(gMainSelBoardStatTotal) * 2;
+    limit = (short)GAME_GLOBAL(gGameState).records[GAME_GLOBAL(gMainSelSelectedBoard)].score[0].value;
     if (limit < stat_value)
         stat_value = limit;
-    sprintf(text, gMainSelScoreFormat, (short)stat_value);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelScoreFormat), (short)stat_value);
     row = screen_y + 0x80;
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0xfb, row, 1, 1);
-    if (((int)(*(unsigned short *)&gGameState.settings.values[11]) >> gMainSelSelectedBoard) & 1)
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0xfb, row, 1, 1);
+    if (((int)(*(unsigned short *)&GAME_GLOBAL(gGameState).settings.values[11]) >> GAME_GLOBAL(gMainSelSelectedBoard)) & 1)
         packet_cursor = MainSelDrawStatIcons(ordering_tables, packet_cursor, row);
 
-    stat_value = gMainSelBoardStatTotal * 2;
-    limit = (short)gGameState.records[gMainSelSelectedBoard].trick[0].value;
+    stat_value = GAME_GLOBAL(gMainSelBoardStatTotal) * 2;
+    limit = (short)GAME_GLOBAL(gGameState).records[GAME_GLOBAL(gMainSelSelectedBoard)].trick[0].value;
     if (limit < stat_value)
         stat_value = limit;
-    sprintf(text, gMainSelScoreFormat, (short)stat_value);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelScoreFormat), (short)stat_value);
     row = screen_y + 0x92;
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0xfb, row, 1, 1);
-    if (((int)(*(unsigned short *)&gGameState.settings.values[12]) >> gMainSelSelectedBoard) & 1)
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0xfb, row, 1, 1);
+    if (((int)(*(unsigned short *)&GAME_GLOBAL(gGameState).settings.values[12]) >> GAME_GLOBAL(gMainSelSelectedBoard)) & 1)
         packet_cursor = MainSelDrawStatIcons(ordering_tables, packet_cursor, row);
 
-    stat_value = gMainSelBoardStatTotal * 70;
-    total_time = times.values[gMainSelSelectedBoard][0] * 60000 + times.values[gMainSelSelectedBoard][1] * 1000 + times.values[gMainSelSelectedBoard][2];
+    stat_value = GAME_GLOBAL(gMainSelBoardStatTotal) * 70;
+    total_time = GAME_VAR(times).values[GAME_GLOBAL(gMainSelSelectedBoard)][0] * 60000 + GAME_VAR(times).values[GAME_GLOBAL(gMainSelSelectedBoard)][1] * 1000 + GAME_VAR(times).values[GAME_GLOBAL(gMainSelSelectedBoard)][2];
     if (total_time < stat_value)
         stat_value = total_time;
-    sprintf(text, gMainSelTimeFormat, (short)(stat_value / 60000), (short)(stat_value / 1000 - (stat_value / 60000) * 60), (short)(stat_value % 1000));
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0xe3, (short)(screen_y + 0xb8), 1, 1);
-    gMainSelBoardStatTotal += 0x100;
-    if (gMainSelBoardStatTotal > 360000)
-        gMainSelBoardStatTotal = 360000;
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelTimeFormat), (short)(stat_value / 60000), (short)(stat_value / 1000 - (stat_value / 60000) * 60), (short)(stat_value % 1000));
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0xe3, (short)(screen_y + 0xb8), 1, 1);
+    GAME_GLOBAL(gMainSelBoardStatTotal) += 0x100;
+    if (GAME_GLOBAL(gMainSelBoardStatTotal) > 360000)
+        GAME_GLOBAL(gMainSelBoardStatTotal) = 360000;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80067B8C
 PACKET *MainSelDrawStatBars(GsOT *ordering_tables, PACKET *packet_cursor, short y_offset)
 {
+    GAME_FRAME(0x80067B8C, 10)
     POLY_FT4 *quad_cursor = (POLY_FT4 *)packet_cursor;
     short page_x[3];
+    GAME_LOCAL(page_x, 0)
     short page_y[3];
+    GAME_LOCAL(page_y, 1)
     short clut_x[3];
+    GAME_LOCAL(clut_x, 2)
     short clut_y[3];
+    GAME_LOCAL(clut_y, 3)
     short texture_u[3];
+    GAME_LOCAL(texture_u, 4)
     short texture_v[3];
+    GAME_LOCAL(texture_v, 5)
     short width[3];
+    GAME_LOCAL(width, 6)
     short height[3];
+    GAME_LOCAL(height, 7)
     short x[3];
+    GAME_LOCAL(x, 8)
     short y[3];
+    GAME_LOCAL(y, 9)
     short buffer_index;
     short bar_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    page_x[0] = 0x180;
-    page_y[0] = 0;
-    clut_x[0] = 0x300;
-    clut_y[0] = 0x1d4;
-    texture_u[0] = 0;
-    texture_v[0] = 0;
-    x[0] = 0x30;
-    y[0] = -0x68;
-    width[0] = 0x68;
-    height[0] = 0x46;
-    page_x[1] = 0x180;
-    page_y[1] = 0;
-    clut_x[1] = 0x320;
-    clut_y[1] = 0x1d4;
-    texture_u[1] = 0;
-    texture_v[1] = 0x46;
-    x[1] = 0x30;
-    y[1] = -0x22;
-    width[1] = 0x68;
-    height[1] = 0x50;
-    page_x[2] = 0x180;
-    page_y[2] = 0;
-    clut_x[2] = 0x330;
-    clut_y[2] = 0x1d4;
-    texture_u[2] = 0;
-    texture_v[2] = 0x96;
-    x[2] = 0x30;
-    y[2] = 0x2e;
-    width[2] = 0x68;
-    height[2] = 0x22;
-    buffer_index = GsGetActiveBuff();
+    GAME_VAR(page_x)[0] = 0x180;
+    GAME_VAR(page_y)[0] = 0;
+    GAME_VAR(clut_x)[0] = 0x300;
+    GAME_VAR(clut_y)[0] = 0x1d4;
+    GAME_VAR(texture_u)[0] = 0;
+    GAME_VAR(texture_v)[0] = 0;
+    GAME_VAR(x)[0] = 0x30;
+    GAME_VAR(y)[0] = -0x68;
+    GAME_VAR(width)[0] = 0x68;
+    GAME_VAR(height)[0] = 0x46;
+    GAME_VAR(page_x)[1] = 0x180;
+    GAME_VAR(page_y)[1] = 0;
+    GAME_VAR(clut_x)[1] = 0x320;
+    GAME_VAR(clut_y)[1] = 0x1d4;
+    GAME_VAR(texture_u)[1] = 0;
+    GAME_VAR(texture_v)[1] = 0x46;
+    GAME_VAR(x)[1] = 0x30;
+    GAME_VAR(y)[1] = -0x22;
+    GAME_VAR(width)[1] = 0x68;
+    GAME_VAR(height)[1] = 0x50;
+    GAME_VAR(page_x)[2] = 0x180;
+    GAME_VAR(page_y)[2] = 0;
+    GAME_VAR(clut_x)[2] = 0x330;
+    GAME_VAR(clut_y)[2] = 0x1d4;
+    GAME_VAR(texture_u)[2] = 0;
+    GAME_VAR(texture_v)[2] = 0x96;
+    GAME_VAR(x)[2] = 0x30;
+    GAME_VAR(y)[2] = 0x2e;
+    GAME_VAR(width)[2] = 0x68;
+    GAME_VAR(height)[2] = 0x22;
+    buffer_index = PSYQ(GsGetActiveBuff)();
     bar_index = 0;
     do {
-        gMainSelBoardHeaderQuad = quad_cursor++;
-        *((unsigned char *)gMainSelBoardHeaderQuad + 3) = 9;
-        gMainSelBoardHeaderQuad->code = 0x2c;
-        gMainSelBoardHeaderQuad->tpage = GetTPage(0, 0, page_x[bar_index], page_y[bar_index]);
-        gMainSelBoardHeaderQuad->clut = GetClut(clut_x[bar_index], clut_y[bar_index]);
-        gMainSelBoardHeaderQuad->u0 = texture_u[bar_index];
-        gMainSelBoardHeaderQuad->v0 = texture_v[bar_index];
-        gMainSelBoardHeaderQuad->u1 = texture_u[bar_index] + width[bar_index];
-        gMainSelBoardHeaderQuad->v1 = texture_v[bar_index];
-        gMainSelBoardHeaderQuad->u2 = texture_u[bar_index];
-        gMainSelBoardHeaderQuad->v2 = texture_v[bar_index] + height[bar_index];
-        gMainSelBoardHeaderQuad->u3 = texture_u[bar_index] + width[bar_index];
-        gMainSelBoardHeaderQuad->v3 = texture_v[bar_index] + height[bar_index];
-        polygon = gMainSelBoardHeaderQuad;
-        polygon->x0 = x[bar_index];
-        polygon->y0 = y[bar_index] + y_offset;
-        polygon->x1 = x[bar_index] + width[bar_index];
-        polygon->y1 = y[bar_index] + y_offset;
-        polygon->x2 = x[bar_index];
-        polygon->y2 = y_offset + (y[bar_index] + height[bar_index]);
-        polygon->x3 = x[bar_index] + width[bar_index];
-        polygon->y3 = y_offset + (y[bar_index] + height[bar_index]);
+        GAME_GLOBAL(gMainSelBoardHeaderQuad) = quad_cursor++;
+        *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)) + 3) = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(0, 0, GAME_VAR(page_x)[bar_index], GAME_VAR(page_y)[bar_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[bar_index], GAME_VAR(clut_y)[bar_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = GAME_VAR(texture_u)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = GAME_VAR(texture_v)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = GAME_VAR(texture_u)[bar_index] + GAME_VAR(width)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = GAME_VAR(texture_v)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = GAME_VAR(texture_u)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = GAME_VAR(texture_v)[bar_index] + GAME_VAR(height)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = GAME_VAR(texture_u)[bar_index] + GAME_VAR(width)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = GAME_VAR(texture_v)[bar_index] + GAME_VAR(height)[bar_index];
+        polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
+        polygon->x0 = GAME_VAR(x)[bar_index];
+        polygon->y0 = GAME_VAR(y)[bar_index] + y_offset;
+        polygon->x1 = GAME_VAR(x)[bar_index] + GAME_VAR(width)[bar_index];
+        polygon->y1 = GAME_VAR(y)[bar_index] + y_offset;
+        polygon->x2 = GAME_VAR(x)[bar_index];
+        polygon->y2 = y_offset + (GAME_VAR(y)[bar_index] + GAME_VAR(height)[bar_index]);
+        polygon->x3 = GAME_VAR(x)[bar_index] + GAME_VAR(width)[bar_index];
+        polygon->y3 = y_offset + (GAME_VAR(y)[bar_index] + GAME_VAR(height)[bar_index]);
         polygon->r0 = 0x7f;
-        gMainSelBoardHeaderQuad->g0 = 0x7f;
-        gMainSelBoardHeaderQuad->b0 = 0x7f;
-        ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-        linked = gMainSelBoardHeaderQuad;
-        ((PrimitiveTag *)linked)->address = ordering_table->org[8188].p;
-        ordering_table->org[8188].p = (unsigned int)linked;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x7f;
+        ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+        linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
+        ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8188].p;
+        GAME_LOAD(ordering_table->org)[8188].p = (unsigned int)linked;
         bar_index++;
     } while (bar_index < 3);
     return (PACKET *)quad_cursor;
@@ -4226,129 +4343,144 @@ PACKET *MainSelDrawStatBars(GsOT *ordering_tables, PACKET *packet_cursor, short 
 // FUNCTION: MAIN_SEL.BIN:0x80067EF8
 PACKET *MainSelDrawBoardResults(GsOT *ordering_tables, PACKET *packet_cursor, short screen_y)
 {
+    GAME_FRAME(0x80067EF8, 3)
     char text[16];
-    SelectionResultTable scores = gMainSelBoardResultScores;
-    SelectionResultTable speeds = gMainSelBoardResultSpeeds;
+    GAME_LOCAL(text, 0)
+    SelectionResultTable scores = GAME_GLOBAL(gMainSelBoardResultScores);
+    GAME_COPY(scores, 1)
+    SelectionResultTable speeds = GAME_GLOBAL(gMainSelBoardResultSpeeds);
+    GAME_COPY(speeds, 2)
     unsigned int stat_value;
     unsigned int limit;
 
-    if (gMainSelPreviousBoard != gMainSelSelectedBoard) {
-        gMainSelBoardResultTotal = 0;
-        gMainSelPreviousBoard = gMainSelSelectedBoard;
+    if (GAME_GLOBAL(gMainSelPreviousBoard) != GAME_GLOBAL(gMainSelSelectedBoard)) {
+        GAME_GLOBAL(gMainSelBoardResultTotal) = 0;
+        GAME_GLOBAL(gMainSelPreviousBoard) = GAME_GLOBAL(gMainSelSelectedBoard);
     }
-    stat_value = gMainSelBoardResultTotal >> 3;
-    if (gGameState.mode == 0)
-        limit = scores.values[gMainSelBoardNameIndices[(short)gMainSelBoardOffset] - 10];
+    stat_value = GAME_GLOBAL(gMainSelBoardResultTotal) >> 3;
+    if (GAME_GLOBAL(gGameState).mode == 0)
+        limit = GAME_VAR(scores).values[GAME_GLOBAL(gMainSelBoardNameIndices)[(short)GAME_GLOBAL(gMainSelBoardOffset)] - 10];
     else
-        limit = scores.values[gMainSelSelectedBoard - (short)gMainSelBoardOffset];
+        limit = GAME_VAR(scores).values[GAME_GLOBAL(gMainSelSelectedBoard) - (short)GAME_GLOBAL(gMainSelBoardOffset)];
     if (limit < stat_value)
         stat_value = limit;
-    sprintf(text, gMainSelScoreFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x100, (short)(screen_y + 0x17), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelScoreFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x100, (short)(screen_y + 0x17), 1, 1);
 
-    stat_value = gMainSelBoardResultTotal / 12;
-    if (gGameState.mode == 0)
-        limit = speeds.values[gMainSelBoardNameIndices[(short)gMainSelBoardOffset] - 10];
+    stat_value = GAME_GLOBAL(gMainSelBoardResultTotal) / 12;
+    if (GAME_GLOBAL(gGameState).mode == 0)
+        limit = GAME_VAR(speeds).values[GAME_GLOBAL(gMainSelBoardNameIndices)[(short)GAME_GLOBAL(gMainSelBoardOffset)] - 10];
     else
-        limit = speeds.values[gMainSelSelectedBoard - (short)gMainSelBoardOffset];
+        limit = GAME_VAR(speeds).values[GAME_GLOBAL(gMainSelSelectedBoard) - (short)GAME_GLOBAL(gMainSelBoardOffset)];
     if (limit < stat_value)
         stat_value = limit;
-    sprintf(text, gMainSelSpeedFormat, (short)((short)stat_value / 10), (short)((short)stat_value % 10));
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x108, (short)(screen_y + 0x2b), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelSpeedFormat), (short)((short)stat_value / 10), (short)((short)stat_value % 10));
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x108, (short)(screen_y + 0x2b), 1, 1);
 
-    sprintf(text, gMainSelMissingResultText);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x108, (short)(screen_y + 0x3f), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelMissingResultText));
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x108, (short)(screen_y + 0x3f), 1, 1);
 
-    stat_value = gMainSelBoardResultTotal / 6;
-    if (gGameState.mode == 0) {
-        limit = gMainSelBoardNameIndices[(short)gMainSelBoardOffset];
+    stat_value = GAME_GLOBAL(gMainSelBoardResultTotal) / 6;
+    if (GAME_GLOBAL(gGameState).mode == 0) {
+        limit = GAME_GLOBAL(gMainSelBoardNameIndices)[(short)GAME_GLOBAL(gMainSelBoardOffset)];
         limit -= 10;
     }
     else
-        limit = gMainSelSelectedBoard - (short)gMainSelBoardOffset;
-    limit = (short)((struct CardGameResult *)gGameState.results)[limit].words[0];
+        limit = GAME_GLOBAL(gMainSelSelectedBoard) - (short)GAME_GLOBAL(gMainSelBoardOffset);
+    limit = (short)((struct CardGameResult *)GAME_GLOBAL(gGameState).results)[limit].words[0];
     if (limit < stat_value)
         stat_value = limit;
-    sprintf(text, gMainSelScoreFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0xf8, (short)(screen_y + 0x65), 1, 1);
-    gMainSelBoardResultTotal += 0x100;
-    if (gMainSelBoardResultTotal > 360000)
-        gMainSelBoardResultTotal = 360000;
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelScoreFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0xf8, (short)(screen_y + 0x65), 1, 1);
+    GAME_GLOBAL(gMainSelBoardResultTotal) += 0x100;
+    if (GAME_GLOBAL(gMainSelBoardResultTotal) > 360000)
+        GAME_GLOBAL(gMainSelBoardResultTotal) = 360000;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800682DC
 PACKET *MainSelDrawResultBars(GsOT *ordering_tables, PACKET *packet_cursor, short y_offset)
 {
+    GAME_FRAME(0x800682DC, 10)
     POLY_FT4 *quad_cursor = (POLY_FT4 *)packet_cursor;
     short page_x[2];
+    GAME_LOCAL(page_x, 0)
     short page_y[2];
+    GAME_LOCAL(page_y, 1)
     short clut_x[2];
+    GAME_LOCAL(clut_x, 2)
     short clut_y[2];
+    GAME_LOCAL(clut_y, 3)
     short texture_u[2];
+    GAME_LOCAL(texture_u, 4)
     short texture_v[2];
+    GAME_LOCAL(texture_v, 5)
     short width[2];
+    GAME_LOCAL(width, 6)
     short height[2];
+    GAME_LOCAL(height, 7)
     short x[2];
+    GAME_LOCAL(x, 8)
     short y[2];
+    GAME_LOCAL(y, 9)
     short buffer_index;
     short bar_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    page_x[0] = 0x180;
-    page_y[0] = 0;
-    clut_x[0] = 0x300;
-    clut_y[0] = 0x1d4;
-    texture_u[0] = 0;
-    texture_v[0] = 0;
-    x[0] = 0x30;
-    y[0] = -0x68;
-    width[0] = 0x68;
-    height[0] = 0x46;
-    page_x[1] = 0x180;
-    page_y[1] = 0;
-    clut_x[1] = 0x340;
-    clut_y[1] = 0x1d0;
-    texture_u[1] = 0x68;
-    texture_v[1] = 0x96;
-    x[1] = 0x30;
-    y[1] = -0x22;
-    width[1] = 0x68;
-    height[1] = 0x22;
-    buffer_index = GsGetActiveBuff();
+    GAME_VAR(page_x)[0] = 0x180;
+    GAME_VAR(page_y)[0] = 0;
+    GAME_VAR(clut_x)[0] = 0x300;
+    GAME_VAR(clut_y)[0] = 0x1d4;
+    GAME_VAR(texture_u)[0] = 0;
+    GAME_VAR(texture_v)[0] = 0;
+    GAME_VAR(x)[0] = 0x30;
+    GAME_VAR(y)[0] = -0x68;
+    GAME_VAR(width)[0] = 0x68;
+    GAME_VAR(height)[0] = 0x46;
+    GAME_VAR(page_x)[1] = 0x180;
+    GAME_VAR(page_y)[1] = 0;
+    GAME_VAR(clut_x)[1] = 0x340;
+    GAME_VAR(clut_y)[1] = 0x1d0;
+    GAME_VAR(texture_u)[1] = 0x68;
+    GAME_VAR(texture_v)[1] = 0x96;
+    GAME_VAR(x)[1] = 0x30;
+    GAME_VAR(y)[1] = -0x22;
+    GAME_VAR(width)[1] = 0x68;
+    GAME_VAR(height)[1] = 0x22;
+    buffer_index = PSYQ(GsGetActiveBuff)();
     bar_index = 0;
     do {
-        gMainSelBoardHeaderQuad = quad_cursor++;
-        *((unsigned char *)gMainSelBoardHeaderQuad + 3) = 9;
-        gMainSelBoardHeaderQuad->code = 0x2c;
-        gMainSelBoardHeaderQuad->tpage = GetTPage(0, 0, page_x[bar_index], page_y[bar_index]);
-        gMainSelBoardHeaderQuad->clut = GetClut(clut_x[bar_index], clut_y[bar_index]);
-        gMainSelBoardHeaderQuad->u0 = texture_u[bar_index];
-        gMainSelBoardHeaderQuad->v0 = texture_v[bar_index];
-        gMainSelBoardHeaderQuad->u1 = texture_u[bar_index] + width[bar_index];
-        gMainSelBoardHeaderQuad->v1 = texture_v[bar_index];
-        gMainSelBoardHeaderQuad->u2 = texture_u[bar_index];
-        gMainSelBoardHeaderQuad->v2 = texture_v[bar_index] + height[bar_index];
-        gMainSelBoardHeaderQuad->u3 = texture_u[bar_index] + width[bar_index];
-        gMainSelBoardHeaderQuad->v3 = texture_v[bar_index] + height[bar_index];
-        polygon = gMainSelBoardHeaderQuad;
-        polygon->x0 = x[bar_index];
-        polygon->y0 = y[bar_index] + y_offset;
-        polygon->x1 = x[bar_index] + width[bar_index];
-        polygon->y1 = y[bar_index] + y_offset;
-        polygon->x2 = x[bar_index];
-        polygon->y2 = y_offset + (y[bar_index] + height[bar_index]);
-        polygon->x3 = x[bar_index] + width[bar_index];
-        polygon->y3 = y_offset + (y[bar_index] + height[bar_index]);
+        GAME_GLOBAL(gMainSelBoardHeaderQuad) = quad_cursor++;
+        *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)) + 3) = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(0, 0, GAME_VAR(page_x)[bar_index], GAME_VAR(page_y)[bar_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[bar_index], GAME_VAR(clut_y)[bar_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = GAME_VAR(texture_u)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = GAME_VAR(texture_v)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = GAME_VAR(texture_u)[bar_index] + GAME_VAR(width)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = GAME_VAR(texture_v)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = GAME_VAR(texture_u)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = GAME_VAR(texture_v)[bar_index] + GAME_VAR(height)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = GAME_VAR(texture_u)[bar_index] + GAME_VAR(width)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = GAME_VAR(texture_v)[bar_index] + GAME_VAR(height)[bar_index];
+        polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
+        polygon->x0 = GAME_VAR(x)[bar_index];
+        polygon->y0 = GAME_VAR(y)[bar_index] + y_offset;
+        polygon->x1 = GAME_VAR(x)[bar_index] + GAME_VAR(width)[bar_index];
+        polygon->y1 = GAME_VAR(y)[bar_index] + y_offset;
+        polygon->x2 = GAME_VAR(x)[bar_index];
+        polygon->y2 = y_offset + (GAME_VAR(y)[bar_index] + GAME_VAR(height)[bar_index]);
+        polygon->x3 = GAME_VAR(x)[bar_index] + GAME_VAR(width)[bar_index];
+        polygon->y3 = y_offset + (GAME_VAR(y)[bar_index] + GAME_VAR(height)[bar_index]);
         polygon->r0 = 0x7f;
-        gMainSelBoardHeaderQuad->g0 = 0x7f;
-        gMainSelBoardHeaderQuad->b0 = 0x7f;
-        ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-        linked = gMainSelBoardHeaderQuad;
-        ((PrimitiveTag *)linked)->address = ordering_table->org[8188].p;
-        ordering_table->org[8188].p = (unsigned int)linked;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x7f;
+        ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+        linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
+        ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8188].p;
+        GAME_LOAD(ordering_table->org)[8188].p = (unsigned int)linked;
         bar_index++;
     } while (bar_index < 2);
     return (PACKET *)quad_cursor;
@@ -4357,136 +4489,149 @@ PACKET *MainSelDrawResultBars(GsOT *ordering_tables, PACKET *packet_cursor, shor
 // FUNCTION: MAIN_SEL.BIN:0x80068618
 PACKET *MainSelDrawScaledBoardValue(GsOT *ordering_tables, PACKET *packet_cursor, short screen_y)
 {
+    GAME_FRAME(0x80068618, 1)
     char text[16];
+    GAME_LOCAL(text, 0)
     unsigned int stat_value;
     short row;
 
-    stat_value = gMainSelScaledBoardValue / 10;
+    stat_value = GAME_GLOBAL(gMainSelScaledBoardValue) / 10;
     if (stat_value > 800)
         stat_value = 800;
-    sprintf(text, gMainSelThreeDigitFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x10a, (short)(screen_y + 0x1a), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelThreeDigitFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x10a, (short)(screen_y + 0x1a), 1, 1);
 
-    stat_value = gMainSelScaledBoardValue / 120;
+    stat_value = GAME_GLOBAL(gMainSelScaledBoardValue) / 120;
     if (stat_value > 20)
         stat_value = 20;
-    sprintf(text, gMainSelTwoDigitFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x112, (short)(screen_y + 0x32), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelTwoDigitFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x112, (short)(screen_y + 0x32), 1, 1);
 
-    stat_value = gMainSelScaledBoardValue / 33;
+    stat_value = GAME_GLOBAL(gMainSelScaledBoardValue) / 33;
     if (stat_value > 83)
         stat_value = 83;
-    sprintf(text, gMainSelTwoDigitFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x112, (short)(screen_y + 0x4a), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelTwoDigitFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x112, (short)(screen_y + 0x4a), 1, 1);
 
-    stat_value = gMainSelScaledBoardValue / 120;
+    stat_value = GAME_GLOBAL(gMainSelScaledBoardValue) / 120;
     if (stat_value > 20)
         stat_value = 20;
-    sprintf(text, gMainSelTwoDigitFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x115, (short)(screen_y + 0x62), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelTwoDigitFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x115, (short)(screen_y + 0x62), 1, 1);
 
-    stat_value = gMainSelScaledBoardValue / 100;
+    stat_value = GAME_GLOBAL(gMainSelScaledBoardValue) / 100;
     if (stat_value > 26)
         stat_value = 26;
-    sprintf(text, gMainSelTwoDigitFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x112, (short)(screen_y + 0x7c), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelTwoDigitFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x112, (short)(screen_y + 0x7c), 1, 1);
 
-    stat_value = gMainSelScaledBoardValue / 350;
+    stat_value = GAME_GLOBAL(gMainSelScaledBoardValue) / 350;
     if (stat_value > 7)
         stat_value = 7;
-    sprintf(text, gMainSelFractionFormat, (short)stat_value);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelFractionFormat), (short)stat_value);
     row = screen_y + 0x93;
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0xf6, row, 1, 1);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0xf6, row, 1, 1);
 
-    stat_value = gMainSelScaledBoardValue / 36;
+    stat_value = GAME_GLOBAL(gMainSelScaledBoardValue) / 36;
     if (stat_value > 85)
         stat_value = 85;
-    sprintf(text, gMainSelTwoDigitFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x120, row, 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelTwoDigitFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x120, row, 1, 1);
 
-    stat_value = gMainSelScaledBoardValue / 6;
-    if ((unsigned int)(short)(*(struct CardGameProgress *)&gGameState.progress).words[0] < stat_value)
-        stat_value = (short)(*(struct CardGameProgress *)&gGameState.progress).words[0];
-    sprintf(text, gMainSelSpeedFormat, (short)((short)stat_value / 10), (short)((short)stat_value % 10));
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0xf8, (short)(screen_y + 0xb5), 1, 1);
-    gMainSelScaledBoardValue += 0x100;
-    if (gMainSelScaledBoardValue > 360000)
-        gMainSelScaledBoardValue = 360000;
+    stat_value = GAME_GLOBAL(gMainSelScaledBoardValue) / 6;
+    if ((unsigned int)(short)(*(struct CardGameProgress *)&GAME_GLOBAL(gGameState).progress).words[0] < stat_value)
+        stat_value = (short)(*(struct CardGameProgress *)&GAME_GLOBAL(gGameState).progress).words[0];
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelSpeedFormat), (short)((short)stat_value / 10), (short)((short)stat_value % 10));
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0xf8, (short)(screen_y + 0xb5), 1, 1);
+    GAME_GLOBAL(gMainSelScaledBoardValue) += 0x100;
+    if (GAME_GLOBAL(gMainSelScaledBoardValue) > 360000)
+        GAME_GLOBAL(gMainSelScaledBoardValue) = 360000;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80068A4C
 PACKET *MainSelDrawBoardGauge(GsOT *ordering_tables, PACKET *packet_cursor, short y_offset)
 {
+    GAME_FRAME(0x80068A4C, 10)
     POLY_FT4 *quad_cursor = (POLY_FT4 *)packet_cursor;
     short page_x[4];
+    GAME_LOCAL(page_x, 0)
     short page_y[4];
+    GAME_LOCAL(page_y, 1)
     short clut_x[4];
+    GAME_LOCAL(clut_x, 2)
     short clut_y[4];
+    GAME_LOCAL(clut_y, 3)
     short texture_u[4];
+    GAME_LOCAL(texture_u, 4)
     short texture_v[4];
+    GAME_LOCAL(texture_v, 5)
     short width[4];
+    GAME_LOCAL(width, 6)
     short height[4];
+    GAME_LOCAL(height, 7)
     short x[4];
+    GAME_LOCAL(x, 8)
     short y[4];
+    GAME_LOCAL(y, 9)
     short buffer_index;
     short bar_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    page_x[0] = 0x180;
-    page_y[0] = 0;
-    clut_x[0] = 0x330;
-    clut_y[0] = 0x1d0;
-    texture_u[0] = 0x68;
-    texture_v[0] = 0;
-    x[0] = 0x30;
-    y[0] = -0x68;
-    width[0] = 0x68;
-    height[0] = 0x96;
-    page_x[1] = 0x180;
-    page_y[1] = 0;
-    clut_x[1] = 0x340;
-    clut_y[1] = 0x1d0;
-    texture_u[1] = 0x68;
-    texture_v[1] = 0x96;
-    x[1] = 0x30;
-    y[1] = 0x2e;
-    width[1] = 0x68;
-    height[1] = 0x22;
-    buffer_index = GsGetActiveBuff();
+    GAME_VAR(page_x)[0] = 0x180;
+    GAME_VAR(page_y)[0] = 0;
+    GAME_VAR(clut_x)[0] = 0x330;
+    GAME_VAR(clut_y)[0] = 0x1d0;
+    GAME_VAR(texture_u)[0] = 0x68;
+    GAME_VAR(texture_v)[0] = 0;
+    GAME_VAR(x)[0] = 0x30;
+    GAME_VAR(y)[0] = -0x68;
+    GAME_VAR(width)[0] = 0x68;
+    GAME_VAR(height)[0] = 0x96;
+    GAME_VAR(page_x)[1] = 0x180;
+    GAME_VAR(page_y)[1] = 0;
+    GAME_VAR(clut_x)[1] = 0x340;
+    GAME_VAR(clut_y)[1] = 0x1d0;
+    GAME_VAR(texture_u)[1] = 0x68;
+    GAME_VAR(texture_v)[1] = 0x96;
+    GAME_VAR(x)[1] = 0x30;
+    GAME_VAR(y)[1] = 0x2e;
+    GAME_VAR(width)[1] = 0x68;
+    GAME_VAR(height)[1] = 0x22;
+    buffer_index = PSYQ(GsGetActiveBuff)();
     bar_index = 0;
     do {
-        gMainSelBoardHeaderQuad = quad_cursor++;
-        *((unsigned char *)gMainSelBoardHeaderQuad + 3) = 9;
-        gMainSelBoardHeaderQuad->code = 0x2c;
-        gMainSelBoardHeaderQuad->tpage = GetTPage(0, 0, page_x[bar_index], page_y[bar_index]);
-        gMainSelBoardHeaderQuad->clut = GetClut(clut_x[bar_index], clut_y[bar_index]);
-        gMainSelBoardHeaderQuad->u0 = texture_u[bar_index];
-        gMainSelBoardHeaderQuad->v0 = texture_v[bar_index];
-        gMainSelBoardHeaderQuad->u1 = texture_u[bar_index] + width[bar_index];
-        gMainSelBoardHeaderQuad->v1 = texture_v[bar_index];
-        gMainSelBoardHeaderQuad->u2 = texture_u[bar_index];
-        gMainSelBoardHeaderQuad->v2 = texture_v[bar_index] + height[bar_index];
-        gMainSelBoardHeaderQuad->u3 = texture_u[bar_index] + width[bar_index];
-        gMainSelBoardHeaderQuad->v3 = texture_v[bar_index] + height[bar_index];
-        polygon = gMainSelBoardHeaderQuad;
-        polygon->x0 = x[bar_index];
-        polygon->y0 = y[bar_index] + y_offset;
-        polygon->x1 = x[bar_index] + width[bar_index];
-        polygon->y1 = y[bar_index] + y_offset;
-        polygon->x2 = x[bar_index];
-        polygon->y2 = y_offset + (y[bar_index] + height[bar_index]);
-        polygon->x3 = x[bar_index] + width[bar_index];
-        polygon->y3 = y_offset + (y[bar_index] + height[bar_index]);
+        GAME_GLOBAL(gMainSelBoardHeaderQuad) = quad_cursor++;
+        *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)) + 3) = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(0, 0, GAME_VAR(page_x)[bar_index], GAME_VAR(page_y)[bar_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[bar_index], GAME_VAR(clut_y)[bar_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = GAME_VAR(texture_u)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = GAME_VAR(texture_v)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = GAME_VAR(texture_u)[bar_index] + GAME_VAR(width)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = GAME_VAR(texture_v)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = GAME_VAR(texture_u)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = GAME_VAR(texture_v)[bar_index] + GAME_VAR(height)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = GAME_VAR(texture_u)[bar_index] + GAME_VAR(width)[bar_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = GAME_VAR(texture_v)[bar_index] + GAME_VAR(height)[bar_index];
+        polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
+        polygon->x0 = GAME_VAR(x)[bar_index];
+        polygon->y0 = GAME_VAR(y)[bar_index] + y_offset;
+        polygon->x1 = GAME_VAR(x)[bar_index] + GAME_VAR(width)[bar_index];
+        polygon->y1 = GAME_VAR(y)[bar_index] + y_offset;
+        polygon->x2 = GAME_VAR(x)[bar_index];
+        polygon->y2 = y_offset + (GAME_VAR(y)[bar_index] + GAME_VAR(height)[bar_index]);
+        polygon->x3 = GAME_VAR(x)[bar_index] + GAME_VAR(width)[bar_index];
+        polygon->y3 = y_offset + (GAME_VAR(y)[bar_index] + GAME_VAR(height)[bar_index]);
         polygon->r0 = 0x7f;
-        gMainSelBoardHeaderQuad->g0 = 0x7f;
-        gMainSelBoardHeaderQuad->b0 = 0x7f;
-        ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-        linked = gMainSelBoardHeaderQuad;
-        ((PrimitiveTag *)linked)->address = ordering_table->org[8188].p;
-        ordering_table->org[8188].p = (unsigned int)linked;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x7f;
+        ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+        linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
+        ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8188].p;
+        GAME_LOAD(ordering_table->org)[8188].p = (unsigned int)linked;
         bar_index++;
     } while (bar_index < 2);
     return (PACKET *)quad_cursor;
@@ -4495,57 +4640,60 @@ PACKET *MainSelDrawBoardGauge(GsOT *ordering_tables, PACKET *packet_cursor, shor
 // FUNCTION: MAIN_SEL.BIN:0x80068D80
 PACKET *MainSelDrawCappedBoardValue(GsOT *ordering_tables, PACKET *packet_cursor, short screen_y)
 {
+    GAME_FRAME(0x80068D80, 1)
     char text[16];
+    GAME_LOCAL(text, 0)
     unsigned int stat_value;
 
-    stat_value = gMainSelCappedBoardValue * 3;
+    stat_value = GAME_GLOBAL(gMainSelCappedBoardValue) * 3;
     if (stat_value > 7833)
         stat_value = 7833;
-    sprintf(text, gMainSelFourDigitFormat, (short)stat_value);
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x108, (short)(screen_y + 0x17), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelFourDigitFormat), (short)stat_value);
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x108, (short)(screen_y + 0x17), 1, 1);
 
-    stat_value = gMainSelCappedBoardValue >> 3;
+    stat_value = GAME_GLOBAL(gMainSelCappedBoardValue) >> 3;
     if (stat_value > 360)
         stat_value = 360;
-    sprintf(text, gMainSelSpeedFormat, (short)((short)stat_value / 10), (short)((short)stat_value % 10));
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x108, (short)(screen_y + 0x2b), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelSpeedFormat), (short)((short)stat_value / 10), (short)((short)stat_value % 10));
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x108, (short)(screen_y + 0x2b), 1, 1);
 
-    stat_value = gMainSelCappedBoardValue / 9;
+    stat_value = GAME_GLOBAL(gMainSelCappedBoardValue) / 9;
     if (stat_value > 124)
         stat_value = 124;
-    sprintf(text, gMainSelSpeedFormat, (short)((short)stat_value / 10), (short)((short)stat_value % 10));
-    packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, text, 0x108, (short)(screen_y + 0x3f), 1, 1);
+    PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelSpeedFormat), (short)((short)stat_value / 10), (short)((short)stat_value % 10));
+    packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_VAR(text), 0x108, (short)(screen_y + 0x3f), 1, 1);
 
-    gMainSelCappedBoardValue += 0x100;
-    if (gMainSelCappedBoardValue > 360000)
-        gMainSelCappedBoardValue = 360000;
+    GAME_GLOBAL(gMainSelCappedBoardValue) += 0x100;
+    if (GAME_GLOBAL(gMainSelCappedBoardValue) > 360000)
+        GAME_GLOBAL(gMainSelCappedBoardValue) = 360000;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80068FB0
 PACKET *MainSelDrawBoardPanelStrip(GsOT *ordering_tables, PACKET *packet_cursor, short screen_y)
 {
+    GAME_FRAME(0x80068FB0, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
     POLY_FT4 *linked;
 
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelBoardHeaderQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-    gMainSelBoardHeaderQuad->code = 0x2c;
-    gMainSelBoardHeaderQuad->tpage = GetTPage(0, 0, 0x180, 0);
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelBoardHeaderQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x180, 0);
     packet_cursor += sizeof(POLY_FT4);
-    gMainSelBoardHeaderQuad->clut = GetClut(0x300, 0x1d4);
-    gMainSelBoardHeaderQuad->u0 = 0;
-    gMainSelBoardHeaderQuad->v0 = 0;
-    gMainSelBoardHeaderQuad->u1 = 0x68;
-    gMainSelBoardHeaderQuad->v1 = 0;
-    gMainSelBoardHeaderQuad->u2 = 0;
-    gMainSelBoardHeaderQuad->v2 = 0x46;
-    gMainSelBoardHeaderQuad->u3 = 0x68;
-    gMainSelBoardHeaderQuad->v3 = 0x46;
-    polygon = gMainSelBoardHeaderQuad;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x300, 0x1d4);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 0x68;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0x46;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 0x68;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0x46;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     polygon->x0 = 0x30;
     polygon->y0 = screen_y - 0x68;
     polygon->x1 = 0x98;
@@ -4555,41 +4703,42 @@ PACKET *MainSelDrawBoardPanelStrip(GsOT *ordering_tables, PACKET *packet_cursor,
     polygon->x3 = 0x98;
     polygon->y3 = screen_y - 0x22;
     polygon->r0 = 0x7f;
-    gMainSelBoardHeaderQuad->g0 = 0x7f;
-    gMainSelBoardHeaderQuad->b0 = 0x7f;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelBoardHeaderQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[8188].p;
-    ordering_table->org[8188].p = (unsigned int)linked;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x7f;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8188].p;
+    GAME_LOAD(ordering_table->org)[8188].p = (unsigned int)linked;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006917C
 PACKET *MainSelDrawStatIcons(GsOT *ordering_tables, PACKET *packet_cursor, short screen_y)
 {
+    GAME_FRAME(0x8006917C, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     GsOT *ordering_table;
 
-    buffer_index = GsGetActiveBuff();
-    *(PACKET **)&gMainSelBoardHeaderQuad = packet_cursor;
-    ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-    gMainSelBoardHeaderQuad->code = 0x2c;
-    gMainSelBoardHeaderQuad->tpage = GetTPage(0, 0, 0x140, 0);
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelBoardHeaderQuad) = packet_cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x140, 0);
     packet_cursor += sizeof(POLY_FT4);
-    gMainSelBoardHeaderQuad->clut = GetClut(0x320, 0x1d0);
-    gMainSelBoardHeaderQuad->r0 = 0x7f;
-    gMainSelBoardHeaderQuad->g0 = 0x7f;
-    gMainSelBoardHeaderQuad->b0 = 0x7f;
-    gMainSelBoardHeaderQuad->u0 = 0x50;
-    gMainSelBoardHeaderQuad->v0 = 0xe0;
-    gMainSelBoardHeaderQuad->u1 = 0x60;
-    gMainSelBoardHeaderQuad->v1 = 0xe0;
-    gMainSelBoardHeaderQuad->u2 = 0x50;
-    gMainSelBoardHeaderQuad->v2 = 0xf0;
-    gMainSelBoardHeaderQuad->u3 = 0x60;
-    gMainSelBoardHeaderQuad->v3 = 0xf0;
-    polygon = gMainSelBoardHeaderQuad;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x320, 0x1d0);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->r0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x7f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0x50;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0xe0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 0x60;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0xe0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0x50;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0xf0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 0x60;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0xf0;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     polygon->x0 = 0x28;
     polygon->y0 = screen_y - 0x78;
     polygon->x1 = 0x38;
@@ -4598,38 +4747,43 @@ PACKET *MainSelDrawStatIcons(GsOT *ordering_tables, PACKET *packet_cursor, short
     polygon->y2 = screen_y - 0x68;
     polygon->x3 = 0x38;
     polygon->y3 = screen_y - 0x68;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    ((PrimitiveTag *)polygon)->address = ordering_table->org[8187].p;
-    ordering_table->org[8187].p = (unsigned int)polygon;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    ((PrimitiveTag *)polygon)->address = GAME_LOAD(ordering_table->org)[8187].p;
+    GAME_LOAD(ordering_table->org)[8187].p = (unsigned int)polygon;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80069350
 void MainSelDrawBoardModel(GsOT *ordering_tables, VECTOR *position, SVECTOR *rotation)
 {
+    GAME_FRAME(0x80069350, 2)
     short buffer_index;
     MATRIX matrix;
+    GAME_LOCAL(matrix, 0)
     MATRIX light_matrix;
+    GAME_LOCAL(light_matrix, 1)
 
-    buffer_index = GsGetActiveBuff();
-    MainSelSetModelLights((GsF_LIGHT *)gMainSelBoardLights[gMainSelSelectedBoard - (short)gMainSelBoardOffset], 4);
-    matrix = gIdentityMatrix;
-    RotMatrix(rotation, &matrix);
-    TransMatrix(&matrix, position);
-    gMainSelBoardCoordinates[gMainSelSelectedBoard - (short)gMainSelBoardOffset].coord = matrix;
-    gMainSelBoardCoordinates[gMainSelSelectedBoard - (short)gMainSelBoardOffset].flg = 0;
-    GsGetLs(&gMainSelBoardCoordinates[gMainSelSelectedBoard - (short)gMainSelBoardOffset], &light_matrix);
-    GsSetLsMatrix(&light_matrix);
-    GsSetLightMatrix(&light_matrix);
-    GsSortObject4(&gMainSelBoardObjects[gMainSelSelectedBoard - (short)gMainSelBoardOffset], &ordering_tables[buffer_index], 1,
-                  (unsigned long *)0x1F800000);
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    MainSelSetModelLights((GsF_LIGHT *)GAME_GLOBAL(gMainSelBoardLights)[GAME_GLOBAL(gMainSelSelectedBoard) - (short)GAME_GLOBAL(gMainSelBoardOffset)], 4);
+    GAME_VAR(matrix) = GAME_GLOBAL(gIdentityMatrix);
+    PSYQ(RotMatrix)(rotation, &GAME_VAR(matrix));
+    PSYQ(TransMatrix)(&GAME_VAR(matrix), position);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardCoordinates))[GAME_GLOBAL(gMainSelSelectedBoard) - (short)GAME_GLOBAL(gMainSelBoardOffset)].coord = GAME_VAR(matrix);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardCoordinates))[GAME_GLOBAL(gMainSelSelectedBoard) - (short)GAME_GLOBAL(gMainSelBoardOffset)].flg = 0;
+    PSYQ(GsGetLs)(&GAME_LOAD(GAME_GLOBAL(gMainSelBoardCoordinates))[GAME_GLOBAL(gMainSelSelectedBoard) - (short)GAME_GLOBAL(gMainSelBoardOffset)], &GAME_VAR(light_matrix));
+    PSYQ(GsSetLsMatrix)(&GAME_VAR(light_matrix));
+    PSYQ(GsSetLightMatrix)(&GAME_VAR(light_matrix));
+    PSYQ(GsSortObject4)(&GAME_LOAD(GAME_GLOBAL(gMainSelBoardObjects))[GAME_GLOBAL(gMainSelSelectedBoard) - (short)GAME_GLOBAL(gMainSelBoardOffset)], &ordering_tables[buffer_index], 1,
+                  GAME_LOAD((GameULong *)0x1F800000));
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80069534
 int MainSelUpdateBoardTexture(short texture_mode)
 {
+    GAME_FRAME(0x80069534, 1)
     short result;
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
     short steps;
     short word;
     short pixel;
@@ -4637,52 +4791,52 @@ int MainSelUpdateBoardTexture(short texture_mode)
     int color;
     int delta;
 
-    rectangle.x = 0x300;
-    rectangle.y = 0x1C6;
-    rectangle.h = 1;
-    rectangle.w = 0x100;
-    if (gMainSelBoardTexturePhase == 5) {
-        StoreImage(&rectangle, gMainSelBoardTextureBackup);
-        DrawSync(0);
-        gMainSelBoardTexturePhase = 0;
+    GAME_VAR(rectangle).x = 0x300;
+    GAME_VAR(rectangle).y = 0x1C6;
+    GAME_VAR(rectangle).h = 1;
+    GAME_VAR(rectangle).w = 0x100;
+    if (GAME_GLOBAL(gMainSelBoardTexturePhase) == 5) {
+        PSYQ(StoreImage)(&GAME_VAR(rectangle), GAME_GLOBAL(gMainSelBoardTextureBackup));
+        PSYQ(DrawSync)(0);
+        GAME_GLOBAL(gMainSelBoardTexturePhase) = 0;
     }
     if (texture_mode == 1) {
-        steps = 4 - gMainSelBoardTexturePhase;
+        steps = 4 - GAME_GLOBAL(gMainSelBoardTexturePhase);
     } else {
-        steps = gMainSelBoardTexturePhase;
+        steps = GAME_GLOBAL(gMainSelBoardTexturePhase);
     }
     for (word = 0; word < 256; word++) {
-        gMainSelBoardTextureBuffer[word] = 0;
+        GAME_GLOBAL(gMainSelBoardTextureBuffer)[word] = 0;
         for (pixel = 0; pixel < 2; pixel++) {
-            color = gMainSelBoardTextureBackup[word] << (pixel * 16);
+            color = GAME_GLOBAL(gMainSelBoardTextureBackup)[word] << (pixel * 16);
             if (color & 0xFFFF0000) {
                 color &= 0x7C000000;
                 delta = -color / 4;
                 for (step = 0; step < steps; step++) {
                     color += delta;
                 }
-                gMainSelBoardTextureBuffer[word] |= (color & 0x7C000000) >> (pixel * 16);
-                color = (gMainSelBoardTextureBackup[word] << (pixel * 16)) & 0x03E00000;
+                GAME_GLOBAL(gMainSelBoardTextureBuffer)[word] |= (color & 0x7C000000) >> (pixel * 16);
+                color = (GAME_GLOBAL(gMainSelBoardTextureBackup)[word] << (pixel * 16)) & 0x03E00000;
                 delta = (0x02000000 - color) / 4;
                 for (step = 0; step < steps; step++) {
                     color += delta;
                 }
-                gMainSelBoardTextureBuffer[word] |= (color & 0x03E00000) >> (pixel * 16);
-                color = (gMainSelBoardTextureBackup[word] << (pixel * 16)) & 0x001F0000;
+                GAME_GLOBAL(gMainSelBoardTextureBuffer)[word] |= (color & 0x03E00000) >> (pixel * 16);
+                color = (GAME_GLOBAL(gMainSelBoardTextureBackup)[word] << (pixel * 16)) & 0x001F0000;
                 delta = -color / 4;
                 for (step = 0; step < steps; step++) {
                     color += delta;
                 }
-                gMainSelBoardTextureBuffer[word] |= (color & 0x001F0000) >> (pixel * 16);
+                GAME_GLOBAL(gMainSelBoardTextureBuffer)[word] |= (color & 0x001F0000) >> (pixel * 16);
             }
         }
     }
-    gMainSelBoardTexturePhase++;
-    if (gMainSelBoardTexturePhase >= 5) {
-        LoadImage(&rectangle, gMainSelBoardTextureBackup);
+    GAME_GLOBAL(gMainSelBoardTexturePhase)++;
+    if (GAME_GLOBAL(gMainSelBoardTexturePhase) >= 5) {
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), GAME_GLOBAL(gMainSelBoardTextureBackup));
         result = 0;
     } else {
-        LoadImage(&rectangle, gMainSelBoardTextureBuffer);
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), GAME_GLOBAL(gMainSelBoardTextureBuffer));
         result = texture_mode;
     }
     return result;
@@ -4691,55 +4845,57 @@ int MainSelUpdateBoardTexture(short texture_mode)
 // FUNCTION: MAIN_SEL.BIN:0x80069814
 void MainSelSetModelLights(GsF_LIGHT *lights, short ambient_divisor)
 {
+    GAME_FRAME(0x80069814, 0)
     short light_index;
     int ambient;
 
     light_index = 0;
     do {
-        GsSetFlatLight(light_index, &lights[light_index]);
+        PSYQ(GsSetFlatLight)(light_index, &lights[light_index]);
         light_index++;
     } while (light_index < 3);
     ambient = 0x1000 / ambient_divisor;
-    GsSetAmbient(ambient, ambient, ambient);
+    PSYQ(GsSetAmbient)(ambient, ambient, ambient);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006A660
 void MainSelRunBoardSelection(GsOT *ordering_tables, short player_index)
 {
+    GAME_FRAME(0x8006A660, 0)
     short result;
     unsigned short selection;
 
-    gMainSelMeshPanelRect.x = 38;
-    gMainSelMeshPanelRect.y = -53;
-    gMainSelMeshPanelRect.w = 120;
-    gMainSelMeshPanelRect.h = 32;
-    gMainSelBoardChoice[0] = (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board));
-    gMainSelBoardOption[0] = (*(volatile unsigned short *)&gGameState.players[0].extra);
-    gMainSelBoardChoice[1] = gGameState.players[1].board;
-    gMainSelBoardOption[1] = (*(struct SelectionHalfwords *)&gGameState.players[1].board_option).high;
+    GAME_GLOBAL(gMainSelMeshPanelRect).x = 38;
+    GAME_GLOBAL(gMainSelMeshPanelRect).y = -53;
+    GAME_GLOBAL(gMainSelMeshPanelRect).w = 120;
+    GAME_GLOBAL(gMainSelMeshPanelRect).h = 32;
+    GAME_GLOBAL(gMainSelBoardChoice)[0] = (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board));
+    GAME_GLOBAL(gMainSelBoardOption)[0] = (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].extra);
+    GAME_GLOBAL(gMainSelBoardChoice)[1] = GAME_GLOBAL(gGameState).players[1].board;
+    GAME_GLOBAL(gMainSelBoardOption)[1] = (*(struct SelectionHalfwords *)&GAME_GLOBAL(gGameState).players[1].board_option).high;
     for (;;) {
-        gMainSelBoardQuad = (POLY_FT4 *)MainSelDrawSelectionScreen(ordering_tables, gPacketCursor, 11);
-        gPacketCursor = (PACKET *)(gMainSelBoardQuad + 1);
-        ((PrimitiveTag *)gMainSelBoardQuad)->length = 9;
-        gMainSelBoardQuad->code = 0x2c;
-        gMainSelBoardQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelBoardQuad->clut = GetClut(0x300, 0x1c3);
-        gMainSelBoardQuad->u0 = 0;
-        gMainSelBoardQuad->v0 = 40;
-        gMainSelBoardQuad->u1 = 119;
-        gMainSelBoardQuad->v1 = 40;
-        gMainSelBoardQuad->u2 = 0;
-        gMainSelBoardQuad->v2 = 71;
-        gMainSelBoardQuad->u3 = 119;
-        gMainSelBoardQuad->v3 = 71;
-        if ((short)MainSelAnimateSelectionQuad(ordering_tables, &gMainSelMeshPanelRect, 0, 2, gMainSelBoardQuad) != 0) {
+        GAME_GLOBAL(gMainSelBoardQuad) = (POLY_FT4 *)MainSelDrawSelectionScreen(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 11);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x300, 0x1c3);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 71;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 71;
+        if ((short)MainSelAnimateSelectionQuad(ordering_tables, &GAME_GLOBAL(gMainSelMeshPanelRect), 0, 2, GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))) != 0) {
             break;
         }
         MainSelPresentSelectionFrame(ordering_tables);
     }
     MainSelPresentSelectionFrame(ordering_tables);
     for (;;) {
-        result = func_8006AF98(ordering_tables, player_index);
+        result = MainSelRunMeshSelectionTransition(ordering_tables, player_index);
         if (result == 0) {
             break;
         }
@@ -4749,39 +4905,39 @@ void MainSelRunBoardSelection(GsOT *ordering_tables, short player_index)
         }
     }
     if (result != 0) {
-        (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) = gMainSelBoardChoice[0];
-        (*(volatile unsigned short *)&gGameState.players[0].extra) = gMainSelBoardOption[0];
-        gGameState.players[1].board = gMainSelBoardChoice[1];
-        (*(struct SelectionHalfwords *)&gGameState.players[1].board_option).high = gMainSelBoardOption[1];
+        (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) = GAME_GLOBAL(gMainSelBoardChoice)[0];
+        (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].extra) = GAME_GLOBAL(gMainSelBoardOption)[0];
+        GAME_GLOBAL(gGameState).players[1].board = GAME_GLOBAL(gMainSelBoardChoice)[1];
+        (*(struct SelectionHalfwords *)&GAME_GLOBAL(gGameState).players[1].board_option).high = GAME_GLOBAL(gMainSelBoardOption)[1];
     }
     result = 0;
     selection = 11;
-    gMainSelMeshPanelRect.x = 38;
-    gMainSelMeshPanelRect.y = -53;
-    gMainSelMeshPanelRect.w = 120;
-    gMainSelMeshPanelRect.h = 32;
+    GAME_GLOBAL(gMainSelMeshPanelRect).x = 38;
+    GAME_GLOBAL(gMainSelMeshPanelRect).y = -53;
+    GAME_GLOBAL(gMainSelMeshPanelRect).w = 120;
+    GAME_GLOBAL(gMainSelMeshPanelRect).h = 32;
     for (;;) {
-        gMainSelBoardQuad = (POLY_FT4 *)MainSelDrawSelectionScreen(ordering_tables, gPacketCursor, selection);
-        gPacketCursor = (PACKET *)(gMainSelBoardQuad + 1);
-        ((PrimitiveTag *)gMainSelBoardQuad)->length = 9;
-        gMainSelBoardQuad->code = 0x2c;
-        gMainSelBoardQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelBoardQuad->clut = GetClut(0x300, 0x1c3);
-        gMainSelBoardQuad->u0 = 0;
-        gMainSelBoardQuad->v0 = 40;
-        gMainSelBoardQuad->u1 = 119;
-        gMainSelBoardQuad->v1 = 40;
-        gMainSelBoardQuad->u2 = 0;
-        gMainSelBoardQuad->v2 = 71;
-        gMainSelBoardQuad->u3 = 119;
-        gMainSelBoardQuad->v3 = 71;
+        GAME_GLOBAL(gMainSelBoardQuad) = (POLY_FT4 *)MainSelDrawSelectionScreen(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), selection);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x300, 0x1c3);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 71;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 71;
         if (result != 0) {
             if ((short)MainSelUpdateSelectionOffset() != 0) {
                 MainSelPresentSelectionFrame(ordering_tables);
                 return;
             }
         } else {
-            result = MainSelAnimateSelectionQuad(ordering_tables, &gMainSelMeshPanelRect, 1, 2, gMainSelBoardQuad);
+            result = MainSelAnimateSelectionQuad(ordering_tables, &GAME_GLOBAL(gMainSelMeshPanelRect), 1, 2, GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)));
         }
         MainSelPresentSelectionFrame(ordering_tables);
         if (result != 0) {
@@ -4790,263 +4946,274 @@ void MainSelRunBoardSelection(GsOT *ordering_tables, short player_index)
     }
 }
 // FUNCTION: MAIN_SEL.BIN:0x8006AA78
-void MainSelInitializeSelectionMesh(unsigned long *assets)
+void MainSelInitializeSelectionMesh(GameULong *assets)
 {
+    GAME_FRAME(0x8006AA78, 3)
     SelectionVertexTable vertices;
+    GAME_LOCAL(vertices, 0)
     SelectionQuadTable quads;
+    GAME_LOCAL(quads, 1)
     SelectionQuadPairs pairs;
+    GAME_LOCAL(pairs, 2)
     short mesh_vertex_position_index;
     short inner_index;
     int color64;
     int color127;
     int code;
-    unsigned long *buffer;
+    GameULong *buffer;
 
-    vertices = gMainSelMeshVertices;
-    quads = gMainSelMeshQuads;
-    pairs = gMainSelMeshQuadPairs;
+    GAME_VAR(vertices) = GAME_GLOBAL(gMainSelMeshVertices);
+    GAME_VAR(quads) = GAME_GLOBAL(gMainSelMeshQuads);
+    GAME_VAR(pairs) = GAME_GLOBAL(gMainSelMeshQuadPairs);
     for (mesh_vertex_position_index = 0; mesh_vertex_position_index < 6; mesh_vertex_position_index++) {
-        gMainSelMeshVertexPositions[mesh_vertex_position_index][0] = vertices.values[mesh_vertex_position_index][0];
-        gMainSelMeshVertexPositions[mesh_vertex_position_index][1] = vertices.values[mesh_vertex_position_index][1];
-        gMainSelMeshVertexPositions[mesh_vertex_position_index][2] = vertices.values[mesh_vertex_position_index][2];
+        GAME_GLOBAL(gMainSelMeshVertexPositions)[mesh_vertex_position_index][0] = GAME_VAR(vertices).values[mesh_vertex_position_index][0];
+        GAME_GLOBAL(gMainSelMeshVertexPositions)[mesh_vertex_position_index][1] = GAME_VAR(vertices).values[mesh_vertex_position_index][1];
+        GAME_GLOBAL(gMainSelMeshVertexPositions)[mesh_vertex_position_index][2] = GAME_VAR(vertices).values[mesh_vertex_position_index][2];
     }
     color64 = 64;
     color127 = 127;
     code = 96;
-    gMainSelMeshTint1Red = color64;
-    gMainSelMeshTint2Red = 0;
-    gMainSelMeshTint1Green = color127;
-    gMainSelMeshTint3Red = code;
-    gMainSelMeshTint3Blue = code;
-    gMainSelMeshTint2Green = 0;
-    gMainSelMeshTint1Blue = color127;
-    gMainSelMeshTint2Blue = color127;
-    gMainSelMeshTint4Red = 0;
-    gMainSelMeshTint3Green = color127;
-    gMainSelMeshTint4Green = color127;
-    gMainSelMeshTint4Blue = 0;
-    gMainSelMeshTint5Red = 192;
-    gMainSelMeshTint6Red = color127;
-    gMainSelMeshTint5Green = color64;
-    gMainSelMeshTint6Green = 0;
-    gMainSelMeshTint5Blue = color64;
-    gMainSelMeshTint6Blue = 0;
+    GAME_GLOBAL(gMainSelMeshTint1Red) = color64;
+    GAME_GLOBAL(gMainSelMeshTint2Red) = 0;
+    GAME_GLOBAL(gMainSelMeshTint1Green) = color127;
+    GAME_GLOBAL(gMainSelMeshTint3Red) = code;
+    GAME_GLOBAL(gMainSelMeshTint3Blue) = code;
+    GAME_GLOBAL(gMainSelMeshTint2Green) = 0;
+    GAME_GLOBAL(gMainSelMeshTint1Blue) = color127;
+    GAME_GLOBAL(gMainSelMeshTint2Blue) = color127;
+    GAME_GLOBAL(gMainSelMeshTint4Red) = 0;
+    GAME_GLOBAL(gMainSelMeshTint3Green) = color127;
+    GAME_GLOBAL(gMainSelMeshTint4Green) = color127;
+    GAME_GLOBAL(gMainSelMeshTint4Blue) = 0;
+    GAME_GLOBAL(gMainSelMeshTint5Red) = 192;
+    GAME_GLOBAL(gMainSelMeshTint6Red) = color127;
+    GAME_GLOBAL(gMainSelMeshTint5Green) = color64;
+    GAME_GLOBAL(gMainSelMeshTint6Green) = 0;
+    GAME_GLOBAL(gMainSelMeshTint5Blue) = color64;
+    GAME_GLOBAL(gMainSelMeshTint6Blue) = 0;
     for (mesh_vertex_position_index = 0; mesh_vertex_position_index < 3; mesh_vertex_position_index++) {
         for (inner_index = 0; inner_index < 4; inner_index++) {
-            gMainSelMeshQuadVertices[mesh_vertex_position_index][inner_index][0] = quads.values[mesh_vertex_position_index][inner_index][0];
-            gMainSelMeshQuadVertices[mesh_vertex_position_index][inner_index][1] = quads.values[mesh_vertex_position_index][inner_index][1];
-            gMainSelMeshQuadVertices[mesh_vertex_position_index][inner_index][2] = quads.values[mesh_vertex_position_index][inner_index][2];
+            GAME_GLOBAL(gMainSelMeshQuadVertices)[mesh_vertex_position_index][inner_index][0] = GAME_VAR(quads).values[mesh_vertex_position_index][inner_index][0];
+            GAME_GLOBAL(gMainSelMeshQuadVertices)[mesh_vertex_position_index][inner_index][1] = GAME_VAR(quads).values[mesh_vertex_position_index][inner_index][1];
+            GAME_GLOBAL(gMainSelMeshQuadVertices)[mesh_vertex_position_index][inner_index][2] = GAME_VAR(quads).values[mesh_vertex_position_index][inner_index][2];
         }
-        gMainSelMeshPairs[mesh_vertex_position_index][0] = pairs.values[mesh_vertex_position_index][0];
-        gMainSelMeshPairs[mesh_vertex_position_index][1] = pairs.values[mesh_vertex_position_index][1];
+        GAME_GLOBAL(gMainSelMeshPairs)[mesh_vertex_position_index][0] = GAME_VAR(pairs).values[mesh_vertex_position_index][0];
+        GAME_GLOBAL(gMainSelMeshPairs)[mesh_vertex_position_index][1] = GAME_VAR(pairs).values[mesh_vertex_position_index][1];
     }
-    gMainSelFirstMeshIndex[1] = 1;
-    gMainSelFirstMeshIndex[0] = 0;
-    gMainSelFirstMeshIndex[2] = 2;
+    GAME_GLOBAL(gMainSelFirstMeshIndex)[1] = 1;
+    GAME_GLOBAL(gMainSelFirstMeshIndex)[0] = 0;
+    GAME_GLOBAL(gMainSelFirstMeshIndex)[2] = 2;
     /* The legacy setup touches 22 contiguous slots, including the triangle pointer. */
     for (mesh_vertex_position_index = 0; mesh_vertex_position_index < 22; mesh_vertex_position_index++) {
-        (*(unsigned long **)((unsigned long)gMainSelMeshBuffers + mesh_vertex_position_index * sizeof(unsigned long *))) = AllocateFromHeapStart(0x2300);
-        gMainSelMeshTriangleCounts[mesh_vertex_position_index] = func_800705F0(assets + assets[1], (*(unsigned long **)((unsigned long)gMainSelMeshBuffers + mesh_vertex_position_index * sizeof(unsigned long *))), mesh_vertex_position_index);
+        (*GAME_LOAD((GameULong * GAME_PTR *)((GameULong)GAME_GLOBAL(gMainSelMeshBuffers) + mesh_vertex_position_index * sizeof(GamePtr)))) = AllocateFromHeapStart(0x2300);
+        GAME_GLOBAL(gMainSelMeshTriangleCounts)[mesh_vertex_position_index] = MainSelBuildSelectionMeshQuads(assets + assets[1], GAME_LOAD((*GAME_LOAD((GameULong * GAME_PTR *)((GameULong)GAME_GLOBAL(gMainSelMeshBuffers) + mesh_vertex_position_index * sizeof(GamePtr))))), mesh_vertex_position_index);
     }
     buffer = AllocateFromHeapStart(0x1b80);
-    gMainSelFirstTriangleBuffer = buffer;
-    gMainSelMeshTriangleCounts[21] = MainSelReadModelTriangles(assets + *(int *)((char *)assets + 8), buffer, 21);
+    GAME_GLOBAL(gMainSelFirstTriangleBuffer) = buffer;
+    GAME_GLOBAL(gMainSelMeshTriangleCounts)[21] = MainSelReadModelTriangles(assets + *(int *)((char *)assets + 8), buffer, 21);
     buffer = AllocateFromHeapStart(0x1b80);
-    gMainSelSecondMeshBuffer = buffer;
-    gMainSelSecondMeshQuadCount = MainSelReadModelTriangles(assets + *(int *)((char *)assets + 12), buffer, 22);
-    if ((gGameState.mode == 2 || gGameState.mode == 5 || (unsigned int)(gGameState.mode - 7) < 2) && gGameState.audio.music_volume != -1) {
-        gMainSelThirdMeshBuffer = AllocateFromHeapStart(0x2300);
-        gMainSelThirdMeshQuadCount = MainSelReadModelQuads(assets + assets[4], gMainSelThirdMeshBuffer);
+    GAME_GLOBAL(gMainSelSecondMeshBuffer) = buffer;
+    GAME_GLOBAL(gMainSelSecondMeshQuadCount) = MainSelReadModelTriangles(assets + *(int *)((char *)assets + 12), buffer, 22);
+    if ((GAME_GLOBAL(gGameState).mode == 2 || GAME_GLOBAL(gGameState).mode == 5 || (unsigned int)(GAME_GLOBAL(gGameState).mode - 7) < 2) && GAME_GLOBAL(gGameState).audio.music_volume != -1) {
+        GAME_GLOBAL(gMainSelThirdMeshBuffer) = AllocateFromHeapStart(0x2300);
+        GAME_GLOBAL(gMainSelThirdMeshQuadCount) = MainSelReadModelQuads(assets + assets[4], GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)));
     }
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006CB9C
 short MainSelRunMeshSelection(GsOT *ordering_tables, short player_index)
 {
+    GAME_FRAME(0x8006CB9C, 6)
     POLY_FT4 *quad;
     short vertices[6][3];
-    SelectionMotionWeights weights = gMainSelMotionWeights;
-    SelectionMotionDeltas deltas = gMainSelMotionDeltas;
+    GAME_LOCAL(vertices, 0)
+    SelectionMotionWeights weights = GAME_GLOBAL(gMainSelMotionWeights);
+    GAME_COPY(weights, 1)
+    SelectionMotionDeltas deltas = GAME_GLOBAL(gMainSelMotionDeltas);
+    GAME_COPY(deltas, 2)
     VECTOR position;
+    GAME_LOCAL(position, 3)
     SVECTOR rotation;
+    GAME_LOCAL(rotation, 4)
     SVECTOR scale;
+    GAME_LOCAL(scale, 5)
     short result;
     short first;
     short motion;
     short frame;
     short mesh_pair_index;
 
-    rotation.vx = 0;
-    rotation.vy = 0;
-    rotation.vz = 0;
-    scale.vx = 0;
-    scale.vy = 0;
-    scale.vz = 256;
+    GAME_VAR(rotation).vx = 0;
+    GAME_VAR(rotation).vy = 0;
+    GAME_VAR(rotation).vz = 0;
+    GAME_VAR(scale).vx = 0;
+    GAME_VAR(scale).vy = 0;
+    GAME_VAR(scale).vz = 256;
     for (mesh_pair_index = 0; mesh_pair_index < 6; mesh_pair_index++) {
-        vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][0] = gMainSelMeshVertexPositions[mesh_pair_index][0];
-        vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][1] = gMainSelMeshVertexPositions[mesh_pair_index][1];
-        vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][2] = gMainSelMeshVertexPositions[mesh_pair_index][2];
+        GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][0] = GAME_GLOBAL(gMainSelMeshVertexPositions)[mesh_pair_index][0];
+        GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][1] = GAME_GLOBAL(gMainSelMeshVertexPositions)[mesh_pair_index][1];
+        GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][2] = GAME_GLOBAL(gMainSelMeshVertexPositions)[mesh_pair_index][2];
     }
     motion = 0;
     frame = 0;
     result = 0;
-    first = (*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6;
+    first = (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6;
     while (1) {
-        gPacketCursor = MainSelDrawSelectionScreen(ordering_tables, gPacketCursor, 12);
-        if (*((short *)gMainSelBoardOption + player_index) != 23 && *((short *)gMainSelBoardOption + player_index) < 18)
-            gPacketCursor = MainSelDrawMeshSelection(ordering_tables, gPacketCursor, 10);
-        if (*((short *)gMainSelBoardOption + player_index) == 23)
-            gPacketCursor = MainSelDrawMeshMarker(ordering_tables, gPacketCursor, 32, 88, 10);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) != 23 && *((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) < 18)
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshSelection(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 10);
+        if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) == 23)
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshMarker(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 32, 88, 10);
         else
-            gPacketCursor = MainSelDrawMeshItem(ordering_tables, gPacketCursor, 32, 88, 10, (short)(*(gMainSelBoardChoice + player_index) % 4));
-        gPacketCursor = MainSelDrawMeshLabel(ordering_tables, gPacketCursor, 32, 64, 10, *(gMainSelBoardChoice + player_index) / 4);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshItem(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 32, 88, 10, (short)(*(GAME_GLOBAL(gMainSelBoardChoice) + player_index) % 4));
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshLabel(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 32, 64, 10, *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4);
         for (mesh_pair_index = 0; mesh_pair_index < 3; mesh_pair_index++) {
-            gPacketCursor = MainSelDrawSelectionMarker(ordering_tables, gPacketCursor, gMainSelMeshPairs[mesh_pair_index][0], gMainSelMeshPairs[mesh_pair_index][1], *(gMainSelFirstMeshIndex + mesh_pair_index));
-            gPacketCursor = func_8005C36C(ordering_tables, gPacketCursor, gMainSelMeshPairs[mesh_pair_index][0], gMainSelMeshPairs[mesh_pair_index][1],
-                (short)(gMainSelMeshQuadVertices[*(gMainSelBoardChoice + player_index) / 4][(short)(*(gMainSelBoardChoice + player_index) % 4)][mesh_pair_index] * 9),
-                1, &gMainSelMeshTint1Red + mesh_pair_index * 8);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionMarker(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][0], GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][1], *(GAME_GLOBAL(gMainSelFirstMeshIndex) + mesh_pair_index));
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][0], GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][1],
+                (short)(GAME_GLOBAL(gMainSelMeshQuadVertices)[*(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4][(short)(*(GAME_GLOBAL(gMainSelBoardChoice) + player_index) % 4)][mesh_pair_index] * 9),
+                1, &GAME_GLOBAL(gMainSelMeshTint1Red) + mesh_pair_index * 8);
         }
         for (mesh_pair_index = 0; mesh_pair_index < 6; mesh_pair_index++) {
-            if (*((short *)gMainSelBoardOption + player_index) == 23) {
-                position.vx = gMainSelMeshVertexPositions[0][0];
-                position.vy = gMainSelMeshVertexPositions[0][1];
-                position.vz = gMainSelMeshVertexPositions[0][2];
-                func_8006EFE4(ordering_tables, 50, *((short *)gMainSelBoardOption + player_index), player_index, &position, &rotation, &scale);
+            if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) == 23) {
+                GAME_VAR(position).vx = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][0];
+                GAME_VAR(position).vy = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][1];
+                GAME_VAR(position).vz = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][2];
+                MainSelDrawSelectionMesh(ordering_tables, 50, *((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index), player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            if (*((short *)gMainSelBoardOption + player_index) >= 18) {
-                position.vx = gMainSelMeshVertexPositions[0][0];
-                position.vy = gMainSelMeshVertexPositions[0][1];
-                position.vz = gMainSelMeshVertexPositions[0][2];
-                func_8006EFE4(ordering_tables, 50, *(gMainSelBoardChoice + player_index) / 4 + 18, player_index, &position, &rotation, &scale);
+            if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) >= 18) {
+                GAME_VAR(position).vx = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][0];
+                GAME_VAR(position).vy = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][1];
+                GAME_VAR(position).vz = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][2];
+                MainSelDrawSelectionMesh(ordering_tables, 50, *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 + 18, player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            position.vx = vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][0];
-            position.vy = vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][1];
-            position.vz = vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][2];
-                func_8006EFE4(ordering_tables, 50, (short)((*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6 + *(gMainSelBoardChoice + player_index) / 4 * 6), player_index, &position, &rotation, &scale);
+            GAME_VAR(position).vx = GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][0];
+            GAME_VAR(position).vy = GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][1];
+            GAME_VAR(position).vz = GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][2];
+                MainSelDrawSelectionMesh(ordering_tables, 50, (short)((*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6 + *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 * 6), player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
         }
         if (result != 0) {
-            gPacketCursor = func_8006E9E0(ordering_tables, gPacketCursor, 16, 24, 10);
-            gPacketCursor = MainSelDrawMeshHeading(ordering_tables, gPacketCursor);
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendMeshSelectionHeader(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 24, 10);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshHeading(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)));
             if ((short)MainSelUpdateSelectionOffset() != 0) {
                 MainSelPresentSelectionFrame(ordering_tables);
                 break;
             }
         } else {
-            quad = (POLY_FT4 *)gPacketCursor;
-            gPacketCursor = (PACKET *)(quad + 1);
-            gMainSelBoardQuad = quad;
-            ((PrimitiveTag *)gMainSelBoardQuad)->length = 9;
-            gMainSelBoardQuad->code = 0x2c;
-            gMainSelBoardQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-            gMainSelBoardQuad->clut = GetClut(0x360, 0x1c7);
-            gMainSelBoardQuad->u0 = 80;
-            gMainSelBoardQuad->v0 = 0;
-            gMainSelBoardQuad->u1 = 160;
-            gMainSelBoardQuad->v1 = 0;
-            gMainSelBoardQuad->u2 = 80;
-            gMainSelBoardQuad->v2 = 24;
-            gMainSelBoardQuad->u3 = 160;
-            gMainSelBoardQuad->v3 = 24;
-            gMainSelMeshPanelRect.x = -80;
-            gMainSelMeshPanelRect.y = -88;
-            gMainSelMeshPanelRect.w = 120;
-            gMainSelMeshPanelRect.h = 32;
-            MainSelAnimateSelectionQuad(ordering_tables, &gMainSelMeshPanelRect, 1, 5, gMainSelBoardQuad);
-            quad = (POLY_FT4 *)gPacketCursor;
-            gPacketCursor = (PACKET *)(quad + 1);
-            gMainSelBoardQuad = quad;
-            ((PrimitiveTag *)gMainSelBoardQuad)->length = 9;
-            gMainSelBoardQuad->code = 0x2c;
-            gMainSelBoardQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-            gMainSelBoardQuad->clut = GetClut(0x300, 0x1c3);
-            gMainSelBoardQuad->u0 = 0;
-            gMainSelBoardQuad->v0 = 40;
-            gMainSelBoardQuad->u1 = 119;
-            gMainSelBoardQuad->v1 = 40;
-            gMainSelBoardQuad->u2 = 0;
-            gMainSelBoardQuad->v2 = 71;
-            gMainSelBoardQuad->u3 = 119;
-            gMainSelBoardQuad->v3 = 71;
-            gMainSelMeshPanelRect.x = -144;
-            gMainSelMeshPanelRect.y = -96;
-            gMainSelMeshPanelRect.w = 120;
-            gMainSelMeshPanelRect.h = 32;
-            result = MainSelAnimateSelectionQuad(ordering_tables, &gMainSelMeshPanelRect, 1, 2, gMainSelBoardQuad);
+            quad = (POLY_FT4 *)GAME_LOAD(GAME_GLOBAL(gPacketCursor));
+            GAME_GLOBAL(gPacketCursor) = (PACKET *)(quad + 1);
+            GAME_GLOBAL(gMainSelBoardQuad) = quad;
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->length = 9;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x360, 0x1c7);
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 80;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 160;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 80;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 24;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 160;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 24;
+            GAME_GLOBAL(gMainSelMeshPanelRect).x = -80;
+            GAME_GLOBAL(gMainSelMeshPanelRect).y = -88;
+            GAME_GLOBAL(gMainSelMeshPanelRect).w = 120;
+            GAME_GLOBAL(gMainSelMeshPanelRect).h = 32;
+            MainSelAnimateSelectionQuad(ordering_tables, &GAME_GLOBAL(gMainSelMeshPanelRect), 1, 5, GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)));
+            quad = (POLY_FT4 *)GAME_LOAD(GAME_GLOBAL(gPacketCursor));
+            GAME_GLOBAL(gPacketCursor) = (PACKET *)(quad + 1);
+            GAME_GLOBAL(gMainSelBoardQuad) = quad;
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->length = 9;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x300, 0x1c3);
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 40;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 119;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 40;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 71;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 119;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 71;
+            GAME_GLOBAL(gMainSelMeshPanelRect).x = -144;
+            GAME_GLOBAL(gMainSelMeshPanelRect).y = -96;
+            GAME_GLOBAL(gMainSelMeshPanelRect).w = 120;
+            GAME_GLOBAL(gMainSelMeshPanelRect).h = 32;
+            result = MainSelAnimateSelectionQuad(ordering_tables, &GAME_GLOBAL(gMainSelMeshPanelRect), 1, 2, GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)));
         }
         MainSelPresentSelectionFrame(ordering_tables);
-        rotation.vy += 96;
+        GAME_VAR(rotation).vy += 96;
     }
     while (1) {
         MainSelScrollSelectionTexture();
-        if (*((short *)gMainSelBoardOption + player_index) != 23 && *((short *)gMainSelBoardOption + player_index) < 18)
-            gPacketCursor = MainSelDrawMeshSelection(ordering_tables, gPacketCursor, 10);
-        gPacketCursor = MainSelDrawSelectionScreen(ordering_tables, gPacketCursor, 12);
-        gPacketCursor = func_8006E9E0(ordering_tables, gPacketCursor, 16, 24, 10);
-        gPacketCursor = MainSelDrawMeshHeading(ordering_tables, gPacketCursor);
-        if (motion == 0 && *((short *)gMainSelBoardOption + player_index) < 18) {
-            gPacketCursor = MainSelDrawSelectionStrip(ordering_tables, gPacketCursor, 120, 140, 0);
-            gPacketCursor = MainSelDrawSelectionStrip(ordering_tables, gPacketCursor, 184, 140, 1);
+        if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) != 23 && *((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) < 18)
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshSelection(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 10);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gPacketCursor) = MainSelAppendMeshSelectionHeader(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 24, 10);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshHeading(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)));
+        if (motion == 0 && *((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) < 18) {
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 120, 140, 0);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 184, 140, 1);
         }
-        if (gGameState.mode == 3)
-            gPacketCursor = MainSelDrawExpandingSelection(ordering_tables, gPacketCursor, 16, 32, 10, player_index, 1);
-        if (*((short *)gMainSelBoardOption + player_index) == 23)
-            gPacketCursor = MainSelDrawMeshMarker(ordering_tables, gPacketCursor, 32, 88, 10);
+        if (GAME_GLOBAL(gGameState).mode == 3)
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawExpandingSelection(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 32, 10, player_index, 1);
+        if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) == 23)
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshMarker(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 32, 88, 10);
         else
-            gPacketCursor = MainSelDrawMeshItem(ordering_tables, gPacketCursor, 32, 88, 10, (short)(*(gMainSelBoardChoice + player_index) % 4));
-        gPacketCursor = MainSelDrawMeshLabel(ordering_tables, gPacketCursor, 32, 64, 10, *(gMainSelBoardChoice + player_index) / 4);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshItem(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 32, 88, 10, (short)(*(GAME_GLOBAL(gMainSelBoardChoice) + player_index) % 4));
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshLabel(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 32, 64, 10, *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4);
         for (mesh_pair_index = 0; mesh_pair_index < 3; mesh_pair_index++) {
-            gPacketCursor = MainSelDrawSelectionMarker(ordering_tables, gPacketCursor, gMainSelMeshPairs[mesh_pair_index][0], gMainSelMeshPairs[mesh_pair_index][1], *(gMainSelFirstMeshIndex + mesh_pair_index));
-            gPacketCursor = func_8005C36C(ordering_tables, gPacketCursor, gMainSelMeshPairs[mesh_pair_index][0], gMainSelMeshPairs[mesh_pair_index][1],
-                (short)(gMainSelMeshQuadVertices[*(gMainSelBoardChoice + player_index) / 4][(short)(*(gMainSelBoardChoice + player_index) % 4)][mesh_pair_index] * 9),
-                1, &gMainSelMeshTint1Red + mesh_pair_index * 8);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionMarker(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][0], GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][1], *(GAME_GLOBAL(gMainSelFirstMeshIndex) + mesh_pair_index));
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][0], GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][1],
+                (short)(GAME_GLOBAL(gMainSelMeshQuadVertices)[*(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4][(short)(*(GAME_GLOBAL(gMainSelBoardChoice) + player_index) % 4)][mesh_pair_index] * 9),
+                1, &GAME_GLOBAL(gMainSelMeshTint1Red) + mesh_pair_index * 8);
         }
         for (mesh_pair_index = 0; mesh_pair_index < 6; mesh_pair_index++) {
-            if (*((short *)gMainSelBoardOption + player_index) == 23) {
-                position.vx = gMainSelMeshVertexPositions[0][0];
-                position.vy = gMainSelMeshVertexPositions[0][1];
-                position.vz = gMainSelMeshVertexPositions[0][2];
-                func_8006EFE4(ordering_tables, 127, *((short *)gMainSelBoardOption + player_index), player_index, &position, &rotation, &scale);
+            if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) == 23) {
+                GAME_VAR(position).vx = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][0];
+                GAME_VAR(position).vy = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][1];
+                GAME_VAR(position).vz = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][2];
+                MainSelDrawSelectionMesh(ordering_tables, 127, *((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index), player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            if (*((short *)gMainSelBoardOption + player_index) >= 18) {
-                position.vx = gMainSelMeshVertexPositions[0][0];
-                position.vy = gMainSelMeshVertexPositions[0][1];
-                position.vz = gMainSelMeshVertexPositions[0][2];
-                func_8006EFE4(ordering_tables, 127, *(gMainSelBoardChoice + player_index) / 4 + 18, player_index, &position, &rotation, &scale);
+            if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) >= 18) {
+                GAME_VAR(position).vx = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][0];
+                GAME_VAR(position).vy = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][1];
+                GAME_VAR(position).vz = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][2];
+                MainSelDrawSelectionMesh(ordering_tables, 127, *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 + 18, player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            position.vx = vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][0];
-            position.vy = vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][1];
-            position.vz = vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][2];
+            GAME_VAR(position).vx = GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][0];
+            GAME_VAR(position).vy = GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][1];
+            GAME_VAR(position).vz = GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][2];
             if (mesh_pair_index == 0 && motion == 0)
-                func_8006EFE4(ordering_tables, 127, (short)(*((short *)gMainSelBoardOption + player_index) % 6 + *(gMainSelBoardChoice + player_index) / 4 * 6), player_index, &position, &rotation, &scale);
+                MainSelDrawSelectionMesh(ordering_tables, 127, (short)(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) % 6 + *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 * 6), player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
             else
-                func_8006EFE4(ordering_tables, 50, (short)((*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6 + *(gMainSelBoardChoice + player_index) / 4 * 6), player_index, &position, &rotation, &scale);
+                MainSelDrawSelectionMesh(ordering_tables, 50, (short)((*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6 + *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 * 6), player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
         }
         MainSelPresentSelectionFrame(ordering_tables);
-        rotation.vy += 96;
+        GAME_VAR(rotation).vy += 96;
         if (motion != 0) {
-            short (*step)[6][3] = deltas.values - 1;
+            short (*step)[6][3] = GAME_VAR(deltas).values - 1;
             for (mesh_pair_index = 0; mesh_pair_index < 6; mesh_pair_index++) {
                 int delta_offset = motion * 36;
-                vertices[(first + mesh_pair_index) % 6][0] += weights.values[frame] * ((short (*)[3])((char *)step + delta_offset))[mesh_pair_index][0] * 32;
-                vertices[(first + mesh_pair_index) % 6][1] += weights.values[frame] * ((short (*)[3])((char *)step + delta_offset))[mesh_pair_index][1] * 5;
-                vertices[(first + mesh_pair_index) % 6][2] += weights.values[frame] * ((short (*)[3])((char *)step + delta_offset))[mesh_pair_index][2] * 20;
+                GAME_VAR(vertices)[(first + mesh_pair_index) % 6][0] += GAME_VAR(weights).values[frame] * ((short (*)[3])((char *)step + delta_offset))[mesh_pair_index][0] * 32;
+                GAME_VAR(vertices)[(first + mesh_pair_index) % 6][1] += GAME_VAR(weights).values[frame] * ((short (*)[3])((char *)step + delta_offset))[mesh_pair_index][1] * 5;
+                GAME_VAR(vertices)[(first + mesh_pair_index) % 6][2] += GAME_VAR(weights).values[frame] * ((short (*)[3])((char *)step + delta_offset))[mesh_pair_index][2] * 20;
             }
             frame++;
             if (frame == 10) {
                 if (motion == 1) {
-                    (*((short *)gMainSelBoardOption + player_index))++;
-                    if (*((short *)gMainSelBoardOption + player_index) > *(gMainSelBoardChoice + player_index) / 4 * 6 + 5)
-                        *((short *)gMainSelBoardOption + player_index) = *(gMainSelBoardChoice + player_index) / 4 * 6;
+                    (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index))++;
+                    if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) > *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 * 6 + 5)
+                        *((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) = *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 * 6;
                     first++;
                     if (first > 5) first = 0;
                 } else {
-                    (*((short *)gMainSelBoardOption + player_index))--;
-                    if (*((short *)gMainSelBoardOption + player_index) < *(gMainSelBoardChoice + player_index) / 4 * 6)
-                        *((short *)gMainSelBoardOption + player_index) = *(gMainSelBoardChoice + player_index) / 4 * 6 + 5;
+                    (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index))--;
+                    if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) < *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 * 6)
+                        *((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) = *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 * 6 + 5;
                     first--;
                     if (first < 0) first = 5;
                 }
@@ -5054,26 +5221,26 @@ short MainSelRunMeshSelection(GsOT *ordering_tables, short player_index)
                 frame = 0;
             }
         } else {
-            if (gGameState.mode == 3 && player_index == 1) {
-                gMainSelFirstPressedButtons = gMainSelSecondPressedButtons;
-                gMainSelFirstButtons = gMainSelSecondButtons;
-                gMainSelFirstRepeatedButtons = gMainSelSecondRepeatedButtons;
+            if (GAME_GLOBAL(gGameState).mode == 3 && player_index == 1) {
+                GAME_GLOBAL(gMainSelFirstPressedButtons) = GAME_GLOBAL(gMainSelSecondPressedButtons);
+                GAME_GLOBAL(gMainSelFirstButtons) = GAME_GLOBAL(gMainSelSecondButtons);
+                GAME_GLOBAL(gMainSelFirstRepeatedButtons) = GAME_GLOBAL(gMainSelSecondRepeatedButtons);
             }
-            if (gMainSelFirstPressedButtons & 0x40) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) {
                 PlaySample(4, 127);
                 result = 1;
                 break;
             }
-            if (gMainSelFirstPressedButtons & 0x30) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) {
                 PlaySample(5, 127);
                 result = 0;
                 break;
             }
-            if (*((short *)gMainSelBoardOption + player_index) < 18) {
-                if (gMainSelFirstPressedButtons & 0x8000) {
+            if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) < 18) {
+                if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) {
                     PlaySample(3, 127);
                     motion = 2;
-                } else if (gMainSelFirstPressedButtons & 0x2000) {
+                } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) {
                     PlaySample(3, 127);
                     motion = 1;
                 }
@@ -5081,82 +5248,82 @@ short MainSelRunMeshSelection(GsOT *ordering_tables, short player_index)
         }
     }
     while (1) {
-        gPacketCursor = MainSelDrawSelectionScreen(ordering_tables, gPacketCursor, 12);
-        if (*((short *)gMainSelBoardOption + player_index) != 23 && *((short *)gMainSelBoardOption + player_index) < 18)
-            gPacketCursor = MainSelDrawMeshSelection(ordering_tables, gPacketCursor, 10);
-        if (*((short *)gMainSelBoardOption + player_index) == 23)
-            gPacketCursor = MainSelDrawMeshMarker(ordering_tables, gPacketCursor, 32, 88, 10);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) != 23 && *((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) < 18)
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshSelection(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 10);
+        if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) == 23)
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshMarker(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 32, 88, 10);
         else
-            gPacketCursor = MainSelDrawMeshItem(ordering_tables, gPacketCursor, 32, 88, 10, (short)(*(gMainSelBoardChoice + player_index) % 4));
-        gPacketCursor = MainSelDrawMeshLabel(ordering_tables, gPacketCursor, 32, 64, 10, *(gMainSelBoardChoice + player_index) / 4);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshItem(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 32, 88, 10, (short)(*(GAME_GLOBAL(gMainSelBoardChoice) + player_index) % 4));
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshLabel(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 32, 64, 10, *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4);
         for (mesh_pair_index = 0; mesh_pair_index < 3; mesh_pair_index++) {
-            gPacketCursor = MainSelDrawSelectionMarker(ordering_tables, gPacketCursor, gMainSelMeshPairs[mesh_pair_index][0], gMainSelMeshPairs[mesh_pair_index][1], *(gMainSelFirstMeshIndex + mesh_pair_index));
-            gPacketCursor = func_8005C36C(ordering_tables, gPacketCursor, gMainSelMeshPairs[mesh_pair_index][0], gMainSelMeshPairs[mesh_pair_index][1],
-                (short)(gMainSelMeshQuadVertices[*(gMainSelBoardChoice + player_index) / 4][(short)(*(gMainSelBoardChoice + player_index) % 4)][mesh_pair_index] * 9),
-                1, &gMainSelMeshTint1Red + mesh_pair_index * 8);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionMarker(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][0], GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][1], *(GAME_GLOBAL(gMainSelFirstMeshIndex) + mesh_pair_index));
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][0], GAME_GLOBAL(gMainSelMeshPairs)[mesh_pair_index][1],
+                (short)(GAME_GLOBAL(gMainSelMeshQuadVertices)[*(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4][(short)(*(GAME_GLOBAL(gMainSelBoardChoice) + player_index) % 4)][mesh_pair_index] * 9),
+                1, &GAME_GLOBAL(gMainSelMeshTint1Red) + mesh_pair_index * 8);
         }
         for (mesh_pair_index = 0; mesh_pair_index < 6; mesh_pair_index++) {
-            if (*((short *)gMainSelBoardOption + player_index) == 23) {
-                position.vx = gMainSelMeshVertexPositions[0][0];
-                position.vy = gMainSelMeshVertexPositions[0][1];
-                position.vz = gMainSelMeshVertexPositions[0][2];
-                func_8006EFE4(ordering_tables, 50, *((short *)gMainSelBoardOption + player_index), player_index, &position, &rotation, &scale);
+            if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) == 23) {
+                GAME_VAR(position).vx = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][0];
+                GAME_VAR(position).vy = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][1];
+                GAME_VAR(position).vz = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][2];
+                MainSelDrawSelectionMesh(ordering_tables, 50, *((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index), player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            if (*((short *)gMainSelBoardOption + player_index) >= 18) {
-                position.vx = gMainSelMeshVertexPositions[0][0];
-                position.vy = gMainSelMeshVertexPositions[0][1];
-                position.vz = gMainSelMeshVertexPositions[0][2];
-                func_8006EFE4(ordering_tables, 50, *(gMainSelBoardChoice + player_index) / 4 + 18, player_index, &position, &rotation, &scale);
+            if (*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) >= 18) {
+                GAME_VAR(position).vx = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][0];
+                GAME_VAR(position).vy = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][1];
+                GAME_VAR(position).vz = GAME_GLOBAL(gMainSelMeshVertexPositions)[0][2];
+                MainSelDrawSelectionMesh(ordering_tables, 50, *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 + 18, player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            position.vx = vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][0];
-            position.vy = vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][1];
-            position.vz = vertices[(*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6][2];
-                func_8006EFE4(ordering_tables, 50, (short)((*((short *)gMainSelBoardOption + player_index) + mesh_pair_index) % 6 + *(gMainSelBoardChoice + player_index) / 4 * 6), player_index, &position, &rotation, &scale);
+            GAME_VAR(position).vx = GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][0];
+            GAME_VAR(position).vy = GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][1];
+            GAME_VAR(position).vz = GAME_VAR(vertices)[(*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6][2];
+                MainSelDrawSelectionMesh(ordering_tables, 50, (short)((*((short *)GAME_GLOBAL(gMainSelBoardOption) + player_index) + mesh_pair_index) % 6 + *(GAME_GLOBAL(gMainSelBoardChoice) + player_index) / 4 * 6), player_index, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
         }
-            quad = (POLY_FT4 *)gPacketCursor;
-            gPacketCursor = (PACKET *)(quad + 1);
-            gMainSelBoardQuad = quad;
-            ((PrimitiveTag *)gMainSelBoardQuad)->length = 9;
-            gMainSelBoardQuad->code = 0x2c;
-            gMainSelBoardQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-            gMainSelBoardQuad->clut = GetClut(0x360, 0x1c7);
-            gMainSelBoardQuad->u0 = 80;
-            gMainSelBoardQuad->v0 = 0;
-            gMainSelBoardQuad->u1 = 160;
-            gMainSelBoardQuad->v1 = 0;
-            gMainSelBoardQuad->u2 = 80;
-            gMainSelBoardQuad->v2 = 24;
-            gMainSelBoardQuad->u3 = 160;
-            gMainSelBoardQuad->v3 = 24;
-            gMainSelMeshPanelRect.x = -80;
-            gMainSelMeshPanelRect.y = -88;
-            gMainSelMeshPanelRect.w = 120;
-            gMainSelMeshPanelRect.h = 32;
-            MainSelAnimateSelectionQuad(ordering_tables, &gMainSelMeshPanelRect, 0, 5, gMainSelBoardQuad);
-            quad = (POLY_FT4 *)gPacketCursor;
-            gPacketCursor = (PACKET *)(quad + 1);
-            gMainSelBoardQuad = quad;
-            ((PrimitiveTag *)gMainSelBoardQuad)->length = 9;
-            gMainSelBoardQuad->code = 0x2c;
-            gMainSelBoardQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-            gMainSelBoardQuad->clut = GetClut(0x300, 0x1c3);
-            gMainSelBoardQuad->u0 = 0;
-            gMainSelBoardQuad->v0 = 40;
-            gMainSelBoardQuad->u1 = 119;
-            gMainSelBoardQuad->v1 = 40;
-            gMainSelBoardQuad->u2 = 0;
-            gMainSelBoardQuad->v2 = 71;
-            gMainSelBoardQuad->u3 = 119;
-            gMainSelBoardQuad->v3 = 71;
-            gMainSelMeshPanelRect.x = -144;
-            gMainSelMeshPanelRect.y = -96;
-            gMainSelMeshPanelRect.w = 120;
-            gMainSelMeshPanelRect.h = 32;
-        if ((short)MainSelAnimateSelectionQuad(ordering_tables, &gMainSelMeshPanelRect, 0, 2, gMainSelBoardQuad) != 0) break;
+            quad = (POLY_FT4 *)GAME_LOAD(GAME_GLOBAL(gPacketCursor));
+            GAME_GLOBAL(gPacketCursor) = (PACKET *)(quad + 1);
+            GAME_GLOBAL(gMainSelBoardQuad) = quad;
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->length = 9;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x360, 0x1c7);
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 80;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 160;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 80;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 24;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 160;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 24;
+            GAME_GLOBAL(gMainSelMeshPanelRect).x = -80;
+            GAME_GLOBAL(gMainSelMeshPanelRect).y = -88;
+            GAME_GLOBAL(gMainSelMeshPanelRect).w = 120;
+            GAME_GLOBAL(gMainSelMeshPanelRect).h = 32;
+            MainSelAnimateSelectionQuad(ordering_tables, &GAME_GLOBAL(gMainSelMeshPanelRect), 0, 5, GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)));
+            quad = (POLY_FT4 *)GAME_LOAD(GAME_GLOBAL(gPacketCursor));
+            GAME_GLOBAL(gPacketCursor) = (PACKET *)(quad + 1);
+            GAME_GLOBAL(gMainSelBoardQuad) = quad;
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->length = 9;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x300, 0x1c3);
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 40;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 119;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 40;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 71;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 119;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 71;
+            GAME_GLOBAL(gMainSelMeshPanelRect).x = -144;
+            GAME_GLOBAL(gMainSelMeshPanelRect).y = -96;
+            GAME_GLOBAL(gMainSelMeshPanelRect).w = 120;
+            GAME_GLOBAL(gMainSelMeshPanelRect).h = 32;
+        if ((short)MainSelAnimateSelectionQuad(ordering_tables, &GAME_GLOBAL(gMainSelMeshPanelRect), 0, 2, GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))) != 0) break;
         MainSelPresentSelectionFrame(ordering_tables);
-        rotation.vy += 96;
+        GAME_VAR(rotation).vy += 96;
     }
     MainSelPresentSelectionFrame(ordering_tables);
     return result;
@@ -5165,87 +5332,98 @@ short MainSelRunMeshSelection(GsOT *ordering_tables, short player_index)
 // FUNCTION: MAIN_SEL.BIN:0x8006E608
 POLY_FT4 *MainSelDrawMeshVariant(GsOT *ordering_tables, POLY_FT4 *textured_quad_cursor, short variant)
 {
+    GAME_FRAME(0x8006E608, 10)
     short page_x[4];
+    GAME_LOCAL(page_x, 0)
     short page_y[4];
+    GAME_LOCAL(page_y, 1)
     short clut_x[4];
+    GAME_LOCAL(clut_x, 2)
     short clut_y[4];
+    GAME_LOCAL(clut_y, 3)
     short texture_u[4];
+    GAME_LOCAL(texture_u, 4)
     short texture_v[4];
+    GAME_LOCAL(texture_v, 5)
     short x[4];
+    GAME_LOCAL(x, 6)
     short y[4];
+    GAME_LOCAL(y, 7)
     short width[4];
+    GAME_LOCAL(width, 8)
     short height[4];
+    GAME_LOCAL(height, 9)
     short buffer_index;
     short texture_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    page_x[0] = 0x200;
-    page_y[0] = 0x100;
-    clut_x[0] = 0x350;
-    clut_y[0] = 0x1c7;
-    texture_u[0] = 0xd0;
-    texture_v[0] = 0x40;
-    x[0] = 0x1f;
-    y[0] = -0x44;
-    width[0] = 0x30;
-    height[0] = 0x80;
-    page_x[1] = 0x240;
-    page_y[1] = 0x100;
-    clut_x[1] = 0x350;
-    clut_y[1] = 0x1c7;
-    texture_u[1] = 0;
-    texture_v[1] = 0;
-    x[1] = 0x4f;
-    y[1] = -0x44;
-    width[1] = 0x50;
-    height[1] = 0x80;
-    buffer_index = GsGetActiveBuff();
+    GAME_VAR(page_x)[0] = 0x200;
+    GAME_VAR(page_y)[0] = 0x100;
+    GAME_VAR(clut_x)[0] = 0x350;
+    GAME_VAR(clut_y)[0] = 0x1c7;
+    GAME_VAR(texture_u)[0] = 0xd0;
+    GAME_VAR(texture_v)[0] = 0x40;
+    GAME_VAR(x)[0] = 0x1f;
+    GAME_VAR(y)[0] = -0x44;
+    GAME_VAR(width)[0] = 0x30;
+    GAME_VAR(height)[0] = 0x80;
+    GAME_VAR(page_x)[1] = 0x240;
+    GAME_VAR(page_y)[1] = 0x100;
+    GAME_VAR(clut_x)[1] = 0x350;
+    GAME_VAR(clut_y)[1] = 0x1c7;
+    GAME_VAR(texture_u)[1] = 0;
+    GAME_VAR(texture_v)[1] = 0;
+    GAME_VAR(x)[1] = 0x4f;
+    GAME_VAR(y)[1] = -0x44;
+    GAME_VAR(width)[1] = 0x50;
+    GAME_VAR(height)[1] = 0x80;
+    buffer_index = PSYQ(GsGetActiveBuff)();
     texture_index = 0;
     do {
-        gMainSelBoardQuad = textured_quad_cursor++;
-        *((unsigned char *)gMainSelBoardQuad + 3) = 9;
-        gMainSelBoardQuad->code = 0x2c;
-        gMainSelBoardQuad->tpage = GetTPage(0, 0, page_x[texture_index], page_y[texture_index]);
-        gMainSelBoardQuad->clut = GetClut(clut_x[texture_index], clut_y[texture_index]);
-        gMainSelBoardQuad->u0 = texture_u[texture_index];
-        gMainSelBoardQuad->v0 = texture_v[texture_index];
-        gMainSelBoardQuad->u1 = texture_u[texture_index] + width[texture_index] - 1;
-        gMainSelBoardQuad->v1 = texture_v[texture_index];
-        gMainSelBoardQuad->u2 = texture_u[texture_index];
-        gMainSelBoardQuad->v2 = texture_v[texture_index] + height[texture_index] - 1;
-        gMainSelBoardQuad->u3 = texture_u[texture_index] + width[texture_index] - 1;
-        gMainSelBoardQuad->v3 = texture_v[texture_index] + height[texture_index] - 1;
-        polygon = gMainSelBoardQuad;
-        polygon->x0 = x[texture_index];
-        polygon->y0 = y[texture_index];
-        polygon->x1 = x[texture_index] + width[texture_index];
-        polygon->y1 = y[texture_index];
-        polygon->x2 = x[texture_index];
-        polygon->y2 = y[texture_index] + height[texture_index];
-        polygon->x3 = x[texture_index] + width[texture_index];
-        polygon->y3 = y[texture_index] + height[texture_index];
+        GAME_GLOBAL(gMainSelBoardQuad) = textured_quad_cursor++;
+        *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 3) = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(0, 0, GAME_VAR(page_x)[texture_index], GAME_VAR(page_y)[texture_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[texture_index], GAME_VAR(clut_y)[texture_index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = GAME_VAR(texture_u)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = GAME_VAR(texture_v)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = GAME_VAR(texture_u)[texture_index] + GAME_VAR(width)[texture_index] - 1;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = GAME_VAR(texture_v)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = GAME_VAR(texture_u)[texture_index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = GAME_VAR(texture_v)[texture_index] + GAME_VAR(height)[texture_index] - 1;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = GAME_VAR(texture_u)[texture_index] + GAME_VAR(width)[texture_index] - 1;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = GAME_VAR(texture_v)[texture_index] + GAME_VAR(height)[texture_index] - 1;
+        polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+        polygon->x0 = GAME_VAR(x)[texture_index];
+        polygon->y0 = GAME_VAR(y)[texture_index];
+        polygon->x1 = GAME_VAR(x)[texture_index] + GAME_VAR(width)[texture_index];
+        polygon->y1 = GAME_VAR(y)[texture_index];
+        polygon->x2 = GAME_VAR(x)[texture_index];
+        polygon->y2 = GAME_VAR(y)[texture_index] + GAME_VAR(height)[texture_index];
+        polygon->x3 = GAME_VAR(x)[texture_index] + GAME_VAR(width)[texture_index];
+        polygon->y3 = GAME_VAR(y)[texture_index] + GAME_VAR(height)[texture_index];
         if (variant == 3 || variant == 10) {
             polygon->code &= ~2;
-            gMainSelBoardQuad->r0 = 127;
-            gMainSelBoardQuad->g0 = 127;
-            gMainSelBoardQuad->b0 = 127;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->r0 = 127;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 127;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 127;
         } else if (variant == 11) {
             polygon->code |= 2;
-            gMainSelBoardQuad->r0 = 50;
-            gMainSelBoardQuad->g0 = 50;
-            gMainSelBoardQuad->b0 = 50;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->r0 = 50;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 50;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 50;
         } else {
             polygon->code |= 2;
-            gMainSelBoardQuad->r0 = 76;
-            gMainSelBoardQuad->g0 = 76;
-            gMainSelBoardQuad->b0 = 76;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->r0 = 76;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 76;
+            GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 76;
         }
-        ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-        linked = gMainSelBoardQuad;
-        ((PrimitiveTag *)linked)->address = ordering_table->org[8190].p;
-        ordering_table->org[8190].p = (unsigned int)linked;
+        ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+        linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+        ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8190].p;
+        GAME_LOAD(ordering_table->org)[8190].p = (unsigned int)linked;
         texture_index++;
     } while (texture_index < 2);
     return textured_quad_cursor;
@@ -5254,27 +5432,28 @@ POLY_FT4 *MainSelDrawMeshVariant(GsOT *ordering_tables, POLY_FT4 *textured_quad_
 // FUNCTION: MAIN_SEL.BIN:0x8006EE24
 PACKET *MainSelDrawMeshHeading(GsOT *ordering_tables, PACKET *packet_cursor)
 {
+    GAME_FRAME(0x8006EE24, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    buffer_index = GsGetActiveBuff();
-    gMainSelBoardQuad = (POLY_FT4 *)packet_cursor;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    GAME_GLOBAL(gMainSelBoardQuad) = (POLY_FT4 *)packet_cursor;
     packet_cursor += sizeof(POLY_FT4);
-    *((unsigned char *)gMainSelBoardQuad + 3) = 9;
-    gMainSelBoardQuad->code = 0x2c;
-    gMainSelBoardQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-    gMainSelBoardQuad->clut = GetClut(0x360, 0x1c7);
-    gMainSelBoardQuad->u0 = 80;
-    gMainSelBoardQuad->v0 = 0;
-    gMainSelBoardQuad->u1 = 160;
-    gMainSelBoardQuad->v1 = 0;
-    gMainSelBoardQuad->u2 = 80;
-    gMainSelBoardQuad->v2 = 24;
-    gMainSelBoardQuad->u3 = 160;
-    gMainSelBoardQuad->v3 = 24;
-    polygon = gMainSelBoardQuad;
+    *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 3) = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x360, 0x1c7);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 80;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 160;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 80;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 24;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 160;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 24;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     polygon->x0 = -80;
     polygon->y0 = -88;
     polygon->x1 = 0;
@@ -5283,13 +5462,13 @@ PACKET *MainSelDrawMeshHeading(GsOT *ordering_tables, PACKET *packet_cursor)
     polygon->y2 = -64;
     polygon->x3 = 0;
     polygon->y3 = -64;
-    gMainSelBoardQuad->r0 = 127;
-    gMainSelBoardQuad->g0 = 127;
-    gMainSelBoardQuad->b0 = 127;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelBoardQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[8184].p;
-    ordering_table->org[8184].p = (unsigned int)linked;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->r0 = 127;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 127;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 127;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8184].p;
+    GAME_LOAD(ordering_table->org)[8184].p = (unsigned int)linked;
     return packet_cursor;
 }
 
@@ -5297,40 +5476,43 @@ PACKET *MainSelDrawMeshHeading(GsOT *ordering_tables, PACKET *packet_cursor)
 POLY_FT4 *MainSelDrawRightPlayerIcon(GsOT *ordering_tables, POLY_FT4 *textured_quad_cursor, short player_index,
                        short screen_x, short screen_y, short icon_mode, unsigned short variant)
 {
+    GAME_FRAME(0x8006F934, 2)
     short texture_u[4];
+    GAME_LOCAL(texture_u, 0)
     short texture_v[4];
+    GAME_LOCAL(texture_v, 1)
     short buffer_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    texture_u[0] = 0x60;
-    texture_v[0] = 0x70;
-    texture_u[1] = 0;
-    texture_v[1] = 0x80;
-    texture_u[2] = 0x20;
-    texture_v[2] = 0x80;
-    texture_u[3] = 0x40;
-    texture_v[3] = 0x80;
-    if (*(short *)((unsigned char *)&(*(short *)&gGameState) + player_index * 10) > 4) {
+    GAME_VAR(texture_u)[0] = 0x60;
+    GAME_VAR(texture_v)[0] = 0x70;
+    GAME_VAR(texture_u)[1] = 0;
+    GAME_VAR(texture_v)[1] = 0x80;
+    GAME_VAR(texture_u)[2] = 0x20;
+    GAME_VAR(texture_v)[2] = 0x80;
+    GAME_VAR(texture_u)[3] = 0x40;
+    GAME_VAR(texture_v)[3] = 0x80;
+    if (*(short *)((unsigned char *)&(*(short *)&GAME_GLOBAL(gGameState)) + player_index * 10) > 4) {
         variant = 3;
     }
-    buffer_index = GsGetActiveBuff();
-    gMainSelBoardQuad = textured_quad_cursor;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    GAME_GLOBAL(gMainSelBoardQuad) = textured_quad_cursor;
     textured_quad_cursor++;
-    *((unsigned char *)gMainSelBoardQuad + 3) = 9;
-    gMainSelBoardQuad->code = 0x2c;
-    gMainSelBoardQuad->tpage = GetTPage(0, 0, 0x140, 0);
-    gMainSelBoardQuad->clut = GetClut(0x370, 0x1cf);
-    gMainSelBoardQuad->u0 = texture_u[(short)variant];
-    gMainSelBoardQuad->v0 = texture_v[(short)variant];
-    gMainSelBoardQuad->u1 = texture_u[(short)variant] + 32;
-    gMainSelBoardQuad->v1 = texture_v[(short)variant];
-    gMainSelBoardQuad->u2 = texture_u[(short)variant];
-    gMainSelBoardQuad->v2 = texture_v[(short)variant] + 16;
-    gMainSelBoardQuad->u3 = texture_u[(short)variant] + 32;
-    gMainSelBoardQuad->v3 = texture_v[(short)variant] + 16;
-    polygon = gMainSelBoardQuad;
+    *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 3) = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x140, 0);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x370, 0x1cf);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = GAME_VAR(texture_u)[(short)variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = GAME_VAR(texture_v)[(short)variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = GAME_VAR(texture_u)[(short)variant] + 32;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = GAME_VAR(texture_v)[(short)variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = GAME_VAR(texture_u)[(short)variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = GAME_VAR(texture_v)[(short)variant] + 16;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = GAME_VAR(texture_u)[(short)variant] + 32;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = GAME_VAR(texture_v)[(short)variant] + 16;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     polygon->x0 = screen_x - 160;
     polygon->y0 = screen_y - 120;
     polygon->x1 = screen_x - 128;
@@ -5341,17 +5523,17 @@ POLY_FT4 *MainSelDrawRightPlayerIcon(GsOT *ordering_tables, POLY_FT4 *textured_q
     polygon->y3 = screen_y - 104;
     if (icon_mode == 3 || icon_mode == 10) {
         polygon->r0 = 127;
-        gMainSelBoardQuad->g0 = 127;
-        gMainSelBoardQuad->b0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 127;
     } else {
         polygon->r0 = 76;
-        gMainSelBoardQuad->g0 = 76;
-        gMainSelBoardQuad->b0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 76;
     }
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelBoardQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[8186].p;
-    ordering_table->org[8186].p = (unsigned int)linked;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[8186].p;
+    GAME_LOAD(ordering_table->org)[8186].p = (unsigned int)linked;
     return textured_quad_cursor;
 }
 
@@ -5359,45 +5541,48 @@ POLY_FT4 *MainSelDrawRightPlayerIcon(GsOT *ordering_tables, POLY_FT4 *textured_q
 POLY_FT4 *MainSelDrawLeftPlayerIcon(GsOT *ordering_tables, POLY_FT4 *textured_quad_cursor, short player_index,
                        short screen_x, short screen_y, short icon_mode, unsigned short variant)
 {
+    GAME_FRAME(0x8006FBF8, 2)
     short texture_u[8];
+    GAME_LOCAL(texture_u, 0)
     short texture_v[8];
+    GAME_LOCAL(texture_v, 1)
     short buffer_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    texture_u[0] = 0;
-    texture_v[0] = 0x70;
-    texture_u[1] = 0x40;
-    texture_v[1] = 0x70;
-    texture_u[2] = 0x20;
-    texture_v[2] = 0x70;
-    texture_u[3] = 0xe0;
-    texture_v[3] = 0xb0;
-    texture_u[4] = 0xe0;
-    texture_v[4] = 0xc0;
-    if (*(short *)((unsigned char *)&(*(short *)&gGameState) + player_index * 10) == 5) {
+    GAME_VAR(texture_u)[0] = 0;
+    GAME_VAR(texture_v)[0] = 0x70;
+    GAME_VAR(texture_u)[1] = 0x40;
+    GAME_VAR(texture_v)[1] = 0x70;
+    GAME_VAR(texture_u)[2] = 0x20;
+    GAME_VAR(texture_v)[2] = 0x70;
+    GAME_VAR(texture_u)[3] = 0xe0;
+    GAME_VAR(texture_v)[3] = 0xb0;
+    GAME_VAR(texture_u)[4] = 0xe0;
+    GAME_VAR(texture_v)[4] = 0xc0;
+    if (*(short *)((unsigned char *)&(*(short *)&GAME_GLOBAL(gGameState)) + player_index * 10) == 5) {
         variant = 3;
     }
-    if (*(short *)((unsigned char *)&(*(short *)&gGameState) + player_index * 10) == 6) {
+    if (*(short *)((unsigned char *)&(*(short *)&GAME_GLOBAL(gGameState)) + player_index * 10) == 6) {
         variant = 4;
     }
-    buffer_index = GsGetActiveBuff();
-    gMainSelBoardQuad = textured_quad_cursor;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    GAME_GLOBAL(gMainSelBoardQuad) = textured_quad_cursor;
     textured_quad_cursor++;
-    *((unsigned char *)gMainSelBoardQuad + 3) = 9;
-    gMainSelBoardQuad->code = 0x2c;
-    gMainSelBoardQuad->tpage = GetTPage(0, 0, 0x140, 0);
-    gMainSelBoardQuad->clut = GetClut(0x370, 0x1cf);
-    gMainSelBoardQuad->u0 = texture_u[(short)variant];
-    gMainSelBoardQuad->v0 = texture_v[(short)variant];
-    gMainSelBoardQuad->u1 = texture_u[(short)variant] + 31;
-    gMainSelBoardQuad->v1 = texture_v[(short)variant];
-    gMainSelBoardQuad->u2 = texture_u[(short)variant];
-    gMainSelBoardQuad->v2 = texture_v[(short)variant] + 15;
-    gMainSelBoardQuad->u3 = texture_u[(short)variant] + 31;
-    gMainSelBoardQuad->v3 = texture_v[(short)variant] + 15;
-    polygon = gMainSelBoardQuad;
+    *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 3) = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x140, 0);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x370, 0x1cf);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = GAME_VAR(texture_u)[(short)variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = GAME_VAR(texture_v)[(short)variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = GAME_VAR(texture_u)[(short)variant] + 31;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = GAME_VAR(texture_v)[(short)variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = GAME_VAR(texture_u)[(short)variant];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = GAME_VAR(texture_v)[(short)variant] + 15;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = GAME_VAR(texture_u)[(short)variant] + 31;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = GAME_VAR(texture_v)[(short)variant] + 15;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     polygon->x0 = screen_x - 160;
     polygon->y0 = screen_y - 120;
     polygon->x1 = screen_x - 128;
@@ -5408,21 +5593,21 @@ POLY_FT4 *MainSelDrawLeftPlayerIcon(GsOT *ordering_tables, POLY_FT4 *textured_qu
     polygon->y3 = screen_y - 104;
     if (icon_mode == 3 || icon_mode == 10) {
         polygon->r0 = 127;
-        gMainSelBoardQuad->g0 = 127;
-        gMainSelBoardQuad->b0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 127;
     } else if (icon_mode == 11) {
         polygon->r0 = 50;
-        gMainSelBoardQuad->g0 = 50;
-        gMainSelBoardQuad->b0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 50;
     } else {
         polygon->r0 = 76;
-        gMainSelBoardQuad->g0 = 76;
-        gMainSelBoardQuad->b0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 76;
     }
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelBoardQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[15].p;
-    ordering_table->org[15].p = (unsigned int)linked;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[15].p;
+    GAME_LOAD(ordering_table->org)[15].p = (unsigned int)linked;
     return textured_quad_cursor;
 }
 
@@ -5430,27 +5615,28 @@ POLY_FT4 *MainSelDrawLeftPlayerIcon(GsOT *ordering_tables, POLY_FT4 *textured_qu
 PACKET *MainSelDrawMeshItem(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y,
                       short selection, short item)
 {
+    GAME_FRAME(0x8006FEE4, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    buffer_index = GsGetActiveBuff();
-    gMainSelBoardQuad = (POLY_FT4 *)packet_cursor;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    GAME_GLOBAL(gMainSelBoardQuad) = (POLY_FT4 *)packet_cursor;
     packet_cursor += sizeof(POLY_FT4);
-    *((unsigned char *)gMainSelBoardQuad + 3) = 9;
-    gMainSelBoardQuad->code = 0x2c;
-    gMainSelBoardQuad->tpage = GetTPage(0, 0, 0x140, 0x100);
-    gMainSelBoardQuad->clut = GetClut(0x3c0, 0x1c7);
-    gMainSelBoardQuad->u0 = item * 64;
-    gMainSelBoardQuad->v0 = 240;
-    gMainSelBoardQuad->u1 = item * 64 + 63;
-    gMainSelBoardQuad->v1 = 240;
-    gMainSelBoardQuad->u2 = item * 64;
-    gMainSelBoardQuad->v2 = 255;
-    gMainSelBoardQuad->u3 = item * 64 + 63;
-    gMainSelBoardQuad->v3 = 255;
-    polygon = gMainSelBoardQuad;
+    *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 3) = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x140, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x3c0, 0x1c7);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = item * 64;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 240;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = item * 64 + 63;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 240;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = item * 64;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 255;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = item * 64 + 63;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 255;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     polygon->x0 = screen_x - 160;
     polygon->y0 = screen_y - 120;
     polygon->x1 = screen_x - 96;
@@ -5461,21 +5647,21 @@ PACKET *MainSelDrawMeshItem(GsOT *ordering_tables, PACKET *packet_cursor, short 
     polygon->y3 = screen_y - 104;
     if (selection == 3 || selection == 10) {
         polygon->r0 = 127;
-        gMainSelBoardQuad->g0 = 127;
-        gMainSelBoardQuad->b0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 127;
     } else if (selection == 11) {
         polygon->r0 = 50;
-        gMainSelBoardQuad->g0 = 50;
-        gMainSelBoardQuad->b0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 50;
     } else {
         polygon->r0 = 76;
-        gMainSelBoardQuad->g0 = 76;
-        gMainSelBoardQuad->b0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 76;
     }
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelBoardQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[5].p;
-    ordering_table->org[5].p = (unsigned int)linked;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[5].p;
+    GAME_LOAD(ordering_table->org)[5].p = (unsigned int)linked;
     return packet_cursor;
 }
 
@@ -5483,43 +5669,48 @@ PACKET *MainSelDrawMeshItem(GsOT *ordering_tables, PACKET *packet_cursor, short 
 PACKET *MainSelDrawMeshLabel(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y,
                       short selection, short item)
 {
+    GAME_FRAME(0x80070118, 4)
     short clut_x[3];
+    GAME_LOCAL(clut_x, 0)
     short clut_y[3];
+    GAME_LOCAL(clut_y, 1)
     short texture_u[3];
+    GAME_LOCAL(texture_u, 2)
     short texture_v[3];
+    GAME_LOCAL(texture_v, 3)
     short buffer_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    clut_x[0] = 0x380;
-    clut_y[0] = 0x1c7;
-    clut_x[1] = 0x3a0;
-    clut_y[1] = 0x1c7;
-    clut_x[2] = 0x390;
-    clut_y[2] = 0x1c7;
-    texture_u[0] = 0;
-    texture_v[0] = 0xd0;
-    texture_u[1] = 0;
-    texture_v[1] = 0xe8;
-    texture_u[2] = 0x70;
-    texture_v[2] = 0xd0;
-    buffer_index = GsGetActiveBuff();
-    gMainSelBoardQuad = (POLY_FT4 *)packet_cursor;
+    GAME_VAR(clut_x)[0] = 0x380;
+    GAME_VAR(clut_y)[0] = 0x1c7;
+    GAME_VAR(clut_x)[1] = 0x3a0;
+    GAME_VAR(clut_y)[1] = 0x1c7;
+    GAME_VAR(clut_x)[2] = 0x390;
+    GAME_VAR(clut_y)[2] = 0x1c7;
+    GAME_VAR(texture_u)[0] = 0;
+    GAME_VAR(texture_v)[0] = 0xd0;
+    GAME_VAR(texture_u)[1] = 0;
+    GAME_VAR(texture_v)[1] = 0xe8;
+    GAME_VAR(texture_u)[2] = 0x70;
+    GAME_VAR(texture_v)[2] = 0xd0;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    GAME_GLOBAL(gMainSelBoardQuad) = (POLY_FT4 *)packet_cursor;
     packet_cursor += sizeof(POLY_FT4);
-    *((unsigned char *)gMainSelBoardQuad + 3) = 9;
-    gMainSelBoardQuad->code = 0x2c;
-    gMainSelBoardQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-    gMainSelBoardQuad->clut = GetClut(clut_x[item], clut_y[item]);
-    gMainSelBoardQuad->u0 = texture_u[item];
-    gMainSelBoardQuad->v0 = texture_v[item];
-    gMainSelBoardQuad->u1 = texture_u[item] + 111;
-    gMainSelBoardQuad->v1 = texture_v[item];
-    gMainSelBoardQuad->u2 = texture_u[item];
-    gMainSelBoardQuad->v2 = texture_v[item] + 23;
-    gMainSelBoardQuad->u3 = texture_u[item] + 111;
-    gMainSelBoardQuad->v3 = texture_v[item] + 23;
-    polygon = gMainSelBoardQuad;
+    *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 3) = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[item], GAME_VAR(clut_y)[item]);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = GAME_VAR(texture_u)[item];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = GAME_VAR(texture_v)[item];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = GAME_VAR(texture_u)[item] + 111;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = GAME_VAR(texture_v)[item];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = GAME_VAR(texture_u)[item];
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = GAME_VAR(texture_v)[item] + 23;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = GAME_VAR(texture_u)[item] + 111;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = GAME_VAR(texture_v)[item] + 23;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     polygon->x0 = screen_x - 160;
     polygon->y0 = screen_y - 120;
     polygon->x1 = screen_x - 48;
@@ -5530,21 +5721,21 @@ PACKET *MainSelDrawMeshLabel(GsOT *ordering_tables, PACKET *packet_cursor, short
     polygon->y3 = screen_y - 96;
     if (selection == 3 || selection == 10) {
         polygon->r0 = 127;
-        gMainSelBoardQuad->g0 = 127;
-        gMainSelBoardQuad->b0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 127;
     } else if (selection == 11) {
         polygon->r0 = 50;
-        gMainSelBoardQuad->g0 = 50;
-        gMainSelBoardQuad->b0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 50;
     } else {
         polygon->r0 = 76;
-        gMainSelBoardQuad->g0 = 76;
-        gMainSelBoardQuad->b0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 76;
     }
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelBoardQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[5].p;
-    ordering_table->org[5].p = (unsigned int)linked;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[5].p;
+    GAME_LOAD(ordering_table->org)[5].p = (unsigned int)linked;
     return packet_cursor;
 }
 
@@ -5552,27 +5743,28 @@ PACKET *MainSelDrawMeshLabel(GsOT *ordering_tables, PACKET *packet_cursor, short
 PACKET *MainSelDrawMeshMarker(GsOT *ordering_tables, PACKET *packet_cursor, short screen_x, short screen_y,
                       short selection)
 {
+    GAME_FRAME(0x800703CC, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    buffer_index = GsGetActiveBuff();
-    gMainSelBoardQuad = (POLY_FT4 *)packet_cursor;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    GAME_GLOBAL(gMainSelBoardQuad) = (POLY_FT4 *)packet_cursor;
     packet_cursor += sizeof(POLY_FT4);
-    *((unsigned char *)gMainSelBoardQuad + 3) = 9;
-    gMainSelBoardQuad->code = 0x2c;
-    gMainSelBoardQuad->tpage = GetTPage(0, 0, 0x180, 0);
-    gMainSelBoardQuad->clut = GetClut(0x340, 0x1d2);
-    gMainSelBoardQuad->u0 = 128;
-    gMainSelBoardQuad->v0 = 240;
-    gMainSelBoardQuad->u1 = 191;
-    gMainSelBoardQuad->v1 = 240;
-    gMainSelBoardQuad->u2 = 128;
-    gMainSelBoardQuad->v2 = 255;
-    gMainSelBoardQuad->u3 = 191;
-    gMainSelBoardQuad->v3 = 255;
-    polygon = gMainSelBoardQuad;
+    *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 3) = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x180, 0);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x340, 0x1d2);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 128;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 240;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 191;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 240;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 128;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 255;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 191;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 255;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     polygon->x0 = screen_x - 160;
     polygon->y0 = screen_y - 120;
     polygon->x1 = screen_x - 96;
@@ -5583,90 +5775,94 @@ PACKET *MainSelDrawMeshMarker(GsOT *ordering_tables, PACKET *packet_cursor, shor
     polygon->y3 = screen_y - 104;
     if (selection == 3 || selection == 10) {
         polygon->r0 = 127;
-        gMainSelBoardQuad->g0 = 127;
-        gMainSelBoardQuad->b0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 127;
     } else if (selection == 11) {
         polygon->r0 = 50;
-        gMainSelBoardQuad->g0 = 50;
-        gMainSelBoardQuad->b0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 50;
     } else {
         polygon->r0 = 76;
-        gMainSelBoardQuad->g0 = 76;
-        gMainSelBoardQuad->b0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 76;
     }
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelBoardQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[5].p;
-    ordering_table->org[5].p = (unsigned int)linked;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[5].p;
+    GAME_LOAD(ordering_table->org)[5].p = (unsigned int)linked;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80070AB8
-short MainSelReadModelTriangles(unsigned long *model, unsigned long *buffer, int unused_index)
+short MainSelReadModelTriangles(GameULong *model, GameULong *buffer, int unused_index)
 {
+    GAME_FRAME(0x80070AB8, 1)
     int triangle_count;
     int triangle_index;
     TMD_PRIM primitive;
+    GAME_LOCAL(primitive, 0)
     SelectionTexturedTriangle *triangle;
 
     triangle = (SelectionTexturedTriangle *)buffer;
-    triangle_count = OpenTMD(model, 0);
+    triangle_count = PSYQ(OpenTMD)(model, 0);
     if (triangle_count > 80) {
         triangle_count = 80;
     }
     for (triangle_index = 0; triangle_index < triangle_count; triangle_index++) {
-        if (ReadTMD(&primitive) == 0) {
+        if (GAME_LOAD(PSYQ(ReadTMD)(&GAME_VAR(primitive))) == 0) {
             break;
         }
         ((PrimitiveTag *)&triangle->polygons[0])->length = 7;
         triangle->polygons[0].code = 0x24;
         ((PrimitiveTag *)&triangle->polygons[1])->length = 7;
         triangle->polygons[1].code = 0x24;
-        triangle->polygons[0].tpage = primitive.tpage;
-        triangle->polygons[1].tpage = primitive.tpage;
-        triangle->polygons[0].clut = primitive.clut;
-        triangle->polygons[1].clut = primitive.clut;
-        triangle->polygons[0].u0 = primitive.u0;
-        triangle->polygons[0].sdk_unnamed_2 = primitive.sdk_unnamed_2;
-        triangle->polygons[0].u1 = primitive.u1;
-        triangle->polygons[0].sdk_unnamed_3 = primitive.sdk_unnamed_3;
-        triangle->polygons[0].u2 = primitive.u2;
-        triangle->polygons[0].v2 = primitive.v2;
-        triangle->polygons[1].u0 = primitive.u0;
-        triangle->polygons[1].sdk_unnamed_2 = primitive.sdk_unnamed_2;
-        triangle->polygons[1].u1 = primitive.u1;
-        triangle->polygons[1].sdk_unnamed_3 = primitive.sdk_unnamed_3;
-        triangle->polygons[1].u2 = primitive.u2;
-        triangle->polygons[1].v2 = primitive.v2;
-        triangle->vertices[0].vx = primitive.x0.vx;
-        triangle->vertices[0].vy = primitive.x0.vy;
-        triangle->vertices[0].vz = primitive.x0.vz;
-        triangle->vertices[1].vx = primitive.x1.vx;
-        triangle->vertices[1].vy = primitive.x1.vy;
-        triangle->vertices[1].vz = primitive.x1.vz;
-        triangle->vertices[2].vx = primitive.x2.vx;
-        triangle->vertices[2].vy = primitive.x2.vy;
-        triangle->vertices[2].vz = primitive.x2.vz;
+        triangle->polygons[0].tpage = GAME_VAR(primitive).tpage;
+        triangle->polygons[1].tpage = GAME_VAR(primitive).tpage;
+        triangle->polygons[0].clut = GAME_VAR(primitive).clut;
+        triangle->polygons[1].clut = GAME_VAR(primitive).clut;
+        triangle->polygons[0].u0 = GAME_VAR(primitive).u0;
+        triangle->polygons[0].sdk_unnamed_2 = GAME_VAR(primitive).sdk_unnamed_2;
+        triangle->polygons[0].u1 = GAME_VAR(primitive).u1;
+        triangle->polygons[0].sdk_unnamed_3 = GAME_VAR(primitive).sdk_unnamed_3;
+        triangle->polygons[0].u2 = GAME_VAR(primitive).u2;
+        triangle->polygons[0].v2 = GAME_VAR(primitive).v2;
+        triangle->polygons[1].u0 = GAME_VAR(primitive).u0;
+        triangle->polygons[1].sdk_unnamed_2 = GAME_VAR(primitive).sdk_unnamed_2;
+        triangle->polygons[1].u1 = GAME_VAR(primitive).u1;
+        triangle->polygons[1].sdk_unnamed_3 = GAME_VAR(primitive).sdk_unnamed_3;
+        triangle->polygons[1].u2 = GAME_VAR(primitive).u2;
+        triangle->polygons[1].v2 = GAME_VAR(primitive).v2;
+        triangle->vertices[0].vx = GAME_VAR(primitive).x0.vx;
+        triangle->vertices[0].vy = GAME_VAR(primitive).x0.vy;
+        triangle->vertices[0].vz = GAME_VAR(primitive).x0.vz;
+        triangle->vertices[1].vx = GAME_VAR(primitive).x1.vx;
+        triangle->vertices[1].vy = GAME_VAR(primitive).x1.vy;
+        triangle->vertices[1].vz = GAME_VAR(primitive).x1.vz;
+        triangle->vertices[2].vx = GAME_VAR(primitive).x2.vx;
+        triangle->vertices[2].vy = GAME_VAR(primitive).x2.vy;
+        triangle->vertices[2].vz = GAME_VAR(primitive).x2.vz;
         triangle++;
     }
     return triangle_count;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80070C8C
-short MainSelReadModelQuads(unsigned long *model, unsigned long *buffer)
+short MainSelReadModelQuads(GameULong *model, GameULong *buffer)
 {
+    GAME_FRAME(0x80070C8C, 1)
     int quad_count;
     int quad_index;
     TMD_PRIM primitive;
+    GAME_LOCAL(primitive, 0)
     SelectionTexturedQuad *quad;
 
     quad = (SelectionTexturedQuad *)buffer;
-    quad_count = OpenTMD(model, 0);
+    quad_count = PSYQ(OpenTMD)(model, 0);
     if (quad_count > 80) {
         quad_count = 80;
     }
     for (quad_index = 0; quad_index < quad_count; quad_index++) {
-        if (ReadTMD(&primitive) == 0) {
+        if (GAME_LOAD(PSYQ(ReadTMD)(&GAME_VAR(primitive))) == 0) {
             break;
         }
         ((PrimitiveTag *)&quad->polygons[0])->length = 9;
@@ -5681,38 +5877,38 @@ short MainSelReadModelQuads(unsigned long *model, unsigned long *buffer)
             quad->polygons[1].code = 0x2e;
         }
         quad->polygons[1].code &= 0xfe;
-        quad->polygons[0].tpage = primitive.tpage;
-        quad->polygons[1].tpage = primitive.tpage;
-        quad->polygons[0].clut = primitive.clut;
-        quad->polygons[1].clut = primitive.clut;
-        quad->polygons[0].u0 = primitive.u0;
-        quad->polygons[0].v0 = primitive.sdk_unnamed_2;
-        quad->polygons[0].u1 = primitive.u1;
-        quad->polygons[0].v1 = primitive.sdk_unnamed_3;
-        quad->polygons[0].u2 = primitive.u2;
-        quad->polygons[0].v2 = primitive.v2;
-        quad->polygons[0].u3 = primitive.u3;
-        quad->polygons[0].v3 = primitive.v3;
-        quad->polygons[1].u0 = primitive.u0;
-        quad->polygons[1].v0 = primitive.sdk_unnamed_2;
-        quad->polygons[1].u1 = primitive.u1;
-        quad->polygons[1].v1 = primitive.sdk_unnamed_3;
-        quad->polygons[1].u2 = primitive.u2;
-        quad->polygons[1].v2 = primitive.v2;
-        quad->polygons[1].u3 = primitive.u3;
-        quad->polygons[1].v3 = primitive.v3;
-        quad->vertices[0].vx = primitive.x0.vx;
-        quad->vertices[0].vy = primitive.x0.vy;
-        quad->vertices[0].vz = primitive.x0.vz;
-        quad->vertices[1].vx = primitive.x1.vx;
-        quad->vertices[1].vy = primitive.x1.vy;
-        quad->vertices[1].vz = primitive.x1.vz;
-        quad->vertices[2].vx = primitive.x2.vx;
-        quad->vertices[2].vy = primitive.x2.vy;
-        quad->vertices[2].vz = primitive.x2.vz;
-        quad->vertices[3].vx = primitive.x3.vx;
-        quad->vertices[3].vy = primitive.x3.vy;
-        quad->vertices[3].vz = primitive.x3.vz;
+        quad->polygons[0].tpage = GAME_VAR(primitive).tpage;
+        quad->polygons[1].tpage = GAME_VAR(primitive).tpage;
+        quad->polygons[0].clut = GAME_VAR(primitive).clut;
+        quad->polygons[1].clut = GAME_VAR(primitive).clut;
+        quad->polygons[0].u0 = GAME_VAR(primitive).u0;
+        quad->polygons[0].v0 = GAME_VAR(primitive).sdk_unnamed_2;
+        quad->polygons[0].u1 = GAME_VAR(primitive).u1;
+        quad->polygons[0].v1 = GAME_VAR(primitive).sdk_unnamed_3;
+        quad->polygons[0].u2 = GAME_VAR(primitive).u2;
+        quad->polygons[0].v2 = GAME_VAR(primitive).v2;
+        quad->polygons[0].u3 = GAME_VAR(primitive).u3;
+        quad->polygons[0].v3 = GAME_VAR(primitive).v3;
+        quad->polygons[1].u0 = GAME_VAR(primitive).u0;
+        quad->polygons[1].v0 = GAME_VAR(primitive).sdk_unnamed_2;
+        quad->polygons[1].u1 = GAME_VAR(primitive).u1;
+        quad->polygons[1].v1 = GAME_VAR(primitive).sdk_unnamed_3;
+        quad->polygons[1].u2 = GAME_VAR(primitive).u2;
+        quad->polygons[1].v2 = GAME_VAR(primitive).v2;
+        quad->polygons[1].u3 = GAME_VAR(primitive).u3;
+        quad->polygons[1].v3 = GAME_VAR(primitive).v3;
+        quad->vertices[0].vx = GAME_VAR(primitive).x0.vx;
+        quad->vertices[0].vy = GAME_VAR(primitive).x0.vy;
+        quad->vertices[0].vz = GAME_VAR(primitive).x0.vz;
+        quad->vertices[1].vx = GAME_VAR(primitive).x1.vx;
+        quad->vertices[1].vy = GAME_VAR(primitive).x1.vy;
+        quad->vertices[1].vz = GAME_VAR(primitive).x1.vz;
+        quad->vertices[2].vx = GAME_VAR(primitive).x2.vx;
+        quad->vertices[2].vy = GAME_VAR(primitive).x2.vy;
+        quad->vertices[2].vz = GAME_VAR(primitive).x2.vz;
+        quad->vertices[3].vx = GAME_VAR(primitive).x3.vx;
+        quad->vertices[3].vy = GAME_VAR(primitive).x3.vy;
+        quad->vertices[3].vz = GAME_VAR(primitive).x3.vz;
         quad++;
     }
     return quad_count;
@@ -5721,27 +5917,28 @@ short MainSelReadModelQuads(unsigned long *model, unsigned long *buffer)
 // FUNCTION: MAIN_SEL.BIN:0x80070EEC
 PACKET *MainSelDrawMeshSelection(GsOT *ordering_tables, PACKET *packet_cursor, short selection)
 {
+    GAME_FRAME(0x80070EEC, 0)
     short buffer_index;
     POLY_FT4 *polygon;
     POLY_FT4 *linked;
     GsOT *ordering_table;
 
-    buffer_index = GsGetActiveBuff();
-    gMainSelBoardQuad = (POLY_FT4 *)packet_cursor;
+    buffer_index = PSYQ(GsGetActiveBuff)();
+    GAME_GLOBAL(gMainSelBoardQuad) = (POLY_FT4 *)packet_cursor;
     packet_cursor += sizeof(POLY_FT4);
-    *((unsigned char *)gMainSelBoardQuad + 3) = 9;
-    gMainSelBoardQuad->code = 0x2c;
-    gMainSelBoardQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-    gMainSelBoardQuad->clut = GetClut(0x300, 0x1d5);
-    gMainSelBoardQuad->u0 = 0;
-    gMainSelBoardQuad->v0 = 72;
-    gMainSelBoardQuad->u1 = 127;
-    gMainSelBoardQuad->v1 = 72;
-    gMainSelBoardQuad->u2 = 0;
-    gMainSelBoardQuad->v2 = 135;
-    gMainSelBoardQuad->u3 = 127;
-    gMainSelBoardQuad->v3 = 135;
-    polygon = gMainSelBoardQuad;
+    *((unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)) + 3) = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x300, 0x1d5);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 72;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 127;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 72;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 135;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 127;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 135;
+    polygon = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     polygon->x0 = 16;
     polygon->y0 = -104;
     polygon->x1 = 144;
@@ -5752,35 +5949,36 @@ PACKET *MainSelDrawMeshSelection(GsOT *ordering_tables, PACKET *packet_cursor, s
     polygon->y3 = -40;
     if (selection == 3 || selection == 10) {
         polygon->r0 = 127;
-        gMainSelBoardQuad->g0 = 127;
-        gMainSelBoardQuad->b0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 127;
     } else if (selection == 11) {
         polygon->r0 = 50;
-        gMainSelBoardQuad->g0 = 50;
-        gMainSelBoardQuad->b0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 50;
     } else {
         polygon->r0 = 76;
-        gMainSelBoardQuad->g0 = 76;
-        gMainSelBoardQuad->b0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 76;
     }
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    linked = gMainSelBoardQuad;
-    ((PrimitiveTag *)linked)->address = ordering_table->org[5].p;
-    ordering_table->org[5].p = (unsigned int)linked;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    linked = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+    ((PrimitiveTag *)linked)->address = GAME_LOAD(ordering_table->org)[5].p;
+    GAME_LOAD(ordering_table->org)[5].p = (unsigned int)linked;
     return packet_cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80071A94
 void MainSelRunSelectionMenu(GsOT *ordering_tables)
 {
+    GAME_FRAME(0x80071A94, 0)
     short playing = 0;
     unsigned short original;
     /* The selection halfword lies two bytes before the shared mode word. */
-    short *selection = (short *)&gGameState.mode;
+    short *selection = (short *)&GAME_GLOBAL(gGameState).mode;
 
     if ((unsigned int)(*(int *)selection - 2) < 2 || *(int *)selection == 4) {
         /* Pinned halfword access to gGameState.unknown_16. */
-        original = *(unsigned short *)0x800570DE;
+        original = *GAME_LOAD((unsigned short *)0x800570DE);
         StopCdAudio();
         selection--;
         while (1) {
@@ -5788,27 +5986,27 @@ void MainSelRunSelectionMenu(GsOT *ordering_tables)
             int current;
 
             MainSelScrollSelectionTexture();
-            packet_cursor = MainSelDrawSelectionScreen(ordering_tables, gPacketCursor, 13);
+            packet_cursor = MainSelDrawSelectionScreen(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 13);
             current = *selection;
-            gPacketCursor = packet_cursor;
+            GAME_GLOBAL(gPacketCursor) = packet_cursor;
             if (current != 10) {
-                gPacketCursor = MainSelDrawSelectionStrip(ordering_tables, gPacketCursor, 236, 188, 1);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 236, 188, 1);
             }
             if (*selection != 0) {
-                gPacketCursor = MainSelDrawSelectionStrip(ordering_tables, gPacketCursor, 76, 188, 0);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(ordering_tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 76, 188, 0);
             }
             MainSelPresentSelectionFrame(ordering_tables);
             if (*(int *)(selection + 1) == 3) {
-                gMainSelFirstPressedButtons |= gMainSelSecondPressedButtons;
-                gMainSelFirstButtons |= gMainSelSecondButtons;
-                gMainSelFirstRepeatedButtons |= gMainSelSecondRepeatedButtons;
+                GAME_GLOBAL(gMainSelFirstPressedButtons) |= GAME_GLOBAL(gMainSelSecondPressedButtons);
+                GAME_GLOBAL(gMainSelFirstButtons) |= GAME_GLOBAL(gMainSelSecondButtons);
+                GAME_GLOBAL(gMainSelFirstRepeatedButtons) |= GAME_GLOBAL(gMainSelSecondRepeatedButtons);
             }
-            if (gMainSelFirstPressedButtons & 0x30) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) {
                 PlaySample(5, 127);
                 *selection = original;
                 break;
             }
-            if (gMainSelFirstPressedButtons & 0x40) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) {
                 if (playing || *selection == 10) {
                     PlaySample(4, 127);
                     break;
@@ -5817,13 +6015,13 @@ void MainSelRunSelectionMenu(GsOT *ordering_tables)
                 PlayCdAudioTrack(*selection + 4, 2);
                 playing = 1;
             }
-            if (gMainSelFirstPressedButtons & 0x8000) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) {
                 if (*selection != 0) {
                     (*selection)--;
                     PlaySample(3, 127);
                 }
                 playing = 0;
-            } else if (gMainSelFirstPressedButtons & 0x2000) {
+            } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) {
                 if (*selection != 10) {
                     (*selection)++;
                     PlaySample(3, 127);
@@ -5838,10 +6036,11 @@ void MainSelRunSelectionMenu(GsOT *ordering_tables)
 // FUNCTION: MAIN_SEL.BIN:0x800733FC
 short MainSelMoveSelectionCursor(short selection)
 {
+    GAME_FRAME(0x800733FC, 0)
     short result = selection;
     short *option;
 
-    if (gMainSelFirstPressedButtons & 0x30) {
+    if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) {
         if (selection & 0x100) {
             PlaySample(4, 0x7f);
             result = selection & 0xf;
@@ -5854,18 +6053,18 @@ short MainSelMoveSelectionCursor(short selection)
         }
         return result;
     }
-    if (gMainSelFirstPressedButtons & 0x40) {
+    if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) {
         if (selection & 0x100) {
             selection &= 0xf;
             result = selection;
             if (selection == 2) {
-                switch (gMainSelSelectionPage) {
+                switch (GAME_GLOBAL(gMainSelSelectionPage)) {
                 case 0:
                 case 1:
                     result = -3;
                     break;
                 case 2:
-                    if (*gMainSelSelectionMode == 0) {
+                    if (*GAME_LOAD(GAME_GLOBAL(gMainSelSelectionMode)) == 0) {
                         PlaySample(6, 0x7f);
                         result = selection | 0x100;
                     } else {
@@ -5878,7 +6077,7 @@ short MainSelMoveSelectionCursor(short selection)
                 PlaySample(4, 0x7f);
             }
         } else {
-            if ((unsigned int)(gGameState.mode - 3) < 2) {
+            if ((unsigned int)(GAME_GLOBAL(gGameState).mode - 3) < 2) {
                 if (selection == 0 || selection == 2) {
                     PlaySample(6, 0x7f);
                 } else {
@@ -5894,10 +6093,10 @@ short MainSelMoveSelectionCursor(short selection)
         }
         return result;
     }
-    if (gMainSelFirstPressedButtons & 0x1000) {
+    if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x1000) {
         if (selection & 0x100) {
             if ((selection & 0xf) == 1) {
-                option = &gGameState.options[0];
+                option = &GAME_GLOBAL(gGameState).options[0];
                 if (*option >= 2) {
                     PlaySample(3, 0x7f);
                     *option -= 2;
@@ -5914,10 +6113,10 @@ short MainSelMoveSelectionCursor(short selection)
         }
         return result;
     }
-    if (gMainSelFirstPressedButtons & 0x4000) {
+    if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x4000) {
         if (selection & 0x100) {
             if ((selection & 0xf) == 1) {
-                option = &gGameState.options[0];
+                option = &GAME_GLOBAL(gGameState).options[0];
                 if (*option < 2) {
                     PlaySample(3, 0x7f);
                     *option += 2;
@@ -5934,31 +6133,31 @@ short MainSelMoveSelectionCursor(short selection)
         }
         return result;
     }
-    if (gMainSelFirstPressedButtons & 0x8000) {
+    if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) {
         if (selection & 0x100) {
             switch (selection & 0xf) {
             case 0:
-                option = &gGameState.options[2];
+                option = &GAME_GLOBAL(gGameState).options[2];
                 if (*option != 0) {
                     PlaySample(3, 0x7f);
                     *option = 0;
                 }
                 break;
             case 1:
-                option = &gGameState.options[0];
+                option = &GAME_GLOBAL(gGameState).options[0];
                 if (*option == 1 || *option == 3) {
                     PlaySample(3, 0x7f);
                     --*option;
                 }
                 break;
             case 2:
-                if (gMainSelSelectionPage > 0) {
+                if (GAME_GLOBAL(gMainSelSelectionPage) > 0) {
                     PlaySample(3, 0x7f);
-                    --gMainSelSelectionPage;
+                    --GAME_GLOBAL(gMainSelSelectionPage);
                 }
                 break;
             case 3:
-                option = &gGameState.options[1];
+                option = &GAME_GLOBAL(gGameState).options[1];
                 if (*option != 0) {
                     PlaySample(3, 0x7f);
                     *option = 0;
@@ -5973,31 +6172,31 @@ short MainSelMoveSelectionCursor(short selection)
         }
         return result;
     }
-    if (gMainSelFirstPressedButtons & 0x2000) {
+    if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) {
         if (selection & 0x100) {
             switch (selection & 0xf) {
             case 0:
-                option = &gGameState.options[2];
+                option = &GAME_GLOBAL(gGameState).options[2];
                 if (*option == 0) {
                     PlaySample(3, 0x7f);
                     ++*option;
                 }
                 break;
             case 1:
-                option = &gGameState.options[0];
+                option = &GAME_GLOBAL(gGameState).options[0];
                 if (*option == 0 || *option == 2) {
                     PlaySample(3, 0x7f);
                     ++*option;
                 }
                 break;
             case 2:
-                if (gMainSelSelectionPage < 2) {
+                if (GAME_GLOBAL(gMainSelSelectionPage) < 2) {
                     PlaySample(3, 0x7f);
-                    ++gMainSelSelectionPage;
+                    ++GAME_GLOBAL(gMainSelSelectionPage);
                 }
                 break;
             case 3:
-                option = &gGameState.options[1];
+                option = &GAME_GLOBAL(gGameState).options[1];
                 if (*option == 0) {
                     PlaySample(3, 0x7f);
                     ++*option;
@@ -6018,71 +6217,73 @@ short MainSelMoveSelectionCursor(short selection)
 // FUNCTION: MAIN_SEL.BIN:0x80073C78
 PACKET *MainSelUpdateGhostCardDialog(GsOT *ordering_tables, PACKET *packet_cursor, short *dialog_state, short slot)
 {
-    SelectionCardMessages messages = gMainSelGhostCardMessages;
+    GAME_FRAME(0x80073C78, 1)
+    SelectionCardMessages messages = GAME_GLOBAL(gMainSelGhostCardMessages);
+    GAME_COPY(messages, 0)
     POLY_F4 *polygon;
     GsOT *ordering_table;
     short buffer_index;
 
-    if (gMainSelGhostRetryTimer >= 5) {
+    if (GAME_GLOBAL(gMainSelGhostRetryTimer) >= 5) {
         switch (*dialog_state) {
         case 2:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[0], 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[0]), 20, 107, 1, 1);
             break;
         case 3:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[7], 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[7]), 20, 107, 1, 1);
             break;
         case 4:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[6], 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[6]), 20, 107, 1, 1);
             break;
         case 9:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[11], 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[11]), 20, 107, 1, 1);
             break;
         case 5:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[5], 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[5]), 20, 107, 1, 1);
             break;
         case 6:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[4], 20, 107, 1, 1);
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelConfirmCancelText, 84, 121, 1, 1);
-            packet_cursor = func_8007438C(ordering_tables, packet_cursor, 132, 119, 64);
-            packet_cursor = func_8007438C(ordering_tables, packet_cursor, 212, 119, 48);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[4]), 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelConfirmCancelText), 84, 121, 1, 1);
+            packet_cursor = MainSelAppendButtonIcon(ordering_tables, packet_cursor, 132, 119, 64);
+            packet_cursor = MainSelAppendButtonIcon(ordering_tables, packet_cursor, 212, 119, 48);
             break;
         case 7:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[10], 20, 107, 1, 1);
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelConfirmCancelText, 84, 121, 1, 1);
-            packet_cursor = func_8007438C(ordering_tables, packet_cursor, 132, 119, 64);
-            packet_cursor = func_8007438C(ordering_tables, packet_cursor, 212, 119, 48);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[10]), 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelConfirmCancelText), 84, 121, 1, 1);
+            packet_cursor = MainSelAppendButtonIcon(ordering_tables, packet_cursor, 132, 119, 64);
+            packet_cursor = MainSelAppendButtonIcon(ordering_tables, packet_cursor, 212, 119, 48);
             break;
         case 8:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[8], 20, 107, 1, 1);
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelAnyButtonText, 20, 119, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[8]), 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelAnyButtonText), 20, 119, 1, 1);
             break;
         case -1:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[1], 20, 107, 1, 1);
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelAnyButtonText, 20, 119, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[1]), 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelAnyButtonText), 20, 119, 1, 1);
             break;
         case -3:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[3], 20, 107, 1, 1);
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelAnyButtonText, 20, 119, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[3]), 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelAnyButtonText), 20, 119, 1, 1);
             break;
         case -6:
         case -4:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[9], 20, 107, 1, 1);
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelAnyButtonText, 20, 119, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[9]), 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelAnyButtonText), 20, 119, 1, 1);
             break;
         case -2:
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, messages.text[2], 20, 107, 1, 1);
-            packet_cursor = func_8005E3F0(ordering_tables, packet_cursor, gMainSelAnyButtonText, 20, 119, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_LOAD(GAME_VAR(messages).text[2]), 20, 107, 1, 1);
+            packet_cursor = MainSelAppendSelectionText(ordering_tables, packet_cursor, GAME_GLOBAL(gMainSelAnyButtonText), 20, 119, 1, 1);
             break;
         }
-        ++gMainSelGhostMessageTimer;
-        if (gMainSelGhostMessageTimer >= 3) {
-            gMainSelGhostMessageTimer = 3;
+        ++GAME_GLOBAL(gMainSelGhostMessageTimer);
+        if (GAME_GLOBAL(gMainSelGhostMessageTimer) >= 3) {
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 3;
         }
     } else {
-        ++gMainSelGhostRetryTimer;
-        gMainSelGhostMessageTimer = 0;
+        ++GAME_GLOBAL(gMainSelGhostRetryTimer);
+        GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
     }
-    buffer_index = GsGetActiveBuff();
+    buffer_index = PSYQ(GsGetActiveBuff)();
     polygon = (POLY_F4 *)packet_cursor;
     packet_cursor += sizeof(POLY_F4);
     *((unsigned char *)polygon + 3) = 5;
@@ -6091,63 +6292,63 @@ PACKET *MainSelUpdateGhostCardDialog(GsOT *ordering_tables, PACKET *packet_curso
     polygon->g0 = 0xbf;
     polygon->b0 = 0xdd;
     polygon->code |= 2;
-    polygon->x0 = -(gMainSelGhostRetryTimer * 30);
-    polygon->y0 = -(gMainSelGhostRetryTimer * 3);
-    polygon->x1 = gMainSelGhostRetryTimer * 30;
-    polygon->y1 = -(gMainSelGhostRetryTimer * 3);
-    polygon->x2 = -(gMainSelGhostRetryTimer * 30);
-    polygon->y2 = gMainSelGhostRetryTimer * 3;
-    polygon->x3 = gMainSelGhostRetryTimer * 30;
-    polygon->y3 = gMainSelGhostRetryTimer * 3;
-    ordering_table = (GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables);
-    ((PrimitiveTag *)polygon)->address = ordering_table->org[5].p;
-    ordering_table->org[5].p = (unsigned int)polygon;
-    if (gMainSelGhostMessageTimer < 3) {
+    polygon->x0 = -(GAME_GLOBAL(gMainSelGhostRetryTimer) * 30);
+    polygon->y0 = -(GAME_GLOBAL(gMainSelGhostRetryTimer) * 3);
+    polygon->x1 = GAME_GLOBAL(gMainSelGhostRetryTimer) * 30;
+    polygon->y1 = -(GAME_GLOBAL(gMainSelGhostRetryTimer) * 3);
+    polygon->x2 = -(GAME_GLOBAL(gMainSelGhostRetryTimer) * 30);
+    polygon->y2 = GAME_GLOBAL(gMainSelGhostRetryTimer) * 3;
+    polygon->x3 = GAME_GLOBAL(gMainSelGhostRetryTimer) * 30;
+    polygon->y3 = GAME_GLOBAL(gMainSelGhostRetryTimer) * 3;
+    ordering_table = GAME_LOAD((GsOT *)(buffer_index * sizeof(GsOT) + (unsigned int)ordering_tables));
+    ((PrimitiveTag *)polygon)->address = GAME_LOAD(ordering_table->org)[5].p;
+    GAME_LOAD(ordering_table->org)[5].p = (unsigned int)polygon;
+    if (GAME_GLOBAL(gMainSelGhostMessageTimer) < 3) {
         return packet_cursor;
     }
     switch (*dialog_state) {
     case 2:
-        gMainSelGhostSlotMask = ScanGhostSlots((unsigned int *)gMainSelGhostSlotData);
-        if (gMainSelGhostSlotMask == 0) {
-            if (gMainSelSelectionPage == 0) {
+        GAME_GLOBAL(gMainSelGhostSlotMask) = ScanGhostSlots((unsigned int *)GAME_GLOBAL(gMainSelGhostSlotData));
+        if (GAME_GLOBAL(gMainSelGhostSlotMask) == 0) {
+            if (GAME_GLOBAL(gMainSelSelectionPage) == 0) {
                 *dialog_state = 8;
             } else {
                 *dialog_state = 0;
             }
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
-        } else if (gMainSelGhostSlotMask > 0) {
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
+        } else if (GAME_GLOBAL(gMainSelGhostSlotMask) > 0) {
             *dialog_state = 0;
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         } else {
-            *dialog_state = gMainSelGhostSlotMask;
-            gMainSelGhostSlotMask = 0;
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
+            *dialog_state = GAME_GLOBAL(gMainSelGhostSlotMask);
+            GAME_GLOBAL(gMainSelGhostSlotMask) = 0;
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         }
         break;
     case 3:
-        *dialog_state = ReadGhostSave(slot, (unsigned char *)gMainSelSelectionMode);
-        gMainSelGhostMessageTimer = 0;
-        gMainSelGhostRetryTimer = 0;
+        *dialog_state = ReadGhostSave(slot, (unsigned char *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionMode)));
+        GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+        GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         break;
     case 4:
-        *dialog_state = WriteGhostSave(slot, (CardGhostPayload *)gMainSelSelectionMode, 0x3c90);
+        *dialog_state = WriteGhostSave(slot, (CardGhostPayload *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionMode)), 0x3c90);
         if (*dialog_state >= 0) {
-            gMainSelGhostSlotMask = ScanGhostSlots((unsigned int *)gMainSelGhostSlotData);
-            gMainSelGhostDialogPhase = 0;
+            GAME_GLOBAL(gMainSelGhostSlotMask) = ScanGhostSlots((unsigned int *)GAME_GLOBAL(gMainSelGhostSlotData));
+            GAME_GLOBAL(gMainSelGhostDialogPhase) = 0;
             *dialog_state = 9;
         }
-        gMainSelGhostMessageTimer = 0;
-        gMainSelGhostRetryTimer = 0;
+        GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+        GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         break;
     case 9:
-        ++gMainSelGhostDialogPhase;
-        if (gMainSelGhostDialogPhase >= 31) {
+        ++GAME_GLOBAL(gMainSelGhostDialogPhase);
+        if (GAME_GLOBAL(gMainSelGhostDialogPhase) >= 31) {
             *dialog_state = 0;
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         } else {
             *dialog_state = 9;
         }
@@ -6155,38 +6356,38 @@ PACKET *MainSelUpdateGhostCardDialog(GsOT *ordering_tables, PACKET *packet_curso
     case 5:
         FormatMemoryCard();
         *dialog_state = 2;
-        gMainSelGhostMessageTimer = 0;
-        gMainSelGhostRetryTimer = 0;
+        GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+        GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         break;
     case -2:
-        if (gMainSelFirstPressedButtons != 0) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) != 0) {
             *dialog_state = 6;
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         }
         break;
     case 6:
-        if (gMainSelFirstPressedButtons & 0x40) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) {
             *dialog_state = 5;
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         }
-        if (gMainSelFirstPressedButtons & 0x30) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) {
             *dialog_state = 1;
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         }
         break;
     case 7:
-        if (gMainSelFirstPressedButtons & 0x40) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) {
             *dialog_state = 4;
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         }
-        if (gMainSelFirstPressedButtons & 0x30) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) {
             *dialog_state = 0;
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         }
         break;
     case -6:
@@ -6194,10 +6395,10 @@ PACKET *MainSelUpdateGhostCardDialog(GsOT *ordering_tables, PACKET *packet_curso
     case -3:
     case -1:
     case 8:
-        if (gMainSelFirstPressedButtons != 0) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) != 0) {
             *dialog_state = 1;
-            gMainSelGhostMessageTimer = 0;
-            gMainSelGhostRetryTimer = 0;
+            GAME_GLOBAL(gMainSelGhostMessageTimer) = 0;
+            GAME_GLOBAL(gMainSelGhostRetryTimer) = 0;
         }
         break;
     }
@@ -6207,10 +6408,11 @@ PACKET *MainSelUpdateGhostCardDialog(GsOT *ordering_tables, PACKET *packet_curso
 // FUNCTION: MAIN_SEL.BIN:0x80074AE0
 EndingCoordinateEntry *MainSelFindCoordinateEntry(EndingCoordinateTable *ending_coordinate_table, int coordinate_id)
 {
+    GAME_FRAME(0x80074AE0, 0)
     EndingCoordinateEntry *ending_coordinate_entry;
     int coordinate_index;
 
-    ending_coordinate_entry = ending_coordinate_table->entries;
+    ending_coordinate_entry = GAME_LOAD(ending_coordinate_table->entries);
     for (coordinate_index = 0; coordinate_index < ending_coordinate_table->count; coordinate_index++, ending_coordinate_entry++) {
         if (coordinate_id == ending_coordinate_entry->id) {
             break;
@@ -6225,10 +6427,11 @@ EndingCoordinateEntry *MainSelFindCoordinateEntry(EndingCoordinateTable *ending_
 // FUNCTION: MAIN_SEL.BIN:0x80074B38
 EndingCoordinateEntry *MainSelAddCoordinateEntry(EndingCoordinateTable *ending_coordinate_table, int coordinate_id)
 {
+    GAME_FRAME(0x80074B38, 0)
     EndingCoordinateEntry *ending_coordinate_entry;
     int coordinate_index;
 
-    ending_coordinate_entry = ending_coordinate_table->entries;
+    ending_coordinate_entry = GAME_LOAD(ending_coordinate_table->entries);
     for (coordinate_index = 0; coordinate_index < ending_coordinate_table->count; coordinate_index++, ending_coordinate_entry++) {
         if (ending_coordinate_entry->id == -1) {
             break;
@@ -6239,17 +6442,17 @@ EndingCoordinateEntry *MainSelAddCoordinateEntry(EndingCoordinateTable *ending_c
             ending_coordinate_entry->id = coordinate_id;
             ending_coordinate_entry->flags = 0;
             ending_coordinate_entry->unknown_08 = 0;
-            GsInitCoordinate2(0, ending_coordinate_entry->coordinate);
+            PSYQ(GsInitCoordinate2)(0, GAME_LOAD(ending_coordinate_entry->coordinate));
         }
         return ending_coordinate_entry;
     }
     if (coordinate_index < ending_coordinate_table->capacity) {
-        ending_coordinate_entry = &ending_coordinate_table->entries[ending_coordinate_table->count];
+        ending_coordinate_entry = &GAME_LOAD(ending_coordinate_table->entries)[ending_coordinate_table->count];
         ending_coordinate_table->count++;
         ending_coordinate_entry->flags = 0;
         ending_coordinate_entry->unknown_08 = 0;
         ending_coordinate_entry->id = coordinate_id;
-        GsInitCoordinate2(0, ending_coordinate_entry->coordinate);
+        PSYQ(GsInitCoordinate2)(0, GAME_LOAD(ending_coordinate_entry->coordinate));
     } else {
         ending_coordinate_entry = 0;
     }
@@ -6259,10 +6462,11 @@ EndingCoordinateEntry *MainSelAddCoordinateEntry(EndingCoordinateTable *ending_c
 // FUNCTION: MAIN_SEL.BIN:0x80074C28
 EndingCoordinateEntry *MainSelRemoveCoordinateEntry(EndingCoordinateTable *ending_coordinate_table, int coordinate_id)
 {
+    GAME_FRAME(0x80074C28, 0)
     EndingCoordinateEntry *ending_coordinate_entry;
     int coordinate_index;
 
-    ending_coordinate_entry = ending_coordinate_table->entries;
+    ending_coordinate_entry = GAME_LOAD(ending_coordinate_table->entries);
     for (coordinate_index = 0; coordinate_index < ending_coordinate_table->count; coordinate_index++, ending_coordinate_entry++) {
         if (ending_coordinate_entry->id == coordinate_id) {
             break;
@@ -6283,8 +6487,9 @@ EndingCoordinateEntry *MainSelRemoveCoordinateEntry(EndingCoordinateTable *endin
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80074CC8
-unsigned long *MainSelFindModelById(unsigned long *model, int *ids, int id)
+GameULong *MainSelFindModelById(GameULong *model, int *ids, int id)
 {
+    GAME_FRAME(0x80074CC8, 0)
     int remaining;
 
     model++;
@@ -6303,6 +6508,7 @@ unsigned long *MainSelFindModelById(unsigned long *model, int *ids, int id)
 void MainSelInitializeCoordinateTable(EndingCoordinateTable *ending_coordinate_table, EndingCoordinateEntry *entries,
                    GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters, int count)
 {
+    GAME_FRAME(0x80074D10, 0)
     int coordinate_index;
 
     ending_coordinate_table->count = 0;
@@ -6324,22 +6530,24 @@ void MainSelInitializeCoordinateTable(EndingCoordinateTable *ending_coordinate_t
 // FUNCTION: MAIN_SEL.BIN:0x80074D78
 void MainSelSetSceneLights(GsF_LIGHT *first_light, GsF_LIGHT *second_light, GsF_LIGHT *third_light)
 {
+    GAME_FRAME(0x80074D78, 0)
     if (first_light != 0) {
-        gMainSelSceneLights[0] = *first_light;
+        GAME_GLOBAL(gMainSelSceneLights)[0] = *first_light;
     }
     if (second_light != 0) {
-        gMainSelSceneLights[1] = *second_light;
+        GAME_GLOBAL(gMainSelSceneLights)[1] = *second_light;
     }
     if (third_light != 0) {
-        gMainSelSceneLights[2] = *third_light;
+        GAME_GLOBAL(gMainSelSceneLights)[2] = *third_light;
     }
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80074E20
-unsigned long *MainSelApplyAnimationFrame(unsigned int frame_index, unsigned long *commands,
+GameULong *MainSelApplyAnimationFrame(unsigned int frame_index, GameULong *commands,
                                 EndingCoordinateTable *animation_state, void *coordinate_indices,
-                                unsigned long *pmd, int animation_mode)
+                                GameULong *pmd, int animation_mode)
 {
+    GAME_FRAME(0x80074E20, 0)
     EndingAnimationFrame *frame = (EndingAnimationFrame *)commands;
     unsigned int command_count = frame->command_count;
     unsigned int command_index;
@@ -6350,16 +6558,20 @@ unsigned long *MainSelApplyAnimationFrame(unsigned int frame_index, unsigned lon
             frame = MainSelExecuteCoordinateCommand(frame, animation_state, coordinate_indices, pmd, animation_mode);
         }
     }
-    return (unsigned long *)frame;
+    return (GameULong *)frame;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80074EC4
 void *MainSelExecuteCoordinateCommand(void *command, EndingCoordinateTable *ending_coordinate_table,
-                    void *coordinate_indices, unsigned long *pmd, int animation_mode)
+                    void *coordinate_indices, GameULong *pmd, int animation_mode)
 {
+    GAME_FRAME(0x80074EC4, 3)
     GsDOBJ2 temporary_object;
+    GAME_LOCAL(temporary_object, 0)
     MATRIX temporary_matrix;
+    GAME_LOCAL(temporary_matrix, 1)
     GsCOORD2PARAM temporary_parameters;
+    GAME_LOCAL(temporary_parameters, 2)
     int *command_words = command;
     unsigned int word = *command_words++;
     unsigned int id = word & 0xffff;
@@ -6372,13 +6584,13 @@ void *MainSelExecuteCoordinateCommand(void *command, EndingCoordinateTable *endi
     GsCOORD2PARAM *parameters;
 
     if (ending_coordinate_entry == 0) {
-        model_object = &temporary_object;
-        matrix = &temporary_matrix;
-        parameters = &temporary_parameters;
+        model_object = &GAME_VAR(temporary_object);
+        matrix = &GAME_VAR(temporary_matrix);
+        parameters = &GAME_VAR(temporary_parameters);
     } else {
-        parameters = model_object->coord2->param;
-        matrix = &model_object->coord2->coord;
-        model_object->coord2->flg = 0;
+        parameters = GAME_LOAD(GAME_LOAD(model_object->coord2)->param);
+        matrix = &GAME_LOAD(model_object->coord2)->coord;
+        GAME_LOAD(model_object->coord2)->flg = 0;
     }
     switch (opcode) {
     case 0:
@@ -6403,16 +6615,16 @@ void *MainSelExecuteCoordinateCommand(void *command, EndingCoordinateTable *endi
                 parameters->trans.vy += command_words[1];
                 parameters->trans.vz += command_words[2];
             }
-            RotMatrix(&parameters->rotate, matrix);
-            ScaleMatrix(matrix, &parameters->scale);
-            TransMatrix(matrix, &parameters->trans);
+            PSYQ(RotMatrix)(&parameters->rotate, matrix);
+            PSYQ(ScaleMatrix)(matrix, &parameters->scale);
+            PSYQ(TransMatrix)(matrix, &parameters->trans);
         } else {
             if (flags & 2) {
                 parameters->rotate.vx = command_words[0] / 360;
                 parameters->rotate.vy = command_words[1] / 360;
                 parameters->rotate.vz = command_words[2] / 360;
                 command_words += 3;
-                RotMatrix(&parameters->rotate, matrix);
+                PSYQ(RotMatrix)(&parameters->rotate, matrix);
             }
             if (flags & 4) {
                 parameters->scale.vx = ((short *)command_words)[0];
@@ -6420,31 +6632,31 @@ void *MainSelExecuteCoordinateCommand(void *command, EndingCoordinateTable *endi
                 parameters->scale.vz = ((short *)command_words)[2];
                 command_words += 2;
                 if (!(flags & 2)) {
-                    RotMatrix(&parameters->rotate, matrix);
+                    PSYQ(RotMatrix)(&parameters->rotate, matrix);
                 }
-                ScaleMatrix(matrix, &parameters->scale);
+                PSYQ(ScaleMatrix)(matrix, &parameters->scale);
             }
             if (flags & 8) {
                 parameters->trans.vx = command_words[0];
                 parameters->trans.vy = command_words[1];
                 parameters->trans.vz = command_words[2];
-                TransMatrix(matrix, &parameters->trans);
+                PSYQ(TransMatrix)(matrix, &parameters->trans);
             }
         }
         break;
     case 3:
         if (animation_mode != 2) {
             if (command_words[0] == 0 || command_words[0] == 0xffff) {
-                model_object->coord2->super = 0;
+                GAME_LOAD(model_object->coord2)->super = 0;
             } else {
-                model_object->coord2->super = MainSelFindCoordinateEntry(ending_coordinate_table, command_words[0])->coordinate;
+                GAME_LOAD(model_object->coord2)->super = GAME_LOAD(MainSelFindCoordinateEntry(ending_coordinate_table, command_words[0])->coordinate);
             }
         }
         break;
     case 2:
-        if (model_object->tmd == 0) {
-            unsigned long *model = MainSelFindModelById(pmd, coordinate_indices, *(unsigned short *)command_words);
-            GsLinkObject4((unsigned long)model, model_object, 0);
+        if (GAME_LOAD(model_object->tmd) == 0) {
+            GameULong *model = MainSelFindModelById(pmd, coordinate_indices, *(unsigned short *)command_words);
+            PSYQ(GsLinkObject4)((GameULong)model, model_object, 0);
         }
         break;
     case 8:
@@ -6464,28 +6676,28 @@ void *MainSelExecuteCoordinateCommand(void *command, EndingCoordinateTable *endi
     case 6:
         if (flags & 2) {
             if (flags & 1) {
-                gMainSelSceneLights[id].vx += command_words[0];
-                gMainSelSceneLights[id].vy += command_words[1];
-                gMainSelSceneLights[id].vz += command_words[2];
+                GAME_GLOBAL(gMainSelSceneLights)[id].vx += command_words[0];
+                GAME_GLOBAL(gMainSelSceneLights)[id].vy += command_words[1];
+                GAME_GLOBAL(gMainSelSceneLights)[id].vz += command_words[2];
             } else {
-                gMainSelSceneLights[id].vx = command_words[0];
-                gMainSelSceneLights[id].vy = command_words[1];
-                gMainSelSceneLights[id].vz = command_words[2];
+                GAME_GLOBAL(gMainSelSceneLights)[id].vx = command_words[0];
+                GAME_GLOBAL(gMainSelSceneLights)[id].vy = command_words[1];
+                GAME_GLOBAL(gMainSelSceneLights)[id].vz = command_words[2];
             }
             command_words += 3;
         }
         if (flags & 4) {
             if (flags & 1) {
-                gMainSelSceneLights[id].r += ((unsigned char *)command_words)[0];
-                gMainSelSceneLights[id].g += ((unsigned char *)command_words)[1];
-                gMainSelSceneLights[id].b += ((unsigned char *)command_words)[2];
+                GAME_GLOBAL(gMainSelSceneLights)[id].r += ((unsigned char *)command_words)[0];
+                GAME_GLOBAL(gMainSelSceneLights)[id].g += ((unsigned char *)command_words)[1];
+                GAME_GLOBAL(gMainSelSceneLights)[id].b += ((unsigned char *)command_words)[2];
             } else {
-                gMainSelSceneLights[id].r = ((unsigned char *)command_words)[0];
-                gMainSelSceneLights[id].g = ((unsigned char *)command_words)[1];
-                gMainSelSceneLights[id].b = ((unsigned char *)command_words)[2];
+                GAME_GLOBAL(gMainSelSceneLights)[id].r = ((unsigned char *)command_words)[0];
+                GAME_GLOBAL(gMainSelSceneLights)[id].g = ((unsigned char *)command_words)[1];
+                GAME_GLOBAL(gMainSelSceneLights)[id].b = ((unsigned char *)command_words)[2];
             }
         }
-        GsSetFlatLight(id, &gMainSelSceneLights[id]);
+        PSYQ(GsSetFlatLight)(id, &GAME_GLOBAL(gMainSelSceneLights)[id]);
         break;
     case 4:
     case 5:
@@ -6497,12 +6709,16 @@ void *MainSelExecuteCoordinateCommand(void *command, EndingCoordinateTable *endi
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80075688
-unsigned char *MainSelDrawRecordMenu(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordMenu(GameULong *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *menu_state, int screen_x, int screen_y)
 {
-    SpriteTexture texture = gMainSelRecordMenuTexture;
-    RECT text_texture = gMainSelEventMenuFont;
-    CVECTOR color = gMainSelEventMenuColor;
+    GAME_FRAME(0x80075688, 3)
+    SpriteTexture texture = GAME_GLOBAL(gMainSelRecordMenuTexture);
+    GAME_COPY(texture, 0)
+    RECT text_texture = GAME_GLOBAL(gMainSelEventMenuFont);
+    GAME_COPY(text_texture, 1)
+    CVECTOR color = GAME_GLOBAL(gMainSelEventMenuColor);
+    GAME_COPY(color, 2)
     int next_mode;
     int transition;
     int blink;
@@ -6546,24 +6762,24 @@ unsigned char *MainSelDrawRecordMenu(unsigned long *ordering_table, unsigned cha
         }
         break;
     }
-    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+    packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
                                            AppendShadedSprite)(ordering_table, (SPRT *)packet,
-                                            screen_x + 16, screen_y + 16, &texture, 0x80);
-    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, texture.tpage);
-    color.r = color.g = color.b = 0x80;
-    packet = DrawString(ordering_table, packet, &text_texture, 0x73FA,
-                           screen_x + 128, screen_y + 24, (*(unsigned char * (*)[1])&gEventMenuLabels)[menu_state[0]], &color, 0x81);
+                                            screen_x + 16, screen_y + 16, &GAME_VAR(texture), 0x80);
+    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(texture).tpage);
+    GAME_VAR(color).r = GAME_VAR(color).g = GAME_VAR(color).b = 0x80;
+    packet = DrawString(ordering_table, packet, &GAME_VAR(text_texture), 0x73FA,
+                           screen_x + 128, screen_y + 24, GAME_LOAD((*(unsigned char * GAME_PTR (*)[1])&GAME_GLOBAL(gEventMenuLabels))[menu_state[0]]), &GAME_VAR(color), 0x81);
     switch (menu_state[2]) {
     case 0:
-        packet = func_80075E78(ordering_table, packet, menu_state[0], screen_x, screen_y, 0, menu_state[6], 0);
-        packet = func_800764D4(ordering_table, packet, menu_state[0], screen_x, screen_y + 48, 0, menu_state[6], 0);
-        packet = func_80076B60(ordering_table, packet, menu_state[0], screen_x, screen_y + 96, 0, menu_state[6], 0);
+        packet = MainSelDrawTimeRecordPanel(ordering_table, packet, menu_state[0], screen_x, screen_y, 0, menu_state[6], 0);
+        packet = MainSelDrawScoreRecordPanel(ordering_table, packet, menu_state[0], screen_x, screen_y + 48, 0, menu_state[6], 0);
+        packet = MainSelDrawTrickRecordPanel(ordering_table, packet, menu_state[0], screen_x, screen_y + 96, 0, menu_state[6], 0);
         if (buttons != -1U && menu_state[5] == 0) {
             int row_y = menu_state[3] * 48;
             int cursor_y = screen_y + 60;
             packet = MainSelDrawSpacedIcons(ordering_table, packet, screen_x + 56,
                                    row_y + cursor_y,
-                                   100 - ((gMenuPulsePhase & 15) >> 1));
+                                   100 - ((GAME_GLOBAL(gMenuPulsePhase) & 15) >> 1));
         }
         break;
     case 1:
@@ -6575,13 +6791,13 @@ unsigned char *MainSelDrawRecordMenu(unsigned long *ordering_table, unsigned cha
     case 3:
         switch (menu_state[3]) {
         case 0:
-            packet = func_80075E78(ordering_table, packet, menu_state[0], screen_x, screen_y, 256, menu_state[6], 0);
+            packet = MainSelDrawTimeRecordPanel(ordering_table, packet, menu_state[0], screen_x, screen_y, 256, menu_state[6], 0);
             break;
         case 1:
-            packet = func_800764D4(ordering_table, packet, menu_state[0], screen_x, screen_y, 256, menu_state[6], 0);
+            packet = MainSelDrawScoreRecordPanel(ordering_table, packet, menu_state[0], screen_x, screen_y, 256, menu_state[6], 0);
             break;
         case 2:
-            packet = func_80076B60(ordering_table, packet, menu_state[0], screen_x, screen_y, 256, menu_state[6], 0);
+            packet = MainSelDrawTrickRecordPanel(ordering_table, packet, menu_state[0], screen_x, screen_y, 256, menu_state[6], 0);
             break;
         }
         break;
@@ -6599,20 +6815,24 @@ unsigned char *MainSelDrawRecordMenu(unsigned long *ordering_table, unsigned cha
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800775CC
-unsigned char *MainSelDrawMenuText(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawMenuText(GameULong *ordering_table, unsigned char *packet,
                              int screen_x, int screen_y, unsigned char *string)
 {
-    RECT texture = gMainSelEventMenuFont;
-    CVECTOR color = gMainSelEventMenuColor;
+    GAME_FRAME(0x800775CC, 2)
+    RECT texture = GAME_GLOBAL(gMainSelEventMenuFont);
+    GAME_COPY(texture, 0)
+    CVECTOR color = GAME_GLOBAL(gMainSelEventMenuColor);
+    GAME_COPY(color, 1)
 
-    return DrawString(ordering_table, packet, &texture, 0x73FA,
-                         screen_x, screen_y + 2, string, &color, 0);
+    return DrawString(ordering_table, packet, &GAME_VAR(texture), 0x73FA,
+                         screen_x, screen_y + 2, string, &GAME_VAR(color), 0);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80075C08
-unsigned char *MainSelDrawMenuValue(unsigned long *ordering_table, unsigned char *packet, int menu_value, int selection,
+unsigned char *MainSelDrawMenuValue(GameULong *ordering_table, unsigned char *packet, int menu_value, int selection,
                              int time, int menu_mode, int screen_x, int screen_y)
 {
+    GAME_FRAME(0x80075C08, 0)
     int offset_x;
     int offset_y;
     int progress;
@@ -6626,7 +6846,7 @@ unsigned char *MainSelDrawMenuValue(unsigned long *ordering_table, unsigned char
         offset_y = 0;
         progress = (time << 8) / 20;
     }
-    packet = func_80075E78(ordering_table + 1, packet, selection, offset_x + screen_x,
+    packet = MainSelDrawTimeRecordPanel(ordering_table + 1, packet, selection, offset_x + screen_x,
                            offset_y + screen_y, progress, menu_mode, 0);
     if (menu_value != 1) {
         offset_x = (time * 320) * time / 400;
@@ -6637,7 +6857,7 @@ unsigned char *MainSelDrawMenuValue(unsigned long *ordering_table, unsigned char
         offset_y = (20 - time) * 48 / 20;
         progress = (time << 8) / 20;
     }
-    packet = func_800764D4(ordering_table + 1, packet, selection, offset_x + screen_x,
+    packet = MainSelDrawScoreRecordPanel(ordering_table + 1, packet, selection, offset_x + screen_x,
                            offset_y + screen_y, progress, menu_mode, 0);
     if (menu_value != 2) {
         offset_x = (time * 320) * time / 400;
@@ -6648,25 +6868,30 @@ unsigned char *MainSelDrawMenuValue(unsigned long *ordering_table, unsigned char
         offset_y = (20 - time) * 96 / 20;
         progress = (time << 8) / 20;
     }
-    return func_80076B60(ordering_table + 1, packet, selection, offset_x + screen_x,
+    return MainSelDrawTrickRecordPanel(ordering_table + 1, packet, selection, offset_x + screen_x,
                          offset_y + screen_y, progress, menu_mode, 0);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80076FC0
-unsigned char *MainSelDrawRecordLabel(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordLabel(GameULong *ordering_table, unsigned char *packet,
                              int screen_x, int screen_y, int label, unsigned char *record)
 {
-    SelectionLabelTextures labels = gMainSelRecordLabels;
-    SelectionIconTextures icons = gMainSelRecordIcons;
-    SelectionIconPages pages = gMainSelRecordPages;
-    SelectionDetailTextures details = gMainSelRecordDetails;
+    GAME_FRAME(0x80076FC0, 4)
+    SelectionLabelTextures labels = GAME_GLOBAL(gMainSelRecordLabels);
+    GAME_COPY(labels, 0)
+    SelectionIconTextures icons = GAME_GLOBAL(gMainSelRecordIcons);
+    GAME_COPY(icons, 1)
+    SelectionIconPages pages = GAME_GLOBAL(gMainSelRecordPages);
+    GAME_COPY(pages, 2)
+    SelectionDetailTextures details = GAME_GLOBAL(gMainSelRecordDetails);
+    GAME_COPY(details, 3)
     int label_part_index;
     unsigned char character;
     SPRT_16 *sprite;
 
-    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-        AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x, screen_y, &labels.entries[label], 0x80);
-    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, labels.entries[label].tpage);
+    packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
+        AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x, screen_y, &GAME_VAR(labels).entries[label], 0x80);
+    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(labels).entries[label].tpage);
     for (label_part_index = 0; label_part_index < 4; label_part_index++) {
         character = (record + label_part_index)[4];
         sprite = (SPRT_16 *)packet;
@@ -6684,22 +6909,23 @@ unsigned char *MainSelDrawRecordLabel(unsigned long *ordering_table, unsigned ch
         ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
     }
     packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 0x1c);
-    packet = (unsigned char *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
-        AppendSprite16)(ordering_table, (SPRT_16 *)packet, screen_x + 0xa2, screen_y, &icons.entries[record[8]], 0x80);
-    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, pages.entries[record[8]]);
+    packet = (unsigned char *)((SPRT_16 *(*)(GameULong *, SPRT_16 *, int, int, Sprite16Texture *, int))
+        AppendSprite16)(ordering_table, (SPRT_16 *)packet, screen_x + 0xa2, screen_y, &GAME_VAR(icons).entries[record[8]], 0x80);
+    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(pages).entries[record[8]]);
     if (record[8] < 5) {
-        packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-            AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 0xb6, screen_y - 3, &details.entries[record[9]], 0x80);
-        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, details.entries[record[9]].tpage);
+        packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
+            AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 0xb6, screen_y - 3, &GAME_VAR(details).entries[record[9]], 0x80);
+        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(details).entries[record[9]].tpage);
     }
     return packet;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800773E4
-unsigned char *MainSelDrawHighlightedTime(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawHighlightedTime(GameULong *ordering_table, unsigned char *packet,
                              int screen_x, int screen_y, int time, int active)
 {
-    int phase = (gMenuPulsePhase + 18) % 32;
+    GAME_FRAME(0x800773E4, 0)
+    int phase = (GAME_GLOBAL(gMenuPulsePhase) + 18) % 32;
     int digit_index;
     int digit;
     SPRT *sprite;
@@ -6748,11 +6974,12 @@ unsigned char *MainSelDrawHighlightedTime(unsigned long *ordering_table, unsigne
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80077654
-unsigned char *MainSelDrawHighlightedNumber(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawHighlightedNumber(GameULong *ordering_table, unsigned char *packet,
                              int screen_x, int screen_y, unsigned int number, int active, int number_format)
 {
-    SpriteTexture texture = gMainSelNumberTexture;
-    int phase = (gMenuPulsePhase + 20) % 32;
+    GAME_FRAME(0x80077654, 0)
+    SpriteTexture texture = GAME_GLOBAL(gMainSelNumberTexture);
+    int phase = (GAME_GLOBAL(gMenuPulsePhase) + 20) % 32;
     int digit_index;
     unsigned char digit;
     SPRT *sprite;
@@ -6826,17 +7053,19 @@ unsigned char *MainSelDrawHighlightedNumber(unsigned long *ordering_table, unsig
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800779A0
-unsigned char *MainSelDrawSpacedIcons(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawSpacedIcons(GameULong *ordering_table, unsigned char *packet,
                              int screen_x, int screen_y, int spacing)
 {
-    SelectionCursorTextures textures = gMainSelCursorTextures;
+    GAME_FRAME(0x800779A0, 1)
+    SelectionCursorTextures textures = GAME_GLOBAL(gMainSelCursorTextures);
+    GAME_COPY(textures, 0)
     int index = 0;
     int shade = 0x80;
-    Sprite16Texture *texture = textures.entries;
+    Sprite16Texture *texture = GAME_VAR(textures).entries;
     int draw_x = screen_x - spacing / 2 - 8;
 
     do {
-        packet = (unsigned char *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int,
+        packet = (unsigned char *)((SPRT_16 *(*)(GameULong *, SPRT_16 *, int, int,
                                                 Sprite16Texture *, int))AppendSprite16)(
             ordering_table, (SPRT_16 *)packet, draw_x, screen_y, texture, shade);
         draw_x += spacing;
@@ -6848,12 +7077,16 @@ unsigned char *MainSelDrawSpacedIcons(unsigned long *ordering_table, unsigned ch
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80077C08
-unsigned char *MainSelDrawRecordOptions(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordOptions(GameULong *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *menu_state, int screen_x, int screen_y)
 {
-    SpriteTexture texture = gMainSelRecordOptionsTexture;
-    RECT text_texture = gMainSelRecordOptionsFont;
-    CVECTOR color = gMainSelRecordOptionsColor;
+    GAME_FRAME(0x80077C08, 3)
+    SpriteTexture texture = GAME_GLOBAL(gMainSelRecordOptionsTexture);
+    GAME_COPY(texture, 0)
+    RECT text_texture = GAME_GLOBAL(gMainSelRecordOptionsFont);
+    GAME_COPY(text_texture, 1)
+    CVECTOR color = GAME_GLOBAL(gMainSelRecordOptionsColor);
+    GAME_COPY(color, 2)
     int next_mode;
     int transition;
     int blink;
@@ -6866,14 +7099,14 @@ unsigned char *MainSelDrawRecordOptions(unsigned long *ordering_table, unsigned 
     if (buttons != -1U && (buttons & 0x870)) {
         next_mode = -1;
     }
-    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+    packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
                                            AppendShadedSprite)(ordering_table, (SPRT *)packet,
-                                            screen_x + 16, screen_y + 16, &texture, 0x80);
-    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, texture.tpage);
-    color.r = color.g = color.b = 0x80;
-    packet = DrawString(ordering_table, packet, &text_texture, 0x73FA,
-                           screen_x + 128, screen_y + 24, (&gEventMenuLabels[10])[menu_state[0]], &color, 0x81);
-    packet = func_80077E1C(ordering_table, packet, menu_state[0], screen_x, screen_y, menu_state[3], 0);
+                                            screen_x + 16, screen_y + 16, &GAME_VAR(texture), 0x80);
+    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(texture).tpage);
+    GAME_VAR(color).r = GAME_VAR(color).g = GAME_VAR(color).b = 0x80;
+    packet = DrawString(ordering_table, packet, &GAME_VAR(text_texture), 0x73FA,
+                           screen_x + 128, screen_y + 24, GAME_LOAD((&GAME_GLOBAL(gEventMenuLabels)[10])[menu_state[0]]), &GAME_VAR(color), 0x81);
+    packet = MainSelDrawRecordEntryPanel(ordering_table, packet, menu_state[0], screen_x, screen_y, menu_state[3], 0);
     if (selection >= 0) {
         menu_state[1] = menu_state[0];
         menu_state[0] = selection;
@@ -6887,20 +7120,25 @@ unsigned char *MainSelDrawRecordOptions(unsigned long *ordering_table, unsigned 
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800783BC
-unsigned char *MainSelDrawAlternateRecordLabel(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawAlternateRecordLabel(GameULong *ordering_table, unsigned char *packet,
                              int screen_x, int screen_y, int label, unsigned char *record)
 {
-    SelectionLabelTextures labels = gMainSelAlternateRecordLabels;
-    SelectionIconTextures icons = gMainSelAlternateRecordIcons;
-    SelectionIconPages pages = gMainSelAlternateRecordPages;
-    SelectionDetailTextures details = gMainSelAlternateRecordDetails;
+    GAME_FRAME(0x800783BC, 4)
+    SelectionLabelTextures labels = GAME_GLOBAL(gMainSelAlternateRecordLabels);
+    GAME_COPY(labels, 0)
+    SelectionIconTextures icons = GAME_GLOBAL(gMainSelAlternateRecordIcons);
+    GAME_COPY(icons, 1)
+    SelectionIconPages pages = GAME_GLOBAL(gMainSelAlternateRecordPages);
+    GAME_COPY(pages, 2)
+    SelectionDetailTextures details = GAME_GLOBAL(gMainSelAlternateRecordDetails);
+    GAME_COPY(details, 3)
     int label_part_index;
     unsigned char character;
     SPRT_16 *sprite;
 
-    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-        AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x, screen_y, &labels.entries[label], 0x80);
-    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, labels.entries[label].tpage);
+    packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
+        AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x, screen_y, &GAME_VAR(labels).entries[label], 0x80);
+    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(labels).entries[label].tpage);
     for (label_part_index = 0; label_part_index < 4; label_part_index++) {
         character = (record + label_part_index)[4];
         sprite = (SPRT_16 *)packet;
@@ -6918,34 +7156,38 @@ unsigned char *MainSelDrawAlternateRecordLabel(unsigned long *ordering_table, un
         ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
     }
     packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 0x1c);
-    packet = (unsigned char *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
-        AppendSprite16)(ordering_table, (SPRT_16 *)packet, screen_x + 0xa2, screen_y, &icons.entries[record[8]], 0x80);
-    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, pages.entries[record[8]]);
+    packet = (unsigned char *)((SPRT_16 *(*)(GameULong *, SPRT_16 *, int, int, Sprite16Texture *, int))
+        AppendSprite16)(ordering_table, (SPRT_16 *)packet, screen_x + 0xa2, screen_y, &GAME_VAR(icons).entries[record[8]], 0x80);
+    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(pages).entries[record[8]]);
     if (record[8] < 5) {
-        packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-            AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 0xb6, screen_y - 3, &details.entries[record[9]], 0x80);
-        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, details.entries[record[9]].tpage);
+        packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
+            AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 0xb6, screen_y - 3, &GAME_VAR(details).entries[record[9]], 0x80);
+        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(details).entries[record[9]].tpage);
     }
     return packet;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800787E0
-unsigned char *MainSelDrawRecordMenuText(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordMenuText(GameULong *ordering_table, unsigned char *packet,
                              int screen_x, int screen_y, unsigned char *string)
 {
-    RECT texture = gMainSelRecordOptionsFont;
-    CVECTOR color = gMainSelRecordOptionsColor;
+    GAME_FRAME(0x800787E0, 2)
+    RECT texture = GAME_GLOBAL(gMainSelRecordOptionsFont);
+    GAME_COPY(texture, 0)
+    CVECTOR color = GAME_GLOBAL(gMainSelRecordOptionsColor);
+    GAME_COPY(color, 1)
 
-    return DrawString(ordering_table, packet, &texture, 0x73FA,
-                         screen_x, screen_y + 2, string, &color, 0);
+    return DrawString(ordering_table, packet, &GAME_VAR(texture), 0x73FA,
+                         screen_x, screen_y + 2, string, &GAME_VAR(color), 0);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80078868
-unsigned char *MainSelDrawRecordNumber(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordNumber(GameULong *ordering_table, unsigned char *packet,
                              int screen_x, int screen_y, unsigned int number, int active, int number_format)
 {
-    SpriteTexture texture = gMainSelRecordNumberTexture;
-    int phase = (gMenuPulsePhase + 20) % 32;
+    GAME_FRAME(0x80078868, 0)
+    SpriteTexture texture = GAME_GLOBAL(gMainSelRecordNumberTexture);
+    int phase = (GAME_GLOBAL(gMenuPulsePhase) + 20) % 32;
     int digit_index;
     unsigned char digit;
     SPRT *sprite;
@@ -7019,103 +7261,114 @@ unsigned char *MainSelDrawRecordNumber(unsigned long *ordering_table, unsigned c
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80078D18
-unsigned char *MainSelDrawRecordSelection(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordSelection(GameULong *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *menu_state, int screen_x, int screen_y)
 {
-    SpriteTexture texture = gMainSelRecordSelectionTexture;
+    GAME_FRAME(0x80078D18, 1)
+    SpriteTexture texture = GAME_GLOBAL(gMainSelRecordSelectionTexture);
+    GAME_COPY(texture, 0)
     int next_state = menu_state[0];
 
     if (buttons != -1U && (buttons & 0x870)) {
         next_state = -1;
     }
-    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+    packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
                                            AppendShadedSprite)(ordering_table, (SPRT *)packet,
-                                            screen_x + 16, screen_y + 16, &texture, 0x80);
-    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, texture.tpage);
+                                            screen_x + 16, screen_y + 16, &GAME_VAR(texture), 0x80);
+    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(texture).tpage);
     packet = MainSelDrawRecordPanel(ordering_table, packet, screen_x, screen_y, menu_state[1], 0);
     menu_state[0] = next_state;
     return packet;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80078E10
-PACKET *MainSelDrawRecordPanel(unsigned long *ordering_table, PACKET *packet,
+PACKET *MainSelDrawRecordPanel(GameULong *ordering_table, PACKET *packet,
                       int screen_x, int screen_y, int selection, int phase)
 {
-    SelectionMenuColors colors = gMainSelRecordMenuColors;
+    GAME_FRAME(0x80078E10, 3)
+    SelectionMenuColors colors = GAME_GLOBAL(gMainSelRecordMenuColors);
+    GAME_COPY(colors, 0)
     CVECTOR highlight;
-    SelectionProgressTextures textures = gMainSelRecordProgressTextures;
+    GAME_LOCAL(highlight, 1)
+    SelectionProgressTextures textures = GAME_GLOBAL(gMainSelRecordProgressTextures);
+    GAME_COPY(textures, 2)
     int row_y = screen_y + 60;
     int row;
     unsigned int record_offset;
     int draw_x;
-    int extra = ((unsigned char *)&(*(struct CardGameProgress *)&gGameState.progress))[74] != 0;
+    int extra = ((unsigned char *)&(*(struct CardGameProgress *)&GAME_GLOBAL(gGameState).progress))[74] != 0;
 
-    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+    packet = (PACKET *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
               AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 24, row_y,
-                             &textures.entries[0], 128);
-    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, textures.entries[0].tpage);
-    packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+                             &GAME_VAR(textures).entries[0], 128);
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(textures).entries[0].tpage);
+    packet = ((unsigned char *(*)(GameULong *, unsigned char *, int, int, int, int,
               int, CVECTOR *, unsigned int, unsigned int))DrawBeveledPanel)
-              (ordering_table, packet, screen_x + 24, row_y, textures.entries[0].w,
-               textures.entries[0].h, 3, &colors.entries[0], 128, 0);
+              (ordering_table, packet, screen_x + 24, row_y, GAME_VAR(textures).entries[0].w,
+               GAME_VAR(textures).entries[0].h, 3, &GAME_VAR(colors).entries[0], 128, 0);
     row_y = screen_y + 82;
     row = 0;
     draw_x = screen_x + 24;
     do {
         record_offset = row * 12;
         packet = MainSelDrawHalfpipeRecordLabel(ordering_table, packet, draw_x, row_y, row,
-                               (unsigned int *)((int)&(*(struct CardGameProgress *)&gGameState.progress) + record_offset), selection == row);
+                               GAME_LOAD((unsigned int *)((int)&(*(struct CardGameProgress *)&GAME_GLOBAL(gGameState).progress) + record_offset)), selection == row);
         packet = MainSelDrawRecordValue(ordering_table, packet, screen_x + 60, row_y,
-                               *(unsigned int *)((unsigned char *)&(*(struct CardGameProgress *)&gGameState.progress) + record_offset), selection == row, 0);
-        highlight = colors.entries[0];
+                               *(unsigned int *)((unsigned char *)&(*(struct CardGameProgress *)&GAME_GLOBAL(gGameState).progress) + record_offset), selection == row, 0);
+        GAME_VAR(highlight) = GAME_VAR(colors).entries[0];
         if (selection == row) {
-            highlight.r += (255 - highlight.r) * phase / 255;
-            highlight.g += (255 - highlight.g) * phase / 255;
-            highlight.b += (255 - highlight.b) * phase / 255;
+            GAME_VAR(highlight).r += (255 - GAME_VAR(highlight).r) * phase / 255;
+            GAME_VAR(highlight).g += (255 - GAME_VAR(highlight).g) * phase / 255;
+            GAME_VAR(highlight).b += (255 - GAME_VAR(highlight).b) * phase / 255;
         }
-        packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+        packet = ((unsigned char *(*)(GameULong *, unsigned char *, int, int, int, int,
                   int, CVECTOR *, unsigned int, unsigned int))DrawBeveledPanel)
-                  (ordering_table, packet, draw_x, row_y, 272, 16, 3, &highlight, 128, 0);
+                  (ordering_table, packet, draw_x, row_y, 272, 16, 3, &GAME_VAR(highlight), 128, 0);
         row_y += 22;
         ++row;
     } while (row < 3);
     row_y += 4;
-    packet = (PACKET *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+    packet = (PACKET *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
               AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 24, row_y,
-                             &textures.entries[1], 128);
+                             &GAME_VAR(textures).entries[1], 128);
     row = 0;
-    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, textures.entries[1].tpage);
-    packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+    packet = (PACKET *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(textures).entries[1].tpage);
+    packet = ((unsigned char *(*)(GameULong *, unsigned char *, int, int, int, int,
               int, CVECTOR *, unsigned int, unsigned int))DrawBeveledPanel)
-              (ordering_table, packet, screen_x + 24, row_y, textures.entries[1].w,
-               textures.entries[1].h, 3, &colors.entries[1], 128, 0);
+              (ordering_table, packet, screen_x + 24, row_y, GAME_VAR(textures).entries[1].w,
+               GAME_VAR(textures).entries[1].h, 3, &GAME_VAR(colors).entries[1], 128, 0);
     while (row < extra + 1) {
         row_y += 22;
         packet = MainSelDrawRecordText(ordering_table, packet, screen_x + 24, row_y,
-                               (unsigned char *)&(*(struct CardGameProgress *)&gGameState.progress) + 40 + row * 34);
-        packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int, int, int,
+                               (unsigned char *)&(*(struct CardGameProgress *)&GAME_GLOBAL(gGameState).progress) + 40 + row * 34);
+        packet = ((unsigned char *(*)(GameULong *, unsigned char *, int, int, int, int,
                   int, CVECTOR *, unsigned int, unsigned int))DrawBeveledPanel)
-                  (ordering_table, packet, screen_x + 24, row_y, 272, 16, 3, &colors.entries[1], 128, 0);
+                  (ordering_table, packet, screen_x + 24, row_y, 272, 16, 3, &GAME_VAR(colors).entries[1], 128, 0);
         ++row;
     }
     return packet;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8007926C
-PACKET *MainSelDrawHalfpipeRecordLabel(unsigned long *ordering_table, unsigned char *packet,
+PACKET *MainSelDrawHalfpipeRecordLabel(GameULong *ordering_table, unsigned char *packet,
                              int screen_x, int screen_y, int label, unsigned int *record_words, int selected)
 {
-    SelectionLabelTextures labels = gMainSelHalfpipeRecordLabels;
-    SelectionIconTextures icons = gMainSelHalfpipeRecordIcons;
-    SelectionIconPages pages = gMainSelHalfpipeRecordPages;
-    SelectionDetailTextures details = gMainSelHalfpipeRecordDetails;
+    GAME_FRAME(0x8007926C, 4)
+    SelectionLabelTextures labels = GAME_GLOBAL(gMainSelHalfpipeRecordLabels);
+    GAME_COPY(labels, 0)
+    SelectionIconTextures icons = GAME_GLOBAL(gMainSelHalfpipeRecordIcons);
+    GAME_COPY(icons, 1)
+    SelectionIconPages pages = GAME_GLOBAL(gMainSelHalfpipeRecordPages);
+    GAME_COPY(pages, 2)
+    SelectionDetailTextures details = GAME_GLOBAL(gMainSelHalfpipeRecordDetails);
+    GAME_COPY(details, 3)
     int label_part_index;
     unsigned char character;
     SPRT_16 *sprite;
 
-    packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-        AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x, screen_y, &labels.entries[label], 0x80);
-    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, labels.entries[label].tpage);
+    packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
+        AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x, screen_y, &GAME_VAR(labels).entries[label], 0x80);
+    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(labels).entries[label].tpage);
     for (label_part_index = 0; label_part_index < 4; label_part_index++) {
         character = ((unsigned char *)record_words + label_part_index)[4];
         sprite = (SPRT_16 *)packet;
@@ -7133,45 +7386,50 @@ PACKET *MainSelDrawHalfpipeRecordLabel(unsigned long *ordering_table, unsigned c
         ((PrimitiveTag *)ordering_table)->address = (unsigned int)sprite;
     }
     packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 0x1c);
-    packet = (unsigned char *)((SPRT_16 *(*)(unsigned long *, SPRT_16 *, int, int, Sprite16Texture *, int))
-        AppendSprite16)(ordering_table, (SPRT_16 *)packet, screen_x + 0xa2, screen_y, &icons.entries[((unsigned char *)record_words)[8]], 0x80);
-    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, pages.entries[((unsigned char *)record_words)[8]]);
+    packet = (unsigned char *)((SPRT_16 *(*)(GameULong *, SPRT_16 *, int, int, Sprite16Texture *, int))
+        AppendSprite16)(ordering_table, (SPRT_16 *)packet, screen_x + 0xa2, screen_y, &GAME_VAR(icons).entries[((unsigned char *)record_words)[8]], 0x80);
+    packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(pages).entries[((unsigned char *)record_words)[8]]);
     if (((unsigned char *)record_words)[8] < 5) {
-        packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
-            AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 0xb6, screen_y - 3, &details.entries[((unsigned char *)record_words)[9]], 0x80);
-        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, details.entries[((unsigned char *)record_words)[9]].tpage);
+        packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
+            AppendShadedSprite)(ordering_table, (SPRT *)packet, screen_x + 0xb6, screen_y - 3, &GAME_VAR(details).entries[((unsigned char *)record_words)[9]], 0x80);
+        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(details).entries[((unsigned char *)record_words)[9]].tpage);
     }
     return packet;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80079690
-PACKET *MainSelDrawRecordText(unsigned long *ordering_table, PACKET *packet,
+PACKET *MainSelDrawRecordText(GameULong *ordering_table, PACKET *packet,
                       int screen_x, int screen_y, unsigned char *record)
 {
+    GAME_FRAME(0x80079690, 3)
     PACKET *output_packet = packet;
-    RECT texture = gMainSelRecordTextTexture;
-    CVECTOR color = gMainSelRecordTextColor;
+    RECT texture = GAME_GLOBAL(gMainSelRecordTextTexture);
+    GAME_COPY(texture, 0)
+    CVECTOR color = GAME_GLOBAL(gMainSelRecordTextColor);
+    GAME_COPY(color, 1)
     unsigned char string[35];
-    unsigned char *packet_cursor = string;
+    GAME_LOCAL(string, 2)
+    unsigned char *packet_cursor = GAME_VAR(string);
     unsigned char *source = record;
 
     do {
         *packet_cursor = *source;
         ++packet_cursor;
         ++source;
-    } while ((int)packet_cursor < (int)(string + 34));
-    string[34] = 0;
-    return DrawString(ordering_table, output_packet, &texture, 0x73FA,
-                         screen_x, screen_y + 2, string, &color, 0);
+    } while ((int)packet_cursor < (int)(GAME_VAR(string) + 34));
+    GAME_VAR(string)[34] = 0;
+    return DrawString(ordering_table, output_packet, &GAME_VAR(texture), 0x73FA,
+                         screen_x, screen_y + 2, GAME_VAR(string), &GAME_VAR(color), 0);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80079758
-PACKET *MainSelDrawRecordValue(unsigned long *ordering_table, PACKET *packet,
+PACKET *MainSelDrawRecordValue(GameULong *ordering_table, PACKET *packet,
                              int screen_x, int screen_y, unsigned int number, int active, int number_format)
 {
-    SpriteTexture texture = gMainSelRecordValueSuffix;
-    SpriteTexture separator = gMainSelRecordValueSeparator;
-    int phase = (gMenuPulsePhase + 20) % 32;
+    GAME_FRAME(0x80079758, 0)
+    SpriteTexture texture = GAME_GLOBAL(gMainSelRecordValueSuffix);
+    SpriteTexture separator = GAME_GLOBAL(gMainSelRecordValueSeparator);
+    int phase = (GAME_GLOBAL(gMenuPulsePhase) + 20) % 32;
     int digit_index;
     unsigned char digit;
     SPRT *sprite;
@@ -7262,9 +7520,13 @@ PACKET *MainSelDrawRecordValue(unsigned long *ordering_table, PACKET *packet,
 // FUNCTION: MAIN_SEL.BIN:0x800754CC
 int MainSelRunRecordMenu(int animate, int selection, int row, int record_mode)
 {
+    GAME_FRAME(0x800754CC, 3)
     RenderBuffer render_buffers[2];
-    unsigned long ordering_tables[2][3];
+    GAME_LOCAL(render_buffers, 0)
+    GameULong ordering_tables[2][3];
+    GAME_LOCAL(ordering_tables, 1)
     int menu_state[7];
+    GAME_LOCAL(menu_state, 2)
     RenderBuffer *render_buffer;
     int buffer_index;
     unsigned int buttons;
@@ -7272,68 +7534,69 @@ int MainSelRunRecordMenu(int animate, int selection, int row, int record_mode)
     unsigned int current;
     unsigned int previous;
 
-    InitializeRenderBuffers(render_buffers, 0x4000);
-    *(unsigned long **)render_buffers[0].unknown_70 = ordering_tables[0];
-    *(unsigned long **)render_buffers[1].unknown_70 = ordering_tables[1];
+    InitializeRenderBuffers(GAME_VAR(render_buffers), 0x4000);
+    *(GameULong * GAME_PTR *)GAME_VAR(render_buffers)[0].unknown_70 = GAME_VAR(ordering_tables)[0];
+    *(GameULong * GAME_PTR *)GAME_VAR(render_buffers)[1].unknown_70 = GAME_VAR(ordering_tables)[1];
     if (animate == 1) {
         PlaySample(4, 0x80);
-        menu_state[2] = 1;
-        menu_state[4] = 20;
+        GAME_VAR(menu_state)[2] = 1;
+        GAME_VAR(menu_state)[4] = 20;
     } else {
-        menu_state[2] = 0;
-        menu_state[4] = 0;
+        GAME_VAR(menu_state)[2] = 0;
+        GAME_VAR(menu_state)[4] = 0;
     }
-    menu_state[3] = row;
-    menu_state[0] = selection;
-    menu_state[1] = selection;
-    menu_state[6] = record_mode;
-    menu_state[5] = 0;
+    GAME_VAR(menu_state)[3] = row;
+    GAME_VAR(menu_state)[0] = selection;
+    GAME_VAR(menu_state)[1] = selection;
+    GAME_VAR(menu_state)[6] = record_mode;
+    GAME_VAR(menu_state)[5] = 0;
 
-    buffer_index = gDisplayBuffer;
+    buffer_index = GAME_GLOBAL(gDisplayBuffer);
     buttons = -1U;
-    while (menu_state[2] >= 0) {
+    while (GAME_VAR(menu_state)[2] >= 0) {
         unsigned int held;
         current = ReadController(0, 0);
         previous = buttons;
         buttons = current;
         held = previous & buttons;
         pressed_buttons = buttons ^ held;
-        render_buffer = &render_buffers[buffer_index];
-        *(unsigned char **)render_buffer->unknown_78 = render_buffer->allocation;
-        ClearOTag(*(unsigned long **)render_buffer->unknown_70, 3);
-        *(unsigned char **)render_buffer->unknown_78 =
-            MainSelDrawRecordMenu(*(unsigned long **)render_buffer->unknown_70,
-                          *(unsigned char **)render_buffer->unknown_78, pressed_buttons, menu_state, 0, 0);
-        DrawSync(0);
-        VSync(0);
-        PutDispEnv(&render_buffer->disp);
-        PutDrawEnv(&render_buffer->draw);
-        DrawOTag(*(unsigned long **)render_buffer->unknown_70);
+        render_buffer = &GAME_VAR(render_buffers)[buffer_index];
+        *(unsigned char * GAME_PTR *)render_buffer->unknown_78 = GAME_LOAD(render_buffer->allocation);
+        PSYQ(ClearOTag)(GAME_LOAD(*(GameULong * GAME_PTR *)render_buffer->unknown_70), 3);
+        *(unsigned char * GAME_PTR *)render_buffer->unknown_78 =
+            MainSelDrawRecordMenu(GAME_LOAD(*(GameULong * GAME_PTR *)render_buffer->unknown_70),
+                          GAME_LOAD(*(unsigned char * GAME_PTR *)render_buffer->unknown_78), pressed_buttons, GAME_VAR(menu_state), 0, 0);
+        PSYQ(DrawSync)(0);
+        PSYQ(VSync)(0);
+        PSYQ(PutDispEnv)(&render_buffer->disp);
+        PSYQ(PutDrawEnv)(&render_buffer->draw);
+        PSYQ(DrawOTag)(GAME_LOAD(*(GameULong * GAME_PTR *)render_buffer->unknown_70));
         buffer_index = (buffer_index + 1) % 2;
-        gMenuPulsePhase++;
+        GAME_GLOBAL(gMenuPulsePhase)++;
     }
-    DrawSync(0);
-    FreeHeapBlock(render_buffers[0].allocation);
-    FreeHeapBlock(render_buffers[1].allocation);
-    gDisplayBuffer = buffer_index;
-    return menu_state[0];
+    PSYQ(DrawSync)(0);
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(render_buffers)[0].allocation));
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(render_buffers)[1].allocation));
+    GAME_GLOBAL(gDisplayBuffer) = buffer_index;
+    return GAME_VAR(menu_state)[0];
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80079B9C
 short MainSelSynchronizeSelection(short selection_index, EndingSelectionView *selection, short *settings)
 {
+    GAME_FRAME(0x80079B9C, 0)
     short result = 0;
 
     do {
-        selection_index = func_80079CD4(selection_index, selection, settings, 1);
-        VSync(0);
-    } while ((gSerialLinkState == 1 || gSerialLinkState == 2) && gMainSelSelectionLinkState != 1);
+        selection_index = MainSelExchangeModeSelection(selection_index, selection, settings, 1);
+        PSYQ(VSync)(0);
+    } while ((GAME_GLOBAL(gSerialLinkState) == 1 || GAME_GLOBAL(gSerialLinkState) == 2) && GAME_GLOBAL(gMainSelSelectionLinkState) != 1);
 
-    switch (gSerialLinkState) {
+    switch (GAME_GLOBAL(gSerialLinkState)) {
     case 1:
     case 2:
-        if (gMainSelSelectionLinkCode != 0xBB) {
-            gSerialLinkState = -1;
+        if (GAME_GLOBAL(gMainSelSelectionLinkCode) != 0xBB) {
+            GAME_GLOBAL(gSerialLinkState) = -1;
         } else {
             result = selection_index;
         }
@@ -7349,7 +7612,7 @@ short MainSelSynchronizeSelection(short selection_index, EndingSelectionView *se
         settings[4] = 0;
         break;
     default:
-        gSerialLinkState = -1;
+        GAME_GLOBAL(gSerialLinkState) = -1;
         result = selection_index;
         break;
     }
@@ -7357,8 +7620,9 @@ short MainSelSynchronizeSelection(short selection_index, EndingSelectionView *se
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005AB6C
-int func_8005AB6C(FileLoadState *state)
+int MainSelRunMainSelectionOverlay(FileLoadState *state)
 {
+    GAME_FRAME(0x8005AB6C, 6)
     unsigned short tpage;
     short result;
     int *mode;
@@ -7367,26 +7631,32 @@ int func_8005AB6C(FileLoadState *state)
     short buffer;
     unsigned int buttons;
     short frame;
-    unsigned long *assets;
+    GameULong *assets;
     short selection;
     short previous;
     GsOT tables[2];
+    GAME_LOCAL(tables, 0)
     int record_state[7];
+    GAME_LOCAL(record_state, 1)
     int result_state[6];
+    GAME_LOCAL(result_state, 2)
     int progress_state[4];
+    GAME_LOCAL(progress_state, 3)
     RECT rect;
+    GAME_LOCAL(rect, 4)
     short menu_state;
+    GAME_LOCAL(menu_state, 5)
     short saved_flags;
     short entry_flag;
-    unsigned long *snapshot;
+    GameULong *snapshot;
 
     selection = 0;
-    menu_state = 0;
+    GAME_VAR(menu_state) = 0;
     ResetSoundPlayback();
-    VSync(3);
+    PSYQ(VSync)(3);
     previous = 0;
     saved_flags = 0;
-    if (gGameState.mode == 0) {
+    if (GAME_GLOBAL(gGameState).mode == 0) {
         BeginSoundBankLoad(4, 3, -1);
     } else {
         BeginSoundBankLoad(2, 3, -1);
@@ -7394,95 +7664,95 @@ int func_8005AB6C(FileLoadState *state)
     while (PollSoundBankLoad() != 0) {
     }
     PlayCdAudioTrack(3, 2);
-    func_8005BA2C(tables);
-    MainSelInitializeRiderModels((unsigned long *)state->file_5c);
-    MainSelInitializeBoardModels((unsigned long *)state->file_13);
-    MainSelInitializeSelectionMesh((unsigned long *)state->file_13);
+    MainSelInitializeSelectionGraphics(GAME_VAR(tables));
+    MainSelInitializeRiderModels((GameULong *)GAME_LOAD(state->file_5c));
+    MainSelInitializeBoardModels((GameULong *)GAME_LOAD(state->file_13));
+    MainSelInitializeSelectionMesh((GameULong *)GAME_LOAD(state->file_13));
     MainSelResetSelectionSlots();
 
-    tpage = GetTPage(0, 1, 320, 240);
-    SetDrawMode((DR_MODE *)&gMainSelSelectionTag, 0, 0, tpage, 0);
-    gMainSelPlayerSelectionState = 0;
-    gGameState.unknown_16 = gGameState.selection;
+    tpage = PSYQ(GetTPage)(0, 1, 320, 240);
+    PSYQ(SetDrawMode)((DR_MODE *)&GAME_GLOBAL(gMainSelSelectionTag), 0, 0, tpage, 0);
+    GAME_GLOBAL(gMainSelPlayerSelectionState) = 0;
+    GAME_GLOBAL(gGameState).unknown_16 = GAME_GLOBAL(gGameState).selection;
     /* The file_14 slot carries an entry flag in this overlay. */
     entry_flag = *(int *)&state->file_14;
-    if (gGameState.mode == 3) {
-        (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) = 2;
-        gGameState.players[1].board = 2;
+    if (GAME_GLOBAL(gGameState).mode == 3) {
+        (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) = 2;
+        GAME_GLOBAL(gGameState).players[1].board = 2;
     }
-    gMainSelSelectionMode = (int *)state->unknown_04;
+    GAME_GLOBAL(gMainSelSelectionMode) = GAME_LOAD((int *)state->unknown_04);
     if (entry_flag == 2) {
         entry_flag = 0;
-        *gMainSelSelectionMode = 0;
+        *GAME_LOAD(GAME_GLOBAL(gMainSelSelectionMode)) = 0;
     }
 
     snapshot = 0;
     if (entry_flag == 0) {
-        if (gGameState.mode != 0) {
+        if (GAME_GLOBAL(gGameState).mode != 0) {
             goto load_assets;
         }
-        if (gGameState.selection != 0) {
-            rect.w = 0x140;
-            rect.x = 0;
-            rect.y = 0;
-            rect.h = 0x100;
-            snapshot = (unsigned long *)AllocateFromHeapStart(0x50000);
-            StoreImage(&rect, snapshot);
-            DrawSync(0);
+        if (GAME_GLOBAL(gGameState).selection != 0) {
+            GAME_VAR(rect).w = 0x140;
+            GAME_VAR(rect).x = 0;
+            GAME_VAR(rect).y = 0;
+            GAME_VAR(rect).h = 0x100;
+            snapshot = (GameULong *)AllocateFromHeapStart(0x50000);
+            PSYQ(StoreImage)(&GAME_VAR(rect), snapshot);
+            PSYQ(DrawSync)(0);
         }
     }
-    if (gGameState.mode == 0) {
-        saved_flags = gGameState.settings.values[7];
-        gGameState.settings.values[7] = 0;
+    if (GAME_GLOBAL(gGameState).mode == 0) {
+        saved_flags = GAME_GLOBAL(gGameState).settings.values[7];
+        GAME_GLOBAL(gGameState).settings.values[7] = 0;
     }
 
 load_assets:
-    if ((gGameState.mode == 2 || gGameState.mode == 5 || (unsigned int)(gGameState.mode - 7) < 2) &&
-        gGameState.audio.music_volume != -1) {
-        assets = (unsigned long *)state->file_13;
-        MainSelUploadSelectionTim(assets + assets[gGameState.audio.music_volume + 5]);
-        rect.x = 0x300;
-        rect.y = 0x1ea;
-        rect.w = 0x100;
-        rect.h = 1;
-        LoadImage(&rect, (unsigned long *)0x801F1E00);
-        rect.x = 0x340;
-        rect.y = 0x140;
-        rect.w = 0x40;
-        rect.h = 0x40;
-        LoadImage(&rect, (unsigned long *)0x801F2000);
+    if ((GAME_GLOBAL(gGameState).mode == 2 || GAME_GLOBAL(gGameState).mode == 5 || (unsigned int)(GAME_GLOBAL(gGameState).mode - 7) < 2) &&
+        GAME_GLOBAL(gGameState).audio.music_volume != -1) {
+        assets = (GameULong *)GAME_LOAD(state->file_13);
+        MainSelUploadSelectionTim(assets + assets[GAME_GLOBAL(gGameState).audio.music_volume + 5]);
+        GAME_VAR(rect).x = 0x300;
+        GAME_VAR(rect).y = 0x1ea;
+        GAME_VAR(rect).w = 0x100;
+        GAME_VAR(rect).h = 1;
+        PSYQ(LoadImage)(&GAME_VAR(rect), GAME_LOAD((GameULong *)0x801F1E00));
+        GAME_VAR(rect).x = 0x340;
+        GAME_VAR(rect).y = 0x140;
+        GAME_VAR(rect).w = 0x40;
+        GAME_VAR(rect).h = 0x40;
+        PSYQ(LoadImage)(&GAME_VAR(rect), GAME_LOAD((GameULong *)0x801F2000));
     }
 
-    gMainSelLocalSelection = 5;
-    gMainSelRemoteSelection = 5;
-    if (gGameState.mode == 4 && ExchangeSerialByte(-1, 5) != 5) {
-        gMainSelLocalSelection = 0xff;
+    GAME_GLOBAL(gMainSelLocalSelection) = 5;
+    GAME_GLOBAL(gMainSelRemoteSelection) = 5;
+    if (GAME_GLOBAL(gGameState).mode == 4 && ExchangeSerialByte(-1, 5) != 5) {
+        GAME_GLOBAL(gMainSelLocalSelection) = 0xff;
     }
 
     result = 0;
     while (1) {
-        if (gGameState.mode == 4) {
-            if ((gMainSelRemoteSelection & 15) < 5) {
-                menu_state = 2;
+        if (GAME_GLOBAL(gGameState).mode == 4) {
+            if ((GAME_GLOBAL(gMainSelRemoteSelection) & 15) < 5) {
+                GAME_VAR(menu_state) = 2;
                 break;
             }
-            if (gMainSelLocalSelection == 0xff) {
-                menu_state = 2;
+            if (GAME_GLOBAL(gMainSelLocalSelection) == 0xff) {
+                GAME_VAR(menu_state) = 2;
                 break;
             }
         }
-        if (menu_state != 0) {
-            gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 11);
-            gPacketCursor = func_8005D33C(tables, gPacketCursor, menu_state);
+        if (GAME_VAR(menu_state) != 0) {
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(GAME_VAR(tables), GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 11);
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionIcons(GAME_VAR(tables), GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_VAR(menu_state));
         } else {
             /* This call passes the low halfword sign-extended. */
             PACKET *(*draw)(GsOT *, PACKET *, short) =
                 (PACKET *(*)(GsOT *, PACKET *, short))MainSelDrawSelectionScreen;
-            gPacketCursor = draw(tables, gPacketCursor, selection);
+            GAME_GLOBAL(gPacketCursor) = draw(GAME_VAR(tables), GAME_LOAD(GAME_GLOBAL(gPacketCursor)), selection);
         }
-        MainSelPresentSelectionFrame(tables);
-        selection = MainSelUpdatePlayerSelection(selection, &menu_state);
-        if (previous != (selection & 15) && menu_state == 0) {
+        MainSelPresentSelectionFrame(GAME_VAR(tables));
+        selection = MainSelUpdatePlayerSelection(selection, &GAME_VAR(menu_state));
+        if (previous != (selection & 15) && GAME_VAR(menu_state) == 0) {
             /* Separate cases share a single sound call in the switch table. */
             switch (selection & 15) {
             case 0: PlaySample(0, 127); break;
@@ -7496,22 +7766,22 @@ load_assets:
         }
 
         if (selection & 0x4000) {
-            if (menu_state == 0) {
-                if ((gGameState.mode != 0 || gGameState.selection == 0) && gGameState.mode != 4) {
-                    menu_state = 1;
+            if (GAME_VAR(menu_state) == 0) {
+                if ((GAME_GLOBAL(gGameState).mode != 0 || GAME_GLOBAL(gGameState).selection == 0) && GAME_GLOBAL(gGameState).mode != 4) {
+                    GAME_VAR(menu_state) = 1;
                 }
             } else {
-                menu_state = 0;
+                GAME_VAR(menu_state) = 0;
             }
             selection &= 15;
             continue;
         }
         if (selection & 0x8000) {
-            if (menu_state == 2) {
+            if (GAME_VAR(menu_state) == 2) {
                 break;
             }
-            if (menu_state == 1) {
-                menu_state = 0;
+            if (GAME_VAR(menu_state) == 1) {
+                GAME_VAR(menu_state) = 0;
                 selection &= 15;
                 continue;
             }
@@ -7523,39 +7793,39 @@ load_assets:
             switch (selection) {
             case 0:
                 PlaySample(4, 127);
-                MainSelRunRiderSelection(tables, gMainSelPlayerSelectionState);
+                MainSelRunRiderSelection(GAME_VAR(tables), GAME_GLOBAL(gMainSelPlayerSelectionState));
                 break;
             case 1:
-                if (gSerialLinkState != 2) {
+                if (GAME_GLOBAL(gSerialLinkState) != 2) {
                     PlaySample(4, 127);
-                    result = func_80071110(tables);
+                    result = MainSelRunOptionsTransition(GAME_VAR(tables));
                 } else {
                     PlaySample(6, 127);
                 }
                 break;
             case 2:
-                if (gSerialLinkState != 2) {
+                if (GAME_GLOBAL(gSerialLinkState) != 2) {
                     PlaySample(4, 127);
-                    func_80064D54(tables);
+                    MainSelRunBoardSelectionTransition(GAME_VAR(tables));
                 } else {
                     PlaySample(6, 127);
                 }
                 break;
             case 3:
-                if (*(short *)((char *)&(*(short *)&gGameState) + gMainSelPlayerSelectionState * 10) < 5) {
+                if (*(short *)((char *)&(*(short *)&GAME_GLOBAL(gGameState)) + GAME_GLOBAL(gMainSelPlayerSelectionState) * 10) < 5) {
                     PlaySample(4, 127);
-                    MainSelRunBoardSelection(tables, gMainSelPlayerSelectionState);
+                    MainSelRunBoardSelection(GAME_VAR(tables), GAME_GLOBAL(gMainSelPlayerSelectionState));
                 } else {
                     PlaySample(6, 127);
                 }
                 break;
             case 5:
-                if ((unsigned int)(gGameState.mode - 2) < 2 || gGameState.mode == 4) {
+                if ((unsigned int)(GAME_GLOBAL(gGameState).mode - 2) < 2 || GAME_GLOBAL(gGameState).mode == 4) {
                     PlaySample(4, 127);
                 } else {
                     PlaySample(6, 127);
                 }
-                MainSelRunSelectionMenu(tables);
+                MainSelRunSelectionMenu(GAME_VAR(tables));
                 break;
             }
         }
@@ -7565,51 +7835,51 @@ load_assets:
     }
 
     if (result != 0) {
-        DrawSync(0);
+        PSYQ(DrawSync)(0);
         StopCdAudio();
-        if (entry_flag == 0 && gGameState.mode == 0 && gGameState.selection != 0) {
+        if (entry_flag == 0 && GAME_GLOBAL(gGameState).mode == 0 && GAME_GLOBAL(gGameState).selection != 0) {
             FreeHeapBlock(snapshot);
         }
-        FreeHeapBlock(state->file_5c);
-        FreeHeapBlock(state->file_13);
-        gGameState.mode = 2;
+        FreeHeapBlock(GAME_LOAD(state->file_5c));
+        FreeHeapBlock(GAME_LOAD(state->file_13));
+        GAME_GLOBAL(gGameState).mode = 2;
         InitializeCourseSelection((unsigned int *)state, 1);
         return 3;
     }
 
     frame = 0;
-    if (gMainSelLocalSelection != 0xff) {
-        gMainSelLocalSelection = 6;
+    if (GAME_GLOBAL(gMainSelLocalSelection) != 0xff) {
+        GAME_GLOBAL(gMainSelLocalSelection) = 6;
     }
-    if (gSerialLinkState == 1) {
-        gMainSelLocalSelection |= (*(unsigned char *)&gGameState.options[1]) << 4;
-        gMainSelLocalSelection |= (*(unsigned char *)&gGameState.options[0]) << 6;
+    if (GAME_GLOBAL(gSerialLinkState) == 1) {
+        GAME_GLOBAL(gMainSelLocalSelection) |= (*(unsigned char *)&GAME_GLOBAL(gGameState).options[1]) << 4;
+        GAME_GLOBAL(gMainSelLocalSelection) |= (*(unsigned char *)&GAME_GLOBAL(gGameState).options[0]) << 6;
     }
     do {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 11);
-        MainSelPresentSelectionFrame(tables);
-        if (gGameState.mode == 4) {
-            if (gMainSelLocalSelection == 0xff) {
-                menu_state = 2;
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(GAME_VAR(tables), GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 11);
+        MainSelPresentSelectionFrame(GAME_VAR(tables));
+        if (GAME_GLOBAL(gGameState).mode == 4) {
+            if (GAME_GLOBAL(gMainSelLocalSelection) == 0xff) {
+                GAME_VAR(menu_state) = 2;
                 break;
             }
-            if ((gMainSelRemoteSelection & 0xf) == 6) {
+            if ((GAME_GLOBAL(gMainSelRemoteSelection) & 0xf) == 6) {
                 break;
             }
         } else if (++frame >= 16) {
             break;
         }
     } while (1);
-    if (gSerialLinkState == 2) {
-        gGameState.options[1] = gMainSelRemoteSelection >> 4 & 1;
-        gGameState.options[0] = gMainSelRemoteSelection >> 6;
+    if (GAME_GLOBAL(gSerialLinkState) == 2) {
+        GAME_GLOBAL(gGameState).options[1] = GAME_GLOBAL(gMainSelRemoteSelection) >> 4 & 1;
+        GAME_GLOBAL(gGameState).options[0] = GAME_GLOBAL(gMainSelRemoteSelection) >> 6;
     }
 
-    if (menu_state == 0) {
+    if (GAME_VAR(menu_state) == 0) {
         frame = 0;
         buttons = -1U;
         /* D_800570DC is the selection four bytes before the mode word. */
-        mode = &gGameState.mode;
+        mode = &GAME_GLOBAL(gGameState).mode;
         do {
             if (*mode == 0) {
                 goto restore_settings;
@@ -7617,73 +7887,73 @@ load_assets:
             if (*mode == 8) {
                 break;
             }
-            buffer = GsGetActiveBuff();
-            cursor = func_8005E3F0(tables, gPacketCursor, D_80079E48, 192, 56, 1, 1);
+            buffer = PSYQ(GsGetActiveBuff)();
+            cursor = MainSelAppendSelectionText(GAME_VAR(tables), GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelLoadingText), 192, 56, 1, 1);
             current_mode = ((SelectionModeView *)mode)->mode;
-            gPacketCursor = cursor;
+            GAME_GLOBAL(gPacketCursor) = cursor;
             switch (current_mode) {
             case 2:
             case 3:
             case 4:
-                record_state[2] = 0;
-                record_state[3] = 0;
-                record_state[4] = 0;
-                record_state[5] = 0;
-                record_state[6] = 0;
-                record_state[1] = record_state[0] = ((short *)mode)[-2];
-                gPacketCursor = MainSelDrawRecordMenu((unsigned long *)tables[buffer].org, cursor,
-                                           buttons, record_state, -160, -120);
+                GAME_VAR(record_state)[2] = 0;
+                GAME_VAR(record_state)[3] = 0;
+                GAME_VAR(record_state)[4] = 0;
+                GAME_VAR(record_state)[5] = 0;
+                GAME_VAR(record_state)[6] = 0;
+                GAME_VAR(record_state)[1] = GAME_VAR(record_state)[0] = ((short *)mode)[-2];
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawRecordMenu((GameULong *)GAME_LOAD(GAME_VAR(tables)[buffer].org), cursor,
+                                           buttons, GAME_VAR(record_state), -160, -120);
                 break;
             case 5:
-                result_state[2] = 1;
-                result_state[3] = -1;
-                result_state[4] = 0;
-                result_state[5] = 0;
-                result_state[1] = result_state[0] = ((short *)mode)[-2] - 10;
-                gPacketCursor = MainSelDrawRecordOptions((unsigned long *)tables[buffer].org, cursor,
-                                           buttons, result_state, -160, -120);
+                GAME_VAR(result_state)[2] = 1;
+                GAME_VAR(result_state)[3] = -1;
+                GAME_VAR(result_state)[4] = 0;
+                GAME_VAR(result_state)[5] = 0;
+                GAME_VAR(result_state)[1] = GAME_VAR(result_state)[0] = ((short *)mode)[-2] - 10;
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawRecordOptions((GameULong *)GAME_LOAD(GAME_VAR(tables)[buffer].org), cursor,
+                                           buttons, GAME_VAR(result_state), -160, -120);
                 break;
             case 7:
-                progress_state[1] = -1;
-                progress_state[0] = 1;
-                progress_state[2] = 0;
-                progress_state[3] = 0;
-                gPacketCursor = MainSelDrawRecordSelection((unsigned long *)tables[buffer].org, cursor,
-                                           buttons, progress_state, -160, -120);
+                GAME_VAR(progress_state)[1] = -1;
+                GAME_VAR(progress_state)[0] = 1;
+                GAME_VAR(progress_state)[2] = 0;
+                GAME_VAR(progress_state)[3] = 0;
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawRecordSelection((GameULong *)GAME_LOAD(GAME_VAR(tables)[buffer].org), cursor,
+                                           buttons, GAME_VAR(progress_state), -160, -120);
                 break;
             }
-            MainSelPresentSelectionFrame(tables);
+            MainSelPresentSelectionFrame(GAME_VAR(tables));
             frame++;
         } while (frame < 11);
     }
 
-    if (gGameState.mode == 0) {
+    if (GAME_GLOBAL(gGameState).mode == 0) {
 restore_settings:
-        assets = (unsigned long *)state->file_13;
+        assets = (GameULong *)GAME_LOAD(state->file_13);
         MainSelUploadSelectionTim(assets + assets[12]);
         MainSelUploadSelectionTim(assets + assets[13]);
-        DrawSync(0);
-        gGameState.settings.values[7] = saved_flags;
+        PSYQ(DrawSync)(0);
+        GAME_GLOBAL(gGameState).settings.values[7] = saved_flags;
     }
-    DrawSync(0);
+    PSYQ(DrawSync)(0);
     StopCdAudio();
-    if (entry_flag == 0 && gGameState.mode == 0 && gGameState.selection != 0) {
+    if (entry_flag == 0 && GAME_GLOBAL(gGameState).mode == 0 && GAME_GLOBAL(gGameState).selection != 0) {
         FreeHeapBlock(snapshot);
     }
-    FreeHeapBlock(state->file_5c);
-    FreeHeapBlock(state->file_13);
-    if (menu_state == 2) {
+    FreeHeapBlock(GAME_LOAD(state->file_5c));
+    FreeHeapBlock(GAME_LOAD(state->file_13));
+    if (GAME_VAR(menu_state) == 2) {
         QueueFileSet(state, 1);
         return 3;
     } else {
-        int *last_mode = &gGameState.mode;
+        int *last_mode = &GAME_GLOBAL(gGameState).mode;
 
         if (*last_mode == 0) {
             PlayPitchedSample(0xdc9, 0x800000, 8, 0xc0);
         }
         if (*last_mode == 0) {
             result = InitializeCourseSelection((unsigned int *)state, 0);
-        } else if (gGameState.mode == 8) {
+        } else if (GAME_GLOBAL(gGameState).mode == 8) {
             InitializeCourseSelection((unsigned int *)state, 0);
             result = 3;
         } else {
@@ -7695,10 +7965,12 @@ restore_settings:
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005C36C
-PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
+PACKET *MainSelAppendSelectionGradientBar(GsOT *tables, PACKET *cursor, short x, short y,
                        short width, short forward, unsigned char *color_data)
 {
+    GAME_FRAME(0x8005C36C, 1)
     MainSelBarHeights heights;
+    GAME_LOCAL(heights, 0)
     short buffer;
     short dr, dg, db;
     short left;
@@ -7707,8 +7979,8 @@ PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
     short remainder;
     short i;
 
-    heights = D_80079EC0;
-    buffer = GsGetActiveBuff();
+    GAME_VAR(heights) = GAME_GLOBAL(gMainSelBarHeights);
+    buffer = PSYQ(GsGetActiveBuff)();
     if (forward == 0) {
         left = -1;
         right = 0;
@@ -7724,24 +7996,24 @@ PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
     for (i = 0; i < (short)(width / 9); i++) {
         POLY_F4 *poly;
 
-        *(PACKET **)&D_8007AE5C = cursor;
-        ((PrimitiveTag *)D_8007AE5C)->length = 5;
-        D_8007AE5C->code = 0x28;
-        D_8007AE5C->code |= 2;
-        D_8007AE5C->r0 = ((CVECTOR *)color_data)[0].r + i * dr;
-        D_8007AE5C->g0 = ((CVECTOR *)color_data)[0].g + i * dg;
-        D_8007AE5C->b0 = ((CVECTOR *)color_data)[0].b + i * db;
-        poly = D_8007AE5C;
+        *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelGradientBarQuad) = cursor;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad)))->length = 5;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->code = 0x28;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->code |= 2;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->r0 = ((CVECTOR *)color_data)[0].r + i * dr;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->g0 = ((CVECTOR *)color_data)[0].g + i * dg;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->b0 = ((CVECTOR *)color_data)[0].b + i * db;
+        poly = GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad));
         poly->x0 = x + (short)(left * 8 - 160) + (short)(i * direction * 9);
-        poly->y0 = y - (short)(heights.height[i] + 120);
+        poly->y0 = y - (short)(GAME_VAR(heights).height[i] + 120);
         poly->x1 = x + (short)(right * 8 - 160) + (short)(i * direction * 9);
-        poly->y1 = y - (short)(heights.height[i] + 120);
+        poly->y1 = y - (short)(GAME_VAR(heights).height[i] + 120);
         poly->x2 = x + (short)(left * 8 - 160) + (short)(i * direction * 9);
         poly->y2 = y - 120;
         poly->x3 = x + (short)(right * 8 - 160) + (short)(i * direction * 9);
         poly->y3 = y - 120;
-        ((PrimitiveTag *)poly)->address = tables[buffer].org[14].p;
-        tables[buffer].org[14].p = (unsigned int)poly;
+        ((PrimitiveTag *)poly)->address = GAME_LOAD(tables[buffer].org)[14].p;
+        GAME_LOAD(tables[buffer].org)[14].p = (unsigned int)poly;
         cursor += sizeof(POLY_F4);
     }
     i = width / 9;
@@ -7749,42 +8021,53 @@ PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
     if (remainder != 0) {
         POLY_F4 *poly;
 
-        *(PACKET **)&D_8007AE5C = cursor;
-        ((PrimitiveTag *)D_8007AE5C)->length = 5;
-        D_8007AE5C->code = 0x28;
-        D_8007AE5C->code |= 2;
-        D_8007AE5C->r0 = ((CVECTOR *)color_data)[0].r + i * dr;
-        D_8007AE5C->g0 = ((CVECTOR *)color_data)[0].g + i * dg;
-        D_8007AE5C->b0 = ((CVECTOR *)color_data)[0].b + i * db;
-        poly = D_8007AE5C;
+        *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelGradientBarQuad) = cursor;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad)))->length = 5;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->code = 0x28;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->code |= 2;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->r0 = ((CVECTOR *)color_data)[0].r + i * dr;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->g0 = ((CVECTOR *)color_data)[0].g + i * dg;
+        GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad))->b0 = ((CVECTOR *)color_data)[0].b + i * db;
+        poly = GAME_LOAD(GAME_GLOBAL(gMainSelGradientBarQuad));
         poly->x0 = x + (short)(left * remainder - 160) + (short)(i * direction * 9);
-        poly->y0 = y - (short)(heights.height[i] + 120);
+        poly->y0 = y - (short)(GAME_VAR(heights).height[i] + 120);
         poly->x1 = x + (short)(right * remainder - 160) + (short)(i * direction * 9);
-        poly->y1 = y - (short)(heights.height[i] + 120);
+        poly->y1 = y - (short)(GAME_VAR(heights).height[i] + 120);
         poly->x2 = x + (short)(left * remainder - 160) + (short)(i * direction * 9);
         poly->y2 = y - 120;
         poly->x3 = x + (short)(right * remainder - 160) + (short)(i * direction * 9);
         poly->y3 = y - 120;
-        ((PrimitiveTag *)poly)->address = tables[buffer].org[14].p;
-        tables[buffer].org[14].p = (unsigned int)poly;
+        ((PrimitiveTag *)poly)->address = GAME_LOAD(tables[buffer].org)[14].p;
+        GAME_LOAD(tables[buffer].org)[14].p = (unsigned int)poly;
         cursor += sizeof(POLY_F4);
     }
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005D33C
-PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection)
+PACKET *MainSelAppendSelectionIcons(GsOT *tables, PACKET *cursor, short selection)
 {
+    GAME_FRAME(0x8005D33C, 10)
     short page_x[3];
+    GAME_LOCAL(page_x, 0)
     short page_y[3];
+    GAME_LOCAL(page_y, 1)
     short clut_x[3];
+    GAME_LOCAL(clut_x, 2)
     short clut_y[3];
+    GAME_LOCAL(clut_y, 3)
     short u[3];
+    GAME_LOCAL(u, 4)
     short v[3];
+    GAME_LOCAL(v, 5)
     short width[3];
+    GAME_LOCAL(width, 6)
     short height[3];
+    GAME_LOCAL(height, 7)
     short x[3];
+    GAME_LOCAL(x, 8)
     short y[3];
+    GAME_LOCAL(y, 9)
     short buffer;
     unsigned short i;
     int shade;
@@ -7793,65 +8076,65 @@ PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection)
     POLY_FT4 *poly;
     POLY_FT4 *linked;
 
-    page_x[0] = 0x180;
-    page_y[0] = 0;
-    clut_x[0] = 0x3e0;
-    clut_y[0] = 0x1d0;
-    u[0] = 0xc8;
-    v[0] = 0xc0;
-    width[0] = 0x38;
-    height[0] = 0x40;
-    x[0] = -0x1c;
-    y[0] = -0x20;
-    page_x[1] = 0x180;
-    page_y[1] = 0;
-    clut_x[1] = 0x3f0;
-    clut_y[1] = 0x1d0;
-    u[1] = 0x88;
-    v[1] = 0xd0;
-    width[1] = 0x20;
-    height[1] = 0x20;
-    x[1] = -0x20;
-    y[1] = 0;
-    page_x[2] = 0x180;
-    page_y[2] = 0;
-    clut_x[2] = 0x3f0;
-    clut_y[2] = 0x1d0;
-    u[2] = 0xa8;
-    v[2] = 0xd0;
-    width[2] = 0x20;
-    height[2] = 0x20;
-    x[2] = 0;
-    y[2] = 0;
-    buffer = GsGetActiveBuff();
+    GAME_VAR(page_x)[0] = 0x180;
+    GAME_VAR(page_y)[0] = 0;
+    GAME_VAR(clut_x)[0] = 0x3e0;
+    GAME_VAR(clut_y)[0] = 0x1d0;
+    GAME_VAR(u)[0] = 0xc8;
+    GAME_VAR(v)[0] = 0xc0;
+    GAME_VAR(width)[0] = 0x38;
+    GAME_VAR(height)[0] = 0x40;
+    GAME_VAR(x)[0] = -0x1c;
+    GAME_VAR(y)[0] = -0x20;
+    GAME_VAR(page_x)[1] = 0x180;
+    GAME_VAR(page_y)[1] = 0;
+    GAME_VAR(clut_x)[1] = 0x3f0;
+    GAME_VAR(clut_y)[1] = 0x1d0;
+    GAME_VAR(u)[1] = 0x88;
+    GAME_VAR(v)[1] = 0xd0;
+    GAME_VAR(width)[1] = 0x20;
+    GAME_VAR(height)[1] = 0x20;
+    GAME_VAR(x)[1] = -0x20;
+    GAME_VAR(y)[1] = 0;
+    GAME_VAR(page_x)[2] = 0x180;
+    GAME_VAR(page_y)[2] = 0;
+    GAME_VAR(clut_x)[2] = 0x3f0;
+    GAME_VAR(clut_y)[2] = 0x1d0;
+    GAME_VAR(u)[2] = 0xa8;
+    GAME_VAR(v)[2] = 0xd0;
+    GAME_VAR(width)[2] = 0x20;
+    GAME_VAR(height)[2] = 0x20;
+    GAME_VAR(x)[2] = 0;
+    GAME_VAR(y)[2] = 0;
+    buffer = PSYQ(GsGetActiveBuff)();
     i = 0;
-    ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
+    ot = GAME_LOAD((GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables));
     do {
         index = (short)i;
-        gMainSelSelectionQuad = (POLY_FT4 *)cursor;
+        GAME_GLOBAL(gMainSelSelectionQuad) = (POLY_FT4 *)cursor;
         cursor += sizeof(POLY_FT4);
-        ((PrimitiveTag *)gMainSelSelectionQuad)->length = 9;
-        linked = gMainSelSelectionQuad;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->length = 9;
+        linked = GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
         linked->code = 0x2c;
-        gMainSelSelectionQuad->tpage = GetTPage(0, 0, page_x[index], page_y[index]);
-        gMainSelSelectionQuad->clut = GetClut(clut_x[index], clut_y[index]);
-        gMainSelSelectionQuad->u0 = u[index];
-        gMainSelSelectionQuad->v0 = v[index];
-        gMainSelSelectionQuad->u1 = u[index] + width[index] - 1;
-        gMainSelSelectionQuad->v1 = v[index];
-        gMainSelSelectionQuad->u2 = u[index];
-        gMainSelSelectionQuad->v2 = v[index] + height[index] - 1;
-        gMainSelSelectionQuad->u3 = u[index] + width[index] - 1;
-        gMainSelSelectionQuad->v3 = v[index] + height[index] - 1;
-        poly = gMainSelSelectionQuad;
-        poly->x0 = x[index];
-        poly->y0 = y[index];
-        poly->x1 = x[index] + width[index];
-        poly->y1 = y[index];
-        poly->x2 = x[index];
-        poly->y2 = y[index] + height[index];
-        poly->x3 = x[index] + width[index];
-        poly->y3 = y[index] + height[index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->tpage = PSYQ(GetTPage)(0, 0, GAME_VAR(page_x)[index], GAME_VAR(page_y)[index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[index], GAME_VAR(clut_y)[index]);
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u0 = GAME_VAR(u)[index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v0 = GAME_VAR(v)[index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u1 = GAME_VAR(u)[index] + GAME_VAR(width)[index] - 1;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v1 = GAME_VAR(v)[index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u2 = GAME_VAR(u)[index];
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v2 = GAME_VAR(v)[index] + GAME_VAR(height)[index] - 1;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->u3 = GAME_VAR(u)[index] + GAME_VAR(width)[index] - 1;
+        GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad))->v3 = GAME_VAR(v)[index] + GAME_VAR(height)[index] - 1;
+        poly = GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
+        poly->x0 = GAME_VAR(x)[index];
+        poly->y0 = GAME_VAR(y)[index];
+        poly->x1 = GAME_VAR(x)[index] + GAME_VAR(width)[index];
+        poly->y1 = GAME_VAR(y)[index];
+        poly->x2 = GAME_VAR(x)[index];
+        poly->y2 = GAME_VAR(y)[index] + GAME_VAR(height)[index];
+        poly->x3 = GAME_VAR(x)[index] + GAME_VAR(width)[index];
+        poly->y3 = GAME_VAR(y)[index] + GAME_VAR(height)[index];
         shade = index == selection;
         if (shade) {
             shade = 0x4c;
@@ -7859,16 +8142,16 @@ PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection)
             shade = 0x7f;
         }
         poly->r0 = shade;
-        linked = gMainSelSelectionQuad;
+        linked = GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
         linked->g0 = shade;
-        linked = gMainSelSelectionQuad;
+        linked = GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
         linked->b0 = shade;
         if (i << 16) {
-            ((PrimitiveTag *)gMainSelSelectionQuad)->address = ot->org[1].p;
-            ot->org[1].p = (unsigned int)gMainSelSelectionQuad;
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->address = GAME_LOAD(ot->org)[1].p;
+            GAME_LOAD(ot->org)[1].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
         } else {
-            ((PrimitiveTag *)gMainSelSelectionQuad)->address = ot->org[2].p;
-            ot->org[2].p = (unsigned int)gMainSelSelectionQuad;
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad)))->address = GAME_LOAD(ot->org)[2].p;
+            GAME_LOAD(ot->org)[2].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelSelectionQuad));
         }
         i++;
     } while ((short)i < 3);
@@ -7876,16 +8159,25 @@ PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection)
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8005E3F0
-PACKET *func_8005E3F0(GsOT *tables, PACKET *cursor, char *text, short x, short y, short color, short font)
+PACKET *MainSelAppendSelectionText(GsOT *tables, PACKET *cursor, char *text, short x, short y, short color, short font)
 {
+    GAME_FRAME(0x8005E3F0, 8)
     short page_x[4];
+    GAME_LOCAL(page_x, 0)
     short page_y[4];
+    GAME_LOCAL(page_y, 1)
     short clut_x[4];
+    GAME_LOCAL(clut_x, 2)
     short clut_y[4];
+    GAME_LOCAL(clut_y, 3)
     short u[4];
+    GAME_LOCAL(u, 4)
     short v[4];
+    GAME_LOCAL(v, 5)
     short width[4];
+    GAME_LOCAL(width, 6)
     short height[4];
+    GAME_LOCAL(height, 7)
     short buffer;
     short length;
     short i;
@@ -7894,130 +8186,133 @@ PACKET *func_8005E3F0(GsOT *tables, PACKET *cursor, char *text, short x, short y
     POLY_FT4 *linked;
     GsOT *ot;
 
-    page_x[0] = 0x140;
-    page_y[0] = 0;
-    clut_x[0] = 0x3e0;
-    clut_y[0] = 0x1c7;
-    u[0] = 0x80;
-    v[0] = 0;
-    width[0] = 8;
-    height[0] = 12;
-    page_x[1] = 0x180;
-    page_y[1] = 0x100;
-    clut_x[1] = 0x3a0;
-    clut_y[1] = 0x1cf;
-    u[1] = 0x80;
-    v[1] = 0xb0;
-    width[1] = 8;
-    height[1] = 12;
-    page_x[2] = 0x140;
-    page_y[2] = 0;
-    clut_x[2] = 0x310;
-    clut_y[2] = 0x1d4;
-    u[2] = 0x60;
-    v[2] = 0x80;
-    width[2] = 8;
-    height[2] = 8;
-    length = strlen(text);
-    buffer = GsGetActiveBuff();
+    GAME_VAR(page_x)[0] = 0x140;
+    GAME_VAR(page_y)[0] = 0;
+    GAME_VAR(clut_x)[0] = 0x3e0;
+    GAME_VAR(clut_y)[0] = 0x1c7;
+    GAME_VAR(u)[0] = 0x80;
+    GAME_VAR(v)[0] = 0;
+    GAME_VAR(width)[0] = 8;
+    GAME_VAR(height)[0] = 12;
+    GAME_VAR(page_x)[1] = 0x180;
+    GAME_VAR(page_y)[1] = 0x100;
+    GAME_VAR(clut_x)[1] = 0x3a0;
+    GAME_VAR(clut_y)[1] = 0x1cf;
+    GAME_VAR(u)[1] = 0x80;
+    GAME_VAR(v)[1] = 0xb0;
+    GAME_VAR(width)[1] = 8;
+    GAME_VAR(height)[1] = 12;
+    GAME_VAR(page_x)[2] = 0x140;
+    GAME_VAR(page_y)[2] = 0;
+    GAME_VAR(clut_x)[2] = 0x310;
+    GAME_VAR(clut_y)[2] = 0x1d4;
+    GAME_VAR(u)[2] = 0x60;
+    GAME_VAR(v)[2] = 0x80;
+    GAME_VAR(width)[2] = 8;
+    GAME_VAR(height)[2] = 8;
+    length = PSYQ(strlen)(text);
+    buffer = PSYQ(GsGetActiveBuff)();
     for (i = 0; i < length; i++) {
         glyph = (short)((unsigned char)text[i] - 0x20);
         if (glyph != 0) {
-            D_8007AF20 = (POLY_FT4 *)cursor;
+            GAME_GLOBAL(gMainSelTextQuad) = (POLY_FT4 *)cursor;
             cursor += sizeof(POLY_FT4);
-            ((PrimitiveTag *)D_8007AF20)->length = 9;
-            D_8007AF20->code = 0x2c;
-            D_8007AF20->tpage = GetTPage(0, 0, page_x[font], page_y[font]);
-            D_8007AF20->clut = GetClut(clut_x[font], clut_y[font]);
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad)))->length = 9;
+            GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->code = 0x2c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->tpage = PSYQ(GetTPage)(0, 0, GAME_VAR(page_x)[font], GAME_VAR(page_y)[font]);
+            GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->clut = PSYQ(GetClut)(GAME_VAR(clut_x)[font], GAME_VAR(clut_y)[font]);
             if (font < 2) {
-                D_8007AF20->u0 = (glyph % 16) * width[font] + u[font];
-                D_8007AF20->v0 = (glyph / 16) * height[font] + v[font];
-                D_8007AF20->u1 = (glyph % 16) * width[font] + u[font] + width[font] - 1;
-                D_8007AF20->v1 = (glyph / 16) * height[font] + v[font];
-                D_8007AF20->u2 = (glyph % 16) * width[font] + u[font];
-                D_8007AF20->v2 = (glyph / 16) * height[font] + v[font] + height[font] - 1;
-                D_8007AF20->u3 = (glyph % 16) * width[font] + u[font] + width[font] - 1;
-                D_8007AF20->v3 = (glyph / 16) * height[font] + v[font] + height[font] - 1;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->u0 = (glyph % 16) * GAME_VAR(width)[font] + GAME_VAR(u)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->v0 = (glyph / 16) * GAME_VAR(height)[font] + GAME_VAR(v)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->u1 = (glyph % 16) * GAME_VAR(width)[font] + GAME_VAR(u)[font] + GAME_VAR(width)[font] - 1;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->v1 = (glyph / 16) * GAME_VAR(height)[font] + GAME_VAR(v)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->u2 = (glyph % 16) * GAME_VAR(width)[font] + GAME_VAR(u)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->v2 = (glyph / 16) * GAME_VAR(height)[font] + GAME_VAR(v)[font] + GAME_VAR(height)[font] - 1;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->u3 = (glyph % 16) * GAME_VAR(width)[font] + GAME_VAR(u)[font] + GAME_VAR(width)[font] - 1;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->v3 = (glyph / 16) * GAME_VAR(height)[font] + GAME_VAR(v)[font] + GAME_VAR(height)[font] - 1;
             } else {
-                D_8007AF20->u0 = (glyph % 16) * width[font] + u[font];
-                D_8007AF20->v0 = (glyph / 16) * height[font] + v[font];
-                D_8007AF20->u1 = (glyph % 16) * width[font] + u[font] + width[font];
-                D_8007AF20->v1 = (glyph / 16) * height[font] + v[font];
-                D_8007AF20->u2 = (glyph % 16) * width[font] + u[font];
-                D_8007AF20->v2 = (glyph / 16) * height[font] + v[font] + height[font];
-                D_8007AF20->u3 = (glyph % 16) * width[font] + u[font] + width[font];
-                D_8007AF20->v3 = (glyph / 16) * height[font] + v[font] + height[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->u0 = (glyph % 16) * GAME_VAR(width)[font] + GAME_VAR(u)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->v0 = (glyph / 16) * GAME_VAR(height)[font] + GAME_VAR(v)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->u1 = (glyph % 16) * GAME_VAR(width)[font] + GAME_VAR(u)[font] + GAME_VAR(width)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->v1 = (glyph / 16) * GAME_VAR(height)[font] + GAME_VAR(v)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->u2 = (glyph % 16) * GAME_VAR(width)[font] + GAME_VAR(u)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->v2 = (glyph / 16) * GAME_VAR(height)[font] + GAME_VAR(v)[font] + GAME_VAR(height)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->u3 = (glyph % 16) * GAME_VAR(width)[font] + GAME_VAR(u)[font] + GAME_VAR(width)[font];
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->v3 = (glyph / 16) * GAME_VAR(height)[font] + GAME_VAR(v)[font] + GAME_VAR(height)[font];
             }
-            poly = D_8007AF20;
-            poly->x0 = x + (short)(i * width[font] - 0xa0);
+            poly = GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad));
+            poly->x0 = x + (short)(i * GAME_VAR(width)[font] - 0xa0);
             poly->y0 = y - 0x78;
-            poly->x1 = x + (short)(width[font] - 0xa0) + i * width[font];
+            poly->x1 = x + (short)(GAME_VAR(width)[font] - 0xa0) + i * GAME_VAR(width)[font];
             poly->y1 = y - 0x78;
-            poly->x2 = x + (short)(i * width[font] - 0xa0);
-            poly->y2 = y + (short)(height[font] - 0x78);
-            poly->x3 = x + (short)(width[font] - 0xa0) + i * width[font];
-            poly->y3 = y + (short)(height[font] - 0x78);
+            poly->x2 = x + (short)(i * GAME_VAR(width)[font] - 0xa0);
+            poly->y2 = y + (short)(GAME_VAR(height)[font] - 0x78);
+            poly->x3 = x + (short)(GAME_VAR(width)[font] - 0xa0) + i * GAME_VAR(width)[font];
+            poly->y3 = y + (short)(GAME_VAR(height)[font] - 0x78);
             switch (color) {
             case 1:
-                D_8007AF20->r0 = 0x7f;
-                D_8007AF20->g0 = 0x7f;
-                D_8007AF20->b0 = 0x7f;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->r0 = 0x7f;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->g0 = 0x7f;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->b0 = 0x7f;
                 break;
             case 0:
-                D_8007AF20->r0 = 0x4c;
-                D_8007AF20->g0 = 0x4c;
-                D_8007AF20->b0 = 0x4c;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->r0 = 0x4c;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->g0 = 0x4c;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->b0 = 0x4c;
                 break;
             case 2:
-                D_8007AF20->r0 = 0x32;
-                D_8007AF20->g0 = 0x32;
-                D_8007AF20->b0 = 0x32;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->r0 = 0x32;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->g0 = 0x32;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->b0 = 0x32;
                 break;
             case 3:
-                D_8007AF20->r0 = 0xc0;
-                D_8007AF20->g0 = 0x60;
-                D_8007AF20->b0 = 0x60;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->r0 = 0xc0;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->g0 = 0x60;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->b0 = 0x60;
                 break;
             case 4:
-                D_8007AF20->r0 = 0x60;
-                D_8007AF20->g0 = 0xc0;
-                D_8007AF20->b0 = 0x60;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->r0 = 0x60;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->g0 = 0xc0;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->b0 = 0x60;
                 break;
             case 5:
-                D_8007AF20->r0 = 0x60;
-                D_8007AF20->g0 = 0x60;
-                D_8007AF20->b0 = 0xc0;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->r0 = 0x60;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->g0 = 0x60;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->b0 = 0xc0;
                 break;
             case 6:
-                D_8007AF20->r0 = 0xc0;
-                D_8007AF20->g0 = 0xc0;
-                D_8007AF20->b0 = 0x60;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->r0 = 0xc0;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->g0 = 0xc0;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->b0 = 0x60;
                 break;
             case 7:
-                D_8007AF20->r0 = 0xc0;
-                D_8007AF20->g0 = 0x60;
-                D_8007AF20->b0 = 0xc0;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->r0 = 0xc0;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->g0 = 0x60;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->b0 = 0xc0;
                 break;
             case 8:
-                D_8007AF20->r0 = 0x60;
-                D_8007AF20->g0 = 0xc0;
-                D_8007AF20->b0 = 0xc0;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->r0 = 0x60;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->g0 = 0xc0;
+                GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad))->b0 = 0xc0;
                 break;
             }
-            linked = D_8007AF20;
-            ot = (GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables);
-            ((PrimitiveTag *)linked)->address = ot->org[5].p;
-            ot->org[5].p = (unsigned int)linked;
+            linked = GAME_LOAD(GAME_GLOBAL(gMainSelTextQuad));
+            ot = GAME_LOAD((GsOT *)(buffer * sizeof(GsOT) + (unsigned int)tables));
+            ((PrimitiveTag *)linked)->address = GAME_LOAD(ot->org)[5].p;
+            GAME_LOAD(ot->org)[5].p = (unsigned int)linked;
         }
     }
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80060C8C
-short func_80060C8C(GsOT *tables, int player)
+short MainSelRunRiderSelectionTransition(GsOT *tables, int player)
 {
+    GAME_FRAME(0x80060C8C, 2)
     short widths[8];
+    GAME_LOCAL(widths, 0)
     SelectionMovementTable movement;
+    GAME_LOCAL(movement, 1)
     short saved_player = player;
     short i;
     short direction;
@@ -8030,81 +8325,81 @@ short func_80060C8C(GsOT *tables, int player)
     PACKET *(*draw_settings)(GsOT *, PACKET *, short, short *, short) =
         (PACKET *(*)(GsOT *, PACKET *, short, short *, short))MainSelDrawConfiguredRider;
 
-    movement = D_80079F8C;
+    GAME_VAR(movement) = GAME_GLOBAL(gMainSelMovementTable);
     for (i = 0; i < 6; i++) {
-        widths[i] = 0;
+        GAME_VAR(widths)[i] = 0;
     }
     direction = 0;
     frame = 0;
     transition = 0;
-    gMainSelRiderPanelRect.x = -156;
-    gMainSelRiderPanelRect.y = -104;
-    gMainSelRiderPanelRect.w = 120;
-    gMainSelRiderPanelRect.h = 32;
+    GAME_GLOBAL(gMainSelRiderPanelRect).x = -156;
+    GAME_GLOBAL(gMainSelRiderPanelRect).y = -104;
+    GAME_GLOBAL(gMainSelRiderPanelRect).w = 120;
+    GAME_GLOBAL(gMainSelRiderPanelRect).h = 32;
     for (;;) {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        gMainSelRiderQuad = (POLY_FT4 *)draw_settings(tables, gPacketCursor, saved_player, widths, transition);
-        gPacketCursor = (PACKET *)(gMainSelRiderQuad + 1);
-        ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-        gMainSelRiderQuad->code = 0x2c;
-        gMainSelRiderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelRiderQuad->clut = GetClut(0x300, 0x1c2);
-        gMainSelRiderQuad->u0 = 0;
-        gMainSelRiderQuad->v0 = 0;
-        gMainSelRiderQuad->u1 = 119;
-        gMainSelRiderQuad->v1 = 0;
-        gMainSelRiderQuad->u2 = 0;
-        gMainSelRiderQuad->v2 = 31;
-        gMainSelRiderQuad->u3 = 119;
-        gMainSelRiderQuad->v3 = 31;
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gMainSelRiderQuad) = (POLY_FT4 *)draw_settings(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), saved_player, GAME_VAR(widths), transition);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c2);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 31;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 31;
         if (transition != 0) {
             if ((short)MainSelUpdateSelectionOffset() != 0) {
                 MainSelPresentSelectionFrame(tables);
                 break;
             }
         } else {
-            transition = MainSelAnimateSelectionQuad(tables, &gMainSelRiderPanelRect, 1, 0, gMainSelRiderQuad);
+            transition = MainSelAnimateSelectionQuad(tables, &GAME_GLOBAL(gMainSelRiderPanelRect), 1, 0, GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)));
         }
         MainSelPresentSelectionFrame(tables);
-        gMainSelRiderRotation[1] += 0x40;
+        GAME_GLOBAL(gMainSelRiderRotation)[1] += 0x40;
         for (i = 0; i < 6; i++) {
-            widths[i] += 8;
-            if (widths[i] > gMainSelRiderModelTable[gMainSelRiderSelections[saved_player]][i] * 9) {
-                widths[i] = gMainSelRiderModelTable[gMainSelRiderSelections[saved_player]][i] * 9;
+            GAME_VAR(widths)[i] += 8;
+            if (GAME_VAR(widths)[i] > GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[saved_player]][i] * 9) {
+                GAME_VAR(widths)[i] = GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[saved_player]][i] * 9;
             }
         }
     }
-    mode = &gGameState.mode;
+    mode = &GAME_GLOBAL(gGameState).mode;
     for (;;) {
         MainSelScrollSelectionTexture();
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        cursor = draw_settings(tables, gPacketCursor, saved_player, widths, 1);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        cursor = draw_settings(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), saved_player, GAME_VAR(widths), 1);
         current_mode = ((SelectionModeView *)mode)->mode;
-        gPacketCursor = cursor;
+        GAME_GLOBAL(gPacketCursor) = cursor;
         if (current_mode == 3) {
-            gPacketCursor = MainSelDrawExpandingSelection(tables, gPacketCursor, 16, 32, 10, saved_player, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawExpandingSelection(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 32, 10, saved_player, 1);
         }
         if (direction == 0 && (*mode != 0 || *(short *)((char *)mode - 4) == 0)) {
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 200, 104, 1);
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 104, 104, 0);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 200, 104, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 104, 104, 0);
         }
         MainSelPresentSelectionFrame(tables);
-        gMainSelRiderRotation[1] += 0x40;
+        GAME_GLOBAL(gMainSelRiderRotation)[1] += 0x40;
         for (i = 0; i < 6; i++) {
-            widths[i] += 8;
-            if (widths[i] > gMainSelRiderModelTable[gMainSelRiderSelections[saved_player]][i] * 9) {
-                widths[i] = gMainSelRiderModelTable[gMainSelRiderSelections[saved_player]][i] * 9;
+            GAME_VAR(widths)[i] += 8;
+            if (GAME_VAR(widths)[i] > GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[saved_player]][i] * 9) {
+                GAME_VAR(widths)[i] = GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[saved_player]][i] * 9;
             }
         }
         if (direction != 0) {
-            gMainSelRiderCameraPosition.x += direction * movement.values[frame];
+            GAME_GLOBAL(gMainSelRiderCameraPosition).x += direction * GAME_VAR(movement).values[frame];
             frame++;
             if (frame == 4) {
-                gMainSelRiderCameraPosition.x = direction < 0 ? 4096 : -4096;
-                gMainSelRiderSelections[saved_player] = MainSelCycleAvailableRiders(gMainSelRiderSelections[saved_player], direction);
-                MainSelInitializeRiderPreview(gMainSelRiderSelections[saved_player]);
+                GAME_GLOBAL(gMainSelRiderCameraPosition).x = direction < 0 ? 4096 : -4096;
+                GAME_GLOBAL(gMainSelRiderSelections)[saved_player] = MainSelCycleAvailableRiders(GAME_GLOBAL(gMainSelRiderSelections)[saved_player], direction);
+                MainSelInitializeRiderPreview(GAME_GLOBAL(gMainSelRiderSelections)[saved_player]);
                 for (i = 0; i < 6; i++) {
-                    widths[i] = 0;
+                    GAME_VAR(widths)[i] = 0;
                 }
             }
             if (frame == 10) {
@@ -8112,65 +8407,65 @@ short func_80060C8C(GsOT *tables, int player)
                 frame = 0;
             }
         } else {
-            if (gGameState.mode == 3 && saved_player == 1) {
-                gMainSelFirstPressedButtons = gMainSelSecondPressedButtons;
-                gMainSelFirstButtons = gMainSelSecondButtons;
-                gMainSelFirstRepeatedButtons = gMainSelSecondRepeatedButtons;
+            if (GAME_GLOBAL(gGameState).mode == 3 && saved_player == 1) {
+                GAME_GLOBAL(gMainSelFirstPressedButtons) = GAME_GLOBAL(gMainSelSecondPressedButtons);
+                GAME_GLOBAL(gMainSelFirstButtons) = GAME_GLOBAL(gMainSelSecondButtons);
+                GAME_GLOBAL(gMainSelFirstRepeatedButtons) = GAME_GLOBAL(gMainSelSecondRepeatedButtons);
             }
-            if (gMainSelFirstPressedButtons & 0x40) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) {
                 PlaySample(4, 127);
                 transition = 1;
                 break;
-            } else if (gMainSelFirstPressedButtons & 0x30) {
+            } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) {
                 PlaySample(5, 127);
                 transition = 0;
                 break;
             } else if (*mode != 0 || *(short *)((char *)mode - 4) == 0) {
-                if (gMainSelFirstPressedButtons & 0x8000) {
+                if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) {
                     PlaySample(3, 127);
                     direction = 1;
-                } else if (gMainSelFirstPressedButtons & 0x2000) {
+                } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) {
                     PlaySample(3, 127);
                     direction = -1;
                 }
             }
         }
     }
-    if (transition == 1 && gMainSelRiderSelections[saved_player] > 3) {
-        func_80063F6C(tables, saved_player);
+    if (transition == 1 && GAME_GLOBAL(gMainSelRiderSelections)[saved_player] > 3) {
+        MainSelRunRiderConfirmation(tables, saved_player);
     }
-    gMainSelRiderPanelRect.x = -156;
-    gMainSelRiderPanelRect.y = -104;
-    gMainSelRiderPanelRect.w = 120;
-    gMainSelRiderPanelRect.h = 32;
+    GAME_GLOBAL(gMainSelRiderPanelRect).x = -156;
+    GAME_GLOBAL(gMainSelRiderPanelRect).y = -104;
+    GAME_GLOBAL(gMainSelRiderPanelRect).w = 120;
+    GAME_GLOBAL(gMainSelRiderPanelRect).h = 32;
     for (;;) {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        gMainSelRiderQuad = (POLY_FT4 *)draw_settings(tables, gPacketCursor, saved_player, widths, 0);
-        gPacketCursor = (PACKET *)(gMainSelRiderQuad + 1);
-        ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-        gMainSelRiderQuad->code = 0x2c;
-        gMainSelRiderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelRiderQuad->clut = GetClut(0x300, 0x1c2);
-        gMainSelRiderQuad->u0 = 0;
-        gMainSelRiderQuad->v0 = 0;
-        gMainSelRiderQuad->u1 = 119;
-        gMainSelRiderQuad->v1 = 0;
-        gMainSelRiderQuad->u2 = 0;
-        gMainSelRiderQuad->v2 = 31;
-        gMainSelRiderQuad->u3 = 119;
-        gMainSelRiderQuad->v3 = 31;
-        if ((short)MainSelAnimateSelectionQuad(tables, &gMainSelRiderPanelRect, 0, 0, gMainSelRiderQuad) != 0) {
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gMainSelRiderQuad) = (POLY_FT4 *)draw_settings(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), saved_player, GAME_VAR(widths), 0);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c2);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 31;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 31;
+        if ((short)MainSelAnimateSelectionQuad(tables, &GAME_GLOBAL(gMainSelRiderPanelRect), 0, 0, GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))) != 0) {
             MainSelPresentSelectionFrame(tables);
             break;
         }
         MainSelPresentSelectionFrame(tables);
-        if (gMainSelRiderSelections[saved_player] < 4) {
-            gMainSelRiderRotation[1] += 0x40;
+        if (GAME_GLOBAL(gMainSelRiderSelections)[saved_player] < 4) {
+            GAME_GLOBAL(gMainSelRiderRotation)[1] += 0x40;
         }
         for (i = 0; i < 6; i++) {
-            widths[i] += 8;
-            if (widths[i] > gMainSelRiderModelTable[gMainSelRiderSelections[saved_player]][i] * 9) {
-                widths[i] = gMainSelRiderModelTable[gMainSelRiderSelections[saved_player]][i] * 9;
+            GAME_VAR(widths)[i] += 8;
+            if (GAME_VAR(widths)[i] > GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[saved_player]][i] * 9) {
+                GAME_VAR(widths)[i] = GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[saved_player]][i] * 9;
             }
         }
     }
@@ -8178,8 +8473,9 @@ short func_80060C8C(GsOT *tables, int player)
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800615F8
-short func_800615F8(GsOT *tables, int player_arg)
+short MainSelRunRiderVariantTransition(GsOT *tables, int player_arg)
 {
+    GAME_FRAME(0x800615F8, 0)
     short player;
     int index;
     int settings_offset;
@@ -8193,15 +8489,15 @@ short func_800615F8(GsOT *tables, int player_arg)
     short *unlocked;
     int *mode;
     PACKET *cursor;
-    /* As in func_80060C8C, the player argument is sign-extended. */
+    /* As in MainSelRunRiderSelectionTransition, the player argument is sign-extended. */
     PACKET *(*draw_player)(GsOT *, PACKET *, short, short) =
         (PACKET *(*)(GsOT *, PACKET *, short, short))MainSelDrawSelectedRider;
 
     row = 0;
     player = player_arg;
-    if (gMainSelRiderSelections[player] != gGameState.players[player].rider) {
-        gMainSelRiderSettings[player].variant = 0;
-        gMainSelRiderSettings[player].board_option = 0;
+    if (GAME_GLOBAL(gMainSelRiderSelections)[player] != GAME_GLOBAL(gGameState).players[player].rider) {
+        GAME_GLOBAL(gMainSelRiderSettings)[player].variant = 0;
+        GAME_GLOBAL(gMainSelRiderSettings)[player].board_option = 0;
     }
 
     /* Keep phase in the same register for the transition and the menu result. */
@@ -8209,8 +8505,8 @@ short func_800615F8(GsOT *tables, int player_arg)
         phase = 0;
     } while (0);
     do {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        gPacketCursor = draw_player(tables, gPacketCursor, player, phase);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gPacketCursor) = draw_player(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), player, phase);
         if (phase != 0) {
             if ((short)MainSelUpdateSelectionOffset() != 0) {
                 MainSelPresentSelectionFrame(tables);
@@ -8218,100 +8514,100 @@ short func_800615F8(GsOT *tables, int player_arg)
             }
         } else {
             {
-                PACKET *quad_start = gPacketCursor;
+                PACKET *quad_start = GAME_LOAD(GAME_GLOBAL(gPacketCursor));
 
-                gPacketCursor += sizeof(POLY_FT4);
-                gMainSelRiderQuad = (POLY_FT4 *)quad_start;
+                GAME_GLOBAL(gPacketCursor) += sizeof(POLY_FT4);
+                GAME_GLOBAL(gMainSelRiderQuad) = (POLY_FT4 *)quad_start;
             }
-            ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-            gMainSelRiderQuad->code = 0x2c;
-            gMainSelRiderQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-            gMainSelRiderQuad->clut = GetClut(0x3f0, 0x1cf);
-            gMainSelRiderQuad->u0 = 80;
-            gMainSelRiderQuad->v0 = 24;
-            gMainSelRiderQuad->u1 = 160;
-            gMainSelRiderQuad->v1 = 24;
-            gMainSelRiderQuad->u2 = 80;
-            gMainSelRiderQuad->v2 = 48;
-            gMainSelRiderQuad->u3 = 160;
-            gMainSelRiderQuad->v3 = 48;
-            gMainSelRiderPanelRect.x = -80;
-            gMainSelRiderPanelRect.y = -96;
-            gMainSelRiderPanelRect.w = 120;
-            gMainSelRiderPanelRect.h = 32;
-            MainSelAnimateSelectionQuad(tables, &gMainSelRiderPanelRect, 1, 4, gMainSelRiderQuad);
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x3f0, 0x1cf);
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 80;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 24;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 160;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 24;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 80;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 48;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 160;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 48;
+            GAME_GLOBAL(gMainSelRiderPanelRect).x = -80;
+            GAME_GLOBAL(gMainSelRiderPanelRect).y = -96;
+            GAME_GLOBAL(gMainSelRiderPanelRect).w = 120;
+            GAME_GLOBAL(gMainSelRiderPanelRect).h = 32;
+            MainSelAnimateSelectionQuad(tables, &GAME_GLOBAL(gMainSelRiderPanelRect), 1, 4, GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)));
             {
-                PACKET *quad_start = gPacketCursor;
+                PACKET *quad_start = GAME_LOAD(GAME_GLOBAL(gPacketCursor));
 
-                gPacketCursor += sizeof(POLY_FT4);
-                gMainSelRiderQuad = (POLY_FT4 *)quad_start;
+                GAME_GLOBAL(gPacketCursor) += sizeof(POLY_FT4);
+                GAME_GLOBAL(gMainSelRiderQuad) = (POLY_FT4 *)quad_start;
             }
-            ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-            gMainSelRiderQuad->code = 0x2c;
-            gMainSelRiderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-            gMainSelRiderQuad->clut = GetClut(0x300, 0x1c2);
-            gMainSelRiderQuad->u0 = 0;
-            gMainSelRiderQuad->v0 = 0;
-            gMainSelRiderQuad->u1 = 119;
-            gMainSelRiderQuad->v1 = 0;
-            gMainSelRiderQuad->u2 = 0;
-            gMainSelRiderQuad->v2 = 31;
-            gMainSelRiderQuad->u3 = 119;
-            gMainSelRiderQuad->v3 = 31;
-            gMainSelRiderPanelRect.x = -156;
-            gMainSelRiderPanelRect.y = -104;
-            gMainSelRiderPanelRect.w = 120;
-            gMainSelRiderPanelRect.h = 32;
-            phase = MainSelAnimateSelectionQuad(tables, &gMainSelRiderPanelRect, 1, 0, gMainSelRiderQuad);
+            ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c2);
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 119;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 0;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 31;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 119;
+            GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 31;
+            GAME_GLOBAL(gMainSelRiderPanelRect).x = -156;
+            GAME_GLOBAL(gMainSelRiderPanelRect).y = -104;
+            GAME_GLOBAL(gMainSelRiderPanelRect).w = 120;
+            GAME_GLOBAL(gMainSelRiderPanelRect).h = 32;
+            phase = MainSelAnimateSelectionQuad(tables, &GAME_GLOBAL(gMainSelRiderPanelRect), 1, 0, GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)));
         }
         MainSelPresentSelectionFrame(tables);
-        gMainSelRiderRotation[1] += 0x40;
+        GAME_GLOBAL(gMainSelRiderRotation)[1] += 0x40;
     } while (1);
 
     /* The mode word at D_800570E0 is ten bytes before this flag. */
-    unlocked = &gGameState.options[3];
-    all_settings = (short *)gMainSelRiderSettings;
+    unlocked = &GAME_GLOBAL(gGameState).options[3];
+    all_settings = (short *)GAME_GLOBAL(gMainSelRiderSettings);
     for (;;) {
         index = player;
-        selection = &gMainSelRiderSelections[index];
+        selection = &GAME_GLOBAL(gMainSelRiderSelections)[index];
         settings_offset = index * 4;
         settings = (short *)((char *)all_settings + settings_offset);
 
         MainSelScrollSelectionTexture();
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        gPacketCursor = draw_player(tables, gPacketCursor, index, 1);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gPacketCursor) = draw_player(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), index, 1);
         if (*unlocked == 0 || *(int *)((char *)unlocked - 10) == 0 ||
             (unsigned int)((unsigned short)*selection - 2) >= 2U) {
-            gPacketCursor = (PACKET *)MainSelDrawRiderVariant(tables, (POLY_FT4 *)gPacketCursor, row);
+            GAME_GLOBAL(gPacketCursor) = (PACKET *)MainSelDrawRiderVariant(tables, (POLY_FT4 *)GAME_LOAD(GAME_GLOBAL(gPacketCursor)), row);
         }
 
-        mode = &gGameState.mode;
+        mode = &GAME_GLOBAL(gGameState).mode;
         if (*mode == 3) {
-            gPacketCursor = MainSelDrawExpandingSelection(tables, gPacketCursor, 16, 32, 10, index, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawExpandingSelection(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 32, 10, index, 1);
         }
-        if (gGameState.options[3] != 0 && *mode != 0 &&
+        if (GAME_GLOBAL(gGameState).options[3] != 0 && *mode != 0 &&
             (unsigned int)((unsigned short)*selection - 2) < 2U) {
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 200, 104, 1);
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 104, 104, 0);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 200, 104, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 104, 104, 0);
         } else if (row == 0) {
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 200, 88, 1);
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 104, 88, 0);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 200, 88, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 104, 88, 0);
         } else {
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 200, 136, 1);
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 104, 136, 0);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 200, 136, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 104, 136, 0);
         }
         MainSelPresentSelectionFrame(tables);
-        gMainSelRiderRotation[1] += 0x40;
+        GAME_GLOBAL(gMainSelRiderRotation)[1] += 0x40;
 
-        if (gGameState.mode == 3 && index == 1) {
-            gMainSelFirstPressedButtons = gMainSelSecondPressedButtons;
-            gMainSelFirstButtons = gMainSelSecondButtons;
-            gMainSelFirstRepeatedButtons = gMainSelSecondRepeatedButtons;
+        if (GAME_GLOBAL(gGameState).mode == 3 && index == 1) {
+            GAME_GLOBAL(gMainSelFirstPressedButtons) = GAME_GLOBAL(gMainSelSecondPressedButtons);
+            GAME_GLOBAL(gMainSelFirstButtons) = GAME_GLOBAL(gMainSelSecondButtons);
+            GAME_GLOBAL(gMainSelFirstRepeatedButtons) = GAME_GLOBAL(gMainSelSecondRepeatedButtons);
         }
 
-        if ((gMainSelFirstPressedButtons & 0x40) != 0) {
-            if (gGameState.mode == 3 && all_settings[0] == all_settings[2] &&
-                all_settings[1] == all_settings[3] && gMainSelRiderSelections[0] == gMainSelRiderSelections[1]) {
+        if ((GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) != 0) {
+            if (GAME_GLOBAL(gGameState).mode == 3 && all_settings[0] == all_settings[2] &&
+                all_settings[1] == all_settings[3] && GAME_GLOBAL(gMainSelRiderSelections)[0] == GAME_GLOBAL(gMainSelRiderSelections)[1]) {
                 PlaySample(6, 127);
             } else {
                 PlaySample(4, 127);
@@ -8319,58 +8615,58 @@ short func_800615F8(GsOT *tables, int player_arg)
                 break;
             }
         }
-        if ((gMainSelFirstPressedButtons & 0x30) != 0) {
+        if ((GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) != 0) {
             PlaySample(5, 127);
             phase = 0;
             break;
         }
 
         /* Selections 2 and 3 can require both settings to change together. */
-        if (gMainSelFirstPressedButtons & 0x8000) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) {
             PlaySample(3, 127);
             if (*unlocked != 0 && *(int *)((char *)unlocked - 10) != 0 &&
                 (unsigned int)((unsigned short)*selection - 2) < 2U) {
-                *settings = *(short *)((char *)gMainSelRiderSettings + settings_offset) + 1;
-                if (*(short *)((char *)gMainSelRiderSettings + settings_offset) > 2) {
-                    *(short *)((char *)gMainSelRiderSettings + settings_offset) = 0;
-                    *(short *)((char *)(&gMainSelRiderSettings[0].board_option) + settings_offset) = 0;
+                *settings = *(short *)((char *)GAME_GLOBAL(gMainSelRiderSettings) + settings_offset) + 1;
+                if (*(short *)((char *)GAME_GLOBAL(gMainSelRiderSettings) + settings_offset) > 2) {
+                    *(short *)((char *)GAME_GLOBAL(gMainSelRiderSettings) + settings_offset) = 0;
+                    *(short *)((char *)(&GAME_GLOBAL(gMainSelRiderSettings)[0].board_option) + settings_offset) = 0;
                 }
-                *(short *)((char *)(&gMainSelRiderSettings[0].board_option) + settings_offset) =
-                    *(short *)((char *)gMainSelRiderSettings + settings_offset);
+                *(short *)((char *)(&GAME_GLOBAL(gMainSelRiderSettings)[0].board_option) + settings_offset) =
+                    *(short *)((char *)GAME_GLOBAL(gMainSelRiderSettings) + settings_offset);
             } else {
-                setting = (short *)(row * 2 + (unsigned int)settings);
+                setting = GAME_LOAD((short *)(row * 2 + (unsigned int)settings));
                 *setting += 1;
                 if (*setting > 2) {
                     *setting = 0;
                 }
             }
-            func_80063D18((short *)(settings_offset + (unsigned int)all_settings), *selection);
-        } else if (gMainSelFirstPressedButtons & 0x2000) {
+            MainSelUploadRiderVariantTextures(GAME_LOAD((short *)(settings_offset + (unsigned int)all_settings)), *selection);
+        } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) {
             PlaySample(3, 127);
             if (*unlocked != 0 && *(int *)((char *)unlocked - 10) != 0 &&
                 (unsigned int)((unsigned short)*selection - 2) < 2U) {
-                *settings = *(short *)((char *)gMainSelRiderSettings + settings_offset) - 1;
-                if (*(short *)((char *)gMainSelRiderSettings + settings_offset) < 0) {
-                    *(short *)((char *)gMainSelRiderSettings + settings_offset) = 2;
+                *settings = *(short *)((char *)GAME_GLOBAL(gMainSelRiderSettings) + settings_offset) - 1;
+                if (*(short *)((char *)GAME_GLOBAL(gMainSelRiderSettings) + settings_offset) < 0) {
+                    *(short *)((char *)GAME_GLOBAL(gMainSelRiderSettings) + settings_offset) = 2;
                 }
-                *(short *)((char *)(&gMainSelRiderSettings[0].board_option) + settings_offset) =
-                    *(short *)((char *)gMainSelRiderSettings + settings_offset);
+                *(short *)((char *)(&GAME_GLOBAL(gMainSelRiderSettings)[0].board_option) + settings_offset) =
+                    *(short *)((char *)GAME_GLOBAL(gMainSelRiderSettings) + settings_offset);
             } else {
-                setting = (short *)(row * 2 + (unsigned int)settings);
+                setting = GAME_LOAD((short *)(row * 2 + (unsigned int)settings));
                 *setting -= 1;
                 if (*setting < 0) {
                     *setting = 2;
                 }
             }
-            func_80063D18((short *)(settings_offset + (unsigned int)all_settings), *selection);
+            MainSelUploadRiderVariantTextures(GAME_LOAD((short *)(settings_offset + (unsigned int)all_settings)), *selection);
         } else if (*unlocked == 0 || *(int *)((char *)unlocked - 10) == 0 ||
             (unsigned int)((unsigned short)*selection - 2) >= 2U) {
-            if (gMainSelFirstPressedButtons & 0x1000) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x1000) {
                 if (row != 0) {
                     PlaySample(3, 127);
                     row = 0;
                 }
-            } else if ((gMainSelFirstPressedButtons & 0x4000) && row == 0) {
+            } else if ((GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x4000) && row == 0) {
                 PlaySample(3, 127);
                 row = 1;
             }
@@ -8379,67 +8675,67 @@ short func_800615F8(GsOT *tables, int player_arg)
 
     /* Cancel restores settings only if the original selection is still active. */
     if (phase == 0) {
-        if (gMainSelRiderSelections[player] != gGameState.players[player].rider) {
-            gMainSelRiderSettings[player].variant = 0;
-            gMainSelRiderSettings[player].board_option = 0;
+        if (GAME_GLOBAL(gMainSelRiderSelections)[player] != GAME_GLOBAL(gGameState).players[player].rider) {
+            GAME_GLOBAL(gMainSelRiderSettings)[player].variant = 0;
+            GAME_GLOBAL(gMainSelRiderSettings)[player].board_option = 0;
         } else {
             /* Keep the first store ahead of the second load. */
             do {
-                gMainSelRiderSettings[player].variant = gGameState.players[player].variant;
+                GAME_GLOBAL(gMainSelRiderSettings)[player].variant = GAME_GLOBAL(gGameState).players[player].variant;
             } while (0);
-            gMainSelRiderSettings[player].board_option = gGameState.players[player].board_option;
+            GAME_GLOBAL(gMainSelRiderSettings)[player].board_option = GAME_GLOBAL(gGameState).players[player].board_option;
         }
     }
-    if (phase == 1 && gMainSelRiderSelections[player] < 4) {
-        func_80063F6C(tables, player);
+    if (phase == 1 && GAME_GLOBAL(gMainSelRiderSelections)[player] < 4) {
+        MainSelRunRiderConfirmation(tables, player);
     }
 
     /* Animate the two quads out before returning the menu result. */
     while (1) {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        cursor = draw_player(tables, gPacketCursor, player, 0);
-        gPacketCursor = cursor + sizeof(POLY_FT4);
-        gMainSelRiderQuad = (POLY_FT4 *)cursor;
-        ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-        gMainSelRiderQuad->code = 0x2c;
-        gMainSelRiderQuad->tpage = GetTPage(0, 0, 0x240, 0x100);
-        gMainSelRiderQuad->clut = GetClut(0x3f0, 0x1cf);
-        gMainSelRiderQuad->u0 = 80;
-        gMainSelRiderQuad->v0 = 24;
-        gMainSelRiderQuad->u1 = 160;
-        gMainSelRiderQuad->v1 = 24;
-        gMainSelRiderQuad->u2 = 80;
-        gMainSelRiderQuad->v2 = 48;
-        gMainSelRiderQuad->u3 = 160;
-        gMainSelRiderQuad->v3 = 48;
-        gMainSelRiderPanelRect.x = -80;
-        gMainSelRiderPanelRect.y = -96;
-        gMainSelRiderPanelRect.w = 120;
-        gMainSelRiderPanelRect.h = 32;
-        MainSelAnimateSelectionQuad(tables, &gMainSelRiderPanelRect, 0, 4, gMainSelRiderQuad);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        cursor = draw_player(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), player, 0);
+        GAME_GLOBAL(gPacketCursor) = cursor + sizeof(POLY_FT4);
+        GAME_GLOBAL(gMainSelRiderQuad) = (POLY_FT4 *)cursor;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x3f0, 0x1cf);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 80;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 24;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 160;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 24;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 80;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 48;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 160;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 48;
+        GAME_GLOBAL(gMainSelRiderPanelRect).x = -80;
+        GAME_GLOBAL(gMainSelRiderPanelRect).y = -96;
+        GAME_GLOBAL(gMainSelRiderPanelRect).w = 120;
+        GAME_GLOBAL(gMainSelRiderPanelRect).h = 32;
+        MainSelAnimateSelectionQuad(tables, &GAME_GLOBAL(gMainSelRiderPanelRect), 0, 4, GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)));
         {
-            PACKET *quad_start = gPacketCursor;
+            PACKET *quad_start = GAME_LOAD(GAME_GLOBAL(gPacketCursor));
 
-            gPacketCursor += sizeof(POLY_FT4);
-            gMainSelRiderQuad = (POLY_FT4 *)quad_start;
+            GAME_GLOBAL(gPacketCursor) += sizeof(POLY_FT4);
+            GAME_GLOBAL(gMainSelRiderQuad) = (POLY_FT4 *)quad_start;
         }
-        ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-        gMainSelRiderQuad->code = 0x2c;
-        gMainSelRiderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelRiderQuad->clut = GetClut(0x300, 0x1c2);
-        gMainSelRiderQuad->u0 = 0;
-        gMainSelRiderQuad->v0 = 0;
-        gMainSelRiderQuad->u1 = 119;
-        gMainSelRiderQuad->v1 = 0;
-        gMainSelRiderQuad->u2 = 0;
-        gMainSelRiderQuad->v2 = 31;
-        gMainSelRiderQuad->u3 = 119;
-        gMainSelRiderQuad->v3 = 31;
-        gMainSelRiderPanelRect.x = -156;
-        gMainSelRiderPanelRect.y = -104;
-        gMainSelRiderPanelRect.w = 120;
-        gMainSelRiderPanelRect.h = 32;
-        finished = MainSelAnimateSelectionQuad(tables, &gMainSelRiderPanelRect, 0, 0, gMainSelRiderQuad);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c2);
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 31;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 31;
+        GAME_GLOBAL(gMainSelRiderPanelRect).x = -156;
+        GAME_GLOBAL(gMainSelRiderPanelRect).y = -104;
+        GAME_GLOBAL(gMainSelRiderPanelRect).w = 120;
+        GAME_GLOBAL(gMainSelRiderPanelRect).h = 32;
+        finished = MainSelAnimateSelectionQuad(tables, &GAME_GLOBAL(gMainSelRiderPanelRect), 0, 0, GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)));
         if ((short)finished != 0) {
             break;
         }
@@ -8450,125 +8746,128 @@ short func_800615F8(GsOT *tables, int player_arg)
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006299C
-PACKET *func_8006299C(GsOT *tables, PACKET *cursor, short x, short y, short selection)
+PACKET *MainSelAppendRiderSelectionHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection)
 {
-    SelectionHeadingExpansion expansion = D_80079FA0;
+    GAME_FRAME(0x8006299C, 1)
+    SelectionHeadingExpansion expansion = GAME_GLOBAL(gMainSelHeadingExpansion);
+    GAME_COPY(expansion, 0)
     int buffer;
     POLY_FT4 *poly;
 
     if (selection == 0) {
-        D_8007AF2C++;
-        if (D_8007AF2C > 6) {
-            D_8007AF2C = 6;
+        GAME_GLOBAL(gMainSelRiderHeaderPulseStep)++;
+        if (GAME_GLOBAL(gMainSelRiderHeaderPulseStep) > 6) {
+            GAME_GLOBAL(gMainSelRiderHeaderPulseStep) = 6;
         }
-        D_8007AF30++;
-        if (D_8007AF30 > 30) {
-            D_8007AF30 = 0;
-            D_8007AF2C = 0;
+        GAME_GLOBAL(gMainSelRiderHeaderPulseTimer)++;
+        if (GAME_GLOBAL(gMainSelRiderHeaderPulseTimer) > 30) {
+            GAME_GLOBAL(gMainSelRiderHeaderPulseTimer) = 0;
+            GAME_GLOBAL(gMainSelRiderHeaderPulseStep) = 0;
         }
     } else {
-        D_8007AF2C = 0;
-        D_8007AF30 = 0;
+        GAME_GLOBAL(gMainSelRiderHeaderPulseStep) = 0;
+        GAME_GLOBAL(gMainSelRiderHeaderPulseTimer) = 0;
     }
-    buffer = GsGetActiveBuff();
-    *(PACKET **)&gMainSelRiderQuad = cursor;
-    ((PrimitiveTag *)gMainSelRiderQuad)->length = 9;
-    gMainSelRiderQuad->code = 0x2c;
-    gMainSelRiderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-    gMainSelRiderQuad->clut = GetClut(0x300, 0x1c2);
-    gMainSelRiderQuad->u0 = 0;
-    gMainSelRiderQuad->v0 = 0;
-    gMainSelRiderQuad->u1 = 119;
-    gMainSelRiderQuad->v1 = 0;
-    gMainSelRiderQuad->u2 = 0;
-    gMainSelRiderQuad->v2 = 31;
-    gMainSelRiderQuad->u3 = 119;
-    gMainSelRiderQuad->v3 = 31;
-    poly = gMainSelRiderQuad;
-    poly->x0 = x - (short)(expansion.values[D_8007AF2C] + 160);
-    poly->y0 = y - (short)(expansion.values[D_8007AF2C] + 120);
-    poly->x1 = x + (short)(expansion.values[D_8007AF2C] - 40);
-    poly->y1 = y - (short)(expansion.values[D_8007AF2C] + 120);
-    poly->x2 = x - (short)(expansion.values[D_8007AF2C] + 160);
-    poly->y2 = y + (short)(expansion.values[D_8007AF2C] - 88);
-    poly->x3 = x + (short)(expansion.values[D_8007AF2C] - 40);
-    poly->y3 = y + (short)(expansion.values[D_8007AF2C] - 88);
+    buffer = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelRiderQuad) = cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c2);
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u1 = 119;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v1 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v2 = 31;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->u3 = 119;
+    GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->v3 = 31;
+    poly = GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
+    poly->x0 = x - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelRiderHeaderPulseStep)] + 160);
+    poly->y0 = y - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelRiderHeaderPulseStep)] + 120);
+    poly->x1 = x + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelRiderHeaderPulseStep)] - 40);
+    poly->y1 = y - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelRiderHeaderPulseStep)] + 120);
+    poly->x2 = x - (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelRiderHeaderPulseStep)] + 160);
+    poly->y2 = y + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelRiderHeaderPulseStep)] - 88);
+    poly->x3 = x + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelRiderHeaderPulseStep)] - 40);
+    poly->y3 = y + (short)(GAME_VAR(expansion).values[GAME_GLOBAL(gMainSelRiderHeaderPulseStep)] - 88);
     cursor += sizeof(POLY_FT4);
     if (selection == 0 || selection == 10) {
         poly->code &= 0xfd;
-        gMainSelRiderQuad->r0 = 127;
-        gMainSelRiderQuad->g0 = 127;
-        gMainSelRiderQuad->b0 = 127;
-        ((PrimitiveTag *)gMainSelRiderQuad)->address = tables[(short)buffer].org[8185].p;
-        tables[(short)buffer].org[8185].p = (unsigned int)gMainSelRiderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->r0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 127;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8185].p;
+        GAME_LOAD(tables[(short)buffer].org)[8185].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     } else if (selection == 11) {
         poly->code &= 0xfd;
-        gMainSelRiderQuad->r0 = 50;
-        gMainSelRiderQuad->g0 = 50;
-        gMainSelRiderQuad->b0 = 50;
-        ((PrimitiveTag *)gMainSelRiderQuad)->address = tables[(short)buffer].org[8187].p;
-        tables[(short)buffer].org[8187].p = (unsigned int)gMainSelRiderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->r0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 50;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8187].p;
+        GAME_LOAD(tables[(short)buffer].org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     } else {
         poly->code &= 0xfd;
-        gMainSelRiderQuad->r0 = 76;
-        gMainSelRiderQuad->g0 = 76;
-        gMainSelRiderQuad->b0 = 76;
-        ((PrimitiveTag *)gMainSelRiderQuad)->address = tables[(short)buffer].org[8187].p;
-        tables[(short)buffer].org[8187].p = (unsigned int)gMainSelRiderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->r0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad))->b0 = 76;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8187].p;
+        GAME_LOAD(tables[(short)buffer].org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelRiderQuad));
     }
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80063F6C
-void func_80063F6C(GsOT *tables, short player)
+void MainSelRunRiderConfirmation(GsOT *tables, short player)
 {
+    GAME_FRAME(0x80063F6C, 0)
     short i;
     short effect_volume;
     short frame = 0;
 
     /* Rotate the selection to the start of a full turn. */
     for (;;) {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        gPacketCursor = func_8006299C(tables, gPacketCursor, 4, 16, 10);
-        if (gMainSelRiderSelections[player] < 4) {
-            gPacketCursor = MainSelDrawRiderHeading(tables, gPacketCursor);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gPacketCursor) = MainSelAppendRiderSelectionHeader(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 4, 16, 10);
+        if (GAME_GLOBAL(gMainSelRiderSelections)[player] < 4) {
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawRiderHeading(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)));
         }
-        gPacketCursor = MainSelDrawRiderItem(tables, gPacketCursor, 220, 16, 10, gMainSelRiderSelections[player]);
-        gPacketCursor = MainSelDrawRiderIcon(tables, gPacketCursor, 257, 58, 10, gMainSelRiderSelections[player]);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawRiderItem(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 220, 16, 10, GAME_GLOBAL(gMainSelRiderSelections)[player]);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawRiderIcon(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 257, 58, 10, GAME_GLOBAL(gMainSelRiderSelections)[player]);
 
         for (i = 0; i < 6; i++) {
-            gPacketCursor = MainSelDrawSelectionMarker(tables, gPacketCursor, gMainSelRiderModelPairs[i][0],
-                                       gMainSelRiderModelPairs[i][1], gMainSelRiderModelCounts[i]);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelRiderModelPairs)[i][0],
+                                       GAME_GLOBAL(gMainSelRiderModelPairs)[i][1], GAME_GLOBAL(gMainSelRiderModelCounts)[i]);
             if (i < 3) {
-                gPacketCursor = func_8005C36C(tables, gPacketCursor,
-                                           (short)(gMainSelRiderModelPairs[i][0] + 80), gMainSelRiderModelPairs[i][1],
-                                           (short)(gMainSelRiderModelTable[gMainSelRiderSelections[player]][i] * 9),
-                                           0, &gMainSelRiderTint1Red + (short)(i % 3) * 8);
+                GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)),
+                                           (short)(GAME_GLOBAL(gMainSelRiderModelPairs)[i][0] + 80), GAME_GLOBAL(gMainSelRiderModelPairs)[i][1],
+                                           (short)(GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[player]][i] * 9),
+                                           0, &GAME_GLOBAL(gMainSelRiderTint1Red) + (short)(i % 3) * 8);
             } else {
-                gPacketCursor = func_8005C36C(tables, gPacketCursor,
-                                           gMainSelRiderModelPairs[i][0], gMainSelRiderModelPairs[i][1],
-                                           (short)(gMainSelRiderModelTable[gMainSelRiderSelections[player]][i] * 9),
-                                           1, &gMainSelRiderTint1Red + (short)(i % 3) * 8);
+                GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)),
+                                           GAME_GLOBAL(gMainSelRiderModelPairs)[i][0], GAME_GLOBAL(gMainSelRiderModelPairs)[i][1],
+                                           (short)(GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[player]][i] * 9),
+                                           1, &GAME_GLOBAL(gMainSelRiderTint1Red) + (short)(i % 3) * 8);
             }
         }
 
-        if (gGameState.mode == 3) {
-            gPacketCursor = MainSelDrawExpandingSelection(tables, gPacketCursor, 16, 32, 10, player, 1);
+        if (GAME_GLOBAL(gGameState).mode == 3) {
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawExpandingSelection(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 32, 10, player, 1);
         }
-        MainSelDrawRiderModel(tables, gMainSelRiderSelections[player], 0, 1, &gMainSelRiderCameraPosition, gMainSelRiderRotation);
+        MainSelDrawRiderModel(tables, GAME_GLOBAL(gMainSelRiderSelections)[player], 0, 1, &GAME_GLOBAL(gMainSelRiderCameraPosition), GAME_GLOBAL(gMainSelRiderRotation));
         MainSelPresentSelectionFrame(tables);
-        if (((unsigned short)gMainSelRiderRotation[1] % 0x1000) == 0) {
+        if (((unsigned short)GAME_GLOBAL(gMainSelRiderRotation)[1] % 0x1000) == 0) {
             break;
         }
-        if (((unsigned short)gMainSelRiderRotation[1] % 0x80) != 0) {
-            gMainSelRiderRotation[1] += 0x40;
+        if (((unsigned short)GAME_GLOBAL(gMainSelRiderRotation)[1] % 0x80) != 0) {
+            GAME_GLOBAL(gMainSelRiderRotation)[1] += 0x40;
         } else {
-            gMainSelRiderRotation[1] += 0x80;
+            GAME_GLOBAL(gMainSelRiderRotation)[1] += 0x80;
         }
     }
 
-    MainSelSelectRiderVariant(gMainSelRiderSelections[player], 1);
-    effect_volume = gCardAudioSettings.effect_volume;
+    MainSelSelectRiderVariant(GAME_GLOBAL(gMainSelRiderSelections)[player], 1);
+    effect_volume = GAME_GLOBAL(gCardAudioSettings).effect_volume;
     if (effect_volume != 0) {
         if (effect_volume + 50 >= 256) {
             SetAudioMix(-1, 255, -1);
@@ -8576,38 +8875,38 @@ void func_80063F6C(GsOT *tables, short player)
             SetAudioMix(-1, (short)(effect_volume + 50), -1);
         }
     }
-    PlaySampleOnVoices(0x10000, gMainSelRiderSelections[player] + 8);
+    PlaySampleOnVoices(0x10000, GAME_GLOBAL(gMainSelRiderSelections)[player] + 8);
 
     /* Wait for the animation to finish, then hold its final pose. */
     do {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        gPacketCursor = func_8006299C(tables, gPacketCursor, 4, 16, 10);
-        if (gMainSelRiderSelections[player] < 4) {
-            gPacketCursor = MainSelDrawRiderHeading(tables, gPacketCursor);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gPacketCursor) = MainSelAppendRiderSelectionHeader(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 4, 16, 10);
+        if (GAME_GLOBAL(gMainSelRiderSelections)[player] < 4) {
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawRiderHeading(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)));
         }
-        gPacketCursor = MainSelDrawRiderItem(tables, gPacketCursor, 220, 16, 10, gMainSelRiderSelections[player]);
-        gPacketCursor = MainSelDrawRiderIcon(tables, gPacketCursor, 257, 58, 10, gMainSelRiderSelections[player]);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawRiderItem(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 220, 16, 10, GAME_GLOBAL(gMainSelRiderSelections)[player]);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawRiderIcon(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 257, 58, 10, GAME_GLOBAL(gMainSelRiderSelections)[player]);
 
         for (i = 0; i < 6; i++) {
-            gPacketCursor = MainSelDrawSelectionMarker(tables, gPacketCursor, gMainSelRiderModelPairs[i][0],
-                                       gMainSelRiderModelPairs[i][1], gMainSelRiderModelCounts[i]);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelRiderModelPairs)[i][0],
+                                       GAME_GLOBAL(gMainSelRiderModelPairs)[i][1], GAME_GLOBAL(gMainSelRiderModelCounts)[i]);
             if (i < 3) {
-                gPacketCursor = func_8005C36C(tables, gPacketCursor,
-                                           (short)(gMainSelRiderModelPairs[i][0] + 80), gMainSelRiderModelPairs[i][1],
-                                           (short)(gMainSelRiderModelTable[gMainSelRiderSelections[player]][i] * 9),
-                                           0, &gMainSelRiderTint1Red + (short)(i % 3) * 8);
+                GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)),
+                                           (short)(GAME_GLOBAL(gMainSelRiderModelPairs)[i][0] + 80), GAME_GLOBAL(gMainSelRiderModelPairs)[i][1],
+                                           (short)(GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[player]][i] * 9),
+                                           0, &GAME_GLOBAL(gMainSelRiderTint1Red) + (short)(i % 3) * 8);
             } else {
-                gPacketCursor = func_8005C36C(tables, gPacketCursor,
-                                           gMainSelRiderModelPairs[i][0], gMainSelRiderModelPairs[i][1],
-                                           (short)(gMainSelRiderModelTable[gMainSelRiderSelections[player]][i] * 9),
-                                           1, &gMainSelRiderTint1Red + (short)(i % 3) * 8);
+                GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)),
+                                           GAME_GLOBAL(gMainSelRiderModelPairs)[i][0], GAME_GLOBAL(gMainSelRiderModelPairs)[i][1],
+                                           (short)(GAME_GLOBAL(gMainSelRiderModelTable)[GAME_GLOBAL(gMainSelRiderSelections)[player]][i] * 9),
+                                           1, &GAME_GLOBAL(gMainSelRiderTint1Red) + (short)(i % 3) * 8);
             }
         }
 
-        if (gGameState.mode == 3) {
-            gPacketCursor = MainSelDrawExpandingSelection(tables, gPacketCursor, 16, 32, 10, player, 1);
+        if (GAME_GLOBAL(gGameState).mode == 3) {
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawExpandingSelection(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 32, 10, player, 1);
         }
-        if ((short)MainSelDrawRiderModel(tables, gMainSelRiderSelections[player], 1, frame, &gMainSelRiderCameraPosition, gMainSelRiderRotation) == 0) {
+        if ((short)MainSelDrawRiderModel(tables, GAME_GLOBAL(gMainSelRiderSelections)[player], 1, frame, &GAME_GLOBAL(gMainSelRiderCameraPosition), GAME_GLOBAL(gMainSelRiderRotation)) == 0) {
             frame++;
         }
         MainSelPresentSelectionFrame(tables);
@@ -8616,9 +8915,10 @@ void func_80063F6C(GsOT *tables, short player)
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80064D54
-void func_80064D54(GsOT *tables)
+void MainSelRunBoardSelectionTransition(GsOT *tables)
 {
-    long *x_position;
+    GAME_FRAME(0x80064D54, 5)
+    GameLong *x_position;
     int *mode;
     int *menu_mode;
     int current_mode;
@@ -8632,49 +8932,54 @@ void func_80064D54(GsOT *tables)
     short vertical;
     short horizontal;
     SelectionSlideSteps slide_steps;
+    GAME_LOCAL(slide_steps, 0)
     RECT rect;
+    GAME_LOCAL(rect, 1)
     int rider_state[8];
+    GAME_LOCAL(rider_state, 2)
     int board_state[6];
+    GAME_LOCAL(board_state, 3)
     int extra_state[4];
+    GAME_LOCAL(extra_state, 4)
     short frame;
     /* The last transition passes a sign-extended background index. */
     PACKET *(*draw_background)(GsOT *, PACKET *, short) =
         (PACKET *(*)(GsOT *, PACKET *, short))MainSelDrawSelectionScreen;
 
-    slide_steps = D_8007A0A8;
+    GAME_VAR(slide_steps) = GAME_GLOBAL(gMainSelBoardSlideSteps);
     vertical = 0;
     horizontal = 0;
     offset = 0;
-    gMainSelBoardRotation.vx = 0x180;
-    gMainSelBoardPosition.vx = -0x100;
-    gMainSelBoardPosition.vy = 0x100;
-    gMainSelBoardPosition.vz = 0x640;
-    rect.x = -148;
-    rect.y = -38;
-    rect.w = 96;
+    GAME_GLOBAL(gMainSelBoardRotation).vx = 0x180;
+    GAME_GLOBAL(gMainSelBoardPosition).vx = -0x100;
+    GAME_GLOBAL(gMainSelBoardPosition).vy = 0x100;
+    GAME_GLOBAL(gMainSelBoardPosition).vz = 0x640;
+    GAME_VAR(rect).x = -148;
+    GAME_VAR(rect).y = -38;
+    GAME_VAR(rect).w = 96;
     frame = 0;
-    gMainSelBoardRotation.vy = 0;
-    gMainSelBoardRotation.vz = 0;
-    rect.h = 64;
-    gMainSelSelectedBoard = gGameState.selection;
+    GAME_GLOBAL(gMainSelBoardRotation).vy = 0;
+    GAME_GLOBAL(gMainSelBoardRotation).vz = 0;
+    GAME_VAR(rect).h = 64;
+    GAME_GLOBAL(gMainSelSelectedBoard) = GAME_GLOBAL(gGameState).selection;
 
     for (;;) {
-        gMainSelBoardHeaderQuad = (POLY_FT4 *)MainSelDrawSelectionScreen(tables, gPacketCursor, 11);
-        gPacketCursor = (PACKET *)(gMainSelBoardHeaderQuad + 1);
-        ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-        gMainSelBoardHeaderQuad->code = 0x2c;
-        gMainSelBoardHeaderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelBoardHeaderQuad->clut = GetClut(0x300, 0x1c4);
-        gMainSelBoardHeaderQuad->u0 = 0;
-        gMainSelBoardHeaderQuad->v0 = 0xc0;
-        gMainSelBoardHeaderQuad->u1 = 95;
-        gMainSelBoardHeaderQuad->v1 = 0xc0;
-        gMainSelBoardHeaderQuad->u2 = 0;
-        gMainSelBoardHeaderQuad->v2 = 0xff;
-        gMainSelBoardHeaderQuad->u3 = 95;
-        gMainSelBoardHeaderQuad->v3 = 0xff;
+        GAME_GLOBAL(gMainSelBoardHeaderQuad) = (POLY_FT4 *)MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 11);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c4);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0xc0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 95;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0xc0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 95;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0xff;
 
-        if ((short)MainSelAnimateSelectionQuad(tables, &rect, 0, 1, gMainSelBoardHeaderQuad) != 0) {
+        if ((short)MainSelAnimateSelectionQuad(tables, &GAME_VAR(rect), 0, 1, GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))) != 0) {
             break;
         }
         MainSelPresentSelectionFrame(tables);
@@ -8682,25 +8987,25 @@ void func_80064D54(GsOT *tables)
     MainSelPresentSelectionFrame(tables);
 
     transition = 0;
-    rect.x = -152;
-    rect.y = -104;
+    GAME_VAR(rect).x = -152;
+    GAME_VAR(rect).y = -104;
     for (;;) {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        gMainSelBoardHeaderQuad = (POLY_FT4 *)MainSelDrawBoardPanel(tables, gPacketCursor, offset,
-                                               (short)gGameState.mode, transition);
-        gPacketCursor = (PACKET *)(gMainSelBoardHeaderQuad + 1);
-        ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-        gMainSelBoardHeaderQuad->code = 0x2c;
-        gMainSelBoardHeaderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelBoardHeaderQuad->clut = GetClut(0x300, 0x1c4);
-        gMainSelBoardHeaderQuad->u0 = 0;
-        gMainSelBoardHeaderQuad->v0 = 0xc0;
-        gMainSelBoardHeaderQuad->u1 = 95;
-        gMainSelBoardHeaderQuad->v1 = 0xc0;
-        gMainSelBoardHeaderQuad->u2 = 0;
-        gMainSelBoardHeaderQuad->v2 = 0xff;
-        gMainSelBoardHeaderQuad->u3 = 95;
-        gMainSelBoardHeaderQuad->v3 = 0xff;
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gMainSelBoardHeaderQuad) = (POLY_FT4 *)MainSelDrawBoardPanel(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), offset,
+                                               (short)GAME_GLOBAL(gGameState).mode, transition);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c4);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0xc0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 95;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0xc0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 95;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0xff;
 
         if (transition != 0) {
             if ((short)MainSelUpdateSelectionOffset() != 0) {
@@ -8708,84 +9013,84 @@ void func_80064D54(GsOT *tables)
                 break;
             }
         } else {
-            transition = MainSelAnimateSelectionQuad(tables, &rect, 1, 1, gMainSelBoardHeaderQuad);
+            transition = MainSelAnimateSelectionQuad(tables, &GAME_VAR(rect), 1, 1, GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)));
         }
         MainSelPresentSelectionFrame(tables);
-        gMainSelBoardRotation.vy -= 0x10;
+        GAME_GLOBAL(gMainSelBoardRotation).vy -= 0x10;
     }
 
     animation = 0;
     detail_y = -240;
-    menu_mode = &gGameState.mode;
-    x_position = &gMainSelBoardPosition.vx;
+    menu_mode = &GAME_GLOBAL(gGameState).mode;
+    x_position = &GAME_GLOBAL(gMainSelBoardPosition).vx;
     for (;;) {
-        if (gGameState.mode == 3) {
-            gMainSelFirstPressedButtons |= gMainSelSecondPressedButtons;
-            gMainSelFirstButtons |= gMainSelSecondButtons;
-            gMainSelFirstRepeatedButtons |= gMainSelSecondRepeatedButtons;
+        if (GAME_GLOBAL(gGameState).mode == 3) {
+            GAME_GLOBAL(gMainSelFirstPressedButtons) |= GAME_GLOBAL(gMainSelSecondPressedButtons);
+            GAME_GLOBAL(gMainSelFirstButtons) |= GAME_GLOBAL(gMainSelSecondButtons);
+            GAME_GLOBAL(gMainSelFirstRepeatedButtons) |= GAME_GLOBAL(gMainSelSecondRepeatedButtons);
         }
         MainSelScrollSelectionTexture();
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
         if (horizontal == 0 && vertical == 0 && offset != detail_y) {
-            if (gMainSelSelectedBoard != (short)gMainSelBoardOffset) {
-                gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 24, 136, 0);
+            if (GAME_GLOBAL(gMainSelSelectedBoard) != (short)GAME_GLOBAL(gMainSelBoardOffset)) {
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 24, 136, 0);
             }
-            if (gMainSelSelectedBoard != (short)gMainSelBoardOffset + gMainSelBoardCount - 1) {
-                gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 172, 136, 1);
+            if (GAME_GLOBAL(gMainSelSelectedBoard) != (short)GAME_GLOBAL(gMainSelBoardOffset) + GAME_GLOBAL(gMainSelBoardCount) - 1) {
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 172, 136, 1);
             }
         }
         if (offset != detail_y) {
-            gPacketCursor = MainSelDrawBoardPanel(tables, gPacketCursor, offset, (short)gGameState.mode, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawBoardPanel(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), offset, (short)GAME_GLOBAL(gGameState).mode, 1);
         }
 
         if (offset != 0) {
-            buffer = GsGetActiveBuff();
-            if (gMainSelVSyncInterval != 0) {
+            buffer = PSYQ(GsGetActiveBuff)();
+            if (GAME_GLOBAL(gMainSelVSyncInterval) != 0) {
                 buttons = -1;
             } else {
-                buttons = gMainSelFirstPressedButtons;
+                buttons = GAME_GLOBAL(gMainSelFirstPressedButtons);
             }
-            switch (gGameState.mode) {
+            switch (GAME_GLOBAL(gGameState).mode) {
             case 2:
             case 3:
             case 4:
-                gPacketCursor = MainSelDrawRecordMenu((unsigned long *)tables[buffer].org, gPacketCursor,
-                                           buttons, rider_state, -160, offset + 120);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawRecordMenu((GameULong *)GAME_LOAD(tables[buffer].org), GAME_LOAD(GAME_GLOBAL(gPacketCursor)),
+                                           buttons, GAME_VAR(rider_state), -160, offset + 120);
                 break;
             case 5:
-                gPacketCursor = MainSelDrawRecordOptions((unsigned long *)tables[buffer].org, gPacketCursor,
-                                           buttons, board_state, -160, offset + 120);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawRecordOptions((GameULong *)GAME_LOAD(tables[buffer].org), GAME_LOAD(GAME_GLOBAL(gPacketCursor)),
+                                           buttons, GAME_VAR(board_state), -160, offset + 120);
                 break;
             case 7:
-                gPacketCursor = MainSelDrawRecordSelection((unsigned long *)tables[buffer].org, gPacketCursor,
-                                           buttons, extra_state, -160, offset + 120);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawRecordSelection((GameULong *)GAME_LOAD(tables[buffer].org), GAME_LOAD(GAME_GLOBAL(gPacketCursor)),
+                                           buttons, GAME_VAR(extra_state), -160, offset + 120);
                 break;
             }
         }
         MainSelPresentSelectionFrame(tables);
         if (*menu_mode == 3) {
-            gMainSelFirstPressedButtons |= gMainSelSecondPressedButtons;
-            gMainSelFirstButtons |= gMainSelSecondButtons;
-            gMainSelFirstRepeatedButtons |= gMainSelSecondRepeatedButtons;
+            GAME_GLOBAL(gMainSelFirstPressedButtons) |= GAME_GLOBAL(gMainSelSecondPressedButtons);
+            GAME_GLOBAL(gMainSelFirstButtons) |= GAME_GLOBAL(gMainSelSecondButtons);
+            GAME_GLOBAL(gMainSelFirstRepeatedButtons) |= GAME_GLOBAL(gMainSelSecondRepeatedButtons);
         }
-        gMainSelBoardRotation.vy -= 0x10;
+        GAME_GLOBAL(gMainSelBoardRotation).vy -= 0x10;
         if (animation != 0) {
             animation = MainSelUpdateBoardTexture(animation);
         }
 
         if (horizontal != 0) {
-            *x_position += horizontal * slide_steps.values[frame];
+            *x_position += horizontal * GAME_VAR(slide_steps).values[frame];
             frame++;
             /* Swap the image halfway through the eight-frame slide. */
             if (frame == 4) {
                 if (horizontal > 0) {
                     *x_position = -0x778;
-                    gMainSelSelectedBoard--;
+                    GAME_GLOBAL(gMainSelSelectedBoard)--;
                 } else {
                     *x_position = 0x578;
-                    gMainSelSelectedBoard++;
+                    GAME_GLOBAL(gMainSelSelectedBoard)++;
                 }
-                MainSelUploadSelectionTim(gMainSelBoardTextures[gMainSelSelectedBoard - (short)gMainSelBoardOffset]);
+                MainSelUploadSelectionTim(GAME_LOAD(GAME_GLOBAL(gMainSelBoardTextures)[GAME_GLOBAL(gMainSelSelectedBoard) - (short)GAME_GLOBAL(gMainSelBoardOffset)]));
                 animation = MainSelUpdateBoardTexture(1);
                 continue;
             }
@@ -8798,14 +9103,14 @@ void func_80064D54(GsOT *tables)
         if (vertical != 0) {
             if (vertical < 0) {
                 offset -= 20;
-                gMainSelBoardPosition.vy -= 100;
+                GAME_GLOBAL(gMainSelBoardPosition).vy -= 100;
                 if (offset == detail_y) {
-                    gMainSelVSyncInterval = 0;
+                    GAME_GLOBAL(gMainSelVSyncInterval) = 0;
                     vertical = 0;
                 }
             } else {
                 offset += 20;
-                gMainSelBoardPosition.vy += 100;
+                GAME_GLOBAL(gMainSelBoardPosition).vy += 100;
                 if (offset == 0) {
                     vertical = 0;
                 }
@@ -8813,29 +9118,29 @@ void func_80064D54(GsOT *tables)
             continue;
         }
 
-        gMenuPulsePhase++;
+        GAME_GLOBAL(gMenuPulsePhase)++;
         if (offset == detail_y) {
-            if ((rider_state[2] == 0 && (gMainSelFirstPressedButtons & 0x830)) ||
-                board_state[2] == -1 || extra_state[0] == -1) {
+            if ((GAME_VAR(rider_state)[2] == 0 && (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x830)) ||
+                GAME_VAR(board_state)[2] == -1 || GAME_VAR(extra_state)[0] == -1) {
                 PlaySample(5, 127);
-                gMainSelVSyncInterval = 2;
+                GAME_GLOBAL(gMainSelVSyncInterval) = 2;
                 vertical = 1;
             }
             continue;
         }
 
-        if ((gMainSelFirstPressedButtons & 0x40) != 0) {
+        if ((GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) != 0) {
             PlaySample(4, 127);
             transition = 1;
             break;
         }
-        if ((gMainSelFirstPressedButtons & 0x30) != 0) {
+        if ((GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) != 0) {
             PlaySample(5, 127);
             transition = 0;
             break;
         }
-        if ((gMainSelFirstPressedButtons & 0x8000) != 0) {
-            if (gMainSelSelectedBoard == (short)gMainSelBoardOffset) {
+        if ((GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) != 0) {
+            if (GAME_GLOBAL(gMainSelSelectedBoard) == (short)GAME_GLOBAL(gMainSelBoardOffset)) {
                 continue;
             }
             PlaySample(3, 127);
@@ -8843,8 +9148,8 @@ void func_80064D54(GsOT *tables)
             animation = MainSelUpdateBoardTexture(2);
             continue;
         }
-        if ((gMainSelFirstPressedButtons & 0x2000) != 0) {
-            if (gMainSelSelectedBoard == (short)gMainSelBoardOffset + gMainSelBoardCount - 1) {
+        if ((GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) != 0) {
+            if (GAME_GLOBAL(gMainSelSelectedBoard) == (short)GAME_GLOBAL(gMainSelBoardOffset) + GAME_GLOBAL(gMainSelBoardCount) - 1) {
                 continue;
             }
             PlaySample(3, 127);
@@ -8852,7 +9157,7 @@ void func_80064D54(GsOT *tables)
             animation = MainSelUpdateBoardTexture(2);
             continue;
         }
-        if ((gMainSelFirstPressedButtons & 0x4000) && *(short *)((char *)menu_mode + 14) == 0 &&
+        if ((GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x4000) && *(short *)((char *)menu_mode + 14) == 0 &&
             *menu_mode != 0) {
             if (*menu_mode != 8) {
                 vertical = -1;
@@ -8862,99 +9167,99 @@ void func_80064D54(GsOT *tables)
             case 2:
             case 3:
             case 4:
-                rider_state[0] = gMainSelSelectedBoard;
-                rider_state[2] = 0;
-                rider_state[3] = 0;
-                rider_state[4] = 0;
-                rider_state[5] = 0;
-                rider_state[6] = 0;
-                rider_state[1] = rider_state[0];
+                GAME_VAR(rider_state)[0] = GAME_GLOBAL(gMainSelSelectedBoard);
+                GAME_VAR(rider_state)[2] = 0;
+                GAME_VAR(rider_state)[3] = 0;
+                GAME_VAR(rider_state)[4] = 0;
+                GAME_VAR(rider_state)[5] = 0;
+                GAME_VAR(rider_state)[6] = 0;
+                GAME_VAR(rider_state)[1] = GAME_VAR(rider_state)[0];
                 break;
             case 5:
-                board_state[2] = 1;
-                board_state[4] = 0;
-                board_state[5] = 0;
-                board_state[0] = gMainSelSelectedBoard - 10;
-                board_state[1] = board_state[0];
+                GAME_VAR(board_state)[2] = 1;
+                GAME_VAR(board_state)[4] = 0;
+                GAME_VAR(board_state)[5] = 0;
+                GAME_VAR(board_state)[0] = GAME_GLOBAL(gMainSelSelectedBoard) - 10;
+                GAME_VAR(board_state)[1] = GAME_VAR(board_state)[0];
                 break;
             case 7:
                 initial_state = 1;
-                extra_state[0] = initial_state;
+                GAME_VAR(extra_state)[0] = initial_state;
                 initial_state = -1;
-                extra_state[1] = initial_state;
-                extra_state[2] = 0;
-                extra_state[3] = 0;
+                GAME_VAR(extra_state)[1] = initial_state;
+                GAME_VAR(extra_state)[2] = 0;
+                GAME_VAR(extra_state)[3] = 0;
                 break;
             }
         }
     }
 
-    mode = &gGameState.mode;
+    mode = &GAME_GLOBAL(gGameState).mode;
     for (;;) {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        gMainSelBoardHeaderQuad = (POLY_FT4 *)MainSelDrawBoardPanel(tables, gPacketCursor, offset,
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gMainSelBoardHeaderQuad) = (POLY_FT4 *)MainSelDrawBoardPanel(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), offset,
                                                (short)*mode, 0);
-        gPacketCursor = (PACKET *)(gMainSelBoardHeaderQuad + 1);
-        ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-        gMainSelBoardHeaderQuad->code = 0x2c;
-        gMainSelBoardHeaderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelBoardHeaderQuad->clut = GetClut(0x300, 0x1c4);
-        gMainSelBoardHeaderQuad->u0 = 0;
-        gMainSelBoardHeaderQuad->v0 = 0xc0;
-        gMainSelBoardHeaderQuad->u1 = 95;
-        gMainSelBoardHeaderQuad->v1 = 0xc0;
-        gMainSelBoardHeaderQuad->u2 = 0;
-        gMainSelBoardHeaderQuad->v2 = 0xff;
-        gMainSelBoardHeaderQuad->u3 = 95;
-        gMainSelBoardHeaderQuad->v3 = 0xff;
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c4);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0xc0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 95;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0xc0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 95;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0xff;
 
-        if ((short)MainSelAnimateSelectionQuad(tables, &rect, 0, 1, gMainSelBoardHeaderQuad) != 0) {
+        if ((short)MainSelAnimateSelectionQuad(tables, &GAME_VAR(rect), 0, 1, GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))) != 0) {
             break;
         }
         MainSelPresentSelectionFrame(tables);
-        gMainSelBoardRotation.vy -= 0x10;
+        GAME_GLOBAL(gMainSelBoardRotation).vy -= 0x10;
     }
 
     current_mode = *mode;
     if (current_mode != 0) {
         /* The transition flag holds the confirm/cancel choice until the menu closes. */
         if (transition) {
-            *(short *)((char *)mode - 4) = gMainSelSelectedBoard;
+            *(short *)((char *)mode - 4) = GAME_GLOBAL(gMainSelSelectedBoard);
             if (current_mode - 2U < 2 || current_mode == 4) {
-                *(short *)((char *)mode - 2) = gMainSelSelectedBoard;
+                *(short *)((char *)mode - 2) = GAME_GLOBAL(gMainSelSelectedBoard);
             }
         } else {
-            MainSelUploadSelectionTim(gMainSelBoardTextures[*(short *)((char *)mode - 4) - (short)gMainSelBoardOffset]);
+            MainSelUploadSelectionTim(GAME_LOAD(GAME_GLOBAL(gMainSelBoardTextures)[*(short *)((char *)mode - 4) - (short)GAME_GLOBAL(gMainSelBoardOffset)]));
         }
-        if (gGameState.mode != 0) {
+        if (GAME_GLOBAL(gGameState).mode != 0) {
             goto close_screen;
         }
     }
-    MainSelUploadSelectionTim(gMainSelBoardTextures[gGameState.selection - (short)gMainSelBoardOffset]);
+    MainSelUploadSelectionTim(GAME_LOAD(GAME_GLOBAL(gMainSelBoardTextures)[GAME_GLOBAL(gGameState).selection - (short)GAME_GLOBAL(gMainSelBoardOffset)]));
 
 close_screen:
     animation = 11;
     transition = 0;
-    rect.x = -148;
-    rect.y = -38;
+    GAME_VAR(rect).x = -148;
+    GAME_VAR(rect).y = -38;
     for (;;) {
-        gMainSelBoardHeaderQuad = (POLY_FT4 *)draw_background(tables, gPacketCursor, animation);
-        gPacketCursor = (PACKET *)(gMainSelBoardHeaderQuad + 1);
-        ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-        gMainSelBoardHeaderQuad->code = 0x2c;
-        gMainSelBoardHeaderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-        gMainSelBoardHeaderQuad->clut = GetClut(0x300, 0x1c4);
-        gMainSelBoardHeaderQuad->u0 = 0;
-        gMainSelBoardHeaderQuad->v0 = 0xc0;
-        gMainSelBoardHeaderQuad->u1 = 95;
-        gMainSelBoardHeaderQuad->v1 = 0xc0;
-        gMainSelBoardHeaderQuad->u2 = 0;
-        gMainSelBoardHeaderQuad->v2 = 0xff;
-        gMainSelBoardHeaderQuad->u3 = 95;
-        gMainSelBoardHeaderQuad->v3 = 0xff;
+        GAME_GLOBAL(gMainSelBoardHeaderQuad) = (POLY_FT4 *)draw_background(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), animation);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c4);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0xc0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 95;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0xc0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 95;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0xff;
 
         if (transition == 0) {
-            transition = MainSelAnimateSelectionQuad(tables, &rect, 1, 1, gMainSelBoardHeaderQuad);
+            transition = MainSelAnimateSelectionQuad(tables, &GAME_VAR(rect), 1, 1, GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)));
         } else {
             if ((short)MainSelUpdateSelectionOffset() != 0) {
                 MainSelPresentSelectionFrame(tables);
@@ -8969,113 +9274,118 @@ close_screen:
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80066B00
-PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, short selection)
+PACKET *MainSelAppendBoardSelectionHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection)
 {
-    SelectionPulseOffsets offsets = D_8007A164;
+    GAME_FRAME(0x80066B00, 1)
+    SelectionPulseOffsets offsets = GAME_GLOBAL(gMainSelBoardHeaderPulseOffsets);
+    GAME_COPY(offsets, 0)
     int buffer;
     POLY_FT4 *poly;
 
     if (selection == 2) {
-        D_8007C16C++;
-        if (D_8007C16C > 6) {
-            D_8007C16C = 6;
+        GAME_GLOBAL(gMainSelBoardHeaderPulseStep)++;
+        if (GAME_GLOBAL(gMainSelBoardHeaderPulseStep) > 6) {
+            GAME_GLOBAL(gMainSelBoardHeaderPulseStep) = 6;
         }
-        D_8007C170++;
-        if (D_8007C170 > 30) {
-            D_8007C170 = 0;
-            D_8007C16C = 0;
+        GAME_GLOBAL(gMainSelBoardHeaderPulseTimer)++;
+        if (GAME_GLOBAL(gMainSelBoardHeaderPulseTimer) > 30) {
+            GAME_GLOBAL(gMainSelBoardHeaderPulseTimer) = 0;
+            GAME_GLOBAL(gMainSelBoardHeaderPulseStep) = 0;
         }
     } else {
-        D_8007C16C = 0;
-        D_8007C170 = 0;
+        GAME_GLOBAL(gMainSelBoardHeaderPulseStep) = 0;
+        GAME_GLOBAL(gMainSelBoardHeaderPulseTimer) = 0;
     }
-    buffer = GsGetActiveBuff();
-    *(PACKET **)&gMainSelBoardHeaderQuad = cursor;
-    ((PrimitiveTag *)gMainSelBoardHeaderQuad)->length = 9;
-    gMainSelBoardHeaderQuad->code = 0x2c;
-    gMainSelBoardHeaderQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-    gMainSelBoardHeaderQuad->clut = GetClut(0x300, 0x1c4);
-    gMainSelBoardHeaderQuad->u0 = 0;
-    gMainSelBoardHeaderQuad->v0 = 0xc0;
-    gMainSelBoardHeaderQuad->u1 = 0x5f;
-    gMainSelBoardHeaderQuad->v1 = 0xc0;
-    gMainSelBoardHeaderQuad->u2 = 0;
-    gMainSelBoardHeaderQuad->v2 = 0xff;
-    gMainSelBoardHeaderQuad->u3 = 0x5f;
-    gMainSelBoardHeaderQuad->v3 = 0xff;
-    poly = gMainSelBoardHeaderQuad;
-    poly->x0 = x - (short)(offsets.values[D_8007C16C] + 0xa0);
-    poly->y0 = y - (short)(offsets.values[D_8007C16C] + 0x78);
-    poly->x1 = x + (short)(offsets.values[D_8007C16C] - 0x40);
-    poly->y1 = y - (short)(offsets.values[D_8007C16C] + 0x78);
-    poly->x2 = x - (short)(offsets.values[D_8007C16C] + 0xa0);
-    poly->y2 = y + (short)(offsets.values[D_8007C16C] - 0x38);
-    poly->x3 = x + (short)(offsets.values[D_8007C16C] - 0x40);
-    poly->y3 = y + (short)(offsets.values[D_8007C16C] - 0x38);
+    buffer = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelBoardHeaderQuad) = cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->clut = PSYQ(GetClut)(0x300, 0x1c4);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v0 = 0xc0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u1 = 0x5f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v1 = 0xc0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v2 = 0xff;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->u3 = 0x5f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->v3 = 0xff;
+    poly = GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
+    poly->x0 = x - (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelBoardHeaderPulseStep)] + 0xa0);
+    poly->y0 = y - (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelBoardHeaderPulseStep)] + 0x78);
+    poly->x1 = x + (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelBoardHeaderPulseStep)] - 0x40);
+    poly->y1 = y - (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelBoardHeaderPulseStep)] + 0x78);
+    poly->x2 = x - (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelBoardHeaderPulseStep)] + 0xa0);
+    poly->y2 = y + (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelBoardHeaderPulseStep)] - 0x38);
+    poly->x3 = x + (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelBoardHeaderPulseStep)] - 0x40);
+    poly->y3 = y + (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelBoardHeaderPulseStep)] - 0x38);
     cursor += sizeof(POLY_FT4);
     if (selection == 2 || selection == 10) {
         poly->code &= 0xfd;
-        gMainSelBoardHeaderQuad->r0 = 0x7f;
-        gMainSelBoardHeaderQuad->g0 = 0x7f;
-        gMainSelBoardHeaderQuad->b0 = 0x7f;
-        ((PrimitiveTag *)gMainSelBoardHeaderQuad)->address = tables[(short)buffer].org[8185].p;
-        tables[(short)buffer].org[8185].p = (unsigned int)gMainSelBoardHeaderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->r0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x7f;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x7f;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8185].p;
+        GAME_LOAD(tables[(short)buffer].org)[8185].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     } else if (selection == 11) {
         poly->code &= 0xfd;
-        gMainSelBoardHeaderQuad->r0 = 0x32;
-        gMainSelBoardHeaderQuad->g0 = 0x32;
-        gMainSelBoardHeaderQuad->b0 = 0x32;
-        ((PrimitiveTag *)gMainSelBoardHeaderQuad)->address = tables[(short)buffer].org[8187].p;
-        tables[(short)buffer].org[8187].p = (unsigned int)gMainSelBoardHeaderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->r0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x32;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x32;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8187].p;
+        GAME_LOAD(tables[(short)buffer].org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     } else {
         poly->code &= 0xfd;
-        gMainSelBoardHeaderQuad->r0 = 0x4c;
-        gMainSelBoardHeaderQuad->g0 = 0x4c;
-        gMainSelBoardHeaderQuad->b0 = 0x4c;
-        ((PrimitiveTag *)gMainSelBoardHeaderQuad)->address = tables[(short)buffer].org[8187].p;
-        tables[(short)buffer].org[8187].p = (unsigned int)gMainSelBoardHeaderQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->r0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->g0 = 0x4c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad))->b0 = 0x4c;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8187].p;
+        GAME_LOAD(tables[(short)buffer].org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelBoardHeaderQuad));
     }
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800698C8
-PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode)
+PACKET *MainSelUpdateMeshSelection(GsOT *tables, PACKET *cursor, int mode)
 {
+    GAME_FRAME(0x800698C8, 2)
     /* The draw calls pass a signed variant. Both helpers index their tables with (short)variant. */
     typedef POLY_FT4 *(*DrawVariant)(GsOT *, POLY_FT4 *, short player, short x, short y,
                                     short mode, short variant);
     POLY_FT4 *quad = (POLY_FT4 *)cursor;
     unsigned short selection = mode;
-    int *game_mode = &gGameState.mode;
+    int *game_mode = &GAME_GLOBAL(gGameState).mode;
     short index;
     short item;
     short setting;
     VECTOR position;
+    GAME_LOCAL(position, 0)
     SVECTOR scale;
+    GAME_LOCAL(scale, 1)
 
     /* Every fourth item needs the unlock bit for its group. */
     if (*game_mode == 3) {
-        if (((gMainSelFirstButtons & 8) || (gMainSelSecondButtons & 8)) && (selection & 15) == 3) {
-            if ((*(short *)&gGameState) < 5) {
-                index = (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board));
-                if (gMainSelFirstPressedButtons & 0x8000) {
+        if (((GAME_GLOBAL(gMainSelFirstButtons) & 8) || (GAME_GLOBAL(gMainSelSecondButtons) & 8)) && (selection & 15) == 3) {
+            if ((*(short *)&GAME_GLOBAL(gGameState)) < 5) {
+                index = (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board));
+                if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) {
                     PlaySample(3, 127);
                     index--;
                     if (index < 0) {
                         index += 12;
                     }
                     if ((short)(index % 4) == 3 &&
-                        (((unsigned short)gGameState.settings.values[7] >> (index / 4)) & 1) == 0) {
+                        (((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> (index / 4)) & 1) == 0) {
                         index--;
                     }
-                } else if (gMainSelFirstPressedButtons & 0x2000) {
+                } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) {
                     PlaySample(3, 127);
                     index++;
                     if (index > 11) {
                         index -= 12;
                     }
                     if ((short)(index % 4) == 3 &&
-                        (((unsigned short)gGameState.settings.values[7] >> (index / 4)) & 1) == 0) {
+                        (((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> (index / 4)) & 1) == 0) {
                         index++;
                     }
                     if (index > 11) {
@@ -9086,45 +9396,45 @@ PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode)
                 /* Save the model within its group. Zero means no saved model. */
                 item = index % 4;
                 if (item == 3) {
-                    short *saved = gMainSelSavedSelection;
+                    short *saved = GAME_GLOBAL(gMainSelSavedSelection);
                     if (*saved == 0) {
-                        *saved = (short)gGameState.players[0].extra % 6 + 1;
+                        *saved = (short)GAME_GLOBAL(gGameState).players[0].extra % 6 + 1;
                     }
-                    gGameState.players[0].extra = (index / 4) + 18;
+                    GAME_GLOBAL(gGameState).players[0].extra = (index / 4) + 18;
                 } else {
-                    short *saved = gMainSelSavedSelection;
+                    short *saved = GAME_GLOBAL(gMainSelSavedSelection);
                     if (*saved != 0) {
-                        gGameState.players[0].extra = *saved + (short)((index / 4) * 6 - 1);
+                        GAME_GLOBAL(gGameState).players[0].extra = *saved + (short)((index / 4) * 6 - 1);
                         *saved = 0;
                     } else {
-                        unsigned short *model = &gGameState.players[0].extra;
+                        unsigned short *model = &GAME_GLOBAL(gGameState).players[0].extra;
                         setting = (short)*model % 6;
                         *model = setting + (index / 4) * 6;
                     }
                 }
-                (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) = index;
+                (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) = index;
             }
 
-            if ((&gGameState.players[1].rider)[0] < 5) {
-                index = gGameState.players[1].board;
-                if (gMainSelSecondPressedButtons & 0x8000) {
+            if ((&GAME_GLOBAL(gGameState).players[1].rider)[0] < 5) {
+                index = GAME_GLOBAL(gGameState).players[1].board;
+                if (GAME_GLOBAL(gMainSelSecondPressedButtons) & 0x8000) {
                     PlaySample(3, 127);
                     index--;
                     if (index < 0) {
                         index += 12;
                     }
                     if ((short)(index % 4) == 3 &&
-                        (((unsigned short)gGameState.settings.values[7] >> (index / 4)) & 1) == 0) {
+                        (((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> (index / 4)) & 1) == 0) {
                         index--;
                     }
-                } else if (gMainSelSecondPressedButtons & 0x2000) {
+                } else if (GAME_GLOBAL(gMainSelSecondPressedButtons) & 0x2000) {
                     PlaySample(3, 127);
                     index++;
                     if (index > 11) {
                         index -= 12;
                     }
                     if ((short)(index % 4) == 3 &&
-                        (((unsigned short)gGameState.settings.values[7] >> (index / 4)) & 1) == 0) {
+                        (((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> (index / 4)) & 1) == 0) {
                         index++;
                     }
                     if (index > 11) {
@@ -9133,29 +9443,29 @@ PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode)
                 }
                 item = index % 4;
                 if (item == 3) {
-                    short *saved = &gMainSelSavedSelection[1];
+                    short *saved = &GAME_GLOBAL(gMainSelSavedSelection)[1];
                     if (*saved == 0) {
-                        *saved = gGameState.players[1].extra % 6 + 1;
+                        *saved = GAME_GLOBAL(gGameState).players[1].extra % 6 + 1;
                     }
-                    gGameState.players[1].extra = (index / 4) + 18;
+                    GAME_GLOBAL(gGameState).players[1].extra = (index / 4) + 18;
                 } else {
-                    short *saved = &gMainSelSavedSelection[1];
+                    short *saved = &GAME_GLOBAL(gMainSelSavedSelection)[1];
                     if (*saved != 0) {
                         short base = (index / 4) * 6 - 1;
-                        gGameState.players[1].extra = *saved + base;
+                        GAME_GLOBAL(gGameState).players[1].extra = *saved + base;
                         *saved = 0;
                     } else {
-                        setting = gGameState.players[1].extra % 6;
-                        gGameState.players[1].extra = setting + (index / 4) * 6;
+                        setting = GAME_GLOBAL(gGameState).players[1].extra % 6;
+                        GAME_GLOBAL(gGameState).players[1].extra = setting + (index / 4) * 6;
                     }
                 }
-                gGameState.players[1].board = index;
+                GAME_GLOBAL(gGameState).players[1].board = index;
             }
         }
-    } else if ((gMainSelFirstButtons & 8) && (short)selection == 3 &&
-               (gMainSelFirstPressedButtons & 0xa000) && (*(short *)&gGameState) < 5) {
-        index = (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board));
-        if (gMainSelFirstPressedButtons & 0x8000) {
+    } else if ((GAME_GLOBAL(gMainSelFirstButtons) & 8) && (short)selection == 3 &&
+               (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0xa000) && (*(short *)&GAME_GLOBAL(gGameState)) < 5) {
+        index = (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board));
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000) {
             PlaySample(3, 127);
             index--;
             if (index < 0) {
@@ -9165,10 +9475,10 @@ PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode)
                 }
             }
             if ((short)(index % 4) == 3 &&
-                (((unsigned short)gGameState.settings.values[7] >> (index / 4)) & 1) == 0) {
+                (((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> (index / 4)) & 1) == 0) {
                 index--;
             }
-        } else if (gMainSelFirstPressedButtons & 0x2000) {
+        } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000) {
             PlaySample(3, 127);
             index++;
             if (*game_mode == 7) {
@@ -9176,7 +9486,7 @@ PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode)
                     index -= 4;
                 }
                 if ((short)(index % 4) == 3 &&
-                    (((unsigned short)gGameState.settings.values[7] >> (index / 4)) & 1) == 0) {
+                    (((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> (index / 4)) & 1) == 0) {
                     index = 0;
                 }
             } else {
@@ -9184,7 +9494,7 @@ PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode)
                     index -= 12;
                 }
                 if ((short)(index % 4) == 3 &&
-                    (((unsigned short)gGameState.settings.values[7] >> (index / 4)) & 1) == 0) {
+                    (((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> (index / 4)) & 1) == 0) {
                     index++;
                 }
             }
@@ -9194,90 +9504,96 @@ PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode)
         }
         item = index % 4;
         if (item == 3) {
-            short *saved = gMainSelSavedSelection;
+            short *saved = GAME_GLOBAL(gMainSelSavedSelection);
             if (*saved == 0) {
-                *saved = (short)gGameState.players[0].extra % 6 + 1;
+                *saved = (short)GAME_GLOBAL(gGameState).players[0].extra % 6 + 1;
             }
-            gGameState.players[0].extra = (index / 4) + 18;
+            GAME_GLOBAL(gGameState).players[0].extra = (index / 4) + 18;
         } else {
-            short *saved = gMainSelSavedSelection;
+            short *saved = GAME_GLOBAL(gMainSelSavedSelection);
             if (*saved != 0) {
-                gGameState.players[0].extra = *saved + (short)((index / 4) * 6 - 1);
+                GAME_GLOBAL(gGameState).players[0].extra = *saved + (short)((index / 4) * 6 - 1);
                 *saved = 0;
             } else {
-                unsigned short *model = &gGameState.players[0].extra;
+                unsigned short *model = &GAME_GLOBAL(gGameState).players[0].extra;
                 setting = (short)*model % 6;
                 *model = setting + (index / 4) * 6;
             }
         }
-        (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) = index;
+        (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) = index;
     }
 
-    position.vx = 0x900;
-    position.vy = 0x140;
-    position.vz = 0x31a0;
-    scale.vz = 0x200;
-    scale.vx = 0;
-    scale.vy = 0;
+    GAME_VAR(position).vx = 0x900;
+    GAME_VAR(position).vy = 0x140;
+    GAME_VAR(position).vz = 0x31a0;
+    GAME_VAR(scale).vz = 0x200;
+    GAME_VAR(scale).vx = 0;
+    GAME_VAR(scale).vy = 0;
 
     if (selection & 0x3000) {
         if ((selection & 15) == 3) {
-            quad = (POLY_FT4 *)func_8006E9E0(tables, (PACKET *)quad, 198, 67, 10);
+            quad = (POLY_FT4 *)MainSelAppendMeshSelectionHeader(tables, (PACKET *)quad, 198, 67, 10);
         } else {
-            quad = (POLY_FT4 *)func_8006E9E0(tables, (PACKET *)quad, 198, 67, (short)selection);
+            quad = (POLY_FT4 *)MainSelAppendMeshSelectionHeader(tables, (PACKET *)quad, 198, 67, (short)selection);
         }
     } else {
         if ((short)selection == 8) {
-            quad = (POLY_FT4 *)func_8006E9E0(tables, (PACKET *)quad, 198, 67, 10);
+            quad = (POLY_FT4 *)MainSelAppendMeshSelectionHeader(tables, (PACKET *)quad, 198, 67, 10);
             selection = 11;
         } else {
-            quad = (POLY_FT4 *)func_8006E9E0(tables, (PACKET *)quad, 198, 67, (short)selection);
+            quad = (POLY_FT4 *)MainSelAppendMeshSelectionHeader(tables, (PACKET *)quad, 198, 67, (short)selection);
         }
     }
 
     /* D_800570D2[1] and D_800570D4.low both hold player two's selection. */
-    if (gGameState.mode == 3) {
+    if (GAME_GLOBAL(gGameState).mode == 3) {
         if ((selection & 15) == 3) {
-            quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 0, 276, 107, 10, (short)((*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) % 4));
-            quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 1, 276, 139, 10, (short)(gGameState.players[1].board % 4));
-            quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 0, 243, 108, 10, (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) / 4);
-            quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 1, 243, 139, 10, (&gGameState.players[1].rider)[1] / 4);
+            quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 0, 276, 107, 10, (short)((*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) % 4));
+            quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 1, 276, 139, 10, (short)(GAME_GLOBAL(gGameState).players[1].board % 4));
+            quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 0, 243, 108, 10, (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) / 4);
+            quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 1, 243, 139, 10, (&GAME_GLOBAL(gGameState).players[1].rider)[1] / 4);
             quad = (POLY_FT4 *)MainSelDrawExpandingSelection(tables, (PACKET *)quad, 210, 94, 10, 0, 1);
             quad = (POLY_FT4 *)MainSelDrawExpandingSelection(tables, (PACKET *)quad, 210, 120, 10, 1, 1);
         } else {
-            quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 0, 276, 107, 11, (short)((*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) % 4));
-            quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 1, 276, 139, 11, (short)(gGameState.players[1].board % 4));
-            quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 0, 243, 108, 11, (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) / 4);
-            quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 1, 243, 139, 11, (&gGameState.players[1].rider)[1] / 4);
+            quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 0, 276, 107, 11, (short)((*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) % 4));
+            quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 1, 276, 139, 11, (short)(GAME_GLOBAL(gGameState).players[1].board % 4));
+            quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 0, 243, 108, 11, (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) / 4);
+            quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 1, 243, 139, 11, (&GAME_GLOBAL(gGameState).players[1].rider)[1] / 4);
             quad = (POLY_FT4 *)MainSelDrawExpandingSelection(tables, (PACKET *)quad, 210, 94, 11, 0, 0);
             quad = (POLY_FT4 *)MainSelDrawExpandingSelection(tables, (PACKET *)quad, 210, 120, 11, 1, 0);
         }
     } else {
-        quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 0, 276, 139, (short)selection, (short)((*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) % 4));
-        quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 0, 210, 108, (short)selection, (*(short *)&(*(volatile unsigned short *)&gGameState.players[0].board)) / 4);
+        quad = ((DrawVariant)MainSelDrawRightPlayerIcon)(tables, quad, 0, 276, 139, (short)selection, (short)((*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) % 4));
+        quad = ((DrawVariant)MainSelDrawLeftPlayerIcon)(tables, quad, 0, 210, 108, (short)selection, (*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board)) / 4);
         if ((short)selection == 3) {
-            func_8006EFE4(tables, 127, (short)gGameState.players[0].extra, 0, &position, &D_8007CBC0, &scale);
-            D_8007CBC0.vy += 96;
+            MainSelDrawSelectionMesh(tables, 127, (short)GAME_GLOBAL(gGameState).players[0].extra, 0, &GAME_VAR(position), &GAME_GLOBAL(gMainSelMeshPreviewRotation), &GAME_VAR(scale));
+            GAME_GLOBAL(gMainSelMeshPreviewRotation).vy += 96;
         } else {
             if ((short)selection == 11) {
-                func_8006EFE4(tables, 50, (short)gGameState.players[0].extra, 0, &position, &D_8007CBC0, &scale);
+                MainSelDrawSelectionMesh(tables, 50, (short)GAME_GLOBAL(gGameState).players[0].extra, 0, &GAME_VAR(position), &GAME_GLOBAL(gMainSelMeshPreviewRotation), &GAME_VAR(scale));
             } else {
-                func_8006EFE4(tables, 76, (short)gGameState.players[0].extra, 0, &position, &D_8007CBC0, &scale);
+                MainSelDrawSelectionMesh(tables, 76, (short)GAME_GLOBAL(gGameState).players[0].extra, 0, &GAME_VAR(position), &GAME_GLOBAL(gMainSelMeshPreviewRotation), &GAME_VAR(scale));
             }
-            D_8007CBC0.vy = 0;
+            GAME_GLOBAL(gMainSelMeshPreviewRotation).vy = 0;
         }
     }
     return (PACKET *)MainSelDrawMeshVariant(tables, quad, (short)selection);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006AF98
-short func_8006AF98(GsOT *tables, short player)
+short MainSelRunMeshSelectionTransition(GsOT *tables, short player)
 {
+    GAME_FRAME(0x8006AF98, 5)
     SelectionMotionWeights steps;
+    GAME_LOCAL(steps, 0)
     short widths[3];
+    GAME_LOCAL(widths, 1)
     VECTOR position;
+    GAME_LOCAL(position, 2)
     SVECTOR rotation;
+    GAME_LOCAL(rotation, 3)
     SVECTOR scale;
+    GAME_LOCAL(scale, 4)
     short result;
     short direction;
     short page_x;
@@ -9286,197 +9602,197 @@ short func_8006AF98(GsOT *tables, short player)
     short *saved;
     int *mode;
 
-    steps = D_8007A2AC;
+    GAME_VAR(steps) = GAME_GLOBAL(gMainSelMeshMotionWeights);
     page_x = 104;
     direction = 0;
     frame = 0;
-    rotation.vx = 0;
-    rotation.vy = 0;
-    rotation.vz = 0;
-    scale.vx = 0;
-    scale.vy = 0;
-    scale.vz = 256;
-    for (i = 0; i < 3; i++) widths[i] = 0;
+    GAME_VAR(rotation).vx = 0;
+    GAME_VAR(rotation).vy = 0;
+    GAME_VAR(rotation).vz = 0;
+    GAME_VAR(scale).vx = 0;
+    GAME_VAR(scale).vy = 0;
+    GAME_VAR(scale).vz = 256;
+    for (i = 0; i < 3; i++) GAME_VAR(widths)[i] = 0;
     result = 0;
 
     /* Each player has a selection (D_8007CC64/66) and model (D_8007CC68/6A).
        Each page has four rows and six rotating models. Model 23 is the saved board. */
 
     /* Open the panel and grow the three stat bars. */
-    gMainSelMeshPanelRect.x = -144;
-    gMainSelMeshPanelRect.y = -96;
-    gMainSelMeshPanelRect.w = 120;
-    gMainSelMeshPanelRect.h = 32;
+    GAME_GLOBAL(gMainSelMeshPanelRect).x = -144;
+    GAME_GLOBAL(gMainSelMeshPanelRect).y = -96;
+    GAME_GLOBAL(gMainSelMeshPanelRect).w = 120;
+    GAME_GLOBAL(gMainSelMeshPanelRect).h = 32;
     while (1) {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        if (gGameState.mode == 2 || gGameState.mode == 5 || (unsigned int)(gGameState.mode - 7) < 2) {
-            short *page = &gGameState.audio.music_volume;
-            if (*page == (gMainSelBoardChoice)[player] / 4) {
-                if (((short *)gMainSelBoardOption)[player] == 23)
-                    gPacketCursor = MainSelDrawMeshMarker(tables, gPacketCursor, 128, 92, 10);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        if (GAME_GLOBAL(gGameState).mode == 2 || GAME_GLOBAL(gGameState).mode == 5 || (unsigned int)(GAME_GLOBAL(gGameState).mode - 7) < 2) {
+            short *page = &GAME_GLOBAL(gGameState).audio.music_volume;
+            if (*page == (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) {
+                if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23)
+                    GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, 92, 10);
                 else
-                    gPacketCursor = MainSelDrawMeshMarker(tables, gPacketCursor, 128, 92, 11);
+                    GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, 92, 11);
             }
         }
         for (i = 0; i < 4; i++) {
-            if ((((unsigned short)gGameState.settings.values[7] >> ((gMainSelBoardChoice)[player] / 4)) & 1) == 0 && i == 3)
+            if ((((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4)) & 1) == 0 && i == 3)
                 break;
-            if (i == (short)((gMainSelBoardChoice)[player] % 4) && ((short *)gMainSelBoardOption)[player] != 23)
-                gPacketCursor = MainSelDrawMeshItem(tables, gPacketCursor, 128, (short)(i * 22 + 114), 10, i);
+            if (i == (short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) && ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] != 23)
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshItem(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, (short)(i * 22 + 114), 10, i);
             else
-                gPacketCursor = MainSelDrawMeshItem(tables, gPacketCursor, 128, (short)(i * 22 + 114), 11, i);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshItem(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, (short)(i * 22 + 114), 11, i);
         }
-        gPacketCursor = MainSelDrawMeshLabel(tables, gPacketCursor, page_x, 64, 10, (gMainSelBoardChoice)[player] / 4);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshLabel(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), page_x, 64, 10, (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4);
         for (i = 0; i < 3; i++) {
-            gPacketCursor = MainSelDrawSelectionMarker(tables, gPacketCursor, gMainSelMeshPairs[i][0], gMainSelMeshPairs[i][1],
-                                      (gMainSelFirstMeshIndex)[i]);
-            gPacketCursor = func_8005C36C(tables, gPacketCursor, gMainSelMeshPairs[i][0], gMainSelMeshPairs[i][1],
-                                      widths[i], 1, &gMainSelMeshTint1Red + i * 8);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[i][0], GAME_GLOBAL(gMainSelMeshPairs)[i][1],
+                                      (GAME_GLOBAL(gMainSelFirstMeshIndex))[i]);
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[i][0], GAME_GLOBAL(gMainSelMeshPairs)[i][1],
+                                      GAME_VAR(widths)[i], 1, &GAME_GLOBAL(gMainSelMeshTint1Red) + i * 8);
         }
         for (i = 0; i < 6; i++) {
-            position.vx = gMainSelMeshVertexPositions[i][0];
-            position.vy = gMainSelMeshVertexPositions[i][1];
-            position.vz = gMainSelMeshVertexPositions[i][2];
-            if (((short *)gMainSelBoardOption)[player] == 23) {
-                func_8006EFE4(tables, 50, 23, player, &position, &rotation, &scale);
+            GAME_VAR(position).vx = GAME_GLOBAL(gMainSelMeshVertexPositions)[i][0];
+            GAME_VAR(position).vy = GAME_GLOBAL(gMainSelMeshVertexPositions)[i][1];
+            GAME_VAR(position).vz = GAME_GLOBAL(gMainSelMeshVertexPositions)[i][2];
+            if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23) {
+                MainSelDrawSelectionMesh(tables, 50, 23, player, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            if ((short)((gMainSelBoardChoice)[player] % 4) == 3 && i == 0) {
-                func_8006EFE4(tables, 50, (gMainSelBoardChoice)[player] / 4 + 18,
-                              player, &position, &rotation, &scale);
+            if ((short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) == 3 && i == 0) {
+                MainSelDrawSelectionMesh(tables, 50, (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4 + 18,
+                              player, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            func_8006EFE4(tables, 50,
-                          (short)((((short *)gMainSelBoardOption)[player] + i) % 6 +
-                                  ((gMainSelBoardChoice)[player] / 4) * 6),
-                          player, &position, &rotation, &scale);
+            MainSelDrawSelectionMesh(tables, 50,
+                          (short)((((short *)GAME_GLOBAL(gMainSelBoardOption))[player] + i) % 6 +
+                                  ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) * 6),
+                          player, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
         }
 
-        gMainSelBoardQuad = (POLY_FT4 *)gPacketCursor;
-        gPacketCursor += sizeof(POLY_FT4);
-        ((PrimitiveTag *)gMainSelBoardQuad)->length = 9;
-        gMainSelBoardQuad->code = 0x2c;
-        gMainSelBoardQuad->tpage = GetTPage(1, 0, 448, 256);
-        gMainSelBoardQuad->clut = GetClut(768, 451);
-        gMainSelBoardQuad->u0 = 0;
-        gMainSelBoardQuad->v0 = 40;
-        gMainSelBoardQuad->u1 = 119;
-        gMainSelBoardQuad->v1 = 40;
-        gMainSelBoardQuad->u2 = 0;
-        gMainSelBoardQuad->v2 = 71;
-        gMainSelBoardQuad->u3 = 119;
-        gMainSelBoardQuad->v3 = 71;
+        GAME_GLOBAL(gMainSelBoardQuad) = (POLY_FT4 *)GAME_LOAD(GAME_GLOBAL(gPacketCursor));
+        GAME_GLOBAL(gPacketCursor) += sizeof(POLY_FT4);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(1, 0, 448, 256);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(768, 451);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 71;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 71;
         if (result != 0) {
-            gPacketCursor = func_8006E9E0(tables, gPacketCursor, 16, 24, 10);
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendMeshSelectionHeader(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 24, 10);
             if ((short)MainSelUpdateSelectionOffset() != 0) {
                 MainSelPresentSelectionFrame(tables);
                 break;
             }
         } else {
-            result = MainSelAnimateSelectionQuad(tables, &gMainSelMeshPanelRect, 1, 2, gMainSelBoardQuad);
+            result = MainSelAnimateSelectionQuad(tables, &GAME_GLOBAL(gMainSelMeshPanelRect), 1, 2, GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)));
         }
         MainSelPresentSelectionFrame(tables);
-        rotation.vy += 96;
+        GAME_VAR(rotation).vy += 96;
         for (i = 0; i < 3; i++) {
-            widths[i] += 4;
-            if (widths[i] > gMainSelMeshQuadVertices[(gMainSelBoardChoice)[player] / 4][(short)((gMainSelBoardChoice)[player] % 4)][i] * 9)
-                widths[i] = gMainSelMeshQuadVertices[(gMainSelBoardChoice)[player] / 4][(short)((gMainSelBoardChoice)[player] % 4)][i] * 9;
+            GAME_VAR(widths)[i] += 4;
+            if (GAME_VAR(widths)[i] > GAME_GLOBAL(gMainSelMeshQuadVertices)[(GAME_GLOBAL(gMainSelBoardChoice))[player] / 4][(short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4)][i] * 9)
+                GAME_VAR(widths)[i] = GAME_GLOBAL(gMainSelMeshQuadVertices)[(GAME_GLOBAL(gMainSelBoardChoice))[player] / 4][(short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4)][i] * 9;
         }
     }
 
     /* Draw the current page and handle input between slides. */
     while (1) {
         MainSelScrollSelectionTexture();
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        gPacketCursor = func_8006E9E0(tables, gPacketCursor, 16, 24, 10);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        GAME_GLOBAL(gPacketCursor) = MainSelAppendMeshSelectionHeader(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 24, 10);
         /* D_80057112 and D_80057114 hold the saved board's page and row. */
-        saved = &gGameState.audio.music_volume;
+        saved = &GAME_GLOBAL(gGameState).audio.music_volume;
         /* Pinned word access to gGameState.mode. */
-        if (direction == 0 && *(int *)0x800570E0 != 7) {
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 80, 68, 0);
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor, 224, 68, 1);
+        if (direction == 0 && *GAME_LOAD((int *)0x800570E0) != 7) {
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 80, 68, 0);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 224, 68, 1);
         }
-        mode = &gGameState.mode;
+        mode = &GAME_GLOBAL(gGameState).mode;
         if (*mode == 3)
-            gPacketCursor = MainSelDrawExpandingSelection(tables, gPacketCursor, 16, 32, 10, player, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawExpandingSelection(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 16, 32, 10, player, 1);
         if (*mode == 2 || *mode == 5 || (unsigned int)(*mode - 7) < 2) {
-            if (saved[0] == (gMainSelBoardChoice)[player] / 4) {
-                if (((short *)gMainSelBoardOption)[player] == 23)
-                    gPacketCursor = MainSelDrawMeshMarker(tables, gPacketCursor, 128, 92, 10);
+            if (saved[0] == (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) {
+                if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23)
+                    GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, 92, 10);
                 else
-                    gPacketCursor = MainSelDrawMeshMarker(tables, gPacketCursor, 128, 92, 11);
+                    GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, 92, 11);
             }
         }
         for (i = 0; i < 4; i++) {
-            if ((((unsigned short)gGameState.settings.values[7] >> ((gMainSelBoardChoice)[player] / 4)) & 1) == 0 && i == 3)
+            if ((((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4)) & 1) == 0 && i == 3)
                 break;
-            if (i == (short)((gMainSelBoardChoice)[player] % 4) && ((short *)gMainSelBoardOption)[player] != 23)
-                gPacketCursor = MainSelDrawMeshItem(tables, gPacketCursor, 128, (short)(i * 22 + 114), 10, i);
+            if (i == (short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) && ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] != 23)
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshItem(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, (short)(i * 22 + 114), 10, i);
             else
-                gPacketCursor = MainSelDrawMeshItem(tables, gPacketCursor, 128, (short)(i * 22 + 114), 11, i);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshItem(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, (short)(i * 22 + 114), 11, i);
         }
-        gPacketCursor = MainSelDrawMeshLabel(tables, gPacketCursor, page_x, 64, 10, (gMainSelBoardChoice)[player] / 4);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshLabel(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), page_x, 64, 10, (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4);
         for (i = 0; i < 3; i++) {
-            gPacketCursor = MainSelDrawSelectionMarker(tables, gPacketCursor, gMainSelMeshPairs[i][0], gMainSelMeshPairs[i][1],
-                                      (gMainSelFirstMeshIndex)[i]);
-            gPacketCursor = func_8005C36C(tables, gPacketCursor, gMainSelMeshPairs[i][0], gMainSelMeshPairs[i][1],
-                                      widths[i], 1, &gMainSelMeshTint1Red + i * 8);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[i][0], GAME_GLOBAL(gMainSelMeshPairs)[i][1],
+                                      (GAME_GLOBAL(gMainSelFirstMeshIndex))[i]);
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[i][0], GAME_GLOBAL(gMainSelMeshPairs)[i][1],
+                                      GAME_VAR(widths)[i], 1, &GAME_GLOBAL(gMainSelMeshTint1Red) + i * 8);
         }
         for (i = 0; i < 6; i++) {
-            position.vx = gMainSelMeshVertexPositions[i][0];
-            position.vy = gMainSelMeshVertexPositions[i][1];
-            position.vz = gMainSelMeshVertexPositions[i][2];
-            if (((short *)gMainSelBoardOption)[player] == 23) {
-                func_8006EFE4(tables, 50, 23, player, &position, &rotation, &scale);
+            GAME_VAR(position).vx = GAME_GLOBAL(gMainSelMeshVertexPositions)[i][0];
+            GAME_VAR(position).vy = GAME_GLOBAL(gMainSelMeshVertexPositions)[i][1];
+            GAME_VAR(position).vz = GAME_GLOBAL(gMainSelMeshVertexPositions)[i][2];
+            if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23) {
+                MainSelDrawSelectionMesh(tables, 50, 23, player, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            if ((short)((gMainSelBoardChoice)[player] % 4) == 3 && i == 0) {
-                func_8006EFE4(tables, 50, (gMainSelBoardChoice)[player] / 4 + 18,
-                              player, &position, &rotation, &scale);
+            if ((short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) == 3 && i == 0) {
+                MainSelDrawSelectionMesh(tables, 50, (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4 + 18,
+                              player, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            func_8006EFE4(tables, 50,
-                          (short)((((short *)gMainSelBoardOption)[player] + i) % 6 +
-                                  ((gMainSelBoardChoice)[player] / 4) * 6),
-                          player, &position, &rotation, &scale);
+            MainSelDrawSelectionMesh(tables, 50,
+                          (short)((((short *)GAME_GLOBAL(gMainSelBoardOption))[player] + i) % 6 +
+                                  ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) * 6),
+                          player, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
         }
         MainSelPresentSelectionFrame(tables);
-        rotation.vy += 96;
+        GAME_VAR(rotation).vy += 96;
         for (i = 0; i < 3; i++) {
-            widths[i] += 4;
-            if (widths[i] > gMainSelMeshQuadVertices[(gMainSelBoardChoice)[player] / 4][(short)((gMainSelBoardChoice)[player] % 4)][i] * 9)
-                widths[i] = gMainSelMeshQuadVertices[(gMainSelBoardChoice)[player] / 4][(short)((gMainSelBoardChoice)[player] % 4)][i] * 9;
+            GAME_VAR(widths)[i] += 4;
+            if (GAME_VAR(widths)[i] > GAME_GLOBAL(gMainSelMeshQuadVertices)[(GAME_GLOBAL(gMainSelBoardChoice))[player] / 4][(short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4)][i] * 9)
+                GAME_VAR(widths)[i] = GAME_GLOBAL(gMainSelMeshQuadVertices)[(GAME_GLOBAL(gMainSelBoardChoice))[player] / 4][(short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4)][i] * 9;
         }
         if (direction != 0) {
-            page_x += direction * steps.values[frame];
+            page_x += direction * GAME_VAR(steps).values[frame];
             frame++;
         }
         /* After four steps the page is offscreen. Wrap on the opposite side. */
         if (frame == 4) {
             if (page_x > 0) {
-                (gMainSelBoardChoice)[player] -= 4;
-                if ((gMainSelBoardChoice)[player] < 0) (gMainSelBoardChoice)[player] += 12;
-                if ((short)((gMainSelBoardChoice)[player] % 4) == 3 &&
-                    (((unsigned short)gGameState.settings.values[7] >> ((gMainSelBoardChoice)[player] / 4)) & 1) == 0)
-                    (gMainSelBoardChoice)[player]--;
-                if (((short *)gMainSelBoardOption)[player] == 23 && saved[0] != (gMainSelBoardChoice)[player] / 4) {
-                    (gMainSelBoardChoice)[player] = ((gMainSelBoardChoice)[player] / 4) * 4;
-                    ((short *)gMainSelBoardOption)[player] = ((gMainSelBoardChoice)[player] / 4) * 6;
+                (GAME_GLOBAL(gMainSelBoardChoice))[player] -= 4;
+                if ((GAME_GLOBAL(gMainSelBoardChoice))[player] < 0) (GAME_GLOBAL(gMainSelBoardChoice))[player] += 12;
+                if ((short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) == 3 &&
+                    (((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4)) & 1) == 0)
+                    (GAME_GLOBAL(gMainSelBoardChoice))[player]--;
+                if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23 && saved[0] != (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) {
+                    (GAME_GLOBAL(gMainSelBoardChoice))[player] = ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) * 4;
+                    ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] = ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) * 6;
                 }
                 page_x = -136;
             } else {
-                (gMainSelBoardChoice)[player] += 4;
-                if ((gMainSelBoardChoice)[player] > 11) (gMainSelBoardChoice)[player] -= 12;
-                if ((short)((gMainSelBoardChoice)[player] % 4) == 3 &&
-                    (((unsigned short)gGameState.settings.values[7] >> ((gMainSelBoardChoice)[player] / 4)) & 1) == 0)
-                    (gMainSelBoardChoice)[player]--;
-                if (((short *)gMainSelBoardOption)[player] == 23 && saved[0] != (gMainSelBoardChoice)[player] / 4) {
-                    (gMainSelBoardChoice)[player] = ((gMainSelBoardChoice)[player] / 4) * 4;
-                    ((short *)gMainSelBoardOption)[player] = ((gMainSelBoardChoice)[player] / 4) * 6;
+                (GAME_GLOBAL(gMainSelBoardChoice))[player] += 4;
+                if ((GAME_GLOBAL(gMainSelBoardChoice))[player] > 11) (GAME_GLOBAL(gMainSelBoardChoice))[player] -= 12;
+                if ((short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) == 3 &&
+                    (((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4)) & 1) == 0)
+                    (GAME_GLOBAL(gMainSelBoardChoice))[player]--;
+                if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23 && saved[0] != (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) {
+                    (GAME_GLOBAL(gMainSelBoardChoice))[player] = ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) * 4;
+                    ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] = ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) * 6;
                 }
                 page_x = 344;
             }
-            for (i = 0; i < 3; i++) widths[i] = 0;
+            for (i = 0; i < 3; i++) GAME_VAR(widths)[i] = 0;
         }
         if (frame == 10) {
             direction = 0;
@@ -9484,240 +9800,252 @@ short func_8006AF98(GsOT *tables, short player)
         }
         if (direction != 0) continue;
 
-        if (gGameState.mode == 3 && player == 1) {
-            gMainSelFirstPressedButtons = gMainSelSecondPressedButtons;
-            gMainSelFirstButtons = gMainSelSecondButtons;
-            gMainSelFirstRepeatedButtons = gMainSelSecondRepeatedButtons;
+        if (GAME_GLOBAL(gGameState).mode == 3 && player == 1) {
+            GAME_GLOBAL(gMainSelFirstPressedButtons) = GAME_GLOBAL(gMainSelSecondPressedButtons);
+            GAME_GLOBAL(gMainSelFirstButtons) = GAME_GLOBAL(gMainSelSecondButtons);
+            GAME_GLOBAL(gMainSelFirstRepeatedButtons) = GAME_GLOBAL(gMainSelSecondRepeatedButtons);
         }
-        if (gMainSelFirstPressedButtons & 0x40) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) {
             PlaySample(4, 127);
             result = 1;
-            if (((short *)gMainSelBoardOption)[player] == 23)
-                (gMainSelBoardChoice)[player] = saved[1] + saved[0] * 4;
-            else if ((short)((gMainSelBoardChoice)[player] % 4) == 3)
-                ((short *)gMainSelBoardOption)[player] = (gMainSelBoardChoice)[player] / 4 + 18;
+            if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23)
+                (GAME_GLOBAL(gMainSelBoardChoice))[player] = saved[1] + saved[0] * 4;
+            else if ((short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) == 3)
+                ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] = (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4 + 18;
             else
-                ((short *)gMainSelBoardOption)[player] = ((short *)gMainSelBoardOption)[player] % 6 +
-                                                ((gMainSelBoardChoice)[player] / 4) * 6;
+                ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] = ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] % 6 +
+                                                ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) * 6;
             break;
         }
-        if (gMainSelFirstPressedButtons & 0x30) {
+        if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) {
             PlaySample(5, 127);
             result = 0;
             break;
         }
-        if (gGameState.mode != 7 && (gMainSelFirstPressedButtons & 0x2000)) {
+        if (GAME_GLOBAL(gGameState).mode != 7 && (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x2000)) {
             PlaySample(2, 127);
             direction = -1;
-        } else if (gGameState.mode != 7 && (gMainSelFirstPressedButtons & 0x8000)) {
+        } else if (GAME_GLOBAL(gGameState).mode != 7 && (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x8000)) {
             PlaySample(2, 127);
             direction = 1;
-        } else if (gMainSelFirstPressedButtons & 0x4000) {
-            if (((short *)gMainSelBoardOption)[player] == 23) {
-                (gMainSelBoardChoice)[player] = saved[0] * 4;
-                ((short *)gMainSelBoardOption)[player] = saved[0] * 6;
+        } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x4000) {
+            if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23) {
+                (GAME_GLOBAL(gMainSelBoardChoice))[player] = saved[0] * 4;
+                ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] = saved[0] * 6;
                 PlaySample(1, 127);
-                for (i = 0; i < 3; i++) widths[i] = 0;
-            } else if ((((unsigned short)gGameState.settings.values[7] >> ((gMainSelBoardChoice)[player] / 4)) & 1) != 0) {
-                if ((short)((gMainSelBoardChoice)[player] % 4) != 3) {
-                    (gMainSelBoardChoice)[player]++;
+                for (i = 0; i < 3; i++) GAME_VAR(widths)[i] = 0;
+            } else if ((((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4)) & 1) != 0) {
+                if ((short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) != 3) {
+                    (GAME_GLOBAL(gMainSelBoardChoice))[player]++;
                     PlaySample(1, 127);
-                    for (i = 0; i < 3; i++) widths[i] = 0;
+                    for (i = 0; i < 3; i++) GAME_VAR(widths)[i] = 0;
                 }
-            } else if ((short)((gMainSelBoardChoice)[player] % 4) != 2) {
-                (gMainSelBoardChoice)[player]++;
+            } else if ((short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) != 2) {
+                (GAME_GLOBAL(gMainSelBoardChoice))[player]++;
                 PlaySample(1, 127);
-                for (i = 0; i < 3; i++) widths[i] = 0;
+                for (i = 0; i < 3; i++) GAME_VAR(widths)[i] = 0;
             }
-        } else if (gMainSelFirstPressedButtons & 0x1000) {
+        } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x1000) {
             /* D_800570E0 is 0x32 bytes before the saved page. */
             int *saved_mode = (int *)((char *)saved - 0x32);
-            if ((gMainSelBoardChoice)[player] / 4 == saved[0] && ((gMainSelBoardChoice)[player] & 3) == 0 &&
+            if ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4 == saved[0] && ((GAME_GLOBAL(gMainSelBoardChoice))[player] & 3) == 0 &&
                 (*saved_mode == 2 || *saved_mode == 5 || (unsigned int)(*saved_mode - 7) < 2)) {
-                (gMainSelBoardChoice)[player] = saved[1] + saved[0] * 4;
-                ((short *)gMainSelBoardOption)[player] = 23;
+                (GAME_GLOBAL(gMainSelBoardChoice))[player] = saved[1] + saved[0] * 4;
+                ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] = 23;
                 PlaySample(1, 127);
-                for (i = 0; i < 3; i++) widths[i] = 0;
-            } else if (((gMainSelBoardChoice)[player] & 3) != 0) {
-                (gMainSelBoardChoice)[player]--;
+                for (i = 0; i < 3; i++) GAME_VAR(widths)[i] = 0;
+            } else if (((GAME_GLOBAL(gMainSelBoardChoice))[player] & 3) != 0) {
+                (GAME_GLOBAL(gMainSelBoardChoice))[player]--;
                 PlaySample(1, 127);
-                for (i = 0; i < 3; i++) widths[i] = 0;
+                for (i = 0; i < 3; i++) GAME_VAR(widths)[i] = 0;
             }
         }
     }
 
     /* Close the panel before returning the player's decision. */
-    gMainSelMeshPanelRect.x = -144;
-    gMainSelMeshPanelRect.y = -96;
-    gMainSelMeshPanelRect.w = 120;
-    gMainSelMeshPanelRect.h = 32;
+    GAME_GLOBAL(gMainSelMeshPanelRect).x = -144;
+    GAME_GLOBAL(gMainSelMeshPanelRect).y = -96;
+    GAME_GLOBAL(gMainSelMeshPanelRect).w = 120;
+    GAME_GLOBAL(gMainSelMeshPanelRect).h = 32;
     while (1) {
-        gPacketCursor = MainSelDrawSelectionScreen(tables, gPacketCursor, 12);
-        if (gGameState.mode == 2 || gGameState.mode == 5 || (unsigned int)(gGameState.mode - 7) < 2) {
-            short *page = &gGameState.audio.music_volume;
-            if (*page == (gMainSelBoardChoice)[player] / 4) {
-                if (((short *)gMainSelBoardOption)[player] == 23)
-                    gPacketCursor = MainSelDrawMeshMarker(tables, gPacketCursor, 128, 92, 10);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 12);
+        if (GAME_GLOBAL(gGameState).mode == 2 || GAME_GLOBAL(gGameState).mode == 5 || (unsigned int)(GAME_GLOBAL(gGameState).mode - 7) < 2) {
+            short *page = &GAME_GLOBAL(gGameState).audio.music_volume;
+            if (*page == (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) {
+                if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23)
+                    GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, 92, 10);
                 else
-                    gPacketCursor = MainSelDrawMeshMarker(tables, gPacketCursor, 128, 92, 11);
+                    GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, 92, 11);
             }
         }
         for (i = 0; i < 4; i++) {
-            if ((((unsigned short)gGameState.settings.values[7] >> ((gMainSelBoardChoice)[player] / 4)) & 1) == 0 && i == 3)
+            if ((((unsigned short)GAME_GLOBAL(gGameState).settings.values[7] >> ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4)) & 1) == 0 && i == 3)
                 break;
-            if (i == (short)((gMainSelBoardChoice)[player] % 4) && ((short *)gMainSelBoardOption)[player] != 23)
-                gPacketCursor = MainSelDrawMeshItem(tables, gPacketCursor, 128, (short)(i * 22 + 114), 10, i);
+            if (i == (short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) && ((short *)GAME_GLOBAL(gMainSelBoardOption))[player] != 23)
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshItem(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, (short)(i * 22 + 114), 10, i);
             else
-                gPacketCursor = MainSelDrawMeshItem(tables, gPacketCursor, 128, (short)(i * 22 + 114), 11, i);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshItem(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 128, (short)(i * 22 + 114), 11, i);
         }
-        gPacketCursor = MainSelDrawMeshLabel(tables, gPacketCursor, page_x, 64, 10, (gMainSelBoardChoice)[player] / 4);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawMeshLabel(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), page_x, 64, 10, (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4);
         for (i = 0; i < 3; i++) {
-            gPacketCursor = MainSelDrawSelectionMarker(tables, gPacketCursor, gMainSelMeshPairs[i][0], gMainSelMeshPairs[i][1],
-                                      (gMainSelFirstMeshIndex)[i]);
-            gPacketCursor = func_8005C36C(tables, gPacketCursor, gMainSelMeshPairs[i][0], gMainSelMeshPairs[i][1],
-                                      widths[i], 1, &gMainSelMeshTint1Red + i * 8);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionMarker(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[i][0], GAME_GLOBAL(gMainSelMeshPairs)[i][1],
+                                      (GAME_GLOBAL(gMainSelFirstMeshIndex))[i]);
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendSelectionGradientBar(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_GLOBAL(gMainSelMeshPairs)[i][0], GAME_GLOBAL(gMainSelMeshPairs)[i][1],
+                                      GAME_VAR(widths)[i], 1, &GAME_GLOBAL(gMainSelMeshTint1Red) + i * 8);
         }
         for (i = 0; i < 6; i++) {
-            position.vx = gMainSelMeshVertexPositions[i][0];
-            position.vy = gMainSelMeshVertexPositions[i][1];
-            position.vz = gMainSelMeshVertexPositions[i][2];
-            if (((short *)gMainSelBoardOption)[player] == 23) {
-                func_8006EFE4(tables, 50, 23, player, &position, &rotation, &scale);
+            GAME_VAR(position).vx = GAME_GLOBAL(gMainSelMeshVertexPositions)[i][0];
+            GAME_VAR(position).vy = GAME_GLOBAL(gMainSelMeshVertexPositions)[i][1];
+            GAME_VAR(position).vz = GAME_GLOBAL(gMainSelMeshVertexPositions)[i][2];
+            if (((short *)GAME_GLOBAL(gMainSelBoardOption))[player] == 23) {
+                MainSelDrawSelectionMesh(tables, 50, 23, player, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            if ((short)((gMainSelBoardChoice)[player] % 4) == 3 && i == 0) {
-                func_8006EFE4(tables, 50, (gMainSelBoardChoice)[player] / 4 + 18,
-                              player, &position, &rotation, &scale);
+            if ((short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4) == 3 && i == 0) {
+                MainSelDrawSelectionMesh(tables, 50, (GAME_GLOBAL(gMainSelBoardChoice))[player] / 4 + 18,
+                              player, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
                 break;
             }
-            func_8006EFE4(tables, 50,
-                          (short)((((short *)gMainSelBoardOption)[player] + i) % 6 +
-                                  ((gMainSelBoardChoice)[player] / 4) * 6),
-                          player, &position, &rotation, &scale);
+            MainSelDrawSelectionMesh(tables, 50,
+                          (short)((((short *)GAME_GLOBAL(gMainSelBoardOption))[player] + i) % 6 +
+                                  ((GAME_GLOBAL(gMainSelBoardChoice))[player] / 4) * 6),
+                          player, &GAME_VAR(position), &GAME_VAR(rotation), &GAME_VAR(scale));
         }
 
-        gMainSelBoardQuad = (POLY_FT4 *)gPacketCursor;
-        gPacketCursor += sizeof(POLY_FT4);
-        ((PrimitiveTag *)gMainSelBoardQuad)->length = 9;
-        gMainSelBoardQuad->code = 0x2c;
-        gMainSelBoardQuad->tpage = GetTPage(1, 0, 448, 256);
-        gMainSelBoardQuad->clut = GetClut(768, 451);
-        gMainSelBoardQuad->u0 = 0;
-        gMainSelBoardQuad->v0 = 40;
-        gMainSelBoardQuad->u1 = 119;
-        gMainSelBoardQuad->v1 = 40;
-        gMainSelBoardQuad->u2 = 0;
-        gMainSelBoardQuad->v2 = 71;
-        gMainSelBoardQuad->u3 = 119;
-        gMainSelBoardQuad->v3 = 71;
-        if ((short)MainSelAnimateSelectionQuad(tables, &gMainSelMeshPanelRect, 0, 2, gMainSelBoardQuad) != 0) {
+        GAME_GLOBAL(gMainSelBoardQuad) = (POLY_FT4 *)GAME_LOAD(GAME_GLOBAL(gPacketCursor));
+        GAME_GLOBAL(gPacketCursor) += sizeof(POLY_FT4);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(1, 0, 448, 256);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(768, 451);
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 40;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 0;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 71;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 119;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 71;
+        if ((short)MainSelAnimateSelectionQuad(tables, &GAME_GLOBAL(gMainSelMeshPanelRect), 0, 2, GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))) != 0) {
             MainSelPresentSelectionFrame(tables);
             break;
         }
         MainSelPresentSelectionFrame(tables);
-        rotation.vy += 96;
+        GAME_VAR(rotation).vy += 96;
         for (i = 0; i < 3; i++) {
-            widths[i] += 4;
-            if (widths[i] > gMainSelMeshQuadVertices[(gMainSelBoardChoice)[player] / 4][(short)((gMainSelBoardChoice)[player] % 4)][i] * 9)
-                widths[i] = gMainSelMeshQuadVertices[(gMainSelBoardChoice)[player] / 4][(short)((gMainSelBoardChoice)[player] % 4)][i] * 9;
+            GAME_VAR(widths)[i] += 4;
+            if (GAME_VAR(widths)[i] > GAME_GLOBAL(gMainSelMeshQuadVertices)[(GAME_GLOBAL(gMainSelBoardChoice))[player] / 4][(short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4)][i] * 9)
+                GAME_VAR(widths)[i] = GAME_GLOBAL(gMainSelMeshQuadVertices)[(GAME_GLOBAL(gMainSelBoardChoice))[player] / 4][(short)((GAME_GLOBAL(gMainSelBoardChoice))[player] % 4)][i] * 9;
         }
     }
     return result;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006E9E0
-PACKET *func_8006E9E0(GsOT *tables, PACKET *cursor, short x, short y, short selection)
+PACKET *MainSelAppendMeshSelectionHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection)
 {
-    SelectionPulseOffsets offsets = D_8007A31C;
+    GAME_FRAME(0x8006E9E0, 1)
+    SelectionPulseOffsets offsets = GAME_GLOBAL(gMainSelMeshHeaderPulseOffsets);
+    GAME_COPY(offsets, 0)
     int buffer;
     POLY_FT4 *poly;
 
     if (selection == 3) {
-        D_8007CBC8++;
-        if (D_8007CBC8 > 6) {
-            D_8007CBC8 = 6;
+        GAME_GLOBAL(gMainSelMeshHeaderPulseStep)++;
+        if (GAME_GLOBAL(gMainSelMeshHeaderPulseStep) > 6) {
+            GAME_GLOBAL(gMainSelMeshHeaderPulseStep) = 6;
         }
-        D_8007CBCC++;
-        if (D_8007CBCC > 30) {
-            D_8007CBCC = 0;
-            D_8007CBC8 = 0;
+        GAME_GLOBAL(gMainSelMeshHeaderPulseTimer)++;
+        if (GAME_GLOBAL(gMainSelMeshHeaderPulseTimer) > 30) {
+            GAME_GLOBAL(gMainSelMeshHeaderPulseTimer) = 0;
+            GAME_GLOBAL(gMainSelMeshHeaderPulseStep) = 0;
         }
     } else {
-        D_8007CBC8 = 0;
-        D_8007CBCC = 0;
+        GAME_GLOBAL(gMainSelMeshHeaderPulseStep) = 0;
+        GAME_GLOBAL(gMainSelMeshHeaderPulseTimer) = 0;
     }
-    buffer = GsGetActiveBuff();
-    *(PACKET **)&gMainSelBoardQuad = cursor;
-    ((PrimitiveTag *)gMainSelBoardQuad)->length = 9;
-    gMainSelBoardQuad->code = 0x2c;
-    gMainSelBoardQuad->tpage = GetTPage(1, 0, 0x1c0, 0x100);
-    gMainSelBoardQuad->clut = GetClut(0x300, 0x1c3);
-    gMainSelBoardQuad->u0 = 0;
-    gMainSelBoardQuad->v0 = 40;
-    gMainSelBoardQuad->u1 = 119;
-    gMainSelBoardQuad->v1 = 40;
-    gMainSelBoardQuad->u2 = 0;
-    gMainSelBoardQuad->v2 = 71;
-    gMainSelBoardQuad->u3 = 119;
-    gMainSelBoardQuad->v3 = 71;
-    poly = gMainSelBoardQuad;
-    poly->x0 = x - (short)(offsets.values[D_8007CBC8] + 160);
-    poly->y0 = y - (short)(offsets.values[D_8007CBC8] + 120);
-    poly->x1 = x + (short)(offsets.values[D_8007CBC8] - 40);
-    poly->y1 = y - (short)(offsets.values[D_8007CBC8] + 120);
-    poly->x2 = x - (short)(offsets.values[D_8007CBC8] + 160);
-    poly->y2 = y + (short)(offsets.values[D_8007CBC8] - 88);
-    poly->x3 = x + (short)(offsets.values[D_8007CBC8] - 40);
-    poly->y3 = y + (short)(offsets.values[D_8007CBC8] - 88);
+    buffer = PSYQ(GsGetActiveBuff)();
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelBoardQuad) = cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->tpage = PSYQ(GetTPage)(1, 0, 0x1c0, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->clut = PSYQ(GetClut)(0x300, 0x1c3);
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v0 = 40;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u1 = 119;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v1 = 40;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v2 = 71;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->u3 = 119;
+    GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->v3 = 71;
+    poly = GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
+    poly->x0 = x - (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelMeshHeaderPulseStep)] + 160);
+    poly->y0 = y - (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelMeshHeaderPulseStep)] + 120);
+    poly->x1 = x + (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelMeshHeaderPulseStep)] - 40);
+    poly->y1 = y - (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelMeshHeaderPulseStep)] + 120);
+    poly->x2 = x - (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelMeshHeaderPulseStep)] + 160);
+    poly->y2 = y + (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelMeshHeaderPulseStep)] - 88);
+    poly->x3 = x + (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelMeshHeaderPulseStep)] - 40);
+    poly->y3 = y + (short)(GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelMeshHeaderPulseStep)] - 88);
     cursor += sizeof(POLY_FT4);
     if (selection == 3 || selection == 10) {
         poly->code &= 0xfd;
-        gMainSelBoardQuad->r0 = 127;
-        gMainSelBoardQuad->g0 = 127;
-        gMainSelBoardQuad->b0 = 127;
-        ((PrimitiveTag *)gMainSelBoardQuad)->address = tables[(short)buffer].org[8185].p;
-        tables[(short)buffer].org[8185].p = (unsigned int)gMainSelBoardQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->r0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 127;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8185].p;
+        GAME_LOAD(tables[(short)buffer].org)[8185].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     } else if (selection == 11) {
         poly->code &= 0xfd;
-        gMainSelBoardQuad->r0 = 50;
-        gMainSelBoardQuad->g0 = 50;
-        gMainSelBoardQuad->b0 = 50;
-        ((PrimitiveTag *)gMainSelBoardQuad)->address = tables[(short)buffer].org[8187].p;
-        tables[(short)buffer].org[8187].p = (unsigned int)gMainSelBoardQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->r0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 50;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8187].p;
+        GAME_LOAD(tables[(short)buffer].org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     } else {
         poly->code &= 0xfd;
-        gMainSelBoardQuad->r0 = 76;
-        gMainSelBoardQuad->g0 = 76;
-        gMainSelBoardQuad->b0 = 76;
-        ((PrimitiveTag *)gMainSelBoardQuad)->address = tables[(short)buffer].org[8187].p;
-        tables[(short)buffer].org[8187].p = (unsigned int)gMainSelBoardQuad;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->r0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad))->b0 = 76;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8187].p;
+        GAME_LOAD(tables[(short)buffer].org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelBoardQuad));
     }
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8006EFE4
-void func_8006EFE4(GsOT *tables, short brightness, short model, short player,
+void MainSelDrawSelectionMesh(GsOT *tables, short brightness, short model, short player,
                    VECTOR *position, SVECTOR *rotation, SVECTOR *scale)
 {
+    GAME_FRAME(0x8006EFE4, 9)
     MATRIX matrix;
+    GAME_LOCAL(matrix, 0)
     SVECTOR v0, v1, v2, v3;
+    GAME_LOCAL(v0, 1)
+    GAME_LOCAL(v1, 2)
+    GAME_LOCAL(v2, 3)
+    GAME_LOCAL(v3, 4)
     VECTOR origin;
-    long flag, p, depth;
+    GAME_LOCAL(origin, 5)
+    GameLong flag, p, depth;
+    GAME_LOCAL(flag, 6)
+    GAME_LOCAL(p, 7)
+    GAME_LOCAL(depth, 8)
     short active;
     short i;
     short *selection;
     unsigned char color;
 
-    active = GsGetActiveBuff();
-    origin.vx = 0;
-    origin.vy = 0;
-    origin.vz = 0;
+    active = PSYQ(GsGetActiveBuff)();
+    GAME_VAR(origin).vx = 0;
+    GAME_VAR(origin).vy = 0;
+    GAME_VAR(origin).vz = 0;
     if (brightness == 127) {
         brightness -= 10;
     }
     color = brightness * 127 / 100;
 
-    selection = &gGameState.players[player].rider;
+    selection = &GAME_GLOBAL(gGameState).players[player].rider;
     if (*selection == 5) {
         model = 21;
     }
@@ -9726,106 +10054,108 @@ void func_8006EFE4(GsOT *tables, short brightness, short model, short player,
     }
 
     /* Counts 21 through 23 overlap D_8007CBFE, D_8007CC00 and D_8007CC02. */
-    for (i = 0; i < gMainSelMeshTriangleCounts[model]; i++) {
-        RotMatrix(rotation, &matrix);
-        TransMatrix(&matrix, &origin);
-        GsSetLsMatrix(&matrix);
-        GsSetLightMatrix(&matrix);
+    for (i = 0; i < GAME_GLOBAL(gMainSelMeshTriangleCounts)[model]; i++) {
+        PSYQ(RotMatrix)(rotation, &GAME_VAR(matrix));
+        PSYQ(TransMatrix)(&GAME_VAR(matrix), &GAME_VAR(origin));
+        PSYQ(GsSetLsMatrix)(&GAME_VAR(matrix));
+        PSYQ(GsSetLightMatrix)(&GAME_VAR(matrix));
 
-        selection = &gGameState.players[player].rider;
+        selection = &GAME_GLOBAL(gGameState).players[player].rider;
         if (*selection == 5) {
-            RotTransSV(&(*(SelectionTexturedTriangle **)&gMainSelFirstTriangleBuffer)[i].vertices[0], &v0, &flag);
-            RotTransSV(&(*(SelectionTexturedTriangle **)&gMainSelFirstTriangleBuffer)[i].vertices[1], &v1, &flag);
-            RotTransSV(&(*(SelectionTexturedTriangle **)&gMainSelFirstTriangleBuffer)[i].vertices[2], &v2, &flag);
+            PSYQ(RotTransSV)(&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].vertices[0], &GAME_VAR(v0), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].vertices[1], &GAME_VAR(v1), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].vertices[2], &GAME_VAR(v2), &GAME_VAR(flag));
         } else if (*selection == 6) {
-            RotTransSV(&(*(SelectionTexturedTriangle **)&gMainSelSecondMeshBuffer)[i].vertices[0], &v0, &flag);
-            RotTransSV(&(*(SelectionTexturedTriangle **)&gMainSelSecondMeshBuffer)[i].vertices[1], &v1, &flag);
-            RotTransSV(&(*(SelectionTexturedTriangle **)&gMainSelSecondMeshBuffer)[i].vertices[2], &v2, &flag);
+            PSYQ(RotTransSV)(&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].vertices[0], &GAME_VAR(v0), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].vertices[1], &GAME_VAR(v1), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].vertices[2], &GAME_VAR(v2), &GAME_VAR(flag));
         } else if (model == 23) {
-            RotTransSV(&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].vertices[0], &v0, &flag);
-            RotTransSV(&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].vertices[1], &v1, &flag);
-            RotTransSV(&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].vertices[2], &v2, &flag);
-            RotTransSV(&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].vertices[3], &v3, &flag);
+            PSYQ(RotTransSV)(&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].vertices[0], &GAME_VAR(v0), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].vertices[1], &GAME_VAR(v1), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].vertices[2], &GAME_VAR(v2), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].vertices[3], &GAME_VAR(v3), &GAME_VAR(flag));
         } else {
-            RotTransSV(&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].vertices[0], &v0, &flag);
-            RotTransSV(&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].vertices[1], &v1, &flag);
-            RotTransSV(&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].vertices[2], &v2, &flag);
-            RotTransSV(&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].vertices[3], &v3, &flag);
+            PSYQ(RotTransSV)(&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].vertices[0], &GAME_VAR(v0), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].vertices[1], &GAME_VAR(v1), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].vertices[2], &GAME_VAR(v2), &GAME_VAR(flag));
+            PSYQ(RotTransSV)(&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].vertices[3], &GAME_VAR(v3), &GAME_VAR(flag));
         }
 
-        RotMatrix(scale, &matrix);
-        TransMatrix(&matrix, position);
-        SetRotMatrix(&matrix);
-        SetTransMatrix(&matrix);
+        PSYQ(RotMatrix)(scale, &GAME_VAR(matrix));
+        PSYQ(TransMatrix)(&GAME_VAR(matrix), position);
+        PSYQ(SetRotMatrix)(&GAME_VAR(matrix));
+        PSYQ(SetTransMatrix)(&GAME_VAR(matrix));
 
         /* The triangle paths reload the buffer for x2 and the final tag link. */
-        selection = &gGameState.players[player].rider;
+        selection = &GAME_GLOBAL(gGameState).players[player].rider;
         if (*selection == 5) {
-            if (RotAverageNclip3(&v0, &v1, &v2,
-                    (long *)&((SelectionTexturedTriangle *)gMainSelFirstTriangleBuffer)[i].polygons[active].x0,
-                    (long *)&((SelectionTexturedTriangle *)gMainSelFirstTriangleBuffer)[i].polygons[active].x1,
-                    (long *)&(*(SelectionTexturedTriangle **)&gMainSelFirstTriangleBuffer)[i].polygons[active].x2,
-                    &p, &depth, &flag) > 0 && depth > 0) {
-                (&((SelectionTexturedTriangle *)gMainSelFirstTriangleBuffer)[i].polygons[active])->r0 = color;
-                (&((SelectionTexturedTriangle *)gMainSelFirstTriangleBuffer)[i].polygons[active])->g0 = color;
-                (&((SelectionTexturedTriangle *)gMainSelFirstTriangleBuffer)[i].polygons[active])->b0 = color;
-                ((PrimitiveTag *)&((SelectionTexturedTriangle *)gMainSelFirstTriangleBuffer)[i].polygons[active])->address =
-                    tables[active].org[depth >> 1].p;
-                tables[active].org[depth >> 1].p =
-                    (unsigned int)&(*(SelectionTexturedTriangle **)&gMainSelFirstTriangleBuffer)[i].polygons[active];
+            if (PSYQ(RotAverageNclip3)(&GAME_VAR(v0), &GAME_VAR(v1), &GAME_VAR(v2),
+                    (GameLong *)&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].polygons[active].x0,
+                    (GameLong *)&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].polygons[active].x1,
+                    (GameLong *)&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].polygons[active].x2,
+                    &GAME_VAR(p), &GAME_VAR(depth), &GAME_VAR(flag)) > 0 && GAME_VAR(depth) > 0) {
+                (&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].polygons[active])->r0 = color;
+                (&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].polygons[active])->g0 = color;
+                (&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].polygons[active])->b0 = color;
+                ((PrimitiveTag *)&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].polygons[active])->address =
+                    GAME_LOAD(tables[active].org)[GAME_VAR(depth) >> 1].p;
+                GAME_LOAD(tables[active].org)[GAME_VAR(depth) >> 1].p =
+                    (unsigned int)&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelFirstTriangleBuffer)))[i].polygons[active];
             }
         } else if (*selection == 6) {
-            if (RotAverageNclip3(&v0, &v1, &v2,
-                    (long *)&((SelectionTexturedTriangle *)gMainSelSecondMeshBuffer)[i].polygons[active].x0,
-                    (long *)&((SelectionTexturedTriangle *)gMainSelSecondMeshBuffer)[i].polygons[active].x1,
-                    (long *)&(*(SelectionTexturedTriangle **)&gMainSelSecondMeshBuffer)[i].polygons[active].x2,
-                    &p, &depth, &flag) > 0 && depth > 0) {
-                (&((SelectionTexturedTriangle *)gMainSelSecondMeshBuffer)[i].polygons[active])->r0 = color;
-                (&((SelectionTexturedTriangle *)gMainSelSecondMeshBuffer)[i].polygons[active])->g0 = color;
-                (&((SelectionTexturedTriangle *)gMainSelSecondMeshBuffer)[i].polygons[active])->b0 = color;
-                ((PrimitiveTag *)&((SelectionTexturedTriangle *)gMainSelSecondMeshBuffer)[i].polygons[active])->address =
-                    tables[active].org[depth >> 1].p;
-                tables[active].org[depth >> 1].p =
-                    (unsigned int)&(*(SelectionTexturedTriangle **)&gMainSelSecondMeshBuffer)[i].polygons[active];
+            if (PSYQ(RotAverageNclip3)(&GAME_VAR(v0), &GAME_VAR(v1), &GAME_VAR(v2),
+                    (GameLong *)&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].polygons[active].x0,
+                    (GameLong *)&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].polygons[active].x1,
+                    (GameLong *)&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].polygons[active].x2,
+                    &GAME_VAR(p), &GAME_VAR(depth), &GAME_VAR(flag)) > 0 && GAME_VAR(depth) > 0) {
+                (&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].polygons[active])->r0 = color;
+                (&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].polygons[active])->g0 = color;
+                (&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].polygons[active])->b0 = color;
+                ((PrimitiveTag *)&((SelectionTexturedTriangle *)GAME_LOAD(GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].polygons[active])->address =
+                    GAME_LOAD(tables[active].org)[GAME_VAR(depth) >> 1].p;
+                GAME_LOAD(tables[active].org)[GAME_VAR(depth) >> 1].p =
+                    (unsigned int)&GAME_LOAD((*(SelectionTexturedTriangle * GAME_PTR *)&GAME_GLOBAL(gMainSelSecondMeshBuffer)))[i].polygons[active];
             }
         } else if (model == 23) {
-            if (RotAverageNclip4(&v0, &v1, &v2, &v3,
-                    (long *)&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].polygons[active].x0,
-                    (long *)&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].polygons[active].x1,
-                    (long *)&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].polygons[active].x2,
-                    (long *)&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].polygons[active].x3,
-                    &p, &depth, &flag) > 0 && depth > 0) {
-                (&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].polygons[active])->r0 = color;
-                (&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].polygons[active])->g0 = color;
-                (&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].polygons[active])->b0 = color;
-                ((PrimitiveTag *)&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].polygons[active])->address =
-                    tables[active].org[depth >> 1].p;
-                tables[active].org[depth >> 1].p =
-                    (unsigned int)&((SelectionTexturedQuad *)gMainSelThirdMeshBuffer)[i].polygons[active];
+            if (PSYQ(RotAverageNclip4)(&GAME_VAR(v0), &GAME_VAR(v1), &GAME_VAR(v2), &GAME_VAR(v3),
+                    (GameLong *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].polygons[active].x0,
+                    (GameLong *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].polygons[active].x1,
+                    (GameLong *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].polygons[active].x2,
+                    (GameLong *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].polygons[active].x3,
+                    &GAME_VAR(p), &GAME_VAR(depth), &GAME_VAR(flag)) > 0 && GAME_VAR(depth) > 0) {
+                (&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].polygons[active])->r0 = color;
+                (&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].polygons[active])->g0 = color;
+                (&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].polygons[active])->b0 = color;
+                ((PrimitiveTag *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].polygons[active])->address =
+                    GAME_LOAD(tables[active].org)[GAME_VAR(depth) >> 1].p;
+                GAME_LOAD(tables[active].org)[GAME_VAR(depth) >> 1].p =
+                    (unsigned int)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelThirdMeshBuffer)))[i].polygons[active];
             }
         } else {
-            if (RotAverageNclip4(&v0, &v1, &v2, &v3,
-                    (long *)&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].polygons[active].x0,
-                    (long *)&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].polygons[active].x1,
-                    (long *)&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].polygons[active].x2,
-                    (long *)&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].polygons[active].x3,
-                    &p, &depth, &flag) > 0 && depth > 0) {
-                (&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].polygons[active])->r0 = color;
-                (&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].polygons[active])->g0 = color;
-                (&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].polygons[active])->b0 = color;
-                ((PrimitiveTag *)&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].polygons[active])->address =
-                    tables[active].org[depth >> 1].p;
-                tables[active].org[depth >> 1].p =
-                    (unsigned int)&((SelectionTexturedQuad *)gMainSelMeshBuffers[model])[i].polygons[active];
+            if (PSYQ(RotAverageNclip4)(&GAME_VAR(v0), &GAME_VAR(v1), &GAME_VAR(v2), &GAME_VAR(v3),
+                    (GameLong *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].polygons[active].x0,
+                    (GameLong *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].polygons[active].x1,
+                    (GameLong *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].polygons[active].x2,
+                    (GameLong *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].polygons[active].x3,
+                    &GAME_VAR(p), &GAME_VAR(depth), &GAME_VAR(flag)) > 0 && GAME_VAR(depth) > 0) {
+                (&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].polygons[active])->r0 = color;
+                (&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].polygons[active])->g0 = color;
+                (&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].polygons[active])->b0 = color;
+                ((PrimitiveTag *)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].polygons[active])->address =
+                    GAME_LOAD(tables[active].org)[GAME_VAR(depth) >> 1].p;
+                GAME_LOAD(tables[active].org)[GAME_VAR(depth) >> 1].p =
+                    (unsigned int)&((SelectionTexturedQuad *)GAME_LOAD(GAME_GLOBAL(gMainSelMeshBuffers)[model]))[i].polygons[active];
             }
         }
     }
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800705F0
-short func_800705F0(unsigned long *model, unsigned long *buffer, int index)
+short MainSelBuildSelectionMeshQuads(GameULong *model, GameULong *buffer, int index)
 {
+    GAME_FRAME(0x800705F0, 1)
     TMD_PRIM primitive;
+    GAME_LOCAL(primitive, 0)
     int count;
     int i;
     int variant;
@@ -9835,7 +10165,7 @@ short func_800705F0(unsigned long *model, unsigned long *buffer, int index)
     int v_delta;
     SelectionTexturedQuad *output;
 
-    count = OpenTMD(model, 0);
+    count = PSYQ(OpenTMD)(model, 0);
     if (count > 80) {
         count = 80;
     }
@@ -9846,7 +10176,7 @@ short func_800705F0(unsigned long *model, unsigned long *buffer, int index)
         u_offset = (short)(variant % 2) << 7;
         output = (SelectionTexturedQuad *)buffer;
         do {
-            if (ReadTMD(&primitive) == 0) {
+            if (GAME_LOAD(PSYQ(ReadTMD)(&GAME_VAR(primitive))) == 0) {
                 break;
             }
             ((PrimitiveTag *)&output->polygons[0])->length = 9;
@@ -9855,75 +10185,75 @@ short func_800705F0(unsigned long *model, unsigned long *buffer, int index)
             output->polygons[1].code = 0x2c;
             if (variant < 16) {
                 if ((short)(variant % 4) >= 2) {
-                    output->polygons[0].tpage = GetTPage(1, 0, 0x380, 0);
-                    output->polygons[1].tpage = GetTPage(1, 0, 0x380, 0);
+                    output->polygons[0].tpage = PSYQ(GetTPage)(1, 0, 0x380, 0);
+                    output->polygons[1].tpage = PSYQ(GetTPage)(1, 0, 0x380, 0);
                 } else {
-                    output->polygons[0].tpage = GetTPage(1, 0, 0x300, 0);
-                    output->polygons[1].tpage = GetTPage(1, 0, 0x300, 0);
+                    output->polygons[0].tpage = PSYQ(GetTPage)(1, 0, 0x300, 0);
+                    output->polygons[1].tpage = PSYQ(GetTPage)(1, 0, 0x300, 0);
                 }
-                output->polygons[0].clut = GetClut(0x300, clut_y);
-                output->polygons[1].clut = GetClut(0x300, clut_y);
-                output->polygons[0].u0 = primitive.u0 + u_offset;
+                output->polygons[0].clut = PSYQ(GetClut)(0x300, clut_y);
+                output->polygons[1].clut = PSYQ(GetClut)(0x300, clut_y);
+                output->polygons[0].u0 = GAME_VAR(primitive).u0 + u_offset;
                 v_offset = variant;
-                output->polygons[0].v0 = primitive.sdk_unnamed_2 + ((v_offset / 4) << 6);
-                output->polygons[0].u1 = primitive.u1 + u_offset;
+                output->polygons[0].v0 = GAME_VAR(primitive).sdk_unnamed_2 + ((v_offset / 4) << 6);
+                output->polygons[0].u1 = GAME_VAR(primitive).u1 + u_offset;
                 v_delta = (v_offset / 4) << 6;
-                output->polygons[0].v1 = primitive.sdk_unnamed_3 + v_delta;
-                output->polygons[0].u2 = primitive.u2 + u_offset;
-                output->polygons[0].v2 = primitive.v2 + v_delta;
-                output->polygons[0].u3 = primitive.u3 + u_offset;
-                output->polygons[0].v3 = primitive.v3 + v_delta;
-                output->polygons[1].u0 = primitive.u0 + u_offset;
-                output->polygons[1].v0 = primitive.sdk_unnamed_2 + v_delta;
-                output->polygons[1].u1 = primitive.u1 + u_offset;
-                output->polygons[1].v1 = primitive.sdk_unnamed_3 + v_delta;
-                output->polygons[1].u2 = primitive.u2 + u_offset;
-                output->polygons[1].v2 = primitive.v2 + v_delta;
-                output->polygons[1].u3 = primitive.u3 + u_offset;
-                output->polygons[1].v3 = primitive.v3 + v_delta;
+                output->polygons[0].v1 = GAME_VAR(primitive).sdk_unnamed_3 + v_delta;
+                output->polygons[0].u2 = GAME_VAR(primitive).u2 + u_offset;
+                output->polygons[0].v2 = GAME_VAR(primitive).v2 + v_delta;
+                output->polygons[0].u3 = GAME_VAR(primitive).u3 + u_offset;
+                output->polygons[0].v3 = GAME_VAR(primitive).v3 + v_delta;
+                output->polygons[1].u0 = GAME_VAR(primitive).u0 + u_offset;
+                output->polygons[1].v0 = GAME_VAR(primitive).sdk_unnamed_2 + v_delta;
+                output->polygons[1].u1 = GAME_VAR(primitive).u1 + u_offset;
+                output->polygons[1].v1 = GAME_VAR(primitive).sdk_unnamed_3 + v_delta;
+                output->polygons[1].u2 = GAME_VAR(primitive).u2 + u_offset;
+                output->polygons[1].v2 = GAME_VAR(primitive).v2 + v_delta;
+                output->polygons[1].u3 = GAME_VAR(primitive).u3 + u_offset;
+                output->polygons[1].v3 = GAME_VAR(primitive).v3 + v_delta;
             } else {
                 int lower_u_offset;
                 if ((short)(variant % 4) >= 2) {
-                    output->polygons[0].tpage = GetTPage(1, 0, 0x380, 0x100);
-                    output->polygons[1].tpage = GetTPage(1, 0, 0x380, 0x100);
+                    output->polygons[0].tpage = PSYQ(GetTPage)(1, 0, 0x380, 0x100);
+                    output->polygons[1].tpage = PSYQ(GetTPage)(1, 0, 0x380, 0x100);
                 } else {
-                    output->polygons[0].tpage = GetTPage(1, 0, 0x300, 0x100);
-                    output->polygons[1].tpage = GetTPage(1, 0, 0x300, 0x100);
+                    output->polygons[0].tpage = PSYQ(GetTPage)(1, 0, 0x300, 0x100);
+                    output->polygons[1].tpage = PSYQ(GetTPage)(1, 0, 0x300, 0x100);
                 }
-                output->polygons[0].clut = GetClut(0x300, clut_y);
-                output->polygons[1].clut = GetClut(0x300, clut_y);
+                output->polygons[0].clut = PSYQ(GetClut)(0x300, clut_y);
+                output->polygons[1].clut = PSYQ(GetClut)(0x300, clut_y);
                 v_offset = variant - 16;
                 lower_u_offset = (v_offset % 2) << 7;
-                output->polygons[0].u0 = primitive.u0 + lower_u_offset;
-                output->polygons[0].v0 = primitive.sdk_unnamed_2 + ((v_offset / 4) << 6);
-                output->polygons[0].u1 = primitive.u1 + lower_u_offset;
+                output->polygons[0].u0 = GAME_VAR(primitive).u0 + lower_u_offset;
+                output->polygons[0].v0 = GAME_VAR(primitive).sdk_unnamed_2 + ((v_offset / 4) << 6);
+                output->polygons[0].u1 = GAME_VAR(primitive).u1 + lower_u_offset;
                 v_delta = (v_offset / 4) << 6;
-                output->polygons[0].v1 = primitive.sdk_unnamed_3 + v_delta;
-                output->polygons[0].u2 = primitive.u2 + lower_u_offset;
-                output->polygons[0].v2 = primitive.v2 + v_delta;
-                output->polygons[0].u3 = primitive.u3 + lower_u_offset;
-                output->polygons[0].v3 = primitive.v3 + v_delta;
-                output->polygons[1].u0 = primitive.u0 + lower_u_offset;
-                output->polygons[1].v0 = primitive.sdk_unnamed_2 + v_delta;
-                output->polygons[1].u1 = primitive.u1 + lower_u_offset;
-                output->polygons[1].v1 = primitive.sdk_unnamed_3 + v_delta;
-                output->polygons[1].u2 = primitive.u2 + lower_u_offset;
-                output->polygons[1].v2 = primitive.v2 + v_delta;
-                output->polygons[1].u3 = primitive.u3 + lower_u_offset;
-                output->polygons[1].v3 = primitive.v3 + v_delta;
+                output->polygons[0].v1 = GAME_VAR(primitive).sdk_unnamed_3 + v_delta;
+                output->polygons[0].u2 = GAME_VAR(primitive).u2 + lower_u_offset;
+                output->polygons[0].v2 = GAME_VAR(primitive).v2 + v_delta;
+                output->polygons[0].u3 = GAME_VAR(primitive).u3 + lower_u_offset;
+                output->polygons[0].v3 = GAME_VAR(primitive).v3 + v_delta;
+                output->polygons[1].u0 = GAME_VAR(primitive).u0 + lower_u_offset;
+                output->polygons[1].v0 = GAME_VAR(primitive).sdk_unnamed_2 + v_delta;
+                output->polygons[1].u1 = GAME_VAR(primitive).u1 + lower_u_offset;
+                output->polygons[1].v1 = GAME_VAR(primitive).sdk_unnamed_3 + v_delta;
+                output->polygons[1].u2 = GAME_VAR(primitive).u2 + lower_u_offset;
+                output->polygons[1].v2 = GAME_VAR(primitive).v2 + v_delta;
+                output->polygons[1].u3 = GAME_VAR(primitive).u3 + lower_u_offset;
+                output->polygons[1].v3 = GAME_VAR(primitive).v3 + v_delta;
             }
-            output->vertices[0].vx = primitive.x0.vx;
-            output->vertices[0].vy = primitive.x0.vy;
-            output->vertices[0].vz = primitive.x0.vz;
-            output->vertices[1].vx = primitive.x1.vx;
-            output->vertices[1].vy = primitive.x1.vy;
-            output->vertices[1].vz = primitive.x1.vz;
-            output->vertices[2].vx = primitive.x2.vx;
-            output->vertices[2].vy = primitive.x2.vy;
-            output->vertices[2].vz = primitive.x2.vz;
-            output->vertices[3].vx = primitive.x3.vx;
-            output->vertices[3].vy = primitive.x3.vy;
-            output->vertices[3].vz = primitive.x3.vz;
+            output->vertices[0].vx = GAME_VAR(primitive).x0.vx;
+            output->vertices[0].vy = GAME_VAR(primitive).x0.vy;
+            output->vertices[0].vz = GAME_VAR(primitive).x0.vz;
+            output->vertices[1].vx = GAME_VAR(primitive).x1.vx;
+            output->vertices[1].vy = GAME_VAR(primitive).x1.vy;
+            output->vertices[1].vz = GAME_VAR(primitive).x1.vz;
+            output->vertices[2].vx = GAME_VAR(primitive).x2.vx;
+            output->vertices[2].vy = GAME_VAR(primitive).x2.vy;
+            output->vertices[2].vz = GAME_VAR(primitive).x2.vz;
+            output->vertices[3].vx = GAME_VAR(primitive).x3.vx;
+            output->vertices[3].vy = GAME_VAR(primitive).x3.vy;
+            output->vertices[3].vz = GAME_VAR(primitive).x3.vz;
             output++;
             i++;
         } while (i < count);
@@ -9932,9 +10262,11 @@ short func_800705F0(unsigned long *model, unsigned long *buffer, int index)
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80071110
-short func_80071110(GsOT *tables)
+short MainSelRunOptionsTransition(GsOT *tables)
 {
+    GAME_FRAME(0x80071110, 1)
     SelectionCursorWork work;
+    GAME_LOCAL(work, 0)
     short selection;
     unsigned short parent_selection;
     short transition_done;
@@ -9944,30 +10276,30 @@ short func_80071110(GsOT *tables)
     unsigned char u_right;
     unsigned char v_bottom;
 
-    work.positions = D_8007A32C;
+    GAME_VAR(work).positions = GAME_GLOBAL(gMainSelCursorPositions);
     selection = 0;
 
     /* These four halfwords are passed together as a RECT. */
-    D_8007CD38 = 45;
-    D_8007CD3A = -112;
-    D_8007CD3C = 112;
-    D_8007CD3E = 48;
+    GAME_GLOBAL(gMainSelOptionsPanelX) = 45;
+    GAME_GLOBAL(gMainSelOptionsPanelY) = -112;
+    GAME_GLOBAL(gMainSelOptionsPanelWidth) = 112;
+    GAME_GLOBAL(gMainSelOptionsPanelHeight) = 48;
     for (;;) {
-        D_8007CD34 = (POLY_FT4 *)MainSelDrawSelectionScreen(tables, gPacketCursor, 11);
-        gPacketCursor = (PACKET *)(D_8007CD34 + 1);
-        ((PrimitiveTag *)D_8007CD34)->length = 9;
-        D_8007CD34->code = 0x2c;
-        D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
-        D_8007CD34->clut = GetClut(0x310, 0x1c7);
-        D_8007CD34->u0 = 0x90;
-        D_8007CD34->v0 = 0x90;
-        D_8007CD34->u1 = 0xff;
-        D_8007CD34->v1 = 0x90;
-        D_8007CD34->u2 = 0x90;
-        D_8007CD34->v2 = 0xbf;
-        D_8007CD34->u3 = 0xff;
-        D_8007CD34->v3 = 0xbf;
-        if ((short)MainSelAnimateSelectionQuad(tables, (RECT *)&D_8007CD38, 0, 3, D_8007CD34) != 0) {
+        GAME_GLOBAL(gMainSelOptionsQuad) = (POLY_FT4 *)MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 11);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->clut = PSYQ(GetClut)(0x310, 0x1c7);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u0 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v0 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u1 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v1 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u2 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v2 = 0xbf;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u3 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v3 = 0xbf;
+        if ((short)MainSelAnimateSelectionQuad(tables, (RECT *)&GAME_GLOBAL(gMainSelOptionsPanelX), 0, 3, GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))) != 0) {
             break;
         }
         MainSelPresentSelectionFrame(tables);
@@ -9975,52 +10307,52 @@ short func_80071110(GsOT *tables)
     MainSelPresentSelectionFrame(tables);
 
     transition_done = 0;
-    D_8007CD38 = -152;
-    D_8007CD3A = -112;
+    GAME_GLOBAL(gMainSelOptionsPanelX) = -152;
+    GAME_GLOBAL(gMainSelOptionsPanelY) = -112;
     for (;;) {
-        D_8007CD34 = (POLY_FT4 *)func_80072D00(tables, gPacketCursor, 4);
-        gPacketCursor = (PACKET *)(D_8007CD34 + 1);
-        ((PrimitiveTag *)D_8007CD34)->length = 9;
-        D_8007CD34->code = 0x2c;
-        D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
-        D_8007CD34->clut = GetClut(0x310, 0x1c7);
-        D_8007CD34->u0 = 0x90;
-        D_8007CD34->v0 = 0x90;
-        D_8007CD34->u1 = 0xff;
-        D_8007CD34->v1 = 0x90;
-        D_8007CD34->u2 = 0x90;
-        D_8007CD34->v2 = 0xbf;
-        D_8007CD34->u3 = 0xff;
-        D_8007CD34->v3 = 0xbf;
+        GAME_GLOBAL(gMainSelOptionsQuad) = (POLY_FT4 *)MainSelDrawOptionSettings(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 4);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->clut = PSYQ(GetClut)(0x310, 0x1c7);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u0 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v0 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u1 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v1 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u2 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v2 = 0xbf;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u3 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v3 = 0xbf;
         if (transition_done != 0) {
-            gPacketCursor = func_80072368(tables, gPacketCursor, 9, 8, 8);
+            GAME_GLOBAL(gPacketCursor) = MainSelAppendGhostOptionHeader(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 9, 8, 8);
             if ((short)MainSelUpdateSelectionOffset() != 0) {
                 MainSelPresentSelectionFrame(tables);
                 break;
             }
         } else {
-            transition_done = MainSelAnimateSelectionQuad(tables, (RECT *)&D_8007CD38, 1, 3, D_8007CD34);
+            transition_done = MainSelAnimateSelectionQuad(tables, (RECT *)&GAME_GLOBAL(gMainSelOptionsPanelX), 1, 3, GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)));
         }
         MainSelPresentSelectionFrame(tables);
     }
 
     for (;;) {
         MainSelScrollSelectionTexture();
-        gPacketCursor = func_80072368(tables, gPacketCursor, 9, 8, 8);
-        gPacketCursor = func_80072D00(tables, gPacketCursor, selection);
+        GAME_GLOBAL(gPacketCursor) = MainSelAppendGhostOptionHeader(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 9, 8, 8);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawOptionSettings(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), selection);
         if (!(selection & 0x100)) {
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor,
-                work.positions.values[selection].vx, work.positions.values[selection].vy, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)),
+                GAME_VAR(work).positions.values[selection].vx, GAME_VAR(work).positions.values[selection].vy, 1);
         }
         MainSelPresentSelectionFrame(tables);
-        if (gGameState.mode == 3) {
-            gMainSelFirstPressedButtons |= gMainSelSecondPressedButtons;
-            gMainSelFirstButtons |= gMainSelSecondButtons;
-            gMainSelFirstRepeatedButtons |= gMainSelSecondRepeatedButtons;
+        if (GAME_GLOBAL(gGameState).mode == 3) {
+            GAME_GLOBAL(gMainSelFirstPressedButtons) |= GAME_GLOBAL(gMainSelSecondPressedButtons);
+            GAME_GLOBAL(gMainSelFirstButtons) |= GAME_GLOBAL(gMainSelSecondButtons);
+            GAME_GLOBAL(gMainSelFirstRepeatedButtons) |= GAME_GLOBAL(gMainSelSecondRepeatedButtons);
         }
         selection = MainSelMoveSelectionCursor(selection);
         if (selection == -3) {
-            func_80073980(tables, gMainSelSelectionPage);
+            MainSelRunGhostCardOptions(tables, GAME_GLOBAL(gMainSelSelectionPage));
             selection = 0x102;
         }
         if (selection == -2) {
@@ -10036,23 +10368,23 @@ short func_80071110(GsOT *tables)
     uv_start = 0x90;
     u_right = 0xff;
     v_bottom = 0xbf;
-    rect = (RECT *)&D_8007CD38;
+    rect = (RECT *)&GAME_GLOBAL(gMainSelOptionsPanelX);
     for (;;) {
-        D_8007CD34 = (POLY_FT4 *)func_80072D00(tables, gPacketCursor, 4);
-        gPacketCursor = (PACKET *)(D_8007CD34 + 1);
-        ((PrimitiveTag *)D_8007CD34)->length = 9;
-        D_8007CD34->code = 0x2c;
-        D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
-        D_8007CD34->clut = GetClut(0x310, 0x1c7);
-        D_8007CD34->u0 = uv_start;
-        D_8007CD34->v0 = uv_start;
-        D_8007CD34->u1 = u_right;
-        D_8007CD34->v1 = uv_start;
-        D_8007CD34->u2 = uv_start;
-        D_8007CD34->v2 = v_bottom;
-        D_8007CD34->u3 = u_right;
-        D_8007CD34->v3 = v_bottom;
-        if ((short)MainSelAnimateSelectionQuad(tables, rect, 0, 3, D_8007CD34) != 0) {
+        GAME_GLOBAL(gMainSelOptionsQuad) = (POLY_FT4 *)MainSelDrawOptionSettings(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 4);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->clut = PSYQ(GetClut)(0x310, 0x1c7);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u0 = uv_start;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v0 = uv_start;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u1 = u_right;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v1 = uv_start;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u2 = uv_start;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v2 = v_bottom;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u3 = u_right;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v3 = v_bottom;
+        if ((short)MainSelAnimateSelectionQuad(tables, rect, 0, 3, GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))) != 0) {
             break;
         }
         MainSelPresentSelectionFrame(tables);
@@ -10061,22 +10393,22 @@ short func_80071110(GsOT *tables)
     parent_selection = 11;
     transition_done = 0;
     rect->x = 45;
-    D_8007CD3A = -112;
+    GAME_GLOBAL(gMainSelOptionsPanelY) = -112;
     for (;;) {
-        D_8007CD34 = (POLY_FT4 *)MainSelDrawSelectionScreen(tables, gPacketCursor, parent_selection);
-        gPacketCursor = (PACKET *)(D_8007CD34 + 1);
-        ((PrimitiveTag *)D_8007CD34)->length = 9;
-        D_8007CD34->code = 0x2c;
-        D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
-        D_8007CD34->clut = GetClut(0x310, 0x1c7);
-        D_8007CD34->u0 = 0x90;
-        D_8007CD34->v0 = 0x90;
-        D_8007CD34->u1 = 0xff;
-        D_8007CD34->v1 = 0x90;
-        D_8007CD34->u2 = 0x90;
-        D_8007CD34->v2 = 0xbf;
-        D_8007CD34->u3 = 0xff;
-        D_8007CD34->v3 = 0xbf;
+        GAME_GLOBAL(gMainSelOptionsQuad) = (POLY_FT4 *)MainSelDrawSelectionScreen(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), parent_selection);
+        GAME_GLOBAL(gPacketCursor) = (PACKET *)(GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)) + 1);
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x1c0, 0x100);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->clut = PSYQ(GetClut)(0x310, 0x1c7);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u0 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v0 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u1 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v1 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u2 = 0x90;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v2 = 0xbf;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u3 = 0xff;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v3 = 0xbf;
         if (transition_done != 0) {
             if ((short)MainSelUpdateSelectionOffset() != 0) {
                 MainSelPresentSelectionFrame(tables);
@@ -10084,7 +10416,7 @@ short func_80071110(GsOT *tables)
                 goto done;
             }
         } else {
-            transition_done = MainSelAnimateSelectionQuad(tables, (RECT *)&D_8007CD38, 1, 3, D_8007CD34);
+            transition_done = MainSelAnimateSelectionQuad(tables, (RECT *)&GAME_GLOBAL(gMainSelOptionsPanelX), 1, 3, GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)));
         }
         MainSelPresentSelectionFrame(tables);
         if (transition_done != 0) {
@@ -10097,37 +10429,38 @@ done:
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800718B0
-PACKET *func_800718B0(GsOT *tables, PACKET *cursor, int selection)
+PACKET *MainSelUpdateSelectionOptions(GsOT *tables, PACKET *cursor, int selection)
 {
+    GAME_FRAME(0x800718B0, 0)
     unsigned short item = selection;
     unsigned short pressed;
 
-    if (gGameState.mode == 3) {
-        if (((gMainSelFirstButtons & 8) || (gMainSelSecondButtons & 8)) && (item & 0xf) == 5) {
-            pressed = gMainSelFirstPressedButtons | gMainSelSecondPressedButtons;
+    if (GAME_GLOBAL(gGameState).mode == 3) {
+        if (((GAME_GLOBAL(gMainSelFirstButtons) & 8) || (GAME_GLOBAL(gMainSelSecondButtons) & 8)) && (item & 0xf) == 5) {
+            pressed = GAME_GLOBAL(gMainSelFirstPressedButtons) | GAME_GLOBAL(gMainSelSecondPressedButtons);
             if (pressed & 0x2000) {
-                if (gGameState.unknown_16 < 10) {
-                    gGameState.unknown_16++;
+                if (GAME_GLOBAL(gGameState).unknown_16 < 10) {
+                    GAME_GLOBAL(gGameState).unknown_16++;
                     PlaySample(3, 127);
                 }
             } else if (pressed & 0x8000) {
-                if (gGameState.unknown_16 > 0) {
-                    gGameState.unknown_16--;
+                if (GAME_GLOBAL(gGameState).unknown_16 > 0) {
+                    GAME_GLOBAL(gGameState).unknown_16--;
                     PlaySample(3, 127);
                 }
             }
         }
-    } else if (gGameState.mode == 2 || gGameState.mode == 4) {
-        if ((gMainSelFirstButtons & 8) && (item & 0xf) == 5) {
-            pressed = gMainSelFirstPressedButtons;
+    } else if (GAME_GLOBAL(gGameState).mode == 2 || GAME_GLOBAL(gGameState).mode == 4) {
+        if ((GAME_GLOBAL(gMainSelFirstButtons) & 8) && (item & 0xf) == 5) {
+            pressed = GAME_GLOBAL(gMainSelFirstPressedButtons);
             if (pressed & 0x2000) {
-                if (gGameState.unknown_16 < 10) {
-                    gGameState.unknown_16++;
+                if (GAME_GLOBAL(gGameState).unknown_16 < 10) {
+                    GAME_GLOBAL(gGameState).unknown_16++;
                     PlaySample(3, 127);
                 }
             } else if (pressed & 0x8000) {
-                if (gGameState.unknown_16 > 0) {
-                    gGameState.unknown_16--;
+                if (GAME_GLOBAL(gGameState).unknown_16 > 0) {
+                    GAME_GLOBAL(gGameState).unknown_16--;
                     PlaySample(3, 127);
                 }
             }
@@ -10136,15 +10469,17 @@ PACKET *func_800718B0(GsOT *tables, PACKET *cursor, int selection)
     if ((item & 0xf) == 13) {
         item = 5;
     }
-    cursor = func_80071CEC(tables, cursor, (short)item);
-    cursor = func_80072368(tables, cursor, (short)item, 205, 8);
-    return func_800727A0(tables, cursor, (short)item);
+    cursor = MainSelAppendOptionsHeader(tables, cursor, (short)item);
+    cursor = MainSelAppendGhostOptionHeader(tables, cursor, (short)item, 205, 8);
+    return MainSelAppendCourseOptionHeader(tables, cursor, (short)item);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80071CEC
-PACKET *func_80071CEC(GsOT *tables, PACKET *cursor, int item)
+PACKET *MainSelAppendOptionsHeader(GsOT *tables, PACKET *cursor, int item)
 {
-    SelectionSlideSteps offsets = D_8007A33C;
+    GAME_FRAME(0x80071CEC, 1)
+    SelectionSlideSteps offsets = GAME_GLOBAL(gMainSelOptionSlideSteps);
+    GAME_COPY(offsets, 0)
     short selection = item;
     int buffer;
     short second_buffer;
@@ -10152,81 +10487,81 @@ PACKET *func_80071CEC(GsOT *tables, PACKET *cursor, int item)
     POLY_FT4 *second_poly;
 
     if (selection == 4) {
-        D_8007CD10++;
-        if (D_8007CD10 > 7) {
-            D_8007CD10 = 7;
+        GAME_GLOBAL(gMainSelOptionsHeaderPulseStep)++;
+        if (GAME_GLOBAL(gMainSelOptionsHeaderPulseStep) > 7) {
+            GAME_GLOBAL(gMainSelOptionsHeaderPulseStep) = 7;
         }
-        D_8007CD14++;
-        if (D_8007CD14 > 30) {
-            D_8007CD14 = 0;
-            D_8007CD10 = 0;
+        GAME_GLOBAL(gMainSelOptionsHeaderPulseTimer)++;
+        if (GAME_GLOBAL(gMainSelOptionsHeaderPulseTimer) > 30) {
+            GAME_GLOBAL(gMainSelOptionsHeaderPulseTimer) = 0;
+            GAME_GLOBAL(gMainSelOptionsHeaderPulseStep) = 0;
         }
     } else {
-        D_8007CD10 = 0;
-        D_8007CD14 = 0;
+        GAME_GLOBAL(gMainSelOptionsHeaderPulseStep) = 0;
+        GAME_GLOBAL(gMainSelOptionsHeaderPulseTimer) = 0;
     }
-    buffer = GsGetActiveBuff();
+    buffer = PSYQ(GsGetActiveBuff)();
     second_buffer = buffer;
-    *(PACKET **)&D_8007CD34 = cursor;
-    ((PrimitiveTag *)D_8007CD34)->length = 9;
-    D_8007CD34->code = 0x2c;
-    D_8007CD34->tpage = GetTPage(0, 0, 0x240, 0x100);
-    D_8007CD34->clut = GetClut(0x300, 0x1cf);
-    D_8007CD34->u0 = 0x90;
-    D_8007CD34->v0 = 0x48;
-    D_8007CD34->u1 = 0xcf;
-    D_8007CD34->v1 = 0x48;
-    D_8007CD34->u2 = 0x90;
-    D_8007CD34->v2 = 0x77;
-    D_8007CD34->u3 = 0xcf;
-    D_8007CD34->v3 = 0x77;
-    poly = D_8007CD34;
-    poly->x0 = -140 - offsets.values[D_8007CD10];
-    poly->y0 = 38 - offsets.values[D_8007CD10];
-    poly->x1 = -76 + offsets.values[D_8007CD10];
-    poly->y1 = 38 - offsets.values[D_8007CD10];
-    poly->x2 = -140 - offsets.values[D_8007CD10];
-    poly->y2 = 86 + offsets.values[D_8007CD10];
-    poly->x3 = -76 + offsets.values[D_8007CD10];
-    poly->y3 = 86 + offsets.values[D_8007CD10];
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelOptionsQuad) = cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->clut = PSYQ(GetClut)(0x300, 0x1cf);
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u0 = 0x90;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v0 = 0x48;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u1 = 0xcf;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v1 = 0x48;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u2 = 0x90;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v2 = 0x77;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u3 = 0xcf;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v3 = 0x77;
+    poly = GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
+    poly->x0 = -140 - GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelOptionsHeaderPulseStep)];
+    poly->y0 = 38 - GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelOptionsHeaderPulseStep)];
+    poly->x1 = -76 + GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelOptionsHeaderPulseStep)];
+    poly->y1 = 38 - GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelOptionsHeaderPulseStep)];
+    poly->x2 = -140 - GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelOptionsHeaderPulseStep)];
+    poly->y2 = 86 + GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelOptionsHeaderPulseStep)];
+    poly->x3 = -76 + GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelOptionsHeaderPulseStep)];
+    poly->y3 = 86 + GAME_VAR(offsets).values[GAME_GLOBAL(gMainSelOptionsHeaderPulseStep)];
     cursor += sizeof(POLY_FT4);
     if (selection == 4) {
         poly->code &= ~2;
-        D_8007CD34->r0 = 127;
-        D_8007CD34->g0 = 127;
-        D_8007CD34->b0 = 127;
-        ((PrimitiveTag *)D_8007CD34)->address = tables[(short)buffer].org[8187].p;
-        tables[(short)buffer].org[8187].p = (unsigned int)D_8007CD34;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->r0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 127;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8187].p;
+        GAME_LOAD(tables[(short)buffer].org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
     } else if (selection == 11) {
         poly->code |= 2;
-        D_8007CD34->r0 = 50;
-        D_8007CD34->g0 = 50;
-        D_8007CD34->b0 = 50;
-        ((PrimitiveTag *)D_8007CD34)->address = tables[(short)buffer].org[8188].p;
-        tables[(short)buffer].org[8188].p = (unsigned int)D_8007CD34;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->r0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 50;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8188].p;
+        GAME_LOAD(tables[(short)buffer].org)[8188].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
     } else {
         poly->code |= 2;
-        D_8007CD34->r0 = 76;
-        D_8007CD34->g0 = 76;
-        D_8007CD34->b0 = 76;
-        ((PrimitiveTag *)D_8007CD34)->address = tables[(short)buffer].org[8188].p;
-        tables[(short)buffer].org[8188].p = (unsigned int)D_8007CD34;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->r0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 76;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8188].p;
+        GAME_LOAD(tables[(short)buffer].org)[8188].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
     }
-    *(PACKET **)&D_8007CD34 = cursor;
-    ((PrimitiveTag *)D_8007CD34)->length = 9;
-    D_8007CD34->code = 0x2c;
-    D_8007CD34->tpage = GetTPage(0, 0, 0x240, 0x100);
-    D_8007CD34->clut = GetClut(0x370, 0x1c7);
-    D_8007CD34->u0 = 0x50;
-    D_8007CD34->v0 = 0x48;
-    D_8007CD34->u1 = 0x90;
-    D_8007CD34->v1 = 0x48;
-    D_8007CD34->u2 = 0x50;
-    D_8007CD34->v2 = 0x78;
-    D_8007CD34->u3 = 0x90;
-    D_8007CD34->v3 = 0x78;
+    *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelOptionsQuad) = cursor;
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x240, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->clut = PSYQ(GetClut)(0x370, 0x1c7);
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u0 = 0x50;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v0 = 0x48;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u1 = 0x90;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v1 = 0x48;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u2 = 0x50;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v2 = 0x78;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u3 = 0x90;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v3 = 0x78;
     cursor += sizeof(POLY_FT4);
-    second_poly = D_8007CD34;
+    second_poly = GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
     second_poly->x0 = -140;
     second_poly->y0 = 38;
     second_poly->x1 = -76;
@@ -10237,74 +10572,76 @@ PACKET *func_80071CEC(GsOT *tables, PACKET *cursor, int item)
     second_poly->y3 = 86;
     if (selection == 4) {
         second_poly->code &= ~2;
-        D_8007CD34->r0 = 127;
-        D_8007CD34->g0 = 127;
-        D_8007CD34->b0 = 127;
-        ((PrimitiveTag *)D_8007CD34)->address = tables[second_buffer].org[8187].p;
-        tables[second_buffer].org[8187].p = (unsigned int)D_8007CD34;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->r0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 127;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->address = GAME_LOAD(tables[second_buffer].org)[8187].p;
+        GAME_LOAD(tables[second_buffer].org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
     } else if (selection == 11) {
         second_poly->code |= 2;
-        D_8007CD34->r0 = 50;
-        D_8007CD34->g0 = 50;
-        D_8007CD34->b0 = 50;
-        ((PrimitiveTag *)D_8007CD34)->address = tables[second_buffer].org[8188].p;
-        tables[second_buffer].org[8188].p = (unsigned int)D_8007CD34;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->r0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 50;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 50;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->address = GAME_LOAD(tables[second_buffer].org)[8188].p;
+        GAME_LOAD(tables[second_buffer].org)[8188].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
     } else {
         second_poly->code |= 2;
-        D_8007CD34->r0 = 76;
-        D_8007CD34->g0 = 76;
-        D_8007CD34->b0 = 76;
-        ((PrimitiveTag *)D_8007CD34)->address = tables[second_buffer].org[8188].p;
-        tables[second_buffer].org[8188].p = (unsigned int)D_8007CD34;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->r0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 76;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 76;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->address = GAME_LOAD(tables[second_buffer].org)[8188].p;
+        GAME_LOAD(tables[second_buffer].org)[8188].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
     }
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80072368
-PACKET *func_80072368(GsOT *tables, PACKET *cursor, int item, int left, int top)
+PACKET *MainSelAppendGhostOptionHeader(GsOT *tables, PACKET *cursor, int item, int left, int top)
 {
+    GAME_FRAME(0x80072368, 1)
     short y = top;
-    SelectionSlideSteps expansion = D_8007A33C;
+    SelectionSlideSteps expansion = GAME_GLOBAL(gMainSelOptionSlideSteps);
+    GAME_COPY(expansion, 0)
     short selection = item;
     short x = left;
     int buffer;
     POLY_FT4 *poly;
     short *amount;
 
-    if ((unsigned int)(gGameState.mode - 2) >= 2 && gGameState.mode != 4) {
+    if ((unsigned int)(GAME_GLOBAL(gGameState).mode - 2) >= 2 && GAME_GLOBAL(gGameState).mode != 4) {
         return cursor;
     }
     {
         if (selection == 1) {
-            D_8007CD18++;
-            if (D_8007CD18 > 7) {
-                D_8007CD18 = 7;
+            GAME_GLOBAL(gMainSelGhostHeaderPulseStep)++;
+            if (GAME_GLOBAL(gMainSelGhostHeaderPulseStep) > 7) {
+                GAME_GLOBAL(gMainSelGhostHeaderPulseStep) = 7;
             }
-            D_8007CD1C++;
-            if (D_8007CD1C > 30) {
-                D_8007CD1C = 0;
-                D_8007CD18 = 0;
+            GAME_GLOBAL(gMainSelGhostHeaderPulseTimer)++;
+            if (GAME_GLOBAL(gMainSelGhostHeaderPulseTimer) > 30) {
+                GAME_GLOBAL(gMainSelGhostHeaderPulseTimer) = 0;
+                GAME_GLOBAL(gMainSelGhostHeaderPulseStep) = 0;
             }
         } else {
-            D_8007CD18 = 0;
-            D_8007CD1C = 0;
+            GAME_GLOBAL(gMainSelGhostHeaderPulseStep) = 0;
+            GAME_GLOBAL(gMainSelGhostHeaderPulseTimer) = 0;
         }
-        buffer = GsGetActiveBuff();
-        *(PACKET **)&D_8007CD34 = cursor;
-        ((PrimitiveTag *)D_8007CD34)->length = 9;
-        D_8007CD34->code = 0x2c;
-        D_8007CD34->tpage = GetTPage(0, 0, 448, 256);
-        D_8007CD34->clut = GetClut(784, 455);
-        D_8007CD34->u0 = 144;
-        D_8007CD34->v0 = 144;
-        D_8007CD34->u1 = 255;
-        D_8007CD34->v1 = 144;
-        D_8007CD34->u2 = 144;
-        D_8007CD34->v2 = 191;
-        D_8007CD34->u3 = 255;
-        D_8007CD34->v3 = 191;
-        amount = (short *)(D_8007CD18 * sizeof(short) + (unsigned int)expansion.values);
-        poly = D_8007CD34;
+        buffer = PSYQ(GsGetActiveBuff)();
+        *(PACKET * GAME_PTR *)&GAME_GLOBAL(gMainSelOptionsQuad) = cursor;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->length = 9;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->code = 0x2c;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->tpage = PSYQ(GetTPage)(0, 0, 448, 256);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->clut = PSYQ(GetClut)(784, 455);
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u0 = 144;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v0 = 144;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u1 = 255;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v1 = 144;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u2 = 144;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v2 = 191;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u3 = 255;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v3 = 191;
+        amount = GAME_LOAD((short *)(GAME_GLOBAL(gMainSelGhostHeaderPulseStep) * sizeof(short) + (unsigned int)GAME_VAR(expansion).values));
+        poly = GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
         poly->x0 = x - (short)(*amount + 160);
         poly->y0 = y - (short)(*amount + 120);
         poly->x1 = x + (short)(*amount - 48);
@@ -10316,33 +10653,33 @@ PACKET *func_80072368(GsOT *tables, PACKET *cursor, int item, int left, int top)
         cursor += sizeof(POLY_FT4);
         if (selection == 1 || selection == 9) {
             poly->r0 = 127;
-            D_8007CD34->g0 = 127;
-            D_8007CD34->b0 = 127;
+            GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 127;
+            GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 127;
             {
-                GsOT *order = (GsOT *)((short)buffer * sizeof(GsOT) + (unsigned int)tables);
-                POLY_FT4 *packet = D_8007CD34;
-                ((PrimitiveTag *)packet)->address = order->org[8186].p;
-                order->org[8186].p = (unsigned int)packet;
+                GsOT *order = GAME_LOAD((GsOT *)((short)buffer * sizeof(GsOT) + (unsigned int)tables));
+                POLY_FT4 *packet = GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
+                ((PrimitiveTag *)packet)->address = GAME_LOAD(order->org)[8186].p;
+                GAME_LOAD(order->org)[8186].p = (unsigned int)packet;
             }
         } else if (selection == 11) {
             poly->r0 = 50;
-            D_8007CD34->g0 = 50;
-            D_8007CD34->b0 = 50;
+            GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 50;
+            GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 50;
             {
-                GsOT *order = (GsOT *)((short)buffer * sizeof(GsOT) + (unsigned int)tables);
-                POLY_FT4 *packet = D_8007CD34;
-                ((PrimitiveTag *)packet)->address = order->org[8190].p;
-                order->org[8190].p = (unsigned int)packet;
+                GsOT *order = GAME_LOAD((GsOT *)((short)buffer * sizeof(GsOT) + (unsigned int)tables));
+                POLY_FT4 *packet = GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
+                ((PrimitiveTag *)packet)->address = GAME_LOAD(order->org)[8190].p;
+                GAME_LOAD(order->org)[8190].p = (unsigned int)packet;
             }
         } else {
             poly->r0 = 76;
-            D_8007CD34->g0 = 76;
-            D_8007CD34->b0 = 76;
+            GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 76;
+            GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 76;
             {
-                GsOT *order = (GsOT *)((short)buffer * sizeof(GsOT) + (unsigned int)tables);
-                POLY_FT4 *packet = D_8007CD34;
-                ((PrimitiveTag *)packet)->address = order->org[8190].p;
-                order->org[8190].p = (unsigned int)packet;
+                GsOT *order = GAME_LOAD((GsOT *)((short)buffer * sizeof(GsOT) + (unsigned int)tables));
+                POLY_FT4 *packet = GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
+                ((PrimitiveTag *)packet)->address = GAME_LOAD(order->org)[8190].p;
+                GAME_LOAD(order->org)[8190].p = (unsigned int)packet;
             }
         }
     }
@@ -10350,11 +10687,14 @@ PACKET *func_80072368(GsOT *tables, PACKET *cursor, int item, int left, int top)
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800727A0
-PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int item)
+PACKET *MainSelAppendCourseOptionHeader(GsOT *tables, PACKET *cursor, int item)
 {
-    SelectionSlideSteps expansion = D_8007A33C;
+    GAME_FRAME(0x800727A0, 2)
+    SelectionSlideSteps expansion = GAME_GLOBAL(gMainSelOptionSlideSteps);
+    GAME_COPY(expansion, 0)
     short selection = item;
     char text[32];
+    GAME_LOCAL(text, 1)
     int buffer;
     short style;
     short *title;
@@ -10363,55 +10703,55 @@ PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int item)
     short step;
     POLY_FT4 *poly;
 
-    switch (gGameState.mode) {
-    case 0: gGameState.unknown_16 = gGameState.selection; break;
-    case 5: gGameState.unknown_16 = 11; break;
-    case 7: gGameState.unknown_16 = 13; break;
-    case 8: gGameState.unknown_16 = 12; break;
+    switch (GAME_GLOBAL(gGameState).mode) {
+    case 0: GAME_GLOBAL(gGameState).unknown_16 = GAME_GLOBAL(gGameState).selection; break;
+    case 5: GAME_GLOBAL(gGameState).unknown_16 = 11; break;
+    case 7: GAME_GLOBAL(gGameState).unknown_16 = 13; break;
+    case 8: GAME_GLOBAL(gGameState).unknown_16 = 12; break;
     }
     if (selection == 5) {
-        D_8007CD20++;
-        if (D_8007CD20 > 7) D_8007CD20 = 7;
-        D_8007CD24++;
-        if (D_8007CD24 > 30) {
-            D_8007CD24 = 0;
-            D_8007CD20 = 0;
+        GAME_GLOBAL(gMainSelCourseHeaderPulseStep)++;
+        if (GAME_GLOBAL(gMainSelCourseHeaderPulseStep) > 7) GAME_GLOBAL(gMainSelCourseHeaderPulseStep) = 7;
+        GAME_GLOBAL(gMainSelCourseHeaderPulseTimer)++;
+        if (GAME_GLOBAL(gMainSelCourseHeaderPulseTimer) > 30) {
+            GAME_GLOBAL(gMainSelCourseHeaderPulseTimer) = 0;
+            GAME_GLOBAL(gMainSelCourseHeaderPulseStep) = 0;
         }
     } else {
-        D_8007CD20 = 0;
-        D_8007CD24 = 0;
+        GAME_GLOBAL(gMainSelCourseHeaderPulseStep) = 0;
+        GAME_GLOBAL(gMainSelCourseHeaderPulseTimer) = 0;
     }
-    buffer = GsGetActiveBuff();
-    D_8007CD34 = (POLY_FT4 *)cursor;
+    buffer = PSYQ(GsGetActiveBuff)();
+    GAME_GLOBAL(gMainSelOptionsQuad) = (POLY_FT4 *)cursor;
     cursor += sizeof(POLY_FT4);
-    ((PrimitiveTag *)D_8007CD34)->length = 9;
-    D_8007CD34->code = 0x2c;
-    D_8007CD34->tpage = GetTPage(0, 0, 0x1c0, 0x100);
-    D_8007CD34->clut = GetClut(0x300, 0x1c7);
-    D_8007CD34->u0 = 0;
-    D_8007CD34->v0 = 0x90;
-    D_8007CD34->u1 = 0x8f;
-    D_8007CD34->v1 = 0x90;
-    D_8007CD34->u2 = 0;
-    D_8007CD34->v2 = 0xbf;
-    D_8007CD34->u3 = 0x8f;
-    D_8007CD34->v3 = 0xbf;
-    poly = D_8007CD34;
-    step = D_8007CD20;
-    poly->x0 = -60 - expansion.values[step];
-    poly->y0 = 52 - expansion.values[step];
-    poly->x1 = 84 + expansion.values[step];
-    poly->y1 = 52 - expansion.values[step];
-    poly->x2 = -60 - expansion.values[step];
-    poly->y2 = 100 + expansion.values[step];
-    poly->x3 = 84 + expansion.values[step];
-    poly->y3 = 100 + expansion.values[step];
+    ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->length = 9;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->code = 0x2c;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->tpage = PSYQ(GetTPage)(0, 0, 0x1c0, 0x100);
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->clut = PSYQ(GetClut)(0x300, 0x1c7);
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u0 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v0 = 0x90;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u1 = 0x8f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v1 = 0x90;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u2 = 0;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v2 = 0xbf;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->u3 = 0x8f;
+    GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->v3 = 0xbf;
+    poly = GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
+    step = GAME_GLOBAL(gMainSelCourseHeaderPulseStep);
+    poly->x0 = -60 - GAME_VAR(expansion).values[step];
+    poly->y0 = 52 - GAME_VAR(expansion).values[step];
+    poly->x1 = 84 + GAME_VAR(expansion).values[step];
+    poly->y1 = 52 - GAME_VAR(expansion).values[step];
+    poly->x2 = -60 - GAME_VAR(expansion).values[step];
+    poly->y2 = 100 + GAME_VAR(expansion).values[step];
+    poly->x3 = 84 + GAME_VAR(expansion).values[step];
+    poly->y3 = 100 + GAME_VAR(expansion).values[step];
     if (selection == 5) {
         poly->r0 = 127;
-        D_8007CD34->g0 = 127;
-        D_8007CD34->b0 = 127;
-        ((PrimitiveTag *)D_8007CD34)->address = tables[(short)buffer].org[8187].p;
-        tables[(short)buffer].org[8187].p = (unsigned int)D_8007CD34;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = 127;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = 127;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8187].p;
+        GAME_LOAD(tables[(short)buffer].org)[8187].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
         style = 1;
     } else {
         if (selection == 11) {
@@ -10421,66 +10761,75 @@ PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int item)
             shade = 76;
             poly->r0 = shade;
         }
-        D_8007CD34->g0 = shade;
-        D_8007CD34->b0 = shade;
-        ((PrimitiveTag *)D_8007CD34)->address = tables[(short)buffer].org[8188].p;
-        tables[(short)buffer].org[8188].p = (unsigned int)D_8007CD34;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->g0 = shade;
+        GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad))->b0 = shade;
+        ((PrimitiveTag *)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad)))->address = GAME_LOAD(tables[(short)buffer].org)[8188].p;
+        GAME_LOAD(tables[(short)buffer].org)[8188].p = (unsigned int)GAME_LOAD(GAME_GLOBAL(gMainSelOptionsQuad));
         style = 0;
     }
-    format = D_8007A34C;
-    title = &gGameState.unknown_16;
-    sprintf(text, format, D_8007ACA8[*title]);
-    if (D_8007ACA8[*title][13] == 0) {
-        cursor = func_8005E3F0(tables, cursor, text, 112, 190, style, 0);
+    format = GAME_GLOBAL(gMainSelStringFormat);
+    title = &GAME_GLOBAL(gGameState).unknown_16;
+    PSYQ(sprintf)(GAME_VAR(text), format, GAME_GLOBAL(gMainSelCourseTitleLines)[*title]);
+    if (GAME_GLOBAL(gMainSelCourseTitleLines)[*title][13] == 0) {
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(text), 112, 190, style, 0);
     } else {
-        cursor = func_8005E3F0(tables, cursor, text, 112, 182, style, 0);
-        sprintf(text, format, D_8007ACA8[*title] + 13);
-        cursor = func_8005E3F0(tables, cursor, text, 112, 198, style, 0);
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(text), 112, 182, style, 0);
+        PSYQ(sprintf)(GAME_VAR(text), format, GAME_GLOBAL(gMainSelCourseTitleLines)[*title] + 13);
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(text), 112, 198, style, 0);
     }
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80072D00
-PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection)
+PACKET *MainSelDrawOptionSettings(GsOT *tables, PACKET *cursor, int selection)
 {
+    GAME_FRAME(0x80072D00, 8)
     unsigned short flags = selection;
-    SelectionOptionHeadings headings = D_8007A350;
-    SelectionOptionLabels labels = D_8007A374;
-    SelectionOptionFooter footer = D_8007A3D4;
-    SelectionOptionCounts counts = D_8007A3E0;
-    SelectionOptionOrigins origins = D_8007A3E8;
-    SelectionOptionOffsets offsets = D_8007A3F8;
-    SelectionOptionFooterOffsets footer_offsets = D_8007A438;
+    SelectionOptionHeadings headings = GAME_GLOBAL(gMainSelOptionHeadings);
+    GAME_COPY(headings, 0)
+    SelectionOptionLabels labels = GAME_GLOBAL(gMainSelOptionLabels);
+    GAME_COPY(labels, 1)
+    SelectionOptionFooter footer = GAME_GLOBAL(gMainSelOptionFooter);
+    GAME_COPY(footer, 2)
+    SelectionOptionCounts counts = GAME_GLOBAL(gMainSelOptionCounts);
+    GAME_COPY(counts, 3)
+    SelectionOptionOrigins origins = GAME_GLOBAL(gMainSelOptionOrigins);
+    GAME_COPY(origins, 4)
+    SelectionOptionOffsets offsets = GAME_GLOBAL(gMainSelOptionOffsets);
+    GAME_COPY(offsets, 5)
+    SelectionOptionFooterOffsets footer_offsets = GAME_GLOBAL(gMainSelOptionFooterOffsets);
+    GAME_COPY(footer_offsets, 6)
     short settings[4];
+    GAME_LOCAL(settings, 7)
     short row, item;
     short style;
 
-    if (gGameState.options[2] != 0) settings[0] = 1;
-    else settings[0] = 0;
-    settings[1] = gGameState.options[0];
-    if ((unsigned short)gMainSelSelectionPage > 2) gMainSelSelectionPage = 0;
-    settings[2] = gMainSelSelectionPage;
-    if (gGameState.options[1] != 0) settings[3] = 1;
-    else settings[3] = 0;
+    if (GAME_GLOBAL(gGameState).options[2] != 0) GAME_VAR(settings)[0] = 1;
+    else GAME_VAR(settings)[0] = 0;
+    GAME_VAR(settings)[1] = GAME_GLOBAL(gGameState).options[0];
+    if ((unsigned short)GAME_GLOBAL(gMainSelSelectionPage) > 2) GAME_GLOBAL(gMainSelSelectionPage) = 0;
+    GAME_VAR(settings)[2] = GAME_GLOBAL(gMainSelSelectionPage);
+    if (GAME_GLOBAL(gGameState).options[1] != 0) GAME_VAR(settings)[3] = 1;
+    else GAME_VAR(settings)[3] = 0;
 
     for (row = 0; row < 4; row++) {
         if ((flags & 0x500) && row != ((short)flags & 0xf)) {
             style = 2;
         } else {
             style = 1;
-            if ((unsigned int)(gGameState.mode - 3) < 2) {
+            if ((unsigned int)(GAME_GLOBAL(gGameState).mode - 3) < 2) {
                 if (row == 0 || row == 2) style = 0;
             } else {
                 if (row == 1 || row == 3) style = 0;
             }
         }
-        cursor = func_8005E3F0(tables, cursor, headings.text[row],
-                              origins.xy[row].vx, origins.xy[row].vy, style, 1);
-        for (item = 0; item < counts.values[row]; item++) {
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(headings).text[row],
+                              GAME_VAR(origins).xy[row].vx, GAME_VAR(origins).xy[row].vy, style, 1);
+        for (item = 0; item < GAME_VAR(counts).values[row]; item++) {
             if (!(flags & 0x500) || row == ((short)flags & 0xf)) {
-                if (item == settings[row]) {
+                if (item == GAME_VAR(settings)[row]) {
                     style = 1;
-                    if ((unsigned int)(gGameState.mode - 3) < 2) {
+                    if ((unsigned int)(GAME_GLOBAL(gGameState).mode - 3) < 2) {
                         if (row == 0 || row == 2) style = 0;
                     } else {
                         if (row == 1 || row == 3) style = 0;
@@ -10491,100 +10840,103 @@ PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection)
             } else {
                 style = 2;
             }
-            cursor = func_8005E3F0(tables, cursor, labels.text[row] + item * 6,
-                (short)(offsets.xy[row][item].vx + origins.xy[row].vx),
-                (short)(offsets.xy[row][item].vy + origins.xy[row].vy), style, 1);
+            cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(labels).text[row] + item * 6,
+                (short)(GAME_VAR(offsets).xy[row][item].vx + GAME_VAR(origins).xy[row].vx),
+                (short)(GAME_VAR(offsets).xy[row][item].vy + GAME_VAR(origins).xy[row].vy), style, 1);
         }
     }
     if (flags & 0x400) {
         if (flags & 0x1000) {
-            cursor = func_8005E3F0(tables, cursor, footer.text[0],
-                (short)(footer_offsets.xy[0].vx + origins.xy[2].vx),
-                (short)(footer_offsets.xy[0].vy + origins.xy[2].vy), 3, 1);
-            cursor = func_8005E3F0(tables, cursor, footer.text[1],
-                (short)(footer_offsets.xy[1].vx + origins.xy[2].vx),
-                (short)(footer_offsets.xy[1].vy + origins.xy[2].vy), 0, 1);
+            cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(footer).text[0],
+                (short)(GAME_VAR(footer_offsets).xy[0].vx + GAME_VAR(origins).xy[2].vx),
+                (short)(GAME_VAR(footer_offsets).xy[0].vy + GAME_VAR(origins).xy[2].vy), 3, 1);
+            cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(footer).text[1],
+                (short)(GAME_VAR(footer_offsets).xy[1].vx + GAME_VAR(origins).xy[2].vx),
+                (short)(GAME_VAR(footer_offsets).xy[1].vy + GAME_VAR(origins).xy[2].vy), 0, 1);
         } else {
-            cursor = func_8005E3F0(tables, cursor, footer.text[0],
-                (short)(footer_offsets.xy[0].vx + origins.xy[2].vx),
-                (short)(footer_offsets.xy[0].vy + origins.xy[2].vy), 0, 1);
-            cursor = func_8005E3F0(tables, cursor, footer.text[1],
-                (short)(footer_offsets.xy[1].vx + origins.xy[2].vx),
-                (short)(footer_offsets.xy[1].vy + origins.xy[2].vy), 5, 1);
+            cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(footer).text[0],
+                (short)(GAME_VAR(footer_offsets).xy[0].vx + GAME_VAR(origins).xy[2].vx),
+                (short)(GAME_VAR(footer_offsets).xy[0].vy + GAME_VAR(origins).xy[2].vy), 0, 1);
+            cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(footer).text[1],
+                (short)(GAME_VAR(footer_offsets).xy[1].vx + GAME_VAR(origins).xy[2].vx),
+                (short)(GAME_VAR(footer_offsets).xy[1].vy + GAME_VAR(origins).xy[2].vy), 5, 1);
         }
     }
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80073980
-void func_80073980(GsOT *tables, int option)
+void MainSelRunGhostCardOptions(GsOT *tables, int option)
 {
-    SelectionMenuCoordinates coordinates = D_8007A440;
+    GAME_FRAME(0x80073980, 2)
+    SelectionMenuCoordinates coordinates = GAME_GLOBAL(gMainSelMenuCoordinates);
+    GAME_COPY(coordinates, 0)
     short state[4];
+    GAME_LOCAL(state, 1)
     short flags = 0x1102;
     short selection = 0;
     short mode = option;
 
-    state[0] = 2;
-    if (mode == 1 && *gMainSelSelectionMode == 0) {
-        state[0] = 8;
+    GAME_VAR(state)[0] = 2;
+    if (mode == 1 && *GAME_LOAD(GAME_GLOBAL(gMainSelSelectionMode)) == 0) {
+        GAME_VAR(state)[0] = 8;
     }
     for (;;) {
         MainSelScrollSelectionTexture();
-        if (state[0] != 0) {
-            gPacketCursor = MainSelUpdateGhostCardDialog(tables, gPacketCursor, state, selection);
+        if (GAME_VAR(state)[0] != 0) {
+            GAME_GLOBAL(gPacketCursor) = MainSelUpdateGhostCardDialog(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), GAME_VAR(state), selection);
         }
-        gPacketCursor = func_80072368(tables, gPacketCursor, 9, 8, 8);
-        gPacketCursor = func_80072D00(tables, gPacketCursor, flags);
+        GAME_GLOBAL(gPacketCursor) = MainSelAppendGhostOptionHeader(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 9, 8, 8);
+        GAME_GLOBAL(gPacketCursor) = MainSelDrawOptionSettings(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), flags);
         if (flags & 0x400) {
-            gPacketCursor = MainSelDrawSelectionStrip(tables, gPacketCursor,
-                coordinates.values[flags >> 13].vx,
-                coordinates.values[flags >> 13].vy, 1);
+            GAME_GLOBAL(gPacketCursor) = MainSelDrawSelectionStrip(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)),
+                GAME_VAR(coordinates).values[flags >> 13].vx,
+                GAME_VAR(coordinates).values[flags >> 13].vy, 1);
             if (flags & 0x1000) {
-                gPacketCursor = func_8007467C(tables, gPacketCursor, 1);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawGhostSlotDetails(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 1);
             } else {
-                gPacketCursor = func_8007467C(tables, gPacketCursor, 2);
+                GAME_GLOBAL(gPacketCursor) = MainSelDrawGhostSlotDetails(tables, GAME_LOAD(GAME_GLOBAL(gPacketCursor)), 2);
             }
         }
         MainSelPresentSelectionFrame(tables);
-        if (state[0] == 1) {
+        if (GAME_VAR(state)[0] == 1) {
             break;
         }
-        if (state[0] == 0) {
+        if (GAME_VAR(state)[0] == 0) {
             flags |= 0x400;
-            if (gMainSelFirstPressedButtons & 0x30) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x30) {
                 PlaySample(5, 127);
                 return;
             }
-            if (gMainSelFirstPressedButtons & 0x40) {
+            if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x40) {
                 switch (mode) {
                 case 0:
-                    if (((flags >> 12) & gMainSelGhostSlotMask) == 0) {
+                    if (((flags >> 12) & GAME_GLOBAL(gMainSelGhostSlotMask)) == 0) {
                         PlaySample(6, 127);
                     } else {
                         PlaySample(4, 127);
                         selection = flags >> 13;
-                        state[0] = 3;
+                        GAME_VAR(state)[0] = 3;
                     }
                     break;
                 case 1:
-                    if ((flags >> 12) & gMainSelGhostSlotMask) {
+                    if ((flags >> 12) & GAME_GLOBAL(gMainSelGhostSlotMask)) {
                         PlaySample(4, 127);
                         selection = flags >> 13;
-                        state[0] = 7;
+                        GAME_VAR(state)[0] = 7;
                     } else {
                         PlaySample(4, 127);
                         selection = flags >> 13;
-                        state[0] = 4;
+                        GAME_VAR(state)[0] = 4;
                     }
                     break;
                 }
-            } else if (gMainSelFirstPressedButtons & 0x1000) {
+            } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x1000) {
                 if (flags & 0x2000) {
                     PlaySample(3, 127);
                     flags = (flags & 0xfff) | 0x1000;
                 }
-            } else if (gMainSelFirstPressedButtons & 0x4000) {
+            } else if (GAME_GLOBAL(gMainSelFirstPressedButtons) & 0x4000) {
                 if (flags & 0x1000) {
                     PlaySample(3, 127);
                     flags = (flags & 0xfff) | 0x2000;
@@ -10595,8 +10947,9 @@ void func_80073980(GsOT *tables, int option)
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8007438C
-PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short buttons)
+PACKET *MainSelAppendButtonIcon(GsOT *tables, PACKET *cursor, short x, short y, short buttons)
 {
+    GAME_FRAME(0x8007438C, 0)
     short page_x = 0;
     short page_y = 0;
     short clut_x = 0;
@@ -10606,9 +10959,9 @@ PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short butt
     short buffer;
     SPRT *sprite;
     DR_TPAGE *page;
-    unsigned long tpage;
+    GameULong tpage;
 
-    buffer = GsGetActiveBuff();
+    buffer = PSYQ(GsGetActiveBuff)();
     switch (buttons) {
     case 0x10:
         page_x = 0x200;
@@ -10657,7 +11010,7 @@ PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short butt
     sprite->r0 = 0x80;
     sprite->g0 = 0x80;
     sprite->b0 = 0x80;
-    sprite->clut = GetClut(clut_x, clut_y);
+    sprite->clut = PSYQ(GetClut)(clut_x, clut_y);
     sprite->u0 = u;
     sprite->v0 = v;
     sprite->x0 = x - 160;
@@ -10665,61 +11018,65 @@ PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short butt
     sprite->w = 16;
     sprite->h = 16;
 
-    ((PrimitiveTag *)sprite)->address = tables[buffer].org[1].p;
-    tables[buffer].org[1].p = (unsigned long)sprite;
+    ((PrimitiveTag *)sprite)->address = GAME_LOAD(tables[buffer].org)[1].p;
+    GAME_LOAD(tables[buffer].org)[1].p = (GameULong)sprite;
 
     page = (DR_TPAGE *)cursor;
     cursor += sizeof(DR_TPAGE);
     ((PrimitiveTag *)page)->length = 1;
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
+    if (PSYQ(GetGraphType)() == 1 || PSYQ(GetGraphType)() == 2) {
         do {
-            tpage = (GetTPage(0, 0, page_x & 0xffff, page_y & 0xffff) & 0x27ff) | 0xe1000000;
+            tpage = (PSYQ(GetTPage)(0, 0, page_x & 0xffff, page_y & 0xffff) & 0x27ff) | 0xe1000000;
         } while (0);
     } else {
-        tpage = (GetTPage(0, 0, page_x & 0xffff, page_y & 0xffff) & 0x9ff) | 0xe1000000;
+        tpage = (PSYQ(GetTPage)(0, 0, page_x & 0xffff, page_y & 0xffff) & 0x9ff) | 0xe1000000;
     }
     page->code[0] = tpage;
 
-    ((PrimitiveTag *)page)->address = tables[buffer].org[1].p;
-    tables[buffer].org[1].p = (unsigned long)page;
+    ((PrimitiveTag *)page)->address = GAME_LOAD(tables[buffer].org)[1].p;
+    GAME_LOAD(tables[buffer].org)[1].p = (GameULong)page;
 
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80075E78
-unsigned char *func_80075E78(u_long *ot, unsigned char *packet, int selection, int x,
+unsigned char *MainSelDrawTimeRecordPanel(u_long *ot, unsigned char *packet, int selection, int x,
                             int y, int scale, int mode, int fade)
 {
-    FreeRecordColors colors = D_8007A8E0;
+    GAME_FRAME(0x80075E78, 3)
+    FreeRecordColors colors = GAME_GLOBAL(gMainSelTimeRecordColors);
+    GAME_COPY(colors, 0)
     CVECTOR color;
-    BackgroundTextures textures = D_8007A8E8;
+    GAME_LOCAL(color, 1)
+    BackgroundTextures textures = GAME_GLOBAL(gMainSelTimeRecordTextures);
+    GAME_COPY(textures, 2)
     int pulse;
     int draw_y;
     int remaining;
     int row;
     int column_x;
-    unsigned char *label = D_8007A8FC;
+    unsigned char *label = GAME_GLOBAL(gMainSelRecordStageLabel);
 
-    pulse = 32 - (gMenuPulsePhase & 31);
+    pulse = 32 - (GAME_GLOBAL(gMenuPulsePhase) & 31);
     remaining = scale * 92 / 256;
     draw_y = y + 60;
 
     packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
-        ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[0], 128);
-    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
-    color = colors.entries[0];
+        ot, (SPRT *)packet, x + 24, draw_y, &GAME_VAR(textures).entries[0], 128);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, GAME_VAR(textures).entries[0].tpage);
+    GAME_VAR(color) = GAME_VAR(colors).entries[0];
     if (mode) {
-        FreeRecordHighlight *highlight = (FreeRecordHighlight *)mode;
+        FreeRecordHighlight *highlight = GAME_LOAD((FreeRecordHighlight *)mode);
         if (highlight->selected >= 0 || highlight->flags[0] ||
             highlight->flags[1] || highlight->flags[2]) {
-            color.r += (200 - color.r) * pulse / 32;
-            color.g += (200 - color.g) * pulse / 32;
-            color.b += (200 - color.b) * pulse / 32;
+            GAME_VAR(color).r += (200 - GAME_VAR(color).r) * pulse / 32;
+            GAME_VAR(color).g += (200 - GAME_VAR(color).g) * pulse / 32;
+            GAME_VAR(color).b += (200 - GAME_VAR(color).b) * pulse / 32;
         }
     }
     packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
-        ot, packet, x + 24, draw_y, textures.entries[0].w, textures.entries[0].h,
-        3, &color, 128, 0);
+        ot, packet, x + 24, draw_y, GAME_VAR(textures).entries[0].w, GAME_VAR(textures).entries[0].h,
+        3, &GAME_VAR(color), 128, 0);
 
     draw_y += 22;
     row = 0;
@@ -10729,19 +11086,19 @@ unsigned char *func_80075E78(u_long *ot, unsigned char *packet, int selection, i
         packet = ((unsigned char *(*)(u_long *, unsigned char *, int, int, int,
                     unsigned char *, int))MainSelDrawRecordLabel)(
                     ot, packet, x + 24, draw_y, row,
-                    (unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[3] + row * 12,
-                    mode && row == ((FreeRecordHighlight *)mode)->selected);
+                    (unsigned char *)&((struct CardGameRecord *)GAME_GLOBAL(gGameState).records)[selection].words[3] + row * 12,
+                    mode && row == (GAME_LOAD((FreeRecordHighlight *)mode))->selected);
         packet = MainSelDrawHighlightedTime(ot, packet, x + 52, draw_y,
-                    gGameState.records[selection].time[row].value,
-                    mode && row == ((FreeRecordHighlight *)mode)->selected);
-        color = colors.entries[0];
-        if (mode && row == ((FreeRecordHighlight *)mode)->selected) {
-            color.r += (255 - color.r) * fade / 255;
-            color.g += (255 - color.g) * fade / 255;
-            color.b += (255 - color.b) * fade / 255;
+                    GAME_GLOBAL(gGameState).records[selection].time[row].value,
+                    mode && row == (GAME_LOAD((FreeRecordHighlight *)mode))->selected);
+        GAME_VAR(color) = GAME_VAR(colors).entries[0];
+        if (mode && row == (GAME_LOAD((FreeRecordHighlight *)mode))->selected) {
+            GAME_VAR(color).r += (255 - GAME_VAR(color).r) * fade / 255;
+            GAME_VAR(color).g += (255 - GAME_VAR(color).g) * fade / 255;
+            GAME_VAR(color).b += (255 - GAME_VAR(color).b) * fade / 255;
         }
         packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
-            ot, packet, x + 24, draw_y, 272, 16, 3, &color, 128, 0);
+            ot, packet, x + 24, draw_y, 272, 16, 3, &GAME_VAR(color), 128, 0);
         if (remaining == 0) {
             return packet;
         }
@@ -10763,11 +11120,11 @@ unsigned char *func_80075E78(u_long *ot, unsigned char *packet, int selection, i
         remaining -= 4;
     }
     packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
-        ot, (SPRT *)packet, x + 24, draw_y, &textures.entries[1], 128);
-    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+        ot, (SPRT *)packet, x + 24, draw_y, &GAME_VAR(textures).entries[1], 128);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, GAME_VAR(textures).entries[1].tpage);
     packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
-        ot, packet, x + 24, draw_y, textures.entries[1].w, textures.entries[1].h,
-        3, &colors.entries[1], 128, 0);
+        ot, packet, x + 24, draw_y, GAME_VAR(textures).entries[1].w, GAME_VAR(textures).entries[1].h,
+        3, &GAME_VAR(colors).entries[1], 128, 0);
 
     if (remaining < 22) {
         draw_y += remaining;
@@ -10778,52 +11135,56 @@ unsigned char *func_80075E78(u_long *ot, unsigned char *packet, int selection, i
     row = 0;
     do {
         /* The second character of the label is the split number. */
-        D_8007A8FC[1] = row + '1';
+        GAME_GLOBAL(gMainSelRecordStageLabel)[1] = row + '1';
         packet = MainSelDrawMenuText(ot, packet, column_x, draw_y, label);
         column_x += 20;
         packet = MainSelDrawHighlightedTime(ot, packet, column_x, draw_y,
-                    ((struct CardGameRecord *)gGameState.records)[selection].words[row],
-                    mode && ((FreeRecordHighlight *)mode)->flags[row] != 0);
+                    ((struct CardGameRecord *)GAME_GLOBAL(gGameState).records)[selection].words[row],
+                    mode && (GAME_LOAD((FreeRecordHighlight *)mode))->flags[row] != 0);
         column_x += 74;
         row++;
     } while (row < 3);
 
     return ((FreeRecordDrawPanel)DrawBeveledPanel)(
-        ot, packet, x + 24, draw_y, 272, 16, 3, &colors.entries[1], 128, 0);
+        ot, packet, x + 24, draw_y, 272, 16, 3, &GAME_VAR(colors).entries[1], 128, 0);
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x800764D4
-unsigned char *func_800764D4(u_long *ot, unsigned char *packet, int selection, int x,
+unsigned char *MainSelDrawScoreRecordPanel(u_long *ot, unsigned char *packet, int selection, int x,
                             int y, int scale, int mode, int fade)
 {
-    FreeRecordColors colors = D_8007A900;
+    GAME_FRAME(0x800764D4, 3)
+    FreeRecordColors colors = GAME_GLOBAL(gMainSelScoreRecordColors);
+    GAME_COPY(colors, 0)
     CVECTOR color;
-    BackgroundTextures textures = D_8007A908;
+    GAME_LOCAL(color, 1)
+    BackgroundTextures textures = GAME_GLOBAL(gMainSelScoreRecordTextures);
+    GAME_COPY(textures, 2)
     int extra;
     int pulse;
     int row;
     int remaining;
     int current_y;
 
-    extra = gGameState.records[selection].extra_name[0] != 0;
-    pulse = 32 - (gMenuPulsePhase & 31);
+    extra = GAME_GLOBAL(gGameState).records[selection].extra_name[0] != 0;
+    pulse = 32 - (GAME_GLOBAL(gMenuPulsePhase) & 31);
     remaining = ((extra + 4) * 22 + 4) * scale / 256;
     current_y = y + 60;
     packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
-        ot, (SPRT *)packet, x + 24, current_y, &textures.entries[0], 128);
-    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[0].tpage);
-    color = colors.entries[0];
+        ot, (SPRT *)packet, x + 24, current_y, &GAME_VAR(textures).entries[0], 128);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, GAME_VAR(textures).entries[0].tpage);
+    GAME_VAR(color) = GAME_VAR(colors).entries[0];
     if (mode) {
-        FreeScoreHighlight *highlight = (FreeScoreHighlight *)mode;
+        FreeScoreHighlight *highlight = GAME_LOAD((FreeScoreHighlight *)mode);
         if (highlight->row >= 0 || highlight->total) {
-            color.r += (200 - color.r) * pulse / 32;
-            color.g += (200 - color.g) * pulse / 32;
-            color.b += (200 - color.b) * pulse / 32;
+            GAME_VAR(color).r += (200 - GAME_VAR(color).r) * pulse / 32;
+            GAME_VAR(color).g += (200 - GAME_VAR(color).g) * pulse / 32;
+            GAME_VAR(color).b += (200 - GAME_VAR(color).b) * pulse / 32;
         }
     }
     packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
-        ot, packet, x + 24, current_y, textures.entries[0].w, textures.entries[0].h,
-        3, &color, 128, 0);
+        ot, packet, x + 24, current_y, GAME_VAR(textures).entries[0].w, GAME_VAR(textures).entries[0].h,
+        3, &GAME_VAR(color), 128, 0);
 
     current_y += 22;
     row = 0;
@@ -10833,19 +11194,19 @@ unsigned char *func_800764D4(u_long *ot, unsigned char *packet, int selection, i
         packet = ((unsigned char *(*)(u_long *, unsigned char *, int, int, int,
                     unsigned char *, int))MainSelDrawRecordLabel)(
                     ot, packet, x + 24, current_y, row,
-                    (unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[12] + row * 12,
-                    mode && row == ((FreeScoreHighlight *)mode)->row);
+                    (unsigned char *)&((struct CardGameRecord *)GAME_GLOBAL(gGameState).records)[selection].words[12] + row * 12,
+                    mode && row == (GAME_LOAD((FreeScoreHighlight *)mode))->row);
         packet = MainSelDrawHighlightedNumber(ot, packet, x + 60, current_y,
-                    gGameState.records[selection].score[row].value,
-                    mode && row == ((FreeScoreHighlight *)mode)->row, 2);
-        color = colors.entries[0];
-        if (mode && row == ((FreeScoreHighlight *)mode)->row) {
-            color.r += ((255 - color.r) * fade) / 255;
-            color.g += ((255 - color.g) * fade) / 255;
-            color.b += ((255 - color.b) * fade) / 255;
+                    GAME_GLOBAL(gGameState).records[selection].score[row].value,
+                    mode && row == (GAME_LOAD((FreeScoreHighlight *)mode))->row, 2);
+        GAME_VAR(color) = GAME_VAR(colors).entries[0];
+        if (mode && row == (GAME_LOAD((FreeScoreHighlight *)mode))->row) {
+            GAME_VAR(color).r += ((255 - GAME_VAR(color).r) * fade) / 255;
+            GAME_VAR(color).g += ((255 - GAME_VAR(color).g) * fade) / 255;
+            GAME_VAR(color).b += ((255 - GAME_VAR(color).b) * fade) / 255;
         }
         packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
-            ot, packet, x + 24, current_y, 272, 16, 3, &color, 128, 0);
+            ot, packet, x + 24, current_y, 272, 16, 3, &GAME_VAR(color), 128, 0);
         if (remaining == 0) {
             return packet;
         }
@@ -10866,14 +11227,14 @@ unsigned char *func_800764D4(u_long *ot, unsigned char *packet, int selection, i
         remaining -= 4;
     }
     packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
-        ot, (SPRT *)packet, x + 24, current_y, &textures.entries[1], 128);
-    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, textures.entries[1].tpage);
+        ot, (SPRT *)packet, x + 24, current_y, &GAME_VAR(textures).entries[1], 128);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, GAME_VAR(textures).entries[1].tpage);
     packet = MainSelDrawHighlightedNumber(ot, packet, x + 120, current_y,
-                gGameState.records[selection].value,
-                mode && ((FreeScoreHighlight *)mode)->total != 0, 2);
+                GAME_GLOBAL(gGameState).records[selection].value,
+                mode && (GAME_LOAD((FreeScoreHighlight *)mode))->total != 0, 2);
     packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
-        ot, packet, x + 24, current_y, textures.entries[1].w + 56, textures.entries[1].h,
-        3, &colors.entries[1], 128, 0);
+        ot, packet, x + 24, current_y, GAME_VAR(textures).entries[1].w + 56, GAME_VAR(textures).entries[1].h,
+        3, &GAME_VAR(colors).entries[1], 128, 0);
     for (row = 0; row < extra + 1; row++) {
         if (remaining < 22) {
             current_y += remaining;
@@ -10883,39 +11244,42 @@ unsigned char *func_800764D4(u_long *ot, unsigned char *packet, int selection, i
             remaining -= 22;
         }
         packet = MainSelDrawMenuText(ot, packet, x + 24, current_y,
-                    (unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[31] + row * 34);
+                    (unsigned char *)&((struct CardGameRecord *)GAME_GLOBAL(gGameState).records)[selection].words[31] + row * 34);
         packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
-            ot, packet, x + 24, current_y, 272, 16, 3, &colors.entries[1], 128, 0);
+            ot, packet, x + 24, current_y, 272, 16, 3, &GAME_VAR(colors).entries[1], 128, 0);
     }
     return packet;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80076B60
-unsigned char *func_80076B60(u_long *ot, unsigned char *packet, int selection, int x,
+unsigned char *MainSelDrawTrickRecordPanel(u_long *ot, unsigned char *packet, int selection, int x,
                             int y, int scale, int mode, int shade)
 {
-    CVECTOR base = D_8007A91C;
+    GAME_FRAME(0x80076B60, 2)
+    CVECTOR base = GAME_GLOBAL(gMainSelTrickRecordColor);
     CVECTOR color;
-    SpriteTexture texture = D_8007A920;
+    GAME_LOCAL(color, 0)
+    SpriteTexture texture = GAME_GLOBAL(gMainSelTrickRecordTexture);
+    GAME_COPY(texture, 1)
     int remaining;
     int row_y;
     int pulse;
     int row;
 
-    pulse = 32 - (gMenuPulsePhase & 31);
+    pulse = 32 - (GAME_GLOBAL(gMenuPulsePhase) & 31);
     remaining = 44 * scale / 256;
     row_y = y + 60;
     packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
-        ot, (SPRT *)packet, x + 24, row_y, &texture, 128);
-    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, texture.tpage);
-    color = base;
-    if (mode && ((FreeRecordSelection *)mode)->row >= 0) {
-        color.r += (200 - color.r) * pulse / 32;
-        color.g += (200 - color.g) * pulse / 32;
-        color.b += (200 - color.b) * pulse / 32;
+        ot, (SPRT *)packet, x + 24, row_y, &GAME_VAR(texture), 128);
+    packet = (unsigned char *)AppendTexturePage(ot, (DR_TPAGE *)packet, GAME_VAR(texture).tpage);
+    GAME_VAR(color) = base;
+    if (mode && (GAME_LOAD((FreeRecordSelection *)mode))->row >= 0) {
+        GAME_VAR(color).r += (200 - GAME_VAR(color).r) * pulse / 32;
+        GAME_VAR(color).g += (200 - GAME_VAR(color).g) * pulse / 32;
+        GAME_VAR(color).b += (200 - GAME_VAR(color).b) * pulse / 32;
     }
     packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
-        ot, packet, x + 24, row_y, texture.w, texture.h, 3, &color, 128, 0);
+        ot, packet, x + 24, row_y, GAME_VAR(texture).w, GAME_VAR(texture).h, 3, &GAME_VAR(color), 128, 0);
 
     row_y += 22;
     row = 0;
@@ -10925,19 +11289,19 @@ unsigned char *func_80076B60(u_long *ot, unsigned char *packet, int selection, i
         packet = ((unsigned char *(*)(u_long *, unsigned char *, int, int, int,
                     unsigned char *, int))MainSelDrawRecordLabel)(
                     ot, packet, x + 24, row_y, row,
-                    (unsigned char *)&((struct CardGameRecord *)gGameState.records)[selection].words[21] + row * 12,
-                    mode && row == ((FreeRecordSelection *)mode)->row);
+                    (unsigned char *)&((struct CardGameRecord *)GAME_GLOBAL(gGameState).records)[selection].words[21] + row * 12,
+                    mode && row == (GAME_LOAD((FreeRecordSelection *)mode))->row);
         packet = MainSelDrawHighlightedNumber(ot, packet, x + 60, row_y,
-                    gGameState.records[selection].trick[row].value,
-                    mode && row == ((FreeRecordSelection *)mode)->row, 1);
-        color = base;
-        if (mode && row == ((FreeRecordSelection *)mode)->row) {
-            color.r += (255 - color.r) * shade / 255;
-            color.g += (255 - color.g) * shade / 255;
-            color.b += (255 - color.b) * shade / 255;
+                    GAME_GLOBAL(gGameState).records[selection].trick[row].value,
+                    mode && row == (GAME_LOAD((FreeRecordSelection *)mode))->row, 1);
+        GAME_VAR(color) = base;
+        if (mode && row == (GAME_LOAD((FreeRecordSelection *)mode))->row) {
+            GAME_VAR(color).r += (255 - GAME_VAR(color).r) * shade / 255;
+            GAME_VAR(color).g += (255 - GAME_VAR(color).g) * shade / 255;
+            GAME_VAR(color).b += (255 - GAME_VAR(color).b) * shade / 255;
         }
         packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(
-            ot, packet, x + 24, row_y, 272, 16, 3, &color, 128, 0);
+            ot, packet, x + 24, row_y, 272, 16, 3, &GAME_VAR(color), 128, 0);
         if (remaining == 0) {
             return packet;
         }
@@ -10954,15 +11318,19 @@ unsigned char *func_80076B60(u_long *ot, unsigned char *packet, int selection, i
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80077E1C
-unsigned char *func_80077E1C(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordEntryPanel(GameULong *ordering_table, unsigned char *packet,
                              int result, int x, int y, int selection, int fade)
 {
+    GAME_FRAME(0x80077E1C, 3)
     /* This caller also passes a selection flag, unused by the record renderer. */
-    typedef unsigned char *(*DrawRecord)(unsigned long *, unsigned char *, int, int,
+    typedef unsigned char *(*DrawRecord)(GameULong *, unsigned char *, int, int,
                                          int, unsigned char *, int);
-    SelectionMenuColors colors = D_8007AA1C;
+    SelectionMenuColors colors = GAME_GLOBAL(gMainSelRecordEntryColors);
+    GAME_COPY(colors, 0)
     CVECTOR highlight;
-    BackgroundTextures textures = D_8007AA24;
+    GAME_LOCAL(highlight, 1)
+    BackgroundTextures textures = GAME_GLOBAL(gMainSelRecordEntryTextures);
+    GAME_COPY(textures, 2)
     int draw_x;
     int draw_y;
     int i;
@@ -10972,39 +11340,39 @@ unsigned char *func_80077E1C(unsigned long *ordering_table, unsigned char *packe
     draw_x = x + 24;
     draw_y = y + 60;
     packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
-        ordering_table, (SPRT *)packet, draw_x, draw_y, &textures.entries[0], 128);
+        ordering_table, (SPRT *)packet, draw_x, draw_y, &GAME_VAR(textures).entries[0], 128);
     packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
-                                          textures.entries[0].tpage);
+                                          GAME_VAR(textures).entries[0].tpage);
     packet = (unsigned char *)((FreeRecordDrawSprite)AppendShadedSprite)(
-        ordering_table, (SPRT *)packet, textures.entries[0].w + draw_x, draw_y,
-        &textures.entries[1], 128);
+        ordering_table, (SPRT *)packet, GAME_VAR(textures).entries[0].w + draw_x, draw_y,
+        &GAME_VAR(textures).entries[1], 128);
     packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
-                                          textures.entries[1].tpage);
+                                          GAME_VAR(textures).entries[1].tpage);
     packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(ordering_table, packet,
-                draw_x, draw_y, textures.entries[0].w + textures.entries[1].w,
-                textures.entries[0].h, 3, &colors.entries[0], 128, 0);
+                draw_x, draw_y, GAME_VAR(textures).entries[0].w + GAME_VAR(textures).entries[1].w,
+                GAME_VAR(textures).entries[0].h, 3, &GAME_VAR(colors).entries[0], 128, 0);
 
     draw_y = y + 82;
     packet = ((DrawRecord)MainSelDrawAlternateRecordLabel)(ordering_table, packet, draw_x, draw_y, 0,
-                           (unsigned char *)&((struct CardGameResult *)gGameState.results)[result], selection == 0);
+                           (unsigned char *)&((struct CardGameResult *)GAME_GLOBAL(gGameState).results)[result], selection == 0);
     packet = MainSelDrawRecordNumber(ordering_table, packet, x + 60, draw_y,
-                           gGameState.results[result].scores[0].value, selection == 0, 0);
-    highlight = colors.entries[0];
+                           GAME_GLOBAL(gGameState).results[result].scores[0].value, selection == 0, 0);
+    GAME_VAR(highlight) = GAME_VAR(colors).entries[0];
     if (selection == 0) {
-        highlight.r += ((255 - highlight.r) * fade / 255);
-        highlight.g += ((255 - highlight.g) * fade / 255);
-        highlight.b += ((255 - highlight.b) * fade / 255);
+        GAME_VAR(highlight).r += ((255 - GAME_VAR(highlight).r) * fade / 255);
+        GAME_VAR(highlight).g += ((255 - GAME_VAR(highlight).g) * fade / 255);
+        GAME_VAR(highlight).b += ((255 - GAME_VAR(highlight).b) * fade / 255);
     }
     packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(ordering_table, packet,
-                draw_x, draw_y, 272, 16, 3, &highlight, 128, 0);
+                draw_x, draw_y, 272, 16, 3, &GAME_VAR(highlight), 128, 0);
 
     draw_y = y + 104;
     i = 0;
     do {
         packet = MainSelDrawRecordMenuText(ordering_table, packet, x + 24, draw_y,
-                               (unsigned char *)&((struct CardGameResult *)gGameState.results)[result] + 36 + i * 34);
+                               (unsigned char *)&((struct CardGameResult *)GAME_GLOBAL(gGameState).results)[result] + 36 + i * 34);
         packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(ordering_table, packet,
-                    x + 24, draw_y, 272, 16, 3, &colors.entries[1], 128, 0);
+                    x + 24, draw_y, 272, 16, 3, &GAME_VAR(colors).entries[1], 128, 0);
         draw_y += 22;
         i++;
     } while (i < 2);
@@ -11015,19 +11383,19 @@ unsigned char *func_80077E1C(unsigned long *ordering_table, unsigned char *packe
     do {
         packet = ((DrawRecord)MainSelDrawAlternateRecordLabel)(
             ordering_table, packet, x + 24, draw_y, i,
-            (unsigned char *)((int)((struct CardGameResult *)gGameState.results) + result_offset + i * 12), selection == 0);
+            GAME_LOAD((unsigned char *)((int)((struct CardGameResult *)GAME_GLOBAL(gGameState).results) + result_offset + i * 12)), selection == 0);
         value_offset = result_offset + i * 12;
         packet = MainSelDrawRecordNumber(
             ordering_table, packet, x + 60, draw_y,
-            *(unsigned int *)((unsigned char *)((struct CardGameResult *)gGameState.results) + value_offset), selection == i, 0);
-        highlight = colors.entries[0];
+            *(unsigned int *)((unsigned char *)((struct CardGameResult *)GAME_GLOBAL(gGameState).results) + value_offset), selection == i, 0);
+        GAME_VAR(highlight) = GAME_VAR(colors).entries[0];
         if (selection == i) {
-            highlight.r += ((255 - highlight.r) * fade / 255);
-            highlight.g += ((255 - highlight.g) * fade / 255);
-            highlight.b += ((255 - highlight.b) * fade / 255);
+            GAME_VAR(highlight).r += ((255 - GAME_VAR(highlight).r) * fade / 255);
+            GAME_VAR(highlight).g += ((255 - GAME_VAR(highlight).g) * fade / 255);
+            GAME_VAR(highlight).b += ((255 - GAME_VAR(highlight).b) * fade / 255);
         }
         packet = ((FreeRecordDrawPanel)DrawBeveledPanel)(ordering_table, packet,
-                    x + 24, draw_y, 272, 16, 3, &highlight, 128, 0);
+                    x + 24, draw_y, 272, 16, 3, &GAME_VAR(highlight), 128, 0);
         draw_y += 22;
         i++;
     } while (i < 3);
@@ -11035,223 +11403,242 @@ unsigned char *func_80077E1C(unsigned long *ordering_table, unsigned char *packe
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80079CD4
-int func_80079CD4(int index, EndingSelectionView *selection, short *settings, int fade)
+int MainSelExchangeModeSelection(int index, EndingSelectionView *selection, short *settings, int fade)
 {
-    int connection = gSerialLinkState;
+    GAME_FRAME(0x80079CD4, 1)
+    int connection = GAME_GLOBAL(gSerialLinkState);
     short selected = index;
     unsigned char state = fade;
     unsigned char data[8];
+    GAME_LOCAL(data, 0)
 
-    gMainSelSelectionLinkState = 0;
-    gMainSelSelectionLinkCode = 0;
+    GAME_GLOBAL(gMainSelSelectionLinkState) = 0;
+    GAME_GLOBAL(gMainSelSelectionLinkCode) = 0;
     if (connection == 0 || connection == 3) {
         connection = UpdateSerialConnection(0xFF);
     }
     if ((unsigned int)(connection - 1) < 2) {
-        data[0] = state;
+        GAME_VAR(data)[0] = state;
         /* The packet uses the low byte of each of the first five halfwords. */
-        data[1] = ((short *)selection)[0];
-        data[2] = ((short *)selection)[1];
-        data[3] = ((short *)selection)[2];
-        data[4] = ((short *)selection)[3];
-        data[5] = ((short *)selection)[4];
-        data[6] = selected;
-        data[7] = 0xBB;
-        gMainSelSelectionLinkCode = ExchangeSerialBlock(8, &data[0], 0xBB);
-        if (gMainSelSelectionLinkCode == 0xBB) {
-            connection = gSerialLinkState;
-            settings[0] = data[1];
-            settings[1] = data[2];
-            settings[2] = data[3];
-            settings[3] = data[4];
-            settings[4] = data[5];
+        GAME_VAR(data)[1] = ((short *)selection)[0];
+        GAME_VAR(data)[2] = ((short *)selection)[1];
+        GAME_VAR(data)[3] = ((short *)selection)[2];
+        GAME_VAR(data)[4] = ((short *)selection)[3];
+        GAME_VAR(data)[5] = ((short *)selection)[4];
+        GAME_VAR(data)[6] = selected;
+        GAME_VAR(data)[7] = 0xBB;
+        GAME_GLOBAL(gMainSelSelectionLinkCode) = ExchangeSerialBlock(8, &GAME_VAR(data)[0], 0xBB);
+        if (GAME_GLOBAL(gMainSelSelectionLinkCode) == 0xBB) {
+            connection = GAME_GLOBAL(gSerialLinkState);
+            settings[0] = GAME_VAR(data)[1];
+            settings[1] = GAME_VAR(data)[2];
+            settings[2] = GAME_VAR(data)[3];
+            settings[3] = GAME_VAR(data)[4];
+            settings[4] = GAME_VAR(data)[5];
             if (connection != 1) {
-                selected = data[6];
+                selected = GAME_VAR(data)[6];
             }
-            gMainSelSelectionLinkState = data[0];
+            GAME_GLOBAL(gMainSelSelectionLinkState) = GAME_VAR(data)[0];
         } else {
-            gSerialLinkState = -1;
+            GAME_GLOBAL(gSerialLinkState) = -1;
         }
     }
     return selected;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80063D18
-void func_80063D18(short *settings, int selection)
+void MainSelUploadRiderVariantTextures(short *settings, int selection)
 {
-    unsigned long buffer[1536];
+    GAME_FRAME(0x80063D18, 2)
+    GameULong buffer[1536];
+    GAME_LOCAL(buffer, 0)
     RECT rect;
+    GAME_LOCAL(rect, 1)
     int x;
     short i;
     unsigned short row_selection;
 
     row_selection = selection;
-    MainSelUploadSelectionTim(((SelectionImageRow *)gMainSelRiderModels)[(short)selection].images[settings[0]]);
-    MainSelUploadSelectionTim(((SelectionImageRow *)gMainSelRiderAnimations)[(short)selection].images[settings[1]]);
-    if (gGameState.options[3] == 0 || gGameState.mode == 0 ||
+    MainSelUploadSelectionTim(GAME_LOAD(((SelectionImageRow *)GAME_GLOBAL(gMainSelRiderModels))[(short)selection].images[settings[0]]));
+    MainSelUploadSelectionTim(GAME_LOAD(((SelectionImageRow *)GAME_GLOBAL(gMainSelRiderAnimations))[(short)selection].images[settings[1]]));
+    if (GAME_GLOBAL(gGameState).options[3] == 0 || GAME_GLOBAL(gGameState).mode == 0 ||
         (unsigned short)(selection - 2) > 1) {
-        rect.x = ((int)((unsigned int)row_selection << 16) >> 10) + 0x200;
-        rect.w = 0x30;
-        rect.h = 0x20;
+        GAME_VAR(rect).x = ((int)((unsigned int)row_selection << 16) >> 10) + 0x200;
+        GAME_VAR(rect).w = 0x30;
+        GAME_VAR(rect).h = 0x20;
         for (i = 0; i < settings[0]; i++) {
-            rect.y = 0xa0;
-            StoreImage(&rect, buffer);
+            GAME_VAR(rect).y = 0xa0;
+            PSYQ(StoreImage)(&GAME_VAR(rect), GAME_VAR(buffer));
             x = ((int)((unsigned int)row_selection << 16) >> 10) + 0x200;
-            rect.y = 0xc0;
-            MoveImage(&rect, x, 0xa0);
-            rect.y = 0xe0;
-            MoveImage(&rect, x, 0xc0);
-            rect.y = 0xe0;
-            LoadImage(&rect, buffer);
+            GAME_VAR(rect).y = 0xc0;
+            PSYQ(MoveImage)(&GAME_VAR(rect), x, 0xa0);
+            GAME_VAR(rect).y = 0xe0;
+            PSYQ(MoveImage)(&GAME_VAR(rect), x, 0xc0);
+            GAME_VAR(rect).y = 0xe0;
+            PSYQ(LoadImage)(&GAME_VAR(rect), GAME_VAR(buffer));
         }
     }
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x8007467C
-PACKET *func_8007467C(GsOT *tables, PACKET *cursor, int selection)
+PACKET *MainSelDrawGhostSlotDetails(GsOT *tables, PACKET *cursor, int selection)
 {
+    GAME_FRAME(0x8007467C, 5)
     char text[40];
+    GAME_LOCAL(text, 0)
     SelectionCourseNames courses;
+    GAME_LOCAL(courses, 1)
     SelectionPlayerNames players;
+    GAME_LOCAL(players, 2)
     SelectionBoardNames boards;
+    GAME_LOCAL(boards, 3)
     SelectionBoardTypes types;
+    GAME_LOCAL(types, 4)
     short style;
     short board;
     short type;
     int player;
 
-    courses = D_8007A780;
-    players = D_8007A7DC;
-    boards = D_8007A838;
-    types = D_8007A86C;
+    GAME_VAR(courses) = GAME_GLOBAL(gMainSelCourseNames);
+    GAME_VAR(players) = GAME_GLOBAL(gMainSelPlayerNames);
+    GAME_VAR(boards) = GAME_GLOBAL(gMainSelGhostBoardNames);
+    GAME_VAR(types) = GAME_GLOBAL(gMainSelBoardTypes);
     style = 5;
     if ((short)selection == 1) {
         style = 3;
     }
-    if (!(selection & (unsigned short)gMainSelGhostSlotMask)) {
-        cursor = func_8005E3F0(tables, cursor, D_8007A87C, 0x80, 0xb0, 1, 1);
+    if (!(selection & (unsigned short)GAME_GLOBAL(gMainSelGhostSlotMask))) {
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_GLOBAL(gMainSelNoDataText), 0x80, 0xb0, 1, 1);
     } else {
-        cursor = func_8005E3F0(tables, cursor, D_8007A884, 0x60, 0xa0, style, 1);
-        cursor = func_8005E3F0(tables, cursor, D_8007A88C, 0x60, 0xb0, style, 1);
-        cursor = func_8005E3F0(tables, cursor, D_8007A894, 0x60, 0xc0, style, 1);
-        sprintf(text, D_8007A34C, courses.text[gMainSelGhostSlotData[(short)selection - 1].course]);
-        cursor = func_8005E3F0(tables, cursor, text, 0x98, 0xa0, 1, 1);
-        sprintf(text, D_8007A34C, players.text[gMainSelGhostSlotData[(short)selection - 1].player]);
-        cursor = func_8005E3F0(tables, cursor, text, 0x98, 0xb0, 1, 1);
-        if (gMainSelGhostSlotData[(short)selection - 1].player == 5) {
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_GLOBAL(gMainSelCourseText), 0x60, 0xa0, style, 1);
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_GLOBAL(gMainSelPlayerText), 0x60, 0xb0, style, 1);
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_GLOBAL(gMainSelBoardText), 0x60, 0xc0, style, 1);
+        PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelStringFormat), GAME_LOAD(GAME_VAR(courses).text[GAME_GLOBAL(gMainSelGhostSlotData)[(short)selection - 1].course]));
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(text), 0x98, 0xa0, 1, 1);
+        PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelStringFormat), GAME_LOAD(GAME_VAR(players).text[GAME_GLOBAL(gMainSelGhostSlotData)[(short)selection - 1].player]));
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(text), 0x98, 0xb0, 1, 1);
+        if (GAME_GLOBAL(gMainSelGhostSlotData)[(short)selection - 1].player == 5) {
             board = 3;
-        } else if (gMainSelGhostSlotData[(short)selection - 1].player == 6) {
+        } else if (GAME_GLOBAL(gMainSelGhostSlotData)[(short)selection - 1].player == 6) {
             board = 4;
         } else {
-            board = gMainSelGhostSlotData[(short)selection - 1].board / 4;
+            board = GAME_GLOBAL(gMainSelGhostSlotData)[(short)selection - 1].board / 4;
         }
-        sprintf(text, D_8007A34C, boards.text[board]);
-        cursor = func_8005E3F0(tables, cursor, text, 0x98, 0xc0, 1, 1);
-        player = gMainSelGhostSlotData[(short)selection - 1].player;
+        PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelStringFormat), GAME_LOAD(GAME_VAR(boards).text[board]));
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(text), 0x98, 0xc0, 1, 1);
+        player = GAME_GLOBAL(gMainSelGhostSlotData)[(short)selection - 1].player;
         if ((unsigned int)player == 5 || player == 6) {
             type = 3;
         } else {
-            type = gMainSelGhostSlotData[(short)selection - 1].board % 4;
+            type = GAME_GLOBAL(gMainSelGhostSlotData)[(short)selection - 1].board % 4;
         }
-        sprintf(text, D_8007A34C, types.text[type]);
-        cursor = func_8005E3F0(tables, cursor, text, 0x98, 0xd0, 1, 1);
-        if (gMainSelGhostSlotData[(short)selection - 1].marker) {
-            cursor = func_8005E3F0(tables, cursor, D_8007A89C, 0x58, 0xa0, 4, 1);
+        PSYQ(sprintf)(GAME_VAR(text), GAME_GLOBAL(gMainSelStringFormat), GAME_LOAD(GAME_VAR(types).text[type]));
+        cursor = MainSelAppendSelectionText(tables, cursor, GAME_VAR(text), 0x98, 0xd0, 1, 1);
+        if (GAME_GLOBAL(gMainSelGhostSlotData)[(short)selection - 1].marker) {
+            cursor = MainSelAppendSelectionText(tables, cursor, GAME_GLOBAL(gMainSelMirrorModeLabel), 0x58, 0xa0, 4, 1);
         }
     }
     return cursor;
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80077A8C
-int func_80077A8C(int course, int rank)
+int MainSelRunRecordOptionsMenu(int course, int rank)
 {
+    GAME_FRAME(0x80077A8C, 3)
     RenderBuffer buffers[2];
-    unsigned long ordering_tables[2][3];
+    GAME_LOCAL(buffers, 0)
+    GameULong ordering_tables[2][3];
+    GAME_LOCAL(ordering_tables, 1)
     int state[6];
+    GAME_LOCAL(state, 2)
     unsigned int previous;
     unsigned int buttons;
     SelectionButtonWork pressed;
     RenderBuffer *buffer;
     int buffer_index;
 
-    InitializeRenderBuffers(buffers, 0x4000);
+    InitializeRenderBuffers(GAME_VAR(buffers), 0x4000);
     previous = -1;
-    *(unsigned long **)buffers[0].unknown_70 = ordering_tables[0];
-    *(unsigned long **)buffers[1].unknown_70 = ordering_tables[1];
-    buffer_index = gDisplayBuffer;
-    state[2] = 1;
-    state[4] = 0;
-    state[0] = course - 10;
-    state[1] = state[0];
-    state[3] = rank;
-    state[5] = 0;
+    *(GameULong * GAME_PTR *)GAME_VAR(buffers)[0].unknown_70 = GAME_VAR(ordering_tables)[0];
+    *(GameULong * GAME_PTR *)GAME_VAR(buffers)[1].unknown_70 = GAME_VAR(ordering_tables)[1];
+    buffer_index = GAME_GLOBAL(gDisplayBuffer);
+    GAME_VAR(state)[2] = 1;
+    GAME_VAR(state)[4] = 0;
+    GAME_VAR(state)[0] = course - 10;
+    GAME_VAR(state)[1] = GAME_VAR(state)[0];
+    GAME_VAR(state)[3] = rank;
+    GAME_VAR(state)[5] = 0;
     do {
         buttons = ReadController(0, 0);
         pressed.value = previous;
         previous = buttons;
-        buffer = &buffers[buffer_index];
-        *(unsigned char **)buffer->unknown_78 = buffer->allocation;
+        buffer = &GAME_VAR(buffers)[buffer_index];
+        *(unsigned char * GAME_PTR *)buffer->unknown_78 = GAME_LOAD(buffer->allocation);
         pressed.mask &= previous;
         pressed.value = previous ^ pressed.mask;
-        ClearOTag(*(unsigned long **)buffer->unknown_70, 3);
-        *(unsigned char **)buffer->unknown_78 = MainSelDrawRecordOptions(
-            *(unsigned long **)buffer->unknown_70, *(unsigned char **)buffer->unknown_78,
-            pressed.value, state, 0, 0);
-        DrawSync(0);
-        VSync(0);
-        PutDispEnv(&buffer->disp);
-        PutDrawEnv(&buffer->draw);
-        DrawOTag(*(unsigned long **)buffer->unknown_70);
+        PSYQ(ClearOTag)(GAME_LOAD(*(GameULong * GAME_PTR *)buffer->unknown_70), 3);
+        *(unsigned char * GAME_PTR *)buffer->unknown_78 = MainSelDrawRecordOptions(
+            GAME_LOAD(*(GameULong * GAME_PTR *)buffer->unknown_70), GAME_LOAD(*(unsigned char * GAME_PTR *)buffer->unknown_78),
+            pressed.value, GAME_VAR(state), 0, 0);
+        PSYQ(DrawSync)(0);
+        PSYQ(VSync)(0);
+        PSYQ(PutDispEnv)(&buffer->disp);
+        PSYQ(PutDrawEnv)(&buffer->draw);
+        PSYQ(DrawOTag)(GAME_LOAD(*(GameULong * GAME_PTR *)buffer->unknown_70));
         buffer_index = (buffer_index + 1) % 2;
-        gMenuPulsePhase++;
-    } while (state[2] >= 0);
-    DrawSync(0);
-    FreeHeapBlock(buffers[0].allocation);
-    FreeHeapBlock(buffers[1].allocation);
-    gDisplayBuffer = buffer_index;
-    return state[0];
+        GAME_GLOBAL(gMenuPulsePhase)++;
+    } while (GAME_VAR(state)[2] >= 0);
+    PSYQ(DrawSync)(0);
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(buffers)[0].allocation));
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(buffers)[1].allocation));
+    GAME_GLOBAL(gDisplayBuffer) = buffer_index;
+    return GAME_VAR(state)[0];
 }
 
 // FUNCTION: MAIN_SEL.BIN:0x80078BB4
-void func_80078BB4(int selection)
+void MainSelRunRecordSelectionScreen(int selection)
 {
+    GAME_FRAME(0x80078BB4, 3)
     RenderBuffer buffers[2];
+    GAME_LOCAL(buffers, 0)
     u_long ordering_tables[2][3];
+    GAME_LOCAL(ordering_tables, 1)
     int state[4];
+    GAME_LOCAL(state, 2)
     int index;
     unsigned int buttons;
     unsigned int pressed;
     unsigned int current;
     RenderBuffer *buffer;
 
-    InitializeRenderBuffers(buffers, 0x4000);
+    InitializeRenderBuffers(GAME_VAR(buffers), 0x4000);
     buttons = -1;
-    index = gDisplayBuffer;
-    *(u_long **)buffers[0].unknown_70 = ordering_tables[0];
-    *(u_long **)buffers[1].unknown_70 = ordering_tables[1];
-    state[0] = 1;
-    state[3] = 0;
-    state[1] = selection;
+    index = GAME_GLOBAL(gDisplayBuffer);
+    *(u_long * GAME_PTR *)GAME_VAR(buffers)[0].unknown_70 = GAME_VAR(ordering_tables)[0];
+    *(u_long * GAME_PTR *)GAME_VAR(buffers)[1].unknown_70 = GAME_VAR(ordering_tables)[1];
+    GAME_VAR(state)[0] = 1;
+    GAME_VAR(state)[3] = 0;
+    GAME_VAR(state)[1] = selection;
     do {
         current = ReadController(0, 0);
         pressed = buttons;
         buttons = current;
-        buffer = &buffers[index];
+        buffer = &GAME_VAR(buffers)[index];
         pressed = selection_prepare_buffer(buffer, pressed, buttons);
-        ClearOTag(*(u_long **)buffer->unknown_70, 3);
-        *(unsigned char **)buffer->unknown_78 = MainSelDrawRecordSelection(
-            *(u_long **)buffer->unknown_70, *(unsigned char **)buffer->unknown_78,
-            pressed, state, 0, 0);
-        DrawSync(0);
-        VSync(0);
-        PutDispEnv(&buffer->disp);
-        PutDrawEnv(&buffer->draw);
-        DrawOTag(*(u_long **)buffer->unknown_70);
+        PSYQ(ClearOTag)(GAME_LOAD(*(u_long * GAME_PTR *)buffer->unknown_70), 3);
+        *(unsigned char * GAME_PTR *)buffer->unknown_78 = MainSelDrawRecordSelection(
+            GAME_LOAD(*(u_long * GAME_PTR *)buffer->unknown_70), GAME_LOAD(*(unsigned char * GAME_PTR *)buffer->unknown_78),
+            pressed, GAME_VAR(state), 0, 0);
+        PSYQ(DrawSync)(0);
+        PSYQ(VSync)(0);
+        PSYQ(PutDispEnv)(&buffer->disp);
+        PSYQ(PutDrawEnv)(&buffer->draw);
+        PSYQ(DrawOTag)(GAME_LOAD(*(u_long * GAME_PTR *)buffer->unknown_70));
         index = (index + 1) % 2;
-        gMenuPulsePhase++;
-    } while (state[0] >= 0);
-    DrawSync(0);
-    FreeHeapBlock(buffers[0].allocation);
-    FreeHeapBlock(buffers[1].allocation);
-    gDisplayBuffer = index;
+        GAME_GLOBAL(gMenuPulsePhase)++;
+    } while (GAME_VAR(state)[0] >= 0);
+    PSYQ(DrawSync)(0);
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(buffers)[0].allocation));
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(buffers)[1].allocation));
+    GAME_GLOBAL(gDisplayBuffer) = index;
 }

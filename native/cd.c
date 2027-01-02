@@ -7,8 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern uint32_t cb_call(uint32_t address, uint32_t a, uint32_t b, uint32_t c, uint32_t d);
-
 enum {
     SECTOR = 2048, HEADER = 12, RAW = 2340,
     MODE_RAW = 0x20, MODE_DOUBLE = 0x80,
@@ -17,7 +15,8 @@ enum {
 };
 
 typedef struct {
-    uint32_t lba, ready, sync, mode, credit;
+    uint32_t lba, mode, credit;
+    CDCallback ready, sync;
     uint32_t read_result;
     uint8_t response[8], completion;
     int16_t *music;
@@ -124,16 +123,16 @@ uint32_t psx_CdSearchFile(uint32_t file, uint32_t name)
     return file;
 }
 
-uint32_t psx_CdReadyCallback(uint32_t callback)
+CDCallback psx_CdReadyCallback(CDCallback callback)
 {
-    uint32_t prev = cd.ready;
+    CDCallback prev = cd.ready;
     cd.ready = callback;
     return prev;
 }
 
-uint32_t psx_CdSyncCallback(uint32_t callback)
+CDCallback psx_CdSyncCallback(CDCallback callback)
 {
-    uint32_t prev = cd.sync;
+    CDCallback prev = cd.sync;
     cd.sync = callback;
     return prev;
 }
@@ -149,7 +148,7 @@ static uint8_t status(void)
     return MOTOR | (cd.stream ? READING : 0) | (cd.music ? PLAYING : 0);
 }
 
-static void notify(uint32_t callback, uint32_t event)
+static void notify(CDCallback callback, uint32_t event)
 {
     if (event == DISK_ERROR) {
         cd.response[0] = status() | 1;
@@ -158,7 +157,7 @@ static void notify(uint32_t callback, uint32_t event)
     uint32_t result = cb_stack_push(8);
     memset(cb_ptr(result, 8), 0, 8);
     *(uint8_t *)cb_ptr(result, 1) = status() | (event == DISK_ERROR);
-    cb_call(callback, event, result, 0, 0);
+    callback(event, cb_ptr(result, 8));
     cb_stack_pop(result);
 }
 
@@ -286,7 +285,7 @@ void cb_cd_vblank(void)
         p[2] = 1;
         /* The game advances its playlist on the first report past EOF. */
         position(p + 3, cd.lba + ended);
-        cb_call(cd.ready, DATA_READY, result, 0, 0);
+        cd.ready(DATA_READY, cb_ptr(result, 8));
         cb_stack_pop(result);
     }
     if (ended && cd.music && cd.lba >= cd.start + cd.sectors) pause_read();
@@ -363,16 +362,18 @@ uint32_t psx_CdReadSync(uint32_t mode, uint32_t result)
 
 /* Streaming reads use the same verified snapshot as ReadN. Preserve sector
  * boundaries, discard interleaved XA audio only when assembling video. */
-static uint32_t ring, capacity, first_frame, last_frame, data_callback;
+static uint32_t ring, capacity, first_frame, last_frame;
+typedef void (*DataCallback)(void);
+static DataCallback data_callback;
 uint32_t psx_CdRead2(uint32_t mode)
 {
     pause_read();
     cd.mode=mode;
     return start_read();
 }
-uint32_t psx_CdDataCallback(uint32_t address)
+DataCallback psx_CdDataCallback(DataCallback address)
 {
-    uint32_t old=data_callback;
+    DataCallback old = data_callback;
     data_callback=address;
     return old;
 }

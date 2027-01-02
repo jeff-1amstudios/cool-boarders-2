@@ -4,16 +4,18 @@
 /* Inlined form of TmGetClipCode. */
 static inline short TmClipCode(short x, short y)
 {
-    short code = x < gTmClipLeft;
+    GAME_FRAME(0x00000000, 0)
+    short code = x < GAME_GLOBAL(gTmClipLeft);
 
-    if (gTmClipRight < x) code |= 2;
-    if (y < gTmClipTop) code |= 4;
-    if (gTmClipBottom < y) code |= 8;
+    if (GAME_GLOBAL(gTmClipRight) < x) code |= 2;
+    if (y < GAME_GLOBAL(gTmClipTop)) code |= 4;
+    if (GAME_GLOBAL(gTmClipBottom) < y) code |= 8;
     return code;
 }
 
 static inline int TmTriangleNeedsClip(DVECTOR *screen)
 {
+    GAME_FRAME(0x00000000, 0)
     short a, b, c;
 
     a = TmClipCode(screen[0].vx, screen[0].vy);

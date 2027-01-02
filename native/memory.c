@@ -1,5 +1,12 @@
+#if defined(__linux__)
+#define _DEFAULT_SOURCE
+#endif
 #include "memory.h"
-#include "native_sdk.h"
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <sys/mman.h>
+#endif
 
 #include <inttypes.h>
 #include <stdio.h>
@@ -23,12 +30,48 @@ static _Noreturn void fault(const char *reason, uint32_t addr, size_t size)
     abort();
 }
 
+/* Pointers are ordinary host pointers. Keep their low word equal to the
+ * address in a PS1 packet or file so the original casts, tag bitfields
+ * and SDK calls retain their exact values. Request only the two regions
+ * we use. Never replace an existing mapping at a candidate address. */
+static void *map_region(uintptr_t address, size_t size)
+{
+#ifdef _WIN32
+    return VirtualAlloc((void *)address, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+#else
+    void *p = mmap((void *)address, size, PROT_READ | PROT_WRITE,
+                   MAP_ANON | MAP_PRIVATE, -1, 0);
+    if (p == MAP_FAILED) return NULL;
+    if ((uintptr_t)p == address) return p;
+    munmap(p, size);
+    return NULL;
+#endif
+}
+
+static void unmap_region(void *p, size_t size)
+{
+    if (!p) return;
+#ifdef _WIN32
+    (void)size;
+    VirtualFree(p, 0, MEM_RELEASE);
+#else
+    munmap(p, size);
+#endif
+}
+
 int cb_memory_init(void)
 {
     if (ram)
         return 0;
-    ram = calloc(1, CB_RAM_SIZE);
-    scratch = calloc(1, CB_SCRATCH_SIZE);
+    for (uintptr_t bank = 8; bank < 256; ++bank) {
+        uintptr_t base = bank << 32;
+        ram = map_region(base + CB_RAM_BASE, CB_RAM_SIZE);
+        if (!ram) continue;
+        scratch = map_region(base + CB_SCRATCH_BASE, CB_SCRATCH_SIZE);
+        if (scratch) break;
+        unmap_region(ram, CB_RAM_SIZE);
+        ram = NULL;
+    }
     if (!ram || !scratch) {
         cb_memory_destroy();
         return -1;
@@ -39,8 +82,8 @@ int cb_memory_init(void)
 
 void cb_memory_destroy(void)
 {
-    free(ram);
-    free(scratch);
+    unmap_region(ram, CB_RAM_SIZE);
+    unmap_region(scratch, CB_SCRATCH_SIZE);
     ram = scratch = NULL;
     stack_depth = 0;
 }

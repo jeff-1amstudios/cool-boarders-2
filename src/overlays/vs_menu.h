@@ -3,40 +3,43 @@
 
 static __inline__ void vs_menu_highlight(GsOT *ot, short x, short y, short width, short height)
 {
+    GAME_FRAME(0x00000000, 2)
     TILE tile;
+    GAME_LOCAL(tile, 0)
     DR_MODE mode;
+    GAME_LOCAL(mode, 1)
 
-    if (gVsOverlayPanelEnabled) {
-        gVsOverlayPanelPhase += 10;
-        if (gVsOverlayPanelPhase > 255) {
-            gVsOverlayPanelPhase = 255;
-            gVsOverlayPanelEnabled = 0;
+    if (GAME_GLOBAL(gVsOverlayPanelEnabled)) {
+        GAME_GLOBAL(gVsOverlayPanelPhase) += 10;
+        if (GAME_GLOBAL(gVsOverlayPanelPhase) > 255) {
+            GAME_GLOBAL(gVsOverlayPanelPhase) = 255;
+            GAME_GLOBAL(gVsOverlayPanelEnabled) = 0;
         }
     } else {
-        gVsOverlayPanelPhase -= 10;
-        if (gVsOverlayPanelPhase < 0) {
-            gVsOverlayPanelPhase = 0;
-            gVsOverlayPanelEnabled = -1;
+        GAME_GLOBAL(gVsOverlayPanelPhase) -= 10;
+        if (GAME_GLOBAL(gVsOverlayPanelPhase) < 0) {
+            GAME_GLOBAL(gVsOverlayPanelPhase) = 0;
+            GAME_GLOBAL(gVsOverlayPanelEnabled) = -1;
         }
     }
 
-    ((GsOT_TAG *)&tile)->num = 3;
-    tile.code = 0x60;
-    tile.x0 = x;
-    tile.y0 = y;
-    tile.w = width;
-    tile.h = height;
-    tile.code |= 2;
-    tile.r0 = gVsOverlayPanelPhase;
-    tile.g0 = gVsOverlayPanelPhase;
-    tile.b0 = gVsOverlayPanelPhase;
-    *(TILE *)gPacketCursor = tile;
-    ((GsOT_TAG *)gPacketCursor)->p = ot->org->p;
-    ot->org->p = (unsigned long)gPacketCursor;
-    gPacketCursor += sizeof(TILE);
+    ((GsOT_TAG *)&GAME_VAR(tile))->num = 3;
+    GAME_VAR(tile).code = 0x60;
+    GAME_VAR(tile).x0 = x;
+    GAME_VAR(tile).y0 = y;
+    GAME_VAR(tile).w = width;
+    GAME_VAR(tile).h = height;
+    GAME_VAR(tile).code |= 2;
+    GAME_VAR(tile).r0 = GAME_GLOBAL(gVsOverlayPanelPhase);
+    GAME_VAR(tile).g0 = GAME_GLOBAL(gVsOverlayPanelPhase);
+    GAME_VAR(tile).b0 = GAME_GLOBAL(gVsOverlayPanelPhase);
+    *(TILE *)GAME_LOAD(GAME_GLOBAL(gPacketCursor)) = GAME_VAR(tile);
+    ((GsOT_TAG *)GAME_LOAD(GAME_GLOBAL(gPacketCursor)))->p = GAME_LOAD(ot->org)->p;
+    GAME_LOAD(ot->org)->p = (GameULong)GAME_LOAD(GAME_GLOBAL(gPacketCursor));
+    GAME_GLOBAL(gPacketCursor) += sizeof(TILE);
 
-    SetDrawMode(&mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-    VsAppendDrawModeCopy(ot->org, &mode);
+    PSYQ(SetDrawMode)(&GAME_VAR(mode), 0, 0, PSYQ(GetTPage)(0, 1, 0, 0), 0);
+    VsAppendDrawModeCopy(GAME_LOAD(ot->org), &GAME_VAR(mode));
 }
 
 #endif

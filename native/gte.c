@@ -328,28 +328,28 @@ static uint32_t polygon(const uint32_t *vertices, const uint32_t *screens, int c
 
 uint32_t psx_RotAverageNclip3(uint32_t a, uint32_t b, uint32_t c,
                               uint32_t sa, uint32_t sb, uint32_t sc,
-                              uint32_t depth, uint32_t otz, uint32_t flag)
+                              uint32_t depth, uint32_t otz, uintptr_t flag)
 {
     return polygon((uint32_t[]){a,b,c}, (uint32_t[]){sa,sb,sc}, 3, depth, flag, otz, 1);
 }
 
 uint32_t psx_RotAverageNclip4(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                               uint32_t sa, uint32_t sb, uint32_t sc, uint32_t sd,
-                              uint32_t depth, uint32_t otz, uint32_t flag)
+                              uintptr_t depth, uintptr_t otz, uintptr_t flag)
 {
     return polygon((uint32_t[]){a,b,c,d}, (uint32_t[]){sa,sb,sc,sd}, 4, depth, flag, otz, 1);
 }
 
 uint32_t psx_RotTransPers4(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                            uint32_t sa, uint32_t sb, uint32_t sc, uint32_t sd,
-                           uint32_t depth, uint32_t flag)
+                           uintptr_t depth, uintptr_t flag)
 {
     return polygon((uint32_t[]){a,b,c,d}, (uint32_t[]){sa,sb,sc,sd}, 4, depth, flag, 0, 0);
 }
 
 uint32_t psx_RotAverage4(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                          uint32_t sa, uint32_t sb, uint32_t sc, uint32_t sd,
-                         uint32_t depth, uint32_t flag)
+                         uintptr_t depth, uintptr_t flag)
 {
     return polygon((uint32_t[]){a,b,c,d}, (uint32_t[]){sa,sb,sc,sd}, 4, depth, flag, 0, 1);
 }
@@ -793,7 +793,7 @@ uint32_t psx_Clip3FTP(uint32_t a, uint32_t b, uint32_t c, uint32_t ua, uint32_t 
 }
 
 uint32_t psx_Clip3GTP(uint32_t a, uint32_t b, uint32_t c, uint32_t ua, uint32_t ub,
-                      uint32_t uc, uint32_t ca, uint32_t cb, uint32_t cc, uint32_t output)
+                      uint32_t uc, uint32_t ca, uint32_t cb, uintptr_t cc, uintptr_t output)
 {
     return clip_triangle((uint32_t[]){a,b,c}, (uint32_t[]){ua,ub,uc},
                          (uint32_t[]){ca,cb,cc}, output);

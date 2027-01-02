@@ -21,7 +21,7 @@ PACKET *MainSelDrawExpandingSelection(GsOT *tables, PACKET *cursor, short x, sho
 
 void MainSelScrollSelectionTexture(void);
 
-void MainSelUploadSelectionTim(unsigned long *image);
+void MainSelUploadSelectionTim(GameULong *image);
 
 typedef struct SelectionScreenOffsets {
     short values[16];
@@ -36,9 +36,9 @@ void MainSelResetSelectionSlots(void);
 PACKET *MainSelDrawSelectionBackground(GsOT *tables, PACKET *cursor, short selection);
 
 typedef struct SelectionCameraPosition {
-    long x;
-    long y;
-    long z;
+    GameLong x;
+    GameLong y;
+    GameLong z;
 } SelectionCameraPosition;
 
 void MainSelRunRiderSelection(GsOT *tables, short player);
@@ -51,7 +51,7 @@ typedef struct SelectionSetupPairs {
     short values[6][2];
 } SelectionSetupPairs;
 
-void MainSelInitializeRiderModels(unsigned long *assets);
+void MainSelInitializeRiderModels(GameULong *assets);
 
 PACKET *MainSelDrawConfiguredRider(GsOT *tables, PACKET *cursor, unsigned short player, short *settings, short show_heading);
 
@@ -77,15 +77,15 @@ int MainSelDrawRiderModel(GsOT *tables, short selection, short variant, short mo
 PACKET *MainSelUpdateBoardSelection(GsOT *tables, PACKET *cursor, int selection);
 
 typedef union SelectionDrawContext {
-    int *state;
-    GsOT *tables;
+    int * GAME_PTR state;
+    GsOT * GAME_PTR tables;
 } SelectionDrawContext;
 
 typedef struct SelectionModelColors {
     unsigned short rgb[16][3];
 } SelectionModelColors;
 
-void MainSelInitializeBoardModels(unsigned long *assets);
+void MainSelInitializeBoardModels(GameULong *assets);
 
 PACKET *MainSelDrawBoardPanel(GsOT *tables, PACKET *cursor, short y, short mode, short show_heading);
 
@@ -145,7 +145,7 @@ typedef struct SelectionQuadPairs {
     short values[3][2];
 } SelectionQuadPairs;
 
-void MainSelInitializeSelectionMesh(unsigned long *assets);
+void MainSelInitializeSelectionMesh(GameULong *assets);
 
 typedef struct SelectionMotionWeights {
     short values[10];
@@ -179,14 +179,14 @@ typedef struct SelectionTexturedTriangle {
     SVECTOR vertices[3];
 } SelectionTexturedTriangle;
 
-short MainSelReadModelTriangles(unsigned long *model, unsigned long *buffer, int index);
+short MainSelReadModelTriangles(GameULong *model, GameULong *buffer, int index);
 
 typedef struct SelectionTexturedQuad {
     POLY_FT4 polygons[2];
     SVECTOR vertices[4];
 } SelectionTexturedQuad;
 
-short MainSelReadModelQuads(unsigned long *model, unsigned long *buffer);
+short MainSelReadModelQuads(GameULong *model, GameULong *buffer);
 
 PACKET *MainSelDrawMeshSelection(GsOT *tables, PACKET *cursor, short selection);
 
@@ -195,7 +195,7 @@ void MainSelRunSelectionMenu(GsOT *tables);
 short MainSelMoveSelectionCursor(short selection);
 
 typedef struct SelectionCardMessages {
-    char *text[12];
+    char * GAME_PTR text[12];
 } SelectionCardMessages;
 
 PACKET *MainSelUpdateGhostCardDialog(GsOT *tables, PACKET *cursor, short *state, short slot);
@@ -206,22 +206,22 @@ EndingCoordinateEntry *MainSelAddCoordinateEntry(EndingCoordinateTable *table, i
 
 EndingCoordinateEntry *MainSelRemoveCoordinateEntry(EndingCoordinateTable *table, int id);
 
-unsigned long *MainSelFindModelById(unsigned long *model, int *ids, int id);
+GameULong *MainSelFindModelById(GameULong *model, int *ids, int id);
 
 void MainSelInitializeCoordinateTable(EndingCoordinateTable *table, EndingCoordinateEntry *entries,
                    GsCOORDINATE2 *coordinates, GsCOORD2PARAM *parameters, int count);
 
-unsigned long *MainSelApplyAnimationFrame(unsigned int frame_index, unsigned long *commands,
+GameULong *MainSelApplyAnimationFrame(unsigned int frame_index, GameULong *commands,
                             EndingCoordinateTable *state, void *coordinate_indices,
-                            unsigned long *pmd, int mode);
+                            GameULong *pmd, int mode);
 
 void *MainSelExecuteCoordinateCommand(void *command, EndingCoordinateTable *state,
-                    void *coordinate_indices, unsigned long *pmd, int mode);
+                    void *coordinate_indices, GameULong *pmd, int mode);
 
-unsigned char *MainSelDrawRecordMenu(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordMenu(GameULong *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *state, int x, int y);
 
-unsigned char *MainSelDrawMenuValue(unsigned long *ot, unsigned char *packet, int value,
+unsigned char *MainSelDrawMenuValue(GameULong *ot, unsigned char *packet, int value,
                              int selection, int time, int mode, int x, int y);
 
 typedef struct SelectionLabelTextures {
@@ -240,38 +240,38 @@ typedef struct SelectionDetailTextures {
     SpriteTexture entries[12];
 } SelectionDetailTextures;
 
-unsigned char *MainSelDrawRecordLabel(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordLabel(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, int label, unsigned char *record);
 
-unsigned char *MainSelDrawHighlightedTime(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawHighlightedTime(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, int time, int active);
 
-unsigned char *MainSelDrawMenuText(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawMenuText(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, unsigned char *string);
 
-unsigned char *MainSelDrawHighlightedNumber(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawHighlightedNumber(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, unsigned int value, int active, int mode);
 
 typedef struct SelectionCursorTextures {
     Sprite16Texture entries[2];
 } SelectionCursorTextures;
 
-unsigned char *MainSelDrawSpacedIcons(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawSpacedIcons(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, int spacing);
 
-unsigned char *MainSelDrawRecordOptions(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordOptions(GameULong *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *state, int x, int y);
 
-unsigned char *MainSelDrawAlternateRecordLabel(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawAlternateRecordLabel(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, int label, unsigned char *record);
 
-unsigned char *MainSelDrawRecordMenuText(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordMenuText(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, unsigned char *string);
 
-unsigned char *MainSelDrawRecordNumber(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordNumber(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, unsigned int value, int active, int mode);
 
-unsigned char *MainSelDrawRecordSelection(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordSelection(GameULong *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *state, int x, int y);
 
 typedef struct SelectionMenuColors {
@@ -282,16 +282,16 @@ typedef struct SelectionProgressTextures {
     SpriteTexture entries[2];
 } SelectionProgressTextures;
 
-PACKET *MainSelDrawRecordPanel(unsigned long *ordering_table, PACKET *packet,
+PACKET *MainSelDrawRecordPanel(GameULong *ordering_table, PACKET *packet,
                       int x, int y, int selection, int phase);
 
-PACKET *MainSelDrawHalfpipeRecordLabel(unsigned long *ordering_table, PACKET *packet,
+PACKET *MainSelDrawHalfpipeRecordLabel(GameULong *ordering_table, PACKET *packet,
                       int x, int y, int label, unsigned int *record_words, int selected);
 
-PACKET *MainSelDrawRecordText(unsigned long *ordering_table, PACKET *packet,
+PACKET *MainSelDrawRecordText(GameULong *ordering_table, PACKET *packet,
                       int x, int y, unsigned char *record);
 
-PACKET *MainSelDrawRecordValue(unsigned long *ordering_table, PACKET *packet,
+PACKET *MainSelDrawRecordValue(GameULong *ordering_table, PACKET *packet,
                       int x, int y, unsigned int value, int active, int mode);
 
 int MainSelGetSelectionLinkState(void);
@@ -308,47 +308,47 @@ typedef struct MainSelBarHeights {
     short height[10];
 } MainSelBarHeights;
 
-PACKET *func_8005C36C(GsOT *tables, PACKET *cursor, short x, short y,
+PACKET *MainSelAppendSelectionGradientBar(GsOT *tables, PACKET *cursor, short x, short y,
                        short width, short forward, unsigned char *color_data);
 
-PACKET *func_8005D33C(GsOT *tables, PACKET *cursor, short selection);
+PACKET *MainSelAppendSelectionIcons(GsOT *tables, PACKET *cursor, short selection);
 
-PACKET *func_8005E3F0(GsOT *tables, PACKET *cursor, char *text, short x, short y, short color, short font);
+PACKET *MainSelAppendSelectionText(GsOT *tables, PACKET *cursor, char *text, short x, short y, short color, short font);
 
 typedef struct SelectionMovementTable {
     short values[10];
 } SelectionMovementTable;
 
-short func_80060C8C(GsOT *tables, int player);
+short MainSelRunRiderSelectionTransition(GsOT *tables, int player);
 
 typedef struct SelectionHeadingExpansion {
     short values[7];
 } SelectionHeadingExpansion;
 
-PACKET *func_8006299C(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+PACKET *MainSelAppendRiderSelectionHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 
-void func_80063F6C(GsOT *tables, short player);
+void MainSelRunRiderConfirmation(GsOT *tables, short player);
 
 typedef struct SelectionSlideSteps {
     short values[8];
 } SelectionSlideSteps;
 
-void func_80064D54(GsOT *tables);
+void MainSelRunBoardSelectionTransition(GsOT *tables);
 
 typedef struct SelectionPulseOffsets {
     short values[7];
 } SelectionPulseOffsets;
 
-PACKET *func_80066B00(GsOT *tables, PACKET *cursor, short x, short y, short selection);
+PACKET *MainSelAppendBoardSelectionHeader(GsOT *tables, PACKET *cursor, short x, short y, short selection);
 
-PACKET *func_800698C8(GsOT *tables, PACKET *cursor, int mode);
+PACKET *MainSelUpdateMeshSelection(GsOT *tables, PACKET *cursor, int mode);
 
-short func_8006AF98(GsOT *tables, short player);
+short MainSelRunMeshSelectionTransition(GsOT *tables, short player);
 
-void func_8006EFE4(GsOT *tables, short brightness, short model, short player,
+void MainSelDrawSelectionMesh(GsOT *tables, short brightness, short model, short player,
                    VECTOR *position, SVECTOR *rotation, SVECTOR *scale);
 
-short func_800705F0(unsigned long *model, unsigned long *buffer, int index);
+short MainSelBuildSelectionMeshQuads(GameULong *model, GameULong *buffer, int index);
 
 typedef struct SelectionCursorPositions {
     DVECTOR values[4];
@@ -361,15 +361,15 @@ typedef struct SelectionCursorWork {
     unsigned char unknown_10[8];
 } SelectionCursorWork;
 
-short func_80071110(GsOT *tables);
+short MainSelRunOptionsTransition(GsOT *tables);
 
-PACKET *func_800718B0(GsOT *tables, PACKET *cursor, int selection);
+PACKET *MainSelUpdateSelectionOptions(GsOT *tables, PACKET *cursor, int selection);
 
-PACKET *func_80071CEC(GsOT *tables, PACKET *cursor, int selection);
+PACKET *MainSelAppendOptionsHeader(GsOT *tables, PACKET *cursor, int selection);
 
-PACKET *func_80072368(GsOT *tables, PACKET *cursor, int selection, int x, int y);
+PACKET *MainSelAppendGhostOptionHeader(GsOT *tables, PACKET *cursor, int selection, int x, int y);
 
-PACKET *func_800727A0(GsOT *tables, PACKET *cursor, int selection);
+PACKET *MainSelAppendCourseOptionHeader(GsOT *tables, PACKET *cursor, int selection);
 
 typedef struct SelectionOptionHeadings {
     char text[4][9];
@@ -399,39 +399,39 @@ typedef struct SelectionOptionFooterOffsets {
     DVECTOR xy[2];
 } SelectionOptionFooterOffsets;
 
-PACKET *func_80072D00(GsOT *tables, PACKET *cursor, int selection);
+PACKET *MainSelDrawOptionSettings(GsOT *tables, PACKET *cursor, int selection);
 
 typedef struct SelectionMenuCoordinates {
     DVECTOR values[2];
 } SelectionMenuCoordinates;
 
-void func_80073980(GsOT *tables, int mode);
+void MainSelRunGhostCardOptions(GsOT *tables, int mode);
 
-PACKET *func_8007438C(GsOT *tables, PACKET *cursor, short x, short y, short buttons);
+PACKET *MainSelAppendButtonIcon(GsOT *tables, PACKET *cursor, short x, short y, short buttons);
 
-unsigned char *func_80077E1C(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *MainSelDrawRecordEntryPanel(GameULong *ordering_table, unsigned char *packet,
                              int result, int x, int y, int selection, int fade);
 
 typedef struct SelectionImageRow {
-    unsigned long *images[3];
+    GameULong * GAME_PTR images[3];
 } SelectionImageRow;
 
-void func_80063D18(short *settings, int selection);
+void MainSelUploadRiderVariantTextures(short *settings, int selection);
 
 typedef struct SelectionCourseNames {
-    char *text[10];
+    char * GAME_PTR text[10];
 } SelectionCourseNames;
 
 typedef struct SelectionPlayerNames {
-    char *text[8];
+    char * GAME_PTR text[8];
 } SelectionPlayerNames;
 
 typedef struct SelectionBoardNames {
-    char *text[5];
+    char * GAME_PTR text[5];
 } SelectionBoardNames;
 
 typedef struct SelectionBoardTypes {
-    char *text[4];
+    char * GAME_PTR text[4];
 } SelectionBoardTypes;
 
 typedef struct SelectionCardSlotSummary {
@@ -443,38 +443,39 @@ typedef struct SelectionCardSlotSummary {
     short unknown_0e;
 } SelectionCardSlotSummary;
 
-PACKET *func_8007467C(GsOT *tables, PACKET *cursor, int selection);
+PACKET *MainSelDrawGhostSlotDetails(GsOT *tables, PACKET *cursor, int selection);
 
 typedef union SelectionButtonWork {
     unsigned int value;
     unsigned int mask;
 } SelectionButtonWork;
 
-int func_80077A8C(int course, int rank);
+int MainSelRunRecordOptionsMenu(int course, int rank);
 
-void func_80078BB4(int selection);
+void MainSelRunRecordSelectionScreen(int selection);
 
 static __inline__ unsigned int selection_prepare_buffer(RenderBuffer *buffer,
                                                         unsigned int previous,
                                                         unsigned int buttons)
 {
+    GAME_FRAME(0x00000000, 0)
     unsigned int pressed;
-    *(void **)buffer->unknown_78 = buffer->allocation;
+    *(void * GAME_PTR *)buffer->unknown_78 = GAME_LOAD(buffer->allocation);
     pressed = buttons ^ (previous & buttons);
     return pressed;
 }
 
 
 /* Shared declarations for authored storage objects. */
-extern int gMainSelRiderCoordinateIndices[13];
-extern char * gMainSelBoardNames[16];
-extern short gMainSelBoardNameIndices[10];
-extern unsigned long * gMainSelBoardTextures[10];
-extern volatile GsF_LIGHT gMainSelBoardLights[10][3];
-extern short gMainSelBoardChoice[2];
-extern short gMainSelBoardOption[2];
-extern short gMainSelSavedSelection[2];
-extern short gMainSelFirstMeshIndex[3];
+extern int gMainSelRiderCoordinateIndices[13]; GAME_ADDRESS(gMainSelRiderCoordinateIndices, 0x8007AC1C)
+extern char * GAME_PTR  gMainSelBoardNames[16]; GAME_ADDRESS(gMainSelBoardNames, 0x8007AC50)
+extern short gMainSelBoardNameIndices[10]; GAME_ADDRESS(gMainSelBoardNameIndices, 0x8007AC90)
+extern GameULong * GAME_PTR  gMainSelBoardTextures[10]; GAME_ADDRESS(gMainSelBoardTextures, 0x8007C188)
+extern volatile GsF_LIGHT gMainSelBoardLights[10][3]; GAME_ADDRESS(gMainSelBoardLights, 0x8007C1C8)
+extern short gMainSelBoardChoice[2]; GAME_ADDRESS(gMainSelBoardChoice, 0x8007CC64)
+extern short gMainSelBoardOption[2]; GAME_ADDRESS(gMainSelBoardOption, 0x8007CC68)
+extern short gMainSelSavedSelection[2]; GAME_ADDRESS(gMainSelSavedSelection, 0x8007CC6C)
+extern short gMainSelFirstMeshIndex[3]; GAME_ADDRESS(gMainSelFirstMeshIndex, 0x8007CC70)
 
 typedef struct SelectionRiderSettings { short variant, board_option; } SelectionRiderSettings;
 

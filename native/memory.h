@@ -4,6 +4,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* gpu_ot_end in the resident SDK data. */
+#define CB_GPU_OT_ADDRESS UINT32_C(0x8004E10C)
+#define CB_GPU_OT_TAG     UINT32_C(0x04FFFFFF)
+
 #define CB_RAM_BASE     UINT32_C(0x80000000)
 #define CB_RAM_SIZE     UINT32_C(0x00200000)
 #define CB_SCRATCH_BASE UINT32_C(0x1f800000)

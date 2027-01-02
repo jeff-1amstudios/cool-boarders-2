@@ -49,6 +49,8 @@ gTimCursor = 0x80054C08; // type:u32 size:0x4 absolute:True
 GsGetActiveBuff = 0x8002E158; // type:func size:0x10
 SetGeomOffset = 0x8002E27C; // type:func size:0x18
 gMenuBuffer = 0x8005AB3C; // type:s16 size:0x2 absolute:True
+// Entry of whichever overlay is currently loaded; no resident function body.
+RunLoadedOverlay = 0x8005AB6C; // type:func absolute:True
 GsSetNearClip = 0x8002ECA0; // type:func size:0x10
 gNearClip = 0x8005AB24; // type:s32 size:0x4 absolute:True
 

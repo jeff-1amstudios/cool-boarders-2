@@ -16427,8 +16427,8 @@
       "temporary": "temporary",
       "y": "y",
       "z": "z",
-      "temp@1": "temp",
-      "temp@2": "temp_2"
+      "temp@1": "swapped_order",
+      "temp@2": "saved_order"
     }
   },
   "HP.BIN:0x8005F0CC": {
@@ -39748,5 +39748,95 @@
       "parameters": "parameters",
       "parent_id": "parent_id"
     }
+  },
+  "SCUS_943.58:0x8002C390": {
+    "args": {
+      "arg1": "destination",
+      "arg2": "value",
+      "arg3": "count"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x8002E01C": {
+    "args": {
+      "arg1": "red",
+      "arg2": "green",
+      "arg3": "blue",
+      "arg4": "ordering_table"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x8002E5D4": {
+    "args": {
+      "arg1": "parameters"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x8003CA4C": {
+    "args": {
+      "arg1": "heap_start",
+      "arg2": "size"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x80044978": {
+    "args": {
+      "arg1": "destination",
+      "arg2": "source"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x80044998": {
+    "args": {
+      "arg1": "first",
+      "arg2": "second",
+      "arg3": "count"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x800449C8": {
+    "args": {
+      "arg1": "destination",
+      "arg2": "count"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x800449E8": {
+    "args": {
+      "arg1": "destination",
+      "arg2": "value",
+      "arg3": "count"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x80044A08": {
+    "args": {
+      "arg1": "seed"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x80045284": {
+    "args": {
+      "arg1": "buffer",
+      "arg2": "value",
+      "arg3": "count"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x80045294": {
+    "args": {
+      "arg1": "destination",
+      "arg2": "source",
+      "arg3": "count"
+    },
+    "locals": {}
+  },
+  "SCUS_943.58:0x80045300": {
+    "args": {
+      "arg1": "first",
+      "arg2": "second",
+      "arg3": "count"
+    },
+    "locals": {}
   }
 }

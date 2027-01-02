@@ -6,162 +6,162 @@ extern int BdeditRunBoardEditor(void);
 extern unsigned int ReadController(int port, unsigned char *state);
 extern int QueueFileSet(FileLoadState *state, short mode);
 extern int gSaveVersion;
-extern int gMenuTrack;
+extern int gMenuTrack; GAME_ADDRESS(gMenuTrack, 0x8004536C)
 
-extern CVECTOR gBdeditEditorFillColor;
-extern CVECTOR gBdeditEditorBorderColor;
-extern unsigned char *BdeditDrawEditorMenu(unsigned long *ot, unsigned char *packet, int selection);
-extern unsigned char *BdeditDrawBoardCanvas(unsigned long *ot, unsigned char *packet,
-                                  int selection, short *cursor, unsigned char **planes,
+extern CVECTOR gBdeditEditorFillColor; GAME_ADDRESS(gBdeditEditorFillColor, 0x80062E10)
+extern CVECTOR gBdeditEditorBorderColor; GAME_ADDRESS(gBdeditEditorBorderColor, 0x80062E14)
+extern unsigned char *BdeditDrawEditorMenu(GameULong *ot, unsigned char *packet, int selection);
+extern unsigned char *BdeditDrawBoardCanvas(GameULong *ot, unsigned char *packet,
+                                  int selection, short *cursor, unsigned char * GAME_PTR *planes,
                                   CVECTOR *palette, int mode, unsigned char *mask, int value9, int flags);
-extern unsigned char *BdeditDrawPalettePanel(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditDrawPalettePanel(GameULong *ot, unsigned char *packet,
                                   int x, int y, CVECTOR *palette, int selection);
-extern unsigned char *BdeditDrawBorderedGradient(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditDrawBorderedGradient(GameULong *ot, unsigned char *packet,
                                   int x, int y, int w, int h,
                                   CVECTOR *border, CVECTOR *fill, unsigned char flags);
 
-extern void BdeditUploadBoardPlane(unsigned char **planes, int plane);
-extern int gBdeditCanvasOffset;
+extern void BdeditUploadBoardPlane(unsigned char * GAME_PTR *planes, int plane);
+extern int gBdeditCanvasOffset; GAME_ADDRESS(gBdeditCanvasOffset, 0x800631FC)
 
-extern BdEditPixelMasks gBdeditUnpackPixelMasks;
+extern BdEditPixelMasks gBdeditUnpackPixelMasks; GAME_ADDRESS(gBdeditUnpackPixelMasks, 0x80062E18)
 
 extern unsigned short gMenuPulsePhase;
-extern unsigned char *BdeditPreviewLine(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditPreviewLine(GameULong *ot, unsigned char *packet,
                                   int offset, int x, int y, int brightness);
-extern unsigned char *BdeditPreviewRectangle(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditPreviewRectangle(GameULong *ot, unsigned char *packet,
                                   int offset, int x, int y, int brightness);
-extern unsigned char *BdeditDrawCanvasIndicator(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditDrawCanvasIndicator(GameULong *ot, unsigned char *packet,
                                   int active, int value, int flags);
 
-extern BdEditTextureChoices gBdeditCanvasIndicatorTextures;
-extern SpriteTexture gBdeditCanvasBackground;
-extern SPRT *AppendShadedSprite(unsigned long *ot, SPRT *sprite, short x, short y,
+extern BdEditTextureChoices gBdeditCanvasIndicatorTextures; GAME_ADDRESS(gBdeditCanvasIndicatorTextures, 0x80062E28)
+extern SpriteTexture gBdeditCanvasBackground; GAME_ADDRESS(gBdeditCanvasBackground, 0x80062E48)
+extern SPRT *AppendShadedSprite(GameULong *ot, SPRT *sprite, short x, short y,
                           SpriteTexture *texture, unsigned char shade);
-extern DR_TPAGE *AppendTexturePage(unsigned long *ot, DR_TPAGE *packet, unsigned int tpage);
+extern DR_TPAGE *AppendTexturePage(GameULong *ot, DR_TPAGE *packet, unsigned int tpage);
 
-extern short gBdeditCursorMode;
-extern short gBdeditCursorRepeatState;
+extern short gBdeditCursorMode; GAME_ADDRESS(gBdeditCursorMode, 0x800631E8)
+extern short gBdeditCursorRepeatState; GAME_ADDRESS(gBdeditCursorRepeatState, 0x800631EC)
 
-extern int gBdeditPaletteIndex;
+extern int gBdeditPaletteIndex; GAME_ADDRESS(gBdeditPaletteIndex, 0x800631F8)
 extern void BdeditPackPalette(unsigned short *packed, CVECTOR *palette, int count);
 extern void BdeditUploadBoardPalette(unsigned short *packed);
 
-extern CVECTOR gBdeditPaletteFillColor;
-extern unsigned char *BdeditDrawRectangleOutline(unsigned long *ot, unsigned char *packet,
+extern CVECTOR gBdeditPaletteFillColor; GAME_ADDRESS(gBdeditPaletteFillColor, 0x80062E6C)
+extern unsigned char *BdeditDrawRectangleOutline(GameULong *ot, unsigned char *packet,
                                   int x, int y, int w, int h, CVECTOR *color);
-extern unsigned char *BdeditDrawEditorNumber(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditDrawEditorNumber(GameULong *ot, unsigned char *packet,
                                   int x, int y, unsigned int value, int digits, CVECTOR *color);
-extern unsigned char *BdeditDrawSolidRectangle(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditDrawSolidRectangle(GameULong *ot, unsigned char *packet,
                                   int x, int y, int w, int h, CVECTOR *color, int flags);
-extern unsigned char *BdeditDrawBorderedRectangle(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditDrawBorderedRectangle(GameULong *ot, unsigned char *packet,
                                   int x, int y, int w, int h,
                                   CVECTOR *border, CVECTOR *fill, int flags);
 
 extern int PlaySample(int sample, int volume);
 extern void BdeditPositionColorSlider(int *cursor, CVECTOR *palette);
-extern int gBdeditSavedCursorX;
-extern int gBdeditSavedCursorY;
+extern int gBdeditSavedCursorX; GAME_ADDRESS(gBdeditSavedCursorX, 0x800631F0)
+extern int gBdeditSavedCursorY; GAME_ADDRESS(gBdeditSavedCursorY, 0x800631F4)
 
-extern BdEditMenuTextures gBdeditEditorMenuTextures;
+extern BdEditMenuTextures gBdeditEditorMenuTextures; GAME_ADDRESS(gBdeditEditorMenuTextures, 0x80062E70)
 
-extern BdEditPixelMasks gBdeditPackPixelMasks;
+extern BdEditPixelMasks gBdeditPackPixelMasks; GAME_ADDRESS(gBdeditPackPixelMasks, 0x80062E20)
 extern void BdeditUnpackPalette(CVECTOR *palette, unsigned short *packed, int count);
-extern BdEditHitRegions gBdeditEditorHitRegions;
+extern BdEditHitRegions gBdeditEditorHitRegions; GAME_ADDRESS(gBdeditEditorHitRegions, 0x80062FC4)
 extern unsigned int ScanBoardSlots(short *results);
 extern void *AllocateFromHeapStart(unsigned int size);
 extern int WriteBoardSave(unsigned int slot, short selected_record,
                          unsigned short *values, unsigned char *data);
 extern int FreeHeapBlock(void *allocation);
 extern int FormatMemoryCard(void);
-extern char gBdeditNoCardText[16];
-extern char gBdeditUnformattedCardText[30];
-extern char gBdeditCardErrorText[19];
-extern char gBdeditOverwriteBoardPrompt[33];
-extern char gBdeditSaveBoardPrompt[28];
-extern char gBdeditSavingBoardText[14];
-extern char gBdeditBoardSavedText[17];
-extern char gBdeditInsufficientBlocksText[34];
-extern char gBdeditBoardDataErrorText[13];
-extern char gBdeditEditorErrorText[8];
-extern char gBdeditFormatCardPrompt[30];
-extern char gBdeditFormattingText[18];
-extern char gBdeditFormatCancelledText[16];
-extern char gBdeditFormatErrorText[14];
+extern char gBdeditNoCardText[16]; GAME_ADDRESS(gBdeditNoCardText, 0x80062C44)
+extern char gBdeditUnformattedCardText[30]; GAME_ADDRESS(gBdeditUnformattedCardText, 0x80062C54)
+extern char gBdeditCardErrorText[19]; GAME_ADDRESS(gBdeditCardErrorText, 0x80062C74)
+extern char gBdeditOverwriteBoardPrompt[33]; GAME_ADDRESS(gBdeditOverwriteBoardPrompt, 0x80062C88)
+extern char gBdeditSaveBoardPrompt[28]; GAME_ADDRESS(gBdeditSaveBoardPrompt, 0x80062CAC)
+extern char gBdeditSavingBoardText[14]; GAME_ADDRESS(gBdeditSavingBoardText, 0x80062CC8)
+extern char gBdeditBoardSavedText[17]; GAME_ADDRESS(gBdeditBoardSavedText, 0x80062CD8)
+extern char gBdeditInsufficientBlocksText[34]; GAME_ADDRESS(gBdeditInsufficientBlocksText, 0x80062CEC)
+extern char gBdeditBoardDataErrorText[13]; GAME_ADDRESS(gBdeditBoardDataErrorText, 0x80062D10)
+extern char gBdeditEditorErrorText[8]; GAME_ADDRESS(gBdeditEditorErrorText, 0x80062D20)
+extern char gBdeditFormatCardPrompt[30]; GAME_ADDRESS(gBdeditFormatCardPrompt, 0x80062D28)
+extern char gBdeditFormattingText[18]; GAME_ADDRESS(gBdeditFormattingText, 0x80062D48)
+extern char gBdeditFormatCancelledText[16]; GAME_ADDRESS(gBdeditFormatCancelledText, 0x80062D5C)
+extern char gBdeditFormatErrorText[14]; GAME_ADDRESS(gBdeditFormatErrorText, 0x80062D6C)
 extern int ReadBoardSave(int slot, unsigned short *values, unsigned char *data);
-extern char gBdeditBdeditNowLoading[15];
-extern char gBdeditBdeditLoadSuccessful[17];
-extern char gBdeditBdeditNoData[9];
+extern char gBdeditBdeditNowLoading[15]; GAME_ADDRESS(gBdeditBdeditNowLoading, 0x80062DC4)
+extern char gBdeditBdeditLoadSuccessful[17]; GAME_ADDRESS(gBdeditBdeditLoadSuccessful, 0x80062DD4)
+extern char gBdeditBdeditNoData[9]; GAME_ADDRESS(gBdeditBdeditNoData, 0x80062DE8)
 extern void BdeditPositionMenuCursor(int tool, int *cursor);
 extern int BdeditApplyPencilTool(int x, int y, unsigned int buttons, unsigned int previous,
-                       unsigned char **planes, int *color, unsigned char *mask);
+                       unsigned char * GAME_PTR *planes, int *color, unsigned char *mask);
 extern int BdeditApplyLineTool(int x, int y, unsigned int buttons, unsigned int previous,
-                       unsigned char **planes, int *color, unsigned char *mask);
+                       unsigned char * GAME_PTR *planes, int *color, unsigned char *mask);
 extern int BdeditApplyRectangleTool(int x, int y, unsigned int buttons, unsigned int previous,
-                       unsigned char **planes, int *color, unsigned char *mask);
+                       unsigned char * GAME_PTR *planes, int *color, unsigned char *mask);
 extern int BdeditApplyFilledRectangleTool(int x, int y, unsigned int buttons, unsigned int previous,
-                       unsigned char **planes, int *color, unsigned char *mask);
+                       unsigned char * GAME_PTR *planes, int *color, unsigned char *mask);
 extern int BdeditApplyFillTool(int x, int y, unsigned int buttons, unsigned int previous,
-                       unsigned char **planes, int *color, unsigned char *mask);
+                       unsigned char * GAME_PTR *planes, int *color, unsigned char *mask);
 extern void BdeditResetLineAnchor(void);
-extern char gBdeditCheckingCardText[22];
-extern char gBdeditLoadBoardPrompt[28];
-extern char gBdeditNewBoardPrompt[27];
-extern char gBdeditExitEditorPrompt[17];
+extern char gBdeditCheckingCardText[22]; GAME_ADDRESS(gBdeditCheckingCardText, 0x80062F24)
+extern char gBdeditLoadBoardPrompt[28]; GAME_ADDRESS(gBdeditLoadBoardPrompt, 0x80062F3C)
+extern char gBdeditNewBoardPrompt[27]; GAME_ADDRESS(gBdeditNewBoardPrompt, 0x80062F58)
+extern char gBdeditExitEditorPrompt[17]; GAME_ADDRESS(gBdeditExitEditorPrompt, 0x80062F74)
 extern void BdeditMoveCanvasCursor(int *cursor, unsigned int buttons);
 extern void BdeditUpdatePaletteColor(int *cursor, unsigned int buttons, void *unused,
                           CVECTOR *palette, unsigned short *packed);
-extern BdEditFrameTextures gBdeditEditorFrameTextures;
-extern BackgroundTextures gBdeditFrameCapTextures;
-extern BdEditFramePositions gBdeditEditorFramePositions;
-extern BdEditCapPositions gBdeditFrameCapPositions;
+extern BdEditFrameTextures gBdeditEditorFrameTextures; GAME_ADDRESS(gBdeditEditorFrameTextures, 0x80063030)
+extern BackgroundTextures gBdeditFrameCapTextures; GAME_ADDRESS(gBdeditFrameCapTextures, 0x80063064)
+extern BdEditFramePositions gBdeditEditorFramePositions; GAME_ADDRESS(gBdeditEditorFramePositions, 0x80063078)
+extern BdEditCapPositions gBdeditFrameCapPositions; GAME_ADDRESS(gBdeditFrameCapPositions, 0x800630A0)
 
-extern int gBdeditAnchorY;
-extern int gBdeditAnchorX;
+extern int gBdeditAnchorY; GAME_ADDRESS(gBdeditAnchorY, 0x80063204)
+extern int gBdeditAnchorX; GAME_ADDRESS(gBdeditAnchorX, 0x80063200)
 
-extern void BdeditPaintLine(unsigned char **planes, int x0, int y0,
+extern void BdeditPaintLine(unsigned char * GAME_PTR *planes, int x0, int y0,
                           int x1, int y1, int color, unsigned char *mask);
 
-extern void BdeditPaintSteepUpLine(unsigned char **planes, int x, int y,
+extern void BdeditPaintSteepUpLine(unsigned char * GAME_PTR *planes, int x, int y,
                           int dx, int dy, int color, unsigned char *mask);
-extern void BdeditPaintSteepDownLine(unsigned char **planes, int x, int y,
+extern void BdeditPaintSteepDownLine(unsigned char * GAME_PTR *planes, int x, int y,
                           int dx, int dy, int color, unsigned char *mask);
-extern void BdeditPaintShallowUpLine(unsigned char **planes, int x, int y,
+extern void BdeditPaintShallowUpLine(unsigned char * GAME_PTR *planes, int x, int y,
                           int dx, int dy, int color, unsigned char *mask);
-extern void BdeditPaintShallowDownLine(unsigned char **planes, int x, int y,
+extern void BdeditPaintShallowDownLine(unsigned char * GAME_PTR *planes, int x, int y,
                           int dx, int dy, int color, unsigned char *mask);
 
-extern BdEditMaskPositions gBdeditMaskPositions;
-extern char gBdeditEditorTexturePath[17];
-extern char gBdeditDesignTexturePath[19];
+extern BdEditMaskPositions gBdeditMaskPositions; GAME_ADDRESS(gBdeditMaskPositions, 0x800630B0)
+extern char gBdeditEditorTexturePath[17]; GAME_ADDRESS(gBdeditEditorTexturePath, 0x800630C8)
+extern char gBdeditDesignTexturePath[19]; GAME_ADDRESS(gBdeditDesignTexturePath, 0x800630DC)
 extern int LoadPackedTexture(char *path);
 
 
-extern void BdeditPaintHorizontalLine(unsigned char **planes, int x0, int x1, int y,
+extern void BdeditPaintHorizontalLine(unsigned char * GAME_PTR *planes, int x0, int x1, int y,
                           int color, unsigned char *mask);
-extern void BdeditPaintVerticalLine(unsigned char **planes, int x, int y0, int y1,
+extern void BdeditPaintVerticalLine(unsigned char * GAME_PTR *planes, int x, int y0, int y1,
                           int color, unsigned char *mask);
 
-extern unsigned char *BdeditPreviewHorizontalLine(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditPreviewHorizontalLine(GameULong *ot, unsigned char *packet,
                                   int offset, int x0, int x1, int y, int brightness);
-extern unsigned char *BdeditPreviewVerticalLine(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditPreviewVerticalLine(GameULong *ot, unsigned char *packet,
                                   int offset, int x, int y0, int y1, int brightness);
 
-extern unsigned char *BdeditPreviewSteepUpLine(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditPreviewSteepUpLine(GameULong *ot, unsigned char *packet,
                                   int offset, int x, int y, int dx, int dy, int brightness);
-extern unsigned char *BdeditPreviewSteepDownLine(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditPreviewSteepDownLine(GameULong *ot, unsigned char *packet,
                                   int offset, int x, int y, int dx, int dy, int brightness);
-extern unsigned char *BdeditPreviewShallowUpLine(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditPreviewShallowUpLine(GameULong *ot, unsigned char *packet,
                                   int offset, int x, int y, int dx, int dy, int brightness);
-extern unsigned char *BdeditPreviewShallowDownLine(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditPreviewShallowDownLine(GameULong *ot, unsigned char *packet,
                                   int offset, int x, int y, int dx, int dy, int brightness);
 
-extern void BdeditPaintRectangle(unsigned char **planes, int x0, int y0,
+extern void BdeditPaintRectangle(unsigned char * GAME_PTR *planes, int x0, int y0,
                           int x1, int y1, int color, unsigned char *mask);
 
-extern void BdeditFillRectangle(unsigned char **planes, int x0, int y0,
+extern void BdeditFillRectangle(unsigned char * GAME_PTR *planes, int x0, int y0,
                           int x1, int y1, int color, unsigned char *mask);
 
-extern void BdeditFloodFillBoard(unsigned char **planes, int x, int y,
+extern void BdeditFloodFillBoard(unsigned char * GAME_PTR *planes, int x, int y,
                           int color, unsigned char *mask);
 
 extern int BdeditFloodFillSpan(unsigned char *pixels, int x, int y, int color,
@@ -172,36 +172,36 @@ extern int BdeditCheckFillPixel(unsigned char *pixels, unsigned char *visited,
                           unsigned char *mask, unsigned int original,
                           int color, int x, int y);
 
-extern unsigned char *BdeditDrawBoardPicker(unsigned long *ot, unsigned char *packet, int *state);
-extern void BdeditImportBoardTexture(int *state, unsigned char **planes,
+extern unsigned char *BdeditDrawBoardPicker(GameULong *ot, unsigned char *packet, int *state);
+extern void BdeditImportBoardTexture(int *state, unsigned char * GAME_PTR *planes,
                           CVECTOR *palette, unsigned short *packed);
 
-extern unsigned char *BdeditDrawEditorText(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditDrawEditorText(GameULong *ot, unsigned char *packet,
                                   short x, short y, unsigned char *text, CVECTOR *color);
-extern RECT gBdeditPickerDigitTexture;
-extern BdEditMenuColors gBdeditPickerHeadingColors;
-extern BdEditMenuColors gBdeditPickerChoiceColors;
-extern BdEditBoardPositions gBdeditPickerBoardPositions;
-extern BdEditBoardLabels gBdeditPickerBoardLabels;
-extern BdEditTextureChoices gBdeditPickerTextures;
-extern unsigned char gBdeditSelectBoardText[17];
-extern unsigned char gBdeditFreestyleText[11];
-extern unsigned char gBdeditAllAroundText[11];
-extern unsigned char gBdeditAlpineText[7];
-extern unsigned char gBdeditTypeOneText[7];
-extern unsigned char gBdeditTypeTwoText[7];
-extern unsigned char gBdeditTypeThreeText[7];
-extern unsigned char gBdeditBoardNumberText[4];
-extern unsigned char *DrawRightAlignedNumber(unsigned long *ot, unsigned char *packet,
+extern RECT gBdeditPickerDigitTexture; GAME_ADDRESS(gBdeditPickerDigitTexture, 0x800630F0)
+extern BdEditMenuColors gBdeditPickerHeadingColors; GAME_ADDRESS(gBdeditPickerHeadingColors, 0x800630F8)
+extern BdEditMenuColors gBdeditPickerChoiceColors; GAME_ADDRESS(gBdeditPickerChoiceColors, 0x80063104)
+extern BdEditBoardPositions gBdeditPickerBoardPositions; GAME_ADDRESS(gBdeditPickerBoardPositions, 0x80063110)
+extern BdEditBoardLabels gBdeditPickerBoardLabels; GAME_ADDRESS(gBdeditPickerBoardLabels, 0x80063168)
+extern BdEditTextureChoices gBdeditPickerTextures; GAME_ADDRESS(gBdeditPickerTextures, 0x80063178)
+extern unsigned char gBdeditSelectBoardText[17]; GAME_ADDRESS(gBdeditSelectBoardText, 0x80063198)
+extern unsigned char gBdeditFreestyleText[11]; GAME_ADDRESS(gBdeditFreestyleText, 0x800631AC)
+extern unsigned char gBdeditAllAroundText[11]; GAME_ADDRESS(gBdeditAllAroundText, 0x800631B8)
+extern unsigned char gBdeditAlpineText[7]; GAME_ADDRESS(gBdeditAlpineText, 0x800631C4)
+extern unsigned char gBdeditTypeOneText[7]; GAME_ADDRESS(gBdeditTypeOneText, 0x800631CC)
+extern unsigned char gBdeditTypeTwoText[7]; GAME_ADDRESS(gBdeditTypeTwoText, 0x800631D4)
+extern unsigned char gBdeditTypeThreeText[7]; GAME_ADDRESS(gBdeditTypeThreeText, 0x800631DC)
+extern unsigned char gBdeditBoardNumberText[4]; GAME_ADDRESS(gBdeditBoardNumberText, 0x800631E4)
+extern unsigned char *DrawRightAlignedNumber(GameULong *ot, unsigned char *packet,
                                   RECT *texture, unsigned short clut,
                                   int x, int y, unsigned int number,
                                   int max_digits, CVECTOR *color);
 
-extern RECT gBdeditEditorDigitTexture;
+extern RECT gBdeditEditorDigitTexture; GAME_ADDRESS(gBdeditEditorDigitTexture, 0x80063028)
 
 extern void InitializeRenderBuffers(RenderBuffer *buffers, unsigned int size);
 extern short gDisplayBuffer;
-extern BdEditToolLabels gBdeditEditorToolLabels;
+extern BdEditToolLabels gBdeditEditorToolLabels; GAME_ADDRESS(gBdeditEditorToolLabels, 0x80062BE4)
 extern void BdeditScrollCanvas(short *cursor, unsigned int buttons);
 extern void BdeditInitializeBoardPalette(CVECTOR *palette, unsigned short *packed);
 extern void BdeditClearReservedPaletteColors(unsigned short *packed);
@@ -210,37 +210,37 @@ extern void BdeditUpdatePaletteSelection(int *cursor, unsigned int buttons, unsi
 extern void BdeditUpdateColorSliders(int *cursor, unsigned int buttons, unsigned int pressed,
                    unsigned int repeated, CVECTOR *palette, unsigned short *packed);
 extern void BdeditResetEditorCursor(int *cursor);
-extern unsigned char *BdeditDrawEditorPointer(unsigned long *ot, unsigned char *packet, int x, int y);
-extern unsigned char *BdeditDrawPixelCursor(unsigned long *ot, unsigned char *packet, int *cursor);
-extern unsigned char *BdeditDrawMenuCursor(unsigned long *ot, unsigned char *packet, int *cursor);
-extern void BdeditFlipBoardVertically(unsigned char **planes);
-extern void BdeditScrollPlaneLeft(unsigned char **planes, short *cursor);
-extern void BdeditScrollPlaneRight(unsigned char **planes, short *cursor);
-extern void BdeditScrollPlaneUp(unsigned char **planes, short *cursor);
-extern void BdeditScrollPlaneDown(unsigned char **planes, short *cursor);
-extern void BdeditClearBoardBuffers(unsigned short **planes, unsigned short *palette);
+extern unsigned char *BdeditDrawEditorPointer(GameULong *ot, unsigned char *packet, int x, int y);
+extern unsigned char *BdeditDrawPixelCursor(GameULong *ot, unsigned char *packet, int *cursor);
+extern unsigned char *BdeditDrawMenuCursor(GameULong *ot, unsigned char *packet, int *cursor);
+extern void BdeditFlipBoardVertically(unsigned char * GAME_PTR *planes);
+extern void BdeditScrollPlaneLeft(unsigned char * GAME_PTR *planes, short *cursor);
+extern void BdeditScrollPlaneRight(unsigned char * GAME_PTR *planes, short *cursor);
+extern void BdeditScrollPlaneUp(unsigned char * GAME_PTR *planes, short *cursor);
+extern void BdeditScrollPlaneDown(unsigned char * GAME_PTR *planes, short *cursor);
+extern void BdeditClearBoardBuffers(unsigned short * GAME_PTR *planes, unsigned short *palette);
 extern void BdeditRestoreBoardPalette(CVECTOR *palette, unsigned short *packed);
 extern int BdeditHitTestEditor(int *cursor);
-extern int BdeditUpdateBoardSaveDialog(int *state, char **message, int *timer, unsigned int buttons,
-                  unsigned short **boards, unsigned short *values,
+extern int BdeditUpdateBoardSaveDialog(int *state, char * GAME_PTR *message, int *timer, unsigned int buttons,
+                  unsigned short * GAME_PTR *boards, unsigned short *values,
                   int unused, int *selection);
-extern int BdeditUpdateBoardLoadDialog(int *state, char **message, int *timer, unsigned int buttons,
-                  unsigned short **pixels, unsigned short *palette,
+extern int BdeditUpdateBoardLoadDialog(int *state, char * GAME_PTR *message, int *timer, unsigned int buttons,
+                  unsigned short * GAME_PTR *pixels, unsigned short *palette,
                   int unused, int *selection);
 extern void BdeditApplyEditorTool(int tool, short *cursor, unsigned int buttons,
                    unsigned int previous, unsigned int pressed,
-                   unsigned char **planes, unsigned char *mask);
+                   unsigned char * GAME_PTR *planes, unsigned char *mask);
 extern int BdeditUpdateEditorMenu(int selection, int *cursor, unsigned int *flags,
-                  char **message, int *message_state, unsigned int buttons,
+                  char * GAME_PTR *message, int *message_state, unsigned int buttons,
                   unsigned int pressed, unsigned int repeated);
 extern unsigned int BdeditReadEditorInput(int *cursor, int mode, CVECTOR *palette, unsigned short *packed);
-extern void BdeditCopyBoardBuffers(unsigned short **source_planes, unsigned short **destination_planes,
+extern void BdeditCopyBoardBuffers(unsigned short * GAME_PTR *source_planes, unsigned short * GAME_PTR *destination_planes,
                    unsigned short *source_palette, unsigned short *destination_palette);
-extern void BdeditSwapBoardBuffers(unsigned short **first_planes, unsigned short **second_planes,
+extern void BdeditSwapBoardBuffers(unsigned short * GAME_PTR *first_planes, unsigned short * GAME_PTR *second_planes,
                    unsigned short *first_palette, unsigned short *second_palette);
-extern unsigned char *BdeditDrawEditorFrame(unsigned long *ot, unsigned char *packet);
+extern unsigned char *BdeditDrawEditorFrame(GameULong *ot, unsigned char *packet);
 
-extern unsigned char *BdeditDrawGradientRectangle(unsigned long *ot, unsigned char *packet,
+extern unsigned char *BdeditDrawGradientRectangle(GameULong *ot, unsigned char *packet,
                                   int x, int y, int w, int h, CVECTOR *color, int flags);
 
 extern unsigned char text_80063130[];
@@ -257,6 +257,7 @@ extern unsigned char text_80062BD0[];
 extern unsigned char text_80062BD8[];
 extern unsigned char text_80062BDC[];
 
+#ifndef CB2_NATIVE
 // DATA: BDEDIT.BIN:0x80062B88 size=0x9
 unsigned char text_80062B88[] = "Pen Mode";
 
@@ -572,26 +573,39 @@ int gBdeditAnchorX = 0;
 
 // DATA: BDEDIT.BIN:0x80063204 size=0x4
 int gBdeditAnchorY = 0;
+#endif
 
 // FUNCTION: BDEDIT.BIN:0x8005AC10
 int BdeditRunBoardEditor(void)
 {
+    GAME_FRAME(0x8005AC10, 11)
   unsigned short *packed;
   CVECTOR *palette;
   int mode;
   unsigned int held, released, buttons;
   int selection;
   RenderBuffer render_buffers[2];
-  unsigned long ordering_tables[2][3];
+  GAME_LOCAL(render_buffers, 0)
+  GameULong ordering_tables[2][3];
+  GAME_LOCAL(ordering_tables, 1)
   int packet_cursor[2];
+  GAME_LOCAL(packet_cursor, 2)
   int state[8];
-  unsigned short *planes[2];
-  unsigned short *backup[2];
+  GAME_LOCAL(state, 3)
+  unsigned short * GAME_PTR planes[2];
+  GAME_LOCAL(planes, 4)
+  unsigned short * GAME_PTR backup[2];
+  GAME_LOCAL(backup, 5)
   BdEditToolLabels labels;
+  GAME_LOCAL(labels, 6)
   unsigned int flags;
-  unsigned char *message;
+  GAME_LOCAL(flags, 7)
+  unsigned char * GAME_PTR message;
+  GAME_LOCAL(message, 8)
   int timer;
+  GAME_LOCAL(timer, 9)
   int dialog_state;
+  GAME_LOCAL(dialog_state, 10)
   int buffer_index;
   unsigned int previous_buttons;
   unsigned int previous_selection;
@@ -603,66 +617,66 @@ int BdeditRunBoardEditor(void)
   int index, new_mode;
   unsigned int old_buttons, intersection;
   RenderBuffer *env;
-  unsigned long *frame_ordering_table, *ordering_table;
+  GameULong *frame_ordering_table, *ordering_table;
   unsigned char *packet;
 
   has_backup = 0;
   delay = 0;
-  flags = 0;
-  dialog_state = 0;
-  message = 0;
-  timer = 0;
-  labels = gBdeditEditorToolLabels;
+  GAME_VAR(flags) = 0;
+  GAME_VAR(dialog_state) = 0;
+  GAME_VAR(message) = 0;
+  GAME_VAR(timer) = 0;
+  GAME_VAR(labels) = GAME_GLOBAL(gBdeditEditorToolLabels);
   masks = (unsigned char *)AllocateFromHeapStart(0xc00);
   BdeditLoadBoardMask(masks);
-  InitializeRenderBuffers(render_buffers,0x20000);
-  *(unsigned long **)render_buffers[0].unknown_70 = ordering_tables[0];
-  render_buffers[0].draw.dtd = '\0';
-  render_buffers[1].draw.dtd = 0;
-  *(unsigned long **)render_buffers[1].unknown_70 = ordering_tables[1];
-  planes[0] = (unsigned short *)AllocateFromHeapStart(0x2000);
-  planes[1] = (void *)AllocateFromHeapStart(0x2000);
+  InitializeRenderBuffers(GAME_VAR(render_buffers),0x20000);
+  *(GameULong * GAME_PTR *)GAME_VAR(render_buffers)[0].unknown_70 = GAME_VAR(ordering_tables)[0];
+  GAME_VAR(render_buffers)[0].draw.dtd = '\0';
+  GAME_VAR(render_buffers)[1].draw.dtd = 0;
+  *(GameULong * GAME_PTR *)GAME_VAR(render_buffers)[1].unknown_70 = GAME_VAR(ordering_tables)[1];
+  GAME_VAR(planes)[0] = (unsigned short *)AllocateFromHeapStart(0x2000);
+  GAME_VAR(planes)[1] = (void *)AllocateFromHeapStart(0x2000);
   packed = (unsigned short *)AllocateFromHeapStart(0x200);
   saved_palette = (unsigned short *)AllocateFromHeapStart(0x200);
   palette = (CVECTOR *)AllocateFromHeapStart(0x400);
-  backup[0] = (unsigned short *)AllocateFromHeapStart(0x2000);
-  backup[1] = AllocateFromHeapStart(0x2000);
-  BdeditClearBoardBuffers(&backup[0],saved_palette);
-  index = gGameState.audio.music_volume;
+  GAME_VAR(backup)[0] = (unsigned short *)AllocateFromHeapStart(0x2000);
+  GAME_VAR(backup)[1] = AllocateFromHeapStart(0x2000);
+  BdeditClearBoardBuffers(&GAME_VAR(backup)[0],saved_palette);
+  index = GAME_GLOBAL(gGameState).audio.music_volume;
   if (index < 0) {
     selection = 7;
-    state[1] = 0;
-    state[2] = 0;
+    GAME_VAR(state)[1] = 0;
+    GAME_VAR(state)[2] = 0;
     mask = masks;
-    ((void (*)())BdeditInitializeBoardPlanes)((unsigned char **)&planes[0],masks);
+    ((void (*)())BdeditInitializeBoardPlanes)((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],masks);
     BdeditInitializeBoardPalette(palette,packed);
   }
   else {
     selection = 0;
     mask = masks + index * 0x400;
-    state[1] = index;
-    state[2] = (int)gGameState.audio.saved_cd_volume;
-    BdeditUnpackBoardPlanes((unsigned char **)&planes[0],mask);
+    GAME_VAR(state)[1] = index;
+    GAME_VAR(state)[2] = (int)GAME_GLOBAL(gGameState).audio.saved_cd_volume;
+    BdeditUnpackBoardPlanes((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],mask);
     BdeditRestoreBoardPalette(palette,packed);
   }
   previous_selection = 0;
-  state[0] = 0;
-  state[3] = 0;
-  state[4] = 0;
-  state[5] = 0;
-  BdeditResetEditorCursor(packet_cursor);
-  mode = BdeditHitTestEditor(packet_cursor);
+  GAME_VAR(state)[0] = 0;
+  GAME_VAR(state)[3] = 0;
+  GAME_VAR(state)[4] = 0;
+  GAME_VAR(state)[5] = 0;
+  BdeditResetEditorCursor(GAME_VAR(packet_cursor));
+  mode = BdeditHitTestEditor(GAME_VAR(packet_cursor));
   BdeditResetLineAnchor();
   previous_buttons = 0;
-  buffer_index = (int)gDisplayBuffer;
+  buffer_index = (int)GAME_GLOBAL(gDisplayBuffer);
   while ((int)selection >= 0) {
-    env = render_buffers + buffer_index;
-    frame_ordering_table = *(unsigned long **)env->unknown_70;
-    *(void **)env->unknown_78 = env->allocation;
-    ClearOTag(frame_ordering_table,3);
+    env = GAME_VAR(render_buffers) + buffer_index;
+    frame_ordering_table = GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70);
+    *(void * GAME_PTR *)env->unknown_78 = GAME_LOAD(env->allocation);
+    PSYQ(ClearOTag)(frame_ordering_table,3);
     old_buttons = previous_buttons;
     if ((selection & 0x7f) < 5) {
-      held = (unsigned int)BdeditReadEditorInput(packet_cursor,mode,palette,packed);
+      held = (unsigned int)BdeditReadEditorInput(GAME_VAR(packet_cursor),mode,palette,packed);
     }
     else {
       held = (unsigned int)ReadController(0,(unsigned char *)0x0);
@@ -671,39 +685,39 @@ int BdeditRunBoardEditor(void)
     intersection = old_buttons & held;
     buttons = held ^ intersection;
     released = old_buttons ^ intersection;
-    mode = BdeditHitTestEditor(packet_cursor);
+    mode = BdeditHitTestEditor(GAME_VAR(packet_cursor));
     if ((((selection & 0x7f) < 5) && (mode == 1)) && (((unsigned int)held & 4) != 0)) {
       if ((buttons & 1) != 0) {
-        flags = flags ^ 1;
+        GAME_VAR(flags) = GAME_VAR(flags) ^ 1;
       }
       if ((buttons & 8) != 0) {
-        BdeditFlipBoardVertically((unsigned char **)&planes[0]);
+        BdeditFlipBoardVertically((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0]);
       }
       if ((buttons & 2) != 0) {
-        flags = flags ^ 2;
+        GAME_VAR(flags) = GAME_VAR(flags) ^ 2;
       }
       if ((buttons & 0x8000) != 0) {
-        BdeditScrollPlaneLeft((unsigned char **)&planes[0],(short *)packet_cursor);
+        BdeditScrollPlaneLeft((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],(short *)GAME_VAR(packet_cursor));
       }
       if ((buttons & 0x2000) != 0) {
-        BdeditScrollPlaneRight((unsigned char **)&planes[0],(short *)packet_cursor);
+        BdeditScrollPlaneRight((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],(short *)GAME_VAR(packet_cursor));
       }
       if ((buttons & 0x1000) != 0) {
-        BdeditScrollPlaneUp((unsigned char **)&planes[0],(short *)packet_cursor);
+        BdeditScrollPlaneUp((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],(short *)GAME_VAR(packet_cursor));
       }
       if ((buttons & 0x4000) != 0) {
-        BdeditScrollPlaneDown((unsigned char **)&planes[0],(short *)packet_cursor);
+        BdeditScrollPlaneDown((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],(short *)GAME_VAR(packet_cursor));
       }
       if ((buttons & 0x100) != 0) {
         has_backup = 1;
-        BdeditCopyBoardBuffers(&planes[0],&backup[0],packed,saved_palette);
+        BdeditCopyBoardBuffers(&GAME_VAR(planes)[0],&GAME_VAR(backup)[0],packed,saved_palette);
       }
       if (((buttons & 0x800) != 0) && (has_backup != 0)) {
-        BdeditSwapBoardBuffers(&planes[0],&backup[0],packed,saved_palette);
+        BdeditSwapBoardBuffers(&GAME_VAR(planes)[0],&GAME_VAR(backup)[0],packed,saved_palette);
         BdeditUnpackPalette(palette,packed,0x100);
       }
-      BdeditUploadBoardPlane((unsigned char **)&planes[0],0);
-      BdeditUploadBoardPlane((unsigned char **)&planes[0],1);
+      BdeditUploadBoardPlane((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],0);
+      BdeditUploadBoardPlane((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],1);
       BdeditUploadBoardPalette(packed);
       released = 0;
       buttons = 0;
@@ -715,117 +729,117 @@ int BdeditRunBoardEditor(void)
     case 2:
     case 3:
     case 4:
-      packet = BdeditDrawEditorPointer(*(unsigned long **)env->unknown_70,
-                             *(unsigned char **)env->unknown_78,(int)((short *)packet_cursor)[1],
-                             (int)((short *)packet_cursor)[3]);
-      *(unsigned char **)env->unknown_78 = packet;
+      packet = BdeditDrawEditorPointer(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                             GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),(int)((short *)GAME_VAR(packet_cursor))[1],
+                             (int)((short *)GAME_VAR(packet_cursor))[3]);
+      *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
       switch (mode) {
       case 1:
-        packet = BdeditDrawPixelCursor(*(unsigned long **)env->unknown_70,packet,packet_cursor);
-        *(unsigned char **)env->unknown_78 = packet;
+        packet = BdeditDrawPixelCursor(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),packet,GAME_VAR(packet_cursor));
+        *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
         break;
       case 5:
-        packet = BdeditDrawMenuCursor(*(unsigned long **)env->unknown_70,packet,packet_cursor);
-        *(unsigned char **)env->unknown_78 = packet;
+        packet = BdeditDrawMenuCursor(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),packet,GAME_VAR(packet_cursor));
+        *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
         break;
       }
       switch(mode) {
       case 1:
-        BdeditApplyEditorTool(selection,(short *)packet_cursor,(unsigned int)held,buttons,released,(unsigned char **)&planes[0],
+        BdeditApplyEditorTool(selection,(short *)GAME_VAR(packet_cursor),(unsigned int)held,buttons,released,(unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],
                       mask);
         break;
       case 2:
-        BdeditUpdatePaletteSelection(packet_cursor,(unsigned int)held,buttons,released,palette);
+        BdeditUpdatePaletteSelection(GAME_VAR(packet_cursor),(unsigned int)held,buttons,released,palette);
         break;
       case 3:
-        BdeditUpdateColorSliders(packet_cursor,(unsigned int)held,buttons,released,palette,packed);
+        BdeditUpdateColorSliders(GAME_VAR(packet_cursor),(unsigned int)held,buttons,released,palette,packed);
         break;
       case 4:
-        ((void (*)())BdeditScrollCanvas)((short *)packet_cursor,held,buttons,released);
+        ((void (*)())BdeditScrollCanvas)((short *)GAME_VAR(packet_cursor),held,buttons,released);
         break;
       case 5:
-        new_mode = bdedit_update_menu(selection,packet_cursor,&flags,(char **)&message,&timer,
+        new_mode = bdedit_update_menu(selection,GAME_VAR(packet_cursor),&GAME_VAR(flags),(char * GAME_PTR *)&GAME_VAR(message),&GAME_VAR(timer),
                               (unsigned int)held,buttons,released);
         if ((new_mode & 0x7f) == 5) {
-          dialog_state = 0;
+          GAME_VAR(dialog_state) = 0;
           delay = 0;
         }
         if ((new_mode & 0x7f) == 6) {
-          dialog_state = 8;
+          GAME_VAR(dialog_state) = 8;
           delay = 2;
         }
         if ((new_mode & 0x80) != 0) {
           previous_selection = selection;
         }
         selection = new_mode;
-        new_mode = BdeditHitTestEditor(packet_cursor);
+        new_mode = BdeditHitTestEditor(GAME_VAR(packet_cursor));
         if (new_mode == mode) {
-          packet = BdeditDrawEditorText((unsigned long *)(*(int *)env->unknown_70 + 4),
-                                 *(unsigned char **)env->unknown_78,0x16,0xcb,
-                                 (unsigned char *)labels.entries[(((short *)packet_cursor)[3] + -0x3f) / 0xf],(CVECTOR *)0x0);
-          *(unsigned char **)env->unknown_78 = packet;
+          packet = BdeditDrawEditorText(GAME_LOAD((GameULong *)(*(int *)env->unknown_70 + 4)),
+                                 GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),0x16,0xcb,
+                                 (unsigned char *)GAME_LOAD(GAME_VAR(labels).entries[(((short *)GAME_VAR(packet_cursor))[3] + -0x3f) / 0xf]),(CVECTOR *)0x0);
+          *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
         }
       }
-      mode = BdeditHitTestEditor(packet_cursor);
-      packet = BdeditDrawEditorFrame(*(unsigned long **)env->unknown_70,
-                             *(unsigned char **)env->unknown_78);
-      *(unsigned char **)env->unknown_78 = packet;
-      packet = BdeditDrawBoardEditor(*(unsigned long **)env->unknown_70,
-                             *(unsigned char **)env->unknown_78,selection & 0x7f,
-                             (unsigned char **)&planes[0],palette,(short *)packet_cursor,mode,mask,state[1],
-                             flags);
-      *(unsigned char **)env->unknown_78 = packet;
+      mode = BdeditHitTestEditor(GAME_VAR(packet_cursor));
+      packet = BdeditDrawEditorFrame(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                             GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78));
+      *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
+      packet = BdeditDrawBoardEditor(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                             GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),selection & 0x7f,
+                             (unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],palette,(short *)GAME_VAR(packet_cursor),mode,mask,GAME_VAR(state)[1],
+                             GAME_VAR(flags));
+      *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
       break;
     case 5:
-      packet = BdeditDrawEditorText(*(unsigned long **)env->unknown_70,
-                             *(unsigned char **)env->unknown_78,0x16,0xcb,message,
+      packet = BdeditDrawEditorText(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                             GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),0x16,0xcb,GAME_LOAD(GAME_VAR(message)),
                              (CVECTOR *)0x0);
-      ordering_table = *(unsigned long **)env->unknown_70;
-      *(unsigned char **)env->unknown_78 = packet;
+      ordering_table = GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70);
+      *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
       packet = BdeditDrawEditorFrame(ordering_table,packet);
-      *(unsigned char **)env->unknown_78 = packet;
-      packet = BdeditDrawBoardEditor(*(unsigned long **)env->unknown_70,
-                             *(unsigned char **)env->unknown_78,selection & 0x7f,
-                             (unsigned char **)&planes[0],palette,(short *)packet_cursor,mode,mask,state[1],
-                             flags);
-      *(unsigned char **)env->unknown_78 = packet;
+      *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
+      packet = BdeditDrawBoardEditor(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                             GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),selection & 0x7f,
+                             (unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],palette,(short *)GAME_VAR(packet_cursor),mode,mask,GAME_VAR(state)[1],
+                             GAME_VAR(flags));
+      *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
       if (0 < delay) goto LAB_BDEDIT_BIN__8005b3f4;
-      delay = BdeditUpdateBoardLoadDialog(&dialog_state,(char **)&message,&timer,released,&planes[0],packed,
-                               (int)mask,&state[0]);
+      delay = BdeditUpdateBoardLoadDialog(&GAME_VAR(dialog_state),(char * GAME_PTR *)&GAME_VAR(message),&GAME_VAR(timer),released,&GAME_VAR(planes)[0],packed,
+                               (int)mask,&GAME_VAR(state)[0]);
       if (delay < 0) {
         delay = 0;
         has_backup = 0;
-        mask = masks + state[1] * 0x400;
-        BdeditUploadBoardPlane((unsigned char **)&planes[0],0);
-        BdeditUploadBoardPlane((unsigned char **)&planes[0],1);
+        mask = masks + GAME_VAR(state)[1] * 0x400;
+        BdeditUploadBoardPlane((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],0);
+        BdeditUploadBoardPlane((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],1);
         BdeditUnpackPalette(palette,packed,0x100);
         BdeditUploadBoardPalette(packed);
       }
-      if (dialog_state < 0) {
+      if (GAME_VAR(dialog_state) < 0) {
         selection = previous_selection;
         BdeditResetLineAnchor();
       }
       break;
     case 6:
-      packet = BdeditDrawEditorText(*(unsigned long **)env->unknown_70,
-                             *(unsigned char **)env->unknown_78,0x16,0xcb,message,
+      packet = BdeditDrawEditorText(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                             GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),0x16,0xcb,GAME_LOAD(GAME_VAR(message)),
                              (CVECTOR *)0x0);
-      ordering_table = *(unsigned long **)env->unknown_70;
-      *(unsigned char **)env->unknown_78 = packet;
+      ordering_table = GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70);
+      *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
       packet = BdeditDrawEditorFrame(ordering_table,packet);
-      *(unsigned char **)env->unknown_78 = packet;
-      packet = BdeditDrawBoardEditor(*(unsigned long **)env->unknown_70,
-                             *(unsigned char **)env->unknown_78,selection & 0x7f,
-                             (unsigned char **)&planes[0],palette,(short *)packet_cursor,mode,mask,state[1],
-                             flags);
-      *(unsigned char **)env->unknown_78 = packet;
+      *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
+      packet = BdeditDrawBoardEditor(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                             GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),selection & 0x7f,
+                             (unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],palette,(short *)GAME_VAR(packet_cursor),mode,mask,GAME_VAR(state)[1],
+                             GAME_VAR(flags));
+      *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
       if (delay > 0) {
 LAB_BDEDIT_BIN__8005b3f4:
         delay = delay - 1;
       } else {
-        delay = BdeditUpdateBoardSaveDialog(&dialog_state,(char **)&message,&timer,released,&planes[0],packed,
-                                 (int)mask,&state[0]);
-        if (dialog_state < 0) {
+        delay = BdeditUpdateBoardSaveDialog(&GAME_VAR(dialog_state),(char * GAME_PTR *)&GAME_VAR(message),&GAME_VAR(timer),released,&GAME_VAR(planes)[0],packed,
+                                 (int)mask,&GAME_VAR(state)[0]);
+        if (GAME_VAR(dialog_state) < 0) {
           selection = previous_selection;
           BdeditResetLineAnchor();
         }
@@ -833,59 +847,59 @@ LAB_BDEDIT_BIN__8005b3f4:
       break;
     case 7:
       if (selection & 0x80) {
-        packet = BdeditDrawEditorText(*(unsigned long **)env->unknown_70,
-                               *(unsigned char **)env->unknown_78,0x16,0xcb,message,
+        packet = BdeditDrawEditorText(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                               GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),0x16,0xcb,GAME_LOAD(GAME_VAR(message)),
                                (CVECTOR *)0x0);
-        ordering_table = *(unsigned long **)env->unknown_70;
-        *(unsigned char **)env->unknown_78 = packet;
+        ordering_table = GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70);
+        *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
         packet = BdeditDrawEditorFrame(ordering_table,packet);
-        *(unsigned char **)env->unknown_78 = packet;
+        *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
         held = selection & 0x7f;
-        packet = BdeditDrawBoardEditor(*(unsigned long **)env->unknown_70,
-                               *(unsigned char **)env->unknown_78,held,
-                               (unsigned char **)&planes[0],palette,(short *)packet_cursor,mode,mask,
-                               state[1],flags);
-        *(unsigned char **)env->unknown_78 = packet;
+        packet = BdeditDrawBoardEditor(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                               GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),held,
+                               (unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],palette,(short *)GAME_VAR(packet_cursor),mode,mask,
+                               GAME_VAR(state)[1],GAME_VAR(flags));
+        *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
         if (buttons & 0x40) {
           PlaySample(1,0x80);
           selection = held;
-          state[0] = 0;
+          GAME_VAR(state)[0] = 0;
         } else {
           if ((buttons & 0x20) != 0) {
             PlaySample(3,0x80);
             selection = previous_selection;
-            message = (unsigned char *)0x0;
+            GAME_VAR(message) = (unsigned char *)0x0;
             BdeditResetLineAnchor();
           }
         }
       } else {
-        packet = BdeditUpdateBoardPicker(*(unsigned long **)env->unknown_70,
-                               *(unsigned char **)env->unknown_78,(void *)held,buttons,released,
-                               &state[0],(unsigned char **)&planes[0],palette,packed);
-        *(unsigned char **)env->unknown_78 = packet;
-        if (state[6] == 1) {
+        packet = BdeditUpdateBoardPicker(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                               GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),GAME_LOAD((void *)held),buttons,released,
+                               &GAME_VAR(state)[0],(unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],palette,packed);
+        *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
+        if (GAME_VAR(state)[6] == 1) {
           selection = 0;
           has_backup = 0;
-          mask = masks + state[1] * 0x400;
-          BdeditResetEditorCursor(packet_cursor);
-          mode = BdeditHitTestEditor(packet_cursor);
+          mask = masks + GAME_VAR(state)[1] * 0x400;
+          BdeditResetEditorCursor(GAME_VAR(packet_cursor));
+          mode = BdeditHitTestEditor(GAME_VAR(packet_cursor));
           BdeditResetLineAnchor();
         }
       }
       break;
     case 8:
-        packet = BdeditDrawEditorText(*(unsigned long **)env->unknown_70,
-                               *(unsigned char **)env->unknown_78,0x16,0xcb,message,
+        packet = BdeditDrawEditorText(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                               GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),0x16,0xcb,GAME_LOAD(GAME_VAR(message)),
                                (CVECTOR *)0x0);
-        ordering_table = *(unsigned long **)env->unknown_70;
-        *(unsigned char **)env->unknown_78 = packet;
+        ordering_table = GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70);
+        *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
         packet = BdeditDrawEditorFrame(ordering_table,packet);
-        *(unsigned char **)env->unknown_78 = packet;
-        packet = BdeditDrawBoardEditor(*(unsigned long **)env->unknown_70,
-                               *(unsigned char **)env->unknown_78,selection & 0x7f,
-                               (unsigned char **)&planes[0],palette,(short *)packet_cursor,mode,mask,
-                               state[1],flags);
-        *(unsigned char **)env->unknown_78 = packet;
+        *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
+        packet = BdeditDrawBoardEditor(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70),
+                               GAME_LOAD(*(unsigned char * GAME_PTR *)env->unknown_78),selection & 0x7f,
+                               (unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],palette,(short *)GAME_VAR(packet_cursor),mode,mask,
+                               GAME_VAR(state)[1],GAME_VAR(flags));
+        *(unsigned char * GAME_PTR *)env->unknown_78 = packet;
       if (buttons & 0x40) {
         PlaySample(1, 0x80);
         selection = -1;
@@ -895,49 +909,53 @@ LAB_BDEDIT_BIN__8005b3f4:
       }
       break;
     }
-    DrawSync(0);
-    VSync(0);
-    PutDispEnv((DISPENV *)&env->disp);
-    PutDrawEnv((DRAWENV *)env);
-    DrawOTag(*(unsigned long **)env->unknown_70);
+    PSYQ(DrawSync)(0);
+    PSYQ(VSync)(0);
+    PSYQ(PutDispEnv)((DISPENV *)&env->disp);
+    PSYQ(PutDrawEnv)((DRAWENV *)env);
+    PSYQ(DrawOTag)(GAME_LOAD(*(GameULong * GAME_PTR *)env->unknown_70));
     buffer_index = (buffer_index + 1) % 2;
-    gMenuPulsePhase = gMenuPulsePhase + 1;
+    GAME_GLOBAL(gMenuPulsePhase) = GAME_GLOBAL(gMenuPulsePhase) + 1;
   }
-      DrawSync(0);
-      FreeHeapBlock(render_buffers[0].allocation);
-      FreeHeapBlock(render_buffers[1].allocation);
-      BdeditPackBoardPlanes((unsigned char **)&planes[0],mask);
+      PSYQ(DrawSync)(0);
+      FreeHeapBlock(GAME_LOAD(GAME_VAR(render_buffers)[0].allocation));
+      FreeHeapBlock(GAME_LOAD(GAME_VAR(render_buffers)[1].allocation));
+      BdeditPackBoardPlanes((unsigned char * GAME_PTR *)&GAME_VAR(planes)[0],mask);
       BdeditClearReservedPaletteColors(packed);
-      gGameState.audio.music_volume = (short)state[1];
-      gGameState.audio.saved_cd_volume = (short)state[2];
+      GAME_GLOBAL(gGameState).audio.music_volume = (short)GAME_VAR(state)[1];
+      GAME_GLOBAL(gGameState).audio.saved_cd_volume = (short)GAME_VAR(state)[2];
       FreeHeapBlock(palette);
       FreeHeapBlock(packed);
-      FreeHeapBlock(planes[1]);
-      FreeHeapBlock(planes[0]);
+      FreeHeapBlock(GAME_LOAD(GAME_VAR(planes)[1]));
+      FreeHeapBlock(GAME_LOAD(GAME_VAR(planes)[0]));
       FreeHeapBlock(masks);
-      gDisplayBuffer = (short)buffer_index;
+      GAME_GLOBAL(gDisplayBuffer) = (short)buffer_index;
       return 0;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005AB6C
 int BdeditRunBoardEditorOverlay(FileLoadState *file_load_state)
 {
-    TransferSoundBanks((unsigned char *)file_load_state->file_5c, 0x41, 0, -1);
+    GAME_FRAME(0x8005AB6C, 0)
+    TransferSoundBanks((unsigned char *)GAME_LOAD(file_load_state->file_5c), 0x41, 0, -1);
     BdeditRunBoardEditor();
-    if (gSaveVersion != 0 && (ReadController(0, 0) & 0x401F) == 0x401F) {
-        gMenuTrack = rand() % 2 + 10;
+    if (GAME_GLOBAL(gSaveVersion) != 0 && (ReadController(0, 0) & 0x401F) == 0x401F) {
+        GAME_GLOBAL(gMenuTrack) = PSYQ(rand)() % 2 + 10;
     }
     QueueFileSet(file_load_state, 1);
     return 3;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005BE94
-unsigned char *BdeditDrawBoardEditor(unsigned long *ordering_table, unsigned char *packet,
-                          int selection, unsigned char **planes, CVECTOR *palette, short *packet_cursor,
+unsigned char *BdeditDrawBoardEditor(GameULong *ordering_table, unsigned char *packet,
+                          int selection, unsigned char * GAME_PTR *planes, CVECTOR *palette, short *packet_cursor,
                           int editor_mode, unsigned char *mask, int indicator_index, int flags)
 {
-    CVECTOR fill = gBdeditEditorFillColor;
-    CVECTOR border = gBdeditEditorBorderColor;
+    GAME_FRAME(0x8005BE94, 2)
+    CVECTOR fill = GAME_GLOBAL(gBdeditEditorFillColor);
+    GAME_COPY(fill, 0)
+    CVECTOR border = GAME_GLOBAL(gBdeditEditorBorderColor);
+    GAME_COPY(border, 1)
     int item;
 
     packet = BdeditDrawEditorMenu(ordering_table, packet, selection);
@@ -953,16 +971,17 @@ unsigned char *BdeditDrawBoardEditor(unsigned long *ordering_table, unsigned cha
         item = 1;
     }
     packet = BdeditDrawPalettePanel(ordering_table, packet, 16, 64, palette, item);
-    return BdeditDrawBorderedGradient(ordering_table, packet, 16, 201, 285, 16, &border, &fill, 0);
+    return BdeditDrawBorderedGradient(ordering_table, packet, 16, 201, 285, 16, &GAME_VAR(border), &GAME_VAR(fill), 0);
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005C020
-void BdeditInitializeBoardPlanes(unsigned char **planes)
+void BdeditInitializeBoardPlanes(unsigned char * GAME_PTR *planes)
 {
+    GAME_FRAME(0x8005C020, 0)
     int plane;
     int pixel;
     short fill;
-    unsigned char **current;
+    unsigned char * GAME_PTR *current;
 
     plane = 0;
     fill = 0x101;
@@ -970,7 +989,7 @@ void BdeditInitializeBoardPlanes(unsigned char **planes)
     do {
         pixel = 0;
         do {
-            ((unsigned short *)*current)[pixel] = fill;
+            ((unsigned short *)GAME_LOAD(*current))[pixel] = fill;
             pixel++;
         } while (pixel < 0x800);
         fill += 0x101;
@@ -979,39 +998,41 @@ void BdeditInitializeBoardPlanes(unsigned char **planes)
     } while (plane < 2);
     BdeditUploadBoardPlane(planes, 0);
     BdeditUploadBoardPlane(planes, 1);
-    gBdeditCanvasOffset = 0;
+    GAME_GLOBAL(gBdeditCanvasOffset) = 0;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005C0A8
-void BdeditUnpackBoardPlanes(unsigned char **planes, unsigned char *packed)
+void BdeditUnpackBoardPlanes(unsigned char * GAME_PTR *planes, unsigned char *packed)
 {
-    BdEditPixelMasks masks = gBdeditUnpackPixelMasks;
+    GAME_FRAME(0x8005C0A8, 1)
+    BdEditPixelMasks masks = GAME_GLOBAL(gBdeditUnpackPixelMasks);
+    GAME_COPY(masks, 0)
     unsigned short *source;
     int plane;
     int pixel;
     unsigned short packed_pixels;
     unsigned short *mask_values;
-    unsigned char **current;
+    unsigned char * GAME_PTR *current;
 
-    source = (unsigned short *)0x801F2000;
+    source = GAME_LOAD((unsigned short *)0x801F2000);
     plane = 0;
-    mask_values = masks.values;
+    mask_values = GAME_VAR(masks).values;
     current = planes;
     do {
         pixel = 0;
         do {
             packed_pixels = *source++;
             packed_pixels &= mask_values[*packed & 3];
-            ((unsigned short *)*current)[pixel] = packed_pixels;
+            ((unsigned short *)GAME_LOAD(*current))[pixel] = packed_pixels;
             packed_pixels = *source++;
             packed_pixels &= mask_values[(*packed >> 2) & 3];
-            ((unsigned short *)*current)[pixel + 1] = packed_pixels;
+            ((unsigned short *)GAME_LOAD(*current))[pixel + 1] = packed_pixels;
             packed_pixels = *source++;
             packed_pixels &= mask_values[(*packed >> 4) & 3];
-            ((unsigned short *)*current)[pixel + 2] = packed_pixels;
+            ((unsigned short *)GAME_LOAD(*current))[pixel + 2] = packed_pixels;
             packed_pixels = *source++;
             packed_pixels &= mask_values[*packed++ >> 6];
-            ((unsigned short *)*current)[pixel + 3] = packed_pixels;
+            ((unsigned short *)GAME_LOAD(*current))[pixel + 3] = packed_pixels;
             pixel += 4;
         } while (pixel < 0x800);
         plane++;
@@ -1019,33 +1040,37 @@ void BdeditUnpackBoardPlanes(unsigned char **planes, unsigned char *packed)
     } while (plane < 2);
     BdeditUploadBoardPlane(planes, 0);
     BdeditUploadBoardPlane(planes, 1);
-    gBdeditCanvasOffset = 0;
+    GAME_GLOBAL(gBdeditCanvasOffset) = 0;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005C328
-void BdeditUploadBoardPlane(unsigned char **planes, int plane)
+void BdeditUploadBoardPlane(unsigned char * GAME_PTR *planes, int plane)
 {
+    GAME_FRAME(0x8005C328, 1)
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
 
-    rectangle.x = 0x300;
-    rectangle.y = (short)(plane << 5);
-    rectangle.w = 0x40;
-    rectangle.h = 0x20;
-    LoadImage(&rectangle, (unsigned long *)planes[plane]);
+    GAME_VAR(rectangle).x = 0x300;
+    GAME_VAR(rectangle).y = (short)(plane << 5);
+    GAME_VAR(rectangle).w = 0x40;
+    GAME_VAR(rectangle).h = 0x20;
+    PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)GAME_LOAD(planes[plane]));
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005C374
-unsigned char *BdeditDrawBoardCanvas(unsigned long *ordering_table, unsigned char *packet,
-                          int selection, short *cursor, unsigned char **planes,
+unsigned char *BdeditDrawBoardCanvas(GameULong *ordering_table, unsigned char *packet,
+                          int selection, short *cursor, unsigned char * GAME_PTR *planes,
                           CVECTOR *palette, int editor_mode, unsigned char *mask, int indicator_index, int flags)
 {
-    unsigned long *primitive = (unsigned long *)packet;
+    GAME_FRAME(0x8005C374, 1)
+    GameULong *primitive = (GameULong *)packet;
     unsigned char *mask_pixel;
     int column, row;
     int screen_x, screen_y;
     int pixel, plane, offset;
     int brightness;
-    unsigned char *local_planes[2];
+    unsigned char * GAME_PTR local_planes[2];
+    GAME_LOCAL(local_planes, 0)
     unsigned char palette_index;
     CVECTOR *color;
     LINE_F2 *line;
@@ -1062,7 +1087,7 @@ unsigned char *BdeditDrawBoardCanvas(unsigned long *ordering_table, unsigned cha
             line->y1 = 191;
             line->r0 = line->g0 = line->b0 = 64;
             ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-            ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+            ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
             primitive += sizeof(LINE_F2) / sizeof(*primitive);
             column++;
         } while (column < 41);
@@ -1076,7 +1101,7 @@ unsigned char *BdeditDrawBoardCanvas(unsigned long *ordering_table, unsigned cha
             line->y0 = line->y1 = 63 + column * 4;
             line->r0 = line->g0 = line->b0 = 64;
             ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-            ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+            ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
             primitive += sizeof(LINE_F2) / sizeof(*primitive);
             column++;
         } while (column < 33);
@@ -1085,17 +1110,17 @@ unsigned char *BdeditDrawBoardCanvas(unsigned long *ordering_table, unsigned cha
         screen_x = (cursor[1] - 106) / 4;
         screen_y = (cursor[3] - 63) / 4;
         if (selection == 1) {
-            primitive = (unsigned long *)BdeditPreviewLine(ordering_table, (unsigned char *)primitive, gBdeditCanvasOffset, screen_x, screen_y, abs((gMenuPulsePhase & 31) - 16) * 8 + 96);
+            primitive = (GameULong *)BdeditPreviewLine(ordering_table, (unsigned char *)primitive, GAME_GLOBAL(gBdeditCanvasOffset), screen_x, screen_y, PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 31) - 16) * 8 + 96);
         } else if ((0 < selection) && (selection < editor_mode + 3)) {
-            primitive = (unsigned long *)BdeditPreviewRectangle(ordering_table, (unsigned char *)primitive, gBdeditCanvasOffset, screen_x, screen_y, abs((gMenuPulsePhase & 31) - 16) * 8 + 96);
+            primitive = (GameULong *)BdeditPreviewRectangle(ordering_table, (unsigned char *)primitive, GAME_GLOBAL(gBdeditCanvasOffset), screen_x, screen_y, PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 31) - 16) * 8 + 96);
         }
     }
     screen_x = 106;
     column = 0;
-    local_planes[0] = planes[0];
-    local_planes[1] = planes[1];
+    GAME_VAR(local_planes)[0] = GAME_LOAD(planes[0]);
+    GAME_VAR(local_planes)[1] = GAME_LOAD(planes[1]);
     do {
-        pixel = gBdeditCanvasOffset + column;
+        pixel = GAME_GLOBAL(gBdeditCanvasOffset) + column;
         screen_y = 63;
         if (pixel >= 128) {
             pixel -= 128;
@@ -1115,19 +1140,19 @@ unsigned char *BdeditDrawBoardCanvas(unsigned long *ordering_table, unsigned cha
             tile->w = tile->h = 4;
             tile->x0 = screen_x;
             tile->y0 = screen_y;
-            palette_index = local_planes[plane][offset];
+            palette_index = GAME_LOAD(GAME_VAR(local_planes)[plane])[offset];
             if ((flags & 2) == 0 && ((*mask_pixel >> (pixel % 8)) & 1)) {
-                brightness = (gMenuPulsePhase & 63) - 32;
+                brightness = (GAME_GLOBAL(gMenuPulsePhase) & 63) - 32;
                 if (brightness < 0) brightness = -brightness;
                 tile->r0 = tile->g0 = tile->b0 = brightness * 2 + 48;
             } else {
-                color = (CVECTOR *)(palette_index * sizeof(CVECTOR) + (unsigned long)palette);
+                color = GAME_LOAD((CVECTOR *)(palette_index * sizeof(CVECTOR) + (GameULong)palette));
                 tile->r0 = color->r;
                 tile->g0 = color->g;
                 tile->b0 = color->b;
             }
             ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-            ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+            ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
             offset += 128;
             screen_y += 4;
             row++;
@@ -1140,56 +1165,61 @@ unsigned char *BdeditDrawBoardCanvas(unsigned long *ordering_table, unsigned cha
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005C7CC
-unsigned char *BdeditDrawCanvasIndicator(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditDrawCanvasIndicator(GameULong *ordering_table, unsigned char *packet,
                           int active, int indicator_index, int flags)
 {
-    LINE_F3 *lines[2];
-    unsigned long *primitive = (unsigned long *)packet;
-    BdEditTextureChoices choices = gBdeditCanvasIndicatorTextures;
-    SpriteTexture background = gBdeditCanvasBackground;
+    GAME_FRAME(0x8005C7CC, 4)
+    LINE_F3 * GAME_PTR lines[2];
+    GAME_LOCAL(lines, 0)
+    GameULong *primitive = (GameULong *)packet;
+    BdEditTextureChoices choices = GAME_GLOBAL(gBdeditCanvasIndicatorTextures);
+    GAME_COPY(choices, 1)
+    SpriteTexture background = GAME_GLOBAL(gBdeditCanvasBackground);
+    GAME_COPY(background, 2)
     SpriteTexture texture;
+    GAME_LOCAL(texture, 3)
     int brightness;
     int index;
     int screen_x;
 
-    lines[0] = (LINE_F3 *)primitive;
+    GAME_VAR(lines)[0] = (LINE_F3 *)primitive;
     primitive += sizeof(LINE_F3) / sizeof(*primitive);
-    lines[1] = (LINE_F3 *)primitive;
-    ((PrimitiveTag *)lines[0])->length = 5;
-    lines[0]->code = 0x48;
-    lines[0]->pad = 0x55555555;
-    ((PrimitiveTag *)lines[1])->length = 5;
-    lines[1]->code = 0x48;
-    lines[1]->pad = 0x55555555;
-    lines[0]->x0 = lines[1]->x0 = lines[1]->x1 = gBdeditCanvasOffset + 31;
+    GAME_VAR(lines)[1] = (LINE_F3 *)primitive;
+    ((PrimitiveTag *)GAME_LOAD(GAME_VAR(lines)[0]))->length = 5;
+    GAME_LOAD(GAME_VAR(lines)[0])->code = 0x48;
+    GAME_LOAD(GAME_VAR(lines)[0])->pad = 0x55555555;
+    ((PrimitiveTag *)GAME_LOAD(GAME_VAR(lines)[1]))->length = 5;
+    GAME_LOAD(GAME_VAR(lines)[1])->code = 0x48;
+    GAME_LOAD(GAME_VAR(lines)[1])->pad = 0x55555555;
+    GAME_LOAD(GAME_VAR(lines)[0])->x0 = GAME_LOAD(GAME_VAR(lines)[1])->x0 = GAME_LOAD(GAME_VAR(lines)[1])->x1 = GAME_GLOBAL(gBdeditCanvasOffset) + 31;
     primitive += sizeof(LINE_F3) / sizeof(*primitive);
-    lines[0]->x1 = lines[0]->x2 = lines[1]->x2 = lines[0]->x0 + 41;
-    lines[0]->y0 = lines[0]->y1 = lines[1]->y0 = 23;
-    lines[0]->y2 = lines[1]->y1 = lines[1]->y2 = 56;
+    GAME_LOAD(GAME_VAR(lines)[0])->x1 = GAME_LOAD(GAME_VAR(lines)[0])->x2 = GAME_LOAD(GAME_VAR(lines)[1])->x2 = GAME_LOAD(GAME_VAR(lines)[0])->x0 + 41;
+    GAME_LOAD(GAME_VAR(lines)[0])->y0 = GAME_LOAD(GAME_VAR(lines)[0])->y1 = GAME_LOAD(GAME_VAR(lines)[1])->y0 = 23;
+    GAME_LOAD(GAME_VAR(lines)[0])->y2 = GAME_LOAD(GAME_VAR(lines)[1])->y1 = GAME_LOAD(GAME_VAR(lines)[1])->y2 = 56;
     if (active != 0) {
-        lines[0]->r0 = lines[0]->g0 = lines[0]->b0 =
-            lines[1]->r0 = lines[1]->g0 = lines[1]->b0 = abs((gMenuPulsePhase & 31) - 16) * 8 + 96;
+        GAME_LOAD(GAME_VAR(lines)[0])->r0 = GAME_LOAD(GAME_VAR(lines)[0])->g0 = GAME_LOAD(GAME_VAR(lines)[0])->b0 =
+            GAME_LOAD(GAME_VAR(lines)[1])->r0 = GAME_LOAD(GAME_VAR(lines)[1])->g0 = GAME_LOAD(GAME_VAR(lines)[1])->b0 = PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 31) - 16) * 8 + 96;
     } else {
-        lines[0]->r0 = lines[0]->g0 = lines[0]->b0 =
-            lines[1]->r0 = lines[1]->g0 = lines[1]->b0 = 192;
+        GAME_LOAD(GAME_VAR(lines)[0])->r0 = GAME_LOAD(GAME_VAR(lines)[0])->g0 = GAME_LOAD(GAME_VAR(lines)[0])->b0 =
+            GAME_LOAD(GAME_VAR(lines)[1])->r0 = GAME_LOAD(GAME_VAR(lines)[1])->g0 = GAME_LOAD(GAME_VAR(lines)[1])->b0 = 192;
     }
-    ((PrimitiveTag *)lines[0])->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)lines[0];
-    brightness = abs((gMenuPulsePhase & 63) - 32) + 28;
-    ((PrimitiveTag *)lines[1])->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)lines[1];
+    ((PrimitiveTag *)GAME_LOAD(GAME_VAR(lines)[0]))->address = ((PrimitiveTag *)ordering_table)->address;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)GAME_LOAD(GAME_VAR(lines)[0]);
+    brightness = PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 63) - 32) + 28;
+    ((PrimitiveTag *)GAME_LOAD(GAME_VAR(lines)[1]))->address = ((PrimitiveTag *)ordering_table)->address;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)GAME_LOAD(GAME_VAR(lines)[1]);
     index = 0;
     do {
         screen_x = index * 128 + 32;
         if ((flags & 2) == 0) {
-            texture = choices.entries[indicator_index];
-            if (index != 0) texture.v += 32;
-            primitive = (unsigned long *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))AppendShadedSprite)(ordering_table, (SPRT *)primitive, screen_x, 24, &texture, brightness);
-            primitive = (unsigned long *)AppendTexturePage(ordering_table, (DR_TPAGE *)primitive, choices.entries[indicator_index].tpage);
+            GAME_VAR(texture) = GAME_VAR(choices).entries[indicator_index];
+            if (index != 0) GAME_VAR(texture).v += 32;
+            primitive = (GameULong *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, unsigned char))AppendShadedSprite)(ordering_table, (SPRT *)primitive, screen_x, 24, &GAME_VAR(texture), brightness);
+            primitive = (GameULong *)AppendTexturePage(ordering_table, (DR_TPAGE *)primitive, GAME_VAR(choices).entries[indicator_index].tpage);
         }
-        background.v = (index * 32) % 256;
-        primitive = (unsigned long *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))AppendShadedSprite)(ordering_table, (SPRT *)primitive, screen_x, 24, &background, 128);
-        primitive = (unsigned long *)AppendTexturePage(ordering_table, (DR_TPAGE *)primitive, background.tpage);
+        GAME_VAR(background).v = (index * 32) % 256;
+        primitive = (GameULong *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, unsigned char))AppendShadedSprite)(ordering_table, (SPRT *)primitive, screen_x, 24, &GAME_VAR(background), 128);
+        primitive = (GameULong *)AppendTexturePage(ordering_table, (DR_TPAGE *)primitive, GAME_VAR(background).tpage);
         index++;
     } while (index < 2);
     return (unsigned char *)primitive;
@@ -1198,16 +1228,17 @@ unsigned char *BdeditDrawCanvasIndicator(unsigned long *ordering_table, unsigned
 // FUNCTION: BDEDIT.BIN:0x8005CB9C
 void BdeditMoveCanvasCursor(int *cursor, unsigned int buttons)
 {
+    GAME_FRAME(0x8005CB9C, 0)
     int column;
     int row;
     int clamped_column;
 
-    if ((gBdeditCursorRepeatState < 2 || (buttons & 8) != 0) && (buttons & 0xF000) != 0) {
-        gBdeditCursorMode = 0;
-        if (gBdeditCursorRepeatState != 0) {
-            gBdeditCursorRepeatState = 4;
+    if ((GAME_GLOBAL(gBdeditCursorRepeatState) < 2 || (buttons & 8) != 0) && (buttons & 0xF000) != 0) {
+        GAME_GLOBAL(gBdeditCursorMode) = 0;
+        if (GAME_GLOBAL(gBdeditCursorRepeatState) != 0) {
+            GAME_GLOBAL(gBdeditCursorRepeatState) = 4;
         } else {
-            gBdeditCursorRepeatState = 11;
+            GAME_GLOBAL(gBdeditCursorRepeatState) = 11;
         }
         row = (((short *)cursor)[3] - 63) / 4;
         if (buttons & 0x1000) row--;
@@ -1217,16 +1248,16 @@ void BdeditMoveCanvasCursor(int *cursor, unsigned int buttons)
         if (buttons & 0x8000) {
             if (column > 0) {
                 column--;
-            } else if (gBdeditCanvasOffset > 0) {
-                gBdeditCanvasOffset--;
+            } else if (GAME_GLOBAL(gBdeditCanvasOffset) > 0) {
+                GAME_GLOBAL(gBdeditCanvasOffset)--;
                 column = 0;
             }
         }
         if (buttons & 0x2000) {
             if (column < 39) {
                 column++;
-            } else if (gBdeditCanvasOffset < 216) {
-                gBdeditCanvasOffset++;
+            } else if (GAME_GLOBAL(gBdeditCanvasOffset) < 216) {
+                GAME_GLOBAL(gBdeditCanvasOffset)++;
                 column = 39;
             }
         }
@@ -1239,14 +1270,15 @@ void BdeditMoveCanvasCursor(int *cursor, unsigned int buttons)
 // FUNCTION: BDEDIT.BIN:0x8005CF38
 void BdeditScrollCanvas(short *cursor, unsigned int buttons)
 {
+    GAME_FRAME(0x8005CF38, 0)
     int position;
 
     if ((buttons & 0x400000) != 0) {
         position = cursor[1] - 32;
         if (position < 20) {
-            gBdeditCanvasOffset = 0;
+            GAME_GLOBAL(gBdeditCanvasOffset) = 0;
         } else {
-            gBdeditCanvasOffset = position > 236 ? 216 : cursor[1] - 52;
+            GAME_GLOBAL(gBdeditCanvasOffset) = position > 236 ? 216 : cursor[1] - 52;
         }
     }
 }
@@ -1254,10 +1286,11 @@ void BdeditScrollCanvas(short *cursor, unsigned int buttons)
 // FUNCTION: BDEDIT.BIN:0x8005CF8C
 void BdeditInitializeBoardPalette(CVECTOR *palette, unsigned short *packed)
 {
+    GAME_FRAME(0x8005CF8C, 0)
     int color_index;
     CVECTOR *color;
 
-    gBdeditPaletteIndex = 7;
+    GAME_GLOBAL(gBdeditPaletteIndex) = 7;
     for (color_index = 0; color_index < 64; color_index++) {
         color = &palette[color_index];
         if ((color_index & 4) > 0) {
@@ -1288,7 +1321,8 @@ void BdeditInitializeBoardPalette(CVECTOR *palette, unsigned short *packed)
 // FUNCTION: BDEDIT.BIN:0x8005D194
 void BdeditClearReservedPaletteColors(unsigned short *packed)
 {
-    unsigned short *palette = (unsigned short *)0x801F1E00;
+    GAME_FRAME(0x8005D194, 0)
+    unsigned short *palette = GAME_LOAD((unsigned short *)0x801F1E00);
     int color_index;
 
     for (color_index = 0; color_index < 64; color_index++) {
@@ -1301,12 +1335,16 @@ void BdeditClearReservedPaletteColors(unsigned short *packed)
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005D200
-unsigned char *BdeditDrawPalettePanel(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditDrawPalettePanel(GameULong *ordering_table, unsigned char *packet,
                           int screen_x, int screen_y, CVECTOR *palette, int selection)
 {
-    CVECTOR fill = gBdeditPaletteFillColor;
-    CVECTOR border = gBdeditEditorBorderColor;
+    GAME_FRAME(0x8005D200, 3)
+    CVECTOR fill = GAME_GLOBAL(gBdeditPaletteFillColor);
+    GAME_COPY(fill, 0)
+    CVECTOR border = GAME_GLOBAL(gBdeditEditorBorderColor);
+    GAME_COPY(border, 1)
     CVECTOR highlight;
+    GAME_LOCAL(highlight, 2)
     int row, column;
     int delta_x, delta_y;
     TILE *tile;
@@ -1315,19 +1353,19 @@ unsigned char *BdeditDrawPalettePanel(unsigned long *ordering_table, unsigned ch
     CVECTOR *color;
 
     if (selection == 1) {
-        highlight.r = highlight.g = highlight.b = abs((gMenuPulsePhase & 31) - 16) * 8 + 96;
+        GAME_VAR(highlight).r = GAME_VAR(highlight).g = GAME_VAR(highlight).b = PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 31) - 16) * 8 + 96;
     } else {
-        highlight.r = highlight.g = highlight.b = 192;
+        GAME_VAR(highlight).r = GAME_VAR(highlight).g = GAME_VAR(highlight).b = 192;
     }
-    packet = BdeditDrawRectangleOutline(ordering_table, packet, (gBdeditPaletteIndex % 8) * 8 + 24,
-                          (gBdeditPaletteIndex / 8) * 8 + 68, 7, 7, &highlight);
+    packet = BdeditDrawRectangleOutline(ordering_table, packet, (GAME_GLOBAL(gBdeditPaletteIndex) % 8) * 8 + 24,
+                          (GAME_GLOBAL(gBdeditPaletteIndex) / 8) * 8 + 68, 7, 7, &GAME_VAR(highlight));
     row = 0;
     do {
         delta_y = (row + 1) * 8 - 4;
         column = 0;
         do {
             delta_x = column * 8 + 8;
-            color = (CVECTOR *)((row * 8 + column) * 4 + (int)palette);
+            color = GAME_LOAD((CVECTOR *)((row * 8 + column) * 4 + (int)palette));
             tile = (TILE *)packet;
             packet += sizeof(TILE);
             ((PrimitiveTag *)tile)->length = 3;
@@ -1340,7 +1378,7 @@ unsigned char *BdeditDrawPalettePanel(unsigned long *ordering_table, unsigned ch
             tile->g0 = color->g;
             tile->b0 = color->b;
             ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-            ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+            ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
             column++;
         } while (column < 8);
         row++;
@@ -1354,7 +1392,7 @@ unsigned char *BdeditDrawPalettePanel(unsigned long *ordering_table, unsigned ch
         line->x0 = 30 + row * 20;
         line->x1 = 41 + row * 20;
         if (row + 2 == selection) {
-            line->r0 = line->g0 = line->b0 = abs((gMenuPulsePhase & 31) - 16) * 8 + 96;
+            line->r0 = line->g0 = line->b0 = PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 31) - 16) * 8 + 96;
         } else {
             line->r0 = line->g0 = line->b0 = 255;
         }
@@ -1371,34 +1409,35 @@ unsigned char *BdeditDrawPalettePanel(unsigned long *ordering_table, unsigned ch
         switch (row) {
         case 0:
             bar->b0 = bar->b1 = 255;
-            line->y0 = line->y1 = 167 - (palette[gBdeditPaletteIndex].b >> 3);
+            line->y0 = line->y1 = 167 - (palette[GAME_GLOBAL(gBdeditPaletteIndex)].b >> 3);
             break;
         case 1:
             bar->r0 = bar->r1 = 255;
-            line->y0 = line->y1 = 167 - (palette[gBdeditPaletteIndex].r >> 3);
+            line->y0 = line->y1 = 167 - (palette[GAME_GLOBAL(gBdeditPaletteIndex)].r >> 3);
             break;
         case 2:
             bar->g0 = bar->g1 = 255;
-            line->y0 = line->y1 = 167 - (palette[gBdeditPaletteIndex].g >> 3);
+            line->y0 = line->y1 = 167 - (palette[GAME_GLOBAL(gBdeditPaletteIndex)].g >> 3);
             break;
         }
         ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
         ((PrimitiveTag *)bar)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)bar;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)bar;
         row++;
     } while (row < 3);
-    packet = BdeditDrawEditorNumber(ordering_table, packet, 28, 170, palette[gBdeditPaletteIndex].b >> 3, 2, 0);
-    packet = BdeditDrawEditorNumber(ordering_table, packet, 48, 170, palette[gBdeditPaletteIndex].r >> 3, 2, 0);
-    packet = BdeditDrawEditorNumber(ordering_table, packet, 68, 170, palette[gBdeditPaletteIndex].g >> 3, 2, 0);
-    packet = BdeditDrawSolidRectangle(ordering_table, packet, 24, 180, 64, 8, &palette[gBdeditPaletteIndex], 0);
-    return BdeditDrawBorderedRectangle(ordering_table, packet, screen_x, screen_y, 80, 127, &border, &fill, 0);
+    packet = BdeditDrawEditorNumber(ordering_table, packet, 28, 170, palette[GAME_GLOBAL(gBdeditPaletteIndex)].b >> 3, 2, 0);
+    packet = BdeditDrawEditorNumber(ordering_table, packet, 48, 170, palette[GAME_GLOBAL(gBdeditPaletteIndex)].r >> 3, 2, 0);
+    packet = BdeditDrawEditorNumber(ordering_table, packet, 68, 170, palette[GAME_GLOBAL(gBdeditPaletteIndex)].g >> 3, 2, 0);
+    packet = BdeditDrawSolidRectangle(ordering_table, packet, 24, 180, 64, 8, &palette[GAME_GLOBAL(gBdeditPaletteIndex)], 0);
+    return BdeditDrawBorderedRectangle(ordering_table, packet, screen_x, screen_y, 80, 127, &GAME_VAR(border), &GAME_VAR(fill), 0);
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005D764
 void BdeditUpdatePaletteSelection(int *cursor, unsigned int buttons, unsigned int pressed_buttons,
                    unsigned int repeated, CVECTOR *palette)
 {
+    GAME_FRAME(0x8005D764, 0)
     int column;
     int row;
 
@@ -1406,12 +1445,12 @@ void BdeditUpdatePaletteSelection(int *cursor, unsigned int buttons, unsigned in
         PlaySample(7, 128);
         column = (((short *)cursor)[1] - 24) / 8;
         row = (((short *)cursor)[3] - 68) / 8;
-        gBdeditPaletteIndex = row * 8 + column;
+        GAME_GLOBAL(gBdeditPaletteIndex) = row * 8 + column;
     } else if ((repeated & 0x400040) == 0x40 && (buttons & 0xF000) == 0) {
         PlaySample(7, 128);
-        gBdeditCursorMode = 0;
-        cursor[0] = gBdeditSavedCursorX;
-        cursor[1] = gBdeditSavedCursorY;
+        GAME_GLOBAL(gBdeditCursorMode) = 0;
+        cursor[0] = GAME_GLOBAL(gBdeditSavedCursorX);
+        cursor[1] = GAME_GLOBAL(gBdeditSavedCursorY);
     } else if ((repeated & 0x10) != 0 && (buttons & 0xF000) == 0) {
         PlaySample(2, 128);
         BdeditPositionColorSlider(cursor, palette);
@@ -1421,48 +1460,53 @@ void BdeditUpdatePaletteSelection(int *cursor, unsigned int buttons, unsigned in
 // FUNCTION: BDEDIT.BIN:0x8005D860
 void BdeditPositionPaletteCursor(int *cursor)
 {
-    cursor[0] = (gBdeditPaletteIndex % 8 * 8 + 28) << 16;
-    cursor[1] = (gBdeditPaletteIndex / 8 * 8 + 72) << 16;
+    GAME_FRAME(0x8005D860, 0)
+    cursor[0] = (GAME_GLOBAL(gBdeditPaletteIndex) % 8 * 8 + 28) << 16;
+    cursor[1] = (GAME_GLOBAL(gBdeditPaletteIndex) / 8 * 8 + 72) << 16;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005D8C4
 void BdeditUploadBoardPalette(unsigned short *packed)
 {
+    GAME_FRAME(0x8005D8C4, 1)
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
 
-    rectangle.x = 0x300;
-    rectangle.y = 0x1F7;
-    rectangle.w = 0x100;
-    rectangle.h = 1;
-    LoadImage(&rectangle, (unsigned long *)packed);
+    GAME_VAR(rectangle).x = 0x300;
+    GAME_VAR(rectangle).y = 0x1F7;
+    GAME_VAR(rectangle).w = 0x100;
+    GAME_VAR(rectangle).h = 1;
+    PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)packed);
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005D908
 void BdeditUpdatePaletteColor(int *cursor, unsigned int buttons, void *unused_argument,
                    CVECTOR *palette, unsigned short *packed)
 {
+    GAME_FRAME(0x8005D908, 1)
     int channel;
     int level;
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
 
-    if (gBdeditCursorRepeatState < 2 && (buttons & 0x5000) != 0) {
-        gBdeditCursorMode = 0;
-        if (gBdeditCursorRepeatState == 0) {
-            gBdeditCursorRepeatState = 11;
+    if (GAME_GLOBAL(gBdeditCursorRepeatState) < 2 && (buttons & 0x5000) != 0) {
+        GAME_GLOBAL(gBdeditCursorMode) = 0;
+        if (GAME_GLOBAL(gBdeditCursorRepeatState) == 0) {
+            GAME_GLOBAL(gBdeditCursorRepeatState) = 11;
         } else {
-            gBdeditCursorRepeatState = 4;
+            GAME_GLOBAL(gBdeditCursorRepeatState) = 4;
         }
         channel = (((short *)cursor)[1] - 26) / 20;
         switch (channel) {
         case 0:
-            level = palette[gBdeditPaletteIndex].b >> 3;
+            level = palette[GAME_GLOBAL(gBdeditPaletteIndex)].b >> 3;
             break;
         case 1:
-            level = palette[gBdeditPaletteIndex].r >> 3;
+            level = palette[GAME_GLOBAL(gBdeditPaletteIndex)].r >> 3;
             break;
         case 2:
         default:
-            level = palette[gBdeditPaletteIndex].g >> 3;
+            level = palette[GAME_GLOBAL(gBdeditPaletteIndex)].g >> 3;
             break;
         }
         if (buttons & 0x1000) {
@@ -1476,38 +1520,41 @@ void BdeditUpdatePaletteColor(int *cursor, unsigned int buttons, void *unused_ar
         level = level * 255 / 31;
         switch (channel) {
         case 0:
-            palette[gBdeditPaletteIndex].b = level;
+            palette[GAME_GLOBAL(gBdeditPaletteIndex)].b = level;
             break;
         case 1:
-            palette[gBdeditPaletteIndex].r = level;
+            palette[GAME_GLOBAL(gBdeditPaletteIndex)].r = level;
             break;
         case 2:
-            palette[gBdeditPaletteIndex].g = level;
+            palette[GAME_GLOBAL(gBdeditPaletteIndex)].g = level;
             break;
         }
-        BdeditPackPalette(packed + gBdeditPaletteIndex, palette + gBdeditPaletteIndex, 1);
-        rectangle.x = 0x300;
-        rectangle.y = 0x1F7;
-        rectangle.w = 0x100;
-        rectangle.h = 1;
-        LoadImage(&rectangle, (unsigned long *)packed);
+        BdeditPackPalette(packed + GAME_GLOBAL(gBdeditPaletteIndex), palette + GAME_GLOBAL(gBdeditPaletteIndex), 1);
+        GAME_VAR(rectangle).x = 0x300;
+        GAME_VAR(rectangle).y = 0x1F7;
+        GAME_VAR(rectangle).w = 0x100;
+        GAME_VAR(rectangle).h = 1;
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)packed);
     }
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005DB4C
 void BdeditPositionColorSlider(int *cursor, CVECTOR *palette)
 {
+    GAME_FRAME(0x8005DB4C, 0)
     cursor[0] = 36 << 16;
-    cursor[1] = (167 - (palette[gBdeditPaletteIndex].b >> 3)) << 16;
+    cursor[1] = (167 - (palette[GAME_GLOBAL(gBdeditPaletteIndex)].b >> 3)) << 16;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005DB84
 void BdeditUpdateColorSliders(int *cursor, unsigned int buttons, unsigned int pressed_buttons,
                    unsigned int repeated, CVECTOR *palette, unsigned short *packed)
 {
+    GAME_FRAME(0x8005DB84, 1)
     int channel;
     int level;
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
 
     if (buttons & 0x400000) {
         channel = (((short *)cursor)[1] - 26) / 20;
@@ -1515,34 +1562,34 @@ void BdeditUpdateColorSliders(int *cursor, unsigned int buttons, unsigned int pr
         level = level * 255 / 31;
         switch (channel) {
         case 0:
-            palette[gBdeditPaletteIndex].b = level;
+            palette[GAME_GLOBAL(gBdeditPaletteIndex)].b = level;
             break;
         case 1:
-            palette[gBdeditPaletteIndex].r = level;
+            palette[GAME_GLOBAL(gBdeditPaletteIndex)].r = level;
             break;
         case 2:
-            palette[gBdeditPaletteIndex].g = level;
+            palette[GAME_GLOBAL(gBdeditPaletteIndex)].g = level;
             break;
         }
-        BdeditPackPalette(packed + gBdeditPaletteIndex, palette + gBdeditPaletteIndex, 1);
-        rectangle.x = 0x300;
-        rectangle.y = 0x1F7;
-        rectangle.w = 0x100;
-        rectangle.h = 1;
-        LoadImage(&rectangle, (unsigned long *)packed);
+        BdeditPackPalette(packed + GAME_GLOBAL(gBdeditPaletteIndex), palette + GAME_GLOBAL(gBdeditPaletteIndex), 1);
+        GAME_VAR(rectangle).x = 0x300;
+        GAME_VAR(rectangle).y = 0x1F7;
+        GAME_VAR(rectangle).w = 0x100;
+        GAME_VAR(rectangle).h = 1;
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)packed);
     } else {
         if (buttons & 0xF000) goto move_channel;
         if ((repeated & 0x400040) == 0x40) {
             PlaySample(7, 128);
-            gBdeditCursorMode = 0;
-            cursor[0] = gBdeditSavedCursorX;
-            cursor[1] = gBdeditSavedCursorY;
+            GAME_GLOBAL(gBdeditCursorMode) = 0;
+            cursor[0] = GAME_GLOBAL(gBdeditSavedCursorX);
+            cursor[1] = GAME_GLOBAL(gBdeditSavedCursorY);
         }
     }
     if ((buttons & 0xF000) == 0 && (repeated & 0x10) != 0) {
         PlaySample(2, 128);
-        cursor[0] = (gBdeditPaletteIndex % 8 * 8 + 28) << 16;
-        cursor[1] = (gBdeditPaletteIndex / 8 * 8 + 72) << 16;
+        cursor[0] = (GAME_GLOBAL(gBdeditPaletteIndex) % 8 * 8 + 28) << 16;
+        cursor[1] = (GAME_GLOBAL(gBdeditPaletteIndex) / 8 * 8 + 72) << 16;
     }
 move_channel:
     if ((buttons & 0x5000) == 0 && (pressed_buttons & 0xA000) != 0) {
@@ -1561,18 +1608,20 @@ move_channel:
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005DE88
-unsigned char *BdeditDrawEditorMenu(unsigned long *ordering_table, unsigned char *packet, int selection)
+unsigned char *BdeditDrawEditorMenu(GameULong *ordering_table, unsigned char *packet, int selection)
 {
-    BdEditMenuTextures textures = gBdeditEditorMenuTextures;
+    GAME_FRAME(0x8005DE88, 1)
+    BdEditMenuTextures textures = GAME_GLOBAL(gBdeditEditorMenuTextures);
+    GAME_COPY(textures, 0)
     int item;
 
     item = 0;
     do {
-        packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int,
+        packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int,
                       SpriteTexture *, unsigned char))AppendShadedSprite)(ordering_table, (SPRT *)packet, 278, item * 15 + 63,
-                      &textures.entries[item][item == selection], 128);
+                      &GAME_VAR(textures).entries[item][item == selection], 128);
         packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
-                      textures.entries[item][item == selection].tpage);
+                      GAME_VAR(textures).entries[item][item == selection].tpage);
         item++;
     } while (item < 9);
     return packet;
@@ -1581,6 +1630,7 @@ unsigned char *BdeditDrawEditorMenu(unsigned long *ordering_table, unsigned char
 // FUNCTION: BDEDIT.BIN:0x8005E224
 void BdeditPositionMenuCursor(int selection, int *cursor)
 {
+    GAME_FRAME(0x8005E224, 0)
     cursor[0] = 290 << 16;
     cursor[1] = (selection * 15 + 70) << 16;
 }
@@ -1588,21 +1638,23 @@ void BdeditPositionMenuCursor(int selection, int *cursor)
 // FUNCTION: BDEDIT.BIN:0x8005E244
 void BdeditResetEditorCursor(int *cursor)
 {
-    gBdeditCursorMode = 0;
-    gBdeditCursorRepeatState = 0;
+    GAME_FRAME(0x8005E244, 0)
+    GAME_GLOBAL(gBdeditCursorMode) = 0;
+    GAME_GLOBAL(gBdeditCursorRepeatState) = 0;
     cursor[0] = 107 << 16;
-    gBdeditSavedCursorX = 107 << 16;
+    GAME_GLOBAL(gBdeditSavedCursorX) = 107 << 16;
     cursor[1] = 64 << 16;
-    gBdeditSavedCursorY = 64 << 16;
-    gBdeditCanvasOffset = 0;
+    GAME_GLOBAL(gBdeditSavedCursorY) = 64 << 16;
+    GAME_GLOBAL(gBdeditCanvasOffset) = 0;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005E6A4
-unsigned char *BdeditDrawEditorPointer(unsigned long *ordering_table, unsigned char *packet, int screen_x, int screen_y)
+unsigned char *BdeditDrawEditorPointer(GameULong *ordering_table, unsigned char *packet, int screen_x, int screen_y)
 {
+    GAME_FRAME(0x8005E6A4, 0)
     POLY_G4 *polygon;
 
-    if (gBdeditCursorMode != 0) {
+    if (GAME_GLOBAL(gBdeditCursorMode) != 0) {
         polygon = (POLY_G4 *)packet;
         packet += sizeof(POLY_G4);
         ((PrimitiveTag *)polygon)->length = 8;
@@ -1620,42 +1672,47 @@ unsigned char *BdeditDrawEditorPointer(unsigned long *ordering_table, unsigned c
         polygon->r2 = polygon->g2 = polygon->b2 = 192;
         polygon->r3 = polygon->g3 = polygon->b3 = 64;
         ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)polygon;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)polygon;
     }
     return packet;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005E784
-unsigned char *BdeditDrawPixelCursor(unsigned long *ordering_table, unsigned char *packet, int *cursor)
+unsigned char *BdeditDrawPixelCursor(GameULong *ordering_table, unsigned char *packet, int *cursor)
 {
+    GAME_FRAME(0x8005E784, 1)
     int screen_x;
     int screen_y;
     CVECTOR color;
+    GAME_LOCAL(color, 0)
 
-    gBdeditSavedCursorX = *(volatile int *)&cursor[0];
-    gBdeditSavedCursorY = *(volatile int *)&cursor[1];
+    GAME_GLOBAL(gBdeditSavedCursorX) = *(volatile int *)&cursor[0];
+    GAME_GLOBAL(gBdeditSavedCursorY) = *(volatile int *)&cursor[1];
     screen_x = ((cursor[0] >> 16) - 106) / 4 * 4 + 106;
     screen_y = ((cursor[1] >> 16) - 63) / 4 * 4 + 63;
-    color.r = color.g = color.b = abs((gMenuPulsePhase & 31) - 16) * 8 + 96;
-    return BdeditDrawRectangleOutline(ordering_table, packet, screen_x, screen_y, 4, 4, &color);
+    GAME_VAR(color).r = GAME_VAR(color).g = GAME_VAR(color).b = PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 31) - 16) * 8 + 96;
+    return BdeditDrawRectangleOutline(ordering_table, packet, screen_x, screen_y, 4, 4, &GAME_VAR(color));
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005E840
-unsigned char *BdeditDrawMenuCursor(unsigned long *ordering_table, unsigned char *packet, int *cursor)
+unsigned char *BdeditDrawMenuCursor(GameULong *ordering_table, unsigned char *packet, int *cursor)
 {
+    GAME_FRAME(0x8005E840, 1)
     int screen_x;
     int screen_y;
     CVECTOR color;
+    GAME_LOCAL(color, 0)
 
     screen_x = ((cursor[0] >> 16) - 278) / 24 * 24 + 277;
     screen_y = ((cursor[1] >> 16) - 63) / 15 * 15 + 62;
-    color.r = color.g = color.b = abs((gMenuPulsePhase & 31) - 16) * 8 + 96;
-    return BdeditDrawRectangleOutline(ordering_table, packet, screen_x, screen_y, 25, 16, &color);
+    GAME_VAR(color).r = GAME_VAR(color).g = GAME_VAR(color).b = PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 31) - 16) * 8 + 96;
+    return BdeditDrawRectangleOutline(ordering_table, packet, screen_x, screen_y, 25, 16, &GAME_VAR(color));
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005E9EC
-void BdeditFlipBoardVertically(unsigned char **planes)
+void BdeditFlipBoardVertically(unsigned char * GAME_PTR *planes)
 {
+    GAME_FRAME(0x8005E9EC, 0)
     int row;
     int column;
     int opposite;
@@ -1666,30 +1723,31 @@ void BdeditFlipBoardVertically(unsigned char **planes)
     do {
         column = 0;
         do {
-            pixel = (unsigned short *)((row * 64 + column) * 2 + (unsigned int)planes[0]);
+            pixel = GAME_LOAD((unsigned short *)((row * 64 + column) * 2 + (unsigned int)GAME_LOAD(planes[0])));
             opposite = ((31 - row) * 64 + column) * 2;
             saved = *pixel;
-            *pixel = *(unsigned short *)(opposite + (unsigned int)planes[1]);
+            *pixel = *GAME_LOAD((unsigned short *)(opposite + (unsigned int)GAME_LOAD(planes[1])));
             column++;
-            *(unsigned short *)(opposite + (unsigned int)planes[1]) = saved;
+            *GAME_LOAD((unsigned short *)(opposite + (unsigned int)GAME_LOAD(planes[1]))) = saved;
         } while (column < 64);
         row++;
     } while (row < 32);
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005EA68
-void BdeditScrollPlaneLeft(unsigned char **planes, short *cursor)
+void BdeditScrollPlaneLeft(unsigned char * GAME_PTR *planes, short *cursor)
 {
+    GAME_FRAME(0x8005EA68, 0)
     unsigned char *pixels;
     unsigned char *row;
     unsigned char saved;
     int offset;
     int column;
 
-    if (gBdeditCanvasOffset + (cursor[1] - 106) / 4 >= 128) {
+    if (GAME_GLOBAL(gBdeditCanvasOffset) + (cursor[1] - 106) / 4 >= 128) {
         planes++;
     }
-    pixels = *planes;
+    pixels = GAME_LOAD(*planes);
     offset = 0;
     row = pixels;
     do {
@@ -1706,18 +1764,19 @@ void BdeditScrollPlaneLeft(unsigned char **planes, short *cursor)
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005EAF0
-void BdeditScrollPlaneRight(unsigned char **planes, short *cursor)
+void BdeditScrollPlaneRight(unsigned char * GAME_PTR *planes, short *cursor)
 {
+    GAME_FRAME(0x8005EAF0, 0)
     unsigned char *pixels;
     unsigned char *row;
     unsigned char saved;
     int offset;
     int column;
 
-    if (gBdeditCanvasOffset + (cursor[1] - 106) / 4 >= 128) {
+    if (GAME_GLOBAL(gBdeditCanvasOffset) + (cursor[1] - 106) / 4 >= 128) {
         planes++;
     }
-    pixels = *planes;
+    pixels = GAME_LOAD(*planes);
     offset = 0;
     row = pixels;
     do {
@@ -1734,8 +1793,9 @@ void BdeditScrollPlaneRight(unsigned char **planes, short *cursor)
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005EB70
-void BdeditScrollPlaneUp(unsigned char **planes, short *cursor)
+void BdeditScrollPlaneUp(unsigned char * GAME_PTR *planes, short *cursor)
 {
+    GAME_FRAME(0x8005EB70, 0)
     unsigned char *pixels;
     unsigned char *column;
     unsigned char *pixel;
@@ -1744,10 +1804,10 @@ void BdeditScrollPlaneUp(unsigned char **planes, short *cursor)
     int row;
     int offset;
 
-    if (gBdeditCanvasOffset + (cursor[1] - 106) / 4 >= 128) {
+    if (GAME_GLOBAL(gBdeditCanvasOffset) + (cursor[1] - 106) / 4 >= 128) {
         planes++;
     }
-    pixels = *planes;
+    pixels = GAME_LOAD(*planes);
     x = 0;
     column = pixels;
     do {
@@ -1766,8 +1826,9 @@ void BdeditScrollPlaneUp(unsigned char **planes, short *cursor)
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005EBF8
-void BdeditScrollPlaneDown(unsigned char **planes, short *cursor)
+void BdeditScrollPlaneDown(unsigned char * GAME_PTR *planes, short *cursor)
 {
+    GAME_FRAME(0x8005EBF8, 0)
     unsigned char *pixels;
     unsigned char *column;
     unsigned char *pixel;
@@ -1776,10 +1837,10 @@ void BdeditScrollPlaneDown(unsigned char **planes, short *cursor)
     int row;
     int offset;
 
-    if (gBdeditCanvasOffset + (cursor[1] - 106) / 4 >= 128) {
+    if (GAME_GLOBAL(gBdeditCanvasOffset) + (cursor[1] - 106) / 4 >= 128) {
         planes++;
     }
-    pixels = *planes;
+    pixels = GAME_LOAD(*planes);
     x = 0;
     column = pixels;
     do {
@@ -1799,14 +1860,15 @@ void BdeditScrollPlaneDown(unsigned char **planes, short *cursor)
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005EC7C
-void BdeditClearBoardBuffers(unsigned short **planes, unsigned short *palette)
+void BdeditClearBoardBuffers(unsigned short * GAME_PTR *planes, unsigned short *palette)
 {
+    GAME_FRAME(0x8005EC7C, 0)
     int pixel_index;
 
     pixel_index = 0;
     do {
-        planes[0][pixel_index] = 0;
-        planes[1][pixel_index] = 0;
+        GAME_LOAD(planes[0])[pixel_index] = 0;
+        GAME_LOAD(planes[1])[pixel_index] = 0;
         pixel_index++;
     } while (pixel_index < 0x1000);
 
@@ -1820,29 +1882,31 @@ void BdeditClearBoardBuffers(unsigned short **planes, unsigned short *palette)
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005C204
-void BdeditPackBoardPlanes(unsigned char **planes, unsigned char *packed)
+void BdeditPackBoardPlanes(unsigned char * GAME_PTR *planes, unsigned char *packed)
 {
-    BdEditPixelMasks masks = gBdeditPackPixelMasks;
+    GAME_FRAME(0x8005C204, 1)
+    BdEditPixelMasks masks = GAME_GLOBAL(gBdeditPackPixelMasks);
+    GAME_COPY(masks, 0)
     unsigned short *destination;
     unsigned short packed_pixels;
     int plane;
     int pixel;
-    unsigned char **current;
+    unsigned char * GAME_PTR *current;
 
-    destination = (unsigned short *)0x801F2000;
+    destination = GAME_LOAD((unsigned short *)0x801F2000);
     plane = 0;
     current = planes;
     do {
         pixel = 0;
         do {
-            *destination++ = ((unsigned short *)*current)[pixel] |
-                             masks.values[*packed & 3];
-            *destination++ = ((unsigned short *)*current)[pixel + 1] |
-                             masks.values[(*packed >> 2) & 3];
-            *destination++ = ((unsigned short *)*current)[pixel + 2] |
-                             masks.values[(*packed >> 4) & 3];
-            packed_pixels = ((unsigned short *)*current)[pixel + 3];
-            packed_pixels |= masks.values[*packed >> 6];
+            *destination++ = ((unsigned short *)GAME_LOAD(*current))[pixel] |
+                             GAME_VAR(masks).values[*packed & 3];
+            *destination++ = ((unsigned short *)GAME_LOAD(*current))[pixel + 1] |
+                             GAME_VAR(masks).values[(*packed >> 2) & 3];
+            *destination++ = ((unsigned short *)GAME_LOAD(*current))[pixel + 2] |
+                             GAME_VAR(masks).values[(*packed >> 4) & 3];
+            packed_pixels = ((unsigned short *)GAME_LOAD(*current))[pixel + 3];
+            packed_pixels |= GAME_VAR(masks).values[*packed >> 6];
             packed++;
             *destination++ = packed_pixels;
             pixel += 4;
@@ -1855,10 +1919,11 @@ void BdeditPackBoardPlanes(unsigned char **planes, unsigned char *packed)
 // FUNCTION: BDEDIT.BIN:0x8005D0F0
 void BdeditRestoreBoardPalette(CVECTOR *palette, unsigned short *packed)
 {
-    unsigned short *base = (unsigned short *)0x801F1E00;
+    GAME_FRAME(0x8005D0F0, 0)
+    unsigned short *base = GAME_LOAD((unsigned short *)0x801F1E00);
     int color_index;
 
-    gBdeditPaletteIndex = 0;
+    GAME_GLOBAL(gBdeditPaletteIndex) = 0;
     for (color_index = 0; color_index < 64; color_index++) {
         packed[color_index] = base[color_index] | 0x8000;
     }
@@ -1872,15 +1937,17 @@ void BdeditRestoreBoardPalette(CVECTOR *palette, unsigned short *packed)
 // FUNCTION: BDEDIT.BIN:0x8005E90C
 int BdeditHitTestEditor(int *cursor)
 {
+    GAME_FRAME(0x8005E90C, 1)
     int result = -1;
-    BdEditHitRegions regions = gBdeditEditorHitRegions;
+    BdEditHitRegions regions = GAME_GLOBAL(gBdeditEditorHitRegions);
+    GAME_COPY(regions, 0)
     int region_index;
     int x = ((short *)cursor)[1];
     int y = ((short *)cursor)[3];
     int *region;
 
     for (region_index = 0; region_index < 5; region_index++) {
-        region = regions.entries[region_index];
+        region = GAME_VAR(regions).entries[region_index];
         if (x >= region[0] && x < region[1] &&
             y >= region[2] && y < region[3]) {
             result = region[4];
@@ -1891,41 +1958,43 @@ int BdeditHitTestEditor(int *cursor)
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005B76C
-int BdeditUpdateBoardSaveDialog(int *dialog_state, char **message, int *timer, unsigned int buttons,
-                  unsigned short **boards, unsigned short *values,
+int BdeditUpdateBoardSaveDialog(int *dialog_state, char * GAME_PTR *message, int *timer, unsigned int buttons,
+                  unsigned short * GAME_PTR *boards, unsigned short *values,
                   int unused_argument, int *selection)
 {
+    GAME_FRAME(0x8005B76C, 1)
     int result = 0;
     int status;
     unsigned short *board_data;
     int board;
     int sample;
     short card_results[8];
+    GAME_LOCAL(card_results, 0)
 
     switch (*dialog_state) {
     case 8:
-        status = ScanBoardSlots(card_results);
+        status = ScanBoardSlots(GAME_VAR(card_results));
         switch (status) {
         case -1:
-            *message = gBdeditNoCardText;
+            *message = GAME_GLOBAL(gBdeditNoCardText);
             *timer = 240;
             *dialog_state = 4;
             break;
         case -2:
-            *message = gBdeditUnformattedCardText;
+            *message = GAME_GLOBAL(gBdeditUnformattedCardText);
             *timer = 240;
             *dialog_state = 5;
             break;
         case -6:
-            *message = gBdeditCardErrorText;
+            *message = GAME_GLOBAL(gBdeditCardErrorText);
             *timer = 240;
             *dialog_state = 4;
             break;
         default:
             if (status & 1) {
-                *message = gBdeditOverwriteBoardPrompt;
+                *message = GAME_GLOBAL(gBdeditOverwriteBoardPrompt);
             } else {
-                *message = gBdeditSaveBoardPrompt;
+                *message = GAME_GLOBAL(gBdeditSaveBoardPrompt);
             }
             *dialog_state = 0;
             break;
@@ -1933,7 +2002,7 @@ int BdeditUpdateBoardSaveDialog(int *dialog_state, char **message, int *timer, u
         break;
     case 0:
         if (buttons & 0x40) {
-            *message = gBdeditSavingBoardText;
+            *message = GAME_GLOBAL(gBdeditSavingBoardText);
             PlaySample(1, 128);
             result = 2;
             *dialog_state = 1;
@@ -1947,7 +2016,7 @@ int BdeditUpdateBoardSaveDialog(int *dialog_state, char **message, int *timer, u
         board_data = AllocateFromHeapStart(0x2000);
         for (board = 0; board < 2; board++) {
             for (sample = 0; sample < 0x800; sample++) {
-                board_data[board * 0x800 + sample] = boards[board][sample];
+                board_data[board * 0x800 + sample] = GAME_LOAD(boards[board])[sample];
             }
         }
         values[255] = 0;
@@ -1956,32 +2025,32 @@ int BdeditUpdateBoardSaveDialog(int *dialog_state, char **message, int *timer, u
         FreeHeapBlock(board_data);
         switch (status) {
         case 0:
-            *message = gBdeditBoardSavedText;
+            *message = GAME_GLOBAL(gBdeditBoardSavedText);
             *timer = 120;
             *dialog_state = 4;
             break;
         case -1:
-            *message = gBdeditNoCardText;
+            *message = GAME_GLOBAL(gBdeditNoCardText);
             *timer = 240;
             *dialog_state = 4;
             break;
         case -2:
-            *message = gBdeditUnformattedCardText;
+            *message = GAME_GLOBAL(gBdeditUnformattedCardText);
             *timer = 240;
             *dialog_state = 5;
             break;
         case -3:
-            *message = gBdeditInsufficientBlocksText;
+            *message = GAME_GLOBAL(gBdeditInsufficientBlocksText);
             *timer = 240;
             *dialog_state = 4;
             break;
         case -4:
-            *message = gBdeditBoardDataErrorText;
+            *message = GAME_GLOBAL(gBdeditBoardDataErrorText);
             *timer = 240;
             *dialog_state = 4;
             break;
         case -6:
-            *message = gBdeditEditorErrorText;
+            *message = GAME_GLOBAL(gBdeditEditorErrorText);
             *timer = 240;
             *dialog_state = 4;
             break;
@@ -2009,31 +2078,31 @@ int BdeditUpdateBoardSaveDialog(int *dialog_state, char **message, int *timer, u
             *timer = 0;
         }
         if (*timer == 0) {
-            *message = gBdeditFormatCardPrompt;
+            *message = GAME_GLOBAL(gBdeditFormatCardPrompt);
             *dialog_state = 6;
         }
         break;
     case 6:
         if (buttons & 0x40) {
-            *message = gBdeditFormattingText;
+            *message = GAME_GLOBAL(gBdeditFormattingText);
             PlaySample(1, 128);
             result = 2;
             *dialog_state = 7;
         } else if (buttons & 0x20) {
             PlaySample(3, 128);
-            *message = gBdeditFormatCancelledText;
+            *message = GAME_GLOBAL(gBdeditFormatCancelledText);
             *timer = 120;
             *dialog_state = 4;
         }
         break;
     case 7:
         if (FormatMemoryCard() < 0) {
-            *message = gBdeditFormatErrorText;
+            *message = GAME_GLOBAL(gBdeditFormatErrorText);
             *timer = 240;
             *dialog_state = 4;
         } else {
             result = 2;
-            *message = gBdeditSavingBoardText;
+            *message = GAME_GLOBAL(gBdeditSavingBoardText);
             *dialog_state = 1;
         }
         break;
@@ -2042,10 +2111,11 @@ int BdeditUpdateBoardSaveDialog(int *dialog_state, char **message, int *timer, u
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005BBAC
-int BdeditUpdateBoardLoadDialog(int *dialog_state, char **message, int *timer, unsigned int buttons,
-                  unsigned short **pixels, unsigned short *palette,
+int BdeditUpdateBoardLoadDialog(int *dialog_state, char * GAME_PTR *message, int *timer, unsigned int buttons,
+                  unsigned short * GAME_PTR *pixels, unsigned short *palette,
                   int unused_argument, int *selection)
 {
+    GAME_FRAME(0x8005BBAC, 0)
     unsigned char *board_data;
     unsigned short *values;
     int result = 0;
@@ -2056,7 +2126,7 @@ int BdeditUpdateBoardLoadDialog(int *dialog_state, char **message, int *timer, u
     switch (*dialog_state) {
     case 0:
         if (buttons & 0x40) {
-            *message = gBdeditBdeditNowLoading;
+            *message = GAME_GLOBAL(gBdeditBdeditNowLoading);
             PlaySample(1, 0x80);
             *dialog_state = 2;
             result = 2;
@@ -2073,7 +2143,7 @@ int BdeditUpdateBoardLoadDialog(int *dialog_state, char **message, int *timer, u
         if (status >= 0) {
             for (bank = 0; bank < 2; bank++) {
                 for (index = 0; index < 0x800; index++) {
-                    pixels[bank][index] = ((unsigned short *)board_data)[bank * 0x800 + index];
+                    GAME_LOAD(pixels[bank])[index] = ((unsigned short *)board_data)[bank * 0x800 + index];
                 }
             }
             for (bank = 0; bank < 0x40; bank++) {
@@ -2085,26 +2155,26 @@ int BdeditUpdateBoardLoadDialog(int *dialog_state, char **message, int *timer, u
             palette[0xff] = 0;
             selection[1] = status / 4;
             selection[2] = status % 4;
-            *message = gBdeditBdeditLoadSuccessful;
+            *message = GAME_GLOBAL(gBdeditBdeditLoadSuccessful);
             *timer = 0x78;
             *dialog_state = -1;
             result = -1;
         } else {
             switch (status) {
             case -1:
-                *message = gBdeditNoCardText;
+                *message = GAME_GLOBAL(gBdeditNoCardText);
                 break;
             case -5:
             case -2:
-                *message = gBdeditBdeditNoData;
+                *message = GAME_GLOBAL(gBdeditBdeditNoData);
                 break;
             case -4:
-                *message = gBdeditBoardDataErrorText;
+                *message = GAME_GLOBAL(gBdeditBoardDataErrorText);
                 break;
             case -6:
             case -3:
             default:
-                *message = gBdeditEditorErrorText;
+                *message = GAME_GLOBAL(gBdeditEditorErrorText);
                 break;
             }
             *timer = 0xf0;
@@ -2134,12 +2204,14 @@ int BdeditUpdateBoardLoadDialog(int *dialog_state, char **message, int *timer, u
 // FUNCTION: BDEDIT.BIN:0x8005CD14
 void BdeditApplyEditorTool(int tool, short *cursor, unsigned int buttons,
                    unsigned int previous, unsigned int pressed,
-                   unsigned char **planes, unsigned char *mask)
+                   unsigned char * GAME_PTR *planes, unsigned char *mask)
 {
+    GAME_FRAME(0x8005CD14, 1)
     int canvas_x;
     int canvas_y;
     int changed;
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
 
     if ((buttons & 0xF000) == 0) {
         if (pressed & 0x10) {
@@ -2150,46 +2222,47 @@ void BdeditApplyEditorTool(int tool, short *cursor, unsigned int buttons,
             BdeditPositionMenuCursor(tool, (int *)cursor);
         }
     }
-    canvas_x = (cursor[1] - 106) / 4 + gBdeditCanvasOffset;
+    canvas_x = (cursor[1] - 106) / 4 + GAME_GLOBAL(gBdeditCanvasOffset);
     canvas_y = (cursor[3] - 63) / 4;
     switch (tool) {
     case 0:
-        changed = BdeditApplyPencilTool(canvas_x, canvas_y, buttons, previous, planes, &gBdeditPaletteIndex, mask);
+        changed = BdeditApplyPencilTool(canvas_x, canvas_y, buttons, previous, planes, &GAME_GLOBAL(gBdeditPaletteIndex), mask);
         break;
     case 1:
-        changed = BdeditApplyLineTool(canvas_x, canvas_y, buttons, previous, planes, &gBdeditPaletteIndex, mask);
+        changed = BdeditApplyLineTool(canvas_x, canvas_y, buttons, previous, planes, &GAME_GLOBAL(gBdeditPaletteIndex), mask);
         break;
     case 2:
-        changed = BdeditApplyRectangleTool(canvas_x, canvas_y, buttons, previous, planes, &gBdeditPaletteIndex, mask);
+        changed = BdeditApplyRectangleTool(canvas_x, canvas_y, buttons, previous, planes, &GAME_GLOBAL(gBdeditPaletteIndex), mask);
         break;
     case 3:
-        changed = BdeditApplyFilledRectangleTool(canvas_x, canvas_y, buttons, previous, planes, &gBdeditPaletteIndex, mask);
+        changed = BdeditApplyFilledRectangleTool(canvas_x, canvas_y, buttons, previous, planes, &GAME_GLOBAL(gBdeditPaletteIndex), mask);
         break;
     case 4:
-        changed = BdeditApplyFillTool(canvas_x, canvas_y, buttons, previous, planes, &gBdeditPaletteIndex, mask);
+        changed = BdeditApplyFillTool(canvas_x, canvas_y, buttons, previous, planes, &GAME_GLOBAL(gBdeditPaletteIndex), mask);
         break;
     default:
         changed = 0;
     }
     if (changed) {
-        rectangle.x = 0x300;
-        rectangle.y = 0;
-        rectangle.w = 0x40;
-        rectangle.h = 0x20;
-        LoadImage(&rectangle, (unsigned long *)planes[0]);
-        rectangle.x = 0x300;
-        rectangle.y = 0x20;
-        rectangle.w = 0x40;
-        rectangle.h = 0x20;
-        LoadImage(&rectangle, (unsigned long *)planes[1]);
+        GAME_VAR(rectangle).x = 0x300;
+        GAME_VAR(rectangle).y = 0;
+        GAME_VAR(rectangle).w = 0x40;
+        GAME_VAR(rectangle).h = 0x20;
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)GAME_LOAD(planes[0]));
+        GAME_VAR(rectangle).x = 0x300;
+        GAME_VAR(rectangle).y = 0x20;
+        GAME_VAR(rectangle).w = 0x40;
+        GAME_VAR(rectangle).h = 0x20;
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)GAME_LOAD(planes[1]));
     }
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005E010
 int BdeditUpdateEditorMenu(int selection, int *cursor, unsigned int *flags,
-                  char **message, int *message_state, unsigned int buttons,
+                  char * GAME_PTR *message, int *message_state, unsigned int buttons,
                   unsigned int pressed_buttons, unsigned int repeated)
 {
+    GAME_FRAME(0x8005E010, 0)
     int item = (((short *)cursor)[3] - 63) / 15;
     char *text;
     int action = -1;
@@ -2197,15 +2270,15 @@ int BdeditUpdateEditorMenu(int selection, int *cursor, unsigned int *flags,
     if ((pressed_buttons & 0x400000) != 0 && item < 5) {
         action = item;
     } else if ((repeated & 0x400040) == 0x40 && (buttons & 0xF000) == 0) {
-        gBdeditCursorMode = 0;
-        cursor[0] = gBdeditSavedCursorX;
-        cursor[1] = gBdeditSavedCursorY;
+        GAME_GLOBAL(gBdeditCursorMode) = 0;
+        cursor[0] = GAME_GLOBAL(gBdeditSavedCursorX);
+        cursor[1] = GAME_GLOBAL(gBdeditSavedCursorY);
         action = item;
     } else if ((repeated & 0x200020) == 0x20 && (buttons & 0xF000) == 0) {
         PlaySample(3, 128);
-        gBdeditCursorMode = 0;
-        cursor[0] = gBdeditSavedCursorX;
-        cursor[1] = gBdeditSavedCursorY;
+        GAME_GLOBAL(gBdeditCursorMode) = 0;
+        cursor[0] = GAME_GLOBAL(gBdeditSavedCursorX);
+        cursor[1] = GAME_GLOBAL(gBdeditSavedCursorY);
     }
     if (action >= 0) {
         selection = action;
@@ -2221,7 +2294,7 @@ int BdeditUpdateEditorMenu(int selection, int *cursor, unsigned int *flags,
             break;
         case 6:
             PlaySample(5, 128);
-            text = gBdeditCheckingCardText;
+            text = GAME_GLOBAL(gBdeditCheckingCardText);
             selection |= 0x80;
             *message = text;
             *message_state = -1;
@@ -2229,7 +2302,7 @@ int BdeditUpdateEditorMenu(int selection, int *cursor, unsigned int *flags,
             break;
         case 5:
             PlaySample(5, 128);
-            text = gBdeditLoadBoardPrompt;
+            text = GAME_GLOBAL(gBdeditLoadBoardPrompt);
             selection |= 0x80;
             *message = text;
             *message_state = -1;
@@ -2237,7 +2310,7 @@ int BdeditUpdateEditorMenu(int selection, int *cursor, unsigned int *flags,
             break;
         case 7:
             PlaySample(5, 128);
-            text = gBdeditNewBoardPrompt;
+            text = GAME_GLOBAL(gBdeditNewBoardPrompt);
             selection |= 0x80;
             *message = text;
             *message_state = -1;
@@ -2246,7 +2319,7 @@ int BdeditUpdateEditorMenu(int selection, int *cursor, unsigned int *flags,
         case 8:
             PlaySample(5, 128);
             selection |= 0x80;
-            text = gBdeditExitEditorPrompt;
+            text = GAME_GLOBAL(gBdeditExitEditorPrompt);
             *message = text;
             *message_state = -1;
             *flags &= ~2;
@@ -2259,7 +2332,9 @@ int BdeditUpdateEditorMenu(int selection, int *cursor, unsigned int *flags,
 // FUNCTION: BDEDIT.BIN:0x8005E284
 unsigned int BdeditReadEditorInput(int *cursor, int editor_mode, CVECTOR *palette, unsigned short *packed)
 {
+    GAME_FRAME(0x8005E284, 1)
     unsigned char state[8];
+    GAME_LOCAL(state, 0)
     unsigned int original;
     unsigned int buttons;
     unsigned int mouse_buttons;
@@ -2269,42 +2344,42 @@ unsigned int BdeditReadEditorInput(int *cursor, int editor_mode, CVECTOR *palett
 
     original = ReadController(0, 0);
     buttons = original & 0xFFFF;
-    ReadController(1, state);
-    mouse_buttons = state[3];
+    ReadController(1, GAME_VAR(state));
+    mouse_buttons = GAME_VAR(state)[3];
     if ((original & 0xF000) == 0) {
-        gBdeditCursorRepeatState = 0;
+        GAME_GLOBAL(gBdeditCursorRepeatState) = 0;
     }
-    if (state[4] == 0x12) {
+    if (GAME_VAR(state)[4] == 0x12) {
         if (mouse_buttons & 8) buttons |= 0x400040;
         if (mouse_buttons & 4) buttons |= 0x200020;
-        if (state[0] != 0 || state[1] != 0) {
-            gBdeditCursorMode = 1;
-            cursor[0] += (signed char)state[0] << 16;
-            cursor[1] += (signed char)state[1] << 16;
+        if (GAME_VAR(state)[0] != 0 || GAME_VAR(state)[1] != 0) {
+            GAME_GLOBAL(gBdeditCursorMode) = 1;
+            cursor[0] += (signed char)GAME_VAR(state)[0] << 16;
+            cursor[1] += (signed char)GAME_VAR(state)[1] << 16;
             if (cursor[0] < 0) cursor[0] = 0;
             if (cursor[0] > 0x13FFFFF) cursor[0] = 0x13F0000;
             if (cursor[1] < 0x100000) cursor[1] = 0x100000;
             if (cursor[1] > 0xDFFFFF) cursor[1] = 0xDF0000;
-            gBdeditCursorRepeatState = 0;
+            GAME_GLOBAL(gBdeditCursorRepeatState) = 0;
             goto done;
         }
     }
     switch (editor_mode) {
     case 1:
         if ((buttons & 4) == 0) {
-            ((void (*)(int *, unsigned int, void *))BdeditMoveCanvasCursor)(cursor, buttons, state);
+            ((void (*)(int *, unsigned int, void *))BdeditMoveCanvasCursor)(cursor, buttons, GAME_VAR(state));
         }
         break;
     case 2:
-        if (gBdeditCursorRepeatState < 2 && (buttons & 0xF000) != 0) {
-            gBdeditCursorMode = 0;
-            if (gBdeditCursorRepeatState != 0) {
-                gBdeditCursorRepeatState = 4;
+        if (GAME_GLOBAL(gBdeditCursorRepeatState) < 2 && (buttons & 0xF000) != 0) {
+            GAME_GLOBAL(gBdeditCursorMode) = 0;
+            if (GAME_GLOBAL(gBdeditCursorRepeatState) != 0) {
+                GAME_GLOBAL(gBdeditCursorRepeatState) = 4;
             } else {
-                gBdeditCursorRepeatState = 11;
+                GAME_GLOBAL(gBdeditCursorRepeatState) = 11;
             }
-            column = gBdeditPaletteIndex % 8;
-            row = gBdeditPaletteIndex / 8;
+            column = GAME_GLOBAL(gBdeditPaletteIndex) % 8;
+            row = GAME_GLOBAL(gBdeditPaletteIndex) / 8;
             if (buttons & 0x8000) column--;
             if (buttons & 0x2000) column++;
             if (buttons & 0x1000) row--;
@@ -2313,19 +2388,19 @@ unsigned int BdeditReadEditorInput(int *cursor, int editor_mode, CVECTOR *palett
             row = row < 0 ? 0 : row >= 8 ? 7 : row;
             cursor[0] = (column * 8 + 29) << 16;
             cursor[1] = (row * 8 + 73) << 16;
-            gBdeditPaletteIndex = row * 8 + column;
+            GAME_GLOBAL(gBdeditPaletteIndex) = row * 8 + column;
         }
         break;
     case 3:
-        BdeditUpdatePaletteColor(cursor, buttons, state, palette, packed);
+        BdeditUpdatePaletteColor(cursor, buttons, GAME_VAR(state), palette, packed);
         break;
     case 5:
-        if (gBdeditCursorRepeatState < 2 && (buttons & 0x5000) != 0) {
-            gBdeditCursorMode = 0;
-            if (gBdeditCursorRepeatState == 0) {
-                gBdeditCursorRepeatState = 11;
+        if (GAME_GLOBAL(gBdeditCursorRepeatState) < 2 && (buttons & 0x5000) != 0) {
+            GAME_GLOBAL(gBdeditCursorMode) = 0;
+            if (GAME_GLOBAL(gBdeditCursorRepeatState) == 0) {
+                GAME_GLOBAL(gBdeditCursorRepeatState) = 11;
             } else {
-                gBdeditCursorRepeatState = 4;
+                GAME_GLOBAL(gBdeditCursorRepeatState) = 4;
             }
             menu_index = (((short *)cursor)[3] - 63) / 15;
             if (buttons & 0x1000) menu_index--;
@@ -2344,27 +2419,28 @@ unsigned int BdeditReadEditorInput(int *cursor, int editor_mode, CVECTOR *palett
     case 4:
     default:
         if (buttons & 0xF000) {
-            gBdeditCursorMode = 0;
-            cursor[0] = gBdeditSavedCursorX;
-            cursor[1] = gBdeditSavedCursorY;
+            GAME_GLOBAL(gBdeditCursorMode) = 0;
+            cursor[0] = GAME_GLOBAL(gBdeditSavedCursorX);
+            cursor[1] = GAME_GLOBAL(gBdeditSavedCursorY);
         }
         break;
     }
 done:
-    if (gBdeditCursorRepeatState > 0) gBdeditCursorRepeatState--;
+    if (GAME_GLOBAL(gBdeditCursorRepeatState) > 0) GAME_GLOBAL(gBdeditCursorRepeatState)--;
     return buttons;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005ECC8
-void BdeditCopyBoardBuffers(unsigned short **source_planes, unsigned short **destination_planes,
+void BdeditCopyBoardBuffers(unsigned short * GAME_PTR *source_planes, unsigned short * GAME_PTR *destination_planes,
                    unsigned short *source_palette, unsigned short *destination_palette)
 {
+    GAME_FRAME(0x8005ECC8, 0)
     int index;
 
     index = 0;
     do {
-        destination_planes[0][index] = source_planes[0][index];
-        destination_planes[1][index] = source_planes[1][index];
+        GAME_LOAD(destination_planes[0])[index] = GAME_LOAD(source_planes[0])[index];
+        GAME_LOAD(destination_planes[1])[index] = GAME_LOAD(source_planes[1])[index];
         index++;
     } while (index < 0x1000);
 
@@ -2376,20 +2452,21 @@ void BdeditCopyBoardBuffers(unsigned short **source_planes, unsigned short **des
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005ED3C
-void BdeditSwapBoardBuffers(unsigned short **first_planes, unsigned short **second_planes,
+void BdeditSwapBoardBuffers(unsigned short * GAME_PTR *first_planes, unsigned short * GAME_PTR *second_planes,
                    unsigned short *first_palette, unsigned short *second_palette)
 {
+    GAME_FRAME(0x8005ED3C, 0)
     unsigned short saved_pixel;
     int index;
 
     index = 0;
 plane_loop:
-        saved_pixel = second_planes[0][index];
-        second_planes[0][index] = first_planes[0][index];
-        first_planes[0][index] = saved_pixel;
-        saved_pixel = second_planes[1][index];
-        second_planes[1][index] = first_planes[1][index];
-        first_planes[1][index] = saved_pixel;
+        saved_pixel = GAME_LOAD(second_planes[0])[index];
+        GAME_LOAD(second_planes[0])[index] = GAME_LOAD(first_planes[0])[index];
+        GAME_LOAD(first_planes[0])[index] = saved_pixel;
+        saved_pixel = GAME_LOAD(second_planes[1])[index];
+        GAME_LOAD(second_planes[1])[index] = GAME_LOAD(first_planes[1])[index];
+        GAME_LOAD(first_planes[1])[index] = saved_pixel;
         index++;
     if (index < 0x1000) goto plane_loop;
 
@@ -2405,9 +2482,10 @@ plane_loop:
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005EDD8
-unsigned char *BdeditDrawRectangleOutline(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditDrawRectangleOutline(GameULong *ordering_table, unsigned char *packet,
                           int screen_x, int screen_y, int width, int height, CVECTOR *color)
 {
+    GAME_FRAME(0x8005EDD8, 0)
     LINE_F3 *line;
     short right, bottom;
 
@@ -2429,7 +2507,7 @@ unsigned char *BdeditDrawRectangleOutline(unsigned long *ordering_table, unsigne
     line->g0 = color->g;
     line->b0 = color->b;
     ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
 
     line = (LINE_F3 *)packet;
     packet = (unsigned char *)(line + 1);
@@ -2446,14 +2524,15 @@ unsigned char *BdeditDrawRectangleOutline(unsigned long *ordering_table, unsigne
     line->g0 = color->g;
     line->b0 = color->b;
     ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
     return packet;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005EEF8
-unsigned char *BdeditDrawSolidRectangle(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditDrawSolidRectangle(GameULong *ordering_table, unsigned char *packet,
                           int screen_x, int screen_y, int width, int height, CVECTOR *color, int flags)
 {
+    GAME_FRAME(0x8005EEF8, 0)
     TILE *tile;
     DR_TPAGE *texture_page;
 
@@ -2472,25 +2551,26 @@ unsigned char *BdeditDrawSolidRectangle(unsigned long *ordering_table, unsigned 
         tile->code |= 2;
     }
     ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
 
     if (flags & 0x80) {
         texture_page = (DR_TPAGE *)packet;
         packet += sizeof(DR_TPAGE);
         ((PrimitiveTag *)texture_page)->length = 1;
         texture_page->code[0] = 0xE1000000 |
-            ((GetGraphType() == 1 || GetGraphType() == 2) ?
+            ((PSYQ(GetGraphType)() == 1 || PSYQ(GetGraphType)() == 2) ?
              (((flags & 3) << 5) & 0x27FF) : (((flags & 3) << 5) & 0x09FF));
         ((PrimitiveTag *)texture_page)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)texture_page;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)texture_page;
     }
     return packet;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005F058
-unsigned char *BdeditDrawGradientRectangle(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditDrawGradientRectangle(GameULong *ordering_table, unsigned char *packet,
                           int screen_x, int screen_y, int width, int height, CVECTOR *color, int flags)
 {
+    GAME_FRAME(0x8005F058, 0)
     POLY_G4 *polygon;
     DR_TPAGE *texture_page;
 
@@ -2516,26 +2596,27 @@ unsigned char *BdeditDrawGradientRectangle(unsigned long *ordering_table, unsign
         polygon->code |= 2;
     }
     ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)polygon;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)polygon;
 
     if (flags & 0x80) {
         texture_page = (DR_TPAGE *)packet;
         packet += sizeof(DR_TPAGE);
         ((PrimitiveTag *)texture_page)->length = 1;
         texture_page->code[0] = 0xE1000000 |
-            ((GetGraphType() == 1 || GetGraphType() == 2) ?
+            ((PSYQ(GetGraphType)() == 1 || PSYQ(GetGraphType)() == 2) ?
              (((flags & 3) << 5) & 0x27FF) : (((flags & 3) << 5) & 0x09FF));
         ((PrimitiveTag *)texture_page)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)texture_page;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)texture_page;
     }
     return packet;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005F238
-unsigned char *BdeditDrawBorderedRectangle(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditDrawBorderedRectangle(GameULong *ordering_table, unsigned char *packet,
                           int screen_x, int screen_y, int panel_width, int panel_height,
                           CVECTOR *border, CVECTOR *fill, int flags)
 {
+    GAME_FRAME(0x8005F238, 0)
     LINE_F3 *line;
     DR_TPAGE *texture_page;
     int left, top;
@@ -2566,7 +2647,7 @@ unsigned char *BdeditDrawBorderedRectangle(unsigned long *ordering_table, unsign
     line->g0 = border->g;
     line->b0 = border->b;
     ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
 
     line++;
     ((PrimitiveTag *)line)->length = 5;
@@ -2582,7 +2663,7 @@ unsigned char *BdeditDrawBorderedRectangle(unsigned long *ordering_table, unsign
     line->g0 = border->g;
     line->b0 = border->b;
     ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
 
     packet = (unsigned char *)(line + 1);
     next = packet + sizeof(TILE);
@@ -2600,26 +2681,27 @@ unsigned char *BdeditDrawBorderedRectangle(unsigned long *ordering_table, unsign
         ((TILE *)packet)->code |= 2;
     }
     ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)packet;
 
     if (translucent) {
         texture_page = (DR_TPAGE *)next;
         next = (unsigned char *)(texture_page + 1);
         ((PrimitiveTag *)texture_page)->length = 1;
         texture_page->code[0] = 0xE1000000 |
-            ((GetGraphType() == 1 || GetGraphType() == 2) ?
+            ((PSYQ(GetGraphType)() == 1 || PSYQ(GetGraphType)() == 2) ?
              (((flags & 3) << 5) & 0x27FF) : (((flags & 3) << 5) & 0x09FF));
         ((PrimitiveTag *)texture_page)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)texture_page;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)texture_page;
     }
     return next;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005F4AC
-unsigned char *BdeditDrawBorderedGradient(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditDrawBorderedGradient(GameULong *ordering_table, unsigned char *packet,
                           int screen_x, int screen_y, int panel_width, int panel_height,
                           CVECTOR *border, CVECTOR *fill, unsigned char flags)
 {
+    GAME_FRAME(0x8005F4AC, 0)
     LINE_F3 *line;
     int left, top;
     short right;
@@ -2647,7 +2729,7 @@ unsigned char *BdeditDrawBorderedGradient(unsigned long *ordering_table, unsigne
     line->g0 = border->g;
     line->b0 = border->b;
     ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
 
     line++;
     ((PrimitiveTag *)line)->length = 5;
@@ -2663,13 +2745,14 @@ unsigned char *BdeditDrawBorderedGradient(unsigned long *ordering_table, unsigne
     line->g0 = border->g;
     line->b0 = border->b;
     ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
     return BdeditDrawGradientRectangle(ordering_table, (unsigned char *)(line + 1), screen_x, screen_y, panel_width, panel_height, fill, flags);
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005F634
 void BdeditPackPalette(unsigned short *packed, CVECTOR *palette, int color_count)
 {
+    GAME_FRAME(0x8005F634, 0)
     unsigned int blue;
     int green;
     unsigned int red;
@@ -2687,6 +2770,7 @@ void BdeditPackPalette(unsigned short *packed, CVECTOR *palette, int color_count
 // FUNCTION: BDEDIT.BIN:0x8005F6A4
 void BdeditUnpackPalette(CVECTOR *palette, unsigned short *packed, int color_count)
 {
+    GAME_FRAME(0x8005F6A4, 0)
     int color_index;
 
     for (color_index = 0; color_index < color_count; color_index++) {
@@ -2699,23 +2783,28 @@ void BdeditUnpackPalette(CVECTOR *palette, unsigned short *packed, int color_cou
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005F7E8
-unsigned char *BdeditDrawEditorFrame(unsigned long *ordering_table, unsigned char *packet)
+unsigned char *BdeditDrawEditorFrame(GameULong *ordering_table, unsigned char *packet)
 {
-    BdEditFrameTextures textures = gBdeditEditorFrameTextures;
-    BackgroundTextures caps = gBdeditFrameCapTextures;
-    BdEditFramePositions positions = gBdeditEditorFramePositions;
-    BdEditCapPositions cap_positions = gBdeditFrameCapPositions;
+    GAME_FRAME(0x8005F7E8, 4)
+    BdEditFrameTextures textures = GAME_GLOBAL(gBdeditEditorFrameTextures);
+    GAME_COPY(textures, 0)
+    BackgroundTextures caps = GAME_GLOBAL(gBdeditFrameCapTextures);
+    GAME_COPY(caps, 1)
+    BdEditFramePositions positions = GAME_GLOBAL(gBdeditEditorFramePositions);
+    GAME_COPY(positions, 2)
+    BdEditCapPositions cap_positions = GAME_GLOBAL(gBdeditFrameCapPositions);
+    GAME_COPY(cap_positions, 3)
     int index;
     POLY_FT4 *polygon;
 
     index = 0;
     do {
-        packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int,
+        packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int,
                     SpriteTexture *, unsigned char))AppendShadedSprite)(ordering_table, (SPRT *)packet,
-                    positions.entries[index][0], positions.entries[index][1],
-                    &textures.entries[index], 128);
+                    GAME_VAR(positions).entries[index][0], GAME_VAR(positions).entries[index][1],
+                    &GAME_VAR(textures).entries[index], 128);
         packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
-                    textures.entries[index].tpage);
+                    GAME_VAR(textures).entries[index].tpage);
         index++;
     } while (index < 5);
 
@@ -2725,19 +2814,19 @@ unsigned char *BdeditDrawEditorFrame(unsigned long *ordering_table, unsigned cha
         packet += sizeof(POLY_FT4);
         ((unsigned char *)polygon)[3] = 9;
         polygon->code = 0x2C;
-        polygon->x0 = polygon->x1 = cap_positions.entries[index][0];
-        polygon->x2 = polygon->x3 = cap_positions.entries[index][0] + caps.entries[index].h;
-        polygon->y0 = polygon->y2 = cap_positions.entries[index][1];
-        polygon->y1 = polygon->y3 = cap_positions.entries[index][1] - caps.entries[index].w;
-        polygon->u0 = polygon->u2 = caps.entries[index].u - 1;
-        polygon->u1 = polygon->u3 = caps.entries[index].u + caps.entries[index].w - 1;
-        polygon->v0 = polygon->v1 = caps.entries[index].v;
-        polygon->v2 = polygon->v3 = caps.entries[index].v + caps.entries[index].h;
-        polygon->tpage = caps.entries[index].tpage;
-        polygon->clut = caps.entries[index].clut;
+        polygon->x0 = polygon->x1 = GAME_VAR(cap_positions).entries[index][0];
+        polygon->x2 = polygon->x3 = GAME_VAR(cap_positions).entries[index][0] + GAME_VAR(caps).entries[index].h;
+        polygon->y0 = polygon->y2 = GAME_VAR(cap_positions).entries[index][1];
+        polygon->y1 = polygon->y3 = GAME_VAR(cap_positions).entries[index][1] - GAME_VAR(caps).entries[index].w;
+        polygon->u0 = polygon->u2 = GAME_VAR(caps).entries[index].u - 1;
+        polygon->u1 = polygon->u3 = GAME_VAR(caps).entries[index].u + GAME_VAR(caps).entries[index].w - 1;
+        polygon->v0 = polygon->v1 = GAME_VAR(caps).entries[index].v;
+        polygon->v2 = polygon->v3 = GAME_VAR(caps).entries[index].v + GAME_VAR(caps).entries[index].h;
+        polygon->tpage = GAME_VAR(caps).entries[index].tpage;
+        polygon->clut = GAME_VAR(caps).entries[index].clut;
         polygon->r0 = polygon->g0 = polygon->b0 = 128;
         ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)polygon;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)polygon;
 
         index++;
     } while (index < 2);
@@ -2745,9 +2834,10 @@ unsigned char *BdeditDrawEditorFrame(unsigned long *ordering_table, unsigned cha
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005FCFC
-unsigned char *BdeditDrawEditorText(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditDrawEditorText(GameULong *ordering_table, unsigned char *packet,
                            short screen_x, short screen_y, unsigned char *text, CVECTOR *color)
 {
+    GAME_FRAME(0x8005FCFC, 0)
     unsigned char glyph;
     unsigned int glyph_index;
     SPRT *sprite;
@@ -2798,7 +2888,7 @@ unsigned char *BdeditDrawEditorText(unsigned long *ordering_table, unsigned char
             screen_x += 16;
         }
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)sprite;
     }
     return (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 5);
 }
@@ -2806,6 +2896,7 @@ unsigned char *BdeditDrawEditorText(unsigned long *ordering_table, unsigned char
 // FUNCTION: BDEDIT.BIN:0x8005FE98
 int BdeditTestBoardMask(unsigned char *mask, int pixel_x, int pixel_y)
 {
+    GAME_FRAME(0x8005FE98, 0)
     int allowed = 0;
 
     if ((unsigned int)pixel_x < 256 && (unsigned int)pixel_y < 32) {
@@ -2823,14 +2914,16 @@ int BdeditTestBoardMask(unsigned char *mask, int pixel_x, int pixel_y)
 // FUNCTION: BDEDIT.BIN:0x8005FF08
 void BdeditResetLineAnchor(void)
 {
-    gBdeditAnchorY = -1;
-    gBdeditAnchorX = -1;
+    GAME_FRAME(0x8005FF08, 0)
+    GAME_GLOBAL(gBdeditAnchorY) = -1;
+    GAME_GLOBAL(gBdeditAnchorX) = -1;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005FF24
 int BdeditApplyPencilTool(int canvas_x, int canvas_y, unsigned int buttons, unsigned int previous,
-                   unsigned char **planes, int *color, unsigned char *mask)
+                   unsigned char * GAME_PTR *planes, int *color, unsigned char *mask)
 {
+    GAME_FRAME(0x8005FF24, 0)
     int changed = 0;
     int mask_x;
     int mask_y;
@@ -2861,7 +2954,7 @@ int BdeditApplyPencilTool(int canvas_x, int canvas_y, unsigned int buttons, unsi
                 pixel_x = canvas_x - 128;
             }
             changed = 1;
-            pixels = planes[plane];
+            pixels = GAME_LOAD(planes[plane]);
             pixels[canvas_y * 128 + pixel_x] = *color;
         }
     }
@@ -2887,7 +2980,7 @@ int BdeditApplyPencilTool(int canvas_x, int canvas_y, unsigned int buttons, unsi
                 plane = 1;
                 pixel_x = canvas_x - 128;
             }
-            pixels = planes[plane];
+            pixels = GAME_LOAD(planes[plane]);
             *color = pixels[canvas_y * 128 + pixel_x];
         }
     }
@@ -2896,8 +2989,9 @@ int BdeditApplyPencilTool(int canvas_x, int canvas_y, unsigned int buttons, unsi
 
 // FUNCTION: BDEDIT.BIN:0x80060108
 int BdeditApplyLineTool(int canvas_x, int canvas_y, unsigned int buttons, unsigned int previous,
-                   unsigned char **planes, int *color, unsigned char *mask)
+                   unsigned char * GAME_PTR *planes, int *color, unsigned char *mask)
 {
+    GAME_FRAME(0x80060108, 0)
     int changed = 0;
     int mask_x;
     int mask_y;
@@ -2906,18 +3000,18 @@ int BdeditApplyLineTool(int canvas_x, int canvas_y, unsigned int buttons, unsign
     int pixel_x;
 
     if ((buttons & 0x20) == 0 && (previous & 0x40) != 0) {
-        if (gBdeditAnchorX < 0 || gBdeditAnchorY < 0) {
-            gBdeditAnchorX = canvas_x;
-            gBdeditAnchorY = canvas_y;
+        if (GAME_GLOBAL(gBdeditAnchorX) < 0 || GAME_GLOBAL(gBdeditAnchorY) < 0) {
+            GAME_GLOBAL(gBdeditAnchorX) = canvas_x;
+            GAME_GLOBAL(gBdeditAnchorY) = canvas_y;
         } else {
             changed = 1;
-            BdeditPaintLine(planes, gBdeditAnchorX, gBdeditAnchorY, canvas_x, canvas_y, *color, mask);
-            gBdeditAnchorY = -1;
-            gBdeditAnchorX = -1;
+            BdeditPaintLine(planes, GAME_GLOBAL(gBdeditAnchorX), GAME_GLOBAL(gBdeditAnchorY), canvas_x, canvas_y, *color, mask);
+            GAME_GLOBAL(gBdeditAnchorY) = -1;
+            GAME_GLOBAL(gBdeditAnchorX) = -1;
         }
     }
     if ((buttons & 0x40) == 0 && (previous & 0x20) != 0) {
-        if (gBdeditAnchorX < 0 || gBdeditAnchorY < 0) {
+        if (GAME_GLOBAL(gBdeditAnchorX) < 0 || GAME_GLOBAL(gBdeditAnchorY) < 0) {
             mask_x = canvas_x;
             mask_y = canvas_y;
             allowed = 0;
@@ -2939,23 +3033,24 @@ int BdeditApplyLineTool(int canvas_x, int canvas_y, unsigned int buttons, unsign
                     plane = 1;
                     pixel_x = canvas_x - 128;
                 }
-                *color = planes[plane][canvas_y * 128 + pixel_x];
+                *color = GAME_LOAD(planes[plane])[canvas_y * 128 + pixel_x];
             } else {
-                gBdeditAnchorY = -1;
-                gBdeditAnchorX = -1;
+                GAME_GLOBAL(gBdeditAnchorY) = -1;
+                GAME_GLOBAL(gBdeditAnchorX) = -1;
             }
         } else {
-            gBdeditAnchorY = -1;
-            gBdeditAnchorX = -1;
+            GAME_GLOBAL(gBdeditAnchorY) = -1;
+            GAME_GLOBAL(gBdeditAnchorX) = -1;
         }
     }
     return changed;
 }
 
 // FUNCTION: BDEDIT.BIN:0x80060318
-void BdeditPaintLine(unsigned char **planes, int x0, int y0,
+void BdeditPaintLine(unsigned char * GAME_PTR *planes, int x0, int y0,
                    int x1, int y1, int color, unsigned char *mask)
 {
+    GAME_FRAME(0x80060318, 0)
     int swap_coordinate;
 
     if (x1 < x0) {
@@ -2980,10 +3075,12 @@ void BdeditPaintLine(unsigned char **planes, int x0, int y0,
 }
 
 // FUNCTION: BDEDIT.BIN:0x800603DC
-void BdeditPaintSteepUpLine(unsigned char **planes, int pixel_x, int pixel_y,
+void BdeditPaintSteepUpLine(unsigned char * GAME_PTR *planes, int pixel_x, int pixel_y,
                    int delta_x, int delta_y, int color, unsigned char *mask)
 {
-    unsigned char *pixels[4];
+    GAME_FRAME(0x800603DC, 1)
+    unsigned char * GAME_PTR pixels[4];
+    GAME_LOCAL(pixels, 0)
     int step = 0;
     int height;
     int error;
@@ -2992,8 +3089,8 @@ void BdeditPaintSteepUpLine(unsigned char **planes, int pixel_x, int pixel_y,
     int mask_y;
     int allowed;
 
-    pixels[0] = planes[0];
-    pixels[1] = planes[1];
+    GAME_VAR(pixels)[0] = GAME_LOAD(planes[0]);
+    GAME_VAR(pixels)[1] = GAME_LOAD(planes[1]);
     error = -delta_y / 2;
     if (delta_y <= 0) {
         height = -delta_y;
@@ -3013,9 +3110,9 @@ void BdeditPaintSteepUpLine(unsigned char **planes, int pixel_x, int pixel_y,
             }
             if (allowed) {
                 if (pixel_x < 128) {
-                    pixels[0][row + pixel_x] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[0])[row + pixel_x] = color;
                 } else {
-                    pixels[1][row + pixel_x - 128] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[1])[row + pixel_x - 128] = color;
                 }
             }
             error += delta_x;
@@ -3031,10 +3128,12 @@ void BdeditPaintSteepUpLine(unsigned char **planes, int pixel_x, int pixel_y,
 }
 
 // FUNCTION: BDEDIT.BIN:0x800604F4
-void BdeditPaintSteepDownLine(unsigned char **planes, int pixel_x, int pixel_y,
+void BdeditPaintSteepDownLine(unsigned char * GAME_PTR *planes, int pixel_x, int pixel_y,
                    int delta_x, int delta_y, int color, unsigned char *mask)
 {
-    unsigned char *pixels[2];
+    GAME_FRAME(0x800604F4, 1)
+    unsigned char * GAME_PTR pixels[2];
+    GAME_LOCAL(pixels, 0)
     int step = 0;
     int error;
     int row;
@@ -3042,8 +3141,8 @@ void BdeditPaintSteepDownLine(unsigned char **planes, int pixel_x, int pixel_y,
     int mask_y;
     int allowed;
 
-    pixels[0] = planes[0];
-    pixels[1] = planes[1];
+    GAME_VAR(pixels)[0] = GAME_LOAD(planes[0]);
+    GAME_VAR(pixels)[1] = GAME_LOAD(planes[1]);
     error = delta_y / 2;
     if (delta_y >= 0) {
         row = pixel_y * 128;
@@ -3062,9 +3161,9 @@ void BdeditPaintSteepDownLine(unsigned char **planes, int pixel_x, int pixel_y,
             }
             if (allowed) {
                 if (pixel_x < 128) {
-                    pixels[0][row + pixel_x] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[0])[row + pixel_x] = color;
                 } else {
-                    pixels[1][row + pixel_x - 128] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[1])[row + pixel_x - 128] = color;
                 }
             }
             error += delta_x;
@@ -3080,10 +3179,12 @@ void BdeditPaintSteepDownLine(unsigned char **planes, int pixel_x, int pixel_y,
 }
 
 // FUNCTION: BDEDIT.BIN:0x80060604
-void BdeditPaintShallowUpLine(unsigned char **planes, int pixel_x, int pixel_y,
+void BdeditPaintShallowUpLine(unsigned char * GAME_PTR *planes, int pixel_x, int pixel_y,
                    int delta_x, int delta_y, int color, unsigned char *mask)
 {
-    unsigned char *pixels[2];
+    GAME_FRAME(0x80060604, 1)
+    unsigned char * GAME_PTR pixels[2];
+    GAME_LOCAL(pixels, 0)
     int step;
     int error;
     int row;
@@ -3092,8 +3193,8 @@ void BdeditPaintShallowUpLine(unsigned char **planes, int pixel_x, int pixel_y,
     int allowed;
 
     error = delta_x / 2;
-    pixels[0] = planes[0];
-    pixels[1] = planes[1];
+    GAME_VAR(pixels)[0] = GAME_LOAD(planes[0]);
+    GAME_VAR(pixels)[1] = GAME_LOAD(planes[1]);
     step = 0;
     if (delta_x >= 0) {
         row = pixel_y * 128;
@@ -3112,9 +3213,9 @@ void BdeditPaintShallowUpLine(unsigned char **planes, int pixel_x, int pixel_y,
             }
             if (allowed) {
                 if (pixel_x < 128) {
-                    pixels[0][row + pixel_x] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[0])[row + pixel_x] = color;
                 } else {
-                    pixels[1][row + pixel_x - 128] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[1])[row + pixel_x - 128] = color;
                 }
             }
             error -= delta_y;
@@ -3130,10 +3231,12 @@ void BdeditPaintShallowUpLine(unsigned char **planes, int pixel_x, int pixel_y,
 }
 
 // FUNCTION: BDEDIT.BIN:0x80060714
-void BdeditPaintShallowDownLine(unsigned char **planes, int pixel_x, int pixel_y,
+void BdeditPaintShallowDownLine(unsigned char * GAME_PTR *planes, int pixel_x, int pixel_y,
                    int delta_x, int delta_y, int color, unsigned char *mask)
 {
-    unsigned char *pixels[2];
+    GAME_FRAME(0x80060714, 1)
+    unsigned char * GAME_PTR pixels[2];
+    GAME_LOCAL(pixels, 0)
     int step;
     int error;
     int row;
@@ -3142,8 +3245,8 @@ void BdeditPaintShallowDownLine(unsigned char **planes, int pixel_x, int pixel_y
     int allowed;
 
     error = delta_x / 2;
-    pixels[0] = planes[0];
-    pixels[1] = planes[1];
+    GAME_VAR(pixels)[0] = GAME_LOAD(planes[0]);
+    GAME_VAR(pixels)[1] = GAME_LOAD(planes[1]);
     step = 0;
     if (delta_x >= 0) {
         row = pixel_y * 128;
@@ -3162,9 +3265,9 @@ void BdeditPaintShallowDownLine(unsigned char **planes, int pixel_x, int pixel_y
             }
             if (allowed) {
                 if (pixel_x < 128) {
-                    pixels[0][row + pixel_x] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[0])[row + pixel_x] = color;
                 } else {
-                    pixels[1][row + pixel_x - 128] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[1])[row + pixel_x - 128] = color;
                 }
             }
             error += delta_y;
@@ -3182,9 +3285,13 @@ void BdeditPaintShallowDownLine(unsigned char **planes, int pixel_x, int pixel_y
 // FUNCTION: BDEDIT.BIN:0x8005FB54
 void BdeditLoadBoardMask(unsigned char *mask)
 {
+    GAME_FRAME(0x8005FB54, 3)
     RECT rectangle;
-    BdEditMaskPositions positions = gBdeditMaskPositions;
+    GAME_LOCAL(rectangle, 0)
+    BdEditMaskPositions positions = GAME_GLOBAL(gBdeditMaskPositions);
+    GAME_COPY(positions, 1)
     unsigned short image[4096];
+    GAME_LOCAL(image, 2)
     int region;
     int index;
     unsigned short *pixels;
@@ -3192,16 +3299,16 @@ void BdeditLoadBoardMask(unsigned char *mask)
     unsigned char bits;
 
     region = 0;
-    LoadPackedTexture(gBdeditEditorTexturePath);
-    LoadPackedTexture(gBdeditDesignTexturePath);
+    LoadPackedTexture(GAME_GLOBAL(gBdeditEditorTexturePath));
+    LoadPackedTexture(GAME_GLOBAL(gBdeditDesignTexturePath));
     do {
-        rectangle.x = positions.entries[region][0];
-        rectangle.y = positions.entries[region][1];
-        rectangle.w = 32;
-        rectangle.h = 64;
-        StoreImage(&rectangle, (unsigned long *)image);
-        DrawSync(0);
-        pixels = image;
+        GAME_VAR(rectangle).x = GAME_VAR(positions).entries[region][0];
+        GAME_VAR(rectangle).y = GAME_VAR(positions).entries[region][1];
+        GAME_VAR(rectangle).w = 32;
+        GAME_VAR(rectangle).h = 64;
+        PSYQ(StoreImage)(&GAME_VAR(rectangle), (GameULong *)GAME_VAR(image));
+        PSYQ(DrawSync)(0);
+        pixels = GAME_VAR(image);
         index = 0;
         do {
             packed = *pixels++;
@@ -3221,10 +3328,11 @@ void BdeditLoadBoardMask(unsigned char *mask)
     } while (region < 3);
 }
 // FUNCTION: BDEDIT.BIN:0x80060B18
-unsigned char *BdeditPreviewSteepDownLine(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditPreviewSteepDownLine(GameULong *ordering_table, unsigned char *packet,
                           int offset, int pixel_x, int pixel_y, int delta_x, int delta_y,
                           int shade)
 {
+    GAME_FRAME(0x80060B18, 0)
     int error;
     int step;
     TILE *tile;
@@ -3248,7 +3356,7 @@ unsigned char *BdeditPreviewSteepDownLine(unsigned long *ordering_table, unsigne
                 tile->g0 = brightness;
                 tile->r0 = brightness;
                 ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-                ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+                ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
             }
             error += delta_x;
             if (error >= delta_y) {
@@ -3263,10 +3371,11 @@ unsigned char *BdeditPreviewSteepDownLine(unsigned long *ordering_table, unsigne
 }
 
 // FUNCTION: BDEDIT.BIN:0x80060C34
-unsigned char *BdeditPreviewShallowUpLine(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditPreviewShallowUpLine(GameULong *ordering_table, unsigned char *packet,
                           int offset, int pixel_x, int pixel_y, int delta_x, int delta_y,
                           int shade)
 {
+    GAME_FRAME(0x80060C34, 0)
     int error;
     int step;
     TILE *tile;
@@ -3290,7 +3399,7 @@ unsigned char *BdeditPreviewShallowUpLine(unsigned long *ordering_table, unsigne
                 tile->g0 = brightness;
                 tile->r0 = brightness;
                 ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-                ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+                ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
             }
             error -= delta_y;
             if (error >= delta_x) {
@@ -3305,10 +3414,11 @@ unsigned char *BdeditPreviewShallowUpLine(unsigned long *ordering_table, unsigne
 }
 
 // FUNCTION: BDEDIT.BIN:0x80060D50
-unsigned char *BdeditPreviewShallowDownLine(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditPreviewShallowDownLine(GameULong *ordering_table, unsigned char *packet,
                           int offset, int pixel_x, int pixel_y, int delta_x, int delta_y,
                           int shade)
 {
+    GAME_FRAME(0x80060D50, 0)
     int error;
     int step;
     TILE *tile;
@@ -3332,7 +3442,7 @@ unsigned char *BdeditPreviewShallowDownLine(unsigned long *ordering_table, unsig
                 tile->g0 = brightness;
                 tile->r0 = brightness;
                 ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-                ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+                ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
             }
             error += delta_y;
             if (error >= delta_x) {
@@ -3347,9 +3457,10 @@ unsigned char *BdeditPreviewShallowDownLine(unsigned long *ordering_table, unsig
 }
 
 // FUNCTION: BDEDIT.BIN:0x8006107C
-void BdeditPaintRectangle(unsigned char **planes, int x0, int y0,
+void BdeditPaintRectangle(unsigned char * GAME_PTR *planes, int x0, int y0,
                    int x1, int y1, int color, unsigned char *mask)
 {
+    GAME_FRAME(0x8006107C, 0)
     int swap_coordinate;
 
     if (x1 < x0) {
@@ -3369,18 +3480,20 @@ void BdeditPaintRectangle(unsigned char **planes, int x0, int y0,
 }
 
 // FUNCTION: BDEDIT.BIN:0x80061180
-void BdeditPaintHorizontalLine(unsigned char **planes, int x0, int x1, int pixel_y,
+void BdeditPaintHorizontalLine(unsigned char * GAME_PTR *planes, int x0, int x1, int pixel_y,
                    int color, unsigned char *mask)
 {
-    unsigned char *pixels[2];
+    GAME_FRAME(0x80061180, 1)
+    unsigned char * GAME_PTR pixels[2];
+    GAME_LOCAL(pixels, 0)
     int offset;
     int mask_x;
     int mask_y;
     int allowed;
     int valid_y;
 
-    pixels[0] = planes[0];
-    pixels[1] = planes[1];
+    GAME_VAR(pixels)[0] = GAME_LOAD(planes[0]);
+    GAME_VAR(pixels)[1] = GAME_LOAD(planes[1]);
     valid_y = (unsigned int)pixel_y < 32;
     if (x0 <= x1) {
         offset = x0 + pixel_y * 128;
@@ -3399,9 +3512,9 @@ void BdeditPaintHorizontalLine(unsigned char **planes, int x0, int x1, int pixel
             }
             if (allowed) {
                 if (x0 < 128) {
-                    pixels[0][offset] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[0])[offset] = color;
                 } else {
-                    pixels[1][offset - 128] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[1])[offset - 128] = color;
                 }
             }
             x0++;
@@ -3411,10 +3524,12 @@ void BdeditPaintHorizontalLine(unsigned char **planes, int x0, int x1, int pixel
 }
 
 // FUNCTION: BDEDIT.BIN:0x8006126C
-void BdeditPaintVerticalLine(unsigned char **planes, int pixel_x, int y0, int y1,
+void BdeditPaintVerticalLine(unsigned char * GAME_PTR *planes, int pixel_x, int y0, int y1,
                    int color, unsigned char *mask)
 {
-    unsigned char *pixels[2];
+    GAME_FRAME(0x8006126C, 1)
+    unsigned char * GAME_PTR pixels[2];
+    GAME_LOCAL(pixels, 0)
     int offset;
     int mask_x;
     int mask_y;
@@ -3422,8 +3537,8 @@ void BdeditPaintVerticalLine(unsigned char **planes, int pixel_x, int y0, int y1
     int valid_x;
     int left_half;
 
-    pixels[0] = planes[0];
-    pixels[1] = planes[1];
+    GAME_VAR(pixels)[0] = GAME_LOAD(planes[0]);
+    GAME_VAR(pixels)[1] = GAME_LOAD(planes[1]);
     valid_x = (unsigned int)pixel_x < 256;
     if (y0 <= y1) {
         left_half = pixel_x < 128;
@@ -3443,9 +3558,9 @@ void BdeditPaintVerticalLine(unsigned char **planes, int pixel_x, int y0, int y1
             }
             if (allowed) {
                 if (left_half) {
-                    pixels[0][offset] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[0])[offset] = color;
                 } else {
-                    pixels[1][offset - 128] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[1])[offset - 128] = color;
                 }
             }
             y0++;
@@ -3455,13 +3570,14 @@ void BdeditPaintVerticalLine(unsigned char **planes, int pixel_x, int y0, int y1
 }
 
 // FUNCTION: BDEDIT.BIN:0x8006135C
-unsigned char *BdeditPreviewRectangle(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditPreviewRectangle(GameULong *ordering_table, unsigned char *packet,
                           int offset, int pixel_x, int pixel_y, int brightness)
 {
+    GAME_FRAME(0x8006135C, 0)
     LINE_F3 *line;
     int left, top;
 
-    if (gBdeditAnchorX < 0 || gBdeditAnchorY < 0) {
+    if (GAME_GLOBAL(gBdeditAnchorX) < 0 || GAME_GLOBAL(gBdeditAnchorY) < 0) {
         return packet;
     }
     pixel_x += offset;
@@ -3470,42 +3586,42 @@ unsigned char *BdeditPreviewRectangle(unsigned long *ordering_table, unsigned ch
     ((PrimitiveTag *)line)->length = 5;
     line->code = 0x48;
     line->pad = 0x55555555;
-    line->x0 = gBdeditAnchorX + 32;
-    line->y0 = gBdeditAnchorY + 24;
-    line->x1 = gBdeditAnchorX + 32;
+    line->x0 = GAME_GLOBAL(gBdeditAnchorX) + 32;
+    line->y0 = GAME_GLOBAL(gBdeditAnchorY) + 24;
+    line->x1 = GAME_GLOBAL(gBdeditAnchorX) + 32;
     line->y1 = pixel_y + 24;
     line->x2 = pixel_x + 32;
     line->y2 = pixel_y + 24;
     line->r0 = line->g0 = line->b0 = brightness;
     ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
 
     line = (LINE_F3 *)packet;
     packet = (unsigned char *)(line + 1);
     ((PrimitiveTag *)line)->length = 5;
     line->code = 0x48;
     line->pad = 0x55555555;
-    line->x0 = gBdeditAnchorX + 32;
-    line->y0 = gBdeditAnchorY + 24;
+    line->x0 = GAME_GLOBAL(gBdeditAnchorX) + 32;
+    line->y0 = GAME_GLOBAL(gBdeditAnchorY) + 24;
     line->x1 = pixel_x + 32;
-    line->y1 = gBdeditAnchorY + 24;
+    line->y1 = GAME_GLOBAL(gBdeditAnchorY) + 24;
     line->x2 = pixel_x + 32;
     line->y2 = pixel_y + 24;
     line->r0 = line->g0 = line->b0 = brightness;
     ((PrimitiveTag *)line)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
 
-    if (gBdeditAnchorX < pixel_x) {
-        left = gBdeditAnchorX;
+    if (GAME_GLOBAL(gBdeditAnchorX) < pixel_x) {
+        left = GAME_GLOBAL(gBdeditAnchorX);
     } else {
         left = pixel_x;
-        pixel_x = gBdeditAnchorX;
+        pixel_x = GAME_GLOBAL(gBdeditAnchorX);
     }
-    if (gBdeditAnchorY < pixel_y) {
-        top = gBdeditAnchorY;
+    if (GAME_GLOBAL(gBdeditAnchorY) < pixel_y) {
+        top = GAME_GLOBAL(gBdeditAnchorY);
     } else {
         top = pixel_y;
-        pixel_y = gBdeditAnchorY;
+        pixel_y = GAME_GLOBAL(gBdeditAnchorY);
     }
     packet = BdeditPreviewHorizontalLine(ordering_table, packet, offset, left, pixel_x, top, brightness);
     packet = BdeditPreviewHorizontalLine(ordering_table, packet, offset, left, pixel_x, pixel_y, brightness);
@@ -3515,13 +3631,14 @@ unsigned char *BdeditPreviewRectangle(unsigned long *ordering_table, unsigned ch
 }
 
 // FUNCTION: BDEDIT.BIN:0x80060824
-unsigned char *BdeditPreviewLine(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditPreviewLine(GameULong *ordering_table, unsigned char *packet,
                             int offset, int pixel_x, int pixel_y, int brightness)
 {
+    GAME_FRAME(0x80060824, 0)
     LINE_F2 *line;
     int x0, y0, delta_y;
     int draw_x, draw_y;
-    if (gBdeditAnchorX < 0 || gBdeditAnchorY < 0) return packet;
+    if (GAME_GLOBAL(gBdeditAnchorX) < 0 || GAME_GLOBAL(gBdeditAnchorY) < 0) return packet;
     pixel_x += offset;
     line = (LINE_F2 *)packet;
     packet += sizeof(LINE_F2);
@@ -3529,21 +3646,21 @@ unsigned char *BdeditPreviewLine(unsigned long *ordering_table, unsigned char *p
     line->code = 0x40;
     line->x1 = pixel_x + 32;
     line->y1 = pixel_y + 24;
-    draw_x = gBdeditAnchorX;
-    draw_y = gBdeditAnchorY;
+    draw_x = GAME_GLOBAL(gBdeditAnchorX);
+    draw_y = GAME_GLOBAL(gBdeditAnchorY);
     line->r0 = line->g0 = line->b0 = brightness;
     line->x0 = draw_x + 32;
     line->y0 = draw_y + 24;
     ((BdEditPrimitiveLink *)line)->tag.address = *ordering_table;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)line;
-    if (pixel_x < gBdeditAnchorX) {
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)line;
+    if (pixel_x < GAME_GLOBAL(gBdeditAnchorX)) {
         x0 = pixel_x;
         y0 = pixel_y;
-        pixel_x = gBdeditAnchorX;
-        pixel_y = gBdeditAnchorY;
+        pixel_x = GAME_GLOBAL(gBdeditAnchorX);
+        pixel_y = GAME_GLOBAL(gBdeditAnchorY);
     } else {
-        x0 = gBdeditAnchorX;
-        y0 = gBdeditAnchorY;
+        x0 = GAME_GLOBAL(gBdeditAnchorX);
+        y0 = GAME_GLOBAL(gBdeditAnchorY);
     }
     pixel_x -= x0;
     delta_y = pixel_y - y0;
@@ -3561,8 +3678,9 @@ unsigned char *BdeditPreviewLine(unsigned long *ordering_table, unsigned char *p
 
 // FUNCTION: BDEDIT.BIN:0x80060E6C
 int BdeditApplyRectangleTool(int canvas_x, int canvas_y, unsigned int buttons, unsigned int previous,
-                   unsigned char **planes, int *color, unsigned char *mask)
+                   unsigned char * GAME_PTR *planes, int *color, unsigned char *mask)
 {
+    GAME_FRAME(0x80060E6C, 0)
     int changed = 0;
     int mask_x;
     int mask_y;
@@ -3571,18 +3689,18 @@ int BdeditApplyRectangleTool(int canvas_x, int canvas_y, unsigned int buttons, u
     int pixel_x;
 
     if ((buttons & 0x20) == 0 && (previous & 0x40) != 0) {
-        if (gBdeditAnchorX < 0 || gBdeditAnchorY < 0) {
-            gBdeditAnchorX = canvas_x;
-            gBdeditAnchorY = canvas_y;
+        if (GAME_GLOBAL(gBdeditAnchorX) < 0 || GAME_GLOBAL(gBdeditAnchorY) < 0) {
+            GAME_GLOBAL(gBdeditAnchorX) = canvas_x;
+            GAME_GLOBAL(gBdeditAnchorY) = canvas_y;
         } else {
             changed = 1;
-            BdeditPaintRectangle(planes, gBdeditAnchorX, gBdeditAnchorY, canvas_x, canvas_y, *color, mask);
-            gBdeditAnchorY = -1;
-            gBdeditAnchorX = -1;
+            BdeditPaintRectangle(planes, GAME_GLOBAL(gBdeditAnchorX), GAME_GLOBAL(gBdeditAnchorY), canvas_x, canvas_y, *color, mask);
+            GAME_GLOBAL(gBdeditAnchorY) = -1;
+            GAME_GLOBAL(gBdeditAnchorX) = -1;
         }
     }
     if ((buttons & 0x40) == 0 && (previous & 0x20) != 0) {
-        if (gBdeditAnchorX < 0 || gBdeditAnchorY < 0) {
+        if (GAME_GLOBAL(gBdeditAnchorX) < 0 || GAME_GLOBAL(gBdeditAnchorY) < 0) {
             mask_x = canvas_x;
             mask_y = canvas_y;
             allowed = 0;
@@ -3604,23 +3722,24 @@ int BdeditApplyRectangleTool(int canvas_x, int canvas_y, unsigned int buttons, u
                     plane = 1;
                     pixel_x = canvas_x - 128;
                 }
-                *color = planes[plane][canvas_y * 128 + pixel_x];
+                *color = GAME_LOAD(planes[plane])[canvas_y * 128 + pixel_x];
             } else {
-                gBdeditAnchorY = -1;
-                gBdeditAnchorX = -1;
+                GAME_GLOBAL(gBdeditAnchorY) = -1;
+                GAME_GLOBAL(gBdeditAnchorX) = -1;
             }
         } else {
-            gBdeditAnchorY = -1;
-            gBdeditAnchorX = -1;
+            GAME_GLOBAL(gBdeditAnchorY) = -1;
+            GAME_GLOBAL(gBdeditAnchorX) = -1;
         }
     }
     return changed;
 }
 
 // FUNCTION: BDEDIT.BIN:0x800615CC
-unsigned char *BdeditPreviewHorizontalLine(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditPreviewHorizontalLine(GameULong *ordering_table, unsigned char *packet,
                             int offset, int x0, int x1, int pixel_y, int brightness)
 {
+    GAME_FRAME(0x800615CC, 0)
     TILE *tile;
     unsigned char shade;
 
@@ -3640,7 +3759,7 @@ unsigned char *BdeditPreviewHorizontalLine(unsigned long *ordering_table, unsign
                 tile->g0 = shade;
                 tile->r0 = shade;
                 ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-                ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+                ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
             }
             x0++;
         } while (x0 <= x1);
@@ -3649,9 +3768,10 @@ unsigned char *BdeditPreviewHorizontalLine(unsigned long *ordering_table, unsign
 }
 
 // FUNCTION: BDEDIT.BIN:0x8006169C
-unsigned char *BdeditPreviewVerticalLine(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditPreviewVerticalLine(GameULong *ordering_table, unsigned char *packet,
                         int offset, int pixel_x, int y0, int y1, int brightness)
 {
+    GAME_FRAME(0x8006169C, 0)
     TILE *tile;
     unsigned char shade;
     int row;
@@ -3671,7 +3791,7 @@ unsigned char *BdeditPreviewVerticalLine(unsigned long *ordering_table, unsigned
             tile->g0 = shade;
             tile->r0 = shade;
             ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-            ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+            ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
         }
     }
     return packet;
@@ -3679,8 +3799,9 @@ unsigned char *BdeditPreviewVerticalLine(unsigned long *ordering_table, unsigned
 
 // FUNCTION: BDEDIT.BIN:0x8006177C
 int BdeditApplyFilledRectangleTool(int canvas_x, int canvas_y, unsigned int buttons, unsigned int previous,
-                   unsigned char **planes, int *color, unsigned char *mask)
+                   unsigned char * GAME_PTR *planes, int *color, unsigned char *mask)
 {
+    GAME_FRAME(0x8006177C, 0)
     int changed = 0;
     int mask_x;
     int mask_y;
@@ -3689,18 +3810,18 @@ int BdeditApplyFilledRectangleTool(int canvas_x, int canvas_y, unsigned int butt
     int pixel_x;
 
     if ((buttons & 0x20) == 0 && (previous & 0x40) != 0) {
-        if (gBdeditAnchorX < 0 || gBdeditAnchorY < 0) {
-            gBdeditAnchorX = canvas_x;
-            gBdeditAnchorY = canvas_y;
+        if (GAME_GLOBAL(gBdeditAnchorX) < 0 || GAME_GLOBAL(gBdeditAnchorY) < 0) {
+            GAME_GLOBAL(gBdeditAnchorX) = canvas_x;
+            GAME_GLOBAL(gBdeditAnchorY) = canvas_y;
         } else {
             changed = 1;
-            BdeditFillRectangle(planes, gBdeditAnchorX, gBdeditAnchorY, canvas_x, canvas_y, *color, mask);
-            gBdeditAnchorY = -1;
-            gBdeditAnchorX = -1;
+            BdeditFillRectangle(planes, GAME_GLOBAL(gBdeditAnchorX), GAME_GLOBAL(gBdeditAnchorY), canvas_x, canvas_y, *color, mask);
+            GAME_GLOBAL(gBdeditAnchorY) = -1;
+            GAME_GLOBAL(gBdeditAnchorX) = -1;
         }
     }
     if ((buttons & 0x40) == 0 && (previous & 0x20) != 0) {
-        if (gBdeditAnchorX < 0 || gBdeditAnchorY < 0) {
+        if (GAME_GLOBAL(gBdeditAnchorX) < 0 || GAME_GLOBAL(gBdeditAnchorY) < 0) {
             mask_x = canvas_x;
             mask_y = canvas_y;
             allowed = 0;
@@ -3722,24 +3843,26 @@ int BdeditApplyFilledRectangleTool(int canvas_x, int canvas_y, unsigned int butt
                     plane = 1;
                     pixel_x = canvas_x - 128;
                 }
-                *color = planes[plane][canvas_y * 128 + pixel_x];
+                *color = GAME_LOAD(planes[plane])[canvas_y * 128 + pixel_x];
             } else {
-                gBdeditAnchorY = -1;
-                gBdeditAnchorX = -1;
+                GAME_GLOBAL(gBdeditAnchorY) = -1;
+                GAME_GLOBAL(gBdeditAnchorX) = -1;
             }
         } else {
-            gBdeditAnchorY = -1;
-            gBdeditAnchorX = -1;
+            GAME_GLOBAL(gBdeditAnchorY) = -1;
+            GAME_GLOBAL(gBdeditAnchorX) = -1;
         }
     }
     return changed;
 }
 
 // FUNCTION: BDEDIT.BIN:0x8006198C
-void BdeditFillRectangle(unsigned char **planes, int x0, int y0,
+void BdeditFillRectangle(unsigned char * GAME_PTR *planes, int x0, int y0,
                    int x1, int y1, int color, unsigned char *mask)
 {
-    unsigned char *pixels[2];
+    GAME_FRAME(0x8006198C, 1)
+    unsigned char * GAME_PTR pixels[2];
+    GAME_LOCAL(pixels, 0)
     int swap_coordinate;
     int pixel_y;
     int mask_x;
@@ -3757,8 +3880,8 @@ void BdeditFillRectangle(unsigned char **planes, int x0, int y0,
         y0 = swap_coordinate;
     }
     for (; x0 <= x1; x0++) {
-        pixels[0] = planes[0];
-        pixels[1] = planes[1];
+        GAME_VAR(pixels)[0] = GAME_LOAD(planes[0]);
+        GAME_VAR(pixels)[1] = GAME_LOAD(planes[1]);
         for (pixel_y = y0; pixel_y <= y1; pixel_y++) {
             mask_x = x0;
             mask_y = pixel_y;
@@ -3774,9 +3897,9 @@ void BdeditFillRectangle(unsigned char **planes, int x0, int y0,
             }
             if (allowed) {
                 if (x0 < 128) {
-                    pixels[0][pixel_y * 128 + x0] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[0])[pixel_y * 128 + x0] = color;
                 } else {
-                    pixels[1][pixel_y * 128 + x0 - 128] = color;
+                    GAME_LOAD(GAME_VAR(pixels)[1])[pixel_y * 128 + x0 - 128] = color;
                 }
             }
         }
@@ -3785,8 +3908,9 @@ void BdeditFillRectangle(unsigned char **planes, int x0, int y0,
 
 // FUNCTION: BDEDIT.BIN:0x80061AC0
 int BdeditApplyFillTool(int canvas_x, int canvas_y, unsigned int buttons, unsigned int previous,
-                   unsigned char **planes, int *color, unsigned char *mask)
+                   unsigned char * GAME_PTR *planes, int *color, unsigned char *mask)
 {
+    GAME_FRAME(0x80061AC0, 0)
     int mask_x;
     int mask_y;
     int allowed;
@@ -3832,16 +3956,17 @@ int BdeditApplyFillTool(int canvas_x, int canvas_y, unsigned int buttons, unsign
                 plane = 1;
                 pixel_x = canvas_x - 128;
             }
-            *color = planes[plane][canvas_y * 128 + pixel_x];
+            *color = GAME_LOAD(planes[plane])[canvas_y * 128 + pixel_x];
         }
     }
     return 1;
 }
 
 // FUNCTION: BDEDIT.BIN:0x80061C98
-void BdeditFloodFillBoard(unsigned char **planes, int pixel_x, int pixel_y,
+void BdeditFloodFillBoard(unsigned char * GAME_PTR *planes, int pixel_x, int pixel_y,
                    int color, unsigned char *mask)
 {
+    GAME_FRAME(0x80061C98, 0)
     unsigned char *pixels;
     unsigned int original;
     unsigned char *visited;
@@ -3850,9 +3975,9 @@ void BdeditFloodFillBoard(unsigned char **planes, int pixel_x, int pixel_y,
     int count;
 
     if (pixel_x < 128) {
-        pixels = planes[0];
+        pixels = GAME_LOAD(planes[0]);
     } else {
-        pixels = planes[1];
+        pixels = GAME_LOAD(planes[1]);
         pixel_x -= 128;
     }
     original = pixels[pixel_y * 128 + pixel_x];
@@ -3882,6 +4007,7 @@ int BdeditFloodFillSpan(unsigned char *pixels, int pixel_x, int pixel_y, int col
                    unsigned char *mask, unsigned char *visited,
                    unsigned char *pending, int count, unsigned int original)
 {
+    GAME_FRAME(0x80061DC4, 0)
     unsigned char *next;
     int above;
     int below;
@@ -3900,7 +4026,7 @@ int BdeditFloodFillSpan(unsigned char *pixels, int pixel_x, int pixel_y, int col
     above = 0;
     y_above = pixel_y - 1;
     y_below = pixel_y + 1;
-    next = (unsigned char *)(count * 2 + (int)pending);
+    next = GAME_LOAD((unsigned char *)(count * 2 + (int)pending));
     do {
         if (pixel_y > 0) {
             allowed = BdeditCheckFillPixel(pixels, visited, mask, original, color, pixel_x, y_above);
@@ -3935,6 +4061,7 @@ int BdeditCheckFillPixel(unsigned char *pixels, unsigned char *visited,
                    unsigned char *mask, unsigned int original,
                    int color, int pixel_x, int pixel_y)
 {
+    GAME_FRAME(0x80061FA0, 0)
     int result;
     int mask_x;
     int mask_y;
@@ -3964,11 +4091,12 @@ int BdeditCheckFillPixel(unsigned char *pixels, unsigned char *visited,
 }
 
 // FUNCTION: BDEDIT.BIN:0x8006207C
-unsigned char *BdeditUpdateBoardPicker(unsigned long *ordering_table, unsigned char *packet, void *unused_argument,
+unsigned char *BdeditUpdateBoardPicker(GameULong *ordering_table, unsigned char *packet, void *unused_argument,
                             unsigned int buttons, unsigned int pressed_buttons, int *picker_state,
-                            unsigned char **planes, CVECTOR *palette,
+                            unsigned char * GAME_PTR *planes, CVECTOR *palette,
                             unsigned short *packed)
 {
+    GAME_FRAME(0x8006207C, 0)
     int unchanged;
 
     picker_state[6] = 0;
@@ -4031,107 +4159,117 @@ unsigned char *BdeditUpdateBoardPicker(unsigned long *ordering_table, unsigned c
 }
 
 // FUNCTION: BDEDIT.BIN:0x8006230C
-unsigned char *BdeditDrawBoardPicker(unsigned long *ordering_table, unsigned char *packet, int *picker_state)
+unsigned char *BdeditDrawBoardPicker(GameULong *ordering_table, unsigned char *packet, int *picker_state)
 {
+    GAME_FRAME(0x8006230C, 7)
     SpriteTexture texture;
-    RECT digits = gBdeditPickerDigitTexture;
+    GAME_LOCAL(texture, 0)
+    RECT digits = GAME_GLOBAL(gBdeditPickerDigitTexture);
+    GAME_COPY(digits, 1)
     unsigned short clut = 0x7334;
-    BdEditMenuColors heading_colors = gBdeditPickerHeadingColors;
-    BdEditMenuColors choice_colors = gBdeditPickerChoiceColors;
-    BdEditBoardPositions positions = gBdeditPickerBoardPositions;
-    BdEditBoardLabels labels = gBdeditPickerBoardLabels;
-    BdEditTextureChoices textures = gBdeditPickerTextures;
+    BdEditMenuColors heading_colors = GAME_GLOBAL(gBdeditPickerHeadingColors);
+    GAME_COPY(heading_colors, 2)
+    BdEditMenuColors choice_colors = GAME_GLOBAL(gBdeditPickerChoiceColors);
+    GAME_COPY(choice_colors, 3)
+    BdEditBoardPositions positions = GAME_GLOBAL(gBdeditPickerBoardPositions);
+    GAME_COPY(positions, 4)
+    BdEditBoardLabels labels = GAME_GLOBAL(gBdeditPickerBoardLabels);
+    GAME_COPY(labels, 5)
+    BdEditTextureChoices textures = GAME_GLOBAL(gBdeditPickerTextures);
+    GAME_COPY(textures, 6)
     int index;
     unsigned int selected;
     CVECTOR *color;
     int screen_x, screen_y;
 
-    packet = BdeditDrawEditorText(ordering_table, packet, 0x60, 0x18, gBdeditSelectBoardText,
-                          &heading_colors.entries[2]);
+    packet = BdeditDrawEditorText(ordering_table, packet, 0x60, 0x18, GAME_GLOBAL(gBdeditSelectBoardText),
+                          &GAME_VAR(heading_colors).entries[2]);
     for (index = 0; index < 4; index++) {
-        packet = ((unsigned char *(*)(unsigned long *, unsigned char *, int, int,
+        packet = ((unsigned char *(*)(GameULong *, unsigned char *, int, int,
                                       unsigned char *, CVECTOR *))BdeditDrawEditorText)
-                              (ordering_table, packet, positions.entries[index][0],
-                              positions.entries[index][1], labels.entries[index],
-                              &heading_colors.entries[index == picker_state[0]]);
+                              (ordering_table, packet, GAME_VAR(positions).entries[index][0],
+                              GAME_VAR(positions).entries[index][1], GAME_LOAD(GAME_VAR(labels).entries[index]),
+                              &GAME_VAR(heading_colors).entries[index == picker_state[0]]);
     }
-    choice_colors.entries[2].r = choice_colors.entries[2].g =
-        choice_colors.entries[2].b = abs((gMenuPulsePhase & 31) - 16) * 6 + 0x60;
+    GAME_VAR(choice_colors).entries[2].r = GAME_VAR(choice_colors).entries[2].g =
+        GAME_VAR(choice_colors).entries[2].b = PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 31) - 16) * 6 + 0x60;
     selected = picker_state[1] == 0;
     if (picker_state[0] == 0) selected <<= 1;
-    packet = BdeditDrawEditorText(ordering_table, packet, 20, 56, gBdeditFreestyleText,
-                          &choice_colors.entries[selected]);
+    packet = BdeditDrawEditorText(ordering_table, packet, 20, 56, GAME_GLOBAL(gBdeditFreestyleText),
+                          &GAME_VAR(choice_colors).entries[selected]);
     selected = picker_state[1] == 1;
     if (picker_state[0] == 0) selected <<= 1;
-    packet = BdeditDrawEditorText(ordering_table, packet, 120, 56, gBdeditAllAroundText,
-                          &choice_colors.entries[selected]);
+    packet = BdeditDrawEditorText(ordering_table, packet, 120, 56, GAME_GLOBAL(gBdeditAllAroundText),
+                          &GAME_VAR(choice_colors).entries[selected]);
     selected = picker_state[1] == 2;
     if (picker_state[0] == 0) selected <<= 1;
-    packet = BdeditDrawEditorText(ordering_table, packet, 236, 56, gBdeditAlpineText,
-                          &choice_colors.entries[selected]);
+    packet = BdeditDrawEditorText(ordering_table, packet, 236, 56, GAME_GLOBAL(gBdeditAlpineText),
+                          &GAME_VAR(choice_colors).entries[selected]);
     selected = picker_state[2] == 0;
     if (picker_state[0] == 1) selected <<= 1;
-    packet = BdeditDrawEditorText(ordering_table, packet, 36, 92, gBdeditTypeOneText,
-                          &choice_colors.entries[selected]);
+    packet = BdeditDrawEditorText(ordering_table, packet, 36, 92, GAME_GLOBAL(gBdeditTypeOneText),
+                          &GAME_VAR(choice_colors).entries[selected]);
     selected = picker_state[2] == 1;
     if (picker_state[0] == 1) selected <<= 1;
-    packet = BdeditDrawEditorText(ordering_table, packet, 136, 92, gBdeditTypeTwoText,
-                          &choice_colors.entries[selected]);
+    packet = BdeditDrawEditorText(ordering_table, packet, 136, 92, GAME_GLOBAL(gBdeditTypeTwoText),
+                          &GAME_VAR(choice_colors).entries[selected]);
     selected = picker_state[2] == 2;
     if (picker_state[0] == 1) selected <<= 1;
-    packet = BdeditDrawEditorText(ordering_table, packet, 236, 92, gBdeditTypeThreeText,
-                          &choice_colors.entries[selected]);
+    packet = BdeditDrawEditorText(ordering_table, packet, 236, 92, GAME_GLOBAL(gBdeditTypeThreeText),
+                          &GAME_VAR(choice_colors).entries[selected]);
     selected = picker_state[0] == 2;
     selected <<= 1;
-    color = &choice_colors.entries[selected];
-    packet = BdeditDrawEditorText(ordering_table, packet, 0xd8, 0x72, gBdeditBoardNumberText, color);
-    packet = DrawRightAlignedNumber(ordering_table, packet, &digits, clut, 0xf0, 0x72,
+    color = &GAME_VAR(choice_colors).entries[selected];
+    packet = BdeditDrawEditorText(ordering_table, packet, 0xd8, 0x72, GAME_GLOBAL(gBdeditBoardNumberText), color);
+    packet = DrawRightAlignedNumber(ordering_table, packet, &GAME_VAR(digits), clut, 0xf0, 0x72,
                           picker_state[3], 2, color);
     packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 0x60, 0x80,
-                         &textures.entries[picker_state[1]], abs((gMenuPulsePhase & 63) - 32) + 28);
+                         &GAME_VAR(textures).entries[picker_state[1]], PSYQ(abs)((GAME_GLOBAL(gMenuPulsePhase) & 63) - 32) + 28);
     packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
-                         textures.entries[picker_state[1]].tpage);
+                         GAME_VAR(textures).entries[picker_state[1]].tpage);
     screen_x = (picker_state[3] % 4) * 64 + 512;
     screen_y = (picker_state[3] / 4) * 64;
-    texture.u = (screen_x % 64) * 4;
-    texture.v = screen_y % 256;
-    texture.w = 128;
-    texture.h = 64;
-    texture.clut = ((picker_state[3] + 0x1d7) << 6) | 0x30;
+    GAME_VAR(texture).u = (screen_x % 64) * 4;
+    GAME_VAR(texture).v = screen_y % 256;
+    GAME_VAR(texture).w = 128;
+    GAME_VAR(texture).h = 64;
+    GAME_VAR(texture).clut = ((picker_state[3] + 0x1d7) << 6) | 0x30;
     packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 0x60, 0x80,
-                                          &texture, 0x80);
+                                          &GAME_VAR(texture), 0x80);
     return (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
                              (unsigned short)(((screen_y & 0x100) >> 4) | 0x80) | ((screen_x & 0x3ff) >> 6));
 }
 
 // FUNCTION: BDEDIT.BIN:0x800628F4
-void BdeditImportBoardTexture(int *picker_state, unsigned char **planes,
+void BdeditImportBoardTexture(int *picker_state, unsigned char * GAME_PTR *planes,
                    CVECTOR *palette, unsigned short *packed)
 {
+    GAME_FRAME(0x800628F4, 1)
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
     int palette_index;
 
-    rectangle.x = (picker_state[3] % 4) * 64 + 512;
-    rectangle.y = (picker_state[3] / 4) * 64;
-    rectangle.w = 64;
-    rectangle.h = 64;
-    MoveImage(&rectangle, 768, 0);
-    rectangle.x = 768;
-    rectangle.y = picker_state[3] + 471;
-    rectangle.w = 256;
-    rectangle.h = 1;
-    StoreImage(&rectangle, (unsigned long *)packed);
-    rectangle.x = 768;
-    rectangle.y = 0;
-    rectangle.w = 64;
-    rectangle.h = 32;
-    StoreImage(&rectangle, (unsigned long *)planes[0]);
-    rectangle.x = 768;
-    rectangle.y = 32;
-    rectangle.w = 64;
-    rectangle.h = 32;
-    StoreImage(&rectangle, (unsigned long *)planes[1]);
-    DrawSync(0);
+    GAME_VAR(rectangle).x = (picker_state[3] % 4) * 64 + 512;
+    GAME_VAR(rectangle).y = (picker_state[3] / 4) * 64;
+    GAME_VAR(rectangle).w = 64;
+    GAME_VAR(rectangle).h = 64;
+    PSYQ(MoveImage)(&GAME_VAR(rectangle), 768, 0);
+    GAME_VAR(rectangle).x = 768;
+    GAME_VAR(rectangle).y = picker_state[3] + 471;
+    GAME_VAR(rectangle).w = 256;
+    GAME_VAR(rectangle).h = 1;
+    PSYQ(StoreImage)(&GAME_VAR(rectangle), (GameULong *)packed);
+    GAME_VAR(rectangle).x = 768;
+    GAME_VAR(rectangle).y = 0;
+    GAME_VAR(rectangle).w = 64;
+    GAME_VAR(rectangle).h = 32;
+    PSYQ(StoreImage)(&GAME_VAR(rectangle), (GameULong *)GAME_LOAD(planes[0]));
+    GAME_VAR(rectangle).x = 768;
+    GAME_VAR(rectangle).y = 32;
+    GAME_VAR(rectangle).w = 64;
+    GAME_VAR(rectangle).h = 32;
+    PSYQ(StoreImage)(&GAME_VAR(rectangle), (GameULong *)GAME_LOAD(planes[1]));
+    PSYQ(DrawSync)(0);
     BdeditUnpackPalette(palette, packed, 32);
     for (palette_index = 0; palette_index < 32; palette_index++) {
         if ((palette_index & 1) > 0)
@@ -4155,27 +4293,30 @@ void BdeditImportBoardTexture(int *picker_state, unsigned char **planes,
         palette[palette_index].b = 0;
     }
     BdeditPackPalette(packed, palette, 256);
-    rectangle.x = 768;
-    rectangle.y = 503;
-    rectangle.w = 256;
-    rectangle.h = 1;
-    LoadImage(&rectangle, (unsigned long *)packed);
+    GAME_VAR(rectangle).x = 768;
+    GAME_VAR(rectangle).y = 503;
+    GAME_VAR(rectangle).w = 256;
+    GAME_VAR(rectangle).h = 1;
+    PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)packed);
 }
 
 // FUNCTION: BDEDIT.BIN:0x8005F77C
-unsigned char *BdeditDrawEditorNumber(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditDrawEditorNumber(GameULong *ordering_table, unsigned char *packet,
                           int screen_x, int screen_y, unsigned int number, int digits, CVECTOR *color)
 {
-    RECT texture = gBdeditEditorDigitTexture;
+    GAME_FRAME(0x8005F77C, 1)
+    RECT texture = GAME_GLOBAL(gBdeditEditorDigitTexture);
+    GAME_COPY(texture, 0)
 
-    return DrawRightAlignedNumber(ordering_table, packet, &texture, 0x7333, screen_x, screen_y, number, digits, color);
+    return DrawRightAlignedNumber(ordering_table, packet, &GAME_VAR(texture), 0x7333, screen_x, screen_y, number, digits, color);
 }
 
 // FUNCTION: BDEDIT.BIN:0x800609EC
-unsigned char *BdeditPreviewSteepUpLine(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *BdeditPreviewSteepUpLine(GameULong *ordering_table, unsigned char *packet,
                           int offset, int pixel_x, int pixel_y, int delta_x, int delta_y,
                           int shade)
 {
+    GAME_FRAME(0x800609EC, 0)
     int error;
     int step;
     TILE *tile;
@@ -4199,7 +4340,7 @@ unsigned char *BdeditPreviewSteepUpLine(unsigned long *ordering_table, unsigned 
                 tile->g0 = brightness;
                 tile->r0 = brightness;
                 ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-                ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+                ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
             }
             error += delta_x;
             if (error >= -delta_y) {

@@ -29,13 +29,6 @@
 !/tools/decomp_reuse.py
 !/tools/readme_progress.py
 !/tools/portable_sdk.py
-!/tools/native_disc.py
-!/tools/native_abi.py
-!/tools/native_build.py
-!/tools/native_game.py
-!/tools/native_link.py
-!/tools/native_package.py
-!/tools/native_cop2.py
 !/tools/psyq_split.py
 !/tools/rebuild.py
 !/tools/decomp.py

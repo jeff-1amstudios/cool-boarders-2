@@ -5,11 +5,11 @@
 
 typedef struct SbcInitPlayer {
     unsigned char unknown_000[0x1F4];
-    void *data_1f4;
-    void *data_1f8;
-    void *data_1fc;
+    void * GAME_PTR data_1f4;
+    void * GAME_PTR data_1f8;
+    void * GAME_PTR data_1fc;
     unsigned char unknown_200[0x471C];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned char unknown_4920[0xC];
 } SbcInitPlayer;
 
@@ -22,7 +22,7 @@ typedef struct SbcRenderState {
     unsigned char unknown_00a[0x10E];
     int heading;
     unsigned char unknown_11c[0x88];
-    void *data;
+    void * GAME_PTR data;
 } SbcRenderState;
 
 typedef struct SbcRenderProgress {
@@ -45,7 +45,7 @@ typedef struct SbcRenderPlayer {
     unsigned char unknown_0e8[0xA0];
     GsCOORDINATE2 coordinate;
     unsigned char unknown_1d8[0x500];
-    SbcRenderState *view;
+    SbcRenderState * GAME_PTR view;
     unsigned char unknown_6dc[0x5C];
     int word_738;
     int word_73c;
@@ -57,11 +57,11 @@ typedef struct SbcRenderPlayer {
     short mode;
     short pending;
     unsigned char unknown_4912[0xA];
-    void *objects;
+    void * GAME_PTR objects;
     unsigned char unknown_4920[4];
     short value_4924;
     short unknown_4926;
-    SbcRenderProgress *progress;
+    SbcRenderProgress * GAME_PTR progress;
 } SbcRenderPlayer;
 
 typedef struct SbcRenderLinks {
@@ -82,15 +82,15 @@ typedef struct SbcRenderCameraView {
 
 typedef struct SbcRenderObjectsView {
     unsigned char unknown_00[0x20];
-    GsDOBJ2 *base;
-    GsDOBJ2 *objects[5];
+    GsDOBJ2 * GAME_PTR base;
+    GsDOBJ2 * GAME_PTR objects[5];
 } SbcRenderObjectsView;
 
 typedef struct SbcRenderObjectView {
     unsigned char unknown_000[0x188];
     GsCOORDINATE2 coordinate;
     unsigned char unknown_1d8[0xC];
-    GsDOBJ3 *objects;
+    GsDOBJ3 * GAME_PTR objects;
     int object_count;
     unsigned char unknown_1ec[0xA70];
     short forward_order;
@@ -109,7 +109,7 @@ typedef struct SbcTurnPlayer {
     unsigned char unknown_14c[0x8E];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    SbcRenderState *view;
+    SbcRenderState * GAME_PTR view;
     unsigned char unknown_6dc[0x48];
     int parameter;
     unsigned char unknown_728[6];
@@ -172,7 +172,7 @@ typedef struct SbcHeadingPlayerView {
     unsigned char unknown_000[0x1E0];
     int heading;
     unsigned char unknown_1e4[0x4F4];
-    SbcRenderState *view;
+    SbcRenderState * GAME_PTR view;
 } SbcHeadingPlayerView;
 
 typedef struct SbcResultPlayerView {
@@ -187,7 +187,7 @@ typedef struct SbcResultPlayerView {
     unsigned char unknown_e28[0x3AFC];
     short value_4924;
     short unknown_4926;
-    SbcRenderProgress *progress;
+    SbcRenderProgress * GAME_PTR progress;
 } SbcResultPlayerView;
 
 typedef struct SbcRouteDefaults {
@@ -239,7 +239,7 @@ typedef struct Sbc2BoardPlayer {
     unsigned char unknown_040[0x19a];
     short heading;
     unsigned char unknown_1dc[0x4fc];
-    SbcBoardState *board;
+    SbcBoardState * GAME_PTR board;
     unsigned char unknown_6dc[0x6c];
     int word_748;
     unsigned char unknown_74c[0x510];
@@ -259,7 +259,7 @@ typedef struct Sbc2MotionPlayer {
     unsigned char unknown_040[0x19A];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    BpMotionState *motion;
+    BpMotionState * GAME_PTR motion;
     unsigned char unknown_6dc[0x28];
     int progress;
     unsigned char unknown_708[0x554];
@@ -271,7 +271,7 @@ typedef struct Sbc2MotionPlayer {
 typedef struct Sbc2PosePlayer {
     Sbc2MotionPlayer player;
     unsigned char unknown_48f8[0x30];
-    BpPoseInput *pose;
+    BpPoseInput * GAME_PTR pose;
 } Sbc2PosePlayer;
 
 typedef struct Sbc2SurfaceMotionPlayer {
@@ -299,7 +299,7 @@ typedef struct Sbc2SpeedPlayer {
     int mode;
     int mode_active;
     unsigned char unknown_73c[0x504];
-    Sbc2SpeedScale *scale;
+    Sbc2SpeedScale * GAME_PTR scale;
     unsigned char unknown_c44[0x20];
     int damping;
     unsigned char unknown_c68[0x3C78];
@@ -319,7 +319,7 @@ typedef struct Sbc2MotionHistoryPlayer {
     unsigned char unknown_188[0x52];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    BpMotionState *motion;
+    BpMotionState * GAME_PTR motion;
     unsigned char unknown_6dc[0x5EC];
     int sample_counter;
 } Sbc2MotionHistoryPlayer;
@@ -543,7 +543,7 @@ typedef struct Sbc2EventPlayer {
     unsigned char unknown_73c[0xF4];
     SbcEdgeHistory history;
     short unknown_856;
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     BpRunScore score;
     short limit;
     short count;
@@ -553,7 +553,7 @@ typedef struct Sbc2EventPlayer {
     unsigned char unknown_cc0[0x3C66];
     signed char mode;
     unsigned char volume;
-    SbcRenderProgress *progress;
+    SbcRenderProgress * GAME_PTR progress;
 } Sbc2EventPlayer;
 
 typedef struct Sbc2ImpactTable {
@@ -590,12 +590,12 @@ typedef struct Sbc2FinishPlayer {
     unsigned char unknown_4900[0x20];
     short value_4920;
     unsigned char unknown_4922[6];
-    SbcRenderProgress *progress;
+    SbcRenderProgress * GAME_PTR progress;
 } Sbc2FinishPlayer;
 
 typedef struct Sbc2RunPlayer {
     unsigned char unknown_0000[0x858];
-    BpRunScore *current_score;
+    BpRunScore * GAME_PTR current_score;
     BpRunScore score;
     unsigned char unknown_0890[0x434];
     int word_0cc4;
@@ -640,7 +640,7 @@ typedef struct Sbc2CardPositions {
 } Sbc2CardPositions;
 
 typedef struct Sbc2CardMessages {
-    char *entries[7];
+    char * GAME_PTR entries[7];
 } Sbc2CardMessages;
 
 typedef struct Sbc2CardExtraSource {
@@ -663,7 +663,7 @@ typedef struct Sbc2RacePlayer {
     unsigned char unknown_01dc[4];
     int distance;
     unsigned char unknown_01e4[0x4F4];
-    SbcRenderState *view;
+    SbcRenderState * GAME_PTR view;
     unsigned char unknown_06dc[0x20];
     int speed_limit;
     unsigned char unknown_0700[0x1C];
@@ -682,7 +682,7 @@ typedef struct Sbc2RacePlayer {
     unsigned char unknown_080c[4];
     int remaining;
     unsigned char unknown_0814[0x44];
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     BpRunScore score;
     short score_limit;
     short score_index;
@@ -708,13 +708,13 @@ typedef struct Sbc2RacePlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_4904[0x18];
-    void *effects;
+    void * GAME_PTR effects;
     short active;
     short unknown_4922;
     short position;
     signed char status;
     unsigned char volume;
-    SbcRenderProgress *progress;
+    SbcRenderProgress * GAME_PTR progress;
 } Sbc2RacePlayer;
 
 typedef struct SbcStartPlayer {
@@ -724,12 +724,12 @@ typedef struct SbcStartPlayer {
     short heading;
     unsigned char unknown_01dc[8];
     BpSetupState setup;
-    BpStartMotion *motion;
+    BpStartMotion * GAME_PTR motion;
     BpRiderTuning tuning;
     short value_72c;
     short tuning_mode;
     unsigned char unknown_0730[0x510];
-    BpRiderProfile *profile;
+    BpRiderProfile * GAME_PTR profile;
     unsigned char unknown_0c44[0x18];
     short reverse;
     unsigned char unknown_0c5e[0xA];
@@ -738,12 +738,12 @@ typedef struct SbcStartPlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_4904[0x18];
-    struct CombEffects *effects;
+    struct CombEffects * GAME_PTR effects;
     unsigned char unknown_4920[4];
     short variant;
     unsigned char alternate;
     unsigned char byte_4927;
-    BpRider *rider;
+    BpRider * GAME_PTR rider;
 } SbcStartPlayer;
 
 typedef struct Sbc2HudSetup {
@@ -769,7 +769,7 @@ typedef struct Sbc2HudSetup {
     int word_58;
     int countdown;
     int result;
-    void *data;
+    void * GAME_PTR data;
 } Sbc2HudSetup;
 
 typedef struct Sbc2PlayerSetup {
@@ -779,7 +779,7 @@ typedef struct Sbc2PlayerSetup {
     BpSurfaceState query;
     GsCOORDINATE2 coordinate;
     unsigned char unknown_1d8[0x500];
-    SbcRenderState *view;
+    SbcRenderState * GAME_PTR view;
     BpRiderTuning tuning;
     short surface_mode;
     short surface_value;
@@ -802,13 +802,13 @@ typedef struct Sbc2PlayerSetup {
     Sbc2HudSetup hud;
     SbcEdgeHistory history;
     short unknown_856;
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     BpRunScore score;
     short score_limit;
     short score_index;
     int blocked;
     BpMoveInput moves[13];
-    BpRiderProfile *profile;
+    BpRiderProfile * GAME_PTR profile;
     short value_c44;
     short value_c46;
     short value_c48;
@@ -845,7 +845,7 @@ typedef struct Sbc2PlayerSetup {
     short position;
     signed char secondary_view;
     unsigned char volume;
-    SbcRenderProgress *progress;
+    SbcRenderProgress * GAME_PTR progress;
 } Sbc2PlayerSetup;
 
 typedef struct SbcCollisionTuning {
@@ -861,21 +861,21 @@ typedef struct SbcCollisionWork {
 
 /* The resource at +0x10 is a model on courses 3 and 4, or frame data on 9. */
 typedef union Sbc2CourseExtra {
-    BpModelHeader *model;
-    u_long *frames;
+    BpModelHeader * GAME_PTR model;
+    u_long * GAME_PTR frames;
 } Sbc2CourseExtra;
 
 typedef struct Sbc2CourseResources {
     BpModelResources base;
     Sbc2CourseExtra extra;
-    BpModelHeader *model_14;
-    BpModelHeader *hud_model;
+    BpModelHeader * GAME_PTR model_14;
+    BpModelHeader * GAME_PTR hud_model;
 } Sbc2CourseResources;
 
 typedef struct Sbc2Course13Resources {
     Sbc2CourseResources base;
     unsigned char unknown_1c[0x50];
-    u_long *frames;
+    u_long * GAME_PTR frames;
 } Sbc2Course13Resources;
 
 typedef struct Sbc2SteeringChances {
@@ -900,7 +900,7 @@ typedef struct Sbc2RankingRecord {
 
 typedef struct Sbc2ResultScreenState {
     int mode;
-    volatile int *selection;
+    volatile int * GAME_PTR selection;
     int player;
     int position;
     int unknown_10[5];
@@ -918,22 +918,24 @@ typedef struct Sbc2ResultColors {
 
 static __inline__ int sbc2_result_position(int x, int column)
 {
+    GAME_FRAME(0x00000000, 0)
     int position = x + column;
     return position;
 }
 
 typedef union Sbc2ResultWork {
     int index;
-    SpriteTexture *texture;
-    CVECTOR *color;
+    SpriteTexture * GAME_PTR texture;
+    CVECTOR * GAME_PTR color;
 } Sbc2ResultWork;
 
 /* Sprite calls here pass both coordinates at full register width. */
-typedef SPRT *(*Sbc2DrawSprite)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char);
-typedef SPRT *(*Sbc2DrawTintedSprite)(unsigned long *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int);
+typedef SPRT *(*Sbc2DrawSprite)(GameULong *, SPRT *, int, int, SpriteTexture *, unsigned char);
+typedef SPRT *(*Sbc2DrawTintedSprite)(GameULong *, SPRT *, int, int, SpriteTexture *, CVECTOR *, int);
 
 static __inline__ void sbc2_shade_result(CVECTOR *color, int shade)
 {
+    GAME_FRAME(0x00000000, 0)
     color->r = color->r * shade / 128;
     color->g = color->g * shade / 128;
     color->b = color->b * shade / 128;
@@ -958,7 +960,7 @@ typedef struct Sbc2UpdatePlayer {
     SVECTOR rotation;
     int distance;
     BpAnimationPlayback playback;
-    BpMotionState *motion;
+    BpMotionState * GAME_PTR motion;
     BpRiderTuning tuning;
     short start_mode;
     short tuning_mode;
@@ -968,13 +970,13 @@ typedef struct Sbc2UpdatePlayer {
     BpControlFlags flags;
     Sbc2HudSetup hud;
     unsigned char unknown_0830[0x28];
-    BpRunScore *records;
+    BpRunScore * GAME_PTR records;
     BpRunScore run;
     short record_capacity;
     short record_count;
     int record_pending;
     BpMoveInput moves[13];
-    BpRiderProfile *profile;
+    BpRiderProfile * GAME_PTR profile;
     short steering;
     short airborne_frames;
     short landing;
@@ -1018,13 +1020,13 @@ typedef struct Sbc2UpdatePlayer {
     short course_timer;
     signed char course;
     signed char point;
-    struct CombEffects *effects;
+    struct CombEffects * GAME_PTR effects;
     short active;
     short course_input;
     short variant;
     unsigned char status;
     unsigned char volume;
-    BpRider *rider;
+    BpRider * GAME_PTR rider;
 } Sbc2UpdatePlayer;
 
 typedef struct Sbc2ResultLabels {
@@ -1040,13 +1042,13 @@ typedef struct Sbc2ColumnOffsets {
 } Sbc2ColumnOffsets;
 
 /* The results screen passes full-word coordinates to these drawing routines. */
-typedef unsigned char *(*Sbc2ResultPanelFn)(unsigned long *, unsigned char *, int, int,
+typedef unsigned char *(*Sbc2ResultPanelFn)(GameULong *, unsigned char *, int, int,
     int, int, int, CVECTOR *, unsigned int, unsigned int);
 
-extern int gSbc2ClipLeft;
-extern int gSbc2ClipTop;
-extern int gSbc2ClipRight;
-extern int gSbc2ClipBottom;
+extern int gSbc2ClipLeft; GAME_ADDRESS(gSbc2ClipLeft, 0x8009B5A4)
+extern int gSbc2ClipTop; GAME_ADDRESS(gSbc2ClipTop, 0x8009B5A8)
+extern int gSbc2ClipRight; GAME_ADDRESS(gSbc2ClipRight, 0x8009B5AC)
+extern int gSbc2ClipBottom; GAME_ADDRESS(gSbc2ClipBottom, 0x8009B5B0)
 extern int gTriangleSubdivisionEnabled;
 extern int gScreenWidth;
 extern int gScreenHeight;
@@ -1054,20 +1056,22 @@ extern int gScreenHeight;
 /* Inlined form of Sbc2GetClipCode. */
 static inline short Sbc2ClipCode(short x, short y)
 {
-    short code = x < gSbc2ClipLeft;
+    GAME_FRAME(0x00000000, 0)
+    short code = x < GAME_GLOBAL(gSbc2ClipLeft);
 
-    if (gSbc2ClipRight < x) code |= 2;
-    if (y < gSbc2ClipTop) code |= 4;
-    if (gSbc2ClipBottom < y) code |= 8;
+    if (GAME_GLOBAL(gSbc2ClipRight) < x) code |= 2;
+    if (y < GAME_GLOBAL(gSbc2ClipTop)) code |= 4;
+    if (GAME_GLOBAL(gSbc2ClipBottom) < y) code |= 8;
     return code;
 }
 
 static inline void Sbc2SetupTNF3Division(BpGT3Division *divp, TMD_P_TNF3 *face,
                                        CVECTOR *color, GsOT_TAG *tag)
 {
-    divp->level = gTriangleSubdivisionEnabled;
-    divp->width = gScreenWidth;
-    divp->height = gScreenHeight;
+    GAME_FRAME(0x00000000, 0)
+    divp->level = GAME_GLOBAL(gTriangleSubdivisionEnabled);
+    divp->width = GAME_GLOBAL(gScreenWidth);
+    divp->height = GAME_GLOBAL(gScreenHeight);
     divp->clut = face->clut;
     divp->tpage = face->tpage;
     divp->color = *color;
@@ -1079,6 +1083,7 @@ static inline void Sbc2SetupTNF3Division(BpGT3Division *divp, TMD_P_TNF3 *face,
 
 static inline int Sbc2TriangleNeedsClip(DVECTOR *screen)
 {
+    GAME_FRAME(0x00000000, 0)
     short a, b, c;
 
     a = Sbc2ClipCode(screen[0].vx, screen[0].vy);
@@ -1092,58 +1097,57 @@ static inline int Sbc2TriangleNeedsClip(DVECTOR *screen)
     return 0;
 }
 
-
 /* Shared declarations for authored storage objects. */
-extern short gSbc2ModePairs[8];
-extern const int gSbc2NoisePitches[5];
-extern const int gSbc2NoiseSampleIndices[5];
-extern const Sbc2SoundModeTable gSbc2SoundClockScale;
-extern const Sbc2SoundModeTable gSbc2SoundClockBase;
-extern const Sbc2SoundModeTable gSbc2NoiseScale;
-extern const Sbc2SoundModeTable gSbc2SampleScale;
-extern const Sbc2SteeringChances gSbc2SteeringChances;
-extern short * gSbc2RiderIntervals[10];
-extern short gSbc2RankAdjustments[8];
-extern short gSbc2AlternateRankAdjustments[8];
-extern void * gSbc2PlayerBuffers[3];
-extern BpRider gSbc2Riders[8];
-extern void * gSbc2FirstOrderingTableTags[1];
-extern int gSbc2CommentaryScores[5];
-extern RacePadState gSbc2ControllerBuffers[2];
-extern u_long gSbc2CoursePalette[16];
-extern SbcInitPlayer * gSbc2Players[1];
-extern BpFont gSbc2Fonts[8];
+extern short gSbc2ModePairs[8]; GAME_ADDRESS(gSbc2ModePairs, 0x8008CDF4)
+extern const int gSbc2NoisePitches[5]; GAME_ADDRESS(gSbc2NoisePitches, 0x8008E138)
+extern const int gSbc2NoiseSampleIndices[5]; GAME_ADDRESS(gSbc2NoiseSampleIndices, 0x8008E14C)
+extern const Sbc2SoundModeTable gSbc2SoundClockScale; GAME_ADDRESS(gSbc2SoundClockScale, 0x8008E160)
+extern const Sbc2SoundModeTable gSbc2SoundClockBase; GAME_ADDRESS(gSbc2SoundClockBase, 0x8008E174)
+extern const Sbc2SoundModeTable gSbc2NoiseScale; GAME_ADDRESS(gSbc2NoiseScale, 0x8008E188)
+extern const Sbc2SoundModeTable gSbc2SampleScale; GAME_ADDRESS(gSbc2SampleScale, 0x8008E19C)
+extern const Sbc2SteeringChances gSbc2SteeringChances; GAME_ADDRESS(gSbc2SteeringChances, 0x8008E1B0)
+extern short * GAME_PTR  gSbc2RiderIntervals[10]; GAME_ADDRESS(gSbc2RiderIntervals, 0x8008E7A8)
+extern short gSbc2RankAdjustments[8]; GAME_ADDRESS(gSbc2RankAdjustments, 0x8008E7D0)
+extern short gSbc2AlternateRankAdjustments[8]; GAME_ADDRESS(gSbc2AlternateRankAdjustments, 0x8008E7E0)
+extern void * GAME_PTR  gSbc2PlayerBuffers[3]; GAME_ADDRESS(gSbc2PlayerBuffers, 0x80091044)
+extern BpRider gSbc2Riders[8]; GAME_ADDRESS(gSbc2Riders, 0x80091054)
+extern void * GAME_PTR  gSbc2FirstOrderingTableTags[1]; GAME_ADDRESS(gSbc2FirstOrderingTableTags, 0x8009A4BC)
+extern int gSbc2CommentaryScores[5]; GAME_ADDRESS(gSbc2CommentaryScores, 0x8009A52C)
+extern RacePadState gSbc2ControllerBuffers[2]; GAME_ADDRESS(gSbc2ControllerBuffers, 0x8009A774)
+extern u_long gSbc2CoursePalette[16]; GAME_ADDRESS(gSbc2CoursePalette, 0x8009AB80)
+extern SbcInitPlayer * GAME_PTR  gSbc2Players[1]; GAME_ADDRESS(gSbc2Players, 0x8009B590)
+extern BpFont gSbc2Fonts[8]; GAME_ADDRESS(gSbc2Fonts, 0x8009B5B8)
 
 
 /* Image-local names for shared DATA initializers. */
 
-extern int gSbc2PauseOptionCount;
-extern RaceVolumeRange gSbc2MenuRanges[16];
-extern RaceCourseColors gSbc2CourseColors[16];
-extern RaceSkyAngles gSbc2PlayerSetupModes[16];
-extern const int gSbc2PrimaryCoordinateIndices[12];
-extern const int gSbc2AlternateCoordinateIndices[7];
-extern const unsigned char gSbc2AnimationIndices[101];
-extern RaceRespawnStart gSbc2CourseStartTables[10][58];
-extern unsigned short gSbc2PathLayouts[5][6];
+extern int gSbc2PauseOptionCount; GAME_ADDRESS(gSbc2PauseOptionCount, 0x8008CE04)
+extern RaceVolumeRange gSbc2MenuRanges[16]; GAME_ADDRESS(gSbc2MenuRanges, 0x8008EBB8)
+extern RaceCourseColors gSbc2CourseColors[16]; GAME_ADDRESS(gSbc2CourseColors, 0x8008EBF8)
+extern RaceSkyAngles gSbc2PlayerSetupModes[16]; GAME_ADDRESS(gSbc2PlayerSetupModes, 0x8008EC78)
+extern const int gSbc2PrimaryCoordinateIndices[12]; GAME_ADDRESS(gSbc2PrimaryCoordinateIndices, 0x8008ED94)
+extern const int gSbc2AlternateCoordinateIndices[7]; GAME_ADDRESS(gSbc2AlternateCoordinateIndices, 0x8008EDC4)
+extern const unsigned char gSbc2AnimationIndices[101]; GAME_ADDRESS(gSbc2AnimationIndices, 0x8008EE64)
+extern RaceRespawnStart gSbc2CourseStartTables[10][58]; GAME_ADDRESS(gSbc2CourseStartTables, 0x8008F2E0)
+extern unsigned short gSbc2PathLayouts[5][6]; GAME_ADDRESS(gSbc2PathLayouts, 0x80090F4C)
 
-extern unsigned short gSbc2UpMask;
-extern unsigned short gSbc2DownMask;
-extern unsigned short gSbc2LeftMask;
-extern unsigned short gSbc2RightMask;
-extern unsigned short gSbc2TriangleMask;
-extern unsigned short gSbc2CrossMask;
-extern unsigned short gSbc2SquareMask;
-extern unsigned short gSbc2CircleMask;
-extern unsigned short gSbc2Bit9Mask;
-extern unsigned short gSbc2Bit10Mask;
-extern unsigned short gSbc2SelectMask;
-extern unsigned short gSbc2R1Mask;
-extern unsigned short gSbc2R2Mask;
-extern unsigned short gSbc2L1Mask;
-extern unsigned short gSbc2L2Mask;
-extern unsigned short gSbc2StartMask;
+extern unsigned short gSbc2UpMask; GAME_ADDRESS(gSbc2UpMask, 0x80090FAC)
+extern unsigned short gSbc2DownMask; GAME_ADDRESS(gSbc2DownMask, 0x80090FAE)
+extern unsigned short gSbc2LeftMask; GAME_ADDRESS(gSbc2LeftMask, 0x80090FB0)
+extern unsigned short gSbc2RightMask; GAME_ADDRESS(gSbc2RightMask, 0x80090FB2)
+extern unsigned short gSbc2TriangleMask; GAME_ADDRESS(gSbc2TriangleMask, 0x80090FB4)
+extern unsigned short gSbc2CrossMask; GAME_ADDRESS(gSbc2CrossMask, 0x80090FB6)
+extern unsigned short gSbc2SquareMask; GAME_ADDRESS(gSbc2SquareMask, 0x80090FB8)
+extern unsigned short gSbc2CircleMask; GAME_ADDRESS(gSbc2CircleMask, 0x80090FBA)
+extern unsigned short gSbc2Bit9Mask; GAME_ADDRESS(gSbc2Bit9Mask, 0x80090FBC)
+extern unsigned short gSbc2Bit10Mask; GAME_ADDRESS(gSbc2Bit10Mask, 0x80090FBE)
+extern unsigned short gSbc2SelectMask; GAME_ADDRESS(gSbc2SelectMask, 0x80090FC0)
+extern unsigned short gSbc2R1Mask; GAME_ADDRESS(gSbc2R1Mask, 0x80090FC2)
+extern unsigned short gSbc2R2Mask; GAME_ADDRESS(gSbc2R2Mask, 0x80090FC4)
+extern unsigned short gSbc2L1Mask; GAME_ADDRESS(gSbc2L1Mask, 0x80090FC6)
+extern unsigned short gSbc2L2Mask; GAME_ADDRESS(gSbc2L2Mask, 0x80090FC8)
+extern unsigned short gSbc2StartMask; GAME_ADDRESS(gSbc2StartMask, 0x80090FCA)
 
-extern volatile short gSbc2PauseMenuX;
-extern short gSbc2PauseMenuY;
+extern volatile short gSbc2PauseMenuX; GAME_ADDRESS(gSbc2PauseMenuX, 0x8008CE08)
+extern short gSbc2PauseMenuY; GAME_ADDRESS(gSbc2PauseMenuY, 0x8008CE0A)
 #endif

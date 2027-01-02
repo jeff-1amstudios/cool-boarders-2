@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-/* Register transfers emitted by tools/native_cop2.py. Addresses live in
+/* Native counterparts of the PS1 COP2 templates. Addresses live in
  * guest RAM, and register numbers are local to the data or control bank. */
 uint32_t psx_cb2_cop2_lwc2(uint32_t reg, uint32_t address);
 uint32_t psx_cb2_cop2_swc2(uint32_t reg, uint32_t address);

@@ -12,9 +12,9 @@ void cb_display_init(int headless);
 
 /* All SDK addresses are guest addresses. */
 uint32_t psx_VSync(uint32_t mode);
-uint32_t psx_VSyncCallbacks(uint32_t channel, uint32_t callback);
-uint32_t psx_VSyncCallback(uint32_t callback);
-uint32_t psx_DrawSyncCallback(uint32_t callback);
+uint32_t psx_VSyncCallbacks(uint32_t channel, void (*callback)(void));
+uint32_t psx_VSyncCallback(void (*callback)(void));
+uint32_t psx_DrawSyncCallback(void (*callback)(void));
 uint32_t psx_DrawSync(uint32_t mode);
 uint32_t psx_SetVideoMode(uint32_t mode);
 uint32_t psx_GetVideoMode(void);

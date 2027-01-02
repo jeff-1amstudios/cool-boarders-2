@@ -1,5 +1,4 @@
-/* Guest addresses are opaque integers in generated host code. Only platform
- * accessors can turn them into host pointers. Code is always native. */
+/* Identify the overlay entry from the image loaded by the resident. */
 #include "memory.h"
 #include "disc.h"
 #include "audio.h"
@@ -16,14 +15,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef void (*Code)(void);
-typedef struct { uint32_t address; Code code; } Binding;
+struct FileLoadState;
 typedef struct {
     const char *name;
-    uint32_t base, entry, size;
-    const uint8_t digest[32];
-    const Binding *bindings;
-    size_t count;
+    uint32_t size;
+    const char *digest;
+    int (*run)(struct FileLoadState *state);
 } Image;
 
 static const Image *active;
@@ -56,7 +53,55 @@ static _Noreturn void stop(const char *reason)
     exit(1);
 }
 
-#include "registry.inc"
+extern void BootMain(void);
+extern int BdeditRunBoardEditorOverlay(struct FileLoadState *state);
+extern int BpRunBpOverlay(struct FileLoadState *state);
+extern int CombRunCombOverlay(struct FileLoadState *state);
+extern int EndingRunEndingOverlay(struct FileLoadState *state);
+extern int FreeRunFreeOverlay(struct FileLoadState *state);
+extern int HpRunHpOverlay(struct FileLoadState *state);
+extern int InitRunInitializationOverlay(struct FileLoadState *state);
+extern int MainSelRunMainSelectionOverlay(struct FileLoadState *state);
+extern int ModeSelRunModeSelectionOverlay(struct FileLoadState *state);
+extern int OmtRunOmtOverlay(struct FileLoadState *state);
+extern int Sbc1RunSbcOneOverlay(struct FileLoadState *state);
+extern int Sbc2RunSbcTwoOverlay(struct FileLoadState *state);
+extern int TmRunTmOverlay(struct FileLoadState *state);
+extern int VsRunVersusOverlay(struct FileLoadState *state);
+
+/* All overlays share one load address. Check the image before dispatch. */
+#define OVERLAY_BASE UINT32_C(0x8005AB68)
+#define OVERLAY_ENTRY (OVERLAY_BASE + 4)
+static const Image images[] = {
+    {"BDEDIT.BIN", 34464, "1dfa57a92188ebc15370de2eb6f583283c4225ab6aca6d5fb4377e5a18fff6bc",
+     BdeditRunBoardEditorOverlay},
+    {"BP.BIN", 283488, "b5422780197f468835494e495079871823470f9fe314f2666d1e32c431ddb797",
+     BpRunBpOverlay},
+    {"COMB.BIN", 308128, "f0ca82e2b50e12013001893d481df64e8037d97f9461b0361b1e3d110ceeb0b4",
+     CombRunCombOverlay},
+    {"ENDING.BIN", 108172, "4aebf02df55c2a9cfb4bd1d86c297e4bddb705f6823377b3f056cb2c66404312",
+     EndingRunEndingOverlay},
+    {"FREE.BIN", 299608, "3160df738e593c2a8c695c5a97b223074bc99342006d10c59af222929f4b832e",
+     FreeRunFreeOverlay},
+    {"HP.BIN", 266504, "9e041531c37cb497cc505dd579aa4cb1c90de7a20b13966d373c1affc0bb8757",
+     HpRunHpOverlay},
+    {"INIT.BIN", 19496, "870537bf4310495e022e10b6870e0429a9b468441f5420879b05826adb4d959f",
+     InitRunInitializationOverlay},
+    {"MAIN_SEL.BIN", 139850, "4504dbff01a927157b76e4d366c81690a0817a4d0bb0e292cc498b19e22fecde",
+     MainSelRunMainSelectionOverlay},
+    {"MODE_SEL.BIN", 164120, "5f817fa3170159e4d193bd25a2e277844f0268bf15a9a433966c702e73c10334",
+     ModeSelRunModeSelectionOverlay},
+    {"OMT.BIN", 267712, "59f677326310d0c0c90391e20b2f61d9420bd60debf71bcfa433a88f109f9f52",
+     OmtRunOmtOverlay},
+    {"SBC1.BIN", 221832, "8474cc337395402dfa3c910aaa3e8f2c781accfcc38b66b86a96b66204a44af5",
+     Sbc1RunSbcOneOverlay},
+    {"SBC2.BIN", 265768, "1837f2d8ca994310346c7ed6644d995c85280dcf4043f2621766416b12fa157b",
+     Sbc2RunSbcTwoOverlay},
+    {"TM.BIN", 291432, "86a2ad48d483eabbffaafdc6b321ad3ab4cd5f11807befd5bb164647c441a927",
+     TmRunTmOverlay},
+    {"VS.BIN", 297720, "034388773372b829104acb024fe4f846bd998553fcad414e89a57a281c092642",
+     VsRunVersusOverlay},
+};
 
 uint32_t cb_mark(uint32_t address)
 {
@@ -74,68 +119,22 @@ void cb_restore(uint32_t mark)
     cb_stack_restore(mark);
     --depth;
 }
-uint32_t cb_alloc(uint32_t size) { return cb_stack_push(size); }
 void cb_break(void) { stop("Guest BREAK"); }
-
-/* A CPU access at physical 0 aliases KSEG0 RAM. Preserve NULL for SDK
- * arguments, and translate it only on an actual guest load or store. */
-#define ACCESS(type, tag) \
-type cb_load_##tag(uint32_t a) { \
-    type v; memcpy(&v,cb_ptr(a ? a : CB_RAM_BASE,sizeof v),sizeof v); return v; \
-} \
-void cb_store_##tag(type v,uint32_t a) { memcpy(cb_ptr(a ? a : CB_RAM_BASE,sizeof v),&v,sizeof v); }
-ACCESS(uint8_t,i8)
-ACCESS(uint16_t,i16)
-ACCESS(uint32_t,i32)
-ACCESS(uint64_t,i64)
-ACCESS(uint32_t,ptr)
-
-void cb_copy(uint32_t dest,uint32_t src,uint32_t n,int vol)
-{
-    (void)vol;
-    if (n) memmove(cb_ptr(dest,n),cb_ptr(src,n),n);
-}
-void cb_copy_constant(uint32_t dest,const void *src,uint32_t n,int vol)
-{
-    (void)vol;
-    if (n) memcpy(cb_ptr(dest,n),src,n);
-}
-void cb_fill(uint32_t dest,uint8_t value,uint32_t n,int vol)
-{
-    (void)vol;
-    if (n) memset(cb_ptr(dest,n),value,n);
-}
-
-Code cb_resolve(uint32_t address)
-{
-    const Image *image = active && address >= active->base ? active : &images[0];
-    for (size_t i=0;i<image->count;++i)
-        if (image->bindings[i].address == address) return image->bindings[i].code;
-    fprintf(stderr,"Unknown code address %08x\n",address);
-    stop("Guest indirect call");
-}
-
-static uint32_t invoke(uint32_t address,uint32_t a,uint32_t b,uint32_t c,uint32_t d)
-{
-    typedef uint32_t (*Callback)(uint32_t,uint32_t,uint32_t,uint32_t);
-    return ((Callback)cb_resolve(address))(a,b,c,d);
-}
 
 /* Called only at the resident's overlay entry address. Identify what the
  * original CD loader actually wrote, independently of mode and load order. */
 extern void cb_mdec_seed(uint32_t);
-uint32_t cb_enter(uint32_t state)
+int RunLoadedOverlay(int *state)
 {
-    for (size_t i=1;i<sizeof images/sizeof *images;++i) {
+    for (size_t i=0;i<sizeof images/sizeof *images;++i) {
         const Image *candidate = &images[i];
-        if (!cb_digest_matches(cb_ptr(candidate->base, candidate->size),
+        if (!cb_digest_matches(cb_ptr(OVERLAY_BASE, candidate->size),
                                candidate->size, candidate->digest)) continue;
         active = candidate;
         cb_mdec_seed(!strcmp(active->name,"MODE_SEL.BIN") ? 0x8007062c :
                      !strcmp(active->name,"ENDING.BIN") ? 0x80063270 : 0);
-        printf("tick %u: %s at %08x\n", ticks, active->name, active->entry);
-        typedef uint32_t (*Entry)(uint32_t);
-        uint32_t result = ((Entry)cb_resolve(active->entry))(state);
+        printf("tick %u: %s at %08x\n", ticks, active->name, OVERLAY_ENTRY);
+        int result = active->run((struct FileLoadState *)state);
         active = NULL;
         return result;
     }
@@ -230,10 +229,10 @@ int main(int argc, char **argv)
     if (!headless && cb_window_open("Cool Boarders 2")) stop("Cannot open window");
     if (headless || input) cb_devices_set_buttons(0);
     if (two_pads) cb_devices_set_buttons2(0);
-    cb_bind(invoke,advance);
+    cb_bind(advance);
     cb_cards_init(headless);
     cb_audio_init(headless);
     cb_display_init(headless);
-    cb_main_BootMain();
+    BootMain();
     return 0;
 }

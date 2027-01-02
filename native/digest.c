@@ -1,5 +1,4 @@
 #include "digest.h"
-#include <string.h>
 
 #if defined(__APPLE__)
 #include <CommonCrypto/CommonDigest.h>
@@ -11,7 +10,7 @@
 #include <openssl/sha.h>
 #endif
 
-int cb_digest_matches(const void *data, size_t length, const uint8_t expected[32])
+int cb_digest_matches(const void *data, size_t length, const char *expected)
 {
     uint8_t digest[32];
     if (length > UINT32_MAX) return 0;
@@ -26,5 +25,9 @@ int cb_digest_matches(const void *data, size_t length, const uint8_t expected[32
 #else
     if (!SHA256(data, length, digest)) return 0;
 #endif
-    return memcmp(digest, expected, sizeof digest) == 0;
+    static const char hex[] = "0123456789abcdef";
+    for (size_t i = 0; i < sizeof digest; ++i)
+        if (expected[2*i] != hex[digest[i] >> 4] ||
+            expected[2*i+1] != hex[digest[i] & 15]) return 0;
+    return expected[64] == '\0';
 }

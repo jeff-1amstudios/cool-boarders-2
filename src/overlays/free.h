@@ -8,11 +8,11 @@ void FreeReleaseLoadedFiles(FileLoadState *state);
 
 typedef struct FreeObject {
     unsigned char unknown_000[0x1f4];
-    void *buffer_1f4;
-    void *buffer_1f8;
-    void *buffer_1fc;
+    void * GAME_PTR buffer_1f4;
+    void * GAME_PTR buffer_1f8;
+    void * GAME_PTR buffer_1fc;
     unsigned char unknown_200[0x4714];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned char unknown_4918[0xc];
 } FreeObject;
 
@@ -28,7 +28,7 @@ typedef struct FreeRenderView {
     unsigned char unknown_000[0x188];
     GsCOORDINATE2 coordinate;
     unsigned char unknown_1d8[12];
-    GsDOBJ3 *objects;
+    GsDOBJ3 * GAME_PTR objects;
     int object_count;
     unsigned char unknown_1ec[0xA68];
     short forward_order;
@@ -45,7 +45,7 @@ typedef struct FreeMotion {
 typedef struct FreeResetView {
     FreeRenderView render;
     unsigned char unknown_c58[8];
-    unsigned long reset_c60;
+    GameULong reset_c60;
 } FreeResetView;
 
 typedef struct FreePlayerHeadingView {
@@ -56,15 +56,15 @@ typedef struct FreePlayerHeadingView {
     unsigned char unknown_014c[0x8E];
     short heading;
     unsigned char unknown_01dc[0x4FC];
-    unsigned short *surface;
+    unsigned short * GAME_PTR surface;
     unsigned char unknown_06dc[0x48];
     int value_724;
     unsigned char unknown_0728[6];
     short mode;
     unsigned char unknown_0730[0x41B8];
-    long motion_x;
+    GameLong motion_x;
     unsigned char unknown_48ec[4];
-    long motion_z;
+    GameLong motion_z;
 } FreePlayerHeadingView;
 
 void FreeUpdatePlayerSound(FreePlayerHeadingView *view, int value);
@@ -74,7 +74,7 @@ typedef struct FreePlayerRenderStateView {
     unsigned char unknown_000[0x1E0];
     int result;
     unsigned char unknown_1e4[0x4F4];
-    short *surface;
+    short * GAME_PTR surface;
 } FreePlayerRenderStateView;
 
 typedef struct FreeSpawn {
@@ -121,7 +121,7 @@ typedef struct FreeSpawnPlayerView {
     unsigned char render_data[0x4e0];
     int active;
     unsigned char unknown_6c8[0x10];
-    FreeSurfaceState *surface;
+    FreeSurfaceState * GAME_PTR surface;
     int track_position;
     unsigned char unknown_6e0[0x1c];
     int speed;
@@ -139,11 +139,11 @@ typedef struct FreeSpawnPlayerView {
     VECTOR velocity;
     int saved_speed;
     unsigned char unknown_48fc[0x18];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned char unknown_4918[4];
     short spawn_index;
     unsigned char spawn_kind, spawn_flags;
-    FreeSpawn *spawn;
+    FreeSpawn * GAME_PTR spawn;
 } FreeSpawnPlayerView;
 
 typedef struct FreeSetupValues {
@@ -154,7 +154,7 @@ typedef struct FreeSetupLink {
     unsigned char unknown_00[0x1C];
     int value;
     unsigned char unknown_20[0x28];
-    int *progress;
+    int * GAME_PTR progress;
 } FreeSetupLink;
 
 typedef struct FreeSetupSource {
@@ -162,7 +162,7 @@ typedef struct FreeSetupSource {
     FreeSetupValues values;
     unsigned int word_0c;
     unsigned char unknown_0080[0x1200];
-    FreeSetupLink *link;
+    FreeSetupLink * GAME_PTR link;
     short value;
 } FreeSetupSource;
 
@@ -172,7 +172,7 @@ typedef struct FreeSetupState {
     unsigned char unknown_0010[0x4DC];
     short value;
     unsigned char unknown_04ee[2];
-    FreeSetupLink *link;
+    FreeSetupLink * GAME_PTR link;
 } FreeSetupState;
 
 /* Checkpoint timing fields within the complete 0x4924-byte player allocation. */
@@ -200,7 +200,7 @@ typedef struct FreeScoreEntry {
 /* Result fields in the complete player allocation. */
 typedef struct FreeResultPlayerView {
     unsigned char unknown_000[0x850];
-    FreeScoreEntry *entries;
+    FreeScoreEntry * GAME_PTR entries;
     unsigned char unknown_854[0x482];
     short penalty;
     unsigned char unknown_cd8[0x138];
@@ -229,7 +229,7 @@ typedef struct FreeSurfaceResetView {
     int history_a[16];
     int history_b[16];
     short angles[4];
-    short *angle_buffer;
+    short * GAME_PTR angle_buffer;
     short mode;
     short unknown_116;
     int value;
@@ -261,7 +261,7 @@ typedef struct FreePitchMotionState {
     int history_a[16];
     int history_b[16];
     short angles[4];
-    short *angle_buffer;
+    short * GAME_PTR angle_buffer;
     short mode;
     short unknown_116;
     int value;
@@ -292,7 +292,7 @@ typedef struct FreePitchMotionPlayer {
     unsigned char unknown_040[0x19A];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    FreeMotionExtended *motion;
+    FreeMotionExtended * GAME_PTR motion;
     unsigned char unknown_6dc[0x6C];
     int movement;
     unsigned char unknown_74c[0x508];
@@ -306,7 +306,7 @@ typedef struct FreePitchMotionPlayer {
 typedef union FreePitchWork {
     int value;
     unsigned int bits;
-    short *cursor;
+    short * GAME_PTR cursor;
 } FreePitchWork;
 
 int FreeUpdateMotionTransform(FreeObject *camera_player, int active, int frozen);
@@ -319,7 +319,7 @@ typedef struct FreePlayerMotionView {
     unsigned char unknown_0040[0x19A];
     short heading;
     unsigned char unknown_01dc[0x4FC];
-    FreeSurfaceResetView *motion;
+    FreeSurfaceResetView * GAME_PTR motion;
     unsigned char unknown_06dc[0x28];
     int progress;
     unsigned char unknown_0708[0x54C];
@@ -358,7 +358,7 @@ typedef struct FreePoseInput {
 typedef struct FreePosePlayer {
     FreePitchMotionPlayer player;
     unsigned char unknown_cb8[0x3C68];
-    FreePoseInput *pose;
+    FreePoseInput * GAME_PTR pose;
 } FreePosePlayer;
 
 typedef struct FreePoseState {
@@ -411,7 +411,7 @@ typedef struct FreePlayerSlopeView {
     unsigned char unknown_188[0x52];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    FreeSurfaceResetView *motion;
+    FreeSurfaceResetView * GAME_PTR motion;
     unsigned char unknown_6dc[0x5E4];
     int history_index;
 } FreePlayerSlopeView;
@@ -422,7 +422,7 @@ typedef struct FreeImpulseParameters {
 
 typedef struct FreePlayerImpulseView {
     unsigned char unknown_0000[0xC38];
-    FreeImpulseParameters *parameters;
+    FreeImpulseParameters * GAME_PTR parameters;
     unsigned char unknown_0c3c[0x3CA0];
     int acceleration_y;
 } FreePlayerImpulseView;
@@ -509,7 +509,7 @@ typedef struct FreeObjectState {
     unsigned char flag;
     unsigned char index;
     FreeObjectParameters parameters;
-    FreeObjectEntry *entry;
+    FreeObjectEntry * GAME_PTR entry;
     short count;
     unsigned char reverse;
     volatile unsigned char flag_5b;
@@ -524,7 +524,7 @@ typedef struct FreeObjectState {
     FreeSetupValues values;
     unsigned int word_0c;
     unsigned char unknown_0080[0x1200];
-    FreeSetupLink *link;
+    FreeSetupLink * GAME_PTR link;
     short value;
 } FreeObjectState;
 
@@ -605,24 +605,24 @@ typedef struct BpAnimationFrame {
 typedef struct BpAnimationHeader {
     unsigned int flags;
     int frame_count;
-    BpAnimationFrame *first_frame;
+    BpAnimationFrame * GAME_PTR first_frame;
 } BpAnimationHeader;
 
 typedef union BpAnimationSlot {
-    BpAnimationHeader *header;
-    BpAnimationFrame **frames;
+    BpAnimationHeader * GAME_PTR header;
+    BpAnimationFrame * GAME_PTR * GAME_PTR frames;
 } BpAnimationSlot;
 
 typedef struct BpAnimationState {
-    GsDOBJ3 *objects;
+    GsDOBJ3 * GAME_PTR objects;
     int active_count;
     int object_count;
-    unsigned long *pmd;
-    GsDOBJ3 *object_buffer;
-    GsCOORDINATE2 *coordinates;
-    GsCOORD2PARAM *parameters;
+    GameULong * GAME_PTR pmd;
+    GsDOBJ3 * GAME_PTR object_buffer;
+    GsCOORDINATE2 * GAME_PTR coordinates;
+    GsCOORD2PARAM * GAME_PTR parameters;
     BpAnimationSlot animations[101];
-    const int *coordinate_indices;
+    const int * GAME_PTR coordinate_indices;
     int frame_counts[101];
     unsigned int first_frame_starts[101];
     int word_4dc;
@@ -634,7 +634,7 @@ typedef struct BpAnimationState {
 typedef struct BpAnimationPlayback {
     BpAnimationState animation;
     short saved_y;
-    GsCOORDINATE2 *root_coordinate;
+    GsCOORDINATE2 * GAME_PTR root_coordinate;
 } BpAnimationPlayback;
 
 void FreeInitializeAnimationPose(BpAnimationState *state, void *parent, int animation,
@@ -672,7 +672,7 @@ void FreeUpdatePlayerCoordinates(FreePlayerCoordinates *player);
 
 /* Start-location prefix at byte zero of the larger player allocation. */
 typedef struct FreeStartLocation {
-    FreeRenderEntry *entry;
+    FreeRenderEntry * GAME_PTR entry;
     int x, y, z;
     unsigned char unknown_10[4];
     short related[3];
@@ -804,7 +804,7 @@ typedef struct FreeDistancePlayer {
 } FreeDistancePlayer;
 
 typedef struct FreeScoreLabels {
-    char *text[14];
+    char * GAME_PTR text[14];
 } FreeScoreLabels;
 
 void FreeDrawScoreDetails(GsOT *ot, FreeTelemetry *entry);
@@ -827,7 +827,7 @@ typedef struct FreeCollisionGeometry FreeCollisionGeometry;
 
 typedef struct FreeCollisionModel {
     unsigned char unknown_00[8];
-    FreeCollisionGeometry *geometry;
+    FreeCollisionGeometry * GAME_PTR geometry;
 } FreeCollisionModel;
 
 typedef struct FreeCollisionEntries {
@@ -903,7 +903,7 @@ typedef struct FreeTransitionPlayer {
     unsigned char unknown_0c5c[0x3C8C];
     VECTOR velocity;
     unsigned char unknown_48f8[0x1C];
-    void *effects;
+    void * GAME_PTR effects;
 } FreeTransitionPlayer;
 
 void FreeRunPlayerSequence(FreeTransitionPlayer *first, FreeTransitionPlayer *second, int mode);
@@ -918,7 +918,7 @@ typedef struct FreeAnimationResetPlayer {
     SVECTOR rotation;
     unsigned char unknown_01e0[4];
     BpAnimationPlayback playback;
-    FreeSurfaceResetView *motion;
+    FreeSurfaceResetView * GAME_PTR motion;
     unsigned char unknown_06dc[0x584];
     int alternate_dirty;
     MATRIX alternate_transform;
@@ -930,7 +930,7 @@ typedef struct FreeAnimationResetPlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_48fc[0x18];
-    void *effects;
+    void * GAME_PTR effects;
 } FreeAnimationResetPlayer;
 
 typedef struct FreeCompletionPlayer {
@@ -950,7 +950,7 @@ typedef struct FreeCompletionPlayer {
 void FreeRunPlayerTransition(FreeCompletionPlayer *first, FreeCompletionPlayer *second);
 
 typedef struct BpCourseStartSelection {
-    short *entries;
+    short * GAME_PTR entries;
     unsigned int unknown_04;
 } BpCourseStartSelection;
 
@@ -973,7 +973,7 @@ typedef struct FreePlaybackRecord {
 
 typedef struct FreePlaybackResetView {
     unsigned char unknown_0000[0x850];
-    FreeScoreEntry *entries;
+    FreeScoreEntry * GAME_PTR entries;
     FreeScoreEntry current_entry;
     unsigned char unknown_0888[0x434];
     int history_count;
@@ -1034,7 +1034,7 @@ typedef struct FreeCameraTransitionPlayer {
     unsigned char unknown_0000[0x3C];
     short surface;
     unsigned char unknown_003e[0x69A];
-    FreeCameraModeView *camera;
+    FreeCameraModeView * GAME_PTR camera;
     unsigned char unknown_06dc[0xE6];
     short reset_7c2;
     unsigned char unknown_07c4[0x4EC];
@@ -1053,7 +1053,7 @@ typedef struct FreeCameraTransitionPlayer {
     unsigned char unknown_491a[4];
     signed char secondary_view;
     unsigned char sound_enabled;
-    FreeTransitionSettings *settings;
+    FreeTransitionSettings * GAME_PTR settings;
 } FreeCameraTransitionPlayer;
 
 void FreeUpdateTimedView(FreeCameraTransitionPlayer *player, int value, VECTOR *saved);
@@ -1072,7 +1072,7 @@ typedef struct FreeFramePlayer {
     unsigned short inputs[7500];
     int reset_48b8;
     unsigned char unknown_48bc[0x58];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned char unknown_4918[6];
     signed char secondary_view;
     unsigned char sound_enabled;
@@ -1082,7 +1082,7 @@ void FreeUpdateRespawnState(FreeFramePlayer *player, int value, int entry);
 
 typedef struct FreeManualControlMotion {
     unsigned char unknown_000[0x28];
-    int *reset_value;
+    int * GAME_PTR reset_value;
 } FreeManualControlMotion;
 
 typedef struct FreeManualControlPlayer {
@@ -1097,7 +1097,7 @@ typedef struct FreeManualControlPlayer {
     SVECTOR rotation;
     unsigned char unknown_1e0[4];
     BpAnimationPlayback playback;
-    FreeManualControlMotion *motion;
+    FreeManualControlMotion * GAME_PTR motion;
     unsigned char unknown_6dc[0x578];
     short direction;
 } FreeManualControlPlayer;
@@ -1145,7 +1145,7 @@ typedef struct FreeEffectEntry {
 } FreeEffectEntry;
 
 typedef struct FreeEffects {
-    FreeEffectEntry *entries;
+    FreeEffectEntry * GAME_PTR entries;
     int count;
     int value_08;
     short unknown_0c;
@@ -1184,7 +1184,7 @@ typedef struct BpPathRow {
 int FreeGetPathPosition(short side, short first, short second, VECTOR *position, short reverse);
 
 typedef struct BpScrollingQuad {
-    POLY_GT4 *packet;
+    POLY_GT4 * GAME_PTR packet;
     SVECTOR vertices[4];
     SVECTOR normals[4];
     short texture_v;
@@ -1208,19 +1208,19 @@ typedef struct BpCoordinateHeader {
 
 typedef struct BpModelResources {
     unsigned int unknown_00;
-    BpModelHeader *model;
-    BpCoordinateHeader *coordinates;
-    void *data;
+    BpModelHeader * GAME_PTR model;
+    BpCoordinateHeader * GAME_PTR coordinates;
+    void * GAME_PTR data;
 } BpModelResources;
 
 void FreePrepareModelResources(BpModelResources *resources);
 
 typedef struct BpModelObject {
-    SVECTOR *vertices;
+    SVECTOR * GAME_PTR vertices;
     unsigned int vertex_count;
-    SVECTOR *normals;
+    SVECTOR * GAME_PTR normals;
     unsigned int normal_count;
-    unsigned int *primitives;
+    unsigned int * GAME_PTR primitives;
     unsigned int primitive_count;
     unsigned int unknown_18;
 } BpModelObject;
@@ -1251,25 +1251,27 @@ static __inline__ unsigned int free_menu_prepare_buffer(RenderBuffer *buffer,
                                                        unsigned int previous,
                                                        unsigned int buttons)
 {
+    GAME_FRAME(0x00000000, 0)
     unsigned int pressed;
-    *(void **)buffer->unknown_78 = buffer->allocation;
+    *(void * GAME_PTR *)buffer->unknown_78 = GAME_LOAD(buffer->allocation);
     pressed = buttons ^ (previous & buttons);
     return pressed;
 }
 
 static __inline__ int free_menu_cursor_y(int offset, int base)
 {
+    GAME_FRAME(0x00000000, 0)
     return offset + base;
 }
 
-DR_TPAGE *FreeDrawHighlightedTime(unsigned long *ordering_table, SPRT *sprite, int x, int y,
+DR_TPAGE *FreeDrawHighlightedTime(GameULong *ordering_table, SPRT *sprite, int x, int y,
                         int time, int highlighted);
 
 typedef struct FreeMarkerTextures {
     Sprite16Texture entries[2];
 } FreeMarkerTextures;
 
-DR_TPAGE *FreeDrawSpacedIcons(unsigned long *ordering_table, SPRT_16 *sprite,
+DR_TPAGE *FreeDrawSpacedIcons(GameULong *ordering_table, SPRT_16 *sprite,
                         int x, int y, int spacing);
 
 typedef struct FreeResultTextures {
@@ -1299,22 +1301,22 @@ int FreeRelocatePointerTable(unsigned int *entry);
 
 typedef union FreeSceneObjectReference {
     unsigned int index;
-    GsDOBJ2 *object;
+    GsDOBJ2 * GAME_PTR object;
 } FreeSceneObjectReference;
 
 typedef struct FreeSceneModelView {
-    long position[3];
+    GameLong position[3];
     short linked_entries[3];
     unsigned char unknown_12[6];
-    unsigned char *data_18;
-    unsigned char *data_1c;
+    unsigned char * GAME_PTR data_18;
+    unsigned char * GAME_PTR data_1c;
     FreeSceneObjectReference objects[6];
 } FreeSceneModelView;
 
 /* Compiler scratch shared by the entry cursor and model index. */
 typedef union FreeSceneModelScratch {
     unsigned int index;
-    FreeSceneModelView *entry;
+    FreeSceneModelView * GAME_PTR entry;
 } FreeSceneModelScratch;
 
 void FreeLinkSceneObjects(void *data, FreeRenderEntry *entries, int count);
@@ -1340,7 +1342,7 @@ typedef struct BpPathControls {
     unsigned short flags[8];
 } BpPathControls;
 
-#define FREE_PATH_CONTROLS(row) ((BpPathControls *)&gFreePathRows[row])
+#define FREE_PATH_CONTROLS(row) ((BpPathControls *)&GAME_LOAD(GAME_GLOBAL(gFreePathRows))[row])
 
 typedef struct BpMenuResults {
     int values[4];
@@ -1365,7 +1367,7 @@ typedef struct FreePlayerInit {
     FreeSurfaceMotionState extra_surface;
     GsCOORDINATE2 coordinate;
     unsigned char unknown_01d8[0x500];
-    FreeSurfaceState *motion;
+    FreeSurfaceState * GAME_PTR motion;
     FreeObjectParameters parameters;
     short value_072c;
     short mode;
@@ -1407,13 +1409,13 @@ typedef struct FreePlayerInit {
     int word_0818;
     int word_081c;
     int word_0820;
-    GsDOBJ2 *auxiliary;
+    GsDOBJ2 * GAME_PTR auxiliary;
     short values_0828[12];
     short value_0840;
     short values_0842[5];
     short value_084c;
     unsigned char unknown_084e[0x2];
-    FreeScoreEntry *entries;
+    FreeScoreEntry * GAME_PTR entries;
     unsigned char unknown_0854[0x1];
     unsigned char byte_0855;
     unsigned char byte_0856;
@@ -1445,7 +1447,7 @@ typedef struct FreePlayerInit {
     short entry_index;
     int word_088c;
     FreeInputSequence sequences[13];
-    FreeObjectEntry *entry;
+    FreeObjectEntry * GAME_PTR entry;
     short value_0c3c;
     short value_0c3e;
     short value_0c40;
@@ -1483,7 +1485,7 @@ typedef struct FreePlayerInit {
     short spawn_index;
     signed char secondary_view;
     unsigned char spawn_flags;
-    FreeSpawn *spawn;
+    FreeSpawn * GAME_PTR spawn;
 } FreePlayerInit;
 
 /* FREE uses this prefix of the resident selection and save data. */
@@ -1505,9 +1507,9 @@ typedef struct FreeMenuEntry {
     short enabled;
 } FreeMenuEntry;
 
-void func_8005AFD8(int mode, int reverse, int value, int state, int active);
+void FreeInitializeRun(int mode, int reverse, int value, int state, int active);
 
-void func_8005FBF0(FreeResultPlayerView *player);
+void FreeAnnouncePlayerRecordRanks(FreeResultPlayerView *player);
 
 /* Four-byte player name sharing the valid word of FreePlaybackRecord. */
 typedef struct FreePlayerNameView {
@@ -1528,7 +1530,7 @@ typedef struct FreeSpeedPlayer {
     int braking_mode;
     int braking;
     unsigned char unknown_73c[0x4FC];
-    FreeSpeedTuning *tuning;
+    FreeSpeedTuning * GAME_PTR tuning;
     unsigned char unknown_c3c[0x20];
     int state;
     unsigned char unknown_c60[0x3C78];
@@ -1543,7 +1545,7 @@ typedef struct FreeSpeedPlayer {
     int braking_strength;
 } FreeSpeedPlayer;
 
-void func_80061FAC(FreeSpeedPlayer *player, int force, int half_speed, int strong_braking);
+void FreeLimitPlayerSpeed(FreeSpeedPlayer *player, int force, int half_speed, int strong_braking);
 
 typedef struct FreeTextureSettingsView {
     short character;
@@ -1561,22 +1563,22 @@ typedef struct FreeTextureSettingsView {
 
 typedef struct FreeResourceArchive {
     FreeRelativeTableHeader header;
-    void *entries[1]; /* Variable-length table of relocated pointers. */
+    void * GAME_PTR entries[1]; /* Variable-length table of relocated pointers. */
 } FreeResourceArchive;
 
 typedef union FreeAssetScratch {
-    void *image;
-    void **archive;
+    void * GAME_PTR image;
+    void * GAME_PTR * GAME_PTR archive;
 } FreeAssetScratch;
 
 typedef union FreeTextureScratch {
     int character;
-    RECT *rectangle;
-    unsigned long *model;
+    RECT * GAME_PTR rectangle;
+    GameULong * GAME_PTR model;
 } FreeTextureScratch;
 
 typedef struct FreeRailPlayer {
-    FreeRenderEntry *entry;
+    FreeRenderEntry * GAME_PTR entry;
     int x, y, z;
     int unknown_10;
     short related[3];
@@ -1612,7 +1614,7 @@ typedef struct FreeRailPlayer {
     short rail_button;
 } FreeRailPlayer;
 
-void func_8006D294(FreeSurfaceMotionPlayer *motion);
+void FreeUpdateCourseProgress(FreeSurfaceMotionPlayer *motion);
 
 typedef struct FreeBoundaryPoint {
     int x, z;
@@ -1626,7 +1628,7 @@ typedef struct FreeBoundaryEntry {
     unsigned char unknown_00[0x14];
     unsigned short count;
     unsigned short unknown_16;
-    unsigned short *edges;
+    unsigned short * GAME_PTR edges;
 } FreeBoundaryEntry;
 
 typedef struct FreeBoundaryControl {
@@ -1636,7 +1638,7 @@ typedef struct FreeBoundaryControl {
 } FreeBoundaryControl;
 
 typedef struct FreeBoundaryPlayer {
-    FreeBoundaryEntry *entry;
+    FreeBoundaryEntry * GAME_PTR entry;
     unsigned char unknown_04[0xc8];
     int height;
     unsigned char unknown_d0[0x664];
@@ -1651,7 +1653,7 @@ typedef struct FreeBoundaryPlayer {
     signed char kind;
 } FreeBoundaryPlayer;
 
-int func_80071598(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height);
+int FreeCheckBarrierImpact(FreeRailPlayer *rail, VECTOR *start, VECTOR *end, int height);
 
 typedef struct FreeTriggerSounds {
     short id[3];
@@ -1662,8 +1664,8 @@ typedef struct FreeTriggerGeometry {
     unsigned char unknown_00[0x14];
     unsigned short edge_count;
     unsigned short count;
-    unsigned short *edges;
-    unsigned short *entries;
+    unsigned short * GAME_PTR edges;
+    unsigned short * GAME_PTR entries;
 } FreeTriggerGeometry;
 
 typedef struct FreeTriggerHistory {
@@ -1675,7 +1677,7 @@ typedef struct FreeTriggerHistory {
 
 /* View of the player fields used when crossing a trigger edge. */
 typedef struct FreeTriggerPlayer {
-    FreeTriggerGeometry *geometry;
+    FreeTriggerGeometry * GAME_PTR geometry;
     unsigned char unknown_0004[0x24];
     FreeSurfaceMotionState motion;
     unsigned char unknown_0080[0x65c];
@@ -1688,7 +1690,7 @@ typedef struct FreeTriggerPlayer {
     unsigned char unknown_07e0[0x48];
     FreeTriggerHistory history;
     unsigned char unknown_084e[2];
-    FreeScoreEntry *entries;
+    FreeScoreEntry * GAME_PTR entries;
     unsigned char unknown_0854[0x34];
     short capacity, used;
     int blocked;
@@ -1725,7 +1727,7 @@ typedef struct FreeResponsePlayer {
     unsigned char unknown_000[0x1da];
     short heading;
     unsigned char unknown_1dc[0x4fc];
-    FreeSurfaceState *surface;
+    FreeSurfaceState * GAME_PTR surface;
     unsigned char unknown_6dc[0x58];
     FreeResponseControls response;
     unsigned char unknown_774[0x4e0];
@@ -1741,12 +1743,12 @@ typedef struct FreeResponsePlayer {
     unsigned char unknown_491a[4];
     signed char kind;
     unsigned char flags;
-    FreeSpawn *spawn;
+    FreeSpawn * GAME_PTR spawn;
 } FreeResponsePlayer;
 
 typedef union FreeResponseWork {
-    SVECTOR *vector;
-    long value;
+    SVECTOR * GAME_PTR vector;
+    GameLong value;
 } FreeResponseWork;
 
 /* Result-sequence fields in the larger player allocation. */
@@ -1774,7 +1776,7 @@ typedef struct FreeResultPlayer {
     unsigned char unknown_48f8[0x20];
     short flag;
     unsigned char unknown_491a[6];
-    FreeSpawn *spawn;
+    FreeSpawn * GAME_PTR spawn;
 } FreeResultPlayer;
 
 typedef struct FreeResultAnimation {
@@ -1784,7 +1786,7 @@ typedef struct FreeResultAnimation {
     int unused;
 } FreeResultAnimation;
 
-int func_80074F04(GsOT *ot, char **items, unsigned short count, short x,
+int FreeUpdateOptionMenu(GsOT *ot, char * GAME_PTR *items, unsigned short count, short x,
                   short y, unsigned int buttons, unsigned int previous);
 
 /* Recovery view of the player, including the saved course start and input history. */
@@ -1795,13 +1797,13 @@ typedef struct FreeRecoveryPlayer {
     SVECTOR rotation;
     int distance;
     BpAnimationPlayback playback;
-    FreeSurfaceState *motion;
+    FreeSurfaceState * GAME_PTR motion;
     unsigned char unknown_06dc[0x50];
     short start_mode;
     unsigned char unknown_072e[0x7E];
     unsigned char opacity;
     unsigned char unknown_07ad[0xA3];
-    BpRunScore *entries;
+    BpRunScore * GAME_PTR entries;
     BpScore score;
     unsigned char unknown_0884[4];
     short entry_count;
@@ -1822,7 +1824,7 @@ typedef struct FreeRecoveryPlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_48fc[0x18];
-    FreeEffects *effects;
+    FreeEffects * GAME_PTR effects;
     unsigned char unknown_4918[6];
     signed char secondary_view;
 } FreeRecoveryPlayer;
@@ -1830,23 +1832,23 @@ typedef struct FreeRecoveryPlayer {
 typedef struct BpRingRenderState {
     int column;
     int row;
-    long flag;
-    long current;
-    long previous;
-    long first;
-    long center;
+    GameLong flag;
+    GameLong current;
+    GameLong previous;
+    GameLong first;
+    GameLong center;
     int vertex;
-    POLY_F3 *triangle;
-    POLY_F4 *quad;
-    POLY_FT4 *textured;
+    POLY_F3 * GAME_PTR triangle;
+    POLY_F4 * GAME_PTR quad;
+    POLY_FT4 * GAME_PTR textured;
     short v_start;
     short v_end;
-    GsOT_TAG *tag;
-    PACKET *next;
+    GsOT_TAG * GAME_PTR tag;
+    PACKET * GAME_PTR next;
 } BpRingRenderState;
 
 typedef struct BpRingScratch {
-    long screen[16];
+    GameLong screen[16];
     short texture_x[16];
     unsigned char unknown_60[0x20];
     unsigned short texture_u[16];
@@ -1857,15 +1859,15 @@ typedef struct BpRingScratch {
 typedef struct BpPointScratch {
     int index;
     BpEffectScreen screen;
-    long depth;
-    volatile long flags;
+    GameLong depth;
+    volatile GameLong flags;
     DR_TPAGE draw_mode;
-    LINE_G2 *line;
-    DR_TPAGE *page;
-    GsOT_TAG *tag;
+    LINE_G2 * GAME_PTR line;
+    DR_TPAGE * GAME_PTR page;
+    GsOT_TAG * GAME_PTR tag;
     int depth_shift;
     VECTOR delta;
-    PACKET *packets;
+    PACKET * GAME_PTR packets;
 } BpPointScratch;
 
 typedef struct FreeScoreTextures {
@@ -1880,7 +1882,7 @@ typedef struct FreeScoreTimings {
     FreeScoreTiming entries[7];
 } FreeScoreTimings;
 
-PACKET *func_8007BC48(GsOT_TAG *tag, PACKET *packet, int score, int *state, int paused);
+PACKET *FreeAppendScorePopup(GsOT_TAG *tag, PACKET *packet, int score, int *state, int paused);
 
 typedef struct FreeSoundTable {
     int values[5];
@@ -1929,16 +1931,16 @@ typedef struct FreeScriptCameraPlayer {
     unsigned char unknown_0e8[0xF2];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    FreeScriptCameraState *camera;
+    FreeScriptCameraState * GAME_PTR camera;
     unsigned char unknown_6dc[0x174];
-    FreeScriptCameraSettings *settings;
+    FreeScriptCameraSettings * GAME_PTR settings;
     unsigned char unknown_854[0x400];
     short forward_order;
     unsigned char unknown_c56[0x3CA2];
     int amplitude;
 } FreeScriptCameraPlayer;
 
-int func_8008196C(FreeScriptCameraPlayer *player);
+int FreeUpdateCourseCamera(FreeScriptCameraPlayer *player);
 
 typedef struct FreeRecordColors {
     CVECTOR entries[2];
@@ -1996,12 +1998,12 @@ typedef struct FreeGameRecord {
 } FreeGameRecord;
 
 typedef struct FreeRecordResults {
-    FreeRecordEntry *tables[3];
+    FreeRecordEntry * GAME_PTR tables[3];
     int unused;
     unsigned int values[3];
     int ranks[3];
     int improved[4];
-    char *descriptions[2];
+    char * GAME_PTR descriptions[2];
     int before[3];
     int after[3];
 } FreeRecordResults;
@@ -2032,7 +2034,7 @@ typedef struct FreeCameraPlayerView {
     unsigned char unknown_1e0[0x4E4];
     int trick;
     unsigned char unknown_6c8[0x10];
-    FreeCameraControlState *camera;
+    FreeCameraControlState * GAME_PTR camera;
     unsigned char unknown_6dc[0x64];
     short blend_old;
     short blend_new;
@@ -2046,10 +2048,10 @@ typedef struct FreeCameraPlayerView {
     unsigned char unknown_48ec[4];
     int velocity_z;
     unsigned char unknown_48f4[0x2C];
-    FreePoseInput *pose;
+    FreePoseInput * GAME_PTR pose;
 } FreeCameraPlayerView;
 
-int func_8006174C(FreeObject *object, int changing);
+int FreeUpdatePlayerCamera(FreeObject *object, int changing);
 
 /* Runtime views used by the per-frame player update. */
 typedef struct FreeUpdateMotion {
@@ -2096,7 +2098,7 @@ typedef struct FreeUpdateRuntime {
     int unknown_50;
     int crash_timer;
     unsigned char unknown_58[0x30];
-    FreeScoreEntry *scores;
+    FreeScoreEntry * GAME_PTR scores;
     FreeTelemetry telemetry;
     short score_value;
     short unknown_be;
@@ -2157,14 +2159,14 @@ typedef struct FreeUpdatePlayer {
     SVECTOR rotation;
     int view_value;
     BpAnimationPlayback playback;
-    FreeSurfaceResetView *surface;
+    FreeSurfaceResetView * GAME_PTR surface;
     FreeUpdateMotion motion;
     FreeUpdateControls controls;
     FreeUpdateAirState air;
     FreeUpdateRuntime runtime;
     FreeTelemetryEntry entries[13];
     int unknown_0c34;
-    FreeUpdateParameters *parameters;
+    FreeUpdateParameters * GAME_PTR parameters;
     short steering;
     short airborne_frames;
     short landing;
@@ -2205,13 +2207,13 @@ typedef struct FreeUpdatePlayer {
     short stance_direction;
     short stance_state;
     unsigned char unknown_4912[2];
-    FreeEffects *effects;
+    FreeEffects * GAME_PTR effects;
     short active;
     short stance_transition;
     unsigned char unknown_491c[2];
     signed char secondary_view;
     unsigned char volume;
-    FreeTransitionSettings *settings;
+    FreeTransitionSettings * GAME_PTR settings;
 } FreeUpdatePlayer;
 
 typedef struct FreeResultMenuChoices {
@@ -2245,10 +2247,10 @@ typedef struct BpFlatTriangle {
 
 typedef struct BpDivisionVertex {
     SVECTOR v;
-    long uv;
+    GameLong uv;
     CVECTOR rgb;
     DVECTOR sxy;
-    long z;
+    GameLong z;
 } BpDivisionVertex;
 
 /* Fields used by the triangle subdivision routines. */
@@ -2256,10 +2258,10 @@ typedef struct BpGT3Division {
     int level, width, height;
     unsigned short clut, tpage;
     CVECTOR color;
-    GsOT_TAG *tag;
+    GsOT_TAG * GAME_PTR tag;
     BpDivisionVertex vertices[3];
     unsigned char unknown_60[0x48];
-    BpDivisionVertex *corners[3];
+    BpDivisionVertex * GAME_PTR corners[3];
 } BpGT3Division;
 
 typedef union BpGT3Scratch {
@@ -2435,7 +2437,7 @@ typedef struct FreeHudRenderPlayer {
     unsigned char unknown_096[0x144];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    FreeHudMotion *motion;
+    FreeHudMotion * GAME_PTR motion;
     unsigned char unknown_6dc[0x578];
     short reverse;
 } FreeHudRenderPlayer;
@@ -2453,7 +2455,7 @@ typedef struct FreePlayerCollisionView {
     unsigned char unknown_00ec[0xEE];
     short heading;
     unsigned char unknown_01dc[0xA5C];
-    FreeCollisionSurface *surface;
+    FreeCollisionSurface * GAME_PTR surface;
     unsigned char unknown_0c3c[0x18];
     short forward_order;
     unsigned char unknown_0c56[0x3C92];
@@ -2461,7 +2463,7 @@ typedef struct FreePlayerCollisionView {
     unsigned char unknown_48f8[8];
     int collision_distance;
     unsigned char unknown_4904[0x1C];
-    FreeObjectState *object;
+    FreeObjectState * GAME_PTR object;
 } FreePlayerCollisionView;
 
 typedef struct FreeScoreMenuLabels {
@@ -2478,51 +2480,51 @@ typedef struct FreeScoreHeadingPositions {
 
 
 /* Shared declarations for authored storage objects. */
-extern short gFreeAngleBonuses[8];
-extern char * gFreeTrickNames[13];
-extern char * gFreeTrickSuffixes[6];
-extern short gFreeBannerSpacing[12];
-extern long gFreeObjectScales[2];
-extern void * gFreePlayerBuffers[2];
-extern int gFreeCheckpointTimes[4];
-extern RacePadState gFreeControllerBuffers[2];
+extern short gFreeAngleBonuses[8]; GAME_ADDRESS(gFreeAngleBonuses, 0x8009843C)
+extern char * GAME_PTR  gFreeTrickNames[13]; GAME_ADDRESS(gFreeTrickNames, 0x8009856C)
+extern char * GAME_PTR  gFreeTrickSuffixes[6]; GAME_ADDRESS(gFreeTrickSuffixes, 0x800985A0)
+extern short gFreeBannerSpacing[12]; GAME_ADDRESS(gFreeBannerSpacing, 0x8009A3E4)
+extern GameLong gFreeObjectScales[2]; GAME_ADDRESS(gFreeObjectScales, 0x8009DE50)
+extern void * GAME_PTR  gFreePlayerBuffers[2]; GAME_ADDRESS(gFreePlayerBuffers, 0x8009DE68)
+extern int gFreeCheckpointTimes[4]; GAME_ADDRESS(gFreeCheckpointTimes, 0x800A292C)
+extern RacePadState gFreeControllerBuffers[2]; GAME_ADDRESS(gFreeControllerBuffers, 0x800A2B74)
 
 
 /* Image-local names for shared DATA initializers. */
 
-extern int gFreePauseOptionCount;
-extern RaceModeValue gFreeEffectCourseIds[4];
-extern const BpCourseSoundBanks gFreeOddCourseBanks;
-extern const BpCourseSoundBanks gFreeEvenCourseBanks;
-extern const BpModeSoundBanks gFreeModeSoundBanks;
-extern RaceVolumeRange gFreeMenuRanges[16];
-extern RaceCourseColors gFreeCourseColors[16];
-extern RaceSkyAngles gFreeCourseAngles[16];
-extern BpRiderProfile gFreeRiderProfiles[8];
-extern BpRiderTuningEntry gFreeRiderTuning[14];
-extern RaceRespawnStart gFreeCourseStartTables[10][58];
-extern int gFreeCourseProgressLimits[10][2];
-extern unsigned short gFreePathLayouts[5][6];
-extern BpCameraRecord gFreeCourseCameraRecords[405];
-extern BpCourseRecordList gFreeCameraRecordLists[16];
+extern int gFreePauseOptionCount; GAME_ADDRESS(gFreePauseOptionCount, 0x80096150)
+extern RaceModeValue gFreeEffectCourseIds[4]; GAME_ADDRESS(gFreeEffectCourseIds, 0x80096158)
+extern const BpCourseSoundBanks gFreeOddCourseBanks; GAME_ADDRESS(gFreeOddCourseBanks, 0x800969D8)
+extern const BpCourseSoundBanks gFreeEvenCourseBanks; GAME_ADDRESS(gFreeEvenCourseBanks, 0x800969E8)
+extern const BpModeSoundBanks gFreeModeSoundBanks; GAME_ADDRESS(gFreeModeSoundBanks, 0x800969F8)
+extern RaceVolumeRange gFreeMenuRanges[16]; GAME_ADDRESS(gFreeMenuRanges, 0x8009817C)
+extern RaceCourseColors gFreeCourseColors[16]; GAME_ADDRESS(gFreeCourseColors, 0x800981BC)
+extern RaceSkyAngles gFreeCourseAngles[16]; GAME_ADDRESS(gFreeCourseAngles, 0x8009823C)
+extern BpRiderProfile gFreeRiderProfiles[8]; GAME_ADDRESS(gFreeRiderProfiles, 0x800982F4)
+extern BpRiderTuningEntry gFreeRiderTuning[14]; GAME_ADDRESS(gFreeRiderTuning, 0x800984D8)
+extern RaceRespawnStart gFreeCourseStartTables[10][58]; GAME_ADDRESS(gFreeCourseStartTables, 0x800987F4)
+extern int gFreeCourseProgressLimits[10][2]; GAME_ADDRESS(gFreeCourseProgressLimits, 0x8009A404)
+extern unsigned short gFreePathLayouts[5][6]; GAME_ADDRESS(gFreePathLayouts, 0x8009A460)
+extern BpCameraRecord gFreeCourseCameraRecords[405]; GAME_ADDRESS(gFreeCourseCameraRecords, 0x8009A4A4)
+extern BpCourseRecordList gFreeCameraRecordLists[16]; GAME_ADDRESS(gFreeCameraRecordLists, 0x8009DD98)
 
-extern unsigned short gFreeUpMask;
-extern unsigned short gFreeDownMask;
-extern unsigned short gFreeLeftMask;
-extern unsigned short gFreeRightMask;
-extern unsigned short gFreeTriangleMask;
-extern unsigned short gFreeCrossMask;
-extern unsigned short gFreeSquareMask;
-extern unsigned short gFreeCircleMask;
-extern unsigned short gFreeBit9Mask;
-extern unsigned short gFreeBit10Mask;
-extern unsigned short gFreeSelectMask;
-extern unsigned short gFreeR1Mask;
-extern unsigned short gFreeR2Mask;
-extern unsigned short gFreeL1Mask;
-extern unsigned short gFreeL2Mask;
-extern unsigned short gFreeStartMask;
+extern unsigned short gFreeUpMask; GAME_ADDRESS(gFreeUpMask, 0x8009DE1C)
+extern unsigned short gFreeDownMask; GAME_ADDRESS(gFreeDownMask, 0x8009DE1E)
+extern unsigned short gFreeLeftMask; GAME_ADDRESS(gFreeLeftMask, 0x8009DE20)
+extern unsigned short gFreeRightMask; GAME_ADDRESS(gFreeRightMask, 0x8009DE22)
+extern unsigned short gFreeTriangleMask; GAME_ADDRESS(gFreeTriangleMask, 0x8009DE24)
+extern unsigned short gFreeCrossMask; GAME_ADDRESS(gFreeCrossMask, 0x8009DE26)
+extern unsigned short gFreeSquareMask; GAME_ADDRESS(gFreeSquareMask, 0x8009DE28)
+extern unsigned short gFreeCircleMask; GAME_ADDRESS(gFreeCircleMask, 0x8009DE2A)
+extern unsigned short gFreeBit9Mask; GAME_ADDRESS(gFreeBit9Mask, 0x8009DE2C)
+extern unsigned short gFreeBit10Mask; GAME_ADDRESS(gFreeBit10Mask, 0x8009DE2E)
+extern unsigned short gFreeSelectMask; GAME_ADDRESS(gFreeSelectMask, 0x8009DE30)
+extern unsigned short gFreeR1Mask; GAME_ADDRESS(gFreeR1Mask, 0x8009DE32)
+extern unsigned short gFreeR2Mask; GAME_ADDRESS(gFreeR2Mask, 0x8009DE34)
+extern unsigned short gFreeL1Mask; GAME_ADDRESS(gFreeL1Mask, 0x8009DE36)
+extern unsigned short gFreeL2Mask; GAME_ADDRESS(gFreeL2Mask, 0x8009DE38)
+extern unsigned short gFreeStartMask; GAME_ADDRESS(gFreeStartMask, 0x8009DE3A)
 
-extern volatile short gFreePauseMenuX;
-extern short gFreePauseMenuY;
+extern volatile short gFreePauseMenuX; GAME_ADDRESS(gFreePauseMenuX, 0x80096154)
+extern short gFreePauseMenuY; GAME_ADDRESS(gFreePauseMenuY, 0x80096156)
 #endif

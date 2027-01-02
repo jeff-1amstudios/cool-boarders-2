@@ -1,6 +1,6 @@
 #include "main.h"
 
-extern void boot_noop(void);
+extern void PSYQ(boot_noop)(void);
 extern void InitializeHardware(void);
 extern void InitializeSound(void);
 extern void IndexCdAudioTracks(void);
@@ -11,36 +11,36 @@ extern int LoadOverlay(int overlay, int size);
 extern void RunLoadingScreen(int mode);
 extern void SaveDisplayState(void);
 extern void ResetRumbleTimers(void);
-extern int func_8005AB6C(int *state);
+extern int RunLoadedOverlay(int *state);
 extern void StopRumble(void);
 extern void RestoreDisplayState(void);
-extern char gInitFilename[];
-extern unsigned long gInitFileSize;
+extern char gInitFilename[]; GAME_ADDRESS(gInitFilename, 0x8001006C)
+extern GameULong gInitFileSize; GAME_ADDRESS(gInitFileSize, 0x800580AC)
 
 extern void ShutdownSerialLink(void);
 
 extern void StopMemoryCards(void);
 
-extern OverlayFileIndices gOverlayFileIndices;
-extern OverlayHeapStarts gOverlayHeapStarts;
-extern char *gOverlayLoadAddresses[15];
+extern OverlayFileIndices gOverlayFileIndices; GAME_ADDRESS(gOverlayFileIndices, 0x80010078)
+extern OverlayHeapStarts gOverlayHeapStarts; GAME_ADDRESS(gOverlayHeapStarts, 0x800100B0)
+extern char * GAME_PTR gOverlayLoadAddresses[15]; GAME_ADDRESS(gOverlayLoadAddresses, 0x80010030)
 extern int QueueDiscRead(int file_index, char *destination, int offset, int flags);
 extern void InitializeHeap(char *heap_start, char *heap_end);
 
-extern DRAWENV gDrawEnvironment;
-extern DRAWENV gSavedDrawEnvironment;
+extern DRAWENV gDrawEnvironment; GAME_ADDRESS(gDrawEnvironment, 0x80058BA0)
+extern DRAWENV gSavedDrawEnvironment; GAME_ADDRESS(gSavedDrawEnvironment, 0x80058E68)
 extern DISPENV gDisplayEnvironment;
-extern DISPENV gSavedDisplayEnvironment;
-extern RECT gDisplayRect;
-extern RECT gSavedDisplayRect;
-extern short gFirstBufferX;
-extern short gFirstBufferY;
-extern short gSecondBufferX;
-extern short gSecondBufferY;
-extern short gSavedFirstBufferX;
-extern short gSavedFirstBufferY;
-extern short gSavedSecondBufferX;
-extern short gSavedSecondBufferY;
+extern DISPENV gSavedDisplayEnvironment; GAME_ADDRESS(gSavedDisplayEnvironment, 0x80058EC8)
+extern RECT gDisplayRect; GAME_ADDRESS(gDisplayRect, 0x80058F70)
+extern RECT gSavedDisplayRect; GAME_ADDRESS(gSavedDisplayRect, 0x8005AA90)
+extern short gFirstBufferX; GAME_ADDRESS(gFirstBufferX, 0x80058030)
+extern short gFirstBufferY; GAME_ADDRESS(gFirstBufferY, 0x80058032)
+extern short gSecondBufferX; GAME_ADDRESS(gSecondBufferX, 0x80058034)
+extern short gSecondBufferY; GAME_ADDRESS(gSecondBufferY, 0x80058036)
+extern short gSavedFirstBufferX; GAME_ADDRESS(gSavedFirstBufferX, 0x80058ADC)
+extern short gSavedFirstBufferY; GAME_ADDRESS(gSavedFirstBufferY, 0x80058ADE)
+extern short gSavedSecondBufferX; GAME_ADDRESS(gSavedSecondBufferX, 0x80058B00)
+extern short gSavedSecondBufferY; GAME_ADDRESS(gSavedSecondBufferY, 0x80058B02)
 
 extern int gScreenWidth;
 extern int gScreenHeight;
@@ -53,16 +53,17 @@ extern void InitializeMemoryCards(void);
 extern void InitializeCd(void);
 
 /* Keep the inline return cursor explicit: it affects GCC 2.7.2 scheduling. */
-static __inline__ DR_TPAGE *append_draw_tpage(unsigned long *ordering_table, DR_TPAGE *packet, unsigned int tpage)
+static __inline__ DR_TPAGE *append_draw_tpage(GameULong *ordering_table, DR_TPAGE *packet, unsigned int tpage)
 {
+    GAME_FRAME(0x00000000, 0)
     DR_TPAGE *next = packet + 1;
 
     ((PrimitiveTag *)packet)->length = 1;
     packet->code[0] = 0xE1000000 |
-        ((GetGraphType() == 1 || GetGraphType() == 2) ?
+        ((PSYQ(GetGraphType)() == 1 || PSYQ(GetGraphType)() == 2) ?
          (tpage & 0x27FF) : (tpage & 0x09FF));
     ((PrimitiveTag *)packet)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)packet;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)packet;
     return next;
 }
 
@@ -86,14 +87,14 @@ extern ModeDisplayData gLoadingDisplayData;
 extern int ProcessDiscQueue(void);
 extern unsigned int ReadController(int port, unsigned char *state);
 
-extern SPRT *AppendShadedSprite(unsigned long *ordering_table, SPRT *sprite,
+extern SPRT *AppendShadedSprite(GameULong *ordering_table, SPRT *sprite,
                             short x, short y, SpriteTexture *texture, unsigned char shade);
-extern DR_TPAGE *AppendTexturePage(unsigned long *ordering_table, DR_TPAGE *packet,
+extern DR_TPAGE *AppendTexturePage(GameULong *ordering_table, DR_TPAGE *packet,
                               unsigned int tpage);
 
 extern void SetAudioMix(int volume, int effect_volume, int cd_volume);
-extern SpuCommonAttr gSpuCommonAttributes;
-extern unsigned long gPendingVoiceMask;
+extern SpuCommonAttr gSpuCommonAttributes; GAME_ADDRESS(gSpuCommonAttributes, 0x80058068)
+extern GameULong gPendingVoiceMask; GAME_ADDRESS(gPendingVoiceMask, 0x8005AB2C)
 
 
 extern void *ReadRandomLoadingImage(void);
@@ -101,7 +102,7 @@ extern int UploadPackedTextureAt(void *image, int x, int y, int clut_x, int clut
 
 extern short gDisplayBuffer;
 extern void *ReadDiscSectors(char *filename, void *destination, int sector_offset, int sector_count);
-extern char gLoadingImagePath[16];
+extern char gLoadingImagePath[16]; GAME_ADDRESS(gLoadingImagePath, 0x80010200)
 
 
 
@@ -117,202 +118,202 @@ extern void StartSoundBankRead(void);
 
 /* Separate volatile views preserve the initialization store order. */
 
-extern unsigned char gVoiceQueue[64];
-extern int gVoiceQueueHead;
-extern int gVoiceQueueTail;
+extern unsigned char gVoiceQueue[64]; GAME_ADDRESS(gVoiceQueue, 0x80058CC8)
+extern int gVoiceQueueHead; GAME_ADDRESS(gVoiceQueueHead, 0x80058B10)
+extern int gVoiceQueueTail; GAME_ADDRESS(gVoiceQueueTail, 0x8005A7B8)
 
-extern int QueueVoiceSample(unsigned long voice_bit, int sample_index);
+extern int QueueVoiceSample(GameULong voice_bit, int sample_index);
 
-extern int gSoundQueueTail;
-extern int gSoundQueueHead;
+extern int gSoundQueueTail; GAME_ADDRESS(gSoundQueueTail, 0x8005A7AC)
+extern int gSoundQueueHead; GAME_ADDRESS(gSoundQueueHead, 0x80058B0C)
 
 
 /* The byte aliases preserve standalone minute stores; both objects are CdlLOC. */
-extern CdlLOC gCdAudioStarts[26];
-extern CdlLOC gCdAudioEnds[26];
-extern int gLastCdTrack;
-extern int gTrimTrackEnding;
-extern char gCdTrackFilename[16];
+extern CdlLOC gCdAudioStarts[26]; GAME_ADDRESS(gCdAudioStarts, 0x80050570)
+extern CdlLOC gCdAudioEnds[26]; GAME_ADDRESS(gCdAudioEnds, 0x800505D8)
+extern int gLastCdTrack; GAME_ADDRESS(gLastCdTrack, 0x80058048)
+extern int gTrimTrackEnding; GAME_ADDRESS(gTrimTrackEnding, 0x80047D0C)
+extern char gCdTrackFilename[16]; GAME_ADDRESS(gCdTrackFilename, 0x80010214)
 
 extern void HandleCdAudioEvent(unsigned char status, unsigned char *result);
 extern short gCdTrackOrder[10];
 
 
-extern long CloseEvent(long event);
+extern GameLong PSYQ(CloseEvent)(GameLong event);
 
-extern long TestEvent(long event);
+extern GameLong PSYQ(TestEvent)(GameLong event);
 
-extern long OpenEvent(unsigned long event_class, long specification, long mode,
-                      long (*callback)(void));
-extern long EnableEvent(long event);
+extern GameLong PSYQ(OpenEvent)(GameULong event_class, GameLong specification, GameLong mode,
+                      GameLong (*callback)(void));
+extern GameLong PSYQ(EnableEvent)(GameLong event);
 
-extern CardResultTable gCardResultTable;
-extern long _card_info(long channel);
-extern long _card_clear(long channel);
+extern CardResultTable gCardResultTable; GAME_ADDRESS(gCardResultTable, 0x80010224)
+extern GameLong PSYQ(_card_info)(GameLong channel);
+extern GameLong PSYQ(_card_clear)(GameLong channel);
 
-extern CardLoadResultTable gCardLoadResultTable;
-extern long _card_load(long channel);
+extern CardLoadResultTable gCardLoadResultTable; GAME_ADDRESS(gCardLoadResultTable, 0x80010238)
+extern GameLong PSYQ(_card_load)(GameLong channel);
 
 extern unsigned short gSavingEnabled;
 extern int gSavePending;
 extern int WriteGameSave(void);
 
-extern long format(char *device);
-extern char gCardFormatDevice[6];
+extern GameLong PSYQ(format)(char *device);
+extern char gCardFormatDevice[6]; GAME_ADDRESS(gCardFormatDevice, 0x80010248)
 
-extern unsigned char *DrawString(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
+extern unsigned char *DrawString(GameULong *ordering_table, unsigned char *packet, RECT *texture,
                                       unsigned short clut, int x, int y, unsigned char *string,
                                       CVECTOR *color, unsigned short mode);
-extern TILE *AppendMessageTile(unsigned long *ordering_table, TILE *tile);
+extern TILE *AppendMessageTile(GameULong *ordering_table, TILE *tile);
 
-extern RECT gCardMessageTexture;
-extern CardMessageColors gCardMessageColors;
-extern unsigned char gCardMissingText[16];
-extern unsigned char gCardChangedText[33];
-extern unsigned char gCardWriteErrorText[13];
-extern unsigned char gCardNotSavedText[14];
-extern unsigned char gCardSaveOffText[15];
-extern unsigned char gCardSavedText[17];
+extern RECT gCardMessageTexture; GAME_ADDRESS(gCardMessageTexture, 0x80010250)
+extern CardMessageColors gCardMessageColors; GAME_ADDRESS(gCardMessageColors, 0x80010258)
+extern unsigned char gCardMissingText[16]; GAME_ADDRESS(gCardMissingText, 0x80010270)
+extern unsigned char gCardChangedText[33]; GAME_ADDRESS(gCardChangedText, 0x80010280)
+extern unsigned char gCardWriteErrorText[13]; GAME_ADDRESS(gCardWriteErrorText, 0x800102A4)
+extern unsigned char gCardNotSavedText[14]; GAME_ADDRESS(gCardNotSavedText, 0x800102B4)
+extern unsigned char gCardSaveOffText[15]; GAME_ADDRESS(gCardSaveOffText, 0x800102C4)
+extern unsigned char gCardSavedText[17]; GAME_ADDRESS(gCardSavedText, 0x800102D4)
 
 #include "card_format.h"
 
-extern void OpenCardEvents(long *events);
-extern int QueryCardStatus(long *events);
-extern int LoadCardDirectory(long *events);
-extern void CloseCardEvents(long *events);
-extern long open(char *filename, unsigned long mode);
-extern long lseek(long fd, long offset, long origin);
-extern long read(long fd, void *buffer, long size);
-extern long close(long fd);
+extern void OpenCardEvents(GameLong *events);
+extern int QueryCardStatus(GameLong *events);
+extern int LoadCardDirectory(GameLong *events);
+extern void CloseCardEvents(GameLong *events);
+extern GameLong PSYQ(open)(char *filename, GameULong mode);
+extern GameLong PSYQ(lseek)(GameLong fd, GameLong offset, GameLong origin);
+extern GameLong PSYQ(read)(GameLong fd, void *buffer, GameLong size);
+extern GameLong PSYQ(close)(GameLong fd);
 extern int ValidateSaveSignature(unsigned char *data);
-extern char gCardSaveFilename[23];
+extern char gCardSaveFilename[23]; GAME_ADDRESS(gCardSaveFilename, 0x800102E8)
 
 extern unsigned int ComputeSaveChecksum(unsigned char *data, unsigned int length);
-extern unsigned char gCardSaveSignature[9];
+extern unsigned char gCardSaveSignature[9]; GAME_ADDRESS(gCardSaveSignature, 0x80010300)
 
 extern int PrepareGameSaveFile(char *filename, CardSaveBlock *block);
 extern void PackGameSave(unsigned char *data);
-extern int WaitForCardEvent(long *events);
-extern long write(long fd, void *buffer, long size);
+extern int WaitForCardEvent(GameLong *events);
+extern GameLong PSYQ(write)(GameLong fd, void *buffer, GameLong size);
 
-extern CardSaveTitle gCardSaveTitle;
-extern CardSavePalette gCardSavePalette;
-extern CardSaveFrames gCardSaveFrames;
+extern CardSaveTitle gCardSaveTitle; GAME_ADDRESS(gCardSaveTitle, 0x8001030C)
+extern CardSavePalette gCardSavePalette; GAME_ADDRESS(gCardSavePalette, 0x80010350)
+extern CardSaveFrames gCardSaveFrames; GAME_ADDRESS(gCardSaveFrames, 0x80010370)
 extern int BuildCardHeader(unsigned char *destination, int mode, int frame_count,
                           unsigned char *palette, unsigned char *frames, char *title);
 
 
-extern char gCardLoadFilename[23];
+extern char gCardLoadFilename[23]; GAME_ADDRESS(gCardLoadFilename, 0x800104F0)
 extern int ValidateGameHeader(CardSaveHeader *header);
 extern int UnpackGameSave(CardSaveHeader *header, CardGamePayload *payload);
 
-extern unsigned char gCardLoadSignature[9];
+extern unsigned char gCardLoadSignature[9]; GAME_ADDRESS(gCardLoadSignature, 0x80010508)
 extern int gSaveVersion;
 
-extern char gCardExtraLoadFilename[23];
+extern char gCardExtraLoadFilename[23]; GAME_ADDRESS(gCardExtraLoadFilename, 0x80010514)
 extern int ValidateExtraHeader(CardSaveHeader *header);
 extern int UnpackExtraSave(CardSaveHeader *header, CardExtraPayload *payload);
 
-extern unsigned char gCardExtraLoadSignature[9];
+extern unsigned char gCardExtraLoadSignature[9]; GAME_ADDRESS(gCardExtraLoadSignature, 0x8001052C)
 
 
-extern CardGhostFilename gCardGhostFilename;
+extern CardGhostFilename gCardGhostFilename; GAME_ADDRESS(gCardGhostFilename, 0x80010538)
 extern int PrepareGhostFile(char *filename, CardGhostSaveBlock *block,
                           unsigned int slot, int title_index);
 extern void CopyGhostData(void *destination, void *source, unsigned int length);
 
-extern unsigned char gCardGhostSignature[9];
-extern CardSaveTitle gCardGhostTitle;
-extern CardSavePalette gCardGhostPalette0;
-extern CardGhostFrame gCardGhostFrame0;
-extern CardSavePalette gCardGhostPalette1;
-extern CardGhostFrame gCardGhostFrame1;
-extern CardSavePalette gCardGhostPalette2;
-extern CardGhostFrame gCardGhostFrame2;
-extern CardSavePalette gCardGhostPalette3;
-extern CardGhostFrame gCardGhostFrame3;
-extern CardSavePalette gCardGhostPalette4;
-extern CardGhostFrame gCardGhostFrame4;
-extern CardSavePalette gCardGhostPalette5;
-extern CardGhostFrame gCardGhostFrame5;
-extern CardSavePalette gCardGhostPalette6;
-extern CardGhostFrame gCardGhostFrame6;
+extern unsigned char gCardGhostSignature[9]; GAME_ADDRESS(gCardGhostSignature, 0x80010550)
+extern CardSaveTitle gCardGhostTitle; GAME_ADDRESS(gCardGhostTitle, 0x8001055C)
+extern CardSavePalette gCardGhostPalette0; GAME_ADDRESS(gCardGhostPalette0, 0x800105A0)
+extern CardGhostFrame gCardGhostFrame0; GAME_ADDRESS(gCardGhostFrame0, 0x800105C0)
+extern CardSavePalette gCardGhostPalette1; GAME_ADDRESS(gCardGhostPalette1, 0x80010640)
+extern CardGhostFrame gCardGhostFrame1; GAME_ADDRESS(gCardGhostFrame1, 0x80010660)
+extern CardSavePalette gCardGhostPalette2; GAME_ADDRESS(gCardGhostPalette2, 0x800106E0)
+extern CardGhostFrame gCardGhostFrame2; GAME_ADDRESS(gCardGhostFrame2, 0x80010700)
+extern CardSavePalette gCardGhostPalette3; GAME_ADDRESS(gCardGhostPalette3, 0x80010780)
+extern CardGhostFrame gCardGhostFrame3; GAME_ADDRESS(gCardGhostFrame3, 0x800107A0)
+extern CardSavePalette gCardGhostPalette4; GAME_ADDRESS(gCardGhostPalette4, 0x80010820)
+extern CardGhostFrame gCardGhostFrame4; GAME_ADDRESS(gCardGhostFrame4, 0x80010840)
+extern CardSavePalette gCardGhostPalette5; GAME_ADDRESS(gCardGhostPalette5, 0x800108C0)
+extern CardGhostFrame gCardGhostFrame5; GAME_ADDRESS(gCardGhostFrame5, 0x800108E0)
+extern CardSavePalette gCardGhostPalette6; GAME_ADDRESS(gCardGhostPalette6, 0x80010960)
+extern CardGhostFrame gCardGhostFrame6; GAME_ADDRESS(gCardGhostFrame6, 0x80010980)
 
 extern int ReadGhostSlotInfo(int slot, unsigned int *data);
 
-extern CardGhostFilename gCardGhostReadFilename;
+extern CardGhostFilename gCardGhostReadFilename; GAME_ADDRESS(gCardGhostReadFilename, 0x80010A00)
 extern int ValidateGhostSave(CardGhostHeader *header, int check_payload);
 
-extern unsigned char gCardGhostReadSignature[9];
+extern unsigned char gCardGhostReadSignature[9]; GAME_ADDRESS(gCardGhostReadSignature, 0x80010A18)
 
 #include "card_ghost_read.h"
 
-extern CardGhostFilename gCardBoardFilename;
+extern CardGhostFilename gCardBoardFilename; GAME_ADDRESS(gCardBoardFilename, 0x80010A24)
 extern int PrepareBoardFile(char *filename, CardBoardSaveBlock *block, unsigned int slot);
 extern void PackBoardRecord(CardBoardRecord *record, unsigned short *values, unsigned char *data);
 
-extern CardSaveTitle gCardBoardTitle;
-extern CardSavePalette gCardBoardPalette;
-extern CardSaveFrames gCardBoardFrames;
-extern unsigned char gCardBoardSignature[9];
+extern CardSaveTitle gCardBoardTitle; GAME_ADDRESS(gCardBoardTitle, 0x80010A48)
+extern CardSavePalette gCardBoardPalette; GAME_ADDRESS(gCardBoardPalette, 0x80010A8C)
+extern CardSaveFrames gCardBoardFrames; GAME_ADDRESS(gCardBoardFrames, 0x80010AAC)
+extern unsigned char gCardBoardSignature[9]; GAME_ADDRESS(gCardBoardSignature, 0x80010A3C)
 
 extern int ReadSelectedBoardIndex(int slot);
 
-extern CardGhostFilename gCardBoardReadFilename;
+extern CardGhostFilename gCardBoardReadFilename; GAME_ADDRESS(gCardBoardReadFilename, 0x80010C2C)
 extern int ValidateBoardRecord(CardBoardRecord *record);
 
-extern unsigned char gCardBoardReadSignature[9];
+extern unsigned char gCardBoardReadSignature[9]; GAME_ADDRESS(gCardBoardReadSignature, 0x80010C44)
 
-extern unsigned char gPadReceiveBuffers[2][34];
-extern unsigned char gPadSendBuffers[2][34];
-extern long InitPAD(char *buffer0, long length0, char *buffer1, long length1);
-extern long SendPAD(char *buffer0, long length0, char *buffer1, long length1);
-extern long StartPAD(void);
+extern unsigned char gPadReceiveBuffers[2][34]; GAME_ADDRESS(gPadReceiveBuffers, 0x80058B58)
+extern unsigned char gPadSendBuffers[2][34]; GAME_ADDRESS(gPadSendBuffers, 0x80058F00)
+extern GameLong PSYQ(InitPAD)(char *buffer0, GameLong length0, char *buffer1, GameLong length1);
+extern GameLong PSYQ(SendPAD)(char *buffer0, GameLong length0, char *buffer1, GameLong length1);
+extern GameLong PSYQ(StartPAD)(void);
 
 
-extern int gSerialWriteHandle;
-extern int gSerialReadTimeout;
-extern int gSerialWriteTimeout;
-extern char gSioFilename[5];
-extern void AddCOMB(void);
+extern int gSerialWriteHandle; GAME_ADDRESS(gSerialWriteHandle, 0x8005069C)
+extern int gSerialReadTimeout; GAME_ADDRESS(gSerialReadTimeout, 0x800506B0)
+extern int gSerialWriteTimeout; GAME_ADDRESS(gSerialWriteTimeout, 0x800506B4)
+extern char gSioFilename[5]; GAME_ADDRESS(gSioFilename, 0x80010C50)
+extern void PSYQ(AddCOMB)(void);
 /* Command-dependent third argument: serial settings or a callback. */
-extern long _comb_control(unsigned long cmd, unsigned long arg, unsigned long param);
+extern GameLong PSYQ(_comb_control)(GameULong cmd, GameULong arg, GameControlArg param);
 extern int HandleSerialEvent(int event);
 extern void ResetSerialConnection(void);
 
 extern int gSerialLinkState;
-extern unsigned char gSerialSendBuffer[7];
-extern unsigned char gSerialSendStatus;
-extern unsigned char gSerialReceiveBuffer[7];
-extern unsigned char gSerialReceiveStatus;
+extern unsigned char gSerialSendBuffer[7]; GAME_ADDRESS(gSerialSendBuffer, 0x800506A0)
+extern unsigned char gSerialSendStatus; GAME_ADDRESS(gSerialSendStatus, 0x800506A7)
+extern unsigned char gSerialReceiveBuffer[7]; GAME_ADDRESS(gSerialReceiveBuffer, 0x800506A8)
+extern unsigned char gSerialReceiveStatus; GAME_ADDRESS(gSerialReceiveStatus, 0x800506AF)
 
-extern AssetFileIndices gAssetFileIndices0;
-extern AssetFileIndices gAssetFileIndices1;
-extern AssetFileIndices gAssetFileIndices2;
-extern AssetFileIndices gAssetFileIndices3;
+extern AssetFileIndices gAssetFileIndices0; GAME_ADDRESS(gAssetFileIndices0, 0x80010C94)
+extern AssetFileIndices gAssetFileIndices1; GAME_ADDRESS(gAssetFileIndices1, 0x80010CA4)
+extern AssetFileIndices gAssetFileIndices2; GAME_ADDRESS(gAssetFileIndices2, 0x80010CB4)
+extern AssetFileIndices gAssetFileIndices3; GAME_ADDRESS(gAssetFileIndices3, 0x80010CC4)
 
 extern int PrepareCourseLoad(unsigned int *state, int mode);
 
-extern CourseAssetPaths gCourseBoardPaths;
-extern CourseAssetPaths gCoursePaths;
-extern CourseAssetPaths gCourseLoadingPaths;
-extern CourseFileIndices gCourseFileIndices;
-extern CourseAltFileIndices gCourseAltFileIndices;
-extern RECT gCourseBoardRect;
-extern RECT gCourseRect;
-extern char gCourseBoardEffectPath[28];
-extern char gCourseEffectPath[27];
+extern CourseAssetPaths gCourseBoardPaths; GAME_ADDRESS(gCourseBoardPaths, 0x80010E90)
+extern CourseAssetPaths gCoursePaths; GAME_ADDRESS(gCoursePaths, 0x80010FA8)
+extern CourseAssetPaths gCourseLoadingPaths; GAME_ADDRESS(gCourseLoadingPaths, 0x800110C0)
+extern CourseFileIndices gCourseFileIndices; GAME_ADDRESS(gCourseFileIndices, 0x800110E8)
+extern CourseAltFileIndices gCourseAltFileIndices; GAME_ADDRESS(gCourseAltFileIndices, 0x80011100)
+extern RECT gCourseBoardRect; GAME_ADDRESS(gCourseBoardRect, 0x80011110)
+extern RECT gCourseRect; GAME_ADDRESS(gCourseRect, 0x80011118)
+extern char gCourseBoardEffectPath[28]; GAME_ADDRESS(gCourseBoardEffectPath, 0x80011120)
+extern char gCourseEffectPath[27]; GAME_ADDRESS(gCourseEffectPath, 0x8001113C)
 extern int LoadPackedTexture(char *path);
 extern int ReadDiscFile(char *path, void *destination);
 
 
-extern int AllocateAndReadDiscFile(char *filename, SelectionRecord **destination, int allocator);
-extern char *gDemoPaths[3];
-extern int gDemoIndex;
+extern int AllocateAndReadDiscFile(char *filename, SelectionRecord * GAME_PTR *destination, int allocator);
+extern char * GAME_PTR gDemoPaths[3]; GAME_ADDRESS(gDemoPaths, 0x80047D5C)
+extern int gDemoIndex; GAME_ADDRESS(gDemoIndex, 0x80047D68)
 
-extern CVECTOR gTriangleDefaultColor;
+extern CVECTOR gTriangleDefaultColor; GAME_ADDRESS(gTriangleDefaultColor, 0x80011258)
 
-extern BackgroundTextures gGridTextures;
+extern BackgroundTextures gGridTextures; GAME_ADDRESS(gGridTextures, 0x8001125C)
 
 extern int gSessionEvents;
 extern int gSessionCategoryCounters[2][4];
@@ -320,48 +321,48 @@ extern int gSessionCategoryCounters[2][4];
 extern int gTotalEvents;
 extern int gCategoryCounters[2][4];
 
-extern char gCaptureFilename[256];
-extern void *gCaptureBuffer;
-extern int gCaptureFrameIndex;
+extern char gCaptureFilename[256]; GAME_ADDRESS(gCaptureFilename, 0x80058D10)
+extern void * GAME_PTR gCaptureBuffer; GAME_ADDRESS(gCaptureBuffer, 0x80058C40)
+extern int gCaptureFrameIndex; GAME_ADDRESS(gCaptureFrameIndex, 0x8005AB54)
 
 extern void *ResizeHeapBlock(void *allocation, unsigned int size);
 
-extern int gTextureU;
-extern int gTextureV;
-extern short gTextureClut;
-extern unsigned char gTextureBlue;
-extern unsigned char gTextureGreen;
-extern unsigned char gTextureRed;
-extern short gTextureWidth;
-extern short gTexturePage;
-extern short gTextureHeight;
-extern int gTextureMode;
+extern int gTextureU; GAME_ADDRESS(gTextureU, 0x8005AB28)
+extern int gTextureV; GAME_ADDRESS(gTextureV, 0x8005AB30)
+extern short gTextureClut; GAME_ADDRESS(gTextureClut, 0x80058F68)
+extern unsigned char gTextureBlue; GAME_ADDRESS(gTextureBlue, 0x8005AB22)
+extern unsigned char gTextureGreen; GAME_ADDRESS(gTextureGreen, 0x8005AB21)
+extern unsigned char gTextureRed; GAME_ADDRESS(gTextureRed, 0x8005AB20)
+extern short gTextureWidth; GAME_ADDRESS(gTextureWidth, 0x80058B14)
+extern short gTexturePage; GAME_ADDRESS(gTexturePage, 0x8005A7B0)
+extern short gTextureHeight; GAME_ADDRESS(gTextureHeight, 0x80058B16)
+extern int gTextureMode; GAME_ADDRESS(gTextureMode, 0x8005802C)
 
-extern char *gHeapEnd;
-extern HeapBlock *gLastHeapBlock;
-extern HeapBlock *gFirstHeapBlock;
-extern int gHeapAllocationCount;
+extern char * GAME_PTR gHeapEnd; GAME_ADDRESS(gHeapEnd, 0x8005A7C0)
+extern HeapBlock * GAME_PTR gLastHeapBlock; GAME_ADDRESS(gLastHeapBlock, 0x8005AB1C)
+extern HeapBlock * GAME_PTR gFirstHeapBlock; GAME_ADDRESS(gFirstHeapBlock, 0x80058F7C)
+extern int gHeapAllocationCount; GAME_ADDRESS(gHeapAllocationCount, 0x80058C14)
 
-extern int gNearClip;
+extern int gNearClip; GAME_ADDRESS(gNearClip, 0x8005AB24)
 
-extern short gDrawBufferOffset;
-extern short gDrawBufferX0;
-extern short gDrawBufferY0;
-extern short gDrawBufferX1;
-extern short gDrawBufferY1;
+extern short gDrawBufferOffset; GAME_ADDRESS(gDrawBufferOffset, 0x8005AB44)
+extern short gDrawBufferX0; GAME_ADDRESS(gDrawBufferX0, 0x8005805C)
+extern short gDrawBufferY0; GAME_ADDRESS(gDrawBufferY0, 0x8005805E)
+extern short gDrawBufferX1; GAME_ADDRESS(gDrawBufferX1, 0x80058060)
+extern short gDrawBufferY1; GAME_ADDRESS(gDrawBufferY1, 0x80058062)
 
-extern PACKET *gPacketCursor;
+extern PACKET * GAME_PTR gPacketCursor;
 
 extern int AddDrv(void *device);
 
 extern int DelDrv(char *name);
 extern void FlushCache(void);
 
-extern volatile SerialReadState gSerialReadState;
+extern volatile SerialReadState gSerialReadState; GAME_ADDRESS(gSerialReadState, 0x80054C7C)
 
-extern unsigned long gStreamMaskState;
-extern unsigned long gStreamMask;
-extern unsigned long gStreamFrameIndex;
+extern GameULong gStreamMaskState; GAME_ADDRESS(gStreamMaskState, 0x8005AB48)
+extern GameULong gStreamMask; GAME_ADDRESS(gStreamMask, 0x80058B54)
+extern GameULong gStreamFrameIndex; GAME_ADDRESS(gStreamFrameIndex, 0x8005AB40)
 
 extern void InitCARD2(int mode);
 extern void _patch_card(void);
@@ -369,118 +370,118 @@ extern void _patch_card2(void);
 
 extern void StartCARD2(void);
 
-extern SerialPollCallback gSerialPollCallback;
-extern void DeliverEvent(unsigned long event, unsigned long spec);
+extern SerialPollCallback gSerialPollCallback; GAME_ADDRESS(gSerialPollCallback, 0x80054C68)
+extern void PSYQ(DeliverEvent)(GameULong event, GameULong spec);
 
-extern void DelCOMB(void);
+extern void PSYQ(DelCOMB)(void);
 extern int WaitForSerialConnection(int countdown);
 extern int SynchronizeSerialLink(void);
-extern volatile int gSerialWriteState[1];
-extern unsigned char * volatile gSerialWriteBuffer;
-extern volatile int gSerialWriteCount;
-extern volatile unsigned int gSerialWriteLength;
+extern volatile int gSerialWriteState[1]; GAME_ADDRESS(gSerialWriteState, 0x80054C6C)
+extern unsigned char * GAME_PTR  volatile gSerialWriteBuffer; GAME_ADDRESS(gSerialWriteBuffer, 0x80054C70)
+extern volatile int gSerialWriteCount; GAME_ADDRESS(gSerialWriteCount, 0x80054C74)
+extern volatile unsigned int gSerialWriteLength; GAME_ADDRESS(gSerialWriteLength, 0x80054C78)
 extern unsigned short gMenuPulsePhase;
-extern DisplayTextureSet3 gLoadingFonts;
-extern DisplayText30 gLoadingTitle;
-extern DisplayText10 gLoadingSubtitle;
-extern DisplayText4 gLoadingDigits;
-extern DisplayTextureSet4 gLoadingVariants;
-extern DisplayTextureSet4 gLoadingLabels;
-extern DisplayPositions gLoadingPositions;
-extern RECT gLoadingNumberTexture;
-extern SpriteTexture gLoadingPrompt;
-extern SpriteTexture gLoadingMarker;
-extern DisplayTextureSet2 gLoadingRanks;
-extern RECT gLoadingMissingTexture;
-extern SpriteTexture gLoadingBanner;
-extern SpriteTexture gLoadingEmblem;
+extern DisplayTextureSet3 gLoadingFonts; GAME_ADDRESS(gLoadingFonts, 0x800100E8)
+extern DisplayText30 gLoadingTitle; GAME_ADDRESS(gLoadingTitle, 0x80010108)
+extern DisplayText10 gLoadingSubtitle; GAME_ADDRESS(gLoadingSubtitle, 0x80010128)
+extern DisplayText4 gLoadingDigits; GAME_ADDRESS(gLoadingDigits, 0x80010134)
+extern DisplayTextureSet4 gLoadingVariants; GAME_ADDRESS(gLoadingVariants, 0x80010138)
+extern DisplayTextureSet4 gLoadingLabels; GAME_ADDRESS(gLoadingLabels, 0x80010160)
+extern DisplayPositions gLoadingPositions; GAME_ADDRESS(gLoadingPositions, 0x80010188)
+extern RECT gLoadingNumberTexture; GAME_ADDRESS(gLoadingNumberTexture, 0x800101A8)
+extern SpriteTexture gLoadingPrompt; GAME_ADDRESS(gLoadingPrompt, 0x800101B0)
+extern SpriteTexture gLoadingMarker; GAME_ADDRESS(gLoadingMarker, 0x800101BC)
+extern DisplayTextureSet2 gLoadingRanks; GAME_ADDRESS(gLoadingRanks, 0x800101C8)
+extern RECT gLoadingMissingTexture; GAME_ADDRESS(gLoadingMissingTexture, 0x800101DC)
+extern SpriteTexture gLoadingBanner; GAME_ADDRESS(gLoadingBanner, 0x800101E4)
+extern SpriteTexture gLoadingEmblem; GAME_ADDRESS(gLoadingEmblem, 0x800101F0)
 
 #include "cd_audio_callback.h"
 
-extern ModeAssetFileIndices gModeAssetFileIndices;
+extern ModeAssetFileIndices gModeAssetFileIndices; GAME_ADDRESS(gModeAssetFileIndices, 0x80010C58)
 
-extern ModeAssetFileIndices gCourseSelectionIndices;
+extern ModeAssetFileIndices gCourseSelectionIndices; GAME_ADDRESS(gCourseSelectionIndices, 0x80010D3C)
 extern void LoadCourseAssets(CourseLoadState *state, short *selection, int course, int mode);
 extern void QueueCourseAssets(CourseLoadState *state, short *selection);
 extern void QueueCourseVariantAssets(CourseLoadState *state, short *selection, int course);
 extern unsigned int ResolveSelectionRecord(SelectionRecord *record);
 extern int CycleSelectionRecord(void);
 
-extern PlayerFileIndices gPlayerFileIndices;
-extern PlayerAltFileIndices gPlayerAltFileIndices;
+extern PlayerFileIndices gPlayerFileIndices; GAME_ADDRESS(gPlayerFileIndices, 0x80011158)
+extern PlayerAltFileIndices gPlayerAltFileIndices; GAME_ADDRESS(gPlayerAltFileIndices, 0x80011174)
 
-extern volatile SerialIoRegisters gSerialIoRegisters;
+extern volatile SerialIoRegisters gSerialIoRegisters; GAME_ADDRESS(gSerialIoRegisters, 0x80054C58)
 
-extern void func_80044830(int fd);
+extern void PSYQ(func_80044830)(int fd);
 extern int WriteVramImage(char *filename, int x, int y, int width, int height, void *buffer);
 
 
-extern unsigned long bank_21_offsets[2];
-extern unsigned long bank_22_offsets[2];
-extern unsigned long bank_23_offsets[10];
-extern unsigned long bank_24_offsets[18];
-extern unsigned long bank_25_offsets[10];
-extern unsigned long bank_26_offsets[39];
-extern unsigned long bank_27_offsets[39];
-extern unsigned long bank_28_offsets[39];
-extern unsigned long bank_29_offsets[39];
-extern unsigned long bank_30_offsets[39];
-extern unsigned long bank_31_offsets[39];
-extern unsigned long bank_32_offsets[39];
-extern unsigned long bank_33_offsets[39];
-extern unsigned long bank_34_offsets[39];
-extern unsigned long bank_35_offsets[39];
-extern unsigned long bank_36_offsets[29];
-extern unsigned long bank_37_offsets[29];
-extern unsigned long bank_38_offsets[29];
-extern unsigned long bank_39_offsets[29];
-extern unsigned long bank_40_offsets[69];
-extern unsigned long bank_41_offsets[36];
-extern unsigned long bank_42_offsets[36];
-extern unsigned long bank_43_offsets[36];
-extern unsigned long bank_44_offsets[36];
-extern unsigned long bank_45_offsets[36];
-extern unsigned long bank_46_offsets[31];
-extern unsigned long bank_47_offsets[31];
-extern unsigned long bank_48_offsets[27];
-extern unsigned long bank_49_offsets[48];
-extern unsigned long bank_50_offsets[48];
-extern unsigned long bank_51_offsets[48];
-extern unsigned long bank_52_offsets[48];
-extern unsigned long bank_53_offsets[48];
-extern unsigned long bank_54_offsets[48];
-extern unsigned long bank_55_offsets[48];
-extern unsigned long bank_56_offsets[49];
-extern unsigned long bank_57_offsets[49];
-extern unsigned long bank_58_offsets[49];
-extern unsigned long bank_59_offsets[49];
-extern unsigned long bank_60_offsets[4];
-extern unsigned long bank_61_offsets[17];
-extern unsigned long bank_62_offsets[3];
-extern unsigned long bank_63_offsets[12];
-extern unsigned long bank_64_offsets[27];
-extern unsigned long bank_65_offsets[61];
-extern unsigned long bank_66_offsets[61];
-extern unsigned long bank_67_offsets[61];
-extern unsigned long bank_68_offsets[61];
-extern unsigned long bank_69_offsets[61];
-extern unsigned long bank_70_offsets[61];
-extern unsigned long bank_71_offsets[61];
-extern unsigned long bank_72_offsets[28];
-extern unsigned long bank_73_offsets[32];
-extern unsigned long bank_74_offsets[35];
-extern unsigned long bank_75_offsets[38];
-extern unsigned long bank_76_offsets[33];
-extern unsigned long bank_77_offsets[40];
-extern unsigned long bank_78_offsets[34];
-extern unsigned long bank_79_offsets[35];
-extern unsigned long bank_80_offsets[35];
-extern unsigned long bank_81_offsets[38];
-extern unsigned long bank_82_offsets[27];
-extern unsigned long bank_83_offsets[40];
-extern unsigned long bank_84_offsets[29];
-extern unsigned long bank_85_offsets[29];
-extern unsigned long bank_86_offsets[9];
+extern GameULong bank_21_offsets[2];
+extern GameULong bank_22_offsets[2];
+extern GameULong bank_23_offsets[10];
+extern GameULong bank_24_offsets[18];
+extern GameULong bank_25_offsets[10];
+extern GameULong bank_26_offsets[39];
+extern GameULong bank_27_offsets[39];
+extern GameULong bank_28_offsets[39];
+extern GameULong bank_29_offsets[39];
+extern GameULong bank_30_offsets[39];
+extern GameULong bank_31_offsets[39];
+extern GameULong bank_32_offsets[39];
+extern GameULong bank_33_offsets[39];
+extern GameULong bank_34_offsets[39];
+extern GameULong bank_35_offsets[39];
+extern GameULong bank_36_offsets[29];
+extern GameULong bank_37_offsets[29];
+extern GameULong bank_38_offsets[29];
+extern GameULong bank_39_offsets[29];
+extern GameULong bank_40_offsets[69];
+extern GameULong bank_41_offsets[36];
+extern GameULong bank_42_offsets[36];
+extern GameULong bank_43_offsets[36];
+extern GameULong bank_44_offsets[36];
+extern GameULong bank_45_offsets[36];
+extern GameULong bank_46_offsets[31];
+extern GameULong bank_47_offsets[31];
+extern GameULong bank_48_offsets[27];
+extern GameULong bank_49_offsets[48];
+extern GameULong bank_50_offsets[48];
+extern GameULong bank_51_offsets[48];
+extern GameULong bank_52_offsets[48];
+extern GameULong bank_53_offsets[48];
+extern GameULong bank_54_offsets[48];
+extern GameULong bank_55_offsets[48];
+extern GameULong bank_56_offsets[49];
+extern GameULong bank_57_offsets[49];
+extern GameULong bank_58_offsets[49];
+extern GameULong bank_59_offsets[49];
+extern GameULong bank_60_offsets[4];
+extern GameULong bank_61_offsets[17];
+extern GameULong bank_62_offsets[3];
+extern GameULong bank_63_offsets[12];
+extern GameULong bank_64_offsets[27];
+extern GameULong bank_65_offsets[61];
+extern GameULong bank_66_offsets[61];
+extern GameULong bank_67_offsets[61];
+extern GameULong bank_68_offsets[61];
+extern GameULong bank_69_offsets[61];
+extern GameULong bank_70_offsets[61];
+extern GameULong bank_71_offsets[61];
+extern GameULong bank_72_offsets[28];
+extern GameULong bank_73_offsets[32];
+extern GameULong bank_74_offsets[35];
+extern GameULong bank_75_offsets[38];
+extern GameULong bank_76_offsets[33];
+extern GameULong bank_77_offsets[40];
+extern GameULong bank_78_offsets[34];
+extern GameULong bank_79_offsets[35];
+extern GameULong bank_80_offsets[35];
+extern GameULong bank_81_offsets[38];
+extern GameULong bank_82_offsets[27];
+extern GameULong bank_83_offsets[40];
+extern GameULong bank_84_offsets[29];
+extern GameULong bank_85_offsets[29];
+extern GameULong bank_86_offsets[9];
 
 extern char text_80010D78[];
 extern char text_80010D94[];
@@ -530,6 +531,7 @@ extern char course_name_11220[];
 extern char course_name_11234[];
 extern char course_name_11248[];
 
+#ifndef CB2_NATIVE
 // DATA: SCUS_943.58:0x80010000 size=0x30
 char build_stamp_10000[] = "COOL BOARDERS 2  (c)UEP SYSTEMS 97/9/17 9:44:27";
 
@@ -1807,158 +1809,172 @@ int gSerialReadTimeout = 0;
 
 // DATA: SCUS_943.58:0x800506B4 size=0x4
 int gSerialWriteTimeout = 0;
+#endif
 
 // FUNCTION: SCUS_943.58:0x800121B8
 void BootMain(void)
 {
+    GAME_FRAME(0x800121B8, 2)
     int overlay_id;
     int load_state[16];
+    GAME_LOCAL(load_state, 0)
     CdlFILE init_file;
+    GAME_LOCAL(init_file, 1)
 
-    boot_noop();
+    PSYQ(boot_noop)();
     overlay_id = 6;
     InitializeHardware();
     InitializeSound();
     IndexCdAudioTracks();
     InitializeSerialLink();
-    CdSearchFile(&init_file, gInitFilename);
-    (*(unsigned int *)&gDiscFileRecords) = *(unsigned int *)&init_file.pos;
-    gInitFileSize = init_file.size;
-    InitializeBootState(load_state, 1);
+    PSYQ(CdSearchFile)(&GAME_VAR(init_file), GAME_GLOBAL(gInitFilename));
+    (*(unsigned int *)&GAME_GLOBAL(gDiscFileRecords)) = *(unsigned int *)&GAME_VAR(init_file).pos;
+    GAME_GLOBAL(gInitFileSize) = GAME_VAR(init_file).size;
+    InitializeBootState(GAME_VAR(load_state), 1);
     do {
-        load_state[1] = LoadOverlay(load_state[0], load_state[1]);
+        GAME_VAR(load_state)[1] = LoadOverlay(GAME_VAR(load_state)[0], GAME_VAR(load_state)[1]);
         RunLoadingScreen(overlay_id);
         SaveDisplayState();
         ResetRumbleTimers();
-        overlay_id = func_8005AB6C(load_state);
+        overlay_id = RunLoadedOverlay(GAME_VAR(load_state));
         StopRumble();
         RestoreDisplayState();
     } while (overlay_id != -1);
-    exit();
+    PSYQ(exit)();
 }
 
 // FUNCTION: SCUS_943.58:0x8001228C
 void InitializeHardware(void)
 {
+    GAME_FRAME(0x8001228C, 1)
     RECT clear_rect;
+    GAME_LOCAL(clear_rect, 0)
 
-    EnterCriticalSection();
-    SetVideoMode(0);
-    ResetCallback();
+    PSYQ(EnterCriticalSection)();
+    PSYQ(SetVideoMode)(0);
+    PSYQ(ResetCallback)();
     InitializeControllers();
-    ChangeClearPAD(0);
-    ResetGraph(0);
-    InitGeom();
+    PSYQ(ChangeClearPAD)(0);
+    PSYQ(ResetGraph)(0);
+    PSYQ(InitGeom)();
     InitializeMemoryCards();
-    clear_rect.w = 1024;
-    clear_rect.x = 0;
-    clear_rect.y = 0;
-    clear_rect.h = 512;
-    ClearImage(&clear_rect, 0, 0, 0);
-    DrawSync(0);
-    GsInitGraph(320, 240, 4, 1, 0);
-    gDisplayEnvironment.screen.y = 0;
-    gDisplayEnvironment.screen.h = 239;
-    GsDefDispBuff(0, 0, 0, 240);
-    GsInit3D();
+    GAME_VAR(clear_rect).w = 1024;
+    GAME_VAR(clear_rect).x = 0;
+    GAME_VAR(clear_rect).y = 0;
+    GAME_VAR(clear_rect).h = 512;
+    PSYQ(ClearImage)(&GAME_VAR(clear_rect), 0, 0, 0);
+    PSYQ(DrawSync)(0);
+    PSYQ(GsInitGraph)(320, 240, 4, 1, 0);
+    GAME_GLOBAL(gDisplayEnvironment).screen.y = 0;
+    GAME_GLOBAL(gDisplayEnvironment).screen.h = 239;
+    PSYQ(GsDefDispBuff)(0, 0, 0, 240);
+    PSYQ(GsInit3D)();
     InitializeCd();
-    ExitCriticalSection();
-    SetDispMask(1);
+    PSYQ(ExitCriticalSection)();
+    PSYQ(SetDispMask)(1);
 }
 
 // FUNCTION: SCUS_943.58:0x80012378
 void ShutdownHardware(void)
 {
-    CdSyncCallback(0);
-    CdReadyCallback(0);
-    DrawSyncCallback(0);
-    SpuSetKey(0, 0xFFFFFF);
-    SpuQuit();
+    GAME_FRAME(0x80012378, 0)
+    PSYQ(CdSyncCallback)(0);
+    PSYQ(CdReadyCallback)(0);
+    PSYQ(DrawSyncCallback)(0);
+    PSYQ(SpuSetKey)(0, 0xFFFFFF);
+    PSYQ(SpuQuit)();
     ShutdownSerialLink();
-    ResetGraph(3);
-    CdFlush();
-    StopPAD();
+    PSYQ(ResetGraph)(3);
+    PSYQ(CdFlush)();
+    PSYQ(StopPAD)();
     StopMemoryCards();
-    PadStop();
-    StopCallback();
+    PSYQ(PadStop)();
+    PSYQ(StopCallback)();
 }
 
 // FUNCTION: SCUS_943.58:0x800123F8
 int LoadOverlay(int overlay_id, int reserved_size)
 {
+    GAME_FRAME(0x800123F8, 2)
     OverlayFileIndices file_indices;
+    GAME_LOCAL(file_indices, 0)
     OverlayHeapStarts heap_starts;
+    GAME_LOCAL(heap_starts, 1)
     char *heap_end;
 
-    file_indices = gOverlayFileIndices;
-    heap_starts = gOverlayHeapStarts;
-    QueueDiscRead(file_indices.entries[overlay_id], gOverlayLoadAddresses[0], 0, 1);
-    heap_end = (char *)0x801F1E00 - reserved_size;
-    InitializeHeap(heap_starts.entries[overlay_id], heap_end);
+    GAME_VAR(file_indices) = GAME_GLOBAL(gOverlayFileIndices);
+    GAME_VAR(heap_starts) = GAME_GLOBAL(gOverlayHeapStarts);
+    QueueDiscRead(GAME_VAR(file_indices).entries[overlay_id], GAME_LOAD(GAME_GLOBAL(gOverlayLoadAddresses)[0]), 0, 1);
+    heap_end = GAME_LOAD((char *)0x801F1E00) - reserved_size;
+    InitializeHeap(GAME_LOAD(GAME_VAR(heap_starts).entries[overlay_id]), heap_end);
     return (int)heap_end;
 }
 
 // FUNCTION: SCUS_943.58:0x80012508
 void SaveDisplayState(void)
 {
-    gSavedDrawEnvironment = gDrawEnvironment;
-    gSavedDisplayEnvironment = gDisplayEnvironment;
-    gSavedDisplayRect = gDisplayRect;
-    gSavedFirstBufferX = gFirstBufferX;
-    gSavedFirstBufferY = gFirstBufferY;
-    gSavedSecondBufferX = gSecondBufferX;
-    gSavedSecondBufferY = gSecondBufferY;
+    GAME_FRAME(0x80012508, 0)
+    GAME_GLOBAL(gSavedDrawEnvironment) = GAME_GLOBAL(gDrawEnvironment);
+    GAME_GLOBAL(gSavedDisplayEnvironment) = GAME_GLOBAL(gDisplayEnvironment);
+    GAME_GLOBAL(gSavedDisplayRect) = GAME_GLOBAL(gDisplayRect);
+    GAME_GLOBAL(gSavedFirstBufferX) = GAME_GLOBAL(gFirstBufferX);
+    GAME_GLOBAL(gSavedFirstBufferY) = GAME_GLOBAL(gFirstBufferY);
+    GAME_GLOBAL(gSavedSecondBufferX) = GAME_GLOBAL(gSecondBufferX);
+    GAME_GLOBAL(gSavedSecondBufferY) = GAME_GLOBAL(gSecondBufferY);
 }
 
 // FUNCTION: SCUS_943.58:0x8001263C
 void RestoreDisplayState(void)
 {
-    gDrawEnvironment = gSavedDrawEnvironment;
-    gDisplayEnvironment = gSavedDisplayEnvironment;
-    gDisplayRect = gSavedDisplayRect;
-    gFirstBufferX = gSavedFirstBufferX;
-    gFirstBufferY = gSavedFirstBufferY;
-    gSecondBufferX = gSavedSecondBufferX;
-    gSecondBufferY = gSavedSecondBufferY;
+    GAME_FRAME(0x8001263C, 0)
+    GAME_GLOBAL(gDrawEnvironment) = GAME_GLOBAL(gSavedDrawEnvironment);
+    GAME_GLOBAL(gDisplayEnvironment) = GAME_GLOBAL(gSavedDisplayEnvironment);
+    GAME_GLOBAL(gDisplayRect) = GAME_GLOBAL(gSavedDisplayRect);
+    GAME_GLOBAL(gFirstBufferX) = GAME_GLOBAL(gSavedFirstBufferX);
+    GAME_GLOBAL(gFirstBufferY) = GAME_GLOBAL(gSavedFirstBufferY);
+    GAME_GLOBAL(gSecondBufferX) = GAME_GLOBAL(gSavedSecondBufferX);
+    GAME_GLOBAL(gSecondBufferY) = GAME_GLOBAL(gSavedSecondBufferY);
 }
 
 // FUNCTION: SCUS_943.58:0x80012770
 void ConfigureDisplay(int screen_width, int screen_height)
 {
+    GAME_FRAME(0x80012770, 0)
     unsigned char interlaced;
 
     interlaced = screen_height > 256;
-    gDisplayEnvironment.screen.h = 239;
-    gDrawEnvironment.ofs[0] = screen_width / 2;
-    gDrawEnvironment.ofs[1] = screen_height / 2;
-    gDisplayEnvironment.disp.w = screen_width;
-    gDisplayEnvironment.disp.h = screen_height;
-    gDisplayEnvironment.screen.y = 0;
-    gDisplayEnvironment.isinter = interlaced;
-    gDrawEnvironment.clip.w = screen_width;
-    gDrawEnvironment.clip.h = screen_height;
-    gDrawEnvironment.dtd = 1;
-    gDrawEnvironment.dfe = 0;
-    gScreenWidth = screen_width;
-    gScreenHeight = screen_height;
-    gDisplayRect.w = screen_width;
-    gDisplayRect.h = screen_height;
-    gFirstBufferY = 0;
-    gFirstBufferX = 0;
-    gSecondBufferX = 0;
+    GAME_GLOBAL(gDisplayEnvironment).screen.h = 239;
+    GAME_GLOBAL(gDrawEnvironment).ofs[0] = screen_width / 2;
+    GAME_GLOBAL(gDrawEnvironment).ofs[1] = screen_height / 2;
+    GAME_GLOBAL(gDisplayEnvironment).disp.w = screen_width;
+    GAME_GLOBAL(gDisplayEnvironment).disp.h = screen_height;
+    GAME_GLOBAL(gDisplayEnvironment).screen.y = 0;
+    GAME_GLOBAL(gDisplayEnvironment).isinter = interlaced;
+    GAME_GLOBAL(gDrawEnvironment).clip.w = screen_width;
+    GAME_GLOBAL(gDrawEnvironment).clip.h = screen_height;
+    GAME_GLOBAL(gDrawEnvironment).dtd = 1;
+    GAME_GLOBAL(gDrawEnvironment).dfe = 0;
+    GAME_GLOBAL(gScreenWidth) = screen_width;
+    GAME_GLOBAL(gScreenHeight) = screen_height;
+    GAME_GLOBAL(gDisplayRect).w = screen_width;
+    GAME_GLOBAL(gDisplayRect).h = screen_height;
+    GAME_GLOBAL(gFirstBufferY) = 0;
+    GAME_GLOBAL(gFirstBufferX) = 0;
+    GAME_GLOBAL(gSecondBufferX) = 0;
     if (screen_height <= 256) {
-        gSecondBufferY = 256;
+        GAME_GLOBAL(gSecondBufferY) = 256;
     } else {
-        gSecondBufferY = 0;
+        GAME_GLOBAL(gSecondBufferY) = 0;
     }
-    GsInit3D();
+    PSYQ(GsInit3D)();
 }
 
 // FUNCTION: SCUS_943.58:0x80012868
 void InitializeRenderBuffers(RenderBuffer *render_buffers, unsigned int size)
 {
-    SetDefDrawEnv(&render_buffers[0].draw, 0, 256, 320, 240);
-    SetDefDrawEnv(&render_buffers[1].draw, 0, 0, 320, 240);
+    GAME_FRAME(0x80012868, 0)
+    PSYQ(SetDefDrawEnv)(&render_buffers[0].draw, 0, 256, 320, 240);
+    PSYQ(SetDefDrawEnv)(&render_buffers[1].draw, 0, 0, 320, 240);
     render_buffers[0].draw.b0 = 0;
     render_buffers[0].draw.g0 = 0;
     render_buffers[0].draw.r0 = 0;
@@ -1967,8 +1983,8 @@ void InitializeRenderBuffers(RenderBuffer *render_buffers, unsigned int size)
     render_buffers[1].draw.r0 = 0;
     render_buffers[0].draw.isbg = 1;
     render_buffers[1].draw.isbg = 1;
-    SetDefDispEnv(&render_buffers[0].disp, 0, 0, 320, 240);
-    SetDefDispEnv(&render_buffers[1].disp, 0, 256, 320, 240);
+    PSYQ(SetDefDispEnv)(&render_buffers[0].disp, 0, 0, 320, 240);
+    PSYQ(SetDefDispEnv)(&render_buffers[1].disp, 0, 256, 320, 240);
     render_buffers[0].disp.screen.h = 239;
     render_buffers[1].disp.screen.h = 239;
     render_buffers[0].disp.screen.y = 0;
@@ -1978,9 +1994,10 @@ void InitializeRenderBuffers(RenderBuffer *render_buffers, unsigned int size)
 }
 
 // FUNCTION: SCUS_943.58:0x80012950
-SPRT *AppendShadedSprite(unsigned long *ordering_table, SPRT *sprite, short screen_x, short screen_y,
+SPRT *AppendShadedSprite(GameULong *ordering_table, SPRT *sprite, short screen_x, short screen_y,
                     SpriteTexture *texture, unsigned char shade)
 {
+    GAME_FRAME(0x80012950, 0)
     ((PrimitiveTag *)sprite)->length = 4;
     sprite->code = 0x64;
     sprite->w = texture->w;
@@ -1992,14 +2009,15 @@ SPRT *AppendShadedSprite(unsigned long *ordering_table, SPRT *sprite, short scre
     sprite->v0 = texture->v;
     sprite->clut = texture->clut;
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)sprite;
     return sprite + 1;
 }
 
 // FUNCTION: SCUS_943.58:0x800129E8
-SPRT *AppendColoredSprite(unsigned long *ordering_table, SPRT *sprite, short screen_x, short screen_y,
+SPRT *AppendColoredSprite(GameULong *ordering_table, SPRT *sprite, short screen_x, short screen_y,
                     SpriteTexture *texture, CVECTOR *color, int semitransparent)
 {
+    GAME_FRAME(0x800129E8, 0)
     SPRT *primitive = sprite++;
 
     ((PrimitiveTag *)primitive)->length = 4;
@@ -2024,14 +2042,15 @@ SPRT *AppendColoredSprite(unsigned long *ordering_table, SPRT *sprite, short scr
         primitive->code &= 0xFD;
     }
     ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)primitive;
     return sprite;
 }
 
 // FUNCTION: SCUS_943.58:0x80012AE8
-SPRT_16 *AppendSprite16(unsigned long *ordering_table, SPRT_16 *sprite, short screen_x, short screen_y,
+SPRT_16 *AppendSprite16(GameULong *ordering_table, SPRT_16 *sprite, short screen_x, short screen_y,
                      Sprite16Texture *texture, unsigned char shade)
 {
+    GAME_FRAME(0x80012AE8, 0)
     ((PrimitiveTag *)sprite)->length = 3;
     sprite->code = 0x7C;
     sprite->x0 = screen_x;
@@ -2041,30 +2060,32 @@ SPRT_16 *AppendSprite16(unsigned long *ordering_table, SPRT_16 *sprite, short sc
     sprite->v0 = texture->v;
     sprite->clut = texture->clut;
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)sprite;
     return sprite + 1;
 }
 
 // FUNCTION: SCUS_943.58:0x80012B6C
-DR_TPAGE *AppendTexturePage(unsigned long *ordering_table, DR_TPAGE *packet,
+DR_TPAGE *AppendTexturePage(GameULong *ordering_table, DR_TPAGE *packet,
                         unsigned int texture_page)
 {
+    GAME_FRAME(0x80012B6C, 0)
     DR_TPAGE *primitive = packet++;
 
     ((PrimitiveTag *)primitive)->length = 1;
     primitive->code[0] = 0xE1000000 |
-        ((GetGraphType() == 1 || GetGraphType() == 2) ?
+        ((PSYQ(GetGraphType)() == 1 || PSYQ(GetGraphType)() == 2) ?
          (texture_page & 0x27FF) : (texture_page & 0x09FF));
     ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)primitive;
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x80012C30
-unsigned char *DrawString(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
+unsigned char *DrawString(GameULong *ordering_table, unsigned char *packet, RECT *texture,
                     unsigned short clut, int screen_x, int screen_y, unsigned char *string,
                     CVECTOR *color, unsigned short text_mode)
 {
+    GAME_FRAME(0x80012C30, 0)
     int texture_u = (short)(texture->x % 64) << 2;
     int texture_v = (short)(texture->y % 256);
     unsigned char glyph;
@@ -2101,20 +2122,22 @@ unsigned char *DrawString(unsigned long *ordering_table, unsigned char *packet, 
             sprite->code &= 0xFD;
         }
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)sprite;
         screen_x += texture->w;
     }
     texture_page = ((text_mode & 3) << 5) | (((unsigned short)texture->y >> 4) & 16) |
             (((unsigned short)texture->x & 0x3FF) >> 6);
-    packet = (unsigned char *)append_draw_tpage(ordering_table, (DR_TPAGE *)packet, texture_page);
+    packet = (unsigned char *)GAME_LOAD(append_draw_tpage(ordering_table, (DR_TPAGE *)packet, texture_page));
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x80012EA0
-unsigned char *DrawNumber(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
+unsigned char *DrawNumber(GameULong *ordering_table, unsigned char *packet, RECT *texture,
                     unsigned short clut, int screen_x, int screen_y, unsigned int display_number, CVECTOR *color)
 {
+    GAME_FRAME(0x80012EA0, 1)
     unsigned int digits[16];
+    GAME_LOCAL(digits, 0)
     int digit_count = 0;
     unsigned int quotient;
     int texture_u, texture_v;
@@ -2124,7 +2147,7 @@ unsigned char *DrawNumber(unsigned long *ordering_table, unsigned char *packet, 
 
     do {
         quotient = display_number / 10;
-        digits[digit_count] = display_number % 10;
+        GAME_VAR(digits)[digit_count] = display_number % 10;
         display_number = quotient;
         digit_count++;
     } while (display_number != 0);
@@ -2146,24 +2169,25 @@ unsigned char *DrawNumber(unsigned long *ordering_table, unsigned char *packet, 
         } else {
             sprite->r0 = sprite->g0 = sprite->b0 = 0x80;
         }
-        sprite->u0 = texture_u + digits[digit_index] * texture->w;
+        sprite->u0 = texture_u + GAME_VAR(digits)[digit_index] * texture->w;
         sprite->v0 = texture_v;
         sprite->clut = clut;
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)sprite;
         screen_x += texture->w;
     }
     texture_page = ((((unsigned short)texture->y >> 8) & 1) << 4) |
             (((unsigned short)texture->x & 0x3FF) >> 6);
-    packet = (unsigned char *)append_draw_tpage(ordering_table, (DR_TPAGE *)packet, texture_page);
+    packet = (unsigned char *)GAME_LOAD(append_draw_tpage(ordering_table, (DR_TPAGE *)packet, texture_page));
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x800130F0
-unsigned char *DrawRightAlignedNumber(unsigned long *ordering_table, unsigned char *packet, RECT *texture,
+unsigned char *DrawRightAlignedNumber(GameULong *ordering_table, unsigned char *packet, RECT *texture,
                     unsigned short clut, int screen_x, int screen_y, unsigned int display_number, int max_digits,
                     CVECTOR *color)
 {
+    GAME_FRAME(0x800130F0, 0)
     int texture_u, texture_v;
     int digit_index;
     SPRT *sprite;
@@ -2194,28 +2218,29 @@ unsigned char *DrawRightAlignedNumber(unsigned long *ordering_table, unsigned ch
         sprite->clut = clut;
         display_number /= 10;
         ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)sprite;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)sprite;
         if (display_number == 0) {
             break;
         }
     }
     texture_page = ((((unsigned short)texture->y >> 8) & 1) << 4) |
             (((unsigned short)texture->x & 0x3FF) >> 6);
-    packet = (unsigned char *)append_draw_tpage(ordering_table, (DR_TPAGE *)packet, texture_page);
+    packet = (unsigned char *)GAME_LOAD(append_draw_tpage(ordering_table, (DR_TPAGE *)packet, texture_page));
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x80013340
-POLY_FT4 *AppendRotatedSprite(unsigned long *ordering_table, POLY_FT4 *packet,
+POLY_FT4 *AppendRotatedSprite(GameULong *ordering_table, POLY_FT4 *packet,
                       SpriteTexture *texture, int screen_x, int screen_y, int angle,
                       int scale, CVECTOR *color)
 {
+    GAME_FRAME(0x80013340, 0)
     int left = -((texture->w / 2) * scale) >> 8;
     int right = (((texture->w + 1) / 2) * scale) >> 8;
     int top = -((texture->h / 2) * scale) >> 8;
     int bottom = (((texture->h + 1) / 2) * scale) >> 8;
-    int sine = rsin(angle);
-    int cosine = rcos(angle);
+    int sine = PSYQ(rsin)(angle);
+    int cosine = PSYQ(rcos)(angle);
     POLY_FT4 *primitive = packet++;
     int left_cos, top_sin, right_cos, bottom_sin;
     int left_sin, top_cos, right_sin, bottom_cos;
@@ -2255,13 +2280,14 @@ POLY_FT4 *AppendRotatedSprite(unsigned long *ordering_table, POLY_FT4 *packet,
     primitive->y2 = screen_y + ((left_sin + bottom_cos) >> 12);
     primitive->y3 = screen_y + ((right_sin + bottom_cos) >> 12);
     ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)primitive;
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x80013A20
 void ReverseNibbleBlocks(unsigned char *pixel_data)
 {
+    GAME_FRAME(0x80013A20, 0)
     int block, byte_index, next;
     unsigned char *front, *back;
     unsigned char front_byte, back_byte;
@@ -2285,36 +2311,40 @@ void ReverseNibbleBlocks(unsigned char *pixel_data)
 // FUNCTION: SCUS_943.58:0x80013C24
 void SetDiscReadMode(void)
 {
+    GAME_FRAME(0x80013C24, 1)
     int result;
     unsigned char cd_mode_bytes[8];
+    GAME_LOCAL(cd_mode_bytes, 0)
 
     do {
-        cd_mode_bytes[0] = 0xA0;
-        result = CdControl(0x0E, cd_mode_bytes, 0);
+        GAME_VAR(cd_mode_bytes)[0] = 0xA0;
+        result = PSYQ(CdControl)(0x0E, GAME_VAR(cd_mode_bytes), 0);
     } while (result != 1);
 }
 
 // FUNCTION: SCUS_943.58:0x80013AA0
-void IndexDiscFiles(char **filenames, int file_count)
+void IndexDiscFiles(char * GAME_PTR *filenames, int file_count)
 {
+    GAME_FRAME(0x80013AA0, 1)
     int file_index;
     int offset;
-    char **cursor;
+    char * GAME_PTR *cursor;
     CdlFILE file;
+    GAME_LOCAL(file, 0)
 
     file_index = 1;
     if (file_index < file_count) {
         offset = 8;
         cursor = filenames + 1;
         do {
-            CdSearchFile(&file, *cursor);
+            PSYQ(CdSearchFile)(&GAME_VAR(file), GAME_LOAD(*cursor));
             cursor++;
             /* Copy the aligned CdlLOC representation as one word; direct
              * struct assignment makes GCC 2.7.2 emit unaligned transfers. */
-            *(unsigned long *)((char *)&gDiscFileRecords[0].pos + offset) =
-                *(unsigned long *)&file.pos;
+            *(GameULong *)((char *)&GAME_GLOBAL(gDiscFileRecords)[0].pos + offset) =
+                *(GameULong *)&GAME_VAR(file).pos;
             file_index++;
-            *(unsigned long *)((char *)&gDiscFileRecords[0].size + offset) = file.size;
+            *(GameULong *)((char *)&GAME_GLOBAL(gDiscFileRecords)[0].size + offset) = GAME_VAR(file).size;
             offset += 8;
         } while (file_index < file_count);
     }
@@ -2323,26 +2353,28 @@ void IndexDiscFiles(char **filenames, int file_count)
 // FUNCTION: SCUS_943.58:0x80013B30
 void SeekDiscFile(int file_index)
 {
-    CdControlF(0x15, (unsigned char *)&gDiscFileRecords[file_index].pos);
+    GAME_FRAME(0x80013B30, 0)
+    PSYQ(CdControlF)(0x15, (unsigned char *)&GAME_GLOBAL(gDiscFileRecords)[file_index].pos);
 }
 
 // FUNCTION: SCUS_943.58:0x80013B60
 int QueueDiscRead(int file_index, char *destination, int completion_address, int flags)
 {
-    unsigned long size;
+    GAME_FRAME(0x80013B60, 0)
+    GameULong size;
     int slot;
 
-    slot = (gDiscQueueTail + 1) % 20;
-    if (gSharedReadRequests[slot].flags == 0) {
-        gSharedReadRequests[slot].flags = flags | 1;
-        gSharedReadRequests[slot].file_index = file_index;
-        size = gDiscFileRecords[file_index].size;
-        gDiscQueueTail = slot;
-        gSharedReadRequests[slot].destination = destination;
+    slot = (GAME_GLOBAL(gDiscQueueTail) + 1) % 20;
+    if (GAME_GLOBAL(gSharedReadRequests)[slot].flags == 0) {
+        GAME_GLOBAL(gSharedReadRequests)[slot].flags = flags | 1;
+        GAME_GLOBAL(gSharedReadRequests)[slot].file_index = file_index;
+        size = GAME_GLOBAL(gDiscFileRecords)[file_index].size;
+        GAME_GLOBAL(gDiscQueueTail) = slot;
+        GAME_GLOBAL(gSharedReadRequests)[slot].destination = destination;
         /* The existing interface carries this pointer as a 32-bit address. */
-        gSharedReadRequests[slot].completion = (char **)completion_address;
-        gSharedReadRequests[slot].size = size;
-        return gDiscFileRecords[file_index].size;
+        GAME_GLOBAL(gSharedReadRequests)[slot].completion = GAME_LOAD((char * GAME_PTR *)completion_address);
+        GAME_GLOBAL(gSharedReadRequests)[slot].size = size;
+        return GAME_GLOBAL(gDiscFileRecords)[file_index].size;
     }
     return -1;
 }
@@ -2350,24 +2382,26 @@ int QueueDiscRead(int file_index, char *destination, int completion_address, int
 // FUNCTION: SCUS_943.58:0x80013FB8
 void StartDiscRead(int request_index)
 {
+    GAME_FRAME(0x80013FB8, 0)
     int sector;
     int file_index;
 
-    sector = CdPosToInt(&gDiscFileRecords[gSharedReadRequests[request_index].file_index].pos);
-    file_index = gSharedReadRequests[request_index].file_index;
-    gSharedReadRequests[request_index].sector = sector;
-    gSharedReadRequests[request_index].cursor = gSharedReadRequests[request_index].destination;
-    gSharedReadRequests[request_index].remaining = gSharedReadRequests[request_index].size;
-    gDiscReadSector = CdPosToInt(&gDiscFileRecords[file_index].pos);
-    CdReadyCallback(HandleDiscSector);
-    CdControl(6, (unsigned char *)&gDiscFileRecords[gSharedReadRequests[request_index].file_index].pos, 0);
-    gDiscReadStartFrame = VSync(-1);
+    sector = PSYQ(CdPosToInt)(&GAME_GLOBAL(gDiscFileRecords)[GAME_GLOBAL(gSharedReadRequests)[request_index].file_index].pos);
+    file_index = GAME_GLOBAL(gSharedReadRequests)[request_index].file_index;
+    GAME_GLOBAL(gSharedReadRequests)[request_index].sector = sector;
+    GAME_GLOBAL(gSharedReadRequests)[request_index].cursor = GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[request_index].destination);
+    GAME_GLOBAL(gSharedReadRequests)[request_index].remaining = GAME_GLOBAL(gSharedReadRequests)[request_index].size;
+    GAME_GLOBAL(gDiscReadSector) = PSYQ(CdPosToInt)(&GAME_GLOBAL(gDiscFileRecords)[file_index].pos);
+    PSYQ(CdReadyCallback)(HandleDiscSector);
+    PSYQ(CdControl)(6, (unsigned char *)&GAME_GLOBAL(gDiscFileRecords)[GAME_GLOBAL(gSharedReadRequests)[request_index].file_index].pos, 0);
+    GAME_GLOBAL(gDiscReadStartFrame) = PSYQ(VSync)(-1);
 }
 
 // FUNCTION: SCUS_943.58:0x80013654
-POLY_FT4 *AppendShearedSprite(unsigned long *ordering_table, POLY_FT4 *packet,
+POLY_FT4 *AppendShearedSprite(GameULong *ordering_table, POLY_FT4 *packet,
                       int spacing, int screen_x, int screen_y, SpriteTexture *texture)
 {
+    GAME_FRAME(0x80013654, 0)
     int strip_index = 0;
     short base_x = screen_x;
     POLY_FT4 *primitive;
@@ -2392,7 +2426,7 @@ POLY_FT4 *AppendShearedSprite(unsigned long *ordering_table, POLY_FT4 *packet,
         primitive->tpage = texture->tpage;
         primitive->r0 = primitive->g0 = primitive->b0 = 0x80;
         ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
-        ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
+        ((PrimitiveTag *)ordering_table)->address = (GameULong)primitive;
     }
     return packet;
 }
@@ -2400,77 +2434,78 @@ POLY_FT4 *AppendShearedSprite(unsigned long *ordering_table, POLY_FT4 *packet,
 // FUNCTION: SCUS_943.58:0x80013C70
 int ProcessDiscQueue(void)
 {
+    GAME_FRAME(0x80013C70, 0)
     int current;
     int flags;
     int count;
     int request_index;
     char *buffer;
     char *allocation;
-    char **completion;
+    char * GAME_PTR *completion;
 
-    current = gDiscQueueHead;
-    flags = gSharedReadRequests[current].flags;
+    current = GAME_GLOBAL(gDiscQueueHead);
+    flags = GAME_GLOBAL(gSharedReadRequests)[current].flags;
     if ((flags & 1) == 0) {
         if (flags & 2) {
-            UploadTim(gSharedReadRequests[current].destination);
-            DrawSync(0);
-            current = gDiscQueueHead;
-            if (gSharedReadRequests[current].flags & 0x100) {
-                FreeHeapBlock(gSharedReadRequests[current].destination);
+            UploadTim(GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[current].destination));
+            PSYQ(DrawSync)(0);
+            current = GAME_GLOBAL(gDiscQueueHead);
+            if (GAME_GLOBAL(gSharedReadRequests)[current].flags & 0x100) {
+                FreeHeapBlock(GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[current].destination));
             }
-            gSharedReadRequests[gDiscQueueHead].flags = 0;
+            GAME_GLOBAL(gSharedReadRequests)[GAME_GLOBAL(gDiscQueueHead)].flags = 0;
         }
-        current = gDiscQueueHead;
-        if (gSharedReadRequests[current].flags & 4) {
-            UploadPackedTexture(gSharedReadRequests[current].destination);
-            DrawSync(0);
-            current = gDiscQueueHead;
-            if (gSharedReadRequests[current].flags & 0x100) {
-                FreeHeapBlock(gSharedReadRequests[current].destination);
+        current = GAME_GLOBAL(gDiscQueueHead);
+        if (GAME_GLOBAL(gSharedReadRequests)[current].flags & 4) {
+            UploadPackedTexture(GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[current].destination));
+            PSYQ(DrawSync)(0);
+            current = GAME_GLOBAL(gDiscQueueHead);
+            if (GAME_GLOBAL(gSharedReadRequests)[current].flags & 0x100) {
+                FreeHeapBlock(GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[current].destination));
             }
-            gSharedReadRequests[gDiscQueueHead].flags = 0;
+            GAME_GLOBAL(gSharedReadRequests)[GAME_GLOBAL(gDiscQueueHead)].flags = 0;
         }
-        request_index = (gDiscQueueHead + 1) % 20;
-        if (gSharedReadRequests[request_index].flags == 0) {
+        request_index = (GAME_GLOBAL(gDiscQueueHead) + 1) % 20;
+        if (GAME_GLOBAL(gSharedReadRequests)[request_index].flags == 0) {
             return 0;
         }
-        buffer = gSharedReadRequests[request_index].destination;
-        gDiscQueueHead = request_index;
+        buffer = GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[request_index].destination);
+        GAME_GLOBAL(gDiscQueueHead) = request_index;
         if (buffer == 0) {
-            if (gSharedReadRequests[request_index].flags & 0x106) {
+            if (GAME_GLOBAL(gSharedReadRequests)[request_index].flags & 0x106) {
                 int slot;
-                allocation = AllocateFromHeapEnd(gDiscFileRecords[gSharedReadRequests[request_index].file_index].size);
-                slot = gDiscQueueHead;
-                gSharedReadRequests[slot].cursor = allocation;
-                gSharedReadRequests[slot].destination = allocation;
+                allocation = AllocateFromHeapEnd(GAME_GLOBAL(gDiscFileRecords)[GAME_GLOBAL(gSharedReadRequests)[request_index].file_index].size);
+                slot = GAME_GLOBAL(gDiscQueueHead);
+                GAME_GLOBAL(gSharedReadRequests)[slot].cursor = allocation;
+                GAME_GLOBAL(gSharedReadRequests)[slot].destination = allocation;
             } else {
                 int slot_2;
-                allocation = AllocateFromHeapStart(gDiscFileRecords[gSharedReadRequests[request_index].file_index].size);
-                slot_2 = gDiscQueueHead;
-                gSharedReadRequests[slot_2].cursor = allocation;
-                gSharedReadRequests[slot_2].destination = allocation;
+                allocation = AllocateFromHeapStart(GAME_GLOBAL(gDiscFileRecords)[GAME_GLOBAL(gSharedReadRequests)[request_index].file_index].size);
+                slot_2 = GAME_GLOBAL(gDiscQueueHead);
+                GAME_GLOBAL(gSharedReadRequests)[slot_2].cursor = allocation;
+                GAME_GLOBAL(gSharedReadRequests)[slot_2].destination = allocation;
             }
-            if (gSharedReadRequests[gDiscQueueHead].destination == 0) {
+            if (GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[GAME_GLOBAL(gDiscQueueHead)].destination) == 0) {
                 return -2;
             }
         }
-        current = gDiscQueueHead;
-        completion = gSharedReadRequests[current].completion;
+        current = GAME_GLOBAL(gDiscQueueHead);
+        completion = GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[current].completion);
         if (completion != 0) {
-            *completion = gSharedReadRequests[current].destination;
+            *completion = GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[current].destination);
         }
     } else {
-        request_index = VSync(-1) - gDiscReadStartFrame;
-        if (gDiscReadSector == 0 || request_index < 181) {
+        request_index = PSYQ(VSync)(-1) - GAME_GLOBAL(gDiscReadStartFrame);
+        if (GAME_GLOBAL(gDiscReadSector) == 0 || request_index < 181) {
             goto count_requests;
         }
     }
-    StartDiscRead(gDiscQueueHead);
+    StartDiscRead(GAME_GLOBAL(gDiscQueueHead));
 count_requests:
     request_index = 0;
     count = 0;
     do {
-        if (gSharedReadRequests[count].flags != 0) {
+        if (GAME_GLOBAL(gSharedReadRequests)[count].flags != 0) {
             request_index++;
         }
         count++;
@@ -2478,36 +2513,39 @@ count_requests:
     return request_index;
 }
 // FUNCTION: SCUS_943.58:0x800138D0
-DR_ENV *AppendDrawEnvironment(unsigned long *ordering_table, DR_ENV *packet,
+DR_ENV *AppendDrawEnvironment(GameULong *ordering_table, DR_ENV *packet,
                       int screen_x, int screen_y, int width, int height)
 {
+    GAME_FRAME(0x800138D0, 1)
     DRAWENV env;
+    GAME_LOCAL(env, 0)
     DR_ENV *primitive = packet++;
 
-    env.clip.x = screen_x;
-    env.clip.y = screen_y;
-    env.clip.w = width;
-    env.clip.h = height;
-    env.ofs[0] = screen_x + width / 2;
-    env.ofs[1] = screen_y + height / 2;
-    env.clip.x = 0;
-    env.clip.y = 0;
-    env.clip.w = 0;
-    env.clip.h = 0;
-    env.tpage = 0;
-    env.dtd = 0;
-    env.dfe = 0;
-    env.isbg = 0;
-    env.r0 = env.g0 = env.b0 = 0;
-    SetDrawEnv(primitive, &env);
+    GAME_VAR(env).clip.x = screen_x;
+    GAME_VAR(env).clip.y = screen_y;
+    GAME_VAR(env).clip.w = width;
+    GAME_VAR(env).clip.h = height;
+    GAME_VAR(env).ofs[0] = screen_x + width / 2;
+    GAME_VAR(env).ofs[1] = screen_y + height / 2;
+    GAME_VAR(env).clip.x = 0;
+    GAME_VAR(env).clip.y = 0;
+    GAME_VAR(env).clip.w = 0;
+    GAME_VAR(env).clip.h = 0;
+    GAME_VAR(env).tpage = 0;
+    GAME_VAR(env).dtd = 0;
+    GAME_VAR(env).dfe = 0;
+    GAME_VAR(env).isbg = 0;
+    GAME_VAR(env).r0 = GAME_VAR(env).g0 = GAME_VAR(env).b0 = 0;
+    PSYQ(SetDrawEnv)(primitive, &GAME_VAR(env));
     ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)primitive;
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x800139C4
 void ReverseByteBlocks(unsigned char *buffer)
 {
+    GAME_FRAME(0x800139C4, 0)
     int byte_index, next, block, end;
     unsigned char *front, *back;
     unsigned char front_byte;
@@ -2532,14 +2570,15 @@ void ReverseByteBlocks(unsigned char *buffer)
 // FUNCTION: SCUS_943.58:0x800142F0
 void RunLoadingScreen(int loading_mode)
 {
+    GAME_FRAME(0x800142F0, 0)
     SetDiscReadMode();
-    VSync(3);
+    PSYQ(VSync)(3);
     switch (loading_mode) {
     case 3:
         ShowRandomLoadingImage();
         break;
     case 7:
-        RunAnimatedLoadingScreen(0, &gLoadingDisplayData);
+        RunAnimatedLoadingScreen(0, &GAME_GLOBAL(gLoadingDisplayData));
         break;
     case 6:
     default:
@@ -2551,6 +2590,7 @@ void RunLoadingScreen(int loading_mode)
 // FUNCTION: SCUS_943.58:0x80014388
 void WaitForDiscQueue(void)
 {
+    GAME_FRAME(0x80014388, 0)
     int pending;
 
     for (;;) {
@@ -2559,40 +2599,60 @@ void WaitForDiscQueue(void)
         if (pending < 0) {
             break;
         }
-        rand();
-        VSync(0);
+        PSYQ(rand)();
+        PSYQ(VSync)(0);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x800143E0
 void RunAnimatedLoadingScreen(int loading_mode, ModeDisplayData *display_data)
 {
+    GAME_FRAME(0x800143E0, 19)
     DRAWENV draw[2];
+    GAME_LOCAL(draw, 0)
     DISPENV disp[2];
-    unsigned long ordering_tables[2][2];
+    GAME_LOCAL(disp, 1)
+    GameULong ordering_tables[2][2];
+    GAME_LOCAL(ordering_tables, 2)
     unsigned char packets[2][4096];
+    GAME_LOCAL(packets, 3)
     CVECTOR colors[2];
+    GAME_LOCAL(colors, 4)
     DisplayTextureSet3 fonts;
+    GAME_LOCAL(fonts, 5)
     DisplayText30 title;
+    GAME_LOCAL(title, 6)
     DisplayText10 subtitle;
+    GAME_LOCAL(subtitle, 7)
     DisplayText4 digits;
+    GAME_LOCAL(digits, 8)
     DisplayTextureSet4 variants;
+    GAME_LOCAL(variants, 9)
     DisplayTextureSet4 labels;
+    GAME_LOCAL(labels, 10)
     DisplayPositions positions;
+    GAME_LOCAL(positions, 11)
     RECT number_texture;
+    GAME_LOCAL(number_texture, 12)
     SpriteTexture prompt;
+    GAME_LOCAL(prompt, 13)
     SpriteTexture marker;
+    GAME_LOCAL(marker, 14)
     DisplayTextureSet2 ranks;
+    GAME_LOCAL(ranks, 15)
     RECT missing_texture;
+    GAME_LOCAL(missing_texture, 16)
     SpriteTexture banner;
+    GAME_LOCAL(banner, 17)
     SpriteTexture emblem;
+    GAME_LOCAL(emblem, 18)
     int pending = -1;
     int frame = 0;
     unsigned int previous = -1;
     SpriteTexture *variant_textures;
     CVECTOR *pulse_color;
     int buffer_index;
-    unsigned long *ordering_table;
+    GameULong *ordering_table;
     unsigned char *packet;
     unsigned int buttons, pressed_buttons;
     int count, digit_count, index, pulse_phase;
@@ -2604,26 +2664,26 @@ void RunAnimatedLoadingScreen(int loading_mode, ModeDisplayData *display_data)
     register CVECTOR *base_color;
     register SpriteTexture *marker_texture;
 
-    fonts = gLoadingFonts;
-    title = gLoadingTitle;
-    subtitle = gLoadingSubtitle;
-    digits = gLoadingDigits;
-    variants = gLoadingVariants;
-    labels = gLoadingLabels;
-    positions = gLoadingPositions;
-    number_texture = gLoadingNumberTexture;
-    prompt = gLoadingPrompt;
-    marker = gLoadingMarker;
-    ranks = gLoadingRanks;
-    missing_texture = gLoadingMissingTexture;
-    banner = gLoadingBanner;
-    emblem = gLoadingEmblem;
-    InitializeLoadingBuffers(draw, disp);
-    variant_textures = variants.entries;
-    pulse_color = &colors[1];
-    buffer_index = gDisplayBuffer;
-    draw[0].dtd = 1;
-    draw[1].dtd = 1;
+    GAME_VAR(fonts) = GAME_GLOBAL(gLoadingFonts);
+    GAME_VAR(title) = GAME_GLOBAL(gLoadingTitle);
+    GAME_VAR(subtitle) = GAME_GLOBAL(gLoadingSubtitle);
+    GAME_VAR(digits) = GAME_GLOBAL(gLoadingDigits);
+    GAME_VAR(variants) = GAME_GLOBAL(gLoadingVariants);
+    GAME_VAR(labels) = GAME_GLOBAL(gLoadingLabels);
+    GAME_VAR(positions) = GAME_GLOBAL(gLoadingPositions);
+    GAME_VAR(number_texture) = GAME_GLOBAL(gLoadingNumberTexture);
+    GAME_VAR(prompt) = GAME_GLOBAL(gLoadingPrompt);
+    GAME_VAR(marker) = GAME_GLOBAL(gLoadingMarker);
+    GAME_VAR(ranks) = GAME_GLOBAL(gLoadingRanks);
+    GAME_VAR(missing_texture) = GAME_GLOBAL(gLoadingMissingTexture);
+    GAME_VAR(banner) = GAME_GLOBAL(gLoadingBanner);
+    GAME_VAR(emblem) = GAME_GLOBAL(gLoadingEmblem);
+    InitializeLoadingBuffers(GAME_VAR(draw), GAME_VAR(disp));
+    variant_textures = GAME_VAR(variants).entries;
+    pulse_color = &GAME_VAR(colors)[1];
+    buffer_index = GAME_GLOBAL(gDisplayBuffer);
+    GAME_VAR(draw)[0].dtd = 1;
+    GAME_VAR(draw)[1].dtd = 1;
     for (;;) {
         int prompt_y = 64;
 
@@ -2638,23 +2698,23 @@ void RunAnimatedLoadingScreen(int loading_mode, ModeDisplayData *display_data)
         }
         if (loading_mode == 1 && frame > 180 && (pressed_buttons & 0x840))
             break;
-        packet = packets[buffer_index];
-        ordering_table = ordering_tables[buffer_index];
-        ClearOTag(ordering_table, 2);
-        packet = DrawAnimatedGlyphs(ordering_table, packet, fonts.entries, 5, 20, 32, 24,
-            title.bytes, 15, frame);
-        packet = DrawAnimatedGlyphs(ordering_table, packet, &fonts.entries[1], 0, 25, 110, 48,
-            subtitle.bytes, 5, frame - 130);
+        packet = GAME_VAR(packets)[buffer_index];
+        ordering_table = GAME_VAR(ordering_tables)[buffer_index];
+        PSYQ(ClearOTag)(ordering_table, 2);
+        packet = DrawAnimatedGlyphs(ordering_table, packet, GAME_VAR(fonts).entries, 5, 20, 32, 24,
+            GAME_VAR(title).bytes, 15, frame);
+        packet = DrawAnimatedGlyphs(ordering_table, packet, &GAME_VAR(fonts).entries[1], 0, 25, 110, 48,
+            GAME_VAR(subtitle).bytes, 5, frame - 130);
         if (display_data->index < 9) {
-            digits.bytes[0] = display_data->index + 1;
+            GAME_VAR(digits).bytes[0] = display_data->index + 1;
             digit_count = 1;
         } else {
-            digits.bytes[0] = (display_data->index + 1) / 10;
-            digits.bytes[2] = (display_data->index + 1) % 10;
+            GAME_VAR(digits).bytes[0] = (display_data->index + 1) / 10;
+            GAME_VAR(digits).bytes[2] = (display_data->index + 1) % 10;
             digit_count = 2;
         }
-        packet = DrawAnimatedGlyphs(ordering_table, packet, &fonts.entries[2], 0, 25, 188, 48,
-            digits.bytes, digit_count, frame - 150);
+        packet = DrawAnimatedGlyphs(ordering_table, packet, &GAME_VAR(fonts).entries[2], 0, 25, 188, 48,
+            GAME_VAR(digits).bytes, digit_count, frame - 150);
         packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 16, 64,
             &variant_textures[display_data->variant * 2], 128);
         packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet,
@@ -2672,10 +2732,10 @@ void RunAnimatedLoadingScreen(int loading_mode, ModeDisplayData *display_data)
         }
         index = 0;
         if (index < count) {
-            position = positions.xy[0];
-            texture = labels.entries;
+            position = GAME_VAR(positions).xy[0];
+            texture = GAME_VAR(labels).entries;
             do {
-                packet = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, unsigned char))AppendShadedSprite)(ordering_table, (SPRT *)packet,
+                packet = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, unsigned char))AppendShadedSprite)(ordering_table, (SPRT *)packet,
                     position[0], position[1], texture, 128);
                 position += 2;
                 index++;
@@ -2685,53 +2745,53 @@ void RunAnimatedLoadingScreen(int loading_mode, ModeDisplayData *display_data)
             } while (index < count);
         }
         if (((loading_mode == 0 && pending < 0) || loading_mode == 1) && frame > 180) {
-            pulse_phase = (gMenuPulsePhase & 31) - 16;
+            pulse_phase = (GAME_GLOBAL(gMenuPulsePhase) & 31) - 16;
             packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 224, prompt_y,
-                &prompt, __builtin_abs(pulse_phase) * 132 / 16 + 64);
-            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, prompt.tpage);
+                &GAME_VAR(prompt), __builtin_abs(pulse_phase) * 132 / 16 + 64);
+            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(prompt).tpage);
         }
-        number = &number_texture;
-        base_color = &colors[0];
-        marker_texture = &marker;
+        number = &GAME_VAR(number_texture);
+        base_color = &GAME_VAR(colors)[0];
+        marker_texture = &GAME_VAR(marker);
         {
             int intensity;
             int max_digits;
 
-            colors[0].r = colors[0].g = 128;
-            colors[0].b = 48;
-            colors[1].cd = 32;
-            intensity = (16 - (gMenuPulsePhase & 15)) * 6 + 64;
+            GAME_VAR(colors)[0].r = GAME_VAR(colors)[0].g = 128;
+            GAME_VAR(colors)[0].b = 48;
+            GAME_VAR(colors)[1].cd = 32;
+            intensity = (16 - (GAME_GLOBAL(gMenuPulsePhase) & 15)) * 6 + 64;
             max_digits = 2;
-            shade = colors[1].r = colors[1].g = colors[1].b = intensity;
+            shade = GAME_VAR(colors)[1].r = GAME_VAR(colors)[1].g = GAME_VAR(colors)[1].b = intensity;
             packet = DrawRightAlignedNumber(ordering_table, packet, number, 0x733E, 129, 178,
                 display_data->value_08, max_digits, pulse_color);
         }
         packet = (unsigned char *)AppendColoredSprite(ordering_table, (SPRT *)packet, 146, 179,
             marker_texture, base_color, 0);
-        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, marker.tpage);
+        packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(marker).tpage);
         if (count > 1) {
             packet = DrawRightAlignedNumber(ordering_table, packet, number, 0x733E, 129, 194,
                 display_data->value_0c, 2, pulse_color);
             packet = (unsigned char *)AppendColoredSprite(ordering_table, (SPRT *)packet, 146, 195,
                 marker_texture, base_color, 0);
-            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, marker.tpage);
+            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(marker).tpage);
         }
         if (count > 2) {
-            ranks.entries[0].u = display_data->value_10 * 16 - 128;
+            GAME_VAR(ranks).entries[0].u = display_data->value_10 * 16 - 128;
             packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 264, 176,
-                &ranks.entries[0], shade);
-            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, ranks.entries[0].tpage);
+                &GAME_VAR(ranks).entries[0], shade);
+            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(ranks).entries[0].tpage);
             if (display_data->value_14 >= 0) {
-                ranks.entries[0].u = display_data->value_14 * 16 - 128;
+                GAME_VAR(ranks).entries[0].u = display_data->value_14 * 16 - 128;
                 packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 264, 192,
-                    &ranks.entries[0], shade);
-                packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, ranks.entries[0].tpage);
+                    &GAME_VAR(ranks).entries[0], shade);
+                packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(ranks).entries[0].tpage);
                 packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 284, 192,
-                    &ranks.entries[1], shade);
-                packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, ranks.entries[1].tpage);
+                    &GAME_VAR(ranks).entries[1], shade);
+                packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(ranks).entries[1].tpage);
             } else {
-                packet = DrawString(ordering_table, packet, &missing_texture, 0x733E, 260, 195,
-                    gLoadingPulseText, pulse_color, 0);
+                packet = DrawString(ordering_table, packet, &GAME_VAR(missing_texture), 0x733E, 260, 195,
+                    GAME_GLOBAL(gLoadingPulseText), pulse_color, 0);
             }
         }
         shade = frame - 180;
@@ -2739,31 +2799,32 @@ void RunAnimatedLoadingScreen(int loading_mode, ModeDisplayData *display_data)
             if (shade > 128)
                 shade = 128;
             packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 32, 56,
-                &banner, shade);
-            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, banner.tpage);
+                &GAME_VAR(banner), shade);
+            packet = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(banner).tpage);
             packet = (unsigned char *)AppendShadedSprite(ordering_table, (SPRT *)packet, 184, 88,
-                &emblem, shade);
-            AppendTexturePage(ordering_table, (DR_TPAGE *)packet, emblem.tpage);
+                &GAME_VAR(emblem), shade);
+            AppendTexturePage(ordering_table, (DR_TPAGE *)packet, GAME_VAR(emblem).tpage);
         }
-        rand();
-        DrawSync(0);
-        VSync(0);
-        PutDispEnv(&disp[buffer_index]);
-        PutDrawEnv(&draw[buffer_index]);
-        DrawOTag(ordering_tables[buffer_index]);
+        PSYQ(rand)();
+        PSYQ(DrawSync)(0);
+        PSYQ(VSync)(0);
+        PSYQ(PutDispEnv)(&GAME_VAR(disp)[buffer_index]);
+        PSYQ(PutDrawEnv)(&GAME_VAR(draw)[buffer_index]);
+        PSYQ(DrawOTag)(GAME_VAR(ordering_tables)[buffer_index]);
         frame++;
-        gMenuPulsePhase++;
+        GAME_GLOBAL(gMenuPulsePhase)++;
         buffer_index = (buffer_index + 1) % 2;
     }
-    DrawSync(0);
-    gDisplayBuffer = buffer_index;
+    PSYQ(DrawSync)(0);
+    GAME_GLOBAL(gDisplayBuffer) = buffer_index;
 }
 
 // FUNCTION: SCUS_943.58:0x8001507C
 void InitializeLoadingBuffers(DRAWENV *draw, DISPENV *disp)
 {
-    SetDefDrawEnv(draw, 0, 256, 320, 240);
-    SetDefDrawEnv(draw + 1, 0, 0, 320, 240);
+    GAME_FRAME(0x8001507C, 0)
+    PSYQ(SetDefDrawEnv)(draw, 0, 256, 320, 240);
+    PSYQ(SetDefDrawEnv)(draw + 1, 0, 0, 320, 240);
     draw[0].b0 = 0;
     draw[0].g0 = 0;
     draw[0].r0 = 0;
@@ -2772,8 +2833,8 @@ void InitializeLoadingBuffers(DRAWENV *draw, DISPENV *disp)
     draw[1].r0 = 0;
     draw[0].isbg = 1;
     draw[1].isbg = 1;
-    SetDefDispEnv(disp, 0, 0, 320, 240);
-    SetDefDispEnv(disp + 1, 0, 256, 320, 240);
+    PSYQ(SetDefDispEnv)(disp, 0, 0, 320, 240);
+    PSYQ(SetDefDispEnv)(disp + 1, 0, 256, 320, 240);
     disp[0].screen.h = 240;
     disp[1].screen.h = 240;
     disp[0].screen.y = 0;
@@ -2781,11 +2842,13 @@ void InitializeLoadingBuffers(DRAWENV *draw, DISPENV *disp)
 }
 
 // FUNCTION: SCUS_943.58:0x8001514C
-unsigned char *DrawAnimatedGlyphs(unsigned long *ordering_table, unsigned char *packet_cursor,
+unsigned char *DrawAnimatedGlyphs(GameULong *ordering_table, unsigned char *packet_cursor,
                     SpriteTexture *texture, int step, int duration, int screen_x, int screen_y,
                     unsigned char *glyphs, int glyph_count, int time)
 {
+    GAME_FRAME(0x8001514C, 1)
     SpriteTexture glyph_texture;
+    GAME_LOCAL(glyph_texture, 0)
     int elapsed = 0;
     int index;
     int layers = 6;
@@ -2799,7 +2862,7 @@ unsigned char *DrawAnimatedGlyphs(unsigned long *ordering_table, unsigned char *
     int shade;
     POLY_FT4 *polygon;
 
-    glyph_texture = *texture;
+    GAME_VAR(glyph_texture) = *texture;
     for (index = 0; index < glyph_count; elapsed += step, index++) {
         progress = time - elapsed;
         if (progress < 0)
@@ -2808,15 +2871,15 @@ unsigned char *DrawAnimatedGlyphs(unsigned long *ordering_table, unsigned char *
         glyph = *glyphs++;
         offset = *glyphs++;
         glyph_index = glyph;
-        glyph_texture.u = texture->u + (glyph_index & 15) * texture->w;
-        glyph_texture.v = texture->v + (glyph_index >> 4) * texture->h;
+        GAME_VAR(glyph_texture).u = texture->u + (glyph_index & 15) * texture->w;
+        GAME_VAR(glyph_texture).v = texture->v + (glyph_index >> 4) * texture->h;
         progress = duration - progress;
         glyph_x += offset;
         if (progress < 0) {
             /* The legacy call passes promoted coordinates without short narrowing. */
-            packet_cursor = (unsigned char *)((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+            packet_cursor = (unsigned char *)((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
                       AppendShadedSprite)(ordering_table, (SPRT *)packet_cursor, glyph_x, screen_y,
-                                   &glyph_texture, 128);
+                                   &GAME_VAR(glyph_texture), 128);
             packet_cursor = (unsigned char *)AppendTexturePage(ordering_table, (DR_TPAGE *)packet_cursor,
                                           texture->tpage);
         } else {
@@ -2828,20 +2891,20 @@ unsigned char *DrawAnimatedGlyphs(unsigned long *ordering_table, unsigned char *
                 expansion = texture->w * layer * progress / duration;
                 polygon->x0 = polygon->x2 = glyph_x - (expansion + 1) / 2;
                 polygon->x1 = polygon->x3 = polygon->x0 + texture->w + expansion;
-                polygon->u0 = polygon->u2 = glyph_texture.u;
-                polygon->u1 = polygon->u3 = glyph_texture.u + (unsigned char)texture->w - 1;
+                polygon->u0 = polygon->u2 = GAME_VAR(glyph_texture).u;
+                polygon->u1 = polygon->u3 = GAME_VAR(glyph_texture).u + (unsigned char)texture->w - 1;
                 expansion = texture->h * layer * progress / duration;
                 shade = 128 / layers + layers / 2;
                 polygon->y0 = polygon->y1 = screen_y - (expansion + 1) / 2;
                 polygon->y2 = polygon->y3 = polygon->y0 + texture->h + expansion;
-                polygon->v0 = polygon->v1 = glyph_texture.v;
-                polygon->v2 = polygon->v3 = glyph_texture.v + (unsigned char)texture->h - 1;
+                polygon->v0 = polygon->v1 = GAME_VAR(glyph_texture).v;
+                polygon->v2 = polygon->v3 = GAME_VAR(glyph_texture).v + (unsigned char)texture->h - 1;
                 polygon->tpage = texture->tpage;
                 polygon->clut = texture->clut;
                 polygon->r0 = polygon->g0 = polygon->b0 = shade;
                 polygon->code |= 2;
                 ((PrimitiveTag *)polygon)->address = ((PrimitiveTag *)(ordering_table + 1))->address;
-                ((PrimitiveTag *)(ordering_table + 1))->address = (unsigned long)polygon;
+                ((PrimitiveTag *)(ordering_table + 1))->address = (GameULong)polygon;
             }
         }
     }
@@ -2851,309 +2914,332 @@ unsigned char *DrawAnimatedGlyphs(unsigned long *ordering_table, unsigned char *
 // FUNCTION: SCUS_943.58:0x80015814
 void InitializeSound(void)
 {
+    GAME_FRAME(0x80015814, 1)
     SpuVoiceAttr voice;
+    GAME_LOCAL(voice, 0)
     /* Unreferenced stack storage; the original local type is unknown. */
     unsigned char unused_stack[24];
 
-    SpuQuit();
-    SpuInit();
-    SpuSetMute(0);
-    SpuSetTransferMode(0);
-    gSpuCommonAttributes.mask = 0x23CF;
-    gSpuCommonAttributes.mvol.left = 0x3FFF;
-    gSpuCommonAttributes.mvol.right = 0x3FFF;
-    gSpuCommonAttributes.mvolmode.left = 0;
-    gSpuCommonAttributes.mvolmode.right = 0;
-    gSpuCommonAttributes.cd.volume.left = 0x7FFF;
-    gSpuCommonAttributes.cd.volume.right = 0x7FFF;
-    gSpuCommonAttributes.cd.reverb = 0;
-    gSpuCommonAttributes.cd.mix = 1;
-    gSpuCommonAttributes.ext.mix = 0;
-    SpuSetCommonAttr(&gSpuCommonAttributes);
-    voice.mask = 0xFF1F;
-    voice.volume.left = 0x2FFF;
-    voice.volume.right = 0x2FFF;
-    voice.pitch = 0x1000;
-    voice.r_mode = 3;
-    voice.voice = 0xFFFFFF;
-    voice.volmode.left = 0;
-    voice.volmode.right = 0;
-    voice.a_mode = 1;
-    voice.s_mode = 1;
-    voice.ar = 0;
-    voice.dr = 0;
-    voice.sr = 0;
-    voice.rr = 0;
-    voice.sl = 0xF;
-    SpuSetVoiceAttr(&voice);
-    SpuSetNoiseVoice(0, 0xFFFFFF);
+    PSYQ(SpuQuit)();
+    PSYQ(SpuInit)();
+    PSYQ(SpuSetMute)(0);
+    PSYQ(SpuSetTransferMode)(0);
+    GAME_GLOBAL(gSpuCommonAttributes).mask = 0x23CF;
+    GAME_GLOBAL(gSpuCommonAttributes).mvol.left = 0x3FFF;
+    GAME_GLOBAL(gSpuCommonAttributes).mvol.right = 0x3FFF;
+    GAME_GLOBAL(gSpuCommonAttributes).mvolmode.left = 0;
+    GAME_GLOBAL(gSpuCommonAttributes).mvolmode.right = 0;
+    GAME_GLOBAL(gSpuCommonAttributes).cd.volume.left = 0x7FFF;
+    GAME_GLOBAL(gSpuCommonAttributes).cd.volume.right = 0x7FFF;
+    GAME_GLOBAL(gSpuCommonAttributes).cd.reverb = 0;
+    GAME_GLOBAL(gSpuCommonAttributes).cd.mix = 1;
+    GAME_GLOBAL(gSpuCommonAttributes).ext.mix = 0;
+    PSYQ(SpuSetCommonAttr)(&GAME_GLOBAL(gSpuCommonAttributes));
+    GAME_VAR(voice).mask = 0xFF1F;
+    GAME_VAR(voice).volume.left = 0x2FFF;
+    GAME_VAR(voice).volume.right = 0x2FFF;
+    GAME_VAR(voice).pitch = 0x1000;
+    GAME_VAR(voice).r_mode = 3;
+    GAME_VAR(voice).voice = 0xFFFFFF;
+    GAME_VAR(voice).volmode.left = 0;
+    GAME_VAR(voice).volmode.right = 0;
+    GAME_VAR(voice).a_mode = 1;
+    GAME_VAR(voice).s_mode = 1;
+    GAME_VAR(voice).ar = 0;
+    GAME_VAR(voice).dr = 0;
+    GAME_VAR(voice).sr = 0;
+    GAME_VAR(voice).rr = 0;
+    GAME_VAR(voice).sl = 0xF;
+    PSYQ(SpuSetVoiceAttr)(&GAME_VAR(voice));
+    PSYQ(SpuSetNoiseVoice)(0, 0xFFFFFF);
     SetAudioMix(0xC0, 0xC0, 0xC0);
-    gPendingVoiceMask = 0;
-    gSoundTransferStatus = 0;
+    GAME_GLOBAL(gPendingVoiceMask) = 0;
+    GAME_GLOBAL(gSoundTransferStatus) = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80015B70
 int PlaySample(int sample, int volume)
 {
+    GAME_FRAME(0x80015B70, 1)
     SpuVoiceAttr voice;
+    GAME_LOCAL(voice, 0)
     short level;
 
-    if (gSoundTransferStatus == 0 && sample < gSoundTransferBanks[0].sample_count) {
-        voice.mask = 0x93;
-        voice.pitch = 0x5CE;
-        voice.voice = 1 << gNextSampleVoice;
-        level = ((volume * gCardAudioSettings.music_volume) >> 2) - 1;
+    if (GAME_GLOBAL(gSoundTransferStatus) == 0 && sample < GAME_GLOBAL(gSoundTransferBanks)[0].sample_count) {
+        GAME_VAR(voice).mask = 0x93;
+        GAME_VAR(voice).pitch = 0x5CE;
+        GAME_VAR(voice).voice = 1 << GAME_GLOBAL(gNextSampleVoice);
+        level = ((volume * GAME_GLOBAL(gCardAudioSettings).music_volume) >> 2) - 1;
         if (level > 0) {
-            voice.volume.left = level < 0x4000 ? level : 0x3FFF;
+            GAME_VAR(voice).volume.left = level < 0x4000 ? level : 0x3FFF;
         } else {
-            voice.volume.left = 0;
+            GAME_VAR(voice).volume.left = 0;
         }
-        voice.volume.right = voice.volume.left = voice.volume.left;
-        voice.addr = gSoundTransferBanks[0].transfer_start + gSoundTransferBanks[0].offsets[sample];
-        SpuSetKeyOnWithAttr(&voice);
-        gNextSampleVoice = (gNextSampleVoice + 1) % 8;
+        GAME_VAR(voice).volume.right = GAME_VAR(voice).volume.left = GAME_VAR(voice).volume.left;
+        GAME_VAR(voice).addr = GAME_GLOBAL(gSoundTransferBanks)[0].transfer_start + GAME_LOAD(GAME_GLOBAL(gSoundTransferBanks)[0].offsets)[sample];
+        PSYQ(SpuSetKeyOnWithAttr)(&GAME_VAR(voice));
+        GAME_GLOBAL(gNextSampleVoice) = (GAME_GLOBAL(gNextSampleVoice) + 1) % 8;
     }
-    return gNextSampleVoice;
+    return GAME_GLOBAL(gNextSampleVoice);
 }
 // FUNCTION: SCUS_943.58:0x80015508
 void ShowRandomLoadingImage(void)
 {
+    GAME_FRAME(0x80015508, 6)
     void *image;
     int pending;
     DRAWENV draw;
+    GAME_LOCAL(draw, 0)
     DISPENV disp;
+    GAME_LOCAL(disp, 1)
     RECT rectangle;
+    GAME_LOCAL(rectangle, 2)
     DR_TPAGE page0;
+    GAME_LOCAL(page0, 3)
     DR_TPAGE page1;
+    GAME_LOCAL(page1, 4)
     SPRT sprites[2];
+    GAME_LOCAL(sprites, 5)
 
     image = ReadRandomLoadingImage();
     UploadPackedTextureAt(image, 0, 511, 0, 256);
-    DrawSync(0);
+    PSYQ(DrawSync)(0);
     FreeHeapBlock(image);
-    SetDefDrawEnv(&draw, 0, 0, 320, 240);
-    draw.dtd = 0;
-    draw.r0 = draw.g0 = draw.b0 = 0;
-    draw.isbg = 1;
-    draw.r0 = draw.g0 = draw.b0 = 0;
-    SetDefDispEnv(&disp, 0, 0, 320, 240);
-    disp.screen.h = 239;
-    disp.screen.y = 0;
-    VSync(0);
-    PutDrawEnv(&draw);
-    PutDispEnv(&disp);
-    ((PrimitiveTag *)&page0)->length = 1;
-    page0.code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
+    PSYQ(SetDefDrawEnv)(&GAME_VAR(draw), 0, 0, 320, 240);
+    GAME_VAR(draw).dtd = 0;
+    GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 0;
+    GAME_VAR(draw).isbg = 1;
+    GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 0;
+    PSYQ(SetDefDispEnv)(&GAME_VAR(disp), 0, 0, 320, 240);
+    GAME_VAR(disp).screen.h = 239;
+    GAME_VAR(disp).screen.y = 0;
+    PSYQ(VSync)(0);
+    PSYQ(PutDrawEnv)(&GAME_VAR(draw));
+    PSYQ(PutDispEnv)(&GAME_VAR(disp));
+    ((PrimitiveTag *)&GAME_VAR(page0))->length = 1;
+    GAME_VAR(page0).code[0] = (PSYQ(GetGraphType)() == 1 || PSYQ(GetGraphType)() == 2) ?
                     0xe1001090 : 0xe1000490;
-    DrawPrim(&page0);
-    ((PrimitiveTag *)&sprites[0])->length = 4;
-    sprites[0].code = 0x64;
-    sprites[0].w = 256;
-    sprites[0].h = 240;
-    sprites[0].clut = 0x7fc0;
-    sprites[0].x0 = 0;
-    sprites[0].y0 = 0;
-    sprites[0].u0 = sprites[0].v0 = 0;
-    sprites[0].r0 = sprites[0].g0 = sprites[0].b0 = 128;
-    DrawPrim(&sprites[0]);
-    ((PrimitiveTag *)&page1)->length = 1;
-    page1.code[0] = (GetGraphType() == 1 || GetGraphType() == 2) ?
+    PSYQ(DrawPrim)(&GAME_VAR(page0));
+    ((PrimitiveTag *)&GAME_VAR(sprites)[0])->length = 4;
+    GAME_VAR(sprites)[0].code = 0x64;
+    GAME_VAR(sprites)[0].w = 256;
+    GAME_VAR(sprites)[0].h = 240;
+    GAME_VAR(sprites)[0].clut = 0x7fc0;
+    GAME_VAR(sprites)[0].x0 = 0;
+    GAME_VAR(sprites)[0].y0 = 0;
+    GAME_VAR(sprites)[0].u0 = GAME_VAR(sprites)[0].v0 = 0;
+    GAME_VAR(sprites)[0].r0 = GAME_VAR(sprites)[0].g0 = GAME_VAR(sprites)[0].b0 = 128;
+    PSYQ(DrawPrim)(&GAME_VAR(sprites)[0]);
+    ((PrimitiveTag *)&GAME_VAR(page1))->length = 1;
+    GAME_VAR(page1).code[0] = (PSYQ(GetGraphType)() == 1 || PSYQ(GetGraphType)() == 2) ?
                     0xe1001092 : 0xe1000492;
-    DrawPrim(&page1);
-    ((PrimitiveTag *)&sprites[1])->length = 4;
-    sprites[1].code = 0x64;
-    sprites[1].x0 = 256;
-    sprites[1].w = 64;
-    sprites[1].h = 240;
-    sprites[1].clut = 0x7fc0;
-    sprites[1].y0 = 0;
-    sprites[1].u0 = sprites[1].v0 = 0;
-    sprites[1].r0 = sprites[1].g0 = sprites[1].b0 = 128;
-    DrawPrim(&sprites[1]);
-    DrawSync(0);
-    SetDispMask(1);
+    PSYQ(DrawPrim)(&GAME_VAR(page1));
+    ((PrimitiveTag *)&GAME_VAR(sprites)[1])->length = 4;
+    GAME_VAR(sprites)[1].code = 0x64;
+    GAME_VAR(sprites)[1].x0 = 256;
+    GAME_VAR(sprites)[1].w = 64;
+    GAME_VAR(sprites)[1].h = 240;
+    GAME_VAR(sprites)[1].clut = 0x7fc0;
+    GAME_VAR(sprites)[1].y0 = 0;
+    GAME_VAR(sprites)[1].u0 = GAME_VAR(sprites)[1].v0 = 0;
+    GAME_VAR(sprites)[1].r0 = GAME_VAR(sprites)[1].g0 = GAME_VAR(sprites)[1].b0 = 128;
+    PSYQ(DrawPrim)(&GAME_VAR(sprites)[1]);
+    PSYQ(DrawSync)(0);
+    PSYQ(SetDispMask)(1);
     for (;;) {
         pending = ProcessDiscQueue() - 1;
         ReadController(0, 0);
         if (pending < 0)
             break;
-        rand();
-        DrawSync(0);
-        VSync(0);
+        PSYQ(rand)();
+        PSYQ(DrawSync)(0);
+        PSYQ(VSync)(0);
     }
-    gDisplayBuffer = 1;
-    rectangle.w = 320;
-    rectangle.x = 0;
-    rectangle.y = 0;
-    rectangle.h = 240;
-    MoveImage(&rectangle, 0, 256);
-    DrawSync(0);
+    GAME_GLOBAL(gDisplayBuffer) = 1;
+    GAME_VAR(rectangle).w = 320;
+    GAME_VAR(rectangle).x = 0;
+    GAME_VAR(rectangle).y = 0;
+    GAME_VAR(rectangle).h = 240;
+    PSYQ(MoveImage)(&GAME_VAR(rectangle), 0, 256);
+    PSYQ(DrawSync)(0);
 }
 // FUNCTION: SCUS_943.58:0x8001579C
 void *ReadRandomLoadingImage(void)
 {
+    GAME_FRAME(0x8001579C, 0)
     int selection;
 
-    selection = rand() % 11;
-    return ReadDiscSectors(gLoadingImagePath, 0, selection * 38, 38);
+    selection = PSYQ(rand)() % 11;
+    return ReadDiscSectors(GAME_GLOBAL(gLoadingImagePath), 0, selection * 38, 38);
 }
 // FUNCTION: SCUS_943.58:0x80015948
 void TransferSoundBanks(unsigned char *first_data, int first_bank,
                    unsigned char *second_data, int second_bank)
 {
-    unsigned long address;
+    GAME_FRAME(0x80015948, 1)
+    GameULong address;
     SpuVoiceAttr voice;
+    GAME_LOCAL(voice, 0)
 
-    SpuSetKey(0, 0xFFFFFF);
-    SpuQuit();
-    SpuStart();
-    voice.mask = 0xFF1C;
-    voice.pitch = 0x1000;
-    voice.a_mode = 1;
-    voice.s_mode = 1;
-    voice.r_mode = 3;
-    voice.voice = 0xFFFFFF;
-    voice.volmode.left = 0;
-    voice.volmode.right = 0;
-    voice.ar = 0;
-    voice.dr = 0;
-    voice.sr = 0;
-    voice.rr = 0;
-    voice.sl = 0xF;
-    SpuSetVoiceAttr(&voice);
+    PSYQ(SpuSetKey)(0, 0xFFFFFF);
+    PSYQ(SpuQuit)();
+    PSYQ(SpuStart)();
+    GAME_VAR(voice).mask = 0xFF1C;
+    GAME_VAR(voice).pitch = 0x1000;
+    GAME_VAR(voice).a_mode = 1;
+    GAME_VAR(voice).s_mode = 1;
+    GAME_VAR(voice).r_mode = 3;
+    GAME_VAR(voice).voice = 0xFFFFFF;
+    GAME_VAR(voice).volmode.left = 0;
+    GAME_VAR(voice).volmode.right = 0;
+    GAME_VAR(voice).ar = 0;
+    GAME_VAR(voice).dr = 0;
+    GAME_VAR(voice).sr = 0;
+    GAME_VAR(voice).rr = 0;
+    GAME_VAR(voice).sl = 0xF;
+    PSYQ(SpuSetVoiceAttr)(&GAME_VAR(voice));
     address = 0x1010;
     if (first_bank >= 0) {
-        gSoundTransferBanks[0].bank_index = first_bank;
-        gSoundTransferBanks[0].transfer_start = address;
-        gSoundTransferBanks[0].size = gSoundBankFiles[first_bank].offsets[gSoundBankFiles[first_bank].sample_count];
-        gSoundTransferBanks[0].offsets = gSoundBankFiles[first_bank].offsets;
-        gSoundTransferBanks[0].sample_count = gSoundBankFiles[first_bank].sample_count;
-        SpuSetTransferStartAddr(0x1010);
-        SpuRead(first_data, gSoundTransferBanks[0].size);
-        VSync(0);
-        SpuIsTransferCompleted(1);
-        address = ((gSoundTransferBanks[0].size + 0xF) & ~0xFUL) + 0x1010;
+        GAME_GLOBAL(gSoundTransferBanks)[0].bank_index = first_bank;
+        GAME_GLOBAL(gSoundTransferBanks)[0].transfer_start = address;
+        GAME_GLOBAL(gSoundTransferBanks)[0].size = GAME_LOAD(GAME_GLOBAL(gSoundBankFiles)[first_bank].offsets)[GAME_GLOBAL(gSoundBankFiles)[first_bank].sample_count];
+        GAME_GLOBAL(gSoundTransferBanks)[0].offsets = GAME_LOAD(GAME_GLOBAL(gSoundBankFiles)[first_bank].offsets);
+        GAME_GLOBAL(gSoundTransferBanks)[0].sample_count = GAME_GLOBAL(gSoundBankFiles)[first_bank].sample_count;
+        PSYQ(SpuSetTransferStartAddr)(0x1010);
+        PSYQ(SpuRead)(first_data, GAME_GLOBAL(gSoundTransferBanks)[0].size);
+        PSYQ(VSync)(0);
+        PSYQ(SpuIsTransferCompleted)(1);
+        address = ((GAME_GLOBAL(gSoundTransferBanks)[0].size + 0xF) & ~0xFUL) + 0x1010;
     }
     if (second_bank >= 0) {
-        gSoundTransferBanks[1].bank_index = second_bank;
-        gSoundTransferBanks[1].transfer_start = address;
-        gSoundTransferBanks[1].size = gSoundBankFiles[second_bank].offsets[gSoundBankFiles[second_bank].sample_count];
-        gSoundTransferBanks[1].offsets = gSoundBankFiles[second_bank].offsets;
-        gSoundTransferBanks[1].sample_count = gSoundBankFiles[second_bank].sample_count;
-        gCardAudioSettings.pitch = gSoundBankFiles[second_bank].pitch;
-        SpuSetTransferStartAddr(address);
-        SpuRead(second_data, gSoundTransferBanks[1].size);
-        VSync(0);
-        SpuIsTransferCompleted(1);
+        GAME_GLOBAL(gSoundTransferBanks)[1].bank_index = second_bank;
+        GAME_GLOBAL(gSoundTransferBanks)[1].transfer_start = address;
+        GAME_GLOBAL(gSoundTransferBanks)[1].size = GAME_LOAD(GAME_GLOBAL(gSoundBankFiles)[second_bank].offsets)[GAME_GLOBAL(gSoundBankFiles)[second_bank].sample_count];
+        GAME_GLOBAL(gSoundTransferBanks)[1].offsets = GAME_LOAD(GAME_GLOBAL(gSoundBankFiles)[second_bank].offsets);
+        GAME_GLOBAL(gSoundTransferBanks)[1].sample_count = GAME_GLOBAL(gSoundBankFiles)[second_bank].sample_count;
+        GAME_GLOBAL(gCardAudioSettings).pitch = GAME_GLOBAL(gSoundBankFiles)[second_bank].pitch;
+        PSYQ(SpuSetTransferStartAddr)(address);
+        PSYQ(SpuRead)(second_data, GAME_GLOBAL(gSoundTransferBanks)[1].size);
+        PSYQ(VSync)(0);
+        PSYQ(SpuIsTransferCompleted)(1);
     }
-    gPendingVoiceMask = 0;
-    gSoundTransferStatus = 0;
+    GAME_GLOBAL(gPendingVoiceMask) = 0;
+    GAME_GLOBAL(gSoundTransferStatus) = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80015C8C
-void PlayPitchedSample(int pitch, unsigned long voices, int sample, int volume)
+void PlayPitchedSample(int pitch, GameULong voices, int sample, int volume)
 {
+    GAME_FRAME(0x80015C8C, 1)
     SpuVoiceAttr voice;
+    GAME_LOCAL(voice, 0)
     short level;
 
-    if (gSoundTransferStatus == 0 && sample < gSoundTransferBanks[0].sample_count) {
-        voice.voice = voices;
-        voice.mask = 0x93;
+    if (GAME_GLOBAL(gSoundTransferStatus) == 0 && sample < GAME_GLOBAL(gSoundTransferBanks)[0].sample_count) {
+        GAME_VAR(voice).voice = voices;
+        GAME_VAR(voice).mask = 0x93;
         if (pitch != 0) {
-            voice.pitch = pitch;
+            GAME_VAR(voice).pitch = pitch;
         } else {
-            voice.pitch = gCardAudioSettings.pitch;
+            GAME_VAR(voice).pitch = GAME_GLOBAL(gCardAudioSettings).pitch;
         }
         if (voices == 0x800000) {
-            level = ((volume * gCardAudioSettings.saved_cd_volume) >> 2) - 1;
+            level = ((volume * GAME_GLOBAL(gCardAudioSettings).saved_cd_volume) >> 2) - 1;
         } else {
-            level = ((volume * gCardAudioSettings.music_volume) >> 2) - 1;
+            level = ((volume * GAME_GLOBAL(gCardAudioSettings).music_volume) >> 2) - 1;
         }
         if (level > 0) {
-            voice.volume.left = level < 0x4000 ? level : 0x3FFF;
+            GAME_VAR(voice).volume.left = level < 0x4000 ? level : 0x3FFF;
         } else {
-            voice.volume.left = 0;
+            GAME_VAR(voice).volume.left = 0;
         }
-        voice.volume.right = voice.volume.left = voice.volume.left;
-        voice.addr = gSoundTransferBanks[0].transfer_start + gSoundTransferBanks[0].offsets[sample];
-        SpuSetKeyOnWithAttr(&voice);
+        GAME_VAR(voice).volume.right = GAME_VAR(voice).volume.left = GAME_VAR(voice).volume.left;
+        GAME_VAR(voice).addr = GAME_GLOBAL(gSoundTransferBanks)[0].transfer_start + GAME_LOAD(GAME_GLOBAL(gSoundTransferBanks)[0].offsets)[sample];
+        PSYQ(SpuSetKeyOnWithAttr)(&GAME_VAR(voice));
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80015D84
-void SetVoiceVolume(unsigned long voices, int volume)
+void SetVoiceVolume(GameULong voices, int volume)
 {
+    GAME_FRAME(0x80015D84, 1)
     SpuVoiceAttr voice;
+    GAME_LOCAL(voice, 0)
     short level;
 
-    voice.mask = 3;
-    voice.voice = voices;
+    GAME_VAR(voice).mask = 3;
+    GAME_VAR(voice).voice = voices;
     if (voices == 0x800000) {
-        level = ((volume * gCardAudioSettings.saved_cd_volume) >> 2) - 1;
+        level = ((volume * GAME_GLOBAL(gCardAudioSettings).saved_cd_volume) >> 2) - 1;
     } else {
-        level = ((volume * gCardAudioSettings.music_volume) >> 2) - 1;
+        level = ((volume * GAME_GLOBAL(gCardAudioSettings).music_volume) >> 2) - 1;
     }
     if (level > 0) {
-        voice.volume.left = level < 0x4000 ? level : 0x3FFF;
+        GAME_VAR(voice).volume.left = level < 0x4000 ? level : 0x3FFF;
     } else {
-        voice.volume.left = 0;
+        GAME_VAR(voice).volume.left = 0;
     }
-    voice.volume.right = voice.volume.left = voice.volume.left;
-    SpuSetVoiceAttr(&voice);
+    GAME_VAR(voice).volume.right = GAME_VAR(voice).volume.left = GAME_VAR(voice).volume.left;
+    PSYQ(SpuSetVoiceAttr)(&GAME_VAR(voice));
 }
 
 // FUNCTION: SCUS_943.58:0x80015E18
-void PlaySampleOnVoices(unsigned long voices, int sample)
+void PlaySampleOnVoices(GameULong voices, int sample)
 {
+    GAME_FRAME(0x80015E18, 1)
     SpuVoiceAttr voice;
+    GAME_LOCAL(voice, 0)
     short level;
 
-    if (gSoundTransferStatus == 0) {
-        voice.voice = voices;
-        voice.mask = 0x93;
-        voice.pitch = gCardAudioSettings.pitch;
-        level = gCardAudioSettings.effect_volume * 0x20 - 1;
+    if (GAME_GLOBAL(gSoundTransferStatus) == 0) {
+        GAME_VAR(voice).voice = voices;
+        GAME_VAR(voice).mask = 0x93;
+        GAME_VAR(voice).pitch = GAME_GLOBAL(gCardAudioSettings).pitch;
+        level = GAME_GLOBAL(gCardAudioSettings).effect_volume * 0x20 - 1;
         if (level > 0) {
-            voice.volume.left = level < 0x4000 ? level : 0x3FFF;
+            GAME_VAR(voice).volume.left = level < 0x4000 ? level : 0x3FFF;
         } else {
-            voice.volume.left = 0;
+            GAME_VAR(voice).volume.left = 0;
         }
-        voice.volume.right = voice.volume.left = voice.volume.left;
-        voice.addr = gSoundTransferBanks[1].transfer_start + gSoundTransferBanks[1].offsets[sample];
-        SpuSetKeyOnWithAttr(&voice);
+        GAME_VAR(voice).volume.right = GAME_VAR(voice).volume.left = GAME_VAR(voice).volume.left;
+        GAME_VAR(voice).addr = GAME_GLOBAL(gSoundTransferBanks)[1].transfer_start + GAME_LOAD(GAME_GLOBAL(gSoundTransferBanks)[1].offsets)[sample];
+        PSYQ(SpuSetKeyOnWithAttr)(&GAME_VAR(voice));
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80015EC8
 void SetAudioMix(int volume, int effect_volume, int cd_volume)
 {
+    GAME_FRAME(0x80015EC8, 1)
     CdlATV mix;
+    GAME_LOCAL(mix, 0)
     short music = volume;
     short effects = effect_volume;
     short cd_level = cd_volume;
 
     if ((unsigned short)volume < 0x100) {
-        gCardAudioSettings.music_volume = music;
+        GAME_GLOBAL(gCardAudioSettings).music_volume = music;
     }
     if ((unsigned short)effect_volume < 0x100) {
-        gCardAudioSettings.effect_volume = effects;
+        GAME_GLOBAL(gCardAudioSettings).effect_volume = effects;
     }
     if ((unsigned short)cd_volume < 0x100) {
-        gCardAudioSettings.cd_volume = gCardAudioSettings.saved_cd_volume = cd_level;
+        GAME_GLOBAL(gCardAudioSettings).cd_volume = GAME_GLOBAL(gCardAudioSettings).saved_cd_volume = cd_level;
     }
-    mix.val3 = 0;
-    mix.val1 = 0;
-    mix.val0 = mix.val2 = gCardAudioSettings.cd_volume / 2;
-    CdMix(&mix);
+    GAME_VAR(mix).val3 = 0;
+    GAME_VAR(mix).val1 = 0;
+    GAME_VAR(mix).val0 = GAME_VAR(mix).val2 = GAME_GLOBAL(gCardAudioSettings).cd_volume / 2;
+    PSYQ(CdMix)(&GAME_VAR(mix));
 }
 
 // FUNCTION: SCUS_943.58:0x80015F68
 int AcquireSoundFlag(void)
 {
+    GAME_FRAME(0x80015F68, 0)
     int result;
 
-    if (gSoundLock == 0) {
-        gSoundLock = 1;
+    if (GAME_GLOBAL(gSoundLock) == 0) {
+        GAME_GLOBAL(gSoundLock) = 1;
         result = 0;
     } else {
         result = -1;
@@ -3164,10 +3250,11 @@ int AcquireSoundFlag(void)
 // FUNCTION: SCUS_943.58:0x80015F98
 int ReleaseSoundFlag(void)
 {
+    GAME_FRAME(0x80015F98, 0)
     int result;
 
-    if (gSoundLock != 0) {
-        gSoundLock = 0;
+    if (GAME_GLOBAL(gSoundLock) != 0) {
+        GAME_GLOBAL(gSoundLock) = 0;
         result = 0;
     } else {
         result = -1;
@@ -3178,50 +3265,53 @@ int ReleaseSoundFlag(void)
 // FUNCTION: SCUS_943.58:0x80015FC8
 void ResetSoundPlayback(void)
 {
+    GAME_FRAME(0x80015FC8, 1)
     unsigned char cd_mode_bytes[8];
+    GAME_LOCAL(cd_mode_bytes, 0)
 
-    SpuSetKey(0, 0xFFFFFF);
-    cd_mode_bytes[0] = 0xA0;
-    CdControl(0x0E, cd_mode_bytes, 0);
-    gSoundTransferStatus = 0;
+    PSYQ(SpuSetKey)(0, 0xFFFFFF);
+    GAME_VAR(cd_mode_bytes)[0] = 0xA0;
+    PSYQ(CdControl)(0x0E, GAME_VAR(cd_mode_bytes), 0);
+    GAME_GLOBAL(gSoundTransferStatus) = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016010
 void BeginSoundBankLoad(int first_bank, int second_bank, unsigned char voice_mode)
 {
+    GAME_FRAME(0x80016010, 0)
     SoundDiscTransfer *request;
     SoundDiscTransfer *active;
-    unsigned long second_addr;
+    GameULong second_addr;
     int bank;
     int file_index;
 
     request = AllocateFromHeapStart(0x81C);
-    gSoundTransferBanks[0].bank_index = first_bank;
-    gSoundTransferBanks[0].transfer_start = 0x1010;
-    gSoundTransferBanks[0].size = gSoundBankFiles[first_bank].offsets[gSoundBankFiles[first_bank].sample_count];
-    gSoundTransferBanks[0].offsets = gSoundBankFiles[first_bank].offsets;
-    gSoundTransferBanks[0].sample_count = gSoundBankFiles[first_bank].sample_count;
-    file_index = gSoundBankFiles[first_bank].file_index;
-    gSoundDiscTransfer = request;
+    GAME_GLOBAL(gSoundTransferBanks)[0].bank_index = first_bank;
+    GAME_GLOBAL(gSoundTransferBanks)[0].transfer_start = 0x1010;
+    GAME_GLOBAL(gSoundTransferBanks)[0].size = GAME_LOAD(GAME_GLOBAL(gSoundBankFiles)[first_bank].offsets)[GAME_GLOBAL(gSoundBankFiles)[first_bank].sample_count];
+    GAME_GLOBAL(gSoundTransferBanks)[0].offsets = GAME_LOAD(GAME_GLOBAL(gSoundBankFiles)[first_bank].offsets);
+    GAME_GLOBAL(gSoundTransferBanks)[0].sample_count = GAME_GLOBAL(gSoundBankFiles)[first_bank].sample_count;
+    file_index = GAME_GLOBAL(gSoundBankFiles)[first_bank].file_index;
+    GAME_GLOBAL(gSoundDiscTransfer) = request;
     /* Copy the aligned CdlLOC representation: direct SDK struct assignment
        emits unaligned load/store pairs with this compiler. */
-    *(unsigned long *)&request->positions[0] = *(unsigned long *)&gDiscFileRecords[file_index].pos;
-    request->sizes[0] = gDiscFileRecords[gSoundBankFiles[first_bank].file_index].size;
+    *(GameULong *)&request->positions[0] = *(GameULong *)&GAME_GLOBAL(gDiscFileRecords)[file_index].pos;
+    request->sizes[0] = GAME_GLOBAL(gDiscFileRecords)[GAME_GLOBAL(gSoundBankFiles)[first_bank].file_index].size;
     if (second_bank >= 0) {
-        second_addr = ((gSoundTransferBanks[0].size + 0x800) & ~0x7FFUL) + 0x1010;
-        gSoundTransferBanks[1].bank_index = second_bank;
-        gSoundTransferBanks[1].transfer_start = second_addr;
-        gSoundTransferBanks[1].size = gSoundBankFiles[second_bank].offsets[gSoundBankFiles[second_bank].sample_count];
-        gSoundTransferBanks[1].offsets = gSoundBankFiles[second_bank].offsets;
-        gSoundTransferBanks[1].sample_count = gSoundBankFiles[second_bank].sample_count;
-        gCardAudioSettings.pitch = gSoundBankFiles[second_bank].pitch;
-        *(unsigned long *)&request->positions[1] = *(unsigned long *)&gDiscFileRecords[gSoundBankFiles[second_bank].file_index].pos;
-        request->sizes[1] = gDiscFileRecords[gSoundBankFiles[second_bank].file_index].size;
+        second_addr = ((GAME_GLOBAL(gSoundTransferBanks)[0].size + 0x800) & ~0x7FFUL) + 0x1010;
+        GAME_GLOBAL(gSoundTransferBanks)[1].bank_index = second_bank;
+        GAME_GLOBAL(gSoundTransferBanks)[1].transfer_start = second_addr;
+        GAME_GLOBAL(gSoundTransferBanks)[1].size = GAME_LOAD(GAME_GLOBAL(gSoundBankFiles)[second_bank].offsets)[GAME_GLOBAL(gSoundBankFiles)[second_bank].sample_count];
+        GAME_GLOBAL(gSoundTransferBanks)[1].offsets = GAME_LOAD(GAME_GLOBAL(gSoundBankFiles)[second_bank].offsets);
+        GAME_GLOBAL(gSoundTransferBanks)[1].sample_count = GAME_GLOBAL(gSoundBankFiles)[second_bank].sample_count;
+        GAME_GLOBAL(gCardAudioSettings).pitch = GAME_GLOBAL(gSoundBankFiles)[second_bank].pitch;
+        *(GameULong *)&request->positions[1] = *(GameULong *)&GAME_GLOBAL(gDiscFileRecords)[GAME_GLOBAL(gSoundBankFiles)[second_bank].file_index].pos;
+        request->sizes[1] = GAME_GLOBAL(gDiscFileRecords)[GAME_GLOBAL(gSoundBankFiles)[second_bank].file_index].size;
         bank = 1;
     } else {
         bank = 0;
     }
-    active = gSoundDiscTransfer;
+    active = GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer));
     active->bank_index = bank;
     active->voice = voice_mode;
     StartSoundBankRead();
@@ -3230,46 +3320,49 @@ void BeginSoundBankLoad(int first_bank, int second_bank, unsigned char voice_mod
 // FUNCTION: SCUS_943.58:0x80016220
 int PollSoundBankLoad(void)
 {
-    if (gSoundTransferStatus == 0 && gSoundDiscTransfer != 0) {
-        FreeHeapBlock(gSoundDiscTransfer);
-        gSoundDiscTransfer = 0;
+    GAME_FRAME(0x80016220, 0)
+    if (GAME_GLOBAL(gSoundTransferStatus) == 0 && GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)) != 0) {
+        FreeHeapBlock(GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)));
+        GAME_GLOBAL(gSoundDiscTransfer) = 0;
     }
-    return (short)gSoundTransferStatus;
+    return (short)GAME_GLOBAL(gSoundTransferStatus);
 }
 
 // FUNCTION: SCUS_943.58:0x80016278
 void StartSoundBankRead(void)
 {
+    GAME_FRAME(0x80016278, 0)
     int sector;
-    unsigned long size;
+    GameULong size;
     SoundDiscTransfer *transfer;
     SoundDiscTransfer *current_sound_disc_transfer;
 
-    sector = CdPosToInt(&((SoundDiscTransfer *)gSoundDiscTransfer)->positions[((SoundDiscTransfer *)gSoundDiscTransfer)->bank_index]);
-    transfer = gSoundDiscTransfer;
+    sector = PSYQ(CdPosToInt)(&((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->positions[((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->bank_index]);
+    transfer = GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer));
     transfer->sector = sector - 1;
     size = transfer->sizes[transfer->bank_index];
     transfer->transfer_pending = 0;
-    current_sound_disc_transfer = gSoundDiscTransfer;
+    current_sound_disc_transfer = GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer));
     transfer->remaining = (size + 0x7FFU) >> 11;
-    gSoundTransferStatus = 2;
-    SpuSetTransferStartAddr(gSoundTransferBanks[current_sound_disc_transfer->bank_index].transfer_start);
-    CdReadyCallback(HandleSoundBankSector);
-    CdControl(6, (unsigned char *)&((SoundDiscTransfer *)gSoundDiscTransfer)->positions[((SoundDiscTransfer *)gSoundDiscTransfer)->bank_index], 0);
+    GAME_GLOBAL(gSoundTransferStatus) = 2;
+    PSYQ(SpuSetTransferStartAddr)(GAME_GLOBAL(gSoundTransferBanks)[current_sound_disc_transfer->bank_index].transfer_start);
+    PSYQ(CdReadyCallback)(HandleSoundBankSector);
+    PSYQ(CdControl)(6, (unsigned char *)&((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->positions[((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->bank_index], 0);
 }
 
 // FUNCTION: SCUS_943.58:0x800166A4
 void ResetVoiceQueue(void)
 {
+    GAME_FRAME(0x800166A4, 0)
     unsigned char *slot;
     int remaining;
     unsigned char empty;
 
     empty = 0xFF;
     remaining = 63;
-    slot = &gVoiceQueue[63];
-    gVoiceQueueHead = 0;
-    gVoiceQueueTail = 0;
+    slot = &GAME_GLOBAL(gVoiceQueue)[63];
+    GAME_GLOBAL(gVoiceQueueHead) = 0;
+    GAME_GLOBAL(gVoiceQueueTail) = 0;
     do {
         *slot = empty;
         remaining--;
@@ -3280,257 +3373,267 @@ void ResetVoiceQueue(void)
 // FUNCTION: SCUS_943.58:0x800166DC
 int QueueVoiceCommand(unsigned char command)
 {
-    if (gVoiceQueue[gVoiceQueueTail] != 0xFF) {
+    GAME_FRAME(0x800166DC, 0)
+    if (GAME_GLOBAL(gVoiceQueue)[GAME_GLOBAL(gVoiceQueueTail)] != 0xFF) {
         return -1;
     }
-    gVoiceQueue[gVoiceQueueTail] = command;
-    gVoiceQueueTail = (gVoiceQueueTail + 1) % 64;
+    GAME_GLOBAL(gVoiceQueue)[GAME_GLOBAL(gVoiceQueueTail)] = command;
+    GAME_GLOBAL(gVoiceQueueTail) = (GAME_GLOBAL(gVoiceQueueTail) + 1) % 64;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016748
 void ProcessVoiceQueue(void)
 {
-    if (gVoiceQueue[gVoiceQueueHead] != 0xFF &&
-        SpuGetKeyStatus(0x20000) != 1) {
-        QueueVoiceSample(0x20000, gVoiceQueue[gVoiceQueueHead]);
-        gVoiceQueue[gVoiceQueueHead] = 0xFF;
-        gVoiceQueueHead = (gVoiceQueueHead + 1) % 64;
+    GAME_FRAME(0x80016748, 0)
+    if (GAME_GLOBAL(gVoiceQueue)[GAME_GLOBAL(gVoiceQueueHead)] != 0xFF &&
+        PSYQ(SpuGetKeyStatus)(0x20000) != 1) {
+        QueueVoiceSample(0x20000, GAME_GLOBAL(gVoiceQueue)[GAME_GLOBAL(gVoiceQueueHead)]);
+        GAME_GLOBAL(gVoiceQueue)[GAME_GLOBAL(gVoiceQueueHead)] = 0xFF;
+        GAME_GLOBAL(gVoiceQueueHead) = (GAME_GLOBAL(gVoiceQueueHead) + 1) % 64;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80016804
 void ResetSoundQueue(void)
 {
+    GAME_FRAME(0x80016804, 0)
     int command_index;
 
     command_index = 0;
-    gSoundQueueTail = 0;
-    gSoundQueueHead = 0;
+    GAME_GLOBAL(gSoundQueueTail) = 0;
+    GAME_GLOBAL(gSoundQueueHead) = 0;
     do {
-        gSoundCommands[command_index].command = 0xFF;
-        gSoundCommands[command_index].sample_index = 0xFF;
-        gSoundCommands[command_index].volume = 0;
+        GAME_GLOBAL(gSoundCommands)[command_index].command = 0xFF;
+        GAME_GLOBAL(gSoundCommands)[command_index].sample_index = 0xFF;
+        GAME_GLOBAL(gSoundCommands)[command_index].volume = 0;
         command_index++;
     } while (command_index < 16);
-    gPendingVoiceMask = 0;
+    GAME_GLOBAL(gPendingVoiceMask) = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016860
 int QueueSample(int sample_index, unsigned char volume)
 {
+    GAME_FRAME(0x80016860, 0)
     int command_index;
 
-    if (gSoundTransferStatus != 0) {
+    if (GAME_GLOBAL(gSoundTransferStatus) != 0) {
         return -1;
     }
-    if (sample_index >= gSoundTransferBanks[0].sample_count) {
+    if (sample_index >= GAME_GLOBAL(gSoundTransferBanks)[0].sample_count) {
         return -1;
     }
-    command_index = gSoundQueueTail;
-    if (gSoundCommands[command_index].command != 0xFF) {
+    command_index = GAME_GLOBAL(gSoundQueueTail);
+    if (GAME_GLOBAL(gSoundCommands)[command_index].command != 0xFF) {
         return -1;
     }
-    gSoundCommands[command_index].sample_index = sample_index;
-    gSoundCommands[command_index].command = 0;
-    gSoundCommands[gSoundQueueTail].volume = volume;
-    gSoundQueueTail = (gSoundQueueTail + 1) % 16;
+    GAME_GLOBAL(gSoundCommands)[command_index].sample_index = sample_index;
+    GAME_GLOBAL(gSoundCommands)[command_index].command = 0;
+    GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueTail)].volume = volume;
+    GAME_GLOBAL(gSoundQueueTail) = (GAME_GLOBAL(gSoundQueueTail) + 1) % 16;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016928
 int QueuePitchedSample(int sample_index, unsigned char volume, int pitch_adjustment)
 {
+    GAME_FRAME(0x80016928, 0)
     int command_index;
 
-    if (gSoundTransferStatus != 0) {
+    if (GAME_GLOBAL(gSoundTransferStatus) != 0) {
         return -1;
     }
-    if (sample_index >= gSoundTransferBanks[0].sample_count) {
+    if (sample_index >= GAME_GLOBAL(gSoundTransferBanks)[0].sample_count) {
         return -1;
     }
-    command_index = gSoundQueueTail;
-    if (gSoundCommands[command_index].command != 0xFF) {
+    command_index = GAME_GLOBAL(gSoundQueueTail);
+    if (GAME_GLOBAL(gSoundCommands)[command_index].command != 0xFF) {
         return -1;
     }
-    gSoundCommands[command_index].sample_index = sample_index;
-    gSoundCommands[command_index].command = 1;
-    gSoundCommands[gSoundQueueTail].volume = volume;
-    gSoundCommands[gSoundQueueTail].pitch = (pitch_adjustment + 0x100) * 0x5CE / 0x100;
-    gSoundQueueTail = (gSoundQueueTail + 1) % 16;
+    GAME_GLOBAL(gSoundCommands)[command_index].sample_index = sample_index;
+    GAME_GLOBAL(gSoundCommands)[command_index].command = 1;
+    GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueTail)].volume = volume;
+    GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueTail)].pitch = (pitch_adjustment + 0x100) * 0x5CE / 0x100;
+    GAME_GLOBAL(gSoundQueueTail) = (GAME_GLOBAL(gSoundQueueTail) + 1) % 16;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016A24
-int QueueVoiceSample(unsigned long voice_bit, int sample_index)
+int QueueVoiceSample(GameULong voice_bit, int sample_index)
 {
+    GAME_FRAME(0x80016A24, 0)
     int command_index;
     int volume;
 
-    if (gSoundTransferStatus != 0) {
+    if (GAME_GLOBAL(gSoundTransferStatus) != 0) {
         return -1;
     }
-    if (sample_index >= gSoundTransferBanks[1].sample_count) {
+    if (sample_index >= GAME_GLOBAL(gSoundTransferBanks)[1].sample_count) {
         return -1;
     }
-    command_index = gSoundQueueTail;
-    if (gSoundCommands[command_index].command != 0xFF) {
+    command_index = GAME_GLOBAL(gSoundQueueTail);
+    if (GAME_GLOBAL(gSoundCommands)[command_index].command != 0xFF) {
         return -1;
     }
     volume = 0x80;
-    gSoundCommands[command_index].sample_index = sample_index;
-    gSoundCommands[command_index].command = voice_bit;
-    gSoundCommands[gSoundQueueTail].volume = volume;
-    gSoundQueueTail = (gSoundQueueTail + 1) % 16;
+    GAME_GLOBAL(gSoundCommands)[command_index].sample_index = sample_index;
+    GAME_GLOBAL(gSoundCommands)[command_index].command = voice_bit;
+    GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueTail)].volume = volume;
+    GAME_GLOBAL(gSoundQueueTail) = (GAME_GLOBAL(gSoundQueueTail) + 1) % 16;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016AEC
 void FlushSoundQueue(void)
 {
+    GAME_FRAME(0x80016AEC, 1)
     int command_index;
     int next_voice;
-    unsigned long command;
-    unsigned long voices;
-    unsigned long queued_command;
+    GameULong command;
+    GameULong voices;
+    GameULong queued_command;
     int level;
     SpuVoiceAttr voice;
+    GAME_LOCAL(voice, 0)
 
     voices = 0;
-    command_index = gSoundQueueHead;
-    next_voice = gNextSampleVoice;
-    while (command_index != gSoundQueueTail) {
-        queued_command = gSoundCommands[command_index].command;
+    command_index = GAME_GLOBAL(gSoundQueueHead);
+    next_voice = GAME_GLOBAL(gNextSampleVoice);
+    while (command_index != GAME_GLOBAL(gSoundQueueTail)) {
+        queued_command = GAME_GLOBAL(gSoundCommands)[command_index].command;
         if (queued_command != 0xFF) {
             if (queued_command >= 16) {
                 /* The reference explicitly rereads the queued voice mask. */
-                voices |= gSoundCommands[command_index].command;
-                gPendingVoiceMask |= queued_command;
+                voices |= GAME_GLOBAL(gSoundCommands)[command_index].command;
+                GAME_GLOBAL(gPendingVoiceMask) |= queued_command;
             } else {
                 switch (queued_command) {
                 case 0:
                     next_voice = (next_voice + 1) % 8;
                     voices |= 1 << next_voice;
-                    gPendingVoiceMask |= 1 << next_voice;
+                    GAME_GLOBAL(gPendingVoiceMask) |= 1 << next_voice;
                     break;
                 case 1:
                     voices |= 0x8000;
-                    gPendingVoiceMask |= 0x8000;
+                    GAME_GLOBAL(gPendingVoiceMask) |= 0x8000;
                     break;
                 }
             }
         }
         command_index = (command_index + 1) % 16;
     }
-    SpuSetKey(0, gPendingVoiceMask);
-    while (gSoundQueueHead != gSoundQueueTail) {
-        command = gSoundCommands[gSoundQueueHead].command;
+    PSYQ(SpuSetKey)(0, GAME_GLOBAL(gPendingVoiceMask));
+    while (GAME_GLOBAL(gSoundQueueHead) != GAME_GLOBAL(gSoundQueueTail)) {
+        command = GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueHead)].command;
         if (command != 0xFF) {
             if (command >= 16) {
-                voice.voice = command;
-                voice.mask = 0x93;
-                voice.pitch = gCardAudioSettings.pitch;
-                level = gCardAudioSettings.effect_volume * 0x20 - 1;
+                GAME_VAR(voice).voice = command;
+                GAME_VAR(voice).mask = 0x93;
+                GAME_VAR(voice).pitch = GAME_GLOBAL(gCardAudioSettings).pitch;
+                level = GAME_GLOBAL(gCardAudioSettings).effect_volume * 0x20 - 1;
                 if (level > 0) {
                     if (level < 0x4000) {
-                        voice.volume.left = level;
+                        GAME_VAR(voice).volume.left = level;
                     } else {
-                        voice.volume.left = 0x3FFF;
+                        GAME_VAR(voice).volume.left = 0x3FFF;
                     }
                 } else {
-                    voice.volume.left = 0;
+                    GAME_VAR(voice).volume.left = 0;
                 }
-                voice.volume.right = voice.volume.left = voice.volume.left;
-                voice.addr = gSoundTransferBanks[1].transfer_start +
-                    gSoundTransferBanks[1].offsets[gSoundCommands[gSoundQueueHead].sample_index];
-                SpuSetVoiceAttr(&voice);
+                GAME_VAR(voice).volume.right = GAME_VAR(voice).volume.left = GAME_VAR(voice).volume.left;
+                GAME_VAR(voice).addr = GAME_GLOBAL(gSoundTransferBanks)[1].transfer_start +
+                    GAME_LOAD(GAME_GLOBAL(gSoundTransferBanks)[1].offsets)[GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueHead)].sample_index];
+                PSYQ(SpuSetVoiceAttr)(&GAME_VAR(voice));
             } else {
                 switch (command) {
                 case 0:
-                    gNextSampleVoice = (gNextSampleVoice + 1) % 8;
-                    voice.voice = 1 << gNextSampleVoice;
-                    voice.mask = 0x93;
-                    voice.pitch = 0x5CE;
-                    level = ((gSoundCommands[gSoundQueueHead].volume * gCardAudioSettings.music_volume) >> 2) - 1;
+                    GAME_GLOBAL(gNextSampleVoice) = (GAME_GLOBAL(gNextSampleVoice) + 1) % 8;
+                    GAME_VAR(voice).voice = 1 << GAME_GLOBAL(gNextSampleVoice);
+                    GAME_VAR(voice).mask = 0x93;
+                    GAME_VAR(voice).pitch = 0x5CE;
+                    level = ((GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueHead)].volume * GAME_GLOBAL(gCardAudioSettings).music_volume) >> 2) - 1;
                     if (level > 0) {
                         if (level < 0x4000) {
-                            voice.volume.left = level;
+                            GAME_VAR(voice).volume.left = level;
                         } else {
-                            voice.volume.left = 0x3FFF;
+                            GAME_VAR(voice).volume.left = 0x3FFF;
                         }
                     } else {
-                        voice.volume.left = 0;
+                        GAME_VAR(voice).volume.left = 0;
                     }
-                    voice.volume.right = voice.volume.left = voice.volume.left;
-                    voice.addr = gSoundTransferBanks[0].transfer_start +
-                        gSoundTransferBanks[0].offsets[gSoundCommands[gSoundQueueHead].sample_index];
-                    SpuSetVoiceAttr(&voice);
+                    GAME_VAR(voice).volume.right = GAME_VAR(voice).volume.left = GAME_VAR(voice).volume.left;
+                    GAME_VAR(voice).addr = GAME_GLOBAL(gSoundTransferBanks)[0].transfer_start +
+                        GAME_LOAD(GAME_GLOBAL(gSoundTransferBanks)[0].offsets)[GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueHead)].sample_index];
+                    PSYQ(SpuSetVoiceAttr)(&GAME_VAR(voice));
                     break;
                 case 1:
-                    voice.voice = 0x8000;
-                    voice.mask = 0x93;
-                    voice.pitch = gSoundCommands[gSoundQueueHead].pitch;
-                    level = ((gSoundCommands[gSoundQueueHead].volume * gCardAudioSettings.music_volume) >> 2) - 1;
+                    GAME_VAR(voice).voice = 0x8000;
+                    GAME_VAR(voice).mask = 0x93;
+                    GAME_VAR(voice).pitch = GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueHead)].pitch;
+                    level = ((GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueHead)].volume * GAME_GLOBAL(gCardAudioSettings).music_volume) >> 2) - 1;
                     if (level > 0) {
                         if (level < 0x4000) {
-                            voice.volume.left = level;
+                            GAME_VAR(voice).volume.left = level;
                         } else {
-                            voice.volume.left = 0x3FFF;
+                            GAME_VAR(voice).volume.left = 0x3FFF;
                         }
                     } else {
-                        voice.volume.left = 0;
+                        GAME_VAR(voice).volume.left = 0;
                     }
-                    voice.volume.right = voice.volume.left = voice.volume.left;
-                    voice.addr = gSoundTransferBanks[0].transfer_start +
-                        gSoundTransferBanks[0].offsets[gSoundCommands[gSoundQueueHead].sample_index];
-                    SpuSetVoiceAttr(&voice);
+                    GAME_VAR(voice).volume.right = GAME_VAR(voice).volume.left = GAME_VAR(voice).volume.left;
+                    GAME_VAR(voice).addr = GAME_GLOBAL(gSoundTransferBanks)[0].transfer_start +
+                        GAME_LOAD(GAME_GLOBAL(gSoundTransferBanks)[0].offsets)[GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueHead)].sample_index];
+                    PSYQ(SpuSetVoiceAttr)(&GAME_VAR(voice));
                     break;
                 }
             }
-            voices |= voice.voice;
-            gSoundCommands[gSoundQueueHead].command = 0xFF;
+            voices |= GAME_VAR(voice).voice;
+            GAME_GLOBAL(gSoundCommands)[GAME_GLOBAL(gSoundQueueHead)].command = 0xFF;
         }
-        gSoundQueueHead = (gSoundQueueHead + 1) % 16;
+        GAME_GLOBAL(gSoundQueueHead) = (GAME_GLOBAL(gSoundQueueHead) + 1) % 16;
     }
-    SpuSetKey(1, voices);
-    gPendingVoiceMask = 0;
+    PSYQ(SpuSetKey)(1, voices);
+    GAME_GLOBAL(gPendingVoiceMask) = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80016EE4
 void IndexCdAudioTracks(void)
 {
-    char *filename = gCdTrackFilename;
+    GAME_FRAME(0x80016EE4, 1)
+    char *filename = GAME_GLOBAL(gCdTrackFilename);
     int track_index;
     int track;
     int current_track;
     CdlLOC *disc_position;
     CdlFILE file;
+    GAME_LOCAL(file, 0)
 
-    gCdAudioCurrentPosition.sector = 0;
-    gCdAudioCurrentPosition.second = 0;
-    *(volatile unsigned char *)(unsigned long)&gCdAudioCurrentPosition = 0;
-    gCdAudioCurrentPosition.track = 0;
-    gCdAudioPendingPosition.sector = 0;
-    gCdAudioPendingPosition.second = 0;
-    *(volatile unsigned char *)(unsigned long)&gCdAudioPendingPosition = 0;
-    gCdAudioPendingPosition.track = 0;
+    GAME_GLOBAL(gCdAudioCurrentPosition).sector = 0;
+    GAME_GLOBAL(gCdAudioCurrentPosition).second = 0;
+    *(volatile unsigned char *)GAME_LOAD((unsigned char *)(GameULong)&GAME_GLOBAL(gCdAudioCurrentPosition)) = 0;
+    GAME_GLOBAL(gCdAudioCurrentPosition).track = 0;
+    GAME_GLOBAL(gCdAudioPendingPosition).sector = 0;
+    GAME_GLOBAL(gCdAudioPendingPosition).second = 0;
+    *(volatile unsigned char *)GAME_LOAD((unsigned char *)(GameULong)&GAME_GLOBAL(gCdAudioPendingPosition)) = 0;
+    GAME_GLOBAL(gCdAudioPendingPosition).track = 0;
     for (track_index = 1; track_index < 26; track_index++) {
-        gCdAudioStarts[track_index].track = 255;
+        GAME_GLOBAL(gCdAudioStarts)[track_index].track = 255;
     }
-    disc_position = &gCdAudioStarts[2];
-    gLastCdTrack = 1;
-    gTrimTrackEnding = 0;
+    disc_position = &GAME_GLOBAL(gCdAudioStarts)[2];
+    GAME_GLOBAL(gLastCdTrack) = 1;
+    GAME_GLOBAL(gTrimTrackEnding) = 0;
     for (track = 2; track < 26; track++) {
         filename[9] = track + 63;
         current_track = track;
-        if (CdSearchFile(&file, filename) == 0) {
+        if (GAME_LOAD(PSYQ(CdSearchFile)(&GAME_VAR(file), filename)) == 0) {
             return;
         }
-        gLastCdTrack++;
-        *disc_position = file.pos;
-        gCdAudioStarts[track].track = current_track;
-        CdIntToPos(CdPosToInt(&file.pos) + ((file.size + 2047) >> 11),
-                   &gCdAudioEnds[track]);
+        GAME_GLOBAL(gLastCdTrack)++;
+        *disc_position = GAME_VAR(file).pos;
+        GAME_GLOBAL(gCdAudioStarts)[track].track = current_track;
+        PSYQ(CdIntToPos)(PSYQ(CdPosToInt)(&GAME_VAR(file).pos) + ((GAME_VAR(file).size + 2047) >> 11),
+                   &GAME_GLOBAL(gCdAudioEnds)[track]);
         disc_position++;
     }
 }
@@ -3538,12 +3641,14 @@ void IndexCdAudioTracks(void)
 // FUNCTION: SCUS_943.58:0x80017044
 void SeekCdAudioTrack(int track)
 {
-    CdControlF(0x16, &gCdAudioStarts[track].minute);
+    GAME_FRAME(0x80017044, 0)
+    PSYQ(CdControlF)(0x16, &GAME_GLOBAL(gCdAudioStarts)[track].minute);
 }
 
 // FUNCTION: SCUS_943.58:0x80017074
 void PlayCdAudioTrack(int track, int playback_mode)
 {
+    GAME_FRAME(0x80017074, 1)
     int playlist_index;
     int first_track_index;
     int second_track_index;
@@ -3551,17 +3656,18 @@ void PlayCdAudioTrack(int track, int playback_mode)
     short *source;
     int *destination;
     unsigned char cd_parameters[8];
+    GAME_LOCAL(cd_parameters, 0)
 
-    if (track <= gLastCdTrack) {
-        CdReadyCallback(HandleCdAudioEvent);
-        cd_parameters[0] = 4;
-        CdControl(14, cd_parameters, 0);
-        gCdPlaylistIndex = 0;
+    if (track <= GAME_GLOBAL(gLastCdTrack)) {
+        PSYQ(CdReadyCallback)(HandleCdAudioEvent);
+        GAME_VAR(cd_parameters)[0] = 4;
+        PSYQ(CdControl)(14, GAME_VAR(cd_parameters), 0);
+        GAME_GLOBAL(gCdPlaylistIndex) = 0;
         if (track == 0) {
             playback_mode = 5;
             playlist_index = 0;
-            destination = gCdPlaylist;
-            source = gCdTrackOrder;
+            destination = GAME_GLOBAL(gCdPlaylist);
+            source = GAME_GLOBAL(gCdTrackOrder);
             do {
                 *destination++ = *source++;
                 playlist_index++;
@@ -3569,24 +3675,24 @@ void PlayCdAudioTrack(int track, int playback_mode)
             playlist_index = 0;
             do {
                 playlist_index++;
-                first_track_index = rand() % 10;
-                second_track_index = rand() % 10;
-                saved_track = gCdPlaylist[first_track_index];
-                gCdPlaylist[first_track_index] = gCdPlaylist[second_track_index];
-                gCdPlaylist[second_track_index] = saved_track;
+                first_track_index = PSYQ(rand)() % 10;
+                second_track_index = PSYQ(rand)() % 10;
+                saved_track = GAME_GLOBAL(gCdPlaylist)[first_track_index];
+                GAME_GLOBAL(gCdPlaylist)[first_track_index] = GAME_GLOBAL(gCdPlaylist)[second_track_index];
+                GAME_GLOBAL(gCdPlaylist)[second_track_index] = saved_track;
             } while (playlist_index < 100);
-            track = gCdPlaylist[0];
+            track = GAME_GLOBAL(gCdPlaylist)[0];
         }
-        gCdTrackEnd = gCdAudioEnds[track];
-        gCdTrackEnd.track = track;
-        gCdEndSector = CdPosToInt(&gCdTrackEnd);
-        if (gTrimTrackEnding != 0) {
-            gCdEndSector -= 75;
+        GAME_GLOBAL(gCdTrackEnd) = GAME_GLOBAL(gCdAudioEnds)[track];
+        GAME_GLOBAL(gCdTrackEnd).track = track;
+        GAME_GLOBAL(gCdEndSector) = PSYQ(CdPosToInt)(&GAME_GLOBAL(gCdTrackEnd));
+        if (GAME_GLOBAL(gTrimTrackEnding) != 0) {
+            GAME_GLOBAL(gCdEndSector) -= 75;
         }
-        gCdPlaybackMode = playback_mode;
-        gCdPlaybackPosition = gCdAudioStarts[track];
-        gCdResumeMode = playback_mode;
-        CdControlF(3, &gCdAudioStarts[track].minute);
+        GAME_GLOBAL(gCdPlaybackMode) = playback_mode;
+        GAME_GLOBAL(gCdPlaybackPosition) = GAME_GLOBAL(gCdAudioStarts)[track];
+        GAME_GLOBAL(gCdResumeMode) = playback_mode;
+        PSYQ(CdControlF)(3, &GAME_GLOBAL(gCdAudioStarts)[track].minute);
         SetAudioMix(-1, -1, -1);
     }
 }
@@ -3594,45 +3700,50 @@ void PlayCdAudioTrack(int track, int playback_mode)
 // FUNCTION: SCUS_943.58:0x8001728C
 void StopCdAudio(void)
 {
-    CdControlF(9, 0);
-    gCdPlaybackMode = 0;
+    GAME_FRAME(0x8001728C, 0)
+    PSYQ(CdControlF)(9, 0);
+    GAME_GLOBAL(gCdPlaybackMode) = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x800172B8
 void PauseCdAudio(void)
 {
+    GAME_FRAME(0x800172B8, 1)
     int status;
     unsigned char cd_response[8];
+    GAME_LOCAL(cd_response, 0)
 
-    status = CdControl(1, 0, cd_response);
-    if (status == 1 && (cd_response[0] & 0x80)) {
-        status = CdControl(0x11, 0, cd_response);
+    status = PSYQ(CdControl)(1, 0, GAME_VAR(cd_response));
+    if (status == 1 && (GAME_VAR(cd_response)[0] & 0x80)) {
+        status = PSYQ(CdControl)(0x11, 0, GAME_VAR(cd_response));
         if (status == 1) {
-            gCdPlaybackPosition.minute = cd_response[5];
-            gCdPlaybackPosition.second = cd_response[6];
-            gCdPlaybackPosition.sector = cd_response[7];
-            gCdPlaybackPosition.track = cd_response[0];
+            GAME_GLOBAL(gCdPlaybackPosition).minute = GAME_VAR(cd_response)[5];
+            GAME_GLOBAL(gCdPlaybackPosition).second = GAME_VAR(cd_response)[6];
+            GAME_GLOBAL(gCdPlaybackPosition).sector = GAME_VAR(cd_response)[7];
+            GAME_GLOBAL(gCdPlaybackPosition).track = GAME_VAR(cd_response)[0];
         } else {
-            gCdPlaybackPosition = gCdAudioStarts[gCdTrackEnd.track];
+            GAME_GLOBAL(gCdPlaybackPosition) = GAME_GLOBAL(gCdAudioStarts)[GAME_GLOBAL(gCdTrackEnd).track];
         }
-        CdControlF(9, 0);
+        PSYQ(CdControlF)(9, 0);
     }
-    if (gCdPlaybackMode != 6) {
-        gCdResumeMode = gCdPlaybackMode;
-        gCdPlaybackMode = 6;
+    if (GAME_GLOBAL(gCdPlaybackMode) != 6) {
+        GAME_GLOBAL(gCdResumeMode) = GAME_GLOBAL(gCdPlaybackMode);
+        GAME_GLOBAL(gCdPlaybackMode) = 6;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x800173C0
 void ResumeCdAudio(void)
 {
+    GAME_FRAME(0x800173C0, 1)
     unsigned char cd_response[8];
+    GAME_LOCAL(cd_response, 0)
 
-    if (gCdPlaybackMode == 6) {
-        CdControl(1, 0, cd_response);
-        if ((cd_response[0] & 0x80) == 0) {
-            gCdPlaybackMode = gCdResumeMode;
-            CdControlF(3, &gCdPlaybackPosition.minute);
+    if (GAME_GLOBAL(gCdPlaybackMode) == 6) {
+        PSYQ(CdControl)(1, 0, GAME_VAR(cd_response));
+        if ((GAME_VAR(cd_response)[0] & 0x80) == 0) {
+            GAME_GLOBAL(gCdPlaybackMode) = GAME_GLOBAL(gCdResumeMode);
+            PSYQ(CdControlF)(3, &GAME_GLOBAL(gCdPlaybackPosition).minute);
         }
     }
 }
@@ -3640,50 +3751,55 @@ void ResumeCdAudio(void)
 // FUNCTION: SCUS_943.58:0x8001742C
 void FadeCdAudio(int fade_step)
 {
-    if (gCdPlaybackMode - 1U < 2) {
-        gCdFadeVolume = gCardAudioSettings.cd_volume;
-        gCdFadeStep = fade_step;
-        gCdPlaybackMode = 3;
+    GAME_FRAME(0x8001742C, 0)
+    if (GAME_GLOBAL(gCdPlaybackMode) - 1U < 2) {
+        GAME_GLOBAL(gCdFadeVolume) = GAME_GLOBAL(gCardAudioSettings).cd_volume;
+        GAME_GLOBAL(gCdFadeStep) = fade_step;
+        GAME_GLOBAL(gCdPlaybackMode) = 3;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001787C
 void InitializeMemoryCards(void)
 {
-    InitCARD(1);
-    StartCARD();
-    _bu_init();
+    GAME_FRAME(0x8001787C, 0)
+    PSYQ(InitCARD)(1);
+    PSYQ(StartCARD)();
+    PSYQ(_bu_init)();
 }
 
 // FUNCTION: SCUS_943.58:0x800178AC
 void StopMemoryCards(void)
 {
-    StopCARD();
+    GAME_FRAME(0x800178AC, 0)
+    PSYQ(StopCARD)();
 }
 
 // FUNCTION: SCUS_943.58:0x80017A00
-void CloseCardEvents(long *events)
+void CloseCardEvents(GameLong *events)
 {
+    GAME_FRAME(0x80017A00, 0)
     int event_index;
 
-    EnterCriticalSection();
+    PSYQ(EnterCriticalSection)();
     for (event_index = 0; event_index < 8; event_index++) {
-        CloseEvent(events[event_index]);
+        PSYQ(CloseEvent)(events[event_index]);
     }
-    ExitCriticalSection();
+    PSYQ(ExitCriticalSection)();
 }
 
 // FUNCTION: SCUS_943.58:0x80017A58
-int WaitForCardEvent(long *events)
+int WaitForCardEvent(GameLong *events)
 {
+    GAME_FRAME(0x80017A58, 0)
     int event_index;
-    long *event;
+    GameLong *event;
 
     do {
         event_index = 0;
         event = events;
         do {
-            if (TestEvent(*event) != 0) {
+            if (PSYQ(TestEvent)(*event) != 0) {
                 return event_index;
             }
             event_index++;
@@ -3693,15 +3809,16 @@ int WaitForCardEvent(long *events)
 }
 
 // FUNCTION: SCUS_943.58:0x80017AC0
-int PollCardEvent(long *events)
+int PollCardEvent(GameLong *events)
 {
+    GAME_FRAME(0x80017AC0, 0)
     int event_index;
-    long *event;
+    GameLong *event;
 
     event_index = 0;
     event = events;
     do {
-        if (TestEvent(*event) != 0) {
+        if (PSYQ(TestEvent)(*event) != 0) {
             return event_index;
         }
         event_index++;
@@ -3711,31 +3828,33 @@ int PollCardEvent(long *events)
 }
 
 // FUNCTION: SCUS_943.58:0x800178CC
-void OpenCardEvents(long *events)
+void OpenCardEvents(GameLong *events)
 {
+    GAME_FRAME(0x800178CC, 0)
     int event_index;
 
-    EnterCriticalSection();
-    events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
-    events[1] = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
-    events[2] = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
-    events[3] = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
-    events[4] = OpenEvent(0xF0000011, 4, 0x2000, 0);
-    events[5] = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
-    events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
-    events[7] = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
-    ExitCriticalSection();
+    PSYQ(EnterCriticalSection)();
+    events[0] = PSYQ(OpenEvent)(0xF4000001, 4, 0x2000, 0);
+    events[1] = PSYQ(OpenEvent)(0xF4000001, 0x8000, 0x2000, 0);
+    events[2] = PSYQ(OpenEvent)(0xF4000001, 0x100, 0x2000, 0);
+    events[3] = PSYQ(OpenEvent)(0xF4000001, 0x2000, 0x2000, 0);
+    events[4] = PSYQ(OpenEvent)(0xF0000011, 4, 0x2000, 0);
+    events[5] = PSYQ(OpenEvent)(0xF0000011, 0x8000, 0x2000, 0);
+    events[6] = PSYQ(OpenEvent)(0xF0000011, 0x100, 0x2000, 0);
+    events[7] = PSYQ(OpenEvent)(0xF0000011, 0x2000, 0x2000, 0);
+    PSYQ(ExitCriticalSection)();
     for (event_index = 0; event_index < 8; event_index++) {
-        EnableEvent(events[event_index]);
+        PSYQ(EnableEvent)(events[event_index]);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80017B18
-void ClearCardEvents(long *events)
+void ClearCardEvents(GameLong *events)
 {
-    long event;
+    GAME_FRAME(0x80017B18, 0)
+    GameLong event;
     int event_index;
-    long *cursor;
+    GameLong *cursor;
 
     event_index = 0;
     cursor = events;
@@ -3743,42 +3862,44 @@ void ClearCardEvents(long *events)
         event = *cursor;
         cursor++;
         event_index++;
-        TestEvent(event);
+        PSYQ(TestEvent)(event);
     } while (event_index < 4);
 }
 
 // FUNCTION: SCUS_943.58:0x80017B64
-int QueryCardStatus(long *events)
+int QueryCardStatus(GameLong *events)
 {
+    GAME_FRAME(0x80017B64, 1)
     CardResultTable results;
-    long event;
+    GAME_LOCAL(results, 0)
+    GameLong event;
     int event_index;
-    long *cursor;
+    GameLong *cursor;
     int event_index_2;
     int retries;
-    long *flush_cursor;
+    GameLong *flush_cursor;
     int clear_index;
-    long *clear_cursor;
+    GameLong *clear_cursor;
     int poll_index;
-    long *poll_cursor;
+    GameLong *poll_cursor;
 
-    results = gCardResultTable;
+    GAME_VAR(results) = GAME_GLOBAL(gCardResultTable);
     event_index = 0;
     cursor = events;
     do {
         event = *cursor;
         cursor++;
         event_index++;
-        TestEvent(event);
+        PSYQ(TestEvent)(event);
     } while (event_index < 4);
     retries = 0;
     do {
-        _card_info(0);
+        PSYQ(_card_info)(0);
         do {
             poll_index = 0;
             poll_cursor = events;
             do {
-                if (TestEvent(*poll_cursor) != 0) {
+                if (PSYQ(TestEvent)(*poll_cursor) != 0) {
                     event_index_2 = poll_index;
                     goto info_event;
                 }
@@ -3801,18 +3922,18 @@ info_event:
 clear_flush:
         flush_cursor = events + 4;
         do {
-            TestEvent(*flush_cursor++);
+            PSYQ(TestEvent)(*flush_cursor++);
             clear_index++;
         } while (clear_index < 4);
         retries = 0;
         events += 4;
         do {
-            _card_clear(0);
+            PSYQ(_card_clear)(0);
             do {
                 clear_index = 0;
                 clear_cursor = events;
                 do {
-                    if (TestEvent(*clear_cursor) != 0) {
+                    if (PSYQ(TestEvent)(*clear_cursor) != 0) {
                         goto clear_event;
                     }
                     clear_index++;
@@ -3830,37 +3951,39 @@ clear_event:
             event_index_2 = 4;
         }
     }
-    return results.entries[event_index_2];
+    return GAME_VAR(results).entries[event_index_2];
 }
 
 // FUNCTION: SCUS_943.58:0x80017CFC
-int LoadCardDirectory(long *events)
+int LoadCardDirectory(GameLong *events)
 {
+    GAME_FRAME(0x80017CFC, 1)
     CardLoadResultTable results;
-    long event;
+    GAME_LOCAL(results, 0)
+    GameLong event;
     int event_index;
-    long *cursor;
+    GameLong *cursor;
     int event_index_2;
     int retries;
     int result_offset;
-    long status;
+    GameLong status;
 
-    results = gCardLoadResultTable;
+    GAME_VAR(results) = GAME_GLOBAL(gCardLoadResultTable);
     event_index = 0;
     cursor = events;
     do {
         event = *cursor;
         cursor++;
         event_index++;
-        TestEvent(event);
+        PSYQ(TestEvent)(event);
     } while (event_index < 4);
     retries = 0;
     do {
-        _card_load(0);
+        PSYQ(_card_load)(0);
         do {
             event_index_2 = 0;
             do {
-                status = TestEvent(events[event_index_2]);
+                status = PSYQ(TestEvent)(events[event_index_2]);
                 result_offset = event_index_2 * sizeof(int);
                 if (status != 0) {
                     goto load_event;
@@ -3874,7 +3997,7 @@ load_event:
         }
         retries++;
     } while (retries < 16);
-    return *(int *)((char *)&results + result_offset);
+    return *(int *)((char *)&GAME_VAR(results) + result_offset);
 }
 
 
@@ -3882,6 +4005,7 @@ load_event:
 int BuildCardHeader(unsigned char *destination, int icon_mode, int frame_count,
                   unsigned char *palette, unsigned char *frames, char *title)
 {
+    GAME_FRAME(0x80018044, 0)
     int byte_index;
     int size;
     int result;
@@ -3926,19 +4050,20 @@ int BuildCardHeader(unsigned char *destination, int icon_mode, int frame_count,
 
 
 // FUNCTION: SCUS_943.58:0x80018150
-long OpenOrCreateCardFile(char *filename, unsigned long blocks)
+GameLong OpenOrCreateCardFile(char *filename, GameULong blocks)
 {
-    long file_descriptor;
+    GAME_FRAME(0x80018150, 0)
+    GameLong file_descriptor;
 
-    file_descriptor = open(filename, 1);
+    file_descriptor = PSYQ(open)(filename, 1);
     if (file_descriptor < 0) {
-        file_descriptor = open(filename, (blocks << 16) | 0x200);
+        file_descriptor = PSYQ(open)(filename, (blocks << 16) | 0x200);
     }
     if (file_descriptor >= 0) {
-        close(file_descriptor);
+        PSYQ(close)(file_descriptor);
     }
     if (file_descriptor >= 0) {
-        file_descriptor = open(filename, 0x8002);
+        file_descriptor = PSYQ(open)(filename, 0x8002);
     }
     return file_descriptor;
 }
@@ -3946,6 +4071,7 @@ long OpenOrCreateCardFile(char *filename, unsigned long blocks)
 // FUNCTION: SCUS_943.58:0x800181D4
 unsigned int ComputeSaveChecksum(unsigned char *save_bytes, unsigned int length)
 {
+    GAME_FRAME(0x800181D4, 0)
     unsigned int source_byte;
     unsigned int left_shift;
     unsigned int right_shift;
@@ -3973,22 +4099,25 @@ unsigned int ComputeSaveChecksum(unsigned char *save_bytes, unsigned int length)
 // FUNCTION: SCUS_943.58:0x80018230
 int EnableAndSaveGame(void)
 {
-    gSavingEnabled = 1;
-    gSavePending = 0;
+    GAME_FRAME(0x80018230, 0)
+    GAME_GLOBAL(gSavingEnabled) = 1;
+    GAME_GLOBAL(gSavePending) = 0;
     return WriteGameSave();
 }
 
 // FUNCTION: SCUS_943.58:0x80018264
 void DisableGameSaving(void)
 {
-    gSavingEnabled = 0;
-    gSavePending = 0;
+    GAME_FRAME(0x80018264, 0)
+    GAME_GLOBAL(gSavingEnabled) = 0;
+    GAME_GLOBAL(gSavePending) = 0;
 }
 
 
 // FUNCTION: SCUS_943.58:0x80018604
-TILE *AppendMessageTile(unsigned long *ordering_table, TILE *tile)
+TILE *AppendMessageTile(GameULong *ordering_table, TILE *tile)
 {
+    GAME_FRAME(0x80018604, 0)
     ((PrimitiveTag *)tile)->length = 3;
     tile->code = 0x60;
     tile->w = 320;
@@ -3999,21 +4128,23 @@ TILE *AppendMessageTile(unsigned long *ordering_table, TILE *tile)
     tile->y0 = 0;
     tile->h = 240;
     ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
     return tile + 1;
 }
 
 // FUNCTION: SCUS_943.58:0x80017DE8
 int FormatMemoryCard(void)
 {
-    long events[8];
+    GAME_FRAME(0x80017DE8, 1)
+    GameLong events[8];
+    GAME_LOCAL(events, 0)
     int result;
 
-    card_format_open_events(events);
-    result = card_format_load_result(events);
-    card_format_close_events(events);
+    card_format_open_events(GAME_VAR(events));
+    result = card_format_load_result(GAME_VAR(events));
+    card_format_close_events(GAME_VAR(events));
     if (result == 1) {
-        result = format(gCardFormatDevice) - 1;
+        result = PSYQ(format)(GAME_GLOBAL(gCardFormatDevice)) - 1;
     } else {
         result = -1;
     }
@@ -4023,101 +4154,111 @@ int FormatMemoryCard(void)
 // FUNCTION: SCUS_943.58:0x8001827C
 void ShowCardMessage(void)
 {
+    GAME_FRAME(0x8001827C, 6)
     DRAWENV draw;
+    GAME_LOCAL(draw, 0)
     DISPENV disp;
+    GAME_LOCAL(disp, 1)
     unsigned char packets[4096];
-    RECT texture = gCardMessageTexture;
-    CardMessageColors colors = gCardMessageColors;
-    unsigned long ordering_table[2];
+    GAME_LOCAL(packets, 2)
+    RECT texture = GAME_GLOBAL(gCardMessageTexture);
+    GAME_COPY(texture, 3)
+    CardMessageColors colors = GAME_GLOBAL(gCardMessageColors);
+    GAME_COPY(colors, 4)
+    GameULong ordering_table[2];
+    GAME_LOCAL(ordering_table, 5)
     unsigned char *packet;
     int result;
     int frames;
     unsigned int previous;
     unsigned int buttons;
 
-    if (gSavingEnabled == 0 || gSavePending == 0)
+    if (GAME_GLOBAL(gSavingEnabled) == 0 || GAME_GLOBAL(gSavePending) == 0)
         return;
-    SetDefDrawEnv(&draw, 0, 0, 320, 240);
-    draw.dtd = 0;
-    draw.r0 = draw.g0 = draw.b0 = 0;
-    draw.isbg = 1;
-    draw.r0 = draw.g0 = draw.b0 = 0;
-    SetDefDispEnv(&disp, 0, 0, 320, 240);
-    PutDrawEnv(&draw);
-    PutDispEnv(&disp);
-    ClearOTag(ordering_table, 1);
-    packet = packets;
-    packet = DrawString(ordering_table, packet, &texture, 0x733E,
-                           176, 192, gCardSavingText, &colors.normal, 0);
-    AppendMessageTile(ordering_table, (TILE *)packet);
-    DrawOTag(ordering_table);
-    DrawSync(0);
-    SetDispMask(1);
+    PSYQ(SetDefDrawEnv)(&GAME_VAR(draw), 0, 0, 320, 240);
+    GAME_VAR(draw).dtd = 0;
+    GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 0;
+    GAME_VAR(draw).isbg = 1;
+    GAME_VAR(draw).r0 = GAME_VAR(draw).g0 = GAME_VAR(draw).b0 = 0;
+    PSYQ(SetDefDispEnv)(&GAME_VAR(disp), 0, 0, 320, 240);
+    PSYQ(PutDrawEnv)(&GAME_VAR(draw));
+    PSYQ(PutDispEnv)(&GAME_VAR(disp));
+    PSYQ(ClearOTag)(GAME_VAR(ordering_table), 1);
+    packet = GAME_VAR(packets);
+    packet = DrawString(GAME_VAR(ordering_table), packet, &GAME_VAR(texture), 0x733E,
+                           176, 192, GAME_GLOBAL(gCardSavingText), &GAME_VAR(colors).normal, 0);
+    AppendMessageTile(GAME_VAR(ordering_table), (TILE *)packet);
+    PSYQ(DrawOTag)(GAME_VAR(ordering_table));
+    PSYQ(DrawSync)(0);
+    PSYQ(SetDispMask)(1);
     result = WriteGameSave();
-    ClearOTag(ordering_table, 1);
-    packet = packets;
+    PSYQ(ClearOTag)(GAME_VAR(ordering_table), 1);
+    packet = GAME_VAR(packets);
     if (result < 0) {
         switch (result) {
         case -1:
-            packet = DrawString(ordering_table, packet, &texture, 0x733E,
-                                   100, 114, gCardMissingText, &colors.error, 0);
+            packet = DrawString(GAME_VAR(ordering_table), packet, &GAME_VAR(texture), 0x733E,
+                                   100, 114, GAME_GLOBAL(gCardMissingText), &GAME_VAR(colors).error, 0);
             break;
         case -2:
         case -3:
         case -7:
-            packet = DrawString(ordering_table, packet, &texture, 0x733E,
-                                   32, 114, gCardChangedText, &colors.error, 0);
+            packet = DrawString(GAME_VAR(ordering_table), packet, &GAME_VAR(texture), 0x733E,
+                                   32, 114, GAME_GLOBAL(gCardChangedText), &GAME_VAR(colors).error, 0);
             break;
         default:
-            packet = DrawString(ordering_table, packet, &texture, 0x733E,
-                                   112, 114, gCardWriteErrorText, &colors.error, 0);
+            packet = DrawString(GAME_VAR(ordering_table), packet, &GAME_VAR(texture), 0x733E,
+                                   112, 114, GAME_GLOBAL(gCardWriteErrorText), &GAME_VAR(colors).error, 0);
             break;
         }
-        packet = DrawString(ordering_table, packet, &texture, 0x733E,
-                               108, 138, gCardNotSavedText, &colors.error, 0);
-        packet = DrawString(ordering_table, packet, &texture, 0x733E,
-                               104, 162, gCardSaveOffText, &colors.error, 0);
+        packet = DrawString(GAME_VAR(ordering_table), packet, &GAME_VAR(texture), 0x733E,
+                               108, 138, GAME_GLOBAL(gCardNotSavedText), &GAME_VAR(colors).error, 0);
+        packet = DrawString(GAME_VAR(ordering_table), packet, &GAME_VAR(texture), 0x733E,
+                               104, 162, GAME_GLOBAL(gCardSaveOffText), &GAME_VAR(colors).error, 0);
         frames = 180;
     } else {
-        packet = DrawString(ordering_table, packet, &texture, 0x733E,
-                               160, 192, gCardSavedText, &colors.normal, 0);
+        packet = DrawString(GAME_VAR(ordering_table), packet, &GAME_VAR(texture), 0x733E,
+                               160, 192, GAME_GLOBAL(gCardSavedText), &GAME_VAR(colors).normal, 0);
         frames = 120;
     }
-    AppendMessageTile(ordering_table, (TILE *)packet);
-    DrawOTag(ordering_table);
-    DrawSync(0);
-    SetDispMask(1);
+    AppendMessageTile(GAME_VAR(ordering_table), (TILE *)packet);
+    PSYQ(DrawOTag)(GAME_VAR(ordering_table));
+    PSYQ(DrawSync)(0);
+    PSYQ(SetDispMask)(1);
     buttons = ~0U;
     while (--frames > 0) {
         previous = buttons;
         buttons = ReadController(0, 0);
         if (buttons != (previous & buttons))
             break;
-        VSync(0);
+        PSYQ(VSync)(0);
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80018678
 int CheckGameSave(void)
 {
+    GAME_FRAME(0x80018678, 2)
     unsigned char header_bytes[128];
-    long events[8];
+    GAME_LOCAL(header_bytes, 0)
+    GameLong events[8];
+    GAME_LOCAL(events, 1)
     int result;
     int status;
     int file_descriptor;
 
     result = 0;
-    OpenCardEvents(events);
-    status = QueryCardStatus(events);
+    OpenCardEvents(GAME_VAR(events));
+    status = QueryCardStatus(GAME_VAR(events));
     if (status >= 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
-            file_descriptor = open(gCardSaveFilename, 1);
+            file_descriptor = PSYQ(open)(GAME_GLOBAL(gCardSaveFilename), 1);
             if (file_descriptor >= 0) {
-                lseek(file_descriptor, 0x200, 0);
-                status = read(file_descriptor, header_bytes, 128);
+                PSYQ(lseek)(file_descriptor, 0x200, 0);
+                status = PSYQ(read)(file_descriptor, GAME_VAR(header_bytes), 128);
                 if (status == 128) {
-                    status = ValidateSaveSignature(header_bytes);
+                    status = ValidateSaveSignature(GAME_VAR(header_bytes));
                     result = -4;
                     if (status >= 0) {
                         result = status & 1;
@@ -4125,7 +4266,7 @@ int CheckGameSave(void)
                 } else {
                     result = -6;
                 }
-                close(file_descriptor);
+                PSYQ(close)(file_descriptor);
             }
         } else {
             result = -6;
@@ -4136,15 +4277,16 @@ int CheckGameSave(void)
     } else {
         result = -1;
     }
-    CloseCardEvents(events);
+    CloseCardEvents(GAME_VAR(events));
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x80018768
 int ValidateSaveSignature(unsigned char *header_bytes)
 {
+    GAME_FRAME(0x80018768, 0)
     int validation_status = 0;
-    unsigned char *expected = gCardSaveSignature;
+    unsigned char *expected = GAME_GLOBAL(gCardSaveSignature);
     CardSaveHeader *card_save_header = (CardSaveHeader *)header_bytes;
     unsigned char *cursor = header_bytes;
 
@@ -4153,7 +4295,7 @@ int ValidateSaveSignature(unsigned char *header_bytes)
             return -1;
         }
         cursor++;
-    } while ((int)expected < (int)(gCardSaveSignature + 7));
+    } while ((int)expected < (int)(GAME_GLOBAL(gCardSaveSignature) + 7));
     if (ComputeSaveChecksum((unsigned char *)&card_save_header->data_offset, 16) != card_save_header->checksum) {
         return -2;
     }
@@ -4166,38 +4308,41 @@ int ValidateSaveSignature(unsigned char *header_bytes)
 // FUNCTION: SCUS_943.58:0x80018808
 int WriteGameSave(void)
 {
+    GAME_FRAME(0x80018808, 2)
     CardSaveBlock block;
-    long events[8];
+    GAME_LOCAL(block, 0)
+    GameLong events[8];
+    GAME_LOCAL(events, 1)
     int result = 0;
     int status;
     int file_descriptor;
 
-    if (gSavingEnabled == 0) {
+    if (GAME_GLOBAL(gSavingEnabled) == 0) {
         return 0;
     }
-    gSavingEnabled = 0;
-    OpenCardEvents(events);
-    status = QueryCardStatus(events);
+    GAME_GLOBAL(gSavingEnabled) = 0;
+    OpenCardEvents(GAME_VAR(events));
+    status = QueryCardStatus(GAME_VAR(events));
     if (status == 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
-            file_descriptor = PrepareGameSaveFile(gCardSaveFilename, &block);
+            file_descriptor = PrepareGameSaveFile(GAME_GLOBAL(gCardSaveFilename), &GAME_VAR(block));
             if (file_descriptor >= 0) {
-                block.header.data_offset = 28;
-                PackGameSave(block.payload);
-                ((CardSaveHeaderTail *)block.header.unknown_10)->data_checksum =
-                    ComputeSaveChecksum(block.payload, 0x998);
-                block.header.checksum = ComputeSaveChecksum(
-                    (unsigned char *)&block.header.data_offset, 16);
-                lseek(file_descriptor, 0, 0);
-                write(file_descriptor, &block, 0x2000);
-                if (WaitForCardEvent(events) > 0) {
+                GAME_VAR(block).header.data_offset = 28;
+                PackGameSave(GAME_VAR(block).payload);
+                ((CardSaveHeaderTail *)GAME_VAR(block).header.unknown_10)->data_checksum =
+                    ComputeSaveChecksum(GAME_VAR(block).payload, 0x998);
+                GAME_VAR(block).header.checksum = ComputeSaveChecksum(
+                    (unsigned char *)&GAME_VAR(block).header.data_offset, 16);
+                PSYQ(lseek)(file_descriptor, 0, 0);
+                PSYQ(write)(file_descriptor, &GAME_VAR(block), 0x2000);
+                if (WaitForCardEvent(GAME_VAR(events)) > 0) {
                     result = -6;
                 } else {
-                    gSavingEnabled = 1;
-                    gSavePending = 0;
+                    GAME_GLOBAL(gSavingEnabled) = 1;
+                    GAME_GLOBAL(gSavePending) = 0;
                 }
-                close(file_descriptor);
+                PSYQ(close)(file_descriptor);
             } else {
                 result = -3;
             }
@@ -4213,41 +4358,45 @@ int WriteGameSave(void)
             result = -7;
         }
     }
-    CloseCardEvents(events);
+    CloseCardEvents(GAME_VAR(events));
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x80018968
 int PrepareGameSaveFile(char *filename, CardSaveBlock *block)
 {
+    GAME_FRAME(0x80018968, 3)
     CardSaveTitle title;
+    GAME_LOCAL(title, 0)
     CardSavePalette palette;
+    GAME_LOCAL(palette, 1)
     CardSaveFrames frames;
+    GAME_LOCAL(frames, 2)
     int file_descriptor;
     CardSaveHeader *card_save_header;
     int initialize = 0;
-    unsigned char *signature = gCardSaveSignature;
+    unsigned char *signature = GAME_GLOBAL(gCardSaveSignature);
     unsigned char *expected;
     unsigned char *output;
     int byte_index;
 
-    title = gCardSaveTitle;
-    palette = gCardSavePalette;
-    frames = gCardSaveFrames;
-    file_descriptor = open(filename, 1);
+    GAME_VAR(title) = GAME_GLOBAL(gCardSaveTitle);
+    GAME_VAR(palette) = GAME_GLOBAL(gCardSavePalette);
+    GAME_VAR(frames) = GAME_GLOBAL(gCardSaveFrames);
+    file_descriptor = PSYQ(open)(filename, 1);
     card_save_header = &block->header;
     if (file_descriptor >= 0) {
-        read(file_descriptor, block, 0x2000);
-        close(file_descriptor);
+        PSYQ(read)(file_descriptor, block, 0x2000);
+        PSYQ(close)(file_descriptor);
         for (byte_index = 0; byte_index < 8; byte_index++) {
             if (card_save_header->signature[byte_index] != signature[byte_index]) {
                 initialize = 1;
             }
         }
     } else {
-        file_descriptor = open(filename, 0x10200);
+        file_descriptor = PSYQ(open)(filename, 0x10200);
         if (file_descriptor >= 0) {
-            close(file_descriptor);
+            PSYQ(close)(file_descriptor);
             initialize = 1;
         }
     }
@@ -4258,7 +4407,7 @@ int PrepareGameSaveFile(char *filename, CardSaveBlock *block)
         for (byte_index = 0x1fff; byte_index >= 0; byte_index--) {
             ((unsigned char *)block)[byte_index] = 0;
         }
-        BuildCardHeader(block->card_header, 1, 3, palette.bytes, frames.bytes, title.text);
+        BuildCardHeader(block->card_header, 1, 3, GAME_VAR(palette).bytes, GAME_VAR(frames).bytes, GAME_VAR(title).text);
         output = card_save_header->signature;
         expected = signature;
         do {
@@ -4272,7 +4421,7 @@ int PrepareGameSaveFile(char *filename, CardSaveBlock *block)
         ((CardSaveHeaderTail *)card_save_header->unknown_10)->unknown_18 = 0;
     }
     if (file_descriptor >= 0) {
-        file_descriptor = open(filename, 0x8002);
+        file_descriptor = PSYQ(open)(filename, 0x8002);
     }
     return file_descriptor;
 }
@@ -4280,54 +4429,58 @@ int PrepareGameSaveFile(char *filename, CardSaveBlock *block)
 // FUNCTION: SCUS_943.58:0x80018CC0
 void PackGameSave(unsigned char *payload_bytes)
 {
+    GAME_FRAME(0x80018CC0, 0)
     CardGamePayload *save = (CardGamePayload *)payload_bytes;
     int record_index;
 
     save->size = 0x998;
-    save->settings = gGameState.settings;
-    save->audio = gCardAudioSettings;
-    save->options = (*(CardGameSettings *)&gPadCalibration);
+    save->settings = GAME_GLOBAL(gGameState).settings;
+    save->audio = GAME_GLOBAL(gCardAudioSettings);
+    save->options = (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration));
     for (record_index = 0; record_index < 10; record_index++) {
         /* Preserve the shared base used to address the resident record table. */
-        save->records[record_index] = ((CardGameRecord *)((unsigned char *)&gGameState.settings + 0x570))[record_index];
+        save->records[record_index] = ((CardGameRecord *)((unsigned char *)&GAME_GLOBAL(gGameState).settings + 0x570))[record_index];
     }
     for (record_index = 0; record_index < 3; record_index++) {
-        save->results[record_index] = ((struct CardGameResult *)gGameState.results)[record_index];
+        save->results[record_index] = ((struct CardGameResult *)GAME_GLOBAL(gGameState).results)[record_index];
     }
-    save->progress = (*(struct CardGameProgress *)&gGameState.progress);
+    save->progress = (*(struct CardGameProgress *)&GAME_GLOBAL(gGameState).progress);
     for (record_index = 0; record_index < 3; record_index++) {
-        save->entries[record_index] = ((struct CardGameEntry *)gGameState.entries)[record_index];
+        save->entries[record_index] = ((struct CardGameEntry *)GAME_GLOBAL(gGameState).entries)[record_index];
     }
 }
 
 // FUNCTION: SCUS_943.58:0x80018F44
 int ReadGameSave(void)
 {
+    GAME_FRAME(0x80018F44, 2)
     CardLoadBlock block;
-    long events[8];
+    GAME_LOCAL(block, 0)
+    GameLong events[8];
+    GAME_LOCAL(events, 1)
     int result = 0;
     int status;
     int file_descriptor;
 
-    OpenCardEvents(events);
-    status = QueryCardStatus(events);
+    OpenCardEvents(GAME_VAR(events));
+    status = QueryCardStatus(GAME_VAR(events));
     if (status >= 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
-            file_descriptor = open(gCardLoadFilename, 1);
+            file_descriptor = PSYQ(open)(GAME_GLOBAL(gCardLoadFilename), 1);
             if (file_descriptor >= 0) {
-                lseek(file_descriptor, 0x200, 0);
-                if (read(file_descriptor, &block, 0xA80) == 0xA80) {
-                    status = ValidateGameHeader(&block.header);
+                PSYQ(lseek)(file_descriptor, 0x200, 0);
+                if (PSYQ(read)(file_descriptor, &GAME_VAR(block), 0xA80) == 0xA80) {
+                    status = ValidateGameHeader(&GAME_VAR(block).header);
                     if (status >= 0 && (status & 1) != 0) {
-                        result = UnpackGameSave(&block.header, &block.payload) == 0;
+                        result = UnpackGameSave(&GAME_VAR(block).header, &GAME_VAR(block).payload) == 0;
                     } else {
                         result = -4;
                     }
                 } else {
                     result = -6;
                 }
-                close(file_descriptor);
+                PSYQ(close)(file_descriptor);
             }
         } else {
             result = -6;
@@ -4338,16 +4491,17 @@ int ReadGameSave(void)
     } else {
         result = -1;
     }
-    CloseCardEvents(events);
-    gSavingEnabled = result > 0;
+    CloseCardEvents(GAME_VAR(events));
+    GAME_GLOBAL(gSavingEnabled) = result > 0;
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x80019058
 int ValidateGameHeader(CardSaveHeader *input_card_save_header)
 {
+    GAME_FRAME(0x80019058, 0)
     int validation_status = 0;
-    unsigned char *signature = gCardLoadSignature;
+    unsigned char *signature = GAME_GLOBAL(gCardLoadSignature);
     unsigned char *expected = signature;
     CardSaveHeader *card_save_header = input_card_save_header;
     CardGamePayload *payload = (CardGamePayload *)((unsigned char *)card_save_header + card_save_header->data_offset);
@@ -4362,9 +4516,9 @@ int ValidateGameHeader(CardSaveHeader *input_card_save_header)
     } while ((int)expected < (int)(signature + 7));
     version = card_save_header->signature[7];
     if (version != signature[7]) {
-        gSaveVersion = version;
+        GAME_GLOBAL(gSaveVersion) = version;
         if (version <= 0) {
-            gSaveVersion = 1;
+            GAME_GLOBAL(gSaveVersion) = 1;
         }
     }
     if (ComputeSaveChecksum((unsigned char *)&card_save_header->data_offset, 16) != card_save_header->checksum) {
@@ -4383,6 +4537,7 @@ int ValidateGameHeader(CardSaveHeader *input_card_save_header)
 // FUNCTION: SCUS_943.58:0x80019154
 int UnpackGameSave(CardSaveHeader *card_save_header, CardGamePayload *payload)
 {
+    GAME_FRAME(0x80019154, 0)
     int record_index;
 
     if (payload->size != 0x998) {
@@ -4392,18 +4547,18 @@ int UnpackGameSave(CardSaveHeader *card_save_header, CardGamePayload *payload)
         ((CardSaveHeaderTail *)card_save_header->unknown_10)->data_checksum) {
         return -2;
     }
-    gGameState.settings = payload->settings;
-    gCardAudioSettings = payload->audio;
-    (*(CardGameSettings *)&gPadCalibration) = payload->options;
+    GAME_GLOBAL(gGameState).settings = payload->settings;
+    GAME_GLOBAL(gCardAudioSettings) = payload->audio;
+    (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)) = payload->options;
     for (record_index = 0; record_index < 10; record_index++) {
-        ((CardGameRecord *)((unsigned char *)&gGameState.settings + 0x570))[record_index] = payload->records[record_index];
+        ((CardGameRecord *)((unsigned char *)&GAME_GLOBAL(gGameState).settings + 0x570))[record_index] = payload->records[record_index];
     }
     for (record_index = 0; record_index < 3; record_index++) {
-        ((struct CardGameResult *)gGameState.results)[record_index] = payload->results[record_index];
+        ((struct CardGameResult *)GAME_GLOBAL(gGameState).results)[record_index] = payload->results[record_index];
     }
-    (*(struct CardGameProgress *)&gGameState.progress) = payload->progress;
+    (*(struct CardGameProgress *)&GAME_GLOBAL(gGameState).progress) = payload->progress;
     for (record_index = 0; record_index < 3; record_index++) {
-        ((struct CardGameEntry *)gGameState.entries)[record_index] = payload->entries[record_index];
+        ((struct CardGameEntry *)GAME_GLOBAL(gGameState).entries)[record_index] = payload->entries[record_index];
     }
     return 0;
 }
@@ -4411,31 +4566,34 @@ int UnpackGameSave(CardSaveHeader *card_save_header, CardGamePayload *payload)
 // FUNCTION: SCUS_943.58:0x80019428
 int ReadExtraSave(void)
 {
+    GAME_FRAME(0x80019428, 2)
     CardExtraLoadBlock block;
-    long events[8];
+    GAME_LOCAL(block, 0)
+    GameLong events[8];
+    GAME_LOCAL(events, 1)
     int result = 0;
     int status;
     int file_descriptor;
 
-    OpenCardEvents(events);
-    status = QueryCardStatus(events);
+    OpenCardEvents(GAME_VAR(events));
+    status = QueryCardStatus(GAME_VAR(events));
     if (status >= 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
-            file_descriptor = open(gCardExtraLoadFilename, 1);
+            file_descriptor = PSYQ(open)(GAME_GLOBAL(gCardExtraLoadFilename), 1);
             if (file_descriptor >= 0) {
-                lseek(file_descriptor, 0x200, 0);
-                if (read(file_descriptor, &block, 0xA80) == 0xA80) {
-                    status = ValidateExtraHeader(&block.header);
+                PSYQ(lseek)(file_descriptor, 0x200, 0);
+                if (PSYQ(read)(file_descriptor, &GAME_VAR(block), 0xA80) == 0xA80) {
+                    status = ValidateExtraHeader(&GAME_VAR(block).header);
                     if (status >= 0 && (status & 2) != 0) {
-                        result = UnpackExtraSave(&block.header, &block.extra) == 0;
+                        result = UnpackExtraSave(&GAME_VAR(block).header, &GAME_VAR(block).extra) == 0;
                     } else {
                         result = -4;
                     }
                 } else {
                     result = -6;
                 }
-                close(file_descriptor);
+                PSYQ(close)(file_descriptor);
             }
         } else {
             result = -6;
@@ -4446,15 +4604,16 @@ int ReadExtraSave(void)
     } else {
         result = -1;
     }
-    CloseCardEvents(events);
+    CloseCardEvents(GAME_VAR(events));
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x80019530
 int ValidateExtraHeader(CardSaveHeader *input_card_save_header)
 {
+    GAME_FRAME(0x80019530, 0)
     int validation_status = 0;
-    unsigned char *signature = gCardExtraLoadSignature;
+    unsigned char *signature = GAME_GLOBAL(gCardExtraLoadSignature);
     unsigned char *expected = signature;
     CardSaveHeader *card_save_header = input_card_save_header;
     CardExtraPayload *payload = (CardExtraPayload *)((unsigned char *)card_save_header +
@@ -4482,6 +4641,7 @@ int ValidateExtraHeader(CardSaveHeader *input_card_save_header)
 // FUNCTION: SCUS_943.58:0x800195F8
 int UnpackExtraSave(CardSaveHeader *card_save_header, CardExtraPayload *payload)
 {
+    GAME_FRAME(0x800195F8, 0)
     volatile int *selected;
     int row;
     int column;
@@ -4500,24 +4660,24 @@ int UnpackExtraSave(CardSaveHeader *card_save_header, CardExtraPayload *payload)
         ((CardSaveHeaderTail *)card_save_header->unknown_10)->unknown_18) {
         return -2;
     }
-    selected = &gGameState.selected_record;
+    selected = &GAME_GLOBAL(gGameState).selected_record;
     *selected = payload->selected_record;
-    (*(volatile short *)&gGameState.options[4]) = ((volatile unsigned short *)payload)[3 + 5];
-    (*(volatile unsigned short *)&gGameState.options[5]) = ((volatile unsigned short *)payload)[3 + 6];
-    (*(volatile unsigned short *)&gGameState.players[0].rider) = ((volatile unsigned short *)payload)[3 + 0];
+    (*(volatile short *)&GAME_GLOBAL(gGameState).options[4]) = ((volatile unsigned short *)payload)[3 + 5];
+    (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).options[5]) = ((volatile unsigned short *)payload)[3 + 6];
+    (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].rider) = ((volatile unsigned short *)payload)[3 + 0];
     row = 0;
-    (*(volatile unsigned short *)&gGameState.players[0].board) = ((volatile unsigned short *)payload)[3 + 1];
+    (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board) = ((volatile unsigned short *)payload)[3 + 1];
     cursor = (volatile unsigned short *)payload;
-    (*(volatile unsigned short *)&gGameState.players[0].variant) = cursor[3 + 2];
+    (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].variant) = cursor[3 + 2];
     offset = 0;
-    (*(volatile unsigned short *)&gGameState.players[0].board_option) = cursor[3 + 3];
-    (*(volatile unsigned short *)&gGameState.players[0].extra) = cursor[3 + 4];
+    (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board_option) = cursor[3 + 3];
+    (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].extra) = cursor[3 + 4];
     values = cursor;
     destination = (unsigned short *)((unsigned char *)selected + 0xA0);
     do {
         column = 0;
         output = destination;
-        *(unsigned short *)((unsigned char *)&gGameState.courses[0].value + offset) = values[10];
+        *(unsigned short *)((unsigned char *)&GAME_GLOBAL(gGameState).courses[0].value + offset) = values[10];
         source = cursor + 18;
         do {
             *output = *source++;
@@ -4530,39 +4690,42 @@ int UnpackExtraSave(CardSaveHeader *card_save_header, CardExtraPayload *payload)
         row++;
         values++;
     } while (row < 8);
-    mode = *(short *)&(*(volatile short *)&gGameState.options[4]);
+    mode = *(short *)&(*(volatile short *)&GAME_GLOBAL(gGameState).options[4]);
     if (mode == 0) {
         mode = 9;
     } else {
         mode = 10;
     }
-    gGameState.options[7] = mode;
+    GAME_GLOBAL(gGameState).options[7] = mode;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x80019748
 int WriteGhostSave(unsigned int slot, CardGhostPayload *ghost_payload, unsigned int length)
 {
-    long events[8];
+    GAME_FRAME(0x80019748, 2)
+    GameLong events[8];
+    GAME_LOCAL(events, 0)
     CardGhostFilename filename;
+    GAME_LOCAL(filename, 1)
     CardGhostSaveBlock *block;
     unsigned char *payload;
     int result = 0;
     int status;
     int file_descriptor;
 
-    filename = gCardGhostFilename;
+    GAME_VAR(filename) = GAME_GLOBAL(gCardGhostFilename);
     if (slot >= 2) {
         return -6;
     }
-    filename.text[22] = slot + '1';
+    GAME_VAR(filename).text[22] = slot + '1';
     block = AllocateFromHeapStart(0x4000);
-    OpenCardEvents(events);
-    status = QueryCardStatus(events);
+    OpenCardEvents(GAME_VAR(events));
+    status = QueryCardStatus(GAME_VAR(events));
     if (status >= 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
-            file_descriptor = PrepareGhostFile(filename.text, block, slot, ghost_payload->title_index);
+            file_descriptor = PrepareGhostFile(GAME_VAR(filename).text, block, slot, ghost_payload->title_index);
             if (file_descriptor >= 0) {
                 payload = block->payload;
                 block->data_offset = 24;
@@ -4570,10 +4733,10 @@ int WriteGhostSave(unsigned int slot, CardGhostPayload *ghost_payload, unsigned 
                 CopyGhostData(payload, ghost_payload, length);
                 block->data_checksum = ComputeSaveChecksum(payload, length);
                 block->checksum = ComputeSaveChecksum((unsigned char *)&block->data_offset, 12);
-                lseek(file_descriptor, 0, 0);
-                write(file_descriptor, block, 0x4000);
-                WaitForCardEvent(events);
-                close(file_descriptor);
+                PSYQ(lseek)(file_descriptor, 0, 0);
+                PSYQ(write)(file_descriptor, block, 0x4000);
+                WaitForCardEvent(GAME_VAR(events));
+                PSYQ(close)(file_descriptor);
             } else {
                 result = -3;
             }
@@ -4586,7 +4749,7 @@ int WriteGhostSave(unsigned int slot, CardGhostPayload *ghost_payload, unsigned 
     } else {
         result = -1;
     }
-    CloseCardEvents(events);
+    CloseCardEvents(GAME_VAR(events));
     FreeHeapBlock(block);
     return result;
 }
@@ -4595,24 +4758,43 @@ int WriteGhostSave(unsigned int slot, CardGhostPayload *ghost_payload, unsigned 
 int PrepareGhostFile(char *filename, CardGhostSaveBlock *block,
                   unsigned int slot, int title_index)
 {
+    GAME_FRAME(0x80019920, 18)
     CardSaveTitle title;
+    GAME_LOCAL(title, 0)
     CardSavePalette palette_0;
+    GAME_LOCAL(palette_0, 1)
     CardGhostFrame frame_0;
+    GAME_LOCAL(frame_0, 2)
     CardSavePalette palette_1;
+    GAME_LOCAL(palette_1, 3)
     CardGhostFrame frame_1;
+    GAME_LOCAL(frame_1, 4)
     CardSavePalette palette_2;
+    GAME_LOCAL(palette_2, 5)
     CardGhostFrame frame_2;
+    GAME_LOCAL(frame_2, 6)
     CardSavePalette palette_3;
+    GAME_LOCAL(palette_3, 7)
     CardGhostFrame frame_3;
+    GAME_LOCAL(frame_3, 8)
     CardSavePalette palette_4;
+    GAME_LOCAL(palette_4, 9)
     CardGhostFrame frame_4;
+    GAME_LOCAL(frame_4, 10)
     CardSavePalette palette_5;
+    GAME_LOCAL(palette_5, 11)
     CardGhostFrame frame_5;
+    GAME_LOCAL(frame_5, 12)
     CardSavePalette palette_6;
+    GAME_LOCAL(palette_6, 13)
     CardGhostFrame frame_6;
+    GAME_LOCAL(frame_6, 14)
     CardGhostAssetPointers frames;
+    GAME_LOCAL(frames, 15)
     CardGhostAssetPointers palettes;
+    GAME_LOCAL(palettes, 16)
     CardGhostAssetPointers asset_pointers;
+    GAME_LOCAL(asset_pointers, 17)
     int file_descriptor;
     int available = 1;
     unsigned char *output;
@@ -4620,61 +4802,61 @@ int PrepareGhostFile(char *filename, CardGhostSaveBlock *block,
     unsigned char *expected;
     CardGhostHeader *card_ghost_header;
 
-    title = gCardGhostTitle;
-    palette_0 = gCardGhostPalette0;
-    frame_0 = gCardGhostFrame0;
-    palette_1 = gCardGhostPalette1;
-    frame_1 = gCardGhostFrame1;
-    palette_2 = gCardGhostPalette2;
-    frame_2 = gCardGhostFrame2;
-    palette_3 = gCardGhostPalette3;
-    frame_3 = gCardGhostFrame3;
-    palette_4 = gCardGhostPalette4;
-    frame_4 = gCardGhostFrame4;
-    palette_5 = gCardGhostPalette5;
-    frame_5 = gCardGhostFrame5;
-    palette_6 = gCardGhostPalette6;
-    frame_6 = gCardGhostFrame6;
-    palettes.entries[0] = frame_0.bytes;
-    palettes.entries[1] = frame_1.bytes;
-    palettes.entries[2] = frame_2.bytes;
-    palettes.entries[3] = frame_3.bytes;
-    palettes.entries[4] = frame_4.bytes;
-    palettes.entries[5] = frame_5.bytes;
-    palettes.entries[6] = frame_6.bytes;
-    frames = palettes;
-    asset_pointers.entries[0] = palette_0.bytes;
-    asset_pointers.entries[1] = palette_1.bytes;
-    asset_pointers.entries[2] = palette_2.bytes;
-    asset_pointers.entries[3] = palette_3.bytes;
-    asset_pointers.entries[4] = palette_4.bytes;
-    asset_pointers.entries[5] = palette_5.bytes;
-    asset_pointers.entries[6] = palette_6.bytes;
-    palettes = asset_pointers;
-    title.text[59] = slot + 'P';
-    file_descriptor = open(filename, 1);
+    GAME_VAR(title) = GAME_GLOBAL(gCardGhostTitle);
+    GAME_VAR(palette_0) = GAME_GLOBAL(gCardGhostPalette0);
+    GAME_VAR(frame_0) = GAME_GLOBAL(gCardGhostFrame0);
+    GAME_VAR(palette_1) = GAME_GLOBAL(gCardGhostPalette1);
+    GAME_VAR(frame_1) = GAME_GLOBAL(gCardGhostFrame1);
+    GAME_VAR(palette_2) = GAME_GLOBAL(gCardGhostPalette2);
+    GAME_VAR(frame_2) = GAME_GLOBAL(gCardGhostFrame2);
+    GAME_VAR(palette_3) = GAME_GLOBAL(gCardGhostPalette3);
+    GAME_VAR(frame_3) = GAME_GLOBAL(gCardGhostFrame3);
+    GAME_VAR(palette_4) = GAME_GLOBAL(gCardGhostPalette4);
+    GAME_VAR(frame_4) = GAME_GLOBAL(gCardGhostFrame4);
+    GAME_VAR(palette_5) = GAME_GLOBAL(gCardGhostPalette5);
+    GAME_VAR(frame_5) = GAME_GLOBAL(gCardGhostFrame5);
+    GAME_VAR(palette_6) = GAME_GLOBAL(gCardGhostPalette6);
+    GAME_VAR(frame_6) = GAME_GLOBAL(gCardGhostFrame6);
+    GAME_VAR(palettes).entries[0] = GAME_VAR(frame_0).bytes;
+    GAME_VAR(palettes).entries[1] = GAME_VAR(frame_1).bytes;
+    GAME_VAR(palettes).entries[2] = GAME_VAR(frame_2).bytes;
+    GAME_VAR(palettes).entries[3] = GAME_VAR(frame_3).bytes;
+    GAME_VAR(palettes).entries[4] = GAME_VAR(frame_4).bytes;
+    GAME_VAR(palettes).entries[5] = GAME_VAR(frame_5).bytes;
+    GAME_VAR(palettes).entries[6] = GAME_VAR(frame_6).bytes;
+    GAME_VAR(frames) = GAME_VAR(palettes);
+    GAME_VAR(asset_pointers).entries[0] = GAME_VAR(palette_0).bytes;
+    GAME_VAR(asset_pointers).entries[1] = GAME_VAR(palette_1).bytes;
+    GAME_VAR(asset_pointers).entries[2] = GAME_VAR(palette_2).bytes;
+    GAME_VAR(asset_pointers).entries[3] = GAME_VAR(palette_3).bytes;
+    GAME_VAR(asset_pointers).entries[4] = GAME_VAR(palette_4).bytes;
+    GAME_VAR(asset_pointers).entries[5] = GAME_VAR(palette_5).bytes;
+    GAME_VAR(asset_pointers).entries[6] = GAME_VAR(palette_6).bytes;
+    GAME_VAR(palettes) = GAME_VAR(asset_pointers);
+    GAME_VAR(title).text[59] = slot + 'P';
+    file_descriptor = PSYQ(open)(filename, 1);
     if (file_descriptor < 0) {
-        file_descriptor = open(filename, 0x20200);
+        file_descriptor = PSYQ(open)(filename, 0x20200);
         if (file_descriptor < 0) {
             goto unavailable;
         }
     }
-    close(file_descriptor);
+    PSYQ(close)(file_descriptor);
     goto opened;
 unavailable:
     available = 0;
 opened:
     if (available) {
-        file_descriptor = open(filename, 0x8002);
+        file_descriptor = PSYQ(open)(filename, 0x8002);
     }
     for (byte_index = 0x1FFF; byte_index >= 0; byte_index--) {
         ((unsigned char *)block)[byte_index] = 0;
     }
-    BuildCardHeader((unsigned char *)block, 2, 1, palettes.entries[title_index],
-                  frames.entries[title_index], title.text);
+    BuildCardHeader((unsigned char *)block, 2, 1, GAME_LOAD(GAME_VAR(palettes).entries[title_index]),
+                  GAME_LOAD(GAME_VAR(frames).entries[title_index]), GAME_VAR(title).text);
     card_ghost_header = (CardGhostHeader *)block->signature;
     output = card_ghost_header->signature;
-    expected = gCardGhostSignature;
+    expected = GAME_GLOBAL(gCardGhostSignature);
     do {
         *output = *expected;
         output++;
@@ -4689,6 +4871,7 @@ opened:
 // FUNCTION: SCUS_943.58:0x8001A3DC
 void CopyGhostData(void *destination, void *source, unsigned int length)
 {
+    GAME_FRAME(0x8001A3DC, 0)
     unsigned char scratch[8];
     unsigned char *output = destination;
     unsigned char *input = source;
@@ -4709,17 +4892,19 @@ void CopyGhostData(void *destination, void *source, unsigned int length)
 // FUNCTION: SCUS_943.58:0x8001A410
 unsigned short ScanGhostSlots(unsigned int *slot_summaries)
 {
+    GAME_FRAME(0x8001A410, 1)
     int status;
     int slot;
     unsigned short result;
-    long events[8];
+    GameLong events[8];
+    GAME_LOCAL(events, 0)
 
     result = 0;
 
-    OpenCardEvents(events);
-    status = QueryCardStatus(events);
+    OpenCardEvents(GAME_VAR(events));
+    status = QueryCardStatus(GAME_VAR(events));
     if (status >= 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
             for (slot = 0; slot < 2; slot++) {
                 if (ReadGhostSlotInfo(slot, slot_summaries + slot * 4) == 0) {
@@ -4735,32 +4920,35 @@ unsigned short ScanGhostSlots(unsigned int *slot_summaries)
     } else {
         result = 0xFFFF;
     }
-    CloseCardEvents(events);
+    CloseCardEvents(GAME_VAR(events));
     return result & 0xFFFF;
 }
 
 // FUNCTION: SCUS_943.58:0x8001A4D4
 int ReadGhostSlotInfo(int slot, unsigned int *slot_summary)
 {
+    GAME_FRAME(0x8001A4D4, 2)
     CardGhostReadWindow block;
+    GAME_LOCAL(block, 0)
     CardGhostFilename filename;
+    GAME_LOCAL(filename, 1)
     int result;
     int file_descriptor;
 
-    filename = gCardGhostReadFilename;
+    GAME_VAR(filename) = GAME_GLOBAL(gCardGhostReadFilename);
     result = -1;
-    filename.text[22] = slot + '1';
-    file_descriptor = open(filename.text, 1);
+    GAME_VAR(filename).text[22] = slot + '1';
+    file_descriptor = PSYQ(open)(GAME_VAR(filename).text, 1);
     if (file_descriptor >= 0) {
-        lseek(file_descriptor, 0x100, 0);
-        if (read(file_descriptor, &block, 0x80) == 0x80) {
-            if (ValidateGhostSave(&block.header, 0) == 0) {
+        PSYQ(lseek)(file_descriptor, 0x100, 0);
+        if (PSYQ(read)(file_descriptor, &GAME_VAR(block), 0x80) == 0x80) {
+            if (ValidateGhostSave(&GAME_VAR(block).header, 0) == 0) {
                 result = 0;
                 *(CardGhostSummary *)slot_summary = *(CardGhostSummary *)
-                    ((unsigned char *)&block + block.header.data_offset);
+                    ((unsigned char *)&GAME_VAR(block) + GAME_VAR(block).header.data_offset);
             }
         }
-        close(file_descriptor);
+        PSYQ(close)(file_descriptor);
     }
     return result;
 }
@@ -4768,25 +4956,28 @@ int ReadGhostSlotInfo(int slot, unsigned int *slot_summary)
 // FUNCTION: SCUS_943.58:0x8001A6B8
 int ReadGhostSave(int slot, unsigned char *destination)
 {
+    GAME_FRAME(0x8001A6B8, 2)
     CardGhostFilename filename;
-    long events[8];
+    GAME_LOCAL(filename, 0)
+    GameLong events[8];
+    GAME_LOCAL(events, 1)
     CardGhostHeader *block;
     int status;
     int result;
     int file_descriptor;
 
-    filename = gCardGhostReadFilename;
+    GAME_VAR(filename) = GAME_GLOBAL(gCardGhostReadFilename);
     block = AllocateFromHeapStart(0x3F00);
-    OpenCardEvents(events);
-    filename.text[22] = slot + '1';
-    status = QueryCardStatus(events);
+    OpenCardEvents(GAME_VAR(events));
+    GAME_VAR(filename).text[22] = slot + '1';
+    status = QueryCardStatus(GAME_VAR(events));
     if (status >= 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
-            file_descriptor = open(filename.text, 1);
+            file_descriptor = PSYQ(open)(GAME_VAR(filename).text, 1);
             if (file_descriptor >= 0) {
-                lseek(file_descriptor, 0x100, 0);
-                if (read(file_descriptor, block, 0x3F00) == 0x3F00) {
+                PSYQ(lseek)(file_descriptor, 0x100, 0);
+                if (PSYQ(read)(file_descriptor, block, 0x3F00) == 0x3F00) {
                     status = card_ghost_read_validate(block);
                     if (status == 0) {
                         unsigned int byte_index = 0;
@@ -4805,7 +4996,7 @@ int ReadGhostSave(int slot, unsigned char *destination)
                 } else {
                     result = -6;
                 }
-                close(file_descriptor);
+                PSYQ(close)(file_descriptor);
             } else {
                 result = -6;
             }
@@ -4818,7 +5009,7 @@ int ReadGhostSave(int slot, unsigned char *destination)
     } else {
         result = -1;
     }
-    CloseCardEvents(events);
+    CloseCardEvents(GAME_VAR(events));
     return result;
 }
 
@@ -4826,34 +5017,37 @@ int ReadGhostSave(int slot, unsigned char *destination)
 int WriteBoardSave(unsigned int slot, short selected_record,
                   unsigned short *values, unsigned char *board_pixels)
 {
-    long events[8];
+    GAME_FRAME(0x8001A900, 2)
+    GameLong events[8];
+    GAME_LOCAL(events, 0)
     CardGhostFilename filename;
+    GAME_LOCAL(filename, 1)
     CardBoardSaveBlock *block;
     int result;
     int status;
     int file_descriptor;
 
-    filename = gCardBoardFilename;
+    GAME_VAR(filename) = GAME_GLOBAL(gCardBoardFilename);
     if (slot >= 7) {
         return -6;
     }
-    filename.text[22] = slot + '1';
+    GAME_VAR(filename).text[22] = slot + '1';
     block = AllocateFromHeapStart(0x4000);
-    OpenCardEvents(events);
-    status = QueryCardStatus(events);
+    OpenCardEvents(GAME_VAR(events));
+    status = QueryCardStatus(GAME_VAR(events));
     if (status >= 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
-            file_descriptor = PrepareBoardFile(filename.text, block, slot);
+            file_descriptor = PrepareBoardFile(GAME_VAR(filename).text, block, slot);
             if (file_descriptor >= 0) {
                 block->record.selected_record = selected_record;
                 PackBoardRecord(&block->record, values, board_pixels);
                 block->record.checksum = ComputeSaveChecksum(
                     (unsigned char *)block->record.values, 0x2200);
-                lseek(file_descriptor, 0, 0);
-                write(file_descriptor, block, 0x4000);
-                result = -(unsigned int)(WaitForCardEvent(events) > 0) & -6;
-                close(file_descriptor);
+                PSYQ(lseek)(file_descriptor, 0, 0);
+                PSYQ(write)(file_descriptor, block, 0x4000);
+                result = -(unsigned int)(WaitForCardEvent(GAME_VAR(events)) > 0) & -6;
+                PSYQ(close)(file_descriptor);
             } else {
                 result = -3;
             }
@@ -4866,7 +5060,7 @@ int WriteBoardSave(unsigned int slot, short selected_record,
     } else {
         result = -1;
     }
-    CloseCardEvents(events);
+    CloseCardEvents(GAME_VAR(events));
     FreeHeapBlock(block);
     return result;
 }
@@ -4874,9 +5068,13 @@ int WriteBoardSave(unsigned int slot, short selected_record,
 // FUNCTION: SCUS_943.58:0x8001AAD0
 int PrepareBoardFile(char *filename, CardBoardSaveBlock *block, unsigned int slot)
 {
+    GAME_FRAME(0x8001AAD0, 3)
     CardSaveTitle title;
+    GAME_LOCAL(title, 0)
     CardSavePalette palette;
+    GAME_LOCAL(palette, 1)
     CardSaveFrames frames;
+    GAME_LOCAL(frames, 2)
     int file_descriptor;
     int available = 1;
     unsigned char *output;
@@ -4885,27 +5083,27 @@ int PrepareBoardFile(char *filename, CardBoardSaveBlock *block, unsigned int slo
     unsigned char *end;
     unsigned char *clear_cursor;
 
-    title = gCardBoardTitle;
-    palette = gCardBoardPalette;
-    frames = gCardBoardFrames;
+    GAME_VAR(title) = GAME_GLOBAL(gCardBoardTitle);
+    GAME_VAR(palette) = GAME_GLOBAL(gCardBoardPalette);
+    GAME_VAR(frames) = GAME_GLOBAL(gCardBoardFrames);
     if ((int)slot > 0) {
-        title.text[62] = 0x82;
-        title.text[63] = slot + 'P';
+        GAME_VAR(title).text[62] = 0x82;
+        GAME_VAR(title).text[63] = slot + 'P';
     }
-    file_descriptor = open(filename, 1);
+    file_descriptor = PSYQ(open)(filename, 1);
     if (file_descriptor < 0) {
-        file_descriptor = open(filename, 0x20200);
+        file_descriptor = PSYQ(open)(filename, 0x20200);
         if (file_descriptor < 0) {
             goto unavailable;
         }
     }
-    close(file_descriptor);
+    PSYQ(close)(file_descriptor);
     goto opened;
 unavailable:
     available = 0;
 opened:
     if (available) {
-        file_descriptor = open(filename, 0x8002);
+        file_descriptor = PSYQ(open)(filename, 0x8002);
     }
     clear_cursor = (unsigned char *)block;
     end = (unsigned char *)block + 0x2280;
@@ -4913,10 +5111,10 @@ opened:
         *clear_cursor = 0;
         clear_cursor++;
     } while (clear_cursor < end);
-    BuildCardHeader((unsigned char *)block, 2, 1, palette.bytes, frames.bytes, title.text);
+    BuildCardHeader((unsigned char *)block, 2, 1, GAME_VAR(palette).bytes, GAME_VAR(frames).bytes, GAME_VAR(title).text);
     card_board_record = &block->record;
     output = card_board_record->signature;
-    expected = gCardBoardSignature;
+    expected = GAME_GLOBAL(gCardBoardSignature);
     do {
         *output = *expected;
         output++;
@@ -4930,6 +5128,7 @@ opened:
 // FUNCTION: SCUS_943.58:0x8001ADC8
 void PackBoardRecord(CardBoardRecord *card_board_record, unsigned short *values, unsigned char *board_pixels)
 {
+    GAME_FRAME(0x8001ADC8, 0)
     int element_index;
 
     for (element_index = 0; element_index < 256; element_index++) {
@@ -4943,17 +5142,19 @@ void PackBoardRecord(CardBoardRecord *card_board_record, unsigned short *values,
 // FUNCTION: SCUS_943.58:0x8001AE14
 unsigned int ScanBoardSlots(short *results)
 {
+    GAME_FRAME(0x8001AE14, 1)
     int selected_record;
     int status;
     unsigned int slot;
     int result;
-    long events[8];
+    GameLong events[8];
+    GAME_LOCAL(events, 0)
 
     result = 0;
-    OpenCardEvents(events);
-    status = QueryCardStatus(events);
+    OpenCardEvents(GAME_VAR(events));
+    status = QueryCardStatus(GAME_VAR(events));
     if (status >= 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
             for (slot = 0; (int)slot < 7; slot++) {
                 selected_record = (short)ReadSelectedBoardIndex(slot);
@@ -4971,33 +5172,36 @@ unsigned int ScanBoardSlots(short *results)
     } else {
         result = -1;
     }
-    CloseCardEvents(events);
+    CloseCardEvents(GAME_VAR(events));
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x8001AFD0
 int ReadBoardSave(int slot, unsigned short *values, unsigned char *board_pixels)
 {
-    long events[8];
+    GAME_FRAME(0x8001AFD0, 2)
+    GameLong events[8];
+    GAME_LOCAL(events, 0)
     CardGhostFilename filename;
+    GAME_LOCAL(filename, 1)
     CardBoardRecord *card_board_record;
     int status;
     int result;
     int file_descriptor;
     int element_index;
 
-    filename = gCardBoardReadFilename;
+    GAME_VAR(filename) = GAME_GLOBAL(gCardBoardReadFilename);
     card_board_record = AllocateFromHeapStart(0x4000);
-    filename.text[22] = slot + '1';
-    OpenCardEvents(events);
-    status = QueryCardStatus(events);
+    GAME_VAR(filename).text[22] = slot + '1';
+    OpenCardEvents(GAME_VAR(events));
+    status = QueryCardStatus(GAME_VAR(events));
     if (status >= 0) {
-        status = LoadCardDirectory(events);
+        status = LoadCardDirectory(GAME_VAR(events));
         if (status == 0) {
-            file_descriptor = open(filename.text, 1);
+            file_descriptor = PSYQ(open)(GAME_VAR(filename).text, 1);
             if (file_descriptor >= 0) {
-                lseek(file_descriptor, 0x200, 0);
-                if (read(file_descriptor, card_board_record, 0x2280) == 0x2280) {
+                PSYQ(lseek)(file_descriptor, 0x200, 0);
+                if (PSYQ(read)(file_descriptor, card_board_record, 0x2280) == 0x2280) {
                     if (ValidateBoardRecord(card_board_record) == 0) {
                         CardBoardRecord *source_card_board_record = card_board_record;
                         result = source_card_board_record->selected_record;
@@ -5013,7 +5217,7 @@ int ReadBoardSave(int slot, unsigned short *values, unsigned char *board_pixels)
                 } else {
                     result = -6;
                 }
-                close(file_descriptor);
+                PSYQ(close)(file_descriptor);
             } else {
                 result = -5;
             }
@@ -5026,14 +5230,15 @@ int ReadBoardSave(int slot, unsigned short *values, unsigned char *board_pixels)
     } else {
         result = -1;
     }
-    CloseCardEvents(events);
+    CloseCardEvents(GAME_VAR(events));
     return result;
 }
 
 // FUNCTION: SCUS_943.58:0x8001B1AC
 int ValidateBoardRecord(CardBoardRecord *card_board_record)
 {
-    unsigned char *expected = gCardBoardReadSignature;
+    GAME_FRAME(0x8001B1AC, 0)
+    unsigned char *expected = GAME_GLOBAL(gCardBoardReadSignature);
     CardBoardRecord *header = card_board_record;
 
     do {
@@ -5042,7 +5247,7 @@ int ValidateBoardRecord(CardBoardRecord *card_board_record)
         }
         expected++;
         card_board_record = (CardBoardRecord *)((unsigned char *)card_board_record + 1);
-    } while ((int)expected < (int)(gCardBoardReadSignature + 8));
+    } while ((int)expected < (int)(GAME_GLOBAL(gCardBoardReadSignature) + 8));
     return -(unsigned int)(ComputeSaveChecksum((unsigned char *)header->values, 0x2200) !=
                             header->checksum) & -2;
 }
@@ -5050,51 +5255,53 @@ int ValidateBoardRecord(CardBoardRecord *card_board_record)
 // FUNCTION: SCUS_943.58:0x8001B228
 void InitializeControllers(void)
 {
+    GAME_FRAME(0x8001B228, 0)
     int byte_index = 0;
 
     do {
-        gPadSendBuffers[0][byte_index] = 0;
-        gPadSendBuffers[1][byte_index] = 0;
+        GAME_GLOBAL(gPadSendBuffers)[0][byte_index] = 0;
+        GAME_GLOBAL(gPadSendBuffers)[1][byte_index] = 0;
         byte_index++;
     } while (byte_index < 34);
-    (*(CardGameSettings *)&gPadCalibration).values[0] = (*(CardGameSettings *)&gPadCalibration).values[1] = 128;
-    (*(CardGameSettings *)&gPadCalibration).values[2] = (*(CardGameSettings *)&gPadCalibration).values[6] = 24;
-    (*(CardGameSettings *)&gPadCalibration).values[3] = (*(CardGameSettings *)&gPadCalibration).values[7] = 96;
-    (*(CardGameSettings *)&gPadCalibration).values[8] = (*(CardGameSettings *)&gPadCalibration).values[4] = (*(CardGameSettings *)&gPadCalibration).values[5] = 128;
-    (*(CardGameSettings *)&gPadCalibration).values[9] = 8;
-    (*(CardGameSettings *)&gPadCalibration).values[10] = 100;
-    (*(CardGameSettings *)&gPadCalibration).values[11] = 8;
-    (*(CardGameSettings *)&gPadCalibration).values[12] = 200;
-    InitPAD(gPadReceiveBuffers[0], 34, gPadReceiveBuffers[1], 34);
-    SendPAD(gPadSendBuffers[0], 34, gPadSendBuffers[1], 34);
-    StartPAD();
+    (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[0] = (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[1] = 128;
+    (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[2] = (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[6] = 24;
+    (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[3] = (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[7] = 96;
+    (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[8] = (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[4] = (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[5] = 128;
+    (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[9] = 8;
+    (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[10] = 100;
+    (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[11] = 8;
+    (*(CardGameSettings *)&GAME_GLOBAL(gPadCalibration)).values[12] = 200;
+    PSYQ(InitPAD)(GAME_GLOBAL(gPadReceiveBuffers)[0], 34, GAME_GLOBAL(gPadReceiveBuffers)[1], 34);
+    PSYQ(SendPAD)(GAME_GLOBAL(gPadSendBuffers)[0], 34, GAME_GLOBAL(gPadSendBuffers)[1], 34);
+    PSYQ(StartPAD)();
 }
 
 // FUNCTION: SCUS_943.58:0x8001B320
 unsigned int ReadController(int port, unsigned char *controller_state)
 {
+    GAME_FRAME(0x8001B320, 0)
     unsigned int buttons;
     unsigned int original;
 
-    if (gPadReceiveBuffers[port][0] == 0) {
+    if (GAME_GLOBAL(gPadReceiveBuffers)[port][0] == 0) {
         if (controller_state != 0)
-            controller_state[4] = gPadReceiveBuffers[port][1];
-        if (gPadReceiveBuffers[port][1] == 0x41 ||
-            gPadReceiveBuffers[port][1] == 0x53 ||
-            gPadReceiveBuffers[port][1] == 0x73) {
-            buttons = ~(gPadReceiveBuffers[port][2] << 8 |
-                        gPadReceiveBuffers[port][3]) & 0xffff;
+            controller_state[4] = GAME_GLOBAL(gPadReceiveBuffers)[port][1];
+        if (GAME_GLOBAL(gPadReceiveBuffers)[port][1] == 0x41 ||
+            GAME_GLOBAL(gPadReceiveBuffers)[port][1] == 0x53 ||
+            GAME_GLOBAL(gPadReceiveBuffers)[port][1] == 0x73) {
+            buttons = ~(GAME_GLOBAL(gPadReceiveBuffers)[port][2] << 8 |
+                        GAME_GLOBAL(gPadReceiveBuffers)[port][3]) & 0xffff;
         } else {
             buttons = 0;
         }
-        switch (gPadReceiveBuffers[port][1]) {
+        switch (GAME_GLOBAL(gPadReceiveBuffers)[port][1]) {
         case 0x53:
             original = buttons;
             if (controller_state != 0) {
-                controller_state[0] = gPadReceiveBuffers[port][4];
-                controller_state[1] = gPadReceiveBuffers[port][5];
-                controller_state[2] = gPadReceiveBuffers[port][6];
-                controller_state[3] = gPadReceiveBuffers[port][7];
+                controller_state[0] = GAME_GLOBAL(gPadReceiveBuffers)[port][4];
+                controller_state[1] = GAME_GLOBAL(gPadReceiveBuffers)[port][5];
+                controller_state[2] = GAME_GLOBAL(gPadReceiveBuffers)[port][6];
+                controller_state[3] = GAME_GLOBAL(gPadReceiveBuffers)[port][7];
             }
             buttons &= 0xff61;
             buttons |= (original & 4) << 5;
@@ -5106,18 +5313,18 @@ unsigned int ReadController(int port, unsigned char *controller_state)
             break;
         case 0x73:
             if (controller_state != 0) {
-                controller_state[0] = gPadReceiveBuffers[port][4];
-                controller_state[1] = gPadReceiveBuffers[port][5];
-                controller_state[2] = gPadReceiveBuffers[port][6];
-                controller_state[3] = gPadReceiveBuffers[port][7];
+                controller_state[0] = GAME_GLOBAL(gPadReceiveBuffers)[port][4];
+                controller_state[1] = GAME_GLOBAL(gPadReceiveBuffers)[port][5];
+                controller_state[2] = GAME_GLOBAL(gPadReceiveBuffers)[port][6];
+                controller_state[3] = GAME_GLOBAL(gPadReceiveBuffers)[port][7];
             }
             break;
         case 0x12:
             if (controller_state != 0) {
-                controller_state[0] = gPadReceiveBuffers[port][4];
-                controller_state[1] = gPadReceiveBuffers[port][5];
-                controller_state[2] = ~gPadReceiveBuffers[port][2];
-                controller_state[3] = ~gPadReceiveBuffers[port][3];
+                controller_state[0] = GAME_GLOBAL(gPadReceiveBuffers)[port][4];
+                controller_state[1] = GAME_GLOBAL(gPadReceiveBuffers)[port][5];
+                controller_state[2] = ~GAME_GLOBAL(gPadReceiveBuffers)[port][2];
+                controller_state[3] = ~GAME_GLOBAL(gPadReceiveBuffers)[port][3];
                 buttons &= ~3;
             }
             break;
@@ -5147,34 +5354,37 @@ unsigned int ReadController(int port, unsigned char *controller_state)
 // FUNCTION: SCUS_943.58:0x8001B5B4
 int SetRumbleTimer(int port, int countdown)
 {
+    GAME_FRAME(0x8001B5B4, 0)
     int previous;
 
-    previous = (gRumbleTimers)[port];
-    (gRumbleTimers)[port] = countdown;
+    previous = (GAME_GLOBAL(gRumbleTimers))[port];
+    (GAME_GLOBAL(gRumbleTimers))[port] = countdown;
     return previous;
 }
 
 // FUNCTION: SCUS_943.58:0x8001B9A4
 void InitializeSerialLink(void)
 {
-    gSerialReadHandle = -1;
-    gSerialWriteHandle = -1;
-    gSerialReadTimeout = 500000;
-    gSerialWriteTimeout = 500000;
-    AddCOMB();
-    EnterCriticalSection();
-    gSerialReadHandle = open(gSioFilename, 1);
-    gSerialWriteHandle = open(gSioFilename, 2);
-    ExitCriticalSection();
-    _comb_control(1, 3, 0x1FA400);
-    _comb_control(1, 4, 8);
-    _comb_control(4, 0, (unsigned int)HandleSerialEvent);
+    GAME_FRAME(0x8001B9A4, 0)
+    GAME_GLOBAL(gSerialReadHandle) = -1;
+    GAME_GLOBAL(gSerialWriteHandle) = -1;
+    GAME_GLOBAL(gSerialReadTimeout) = 500000;
+    GAME_GLOBAL(gSerialWriteTimeout) = 500000;
+    PSYQ(AddCOMB)();
+    PSYQ(EnterCriticalSection)();
+    GAME_GLOBAL(gSerialReadHandle) = PSYQ(open)(GAME_GLOBAL(gSioFilename), 1);
+    GAME_GLOBAL(gSerialWriteHandle) = PSYQ(open)(GAME_GLOBAL(gSioFilename), 2);
+    PSYQ(ExitCriticalSection)();
+    PSYQ(_comb_control)(1, 3, 0x1FA400);
+    PSYQ(_comb_control)(1, 4, 8);
+    PSYQ(_comb_control)(4, 0, (GameControlArg)HandleSerialEvent);
     ResetSerialConnection();
 }
 
 // FUNCTION: SCUS_943.58:0x8001BAFC
 unsigned char ExchangeSerialBlock(unsigned char length, unsigned char *transfer_buffer, unsigned char status)
 {
+    GAME_FRAME(0x8001BAFC, 0)
     unsigned char result = 0;
     unsigned char *send;
     unsigned char *destination;
@@ -5183,44 +5393,44 @@ unsigned char ExchangeSerialBlock(unsigned char length, unsigned char *transfer_
     unsigned char *status_byte;
     int byte_index;
 
-    if (gSerialLinkState >= 3)
+    if (GAME_GLOBAL(gSerialLinkState) >= 3)
         goto inactive;
-    if (gSerialLinkState <= 0)
+    if (GAME_GLOBAL(gSerialLinkState) <= 0)
         goto inactive;
     {
         input = transfer_buffer;
-        send = gSerialSendBuffer;
+        send = GAME_GLOBAL(gSerialSendBuffer);
         do {
-            if ((int)send < (int)(gSerialSendBuffer + length))
+            if ((int)send < (int)(GAME_GLOBAL(gSerialSendBuffer) + length))
                 *send = *input;
             else
                 *send = 0;
             send++;
             input++;
-        } while ((int)send < (int)(gSerialSendBuffer + 8));
-        status_byte = &gSerialSendStatus;
+        } while ((int)send < (int)(GAME_GLOBAL(gSerialSendBuffer) + 8));
+        status_byte = &GAME_GLOBAL(gSerialSendStatus);
         *status_byte = status;
-        gSerialReadTimeout = 500000;
-        gSerialWriteTimeout = 500000;
-        if (gSerialLinkState == 1) {
-            write(gSerialWriteHandle, status_byte - 7, 8);
-            if (gSerialLinkState != -1)
-                read(gSerialReadHandle, gSerialReceiveBuffer, 8);
+        GAME_GLOBAL(gSerialReadTimeout) = 500000;
+        GAME_GLOBAL(gSerialWriteTimeout) = 500000;
+        if (GAME_GLOBAL(gSerialLinkState) == 1) {
+            PSYQ(write)(GAME_GLOBAL(gSerialWriteHandle), status_byte - 7, 8);
+            if (GAME_GLOBAL(gSerialLinkState) != -1)
+                PSYQ(read)(GAME_GLOBAL(gSerialReadHandle), GAME_GLOBAL(gSerialReceiveBuffer), 8);
         } else {
-            read(gSerialReadHandle, gSerialReceiveBuffer, 8);
-            if (gSerialLinkState != -1)
-                write(gSerialWriteHandle, status_byte - 7, 8);
+            PSYQ(read)(GAME_GLOBAL(gSerialReadHandle), GAME_GLOBAL(gSerialReceiveBuffer), 8);
+            if (GAME_GLOBAL(gSerialLinkState) != -1)
+                PSYQ(write)(GAME_GLOBAL(gSerialWriteHandle), status_byte - 7, 8);
         }
         for (byte_index = 0; byte_index < length; byte_index++)
-            transfer_buffer[byte_index] = gSerialReceiveBuffer[byte_index];
-        result = gSerialReceiveStatus;
+            transfer_buffer[byte_index] = GAME_GLOBAL(gSerialReceiveBuffer)[byte_index];
+        result = GAME_GLOBAL(gSerialReceiveStatus);
         goto done;
     }
 inactive:
     {
         if (length != 0) {
             source = transfer_buffer;
-            destination = (unsigned char *)(length + (int)transfer_buffer);
+            destination = GAME_LOAD((unsigned char *)(length + (int)transfer_buffer));
             do {
                 *source++ = 0;
             } while ((int)source < (int)destination);
@@ -5233,6 +5443,7 @@ done:
 // FUNCTION: SCUS_943.58:0x8001BCB4
 unsigned char ExchangeSerialByte(int countdown, unsigned char transfer_byte)
 {
+    GAME_FRAME(0x8001BCB4, 0)
     int byte_index;
     unsigned char *cursor;
     unsigned char *status_byte;
@@ -5240,30 +5451,30 @@ unsigned char ExchangeSerialByte(int countdown, unsigned char transfer_byte)
     if (countdown < 0)
         countdown = 5000000;
     byte_index = 7;
-    cursor = &gSerialSendStatus;
+    cursor = &GAME_GLOBAL(gSerialSendStatus);
     do {
         *cursor = transfer_byte;
         byte_index--;
         cursor--;
     } while (byte_index >= 0);
-    status_byte = &gSerialSendStatus;
+    status_byte = &GAME_GLOBAL(gSerialSendStatus);
     *status_byte = 0xdd;
-    gSerialReadTimeout = countdown;
-    gSerialWriteTimeout = countdown;
-    if (gSerialLinkState >= 3)
+    GAME_GLOBAL(gSerialReadTimeout) = countdown;
+    GAME_GLOBAL(gSerialWriteTimeout) = countdown;
+    if (GAME_GLOBAL(gSerialLinkState) >= 3)
         goto inactive;
-    if (gSerialLinkState <= 0)
+    if (GAME_GLOBAL(gSerialLinkState) <= 0)
         goto inactive;
-    if (gSerialLinkState == 1) {
-        write(gSerialWriteHandle, status_byte - 7, 8);
-        if (gSerialLinkState != -1)
-            read(gSerialReadHandle, gSerialReceiveBuffer, 8);
+    if (GAME_GLOBAL(gSerialLinkState) == 1) {
+        PSYQ(write)(GAME_GLOBAL(gSerialWriteHandle), status_byte - 7, 8);
+        if (GAME_GLOBAL(gSerialLinkState) != -1)
+            PSYQ(read)(GAME_GLOBAL(gSerialReadHandle), GAME_GLOBAL(gSerialReceiveBuffer), 8);
     } else {
-        read(gSerialReadHandle, gSerialReceiveBuffer, 8);
-        if (gSerialLinkState != -1)
-            write(gSerialWriteHandle, status_byte - 7, 8);
+        PSYQ(read)(GAME_GLOBAL(gSerialReadHandle), GAME_GLOBAL(gSerialReceiveBuffer), 8);
+        if (GAME_GLOBAL(gSerialLinkState) != -1)
+            PSYQ(write)(GAME_GLOBAL(gSerialWriteHandle), status_byte - 7, 8);
     }
-    transfer_byte = gSerialReceiveBuffer[0];
+    transfer_byte = GAME_GLOBAL(gSerialReceiveBuffer)[0];
     goto done;
 inactive:
     transfer_byte = 0;
@@ -5274,25 +5485,27 @@ done:
 // FUNCTION: SCUS_943.58:0x8001BF08
 void ResetSerialConnection(void)
 {
-    gSerialLinkState = 0;
-    _comb_control(2, 0, 0);
-    _comb_control(1, 1, 3);
+    GAME_FRAME(0x8001BF08, 0)
+    GAME_GLOBAL(gSerialLinkState) = 0;
+    PSYQ(_comb_control)(2, 0, 0);
+    PSYQ(_comb_control)(1, 1, 3);
 }
 
 // FUNCTION: SCUS_943.58:0x8001BF48
 int WaitForSerialConnection(int countdown)
 {
+    GAME_FRAME(0x8001BF48, 0)
     int result = -1;
     int remaining = countdown;
 
     while (remaining > 0) {
-        if ((_comb_control(0, 0, 0) & 0x180) == 0x80) {
-            _comb_control(1, 1, 0);
-            _comb_control(1, 1, 0);
-            _comb_control(5, 0, 0);
-            SetDispMask(1);
-            VSync(0);
-            gSerialLinkState = 1;
+        if ((PSYQ(_comb_control)(0, 0, 0) & 0x180) == 0x80) {
+            PSYQ(_comb_control)(1, 1, 0);
+            PSYQ(_comb_control)(1, 1, 0);
+            PSYQ(_comb_control)(5, 0, 0);
+            PSYQ(SetDispMask)(1);
+            PSYQ(VSync)(0);
+            GAME_GLOBAL(gSerialLinkState) = 1;
             result = 0;
             break;
         }
@@ -5304,32 +5517,34 @@ int WaitForSerialConnection(int countdown)
 // FUNCTION: SCUS_943.58:0x8001BFFC
 int SynchronizeSerialLink(void)
 {
+    GAME_FRAME(0x8001BFFC, 0)
     unsigned int status;
 
     do {
-        status = _comb_control(0, 0, 0);
+        status = PSYQ(_comb_control)(0, 0, 0);
     } while ((status & 0x100) != 0);
-    _comb_control(1, 1, 0);
-    _comb_control(5, 0, 0);
-    SetDispMask(1);
-    VSync(0);
-    gSerialLinkState = 2;
+    PSYQ(_comb_control)(1, 1, 0);
+    PSYQ(_comb_control)(5, 0, 0);
+    PSYQ(SetDispMask)(1);
+    PSYQ(VSync)(0);
+    GAME_GLOBAL(gSerialLinkState) = 2;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001C068
 int HandleSerialEvent(int event)
 {
+    GAME_FRAME(0x8001C068, 0)
     int keep_going = 1;
 
     if (event == 1) {
-        if (--gSerialReadTimeout == 0) {
-            gSerialLinkState = -1;
+        if (--GAME_GLOBAL(gSerialReadTimeout) == 0) {
+            GAME_GLOBAL(gSerialLinkState) = -1;
             keep_going = 0;
         }
     } else if (event == 2) {
-        if (--gSerialWriteTimeout == 0) {
-            gSerialLinkState = -1;
+        if (--GAME_GLOBAL(gSerialWriteTimeout) == 0) {
+            GAME_GLOBAL(gSerialLinkState) = -1;
             keep_going = 0;
         }
     }
@@ -5339,6 +5554,7 @@ int HandleSerialEvent(int event)
 // FUNCTION: SCUS_943.58:0x8001C0D4
 void ClearLoadState(unsigned int *words)
 {
+    GAME_FRAME(0x8001C0D4, 0)
     int remaining = 15;
 
     words += 15;
@@ -5352,6 +5568,7 @@ void ClearLoadState(unsigned int *words)
 // FUNCTION: SCUS_943.58:0x8001C0F4
 int InitializeBootState(int *load_state, int enabled)
 {
+    GAME_FRAME(0x8001C0F4, 0)
     int remaining = 15;
     int *cursor = load_state + 15;
 
@@ -5373,6 +5590,7 @@ int InitializeBootState(int *load_state, int enabled)
 // FUNCTION: SCUS_943.58:0x8001C130
 int QueueFileSet(FileLoadState *file_load_state, short load_mode)
 {
+    GAME_FRAME(0x8001C130, 0)
     int remaining = 15;
     unsigned int *cursor = (unsigned int *)file_load_state + 15;
 
@@ -5395,13 +5613,15 @@ int QueueFileSet(FileLoadState *file_load_state, short load_mode)
 // FUNCTION: SCUS_943.58:0x8001C208
 int QueueModeAssets(ModeAssetLoadState *mode_asset_load_state, short selection)
 {
+    GAME_FRAME(0x8001C208, 1)
     ModeAssetFileIndices file_indices;
+    GAME_LOCAL(file_indices, 0)
     int remaining;
     unsigned int *cursor;
     int file_index;
     int *mode;
 
-    file_indices = gModeAssetFileIndices;
+    GAME_VAR(file_indices) = GAME_GLOBAL(gModeAssetFileIndices);
     remaining = 15;
     cursor = (unsigned int *)mode_asset_load_state + 15;
     do {
@@ -5411,19 +5631,19 @@ int QueueModeAssets(ModeAssetLoadState *mode_asset_load_state, short selection)
     } while (remaining >= 0);
     mode_asset_load_state->active = 2;
     mode_asset_load_state->flags = 0x4000;
-    mode = &gGameState.mode;
+    mode = &GAME_GLOBAL(gGameState).mode;
     if (*mode == 0) {
-        gGameState.selection = gGameState.selected_record;
+        GAME_GLOBAL(gGameState).selection = GAME_GLOBAL(gGameState).selected_record;
     }
     QueueDiscRead(0x5D, 0, 0, 0x104);
     file_index = 0x5E;
-    if (gGameState.options[3] != 0 && *mode != 0) {
+    if (GAME_GLOBAL(gGameState).options[3] != 0 && *mode != 0) {
         file_index = 0x5F;
     }
     QueueDiscRead(file_index, 0, (int)&mode_asset_load_state->base_asset, 1);
-    switch (gGameState.mode) {
+    switch (GAME_GLOBAL(gGameState).mode) {
     case 0:
-        QueueDiscRead(file_indices.entries[gGameState.selection], 0, (int)&mode_asset_load_state->mode_asset, 1);
+        QueueDiscRead(GAME_VAR(file_indices).entries[GAME_GLOBAL(gGameState).selection], 0, (int)&mode_asset_load_state->mode_asset, 1);
         goto done;
     case 2:
     case 3:
@@ -5451,14 +5671,16 @@ done:
 // FUNCTION: SCUS_943.58:0x8001C3C4
 int QueueSelectedAssets(AssetLoadState *asset_load_state, short *selection)
 {
+    GAME_FRAME(0x8001C3C4, 1)
     AssetFileIndices tables[4];
+    GAME_LOCAL(tables, 0)
     int remaining;
     unsigned int *cursor;
 
-    tables[0] = gAssetFileIndices0;
-    tables[1] = gAssetFileIndices1;
-    tables[2] = gAssetFileIndices2;
-    tables[3] = gAssetFileIndices3;
+    GAME_VAR(tables)[0] = GAME_GLOBAL(gAssetFileIndices0);
+    GAME_VAR(tables)[1] = GAME_GLOBAL(gAssetFileIndices1);
+    GAME_VAR(tables)[2] = GAME_GLOBAL(gAssetFileIndices2);
+    GAME_VAR(tables)[3] = GAME_GLOBAL(gAssetFileIndices3);
     remaining = 15;
     cursor = (unsigned int *)asset_load_state + 15;
     do {
@@ -5469,10 +5691,10 @@ int QueueSelectedAssets(AssetLoadState *asset_load_state, short *selection)
     asset_load_state->active = 13;
     QueueDiscRead(0x6E, 0, 0, 0x104);
     QueueDiscRead(0x6F, 0, (int)&asset_load_state->assets[0], 1);
-    QueueDiscRead(tables[0].entries[*(short *)&(*(volatile unsigned short *)&gGameState.players[0].rider)], 0, (int)&asset_load_state->assets[1], 1);
-    QueueDiscRead(tables[1].entries[selection[0]], 0, (int)&asset_load_state->assets[2], 1);
-    QueueDiscRead(tables[2].entries[selection[1]], 0, (int)&asset_load_state->assets[3], 1);
-    QueueDiscRead(tables[3].entries[selection[2]], 0, (int)&asset_load_state->assets[4], 1);
+    QueueDiscRead(GAME_VAR(tables)[0].entries[*(short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].rider)], 0, (int)&asset_load_state->assets[1], 1);
+    QueueDiscRead(GAME_VAR(tables)[1].entries[selection[0]], 0, (int)&asset_load_state->assets[2], 1);
+    QueueDiscRead(GAME_VAR(tables)[2].entries[selection[1]], 0, (int)&asset_load_state->assets[3], 1);
+    QueueDiscRead(GAME_VAR(tables)[3].entries[selection[2]], 0, (int)&asset_load_state->assets[4], 1);
     QueueDiscRead(0x3E, 0, (int)&asset_load_state->assets[5], 1);
     QueueDiscRead(0x3F, 0, (int)&asset_load_state->assets[6], 1);
     return 6;
@@ -5481,6 +5703,7 @@ int QueueSelectedAssets(AssetLoadState *asset_load_state, short *selection)
 // FUNCTION: SCUS_943.58:0x8001C628
 int QueueFile56(File56LoadState *file56_load_state)
 {
+    GAME_FRAME(0x8001C628, 0)
     int remaining = 15;
     unsigned int *cursor = (unsigned int *)file56_load_state + 15;
 
@@ -5496,17 +5719,18 @@ int QueueFile56(File56LoadState *file56_load_state)
 }
 
 // FUNCTION: SCUS_943.58:0x8001C67C
-void InitializeCourseSelection(unsigned int *load_state, int load_mode)
+GAME_RESULT(int) InitializeCourseSelection(unsigned int *load_state, int load_mode)
 {
+    GAME_FRAME(0x8001C67C, 0)
     int remaining;
     unsigned int *cursor;
 
-    if (gGameState.mode == 6) {
-        (*(volatile unsigned short *)&gGameState.players[0].rider) = 0;
-        (*(volatile unsigned short *)&gGameState.players[0].board) = 0;
-        (*(volatile unsigned short *)&gGameState.players[0].variant) = 0;
-        (*(volatile unsigned short *)&gGameState.players[0].board_option) = 0;
-        (*(volatile unsigned short *)&gGameState.players[0].extra) = 0;
+    if (GAME_GLOBAL(gGameState).mode == 6) {
+        (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].rider) = 0;
+        (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board) = 0;
+        (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].variant) = 0;
+        (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board_option) = 0;
+        (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].extra) = 0;
     }
     remaining = 15;
     cursor = load_state + 15;
@@ -5515,14 +5739,16 @@ void InitializeCourseSelection(unsigned int *load_state, int load_mode)
         remaining--;
         cursor--;
     } while (remaining >= 0);
-    PrepareCourseLoad(load_state, load_mode);
+    GAME_RETURN PrepareCourseLoad(load_state, load_mode);
 }
 
 // FUNCTION: SCUS_943.58:0x8001C6EC
 int PrepareCourseLoad(unsigned int *load_state, int load_mode)
 {
+    GAME_FRAME(0x8001C6EC, 1)
     short indices[16];
-    short *selection = (short *)&(*(volatile unsigned short *)&gGameState.players[0].rider);
+    GAME_LOCAL(indices, 0)
+    short *selection = (short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].rider);
     int *selected = (int *)(selection + 40);
     int result;
     int alternate;
@@ -5538,19 +5764,19 @@ int PrepareCourseLoad(unsigned int *load_state, int load_mode)
     short *limits;
     short *thresholds;
 
-    *(ModeAssetFileIndices *)indices = gCourseSelectionIndices;
+    *(ModeAssetFileIndices *)GAME_VAR(indices) = GAME_GLOBAL(gCourseSelectionIndices);
     result = 6;
-    status_flag = *(short *)&(*(volatile short *)&gGameState.options[4]);
+    status_flag = *(short *)&(*(volatile short *)&GAME_GLOBAL(gGameState).options[4]);
     initial = *selected;
     *(int *)&((CourseLoadState *)load_state)->unknown_00[1] = 4;
     alternate = (unsigned int)status_flag > 0;
-    switch (gGameState.mode) {
+    switch (GAME_GLOBAL(gGameState).mode) {
     case 0:
         selected[1] = 0;
 
         sum = 0;
         do {
-            progress = (CourseProgressRecord *)&gGameState.courses[0].value + sum;
+            progress = (CourseProgressRecord *)&GAME_GLOBAL(gGameState).courses[0].value + sum;
             player_index = 0;
 
             progress->selection = selection[1];
@@ -5572,7 +5798,7 @@ int PrepareCourseLoad(unsigned int *load_state, int load_mode)
             sum++;
 
         } while (sum < 8);
-        player_index = indices[*selected] + 10;
+        player_index = GAME_VAR(indices)[*selected] + 10;
         switch (*selected) {
         case 1: selection[10] = 16; break;
         case 6: selection[10] = 17; break;
@@ -5614,7 +5840,7 @@ int PrepareCourseLoad(unsigned int *load_state, int load_mode)
     case 4:
         ((unsigned int *)load_state)[11] = 0;
         QueueCourseAssets((CourseLoadState *)load_state, selection);
-        if ((unsigned int)(gSerialLinkState - 1) < 2) {
+        if ((unsigned int)(GAME_GLOBAL(gSerialLinkState) - 1) < 2) {
             ((CourseLoadState *)load_state)->unknown_00[0] = 8;
         } else {
             *(int *)(selection + 12) = 2;
@@ -5632,7 +5858,7 @@ int PrepareCourseLoad(unsigned int *load_state, int load_mode)
         ((CourseLoadState *)load_state)->unknown_00[1] = 0x4000;
         ((CourseLoadState *)load_state)->unknown_00[0] = 7;
         ((unsigned int *)load_state)[11] = load_mode;
-        player_index = ResolveSelectionRecord((SelectionRecord *)(0x801f1e00 - ((CourseLoadState *)load_state)->unknown_00[1]));
+        player_index = ResolveSelectionRecord(GAME_LOAD((SelectionRecord *)(0x801f1e00 - ((CourseLoadState *)load_state)->unknown_00[1])));
         switch (load_mode) {
         case 1:
             *(SelectionSettings *)selection = *(SelectionSettings *)(selection + 5);
@@ -5653,7 +5879,7 @@ int PrepareCourseLoad(unsigned int *load_state, int load_mode)
         record = (short *)((char *)selected + (selection[0] * 0xa8 + 12));
         player_index = 0;
         if (*selected > 0) {
-            thresholds = &(*(short *)&gCourseScoreThresholds);
+            thresholds = &(*(short *)&GAME_GLOBAL(gCourseScoreThresholds));
             count = *selected;
             do {
                 if (record[0x4a + player_index] >= 0)
@@ -5661,15 +5887,15 @@ int PrepareCourseLoad(unsigned int *load_state, int load_mode)
                 player_index++;
             } while (player_index < count);
         }
-        limit_base = gCourseScoreLimits;
+        limit_base = GAME_GLOBAL(gCourseScoreLimits);
         limits = (short *)((char *)limit_base + alternate * 20);
         player_index = limits[*selected];
-        gLoadingDisplayData.index = *selected;
-        gLoadingDisplayData.value_0c = sum;
-        gLoadingDisplayData.value_08 = player_index;
-        gLoadingDisplayData.value_10 = selected[2];
+        GAME_GLOBAL(gLoadingDisplayData).index = *selected;
+        GAME_GLOBAL(gLoadingDisplayData).value_0c = sum;
+        GAME_GLOBAL(gLoadingDisplayData).value_08 = player_index;
+        GAME_GLOBAL(gLoadingDisplayData).value_10 = selected[2];
         player_index -= sum;
-        cursor = &gCourseScoreThresholds[1];
+        cursor = &GAME_GLOBAL(gCourseScoreThresholds)[1];
         for (sum = 0; sum < 7; sum++, cursor++) {
             if (*cursor < player_index) {
                 player_index = sum;
@@ -5678,22 +5904,28 @@ int PrepareCourseLoad(unsigned int *load_state, int load_mode)
         }
         if (sum >= 7)
             player_index = -1;
-        gLoadingDisplayData.value_14 = player_index;
+        GAME_GLOBAL(gLoadingDisplayData).value_14 = player_index;
         if (*(int *)(selection + 12) == 0)
-            gLoadingDisplayData.variant = 0;
+            GAME_GLOBAL(gLoadingDisplayData).variant = 0;
         else
-            gLoadingDisplayData.variant = 1;
+            GAME_GLOBAL(gLoadingDisplayData).variant = 1;
     }
     return result;
 }
 // FUNCTION: SCUS_943.58:0x8001CC14
 void LoadCourseAssets(CourseLoadState *course_load_state, short *selection, int course, int load_mode)
 {
+    GAME_FRAME(0x8001CC14, 7)
     CourseAssetPaths board_paths;
+    GAME_LOCAL(board_paths, 0)
     CourseAssetPaths paths;
+    GAME_LOCAL(paths, 1)
     CourseAssetPaths loading_paths;
+    GAME_LOCAL(loading_paths, 2)
     CourseFileIndices file_indices;
+    GAME_LOCAL(file_indices, 3)
     CourseAltFileIndices alt_file_indices;
+    GAME_LOCAL(alt_file_indices, 4)
     int variant_file;
     int alternate_file;
     int other_alternate_file;
@@ -5708,7 +5940,9 @@ void LoadCourseAssets(CourseLoadState *course_load_state, short *selection, int 
     int buffer_size;
     int selected_file;
     RECT board_rect;
+    GAME_LOCAL(board_rect, 5)
     RECT rectangle;
+    GAME_LOCAL(rectangle, 6)
     RECT *save_rect;
     u_long *saved;
     CourseImageData *images;
@@ -5716,21 +5950,21 @@ void LoadCourseAssets(CourseLoadState *course_load_state, short *selection, int 
     data_index = selection[10];
     variant = selection[2] * 3 + selection[3];
     course_file_variant_index = selection[0];
-    board_paths = gCourseBoardPaths;
-    paths = gCoursePaths;
-    loading_paths = gCourseLoadingPaths;
-    file_indices = gCourseFileIndices;
-    alt_file_indices = gCourseAltFileIndices;
+    GAME_VAR(board_paths) = GAME_GLOBAL(gCourseBoardPaths);
+    GAME_VAR(paths) = GAME_GLOBAL(gCoursePaths);
+    GAME_VAR(loading_paths) = GAME_GLOBAL(gCourseLoadingPaths);
+    GAME_VAR(file_indices) = GAME_GLOBAL(gCourseFileIndices);
+    GAME_VAR(alt_file_indices) = GAME_GLOBAL(gCourseAltFileIndices);
     alternate_file = course + 0x12D;
     other_alternate_file = course + 0x137;
-    board_rect = gCourseBoardRect;
-    rectangle = gCourseRect;
+    GAME_VAR(board_rect) = GAME_GLOBAL(gCourseBoardRect);
+    GAME_VAR(rectangle) = GAME_GLOBAL(gCourseRect);
     data_file = data_index + 0xEF;
     base_file = variant + 0xB4;
     variant_file = course_file_variant_index * 9 + base_file;
-    board_file = gCourseFileVariants[course_file_variant_index] * 4 + 0xE8;
-    height = rectangle.h;
-    width = rectangle.w;
+    board_file = GAME_GLOBAL(gCourseFileVariants)[course_file_variant_index] * 4 + 0xE8;
+    height = GAME_VAR(rectangle).h;
+    width = GAME_VAR(rectangle).w;
     height *= 2;
     buffer_size = width * height;
     saved = AllocateFromHeapStart(buffer_size * 2);
@@ -5740,49 +5974,49 @@ void LoadCourseAssets(CourseLoadState *course_load_state, short *selection, int 
     goto alternate;
 board:
     {
-        save_rect = &board_rect;
-        StoreImage(save_rect, saved);
-        DrawSync(0);
-        LoadPackedTexture(board_paths.entries[course]);
-        LoadPackedTexture(gCourseBoardEffectPath);
-        LoadPackedTexture(gCourseEffectPath);
-        LoadImage(save_rect, saved);
-        DrawSync(0);
+        save_rect = &GAME_VAR(board_rect);
+        PSYQ(StoreImage)(save_rect, saved);
+        PSYQ(DrawSync)(0);
+        LoadPackedTexture(GAME_LOAD(GAME_VAR(board_paths).entries[course]));
+        LoadPackedTexture(GAME_GLOBAL(gCourseBoardEffectPath));
+        LoadPackedTexture(GAME_GLOBAL(gCourseEffectPath));
+        PSYQ(LoadImage)(save_rect, saved);
+        PSYQ(DrawSync)(0);
     }
     goto restored;
 alternate:
     {
-        save_rect = &rectangle;
-        StoreImage(save_rect, saved);
-        DrawSync(0);
-        LoadPackedTexture(paths.entries[course]);
-        LoadImage(save_rect, saved);
-        DrawSync(0);
+        save_rect = &GAME_VAR(rectangle);
+        PSYQ(StoreImage)(save_rect, saved);
+        PSYQ(DrawSync)(0);
+        LoadPackedTexture(GAME_LOAD(GAME_VAR(paths).entries[course]));
+        PSYQ(LoadImage)(save_rect, saved);
+        PSYQ(DrawSync)(0);
         QueueDiscRead(0x90, 0, 0, 0x104);
     }
 restored:
     FreeHeapBlock(saved);
-    course_load_state->workspace = (char *)0x80195394;
+    course_load_state->workspace = GAME_LOAD((char *)0x80195394);
     QueueDiscRead(data_file, 0, (int)&course_load_state->course_data, 1);
     switch (load_mode) {
     case 0:
-        QueueDiscRead(board_file, course_load_state->workspace, 0, 1);
+        QueueDiscRead(board_file, GAME_LOAD(course_load_state->workspace), 0, 1);
     case 1:
-        QueueDiscRead(file_indices.entries[course_file_variant_index], 0, (int)&course_load_state->geometry, 1);
-        course_load_state->images = (CourseImageData *)(course_load_state->workspace - 0xF000);
-        ReadDiscFile(loading_paths.entries[course], course_load_state->images);
+        QueueDiscRead(GAME_VAR(file_indices).entries[course_file_variant_index], 0, (int)&course_load_state->geometry, 1);
+        course_load_state->images = (CourseImageData *)(GAME_LOAD(course_load_state->workspace) - 0xF000);
+        ReadDiscFile(GAME_LOAD(GAME_VAR(loading_paths).entries[course]), GAME_LOAD(course_load_state->images));
         if (load_mode == 1) {
-            DrawSync(0);
-            images = course_load_state->images;
+            PSYQ(DrawSync)(0);
+            images = GAME_LOAD(course_load_state->images);
             UploadTim((unsigned int *)images + images->image_offset_1);
             UploadTim((unsigned int *)images + images->image_offset_2);
-            DrawSync(0);
+            PSYQ(DrawSync)(0);
         }
         break;
     case 2:
-        QueueDiscRead(alt_file_indices.entries[course_file_variant_index], 0, (int)&course_load_state->geometry, 1);
+        QueueDiscRead(GAME_VAR(alt_file_indices).entries[course_file_variant_index], 0, (int)&course_load_state->geometry, 1);
         selected_file = alternate_file;
-        if (*(short *)&(*(volatile short *)&gGameState.options[4]) != 0) {
+        if (*(short *)&(*(volatile short *)&GAME_GLOBAL(gGameState).options[4]) != 0) {
             selected_file = other_alternate_file;
         }
         QueueDiscRead(selected_file, 0, (int)&course_load_state->alternate_data, 1);
@@ -5800,6 +6034,7 @@ restored:
 void QueueCourseAssets(CourseLoadState *course_load_state, short *selection)
 
 {
+    GAME_FRAME(0x8001D0EC, 2)
   int player_index;
   int second_player;
   unsigned int side;
@@ -5810,7 +6045,9 @@ void QueueCourseAssets(CourseLoadState *course_load_state, short *selection)
   int file_index;
   int table_contribution;
   PlayerFileIndices files;
+  GAME_LOCAL(files, 0)
   PlayerAltFileIndices alt_files;
+  GAME_LOCAL(alt_files, 1)
   int random_file;
   int remainder;
   int course_file;
@@ -5829,8 +6066,8 @@ void QueueCourseAssets(CourseLoadState *course_load_state, short *selection)
   second = (int)selection[5];
   second_category = selection[7];
   second_detail = selection[8];
-  files = gPlayerFileIndices;
-  alt_files = gPlayerAltFileIndices;
+  GAME_VAR(files) = GAME_GLOBAL(gPlayerFileIndices);
+  GAME_VAR(alt_files) = GAME_GLOBAL(gPlayerAltFileIndices);
   /* Preserve the matching compiler's allocation of the two variant calculations. */
   do {
     do {
@@ -5867,8 +6104,8 @@ void QueueCourseAssets(CourseLoadState *course_load_state, short *selection)
   alternate_file = course + 0x11b;
   global_file = course + 0x101;
   /* The random choice is retained even when mode 3 overrides its file. */
-  side = (unsigned int)rand();
-  table_contribution = gCourseFileVariants[first] * 4;
+  side = (unsigned int)PSYQ(rand)();
+  table_contribution = GAME_GLOBAL(gCourseFileVariants)[first] * 4;
   player_index = (int)side;
   if (player_index < 0) {
     player_index += 3;
@@ -5885,30 +6122,30 @@ void QueueCourseAssets(CourseLoadState *course_load_state, short *selection)
   if (*(int *)(selection + 0xc) == 3) {
     QueueDiscRead(alternate_file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->course_data,1);
     if (first < 5) {
-      file = alt_files.entries[first];
+      file = GAME_VAR(alt_files).entries[first];
     }
     else {
-      file = files.entries[first];
+      file = GAME_VAR(files).entries[first];
     }
     QueueDiscRead(file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[0],1);
     if (second < 5) {
-      file = alt_files.entries[second] + 5;
+      file = GAME_VAR(alt_files).entries[second] + 5;
     }
     else {
-      file = files.entries[second] + 7;
+      file = GAME_VAR(files).entries[second] + 7;
     }
     QueueDiscRead(file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[1],1);
     file = 0xee;
   }
   else {
     QueueDiscRead(course_file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->course_data,1);
-    QueueDiscRead(files.entries[first],(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[0],1);
-    QueueDiscRead(files.entries[second] + 7,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[1],1);
+    QueueDiscRead(GAME_VAR(files).entries[first],(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[0],1);
+    QueueDiscRead(GAME_VAR(files).entries[second] + 7,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->player_data[1],1);
     file = random_file;
   }
   QueueDiscRead(file,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->variant_data,1);
   QueueDiscRead(0xed,(char *)0x0,(int)&((PlayerAssetLoadState *)course_load_state)->extra_data,1);
-  file = gSerialLinkState;
+  file = GAME_GLOBAL(gSerialLinkState);
   side = 0;
   if (1 < (unsigned int)file) {
     side = (unsigned int)(file != 3);
@@ -5919,7 +6156,7 @@ void QueueCourseAssets(CourseLoadState *course_load_state, short *selection)
   case 6: QueueDiscRead(side + 0xdc, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[0], 1); break;
   default:
     file = first_variant_file;
-    if (((PlayerAssetLoadState *)course_load_state)->mode < 2 && gGameState.options[3] != 0) {
+    if (((PlayerAssetLoadState *)course_load_state)->mode < 2 && GAME_GLOBAL(gGameState).options[3] != 0) {
       player_index = side == 0 ? first : second;
       switch (player_index) {
       case 2: {
@@ -5939,14 +6176,14 @@ void QueueCourseAssets(CourseLoadState *course_load_state, short *selection)
     QueueDiscRead(file, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[0], 1);
     break;
   }
-  side = gSerialLinkState != 2;
+  side = GAME_GLOBAL(gSerialLinkState) != 2;
   switch (second) {
   case 4: QueueDiscRead(side + 0xd8, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[1], 1); break;
   case 5: QueueDiscRead(side + 0xda, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[1], 1); break;
   case 6: QueueDiscRead(side + 0xdc, 0, (int)&((PlayerAssetLoadState *)course_load_state)->player_variants[1], 1); break;
   default:
     file = second_variant_file;
-    if (((PlayerAssetLoadState *)course_load_state)->mode < 2 && gGameState.options[3] != 0) {
+    if (((PlayerAssetLoadState *)course_load_state)->mode < 2 && GAME_GLOBAL(gGameState).options[3] != 0) {
       second_player = side == 0 ? first : second;
       switch (second_player) {
       case 2: {
@@ -5973,7 +6210,8 @@ void QueueCourseAssets(CourseLoadState *course_load_state, short *selection)
 // FUNCTION: SCUS_943.58:0x8001D8B4
 unsigned int ResolveSelectionRecord(SelectionRecord *selection_record)
 {
-    short *settings = (&gGameState.players[1].rider);
+    GAME_FRAME(0x8001D8B4, 0)
+    short *settings = (&GAME_GLOBAL(gGameState).players[1].rider);
     short category = selection_record->category;
     short record_index = selection_record->index;
     unsigned int result = -1;
@@ -5984,9 +6222,9 @@ unsigned int ResolveSelectionRecord(SelectionRecord *selection_record)
         selection_record->acknowledged = 1;
         result = selection_record->result;
         settings[0] = category;
-        gGameState.players[1].board = record_index;
-        gGameState.players[1].variant = 0;
-        (*(struct SelectionHalfwords *)&gGameState.players[1].board_option).low = 0;
+        GAME_GLOBAL(gGameState).players[1].board = record_index;
+        GAME_GLOBAL(gGameState).players[1].variant = 0;
+        (*(struct SelectionHalfwords *)&GAME_GLOBAL(gGameState).players[1].board_option).low = 0;
         if (category < 5) {
             quotient = record_index / 4;
             if ((short)(record_index % 4) == 3) {
@@ -6005,22 +6243,24 @@ unsigned int ResolveSelectionRecord(SelectionRecord *selection_record)
 // FUNCTION: SCUS_943.58:0x8001D968
 int CycleSelectionRecord(void)
 {
-    short *settings = (short *)&(*(volatile unsigned short *)&gGameState.players[0].rider);
+    GAME_FRAME(0x8001D968, 1)
+    short *settings = (short *)&(*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].rider);
     int loaded[2];
+    GAME_LOCAL(loaded, 0)
     short category;
     short record_index;
     short quotient;
     short derived;
     short previous;
 
-    if (AllocateAndReadDiscFile(gDemoPaths[gDemoIndex], (SelectionRecord **)loaded, 0) > 0) {
-        gGameState.selection = *(unsigned char *)(loaded[0] + 9);
-        category = *(short *)(loaded[0] + 10);
+    if (AllocateAndReadDiscFile(GAME_LOAD(GAME_GLOBAL(gDemoPaths)[GAME_GLOBAL(gDemoIndex)]), (SelectionRecord * GAME_PTR *)GAME_VAR(loaded), 0) > 0) {
+        GAME_GLOBAL(gGameState).selection = *GAME_LOAD((unsigned char *)(GAME_VAR(loaded)[0] + 9));
+        category = *GAME_LOAD((short *)(GAME_VAR(loaded)[0] + 10));
         settings[0] = category;
-        record_index = *(short *)(loaded[0] + 12);
-        (*(volatile unsigned short *)&gGameState.players[0].variant) = 0;
-        (*(volatile unsigned short *)&gGameState.players[0].board_option) = 0;
-        (*(volatile unsigned short *)&gGameState.players[0].board) = record_index;
+        record_index = *GAME_LOAD((short *)(GAME_VAR(loaded)[0] + 12));
+        (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].variant) = 0;
+        (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board_option) = 0;
+        (*(volatile unsigned short *)&GAME_GLOBAL(gGameState).players[0].board) = record_index;
         if (category < 5) {
             quotient = record_index / 4;
             if ((short)(record_index % 4) == 3) {
@@ -6033,14 +6273,15 @@ int CycleSelectionRecord(void)
         }
         settings[4] = derived;
     }
-    previous = gDemoIndex;
-    gDemoIndex = (gDemoIndex + 1) % 3;
+    previous = GAME_GLOBAL(gDemoIndex);
+    GAME_GLOBAL(gDemoIndex) = (GAME_GLOBAL(gDemoIndex) + 1) % 3;
     return previous;
 }
 
 // FUNCTION: SCUS_943.58:0x8001DA98
 int FindAscendingRank(unsigned int *records, unsigned int candidate_value)
 {
+    GAME_FRAME(0x8001DA98, 0)
     int insertion_rank = -1;
     int rank_index;
 
@@ -6056,6 +6297,7 @@ int FindAscendingRank(unsigned int *records, unsigned int candidate_value)
 // FUNCTION: SCUS_943.58:0x8001DAD4
 int FindDescendingRank(unsigned int *records, unsigned int candidate_value)
 {
+    GAME_FRAME(0x8001DAD4, 0)
     int insertion_rank = -1;
     int rank_index;
 
@@ -6069,11 +6311,13 @@ int FindDescendingRank(unsigned int *records, unsigned int candidate_value)
 }
 
 // FUNCTION: SCUS_943.58:0x8001DB10
-void DrawTriangleImage(unsigned long *ordering_table, unsigned char *packet,
+GAME_RESULT(DR_TPAGE *) DrawTriangleImage(GameULong *ordering_table, unsigned char *packet,
                    TriangleImage *image, int screen_x, int screen_y, int group_index,
                    int scale, CVECTOR *color)
 {
+    GAME_FRAME(0x8001DB10, 1)
     CVECTOR default_color;
+    GAME_LOCAL(default_color, 0)
     TriangleImageGroup *group;
     char *face_base;
     TriangleImageFace *face;
@@ -6083,9 +6327,9 @@ void DrawTriangleImage(unsigned long *ordering_table, unsigned char *packet,
     int triangle_index;
     int first_triangle;
 
-    default_color = gTriangleDefaultColor;
+    GAME_VAR(default_color) = GAME_GLOBAL(gTriangleDefaultColor);
     if (color == 0)
-        color = &default_color;
+        color = &GAME_VAR(default_color);
     group = (TriangleImageGroup *)((char *)image + 12);
     group += group_index;
     face_base = (char *)image + image->faces_offset;
@@ -6093,7 +6337,7 @@ void DrawTriangleImage(unsigned long *ordering_table, unsigned char *packet,
     first_triangle = group->first_triangle;
     triangle_index = 0;
     if (triangle_index < group->triangle_count) {
-        faces = (TriangleImageFace *)(first_triangle * 6 + (int)face_base);
+        faces = GAME_LOAD((TriangleImageFace *)(first_triangle * 6 + (int)face_base));
         do {
             face = &faces[triangle_index];
             primitive = (POLY_F3 *)packet;
@@ -6111,19 +6355,20 @@ void DrawTriangleImage(unsigned long *ordering_table, unsigned char *packet,
             primitive->b0 = color->b;
             primitive->code |= 2;
             ((PrimitiveTag *)primitive)->address = ((PrimitiveTag *)ordering_table)->address;
-            ((PrimitiveTag *)ordering_table)->address = (unsigned long)primitive;
+            ((PrimitiveTag *)ordering_table)->address = (GameULong)primitive;
         } while (++triangle_index < group->triangle_count);
     }
     /* Keep this block: it preserves the packet cursor allocation. */
     do {
-        AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 0x20);
+        GAME_RETURN AppendTexturePage(ordering_table, (DR_TPAGE *)packet, 0x20);
     } while (0);
 }
 
 // FUNCTION: SCUS_943.58:0x8001DD60
-void AppendGridTile(unsigned long *ordering_table, TILE_16 *tile, int row,
+GAME_RESULT(DR_TPAGE *) AppendGridTile(GameULong *ordering_table, TILE_16 *tile, int row,
                    int column, CVECTOR *color)
 {
+    GAME_FRAME(0x8001DD60, 0)
     ((PrimitiveTag *)tile)->length = 2;
     tile->code = 0x78;
     tile->x0 = column * 16 + 120;
@@ -6133,42 +6378,45 @@ void AppendGridTile(unsigned long *ordering_table, TILE_16 *tile, int row,
     tile->b0 = color->b;
     tile->code |= 2;
     ((PrimitiveTag *)tile)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)tile;
-    AppendTexturePage(ordering_table, (DR_TPAGE *)(tile + 1), 0x20);
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)tile;
+    GAME_RETURN AppendTexturePage(ordering_table, (DR_TPAGE *)(tile + 1), 0x20);
 }
 
 // FUNCTION: SCUS_943.58:0x8001DE20
-void DrawSpriteGrid(unsigned long *ordering_table, SPRT *sprite, int screen_x, int screen_y,
+GAME_RESULT(DR_TPAGE *) DrawSpriteGrid(GameULong *ordering_table, SPRT *sprite, int screen_x, int screen_y,
                    int offset_x, int offset_y)
 {
+    GAME_FRAME(0x8001DE20, 1)
     BackgroundTextures textures;
+    GAME_LOCAL(textures, 0)
     int row;
     int column;
-    textures = gGridTextures;
+    GAME_VAR(textures) = GAME_GLOBAL(gGridTextures);
     for (row = 0; row < 5; row++) {
         for (column = 0; column < 4; column++) {
             /* Legacy calls pass promoted coordinates; the callee stores halfwords. */
-            sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+            sprite = ((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
                       AppendShadedSprite)(ordering_table, sprite, column * 64 - 32 + screen_x + offset_x,
-                                    row * 48 + offset_y, &textures.entries[0], 128);
+                                    row * 48 + offset_y, &GAME_VAR(textures).entries[0], 128);
         }
     }
     sprite = (SPRT *)AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x16);
     for (row = 0; row < 5; row++) {
         for (column = 0; column < 2; column++) {
-            sprite = ((SPRT *(*)(unsigned long *, SPRT *, int, int, SpriteTexture *, int))
+            sprite = ((SPRT *(*)(GameULong *, SPRT *, int, int, SpriteTexture *, int))
                       AppendShadedSprite)(ordering_table, sprite, column * 64 + 224 + offset_x,
-                                    row * 48 + screen_y + offset_y, &textures.entries[1], 128);
+                                    row * 48 + screen_y + offset_y, &GAME_VAR(textures).entries[1], 128);
         }
     }
-    AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x16);
+    GAME_RETURN AppendTexturePage(ordering_table, (DR_TPAGE *)sprite, 0x16);
 }
 
 // FUNCTION: SCUS_943.58:0x8001DFCC
-unsigned char *DrawBeveledPanel(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *DrawBeveledPanel(GameULong *ordering_table, unsigned char *packet,
                             short screen_x, short screen_y, short width, int height, int border,
                             CVECTOR *color, unsigned int shade, unsigned int flags)
 {
+    GAME_FRAME(0x8001DFCC, 0)
     LINE_F4 *light = (LINE_F4 *)packet;
     LINE_F4 *dark;
     LINE_F2 *bottom;
@@ -6177,7 +6425,7 @@ unsigned char *DrawBeveledPanel(unsigned long *ordering_table, unsigned char *pa
     DR_TPAGE *texture_page;
     short upper;
     short fill_height;
-    unsigned long command;
+    GameULong command;
     unsigned int draw_mode;
 
     packet += sizeof(LINE_F4);
@@ -6214,13 +6462,13 @@ unsigned char *DrawBeveledPanel(unsigned long *ordering_table, unsigned char *pa
     top->r0 = top->g0 = top->b0 = (shade * 13) >> 3;
 
     ((PrimitiveTag *)bottom)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)bottom;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)bottom;
     ((PrimitiveTag *)top)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)top;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)top;
     ((PrimitiveTag *)light)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)light;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)light;
     ((PrimitiveTag *)dark)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)dark;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)dark;
 
     width += 4;
     fill_height = height + border * 2 + 1;
@@ -6235,7 +6483,7 @@ unsigned char *DrawBeveledPanel(unsigned long *ordering_table, unsigned char *pa
     fill->x3 = screen_x + width;
     fill->y3 = upper + fill_height;
     /* Copy the packed CVECTOR word, including its command byte. */
-    *(unsigned long *)&fill->r0 = *(unsigned long *)&fill->r3 = *(unsigned long *)color;
+    *(GameULong *)&fill->r0 = *(GameULong *)&fill->r3 = *(GameULong *)color;
     fill->r0 = fill->r3 = (color->r * shade) >> 7;
     fill->g0 = fill->g3 = (color->g * shade) >> 7;
     fill->b0 = fill->b3 = (color->b * shade) >> 7;
@@ -6248,12 +6496,12 @@ unsigned char *DrawBeveledPanel(unsigned long *ordering_table, unsigned char *pa
         fill->code = 0x3A;
     }
     ((PrimitiveTag *)fill)->address = ((PrimitiveTag *)ordering_table)->address;
-    ((PrimitiveTag *)ordering_table)->address = (unsigned long)fill;
+    ((PrimitiveTag *)ordering_table)->address = (GameULong)fill;
 
     texture_page = (DR_TPAGE *)packet;
     packet += sizeof(DR_TPAGE);
     ((PrimitiveTag *)texture_page)->length = 1;
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
+    if (PSYQ(GetGraphType)() == 1 || PSYQ(GetGraphType)() == 2) {
         command = 0xE1000800;
     } else {
         command = 0xE1000200;
@@ -6262,35 +6510,37 @@ unsigned char *DrawBeveledPanel(unsigned long *ordering_table, unsigned char *pa
     draw_mode |= command;
     texture_page->code[0] = draw_mode;
     texture_page->tag = (texture_page->tag & 0xFF000000) | (*ordering_table & 0xFFFFFF);
-    *ordering_table = (*ordering_table & 0xFF000000) | ((unsigned long)texture_page & 0xFFFFFF);
+    *ordering_table = (*ordering_table & 0xFF000000) | ((GameULong)texture_page & 0xFFFFFF);
     return packet;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E414
 void ResetCounters(void)
 {
+    GAME_FRAME(0x8001E414, 0)
     int bank_index;
 
-    gSessionEvents = 0;
+    GAME_GLOBAL(gSessionEvents) = 0;
     for (bank_index = 0; bank_index < 2; bank_index++) {
-        gSessionCategoryCounters[bank_index][0] = 0;
-        gSessionCategoryCounters[bank_index][1] = 0;
-        gSessionCategoryCounters[bank_index][2] = 0;
-        gSessionCategoryCounters[bank_index][3] = 0;
+        GAME_GLOBAL(gSessionCategoryCounters)[bank_index][0] = 0;
+        GAME_GLOBAL(gSessionCategoryCounters)[bank_index][1] = 0;
+        GAME_GLOBAL(gSessionCategoryCounters)[bank_index][2] = 0;
+        GAME_GLOBAL(gSessionCategoryCounters)[bank_index][3] = 0;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001E468
 void IncrementCategoryCounter(int bank, int category, int row)
 {
+    GAME_FRAME(0x8001E468, 0)
     int (*counters)[4];
 
     if (bank == 0) {
-        counters = gCategoryCounters;
-        gTotalEvents++;
+        counters = GAME_GLOBAL(gCategoryCounters);
+        GAME_GLOBAL(gTotalEvents)++;
     } else {
-        counters = gSessionCategoryCounters;
-        gSessionEvents++;
+        counters = GAME_GLOBAL(gSessionCategoryCounters);
+        GAME_GLOBAL(gSessionEvents)++;
     }
     if (row >= 0) {
         switch (category) {
@@ -6313,37 +6563,40 @@ void IncrementCategoryCounter(int bank, int category, int row)
 // FUNCTION: SCUS_943.58:0x8001E560
 void InitializeFrameCapture(char *name, void *buffer)
 {
+    GAME_FRAME(0x8001E560, 0)
     int byte_index;
 
     for (byte_index = 0; byte_index < 256; byte_index++, name++) {
-        gCaptureFilename[byte_index] = *name;
+        GAME_GLOBAL(gCaptureFilename)[byte_index] = *name;
         if (*name == '\0') {
             break;
         }
     }
-    gCaptureBuffer = buffer;
-    gCaptureFrameIndex = 0;
+    GAME_GLOBAL(gCaptureBuffer) = buffer;
+    GAME_GLOBAL(gCaptureFrameIndex) = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E5AC
 int CaptureFrame(int page)
 {
+    GAME_FRAME(0x8001E5AC, 1)
     char filename[256];
+    GAME_LOCAL(filename, 0)
     char *source;
     char *dst;
     int number;
 
-    if ((unsigned int)gCaptureFrameIndex >= 1000) {
+    if ((unsigned int)GAME_GLOBAL(gCaptureFrameIndex) >= 1000) {
         return 1;
     }
 
-    source = gCaptureFilename;
-    dst = filename;
+    source = GAME_GLOBAL(gCaptureFilename);
+    dst = GAME_VAR(filename);
     while (*source != '\0') {
         *dst++ = *source++;
     }
 
-    number = gCaptureFrameIndex;
+    number = GAME_GLOBAL(gCaptureFrameIndex);
     dst[2] = '0' + number % 10;
     number /= 10;
     dst[1] = '0' + number % 10;
@@ -6355,24 +6608,26 @@ int CaptureFrame(int page)
     dst[6] = 'p';
     dst[7] = '\0';
 
-    DrawSync(0);
-    WriteVramImage(filename, 0, page << 8, 320, 240, gCaptureBuffer);
-    gCaptureFrameIndex++;
+    PSYQ(DrawSync)(0);
+    WriteVramImage(GAME_VAR(filename), 0, page << 8, 320, 240, GAME_LOAD(GAME_GLOBAL(gCaptureBuffer)));
+    GAME_GLOBAL(gCaptureFrameIndex)++;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E6F4
 int WriteVramImage(char *filename, int x, int y, int width, int height, void *buffer)
 {
+    GAME_FRAME(0x8001E6F4, 1)
     BmpHeaderBuffer *bmp_header_buffer;
     RECT rectangle;
+    GAME_LOCAL(rectangle, 0)
     unsigned short *pixels;
     char *row;
     int file_descriptor;
     int pixel_index;
     int line;
 
-    file_descriptor = PCcreat(filename, 1);
+    file_descriptor = PSYQ(PCcreat)(filename, 1);
     if (file_descriptor < 0) {
         return -1;
     }
@@ -6395,47 +6650,51 @@ int WriteVramImage(char *filename, int x, int y, int width, int height, void *bu
     bmp_header_buffer->y_pixels_per_meter = 0;
     bmp_header_buffer->colors_used = 0;
     bmp_header_buffer->important_colors = 0;
-    PCread(file_descriptor, bmp_header_buffer->signature, 54);
+    PSYQ(PCread)(file_descriptor, bmp_header_buffer->signature, 54);
 
     pixels = buffer;
     row = (char *)(pixels + 1024);
-    rectangle.x = x;
-    rectangle.w = width;
-    rectangle.h = 1;
-    DrawSync(0);
+    GAME_VAR(rectangle).x = x;
+    GAME_VAR(rectangle).w = width;
+    GAME_VAR(rectangle).h = 1;
+    PSYQ(DrawSync)(0);
     for (line = height - 1; line >= 0; line--) {
-        rectangle.y = y + line;
-        StoreImage(&rectangle, buffer);
-        DrawSync(0);
+        GAME_VAR(rectangle).y = y + line;
+        PSYQ(StoreImage)(&GAME_VAR(rectangle), buffer);
+        PSYQ(DrawSync)(0);
         for (pixel_index = 0; pixel_index < width; pixel_index++) {
             row[pixel_index * 3 + 2] = (pixels[pixel_index] << 3) & 0xf8;
             row[pixel_index * 3 + 1] = (pixels[pixel_index] >> 2) & 0xf8;
             row[pixel_index * 3] = (pixels[pixel_index] >> 7) & 0xf8;
         }
-        PCread(file_descriptor, row, width * 3);
+        PSYQ(PCread)(file_descriptor, row, width * 3);
     }
-    func_80044830(file_descriptor);
+    PSYQ(func_80044830)(file_descriptor);
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001E8C0
 void InitializeCd(void)
 {
-    CdInit();
+    GAME_FRAME(0x8001E8C0, 0)
+    PSYQ(CdInit)();
 }
 
 // FUNCTION: SCUS_943.58:0x8001E968
-int AllocateAndReadDiscFile(char *filename, SelectionRecord **destination, int allocator)
+int AllocateAndReadDiscFile(char *filename, SelectionRecord * GAME_PTR *destination, int allocator)
 {
+    GAME_FRAME(0x8001E968, 2)
     CdlFILE file;
+    GAME_LOCAL(file, 0)
     unsigned char cd_response[8];
+    GAME_LOCAL(cd_response, 1)
     SelectionRecord *buffer;
     int allocation_size;
 
-    if (CdSearchFile(&file, filename) == 0) {
+    if (GAME_LOAD(PSYQ(CdSearchFile)(&GAME_VAR(file), filename)) == 0) {
         return -1;
     }
-    allocation_size = (file.size + 0x7FF) & ~0x7FF;
+    allocation_size = (GAME_VAR(file).size + 0x7FF) & ~0x7FF;
     if (allocator != 0) {
         buffer = AllocateFromHeapEnd(allocation_size);
     } else {
@@ -6446,21 +6705,25 @@ int AllocateAndReadDiscFile(char *filename, SelectionRecord **destination, int a
         return -1;
     }
     do {
-        while (CdControlB(2, (unsigned char *)&file.pos, 0) == 0) {
+        while (PSYQ(CdControlB)(2, (unsigned char *)&GAME_VAR(file).pos, 0) == 0) {
         }
-        CdRead(allocation_size / 2048, (unsigned long *)buffer, 0x80);
-    } while (CdReadSync(0, cd_response) != 0);
-    ResizeHeapBlock(buffer, file.size);
-    return file.size;
+        PSYQ(CdRead)(allocation_size / 2048, (GameULong *)buffer, 0x80);
+    } while (PSYQ(CdReadSync)(0, GAME_VAR(cd_response)) != 0);
+    ResizeHeapBlock(buffer, GAME_VAR(file).size);
+    return GAME_VAR(file).size;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EA54
 void *ReadDiscSectors(char *filename, void *destination, int sector_offset, int sector_count)
 {
+    GAME_FRAME(0x8001EA54, 3)
     CdlFILE file;
+    GAME_LOCAL(file, 0)
     unsigned char cd_response[8];
+    GAME_LOCAL(cd_response, 1)
     CdlLOC disc_position;
-    unsigned long *buffer;
+    GAME_LOCAL(disc_position, 2)
+    GameULong *buffer;
 
     if (destination == 0) {
         buffer = AllocateFromHeapStart(sector_count << 11);
@@ -6470,30 +6733,32 @@ void *ReadDiscSectors(char *filename, void *destination, int sector_offset, int 
     } else {
         buffer = destination;
     }
-    if (CdSearchFile(&file, filename) == 0) {
+    if (GAME_LOAD(PSYQ(CdSearchFile)(&GAME_VAR(file), filename)) == 0) {
         return 0;
     }
-    CdIntToPos(CdPosToInt(&file.pos) + sector_offset, &disc_position);
+    PSYQ(CdIntToPos)(PSYQ(CdPosToInt)(&GAME_VAR(file).pos) + sector_offset, &GAME_VAR(disc_position));
     do {
-        while (CdControlB(2, (unsigned char *)&disc_position, 0) == 0) {
+        while (PSYQ(CdControlB)(2, (unsigned char *)&GAME_VAR(disc_position), 0) == 0) {
         }
-        CdRead(sector_count, buffer, 0x80);
-    } while (CdReadSync(0, cd_response) != 0);
+        PSYQ(CdRead)(sector_count, buffer, 0x80);
+    } while (PSYQ(CdReadSync)(0, GAME_VAR(cd_response)) != 0);
     return buffer;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EB28
 int LoadPackedTexture(char *path)
 {
-    SelectionRecord *buffer;
+    GAME_FRAME(0x8001EB28, 1)
+    SelectionRecord * GAME_PTR buffer;
+    GAME_LOCAL(buffer, 0)
     int result;
 
-    if (AllocateAndReadDiscFile(path, &buffer, 0) < 0) {
+    if (AllocateAndReadDiscFile(path, &GAME_VAR(buffer), 0) < 0) {
         return -1;
     }
-    result = UploadPackedTexture(buffer);
-    DrawSync(0);
-    FreeHeapBlock(buffer);
+    result = UploadPackedTexture(GAME_LOAD(GAME_VAR(buffer)));
+    PSYQ(DrawSync)(0);
+    FreeHeapBlock(GAME_LOAD(GAME_VAR(buffer)));
     if (result == 0) {
         return -1;
     }
@@ -6503,58 +6768,64 @@ int LoadPackedTexture(char *path)
 // FUNCTION: SCUS_943.58:0x8001EB94
 void InitializeTextureState(int texture_x, int texture_y, int clut_x, short clut_y)
 {
-    gTextureU = (texture_x % 64) * 4;
-    gTextureV = texture_y % 256;
-    gTextureClut = (clut_y << 6) | ((clut_x >> 4) & 0x3F);
-    gTexturePage = ((texture_y & 0x100) >> 4) | ((texture_x & 0x3C0) >> 6);
-    gTextureBlue = 0x80;
-    gTextureGreen = 0x80;
-    gTextureRed = 0x80;
-    gTextureWidth = 320;
-    gTextureHeight = 240;
-    gTextureMode = 0;
+    GAME_FRAME(0x8001EB94, 0)
+    GAME_GLOBAL(gTextureU) = (texture_x % 64) * 4;
+    GAME_GLOBAL(gTextureV) = texture_y % 256;
+    GAME_GLOBAL(gTextureClut) = (clut_y << 6) | ((clut_x >> 4) & 0x3F);
+    GAME_GLOBAL(gTexturePage) = ((texture_y & 0x100) >> 4) | ((texture_x & 0x3C0) >> 6);
+    GAME_GLOBAL(gTextureBlue) = 0x80;
+    GAME_GLOBAL(gTextureGreen) = 0x80;
+    GAME_GLOBAL(gTextureRed) = 0x80;
+    GAME_GLOBAL(gTextureWidth) = 320;
+    GAME_GLOBAL(gTextureHeight) = 240;
+    GAME_GLOBAL(gTextureMode) = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EC50
 void SetTextureSize(short width, short height)
 {
-    gTextureWidth = width;
-    gTextureHeight = height;
+    GAME_FRAME(0x8001EC50, 0)
+    GAME_GLOBAL(gTextureWidth) = width;
+    GAME_GLOBAL(gTextureHeight) = height;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EC68
 void SetTextureMode(int texture_mode)
 {
-    gTextureMode = texture_mode;
+    GAME_FRAME(0x8001EC68, 0)
+    GAME_GLOBAL(gTextureMode) = texture_mode;
 }
 
 // FUNCTION: SCUS_943.58:0x8001EC78
 int UploadTim(void *tim_data)
 {
+    GAME_FRAME(0x8001EC78, 2)
+    GAME_COPY(tim_data, 0)
     int uploaded = 0;
     RECT rectangle;
-    unsigned long tim_flags;
+    GAME_LOCAL(rectangle, 1)
+    GameULong tim_flags;
 
-    tim_data += 4;
-    tim_flags = *((unsigned long *)tim_data)++;
+    GAME_VAR(tim_data) += 4;
+    tim_flags = GAME_NEXT(GameULong, GAME_VAR(tim_data));
 
     if (tim_flags & 8) {
-        tim_data += 4;
-        rectangle.x = *((unsigned short *)tim_data)++;
-        rectangle.y = *((unsigned short *)tim_data)++;
-        rectangle.w = *((unsigned short *)tim_data)++;
-        rectangle.h = *((unsigned short *)tim_data)++;
-        LoadImage(&rectangle, (unsigned long *)tim_data);
+        GAME_VAR(tim_data) += 4;
+        GAME_VAR(rectangle).x = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+        GAME_VAR(rectangle).y = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+        GAME_VAR(rectangle).w = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+        GAME_VAR(rectangle).h = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)GAME_VAR(tim_data));
         uploaded = 2;
-        tim_data += rectangle.h * rectangle.w * 2;
+        GAME_VAR(tim_data) += GAME_VAR(rectangle).h * GAME_VAR(rectangle).w * 2;
     }
-    tim_data += 4;
-    rectangle.x = *((unsigned short *)tim_data)++;
-    rectangle.y = *((unsigned short *)tim_data)++;
-    rectangle.w = *((unsigned short *)tim_data)++;
-    rectangle.h = *((unsigned short *)tim_data)++;
-    if (rectangle.w > 0 && rectangle.h > 0) {
-        LoadImage(&rectangle, (unsigned long *)tim_data);
+    GAME_VAR(tim_data) += 4;
+    GAME_VAR(rectangle).x = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+    GAME_VAR(rectangle).y = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+    GAME_VAR(rectangle).w = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+    GAME_VAR(rectangle).h = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+    if (GAME_VAR(rectangle).w > 0 && GAME_VAR(rectangle).h > 0) {
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)GAME_VAR(tim_data));
         uploaded++;
     }
     return uploaded;
@@ -6563,33 +6834,36 @@ int UploadTim(void *tim_data)
 // FUNCTION: SCUS_943.58:0x8001ED74
 int UploadTimAt(void *tim_data, int clut_x, int clut_y, int image_x, int image_y)
 {
+    GAME_FRAME(0x8001ED74, 2)
+    GAME_COPY(tim_data, 0)
     int uploaded = 0;
     RECT rectangle;
-    unsigned long tim_flags;
+    GAME_LOCAL(rectangle, 1)
+    GameULong tim_flags;
 
-    tim_data += 4;
-    tim_flags = *((unsigned long *)tim_data)++;
+    GAME_VAR(tim_data) += 4;
+    tim_flags = GAME_NEXT(GameULong, GAME_VAR(tim_data));
     if (tim_flags & 8) {
-        tim_data += 4;
-        rectangle.x = *((unsigned short *)tim_data)++;
-        rectangle.y = *((unsigned short *)tim_data)++;
-        rectangle.w = *((unsigned short *)tim_data)++;
-        rectangle.h = *((unsigned short *)tim_data)++;
-        rectangle.x = clut_x >= 0 ? clut_x : rectangle.x;
-        rectangle.y = clut_y >= 0 ? clut_y : rectangle.y;
-        LoadImage(&rectangle, (unsigned long *)tim_data);
+        GAME_VAR(tim_data) += 4;
+        GAME_VAR(rectangle).x = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+        GAME_VAR(rectangle).y = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+        GAME_VAR(rectangle).w = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+        GAME_VAR(rectangle).h = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+        GAME_VAR(rectangle).x = clut_x >= 0 ? clut_x : GAME_VAR(rectangle).x;
+        GAME_VAR(rectangle).y = clut_y >= 0 ? clut_y : GAME_VAR(rectangle).y;
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)GAME_VAR(tim_data));
         uploaded += 2;
-        tim_data += rectangle.h * rectangle.w * 2;
+        GAME_VAR(tim_data) += GAME_VAR(rectangle).h * GAME_VAR(rectangle).w * 2;
     }
-    tim_data += 4;
-    rectangle.x = *((unsigned short *)tim_data)++;
-    rectangle.y = *((unsigned short *)tim_data)++;
-    rectangle.w = *((unsigned short *)tim_data)++;
-    rectangle.h = *((unsigned short *)tim_data)++;
-    rectangle.x = image_x >= 0 ? image_x : rectangle.x;
-    rectangle.y = image_y >= 0 ? image_y : rectangle.y;
-    if (rectangle.w > 0 && rectangle.h > 0) {
-        LoadImage(&rectangle, (unsigned long *)tim_data);
+    GAME_VAR(tim_data) += 4;
+    GAME_VAR(rectangle).x = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+    GAME_VAR(rectangle).y = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+    GAME_VAR(rectangle).w = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+    GAME_VAR(rectangle).h = GAME_NEXT(unsigned short, GAME_VAR(tim_data));
+    GAME_VAR(rectangle).x = image_x >= 0 ? image_x : GAME_VAR(rectangle).x;
+    GAME_VAR(rectangle).y = image_y >= 0 ? image_y : GAME_VAR(rectangle).y;
+    if (GAME_VAR(rectangle).w > 0 && GAME_VAR(rectangle).h > 0) {
+        PSYQ(LoadImage)(&GAME_VAR(rectangle), (GameULong *)GAME_VAR(tim_data));
         uploaded++;
     }
     return uploaded;
@@ -6598,26 +6872,30 @@ int UploadTimAt(void *tim_data, int clut_x, int clut_y, int image_x, int image_y
 // FUNCTION: SCUS_943.58:0x8001EEE0
 int UploadPackedTexture(void *texture_data)
 {
+    GAME_FRAME(0x8001EEE0, 3)
+    GAME_COPY(texture_data, 0)
     int uploaded = 0;
     RECT clut;
+    GAME_LOCAL(clut, 1)
     RECT image;
+    GAME_LOCAL(image, 2)
 
-    texture_data += 4;
-    clut.x = *((unsigned short *)texture_data)++;
-    clut.y = *((unsigned short *)texture_data)++;
-    clut.w = *((unsigned short *)texture_data)++;
-    clut.h = *((unsigned short *)texture_data)++;
-    image.x = *((unsigned short *)texture_data)++;
-    image.y = *((unsigned short *)texture_data)++;
-    image.w = *((unsigned short *)texture_data)++;
-    image.h = *((unsigned short *)texture_data)++;
-    if (clut.w > 0 && clut.h > 0) {
-        LoadImage(&clut, (unsigned long *)texture_data);
+    GAME_VAR(texture_data) += 4;
+    GAME_VAR(clut).x = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(clut).y = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(clut).w = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(clut).h = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(image).x = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(image).y = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(image).w = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(image).h = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    if (GAME_VAR(clut).w > 0 && GAME_VAR(clut).h > 0) {
+        PSYQ(LoadImage)(&GAME_VAR(clut), (GameULong *)GAME_VAR(texture_data));
         uploaded = 2;
-        texture_data += clut.w * clut.h * 2;
+        GAME_VAR(texture_data) += GAME_VAR(clut).w * GAME_VAR(clut).h * 2;
     }
-    if (image.w > 0 && image.h > 0) {
-        LoadImage(&image, (unsigned long *)texture_data);
+    if (GAME_VAR(image).w > 0 && GAME_VAR(image).h > 0) {
+        PSYQ(LoadImage)(&GAME_VAR(image), (GameULong *)GAME_VAR(texture_data));
         uploaded++;
     }
     if (uploaded == 0) {
@@ -6629,30 +6907,34 @@ int UploadPackedTexture(void *texture_data)
 // FUNCTION: SCUS_943.58:0x8001EFE4
 int UploadPackedTextureAt(void *texture_data, int clut_x, int clut_y, int image_x, int image_y)
 {
+    GAME_FRAME(0x8001EFE4, 3)
+    GAME_COPY(texture_data, 0)
     int uploaded = 0;
     RECT clut;
+    GAME_LOCAL(clut, 1)
     RECT image;
+    GAME_LOCAL(image, 2)
 
-    texture_data += 4;
-    clut.x = *((unsigned short *)texture_data)++;
-    clut.y = *((unsigned short *)texture_data)++;
-    clut.w = *((unsigned short *)texture_data)++;
-    clut.h = *((unsigned short *)texture_data)++;
-    image.x = *((unsigned short *)texture_data)++;
-    image.y = *((unsigned short *)texture_data)++;
-    image.w = *((unsigned short *)texture_data)++;
-    image.h = *((unsigned short *)texture_data)++;
-    clut.x = clut_x >= 0 ? clut_x : clut.x;
-    clut.y = clut_y >= 0 ? clut_y : clut.y;
-    image.x = image_x >= 0 ? image_x : image.x;
-    image.y = image_y >= 0 ? image_y : image.y;
-    if (clut.w > 0 && clut.h > 0) {
-        LoadImage(&clut, (unsigned long *)texture_data);
+    GAME_VAR(texture_data) += 4;
+    GAME_VAR(clut).x = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(clut).y = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(clut).w = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(clut).h = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(image).x = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(image).y = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(image).w = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(image).h = GAME_NEXT(unsigned short, GAME_VAR(texture_data));
+    GAME_VAR(clut).x = clut_x >= 0 ? clut_x : GAME_VAR(clut).x;
+    GAME_VAR(clut).y = clut_y >= 0 ? clut_y : GAME_VAR(clut).y;
+    GAME_VAR(image).x = image_x >= 0 ? image_x : GAME_VAR(image).x;
+    GAME_VAR(image).y = image_y >= 0 ? image_y : GAME_VAR(image).y;
+    if (GAME_VAR(clut).w > 0 && GAME_VAR(clut).h > 0) {
+        PSYQ(LoadImage)(&GAME_VAR(clut), (GameULong *)GAME_VAR(texture_data));
         uploaded += 2;
-        texture_data += clut.w * clut.h * 2;
+        GAME_VAR(texture_data) += GAME_VAR(clut).w * GAME_VAR(clut).h * 2;
     }
-    if (image.w > 0 && image.h > 0) {
-        LoadImage(&image, (unsigned long *)texture_data);
+    if (GAME_VAR(image).w > 0 && GAME_VAR(image).h > 0) {
+        PSYQ(LoadImage)(&GAME_VAR(image), (GameULong *)GAME_VAR(texture_data));
         uploaded++;
     }
     if (uploaded == 0) {
@@ -6664,28 +6946,30 @@ int UploadPackedTextureAt(void *texture_data, int clut_x, int clut_y, int image_
 // FUNCTION: SCUS_943.58:0x8001F150
 void InitializeHeap(char *heap_start, char *heap_end)
 {
+    GAME_FRAME(0x8001F150, 0)
     HeapBlock *block;
     unsigned int size;
 
     heap_start += 15;
-    heap_start = (char *)((unsigned int)heap_start & ~15U);
+    heap_start = GAME_LOAD((char *)((unsigned int)heap_start & ~15U));
     block = (HeapBlock *)heap_start;
-    heap_end = (char *)((unsigned int)heap_end & ~15U);
-    gHeapEnd = heap_end;
+    heap_end = GAME_LOAD((char *)((unsigned int)heap_end & ~15U));
+    GAME_GLOBAL(gHeapEnd) = heap_end;
     size = (unsigned int)heap_end - (unsigned int)block - 16;
-    gLastHeapBlock = block;
-    gFirstHeapBlock = block;
+    GAME_GLOBAL(gLastHeapBlock) = block;
+    GAME_GLOBAL(gFirstHeapBlock) = block;
     block->previous = 0;
     block->next = 0;
     block->size = size;
     block->allocated = 0;
-    gHeapAllocationCount = 0;
+    GAME_GLOBAL(gHeapAllocationCount) = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001F1A0
 void *AllocateFromHeapStart(unsigned int size)
 {
-    HeapBlock *block = gFirstHeapBlock;
+    GAME_FRAME(0x8001F1A0, 0)
+    HeapBlock *block = GAME_LOAD(GAME_GLOBAL(gFirstHeapBlock));
     HeapBlock *remainder;
 
     size = (size + 15) & ~15U;
@@ -6695,7 +6979,7 @@ void *AllocateFromHeapStart(unsigned int size)
         if (!block->allocated && block->size >= size) {
             break;
         }
-        next_heap_block = block->next;
+        next_heap_block = GAME_LOAD(block->next);
         if (!next_heap_block) {
             BREAK_1_7();
             return 0;
@@ -6706,26 +6990,27 @@ void *AllocateFromHeapStart(unsigned int size)
     if (size + sizeof(HeapBlock) < block->size) {
         remainder = (HeapBlock *)((char *)block + size + sizeof(HeapBlock));
         remainder->previous = block;
-        remainder->next = block->next;
+        remainder->next = GAME_LOAD(block->next);
         remainder->size = block->size - size - sizeof(HeapBlock);
         remainder->allocated = 0;
         block->next = remainder;
         block->size = size;
-        if (remainder->next == 0) {
-            gLastHeapBlock = remainder;
+        if (GAME_LOAD(remainder->next) == 0) {
+            GAME_GLOBAL(gLastHeapBlock) = remainder;
         } else {
-            remainder->next->previous = remainder;
+            GAME_LOAD(remainder->next)->previous = remainder;
         }
     }
     block->allocated = 1;
-    gHeapAllocationCount++;
+    GAME_GLOBAL(gHeapAllocationCount)++;
     return block + 1;
 }
 
 // FUNCTION: SCUS_943.58:0x8001F28C
 void *AllocateFromHeapEnd(unsigned int size)
 {
-    HeapBlock *block = gLastHeapBlock;
+    GAME_FRAME(0x8001F28C, 0)
+    HeapBlock *block = GAME_LOAD(GAME_GLOBAL(gLastHeapBlock));
     HeapBlock *previous_heap_block;
 
     size = (size + 15) & ~15U;
@@ -6733,7 +7018,7 @@ void *AllocateFromHeapEnd(unsigned int size)
         if (block->allocated == 0 && block->size >= size) {
             goto found;
         }
-        previous_heap_block = block->previous;
+        previous_heap_block = GAME_LOAD(block->previous);
         if (previous_heap_block == 0) {
             BREAK_1_7();
             return 0;
@@ -6746,25 +7031,26 @@ found:
         previous_heap_block = block;
         block = (HeapBlock *)((char *)block + (block->size - size));
         block->previous = previous_heap_block;
-        block->next = previous_heap_block->next;
+        block->next = GAME_LOAD(previous_heap_block->next);
         block->size = size;
         previous_heap_block->next = block;
         previous_heap_block->allocated = 0;
         previous_heap_block->size = previous_heap_block->size - size - sizeof(HeapBlock);
-        if (block->next == 0) {
-            gLastHeapBlock = block;
+        if (GAME_LOAD(block->next) == 0) {
+            GAME_GLOBAL(gLastHeapBlock) = block;
         } else {
-            block->next->previous = block;
+            GAME_LOAD(block->next)->previous = block;
         }
     }
     block->allocated = 1;
-    gHeapAllocationCount++;
+    GAME_GLOBAL(gHeapAllocationCount)++;
     return block + 1;
 }
 
 // FUNCTION: SCUS_943.58:0x8001F378
 int FreeHeapBlock(void *allocation)
 {
+    GAME_FRAME(0x8001F378, 0)
     HeapBlock *previous_heap_block;
     HeapBlock *next_heap_block;
     HeapBlock *block;
@@ -6772,17 +7058,17 @@ int FreeHeapBlock(void *allocation)
     if (allocation == 0) {
         return -1;
     }
-    previous_heap_block = ((HeapBlock *)allocation)[-1].previous;
-    next_heap_block = ((HeapBlock *)allocation)[-1].next;
+    previous_heap_block = GAME_LOAD(((HeapBlock *)allocation)[-1].previous);
+    next_heap_block = GAME_LOAD(((HeapBlock *)allocation)[-1].next);
     block = (HeapBlock *)allocation - 1;
     if (previous_heap_block != 0 && previous_heap_block->allocated == 0) {
         if (next_heap_block != 0 && next_heap_block->allocated == 0) {
-            previous_heap_block->next = next_heap_block->next;
+            previous_heap_block->next = GAME_LOAD(next_heap_block->next);
             previous_heap_block->size += 32 + (block->size + next_heap_block->size);
-            if (next_heap_block->next != 0) {
-                next_heap_block->next->previous = previous_heap_block;
+            if (GAME_LOAD(next_heap_block->next) != 0) {
+                GAME_LOAD(next_heap_block->next)->previous = previous_heap_block;
             } else {
-                gLastHeapBlock = previous_heap_block;
+                GAME_GLOBAL(gLastHeapBlock) = previous_heap_block;
             }
         } else {
             previous_heap_block->next = next_heap_block;
@@ -6790,29 +7076,30 @@ int FreeHeapBlock(void *allocation)
             if (next_heap_block != 0) {
                 next_heap_block->previous = previous_heap_block;
             } else {
-                gLastHeapBlock = previous_heap_block;
+                GAME_GLOBAL(gLastHeapBlock) = previous_heap_block;
             }
         }
         previous_heap_block->allocated = 0;
     } else {
         if (next_heap_block != 0 && next_heap_block->allocated == 0) {
-            block->next = next_heap_block->next;
+            block->next = GAME_LOAD(next_heap_block->next);
             block->size += 16 + next_heap_block->size;
-            if (next_heap_block->next != 0) {
-                next_heap_block->next->previous = block;
+            if (GAME_LOAD(next_heap_block->next) != 0) {
+                GAME_LOAD(next_heap_block->next)->previous = block;
             } else {
-                gLastHeapBlock = block;
+                GAME_GLOBAL(gLastHeapBlock) = block;
             }
         }
         block->allocated = 0;
     }
-    gHeapAllocationCount--;
+    GAME_GLOBAL(gHeapAllocationCount)--;
     return 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001F4A8
 void *ResizeHeapBlock(void *allocation, unsigned int size)
 {
+    GAME_FRAME(0x8001F4A8, 0)
     unsigned int aligned_size;
     HeapBlock *next_heap_block;
     HeapBlock *block;
@@ -6820,7 +7107,7 @@ void *ResizeHeapBlock(void *allocation, unsigned int size)
     HeapBlock saved_heap_block;
 
     aligned_size = (size + 15) & ~15U;
-    next_heap_block = ((HeapBlock *)allocation)[-1].next;
+    next_heap_block = GAME_LOAD(((HeapBlock *)allocation)[-1].next);
     block = (HeapBlock *)allocation - 1;
     if (((HeapBlock *)allocation)[-1].allocated == 0) {
         return 0;
@@ -6834,13 +7121,13 @@ void *ResizeHeapBlock(void *allocation, unsigned int size)
         }
         split = (HeapBlock *)((char *)block + aligned_size + 16);
         split->previous = block;
-        split->next = ((HeapBlock *)allocation)[-1].next;
+        split->next = GAME_LOAD(((HeapBlock *)allocation)[-1].next);
         split->size = ((HeapBlock *)allocation)[-1].size - aligned_size - 16;
         split->allocated = 0;
         ((HeapBlock *)allocation)[-1].next = split;
         ((HeapBlock *)allocation)[-1].size = aligned_size;
-        if (split->next == 0) {
-            gLastHeapBlock = split;
+        if (GAME_LOAD(split->next) == 0) {
+            GAME_GLOBAL(gLastHeapBlock) = split;
         }
     } else {
         saved_heap_block = *next_heap_block;
@@ -6850,7 +7137,7 @@ void *ResizeHeapBlock(void *allocation, unsigned int size)
         }
         split = (HeapBlock *)((char *)block + aligned_size + 16);
         split->previous = block;
-        split->next = saved_heap_block.next;
+        split->next = GAME_LOAD(saved_heap_block.next);
         split->size = saved_heap_block.size - aligned_size - 16;
         split->allocated = 0;
         ((HeapBlock *)allocation)[-1].next = split;
@@ -6861,244 +7148,292 @@ void *ResizeHeapBlock(void *allocation, unsigned int size)
 
 // FUNCTION: SCUS_943.58:0x8001F824
 // PSYQ: InitGeom
+#ifndef CB2_NATIVE
 void InitGeom(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002014C
 // PSYQ: ReadGeomScreen
+#ifndef CB2_NATIVE
 long ReadGeomScreen(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800248F8
 // PSYQ: ReadSZfifo3
+#ifndef CB2_NATIVE
 void ReadSZfifo3(long *sz0, long *sz1, long *sz2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E27C
 // PSYQ: SetGeomOffset
+#ifndef CB2_NATIVE
 void SetGeomOffset(long ofx, long ofy)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002ECA0
 // PSYQ: GsSetNearClip
+#ifndef CB2_NATIVE
 void GsSetNearClip(long clip_near)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002ECB0
 // PSYQ: GsDefDispBuff
+#ifndef CB2_NATIVE
 void GsDefDispBuff(unsigned short x0, unsigned short y0, unsigned short x1, unsigned short y1)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002EE40
 // PSYQ: GsSetProjection
+#ifndef CB2_NATIVE
 void GsSetProjection(long h)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002EE60
 // PSYQ: SetGeomScreen
+#ifndef CB2_NATIVE
 void SetGeomScreen(long h)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F750
 // PSYQ: GsSetWorkBase
+#ifndef CB2_NATIVE
 void GsSetWorkBase(PACKET *outpacketp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80035584
 // PSYQ: ReadSZfifo4
+#ifndef CB2_NATIVE
 void ReadSZfifo4(long *szx, long *sz0, long *sz1, long *sz2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CA3C
 // PSYQ: GetVideoMode
+#ifndef CB2_NATIVE
 long GetVideoMode(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003D0D4
 // PSYQ: AddCOMB
+#ifndef CB2_NATIVE
 void AddCOMB(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003D10C
 // PSYQ: DelCOMB
+#ifndef CB2_NATIVE
 void DelCOMB(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003D14C
 // PSYQ: ChangeClearSIO
+#ifndef CB2_NATIVE
 void ChangeClearSIO(long val)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003D154
 // PSYQ: SioAnsyncRead
+#ifndef CB2_NATIVE
 int SioAnsyncRead(unsigned char *destination, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F094
 // PSYQ: SpuQuit
+#ifndef CB2_NATIVE
 void SpuQuit(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800435A4
 // PSYQ: StUnSetRing
+#ifndef CB2_NATIVE
 void StUnSetRing(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004392C
 // PSYQ: StSetMask
+#ifndef CB2_NATIVE
 void StSetMask(unsigned long mask, unsigned long start, unsigned long end)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044524
 // PSYQ: InitCARD
+#ifndef CB2_NATIVE
 void InitCARD(long mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044578
 // PSYQ: StartCARD
+#ifndef CB2_NATIVE
 long StartCARD(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CA24
 // PSYQ: SetVideoMode
+#ifndef CB2_NATIVE
 long SetVideoMode(long mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003D1B4
 // PSYQ: SioSyncroRead
+#ifndef CB2_NATIVE
 int SioSyncroRead(unsigned char *destination, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80016354
 void HandleSoundBankSector(unsigned char status, unsigned char *result)
 {
+    GAME_FRAME(0x80016354, 2)
     CdlLOC disc_position[2];
+    GAME_LOCAL(disc_position, 0)
     SpuVoiceAttr voice;
+    GAME_LOCAL(voice, 1)
     int sector;
-    unsigned long size;
+    GameULong size;
     SoundDiscTransfer *transfer;
     SoundDiscTransfer *current_sound_disc_transfer;
     SoundDiscTransfer *active;
     short level;
     int sample;
-    unsigned long voices;
+    GameULong voices;
     unsigned short pitch;
 
-    CdReadyCallback(0);
+    PSYQ(CdReadyCallback)(0);
     switch (status) {
     case 1:
-        CdGetSector(((SoundDiscTransfer *)gSoundDiscTransfer)->data, 3);
-        disc_position[0] = *(CdlLOC *)((SoundDiscTransfer *)gSoundDiscTransfer)->data;
-        sector = CdPosToInt((CdlLOC *)((SoundDiscTransfer *)gSoundDiscTransfer)->data);
-        if ((((SoundDiscTransfer *)gSoundDiscTransfer)->transfer_pending && !SpuIsTransferCompleted(0)) ||
-            sector != ((SoundDiscTransfer *)gSoundDiscTransfer)->sector + 1) {
-            CdIntToPos(((SoundDiscTransfer *)gSoundDiscTransfer)->sector + 1, disc_position);
-            CdReadyCallback(HandleSoundBankSector);
-            CdControl(6, (unsigned char *)disc_position, 0);
+        PSYQ(CdGetSector)(((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->data, 3);
+        GAME_VAR(disc_position)[0] = *(CdlLOC *)((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->data;
+        sector = PSYQ(CdPosToInt)((CdlLOC *)((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->data);
+        if ((((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->transfer_pending && !PSYQ(SpuIsTransferCompleted)(0)) ||
+            sector != ((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->sector + 1) {
+            PSYQ(CdIntToPos)(((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->sector + 1, GAME_VAR(disc_position));
+            PSYQ(CdReadyCallback)(HandleSoundBankSector);
+            PSYQ(CdControl)(6, (unsigned char *)GAME_VAR(disc_position), 0);
             break;
         }
-        CdGetSector(((SoundDiscTransfer *)gSoundDiscTransfer)->data, 0x200);
-        SpuWritePartly(((SoundDiscTransfer *)gSoundDiscTransfer)->data, 0x800);
-        active = gSoundDiscTransfer;
+        PSYQ(CdGetSector)(((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->data, 0x200);
+        PSYQ(SpuWritePartly)(((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->data, 0x800);
+        active = GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer));
         if (--active->remaining != 0) {
             active->sector++;
-            CdReadyCallback(HandleSoundBankSector);
+            PSYQ(CdReadyCallback)(HandleSoundBankSector);
             break;
         }
         if (--active->bank_index < 0) {
             goto completed;
         }
-        CdControl(9, 0, 0);
+        PSYQ(CdControl)(9, 0, 0);
     case 5:
-        sector = CdPosToInt(&((SoundDiscTransfer *)gSoundDiscTransfer)->positions[((SoundDiscTransfer *)gSoundDiscTransfer)->bank_index]);
-        transfer = gSoundDiscTransfer;
+        sector = PSYQ(CdPosToInt)(&((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->positions[((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->bank_index]);
+        transfer = GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer));
         transfer->sector = sector - 1;
         size = transfer->sizes[transfer->bank_index];
         transfer->transfer_pending = 0;
-        current_sound_disc_transfer = gSoundDiscTransfer;
+        current_sound_disc_transfer = GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer));
         transfer->remaining = (size + 0x7FFU) >> 11;
-        gSoundTransferStatus = 2;
-        SpuSetTransferStartAddr(gSoundTransferBanks[current_sound_disc_transfer->bank_index].transfer_start);
-        CdReadyCallback(HandleSoundBankSector);
-        CdControl(6, (unsigned char *)&((SoundDiscTransfer *)gSoundDiscTransfer)->positions[((SoundDiscTransfer *)gSoundDiscTransfer)->bank_index], 0);
+        GAME_GLOBAL(gSoundTransferStatus) = 2;
+        PSYQ(SpuSetTransferStartAddr)(GAME_GLOBAL(gSoundTransferBanks)[current_sound_disc_transfer->bank_index].transfer_start);
+        PSYQ(CdReadyCallback)(HandleSoundBankSector);
+        PSYQ(CdControl)(6, (unsigned char *)&((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->positions[((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->bank_index], 0);
         break;
     }
     goto done;
 
 completed:
-    CdControl(9, 0, 0);
+    PSYQ(CdControl)(9, 0, 0);
     pitch = 0x1000;
     voices = 0x800000;
-    gSoundTransferStatus = 0;
-    sample = ((SoundDiscTransfer *)gSoundDiscTransfer)->voice;
-    if (gSoundTransferStatus == 0 && sample < gSoundTransferBanks[0].sample_count) {
-        voice.voice = voices;
-        voice.mask = 0x93;
-        level = gCardAudioSettings.saved_cd_volume * 0x20 - 1;
-        voice.pitch = pitch;
+    GAME_GLOBAL(gSoundTransferStatus) = 0;
+    sample = ((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->voice;
+    if (GAME_GLOBAL(gSoundTransferStatus) == 0 && sample < GAME_GLOBAL(gSoundTransferBanks)[0].sample_count) {
+        GAME_VAR(voice).voice = voices;
+        GAME_VAR(voice).mask = 0x93;
+        level = GAME_GLOBAL(gCardAudioSettings).saved_cd_volume * 0x20 - 1;
+        GAME_VAR(voice).pitch = pitch;
         if (level > 0) {
-            voice.volume.left = level < 0x4000 ? level : 0x3FFF;
+            GAME_VAR(voice).volume.left = level < 0x4000 ? level : 0x3FFF;
         } else {
-            voice.volume.left = 0;
+            GAME_VAR(voice).volume.left = 0;
         }
-        voice.volume.right = voice.volume.left = voice.volume.left;
-        voice.addr = gSoundTransferBanks[0].transfer_start +
-            gSoundTransferBanks[0].offsets[sample];
-        SpuSetKeyOnWithAttr(&voice);
+        GAME_VAR(voice).volume.right = GAME_VAR(voice).volume.left = GAME_VAR(voice).volume.left;
+        GAME_VAR(voice).addr = GAME_GLOBAL(gSoundTransferBanks)[0].transfer_start +
+            GAME_LOAD(GAME_GLOBAL(gSoundTransferBanks)[0].offsets)[sample];
+        PSYQ(SpuSetKeyOnWithAttr)(&GAME_VAR(voice));
     }
 
 done:
-    ((SoundDiscTransfer *)gSoundDiscTransfer)->transfer_pending = 1;
+    ((SoundDiscTransfer *)GAME_LOAD(GAME_GLOBAL(gSoundDiscTransfer)))->transfer_pending = 1;
 }
 
 // FUNCTION: SCUS_943.58:0x8001A608
 int ValidateGhostSave(CardGhostHeader *input_card_ghost_header, int check_payload)
 {
-    unsigned char *expected = gCardGhostReadSignature;
+    GAME_FRAME(0x8001A608, 0)
+    unsigned char *expected = GAME_GLOBAL(gCardGhostReadSignature);
     CardGhostHeader *card_ghost_header = input_card_ghost_header;
     unsigned char *payload = (unsigned char *)card_ghost_header + card_ghost_header->data_offset;
 
@@ -7107,7 +7442,7 @@ int ValidateGhostSave(CardGhostHeader *input_card_ghost_header, int check_payloa
             return -1;
         }
         input_card_ghost_header = (CardGhostHeader *)((unsigned char *)input_card_ghost_header + 1);
-    } while ((int)expected < (int)(gCardGhostReadSignature + 8));
+    } while ((int)expected < (int)(GAME_GLOBAL(gCardGhostReadSignature) + 8));
     if (ComputeSaveChecksum((unsigned char *)&card_ghost_header->data_offset, 12) != card_ghost_header->checksum) {
         return -2;
     }
@@ -7122,21 +7457,24 @@ int ValidateGhostSave(CardGhostHeader *input_card_ghost_header, int check_payloa
 // FUNCTION: SCUS_943.58:0x8001AEE0
 int ReadSelectedBoardIndex(int slot)
 {
+    GAME_FRAME(0x8001AEE0, 2)
     CardBoardReadWindow block;
+    GAME_LOCAL(block, 0)
     CardGhostFilename filename;
+    GAME_LOCAL(filename, 1)
     int file_descriptor;
     int result;
 
-    filename = gCardBoardReadFilename;
+    GAME_VAR(filename) = GAME_GLOBAL(gCardBoardReadFilename);
     result = -1;
-    filename.text[22] = slot + '1';
-    file_descriptor = open(filename.text, 1);
+    GAME_VAR(filename).text[22] = slot + '1';
+    file_descriptor = PSYQ(open)(GAME_VAR(filename).text, 1);
     if (file_descriptor >= 0) {
-        lseek(file_descriptor, 0x200, 0);
-        if (read(file_descriptor, &block, 0x80) == 0x80) {
-            result = block.selected_record;
+        PSYQ(lseek)(file_descriptor, 0x200, 0);
+        if (PSYQ(read)(file_descriptor, &GAME_VAR(block), 0x80) == 0x80) {
+            result = GAME_VAR(block).selected_record;
         }
-        close(file_descriptor);
+        PSYQ(close)(file_descriptor);
     }
     return (short)result;
 }
@@ -7144,183 +7482,194 @@ int ReadSelectedBoardIndex(int slot)
 // FUNCTION: SCUS_943.58:0x8001B59C
 void ResetRumbleTimers(void)
 {
-    gRumbleTimers[0] = 0;
-    gRumbleTimers[1] = 0;
+    GAME_FRAME(0x8001B59C, 0)
+    GAME_GLOBAL(gRumbleTimers)[0] = 0;
+    GAME_GLOBAL(gRumbleTimers)[1] = 0;
 }
 
 // FUNCTION: SCUS_943.58:0x8001B64C
 void StopRumble(void)
 {
+    GAME_FRAME(0x8001B64C, 0)
     int port;
 
     for (port = 0; port < 2; port++) {
-        gPadSendBuffers[port][0] = 1;
-        gPadSendBuffers[port][1] = 0x40;
-        gPadSendBuffers[port][2] = 0;
-        (gRumbleTimers)[port] = 0;
+        GAME_GLOBAL(gPadSendBuffers)[port][0] = 1;
+        GAME_GLOBAL(gPadSendBuffers)[port][1] = 0x40;
+        GAME_GLOBAL(gPadSendBuffers)[port][2] = 0;
+        (GAME_GLOBAL(gRumbleTimers))[port] = 0;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001BA78
 void ShutdownSerialLink(void)
 {
-    EnterCriticalSection();
+    GAME_FRAME(0x8001BA78, 0)
+    PSYQ(EnterCriticalSection)();
     ResetSerialConnection();
-    if (gSerialReadHandle != -1) {
-        close(gSerialReadHandle);
-        gSerialReadHandle = -1;
+    if (GAME_GLOBAL(gSerialReadHandle) != -1) {
+        PSYQ(close)(GAME_GLOBAL(gSerialReadHandle));
+        GAME_GLOBAL(gSerialReadHandle) = -1;
     }
-    if (gSerialWriteHandle != -1) {
-        close(gSerialWriteHandle);
-        gSerialWriteHandle = -1;
+    if (GAME_GLOBAL(gSerialWriteHandle) != -1) {
+        PSYQ(close)(GAME_GLOBAL(gSerialWriteHandle));
+        GAME_GLOBAL(gSerialWriteHandle) = -1;
     }
-    DelCOMB();
-    ExitCriticalSection();
+    PSYQ(DelCOMB)();
+    PSYQ(ExitCriticalSection)();
 }
 
 // FUNCTION: SCUS_943.58:0x8001BDD8
 int UpdateSerialConnection(int countdown)
 {
+    GAME_FRAME(0x8001BDD8, 0)
     unsigned int status;
 
     if (countdown < 0)
         countdown = 500000;
-    switch (gSerialLinkState) {
+    switch (GAME_GLOBAL(gSerialLinkState)) {
     case 0:
-        gSerialLinkState = 3;
-        status = _comb_control(0, 0, 0);
+        GAME_GLOBAL(gSerialLinkState) = 3;
+        status = PSYQ(_comb_control)(0, 0, 0);
         if ((status & 0x180) == 0x180) {
-            _comb_control(1, 1, 2);
+            PSYQ(_comb_control)(1, 1, 2);
             goto wait_ready;
         }
-        status = _comb_control(0, 0, 0);
+        status = PSYQ(_comb_control)(0, 0, 0);
         if ((status & 0x180) == 0x100) {
-            _comb_control(1, 1, 1);
+            PSYQ(_comb_control)(1, 1, 1);
             SynchronizeSerialLink();
             break;
         }
         goto reset;
     case 3:
-        status = _comb_control(0, 0, 0);
+        status = PSYQ(_comb_control)(0, 0, 0);
         if ((status & 0x180) == 0x80) {
 wait_ready:
             WaitForSerialConnection(countdown);
         }
         break;
     default:
-        status = _comb_control(0, 0, 0);
+        status = PSYQ(_comb_control)(0, 0, 0);
         if ((status & 0x180) == 0x180) {
 reset:
-            gSerialLinkState = 0;
-            _comb_control(1, 1, 3);
+            GAME_GLOBAL(gSerialLinkState) = 0;
+            PSYQ(_comb_control)(1, 1, 3);
         }
         break;
     }
-    return gSerialLinkState;
+    return GAME_GLOBAL(gSerialLinkState);
 }
 
 // FUNCTION: SCUS_943.58:0x8001E8E0
 int ReadDiscFile(char *path, void *destination)
 {
+    GAME_FRAME(0x8001E8E0, 2)
     CdlFILE file;
+    GAME_LOCAL(file, 0)
     unsigned char cd_response[8];
+    GAME_LOCAL(cd_response, 1)
 
-    if (CdSearchFile(&file, path) == 0) {
+    if (GAME_LOAD(PSYQ(CdSearchFile)(&GAME_VAR(file), path)) == 0) {
         return -1;
     }
     do {
-        while (CdControlB(2, (unsigned char *)&file.pos, 0) == 0) {
+        while (PSYQ(CdControlB)(2, (unsigned char *)&GAME_VAR(file).pos, 0) == 0) {
         }
-        CdRead((file.size + 0x7FF) >> 11, destination, 0x80);
-    } while (CdReadSync(0, cd_response) != 0);
-    return file.size;
+        PSYQ(CdRead)((GAME_VAR(file).size + 0x7FF) >> 11, destination, 0x80);
+    } while (PSYQ(CdReadSync)(0, GAME_VAR(cd_response)) != 0);
+    return GAME_VAR(file).size;
 }
 
 // FUNCTION: SCUS_943.58:0x8003D434
 // PSYQ: SioAnsyncWrite
+#ifndef CB2_NATIVE
 int SioAnsyncWrite(unsigned char *source, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80017470
 void HandleCdAudioEvent(unsigned char status, unsigned char *result)
 {
+    GAME_FRAME(0x80017470, 1)
     int result_index;
     int step;
     int fade;
     int track;
     unsigned char *source;
     CdlATV volume;
+    GAME_LOCAL(volume, 0)
 
-    if (gCdPlaybackMode == 0) {
-        CdControlF(9, 0);
+    if (GAME_GLOBAL(gCdPlaybackMode) == 0) {
+        PSYQ(CdControlF)(9, 0);
         return;
     }
-    if (gCdPlaybackMode == 6) {
+    if (GAME_GLOBAL(gCdPlaybackMode) == 6) {
         cd_audio_poll();
         return;
     }
-    if (gCdPlaybackMode == 3) {
-        volume.val3 = 0;
-        volume.val1 = 0;
-        volume.val0 = volume.val2 = gCdFadeVolume / 2;
-        CdMix(&volume);
-        fade = gCdFadeVolume;
+    if (GAME_GLOBAL(gCdPlaybackMode) == 3) {
+        GAME_VAR(volume).val3 = 0;
+        GAME_VAR(volume).val1 = 0;
+        GAME_VAR(volume).val0 = GAME_VAR(volume).val2 = GAME_GLOBAL(gCdFadeVolume) / 2;
+        PSYQ(CdMix)(&GAME_VAR(volume));
+        fade = GAME_GLOBAL(gCdFadeVolume);
         if (fade < 33) {
-            step = gCdFadeStep / 2;
+            step = GAME_GLOBAL(gCdFadeStep) / 2;
         } else {
-            step = gCdFadeStep;
+            step = GAME_GLOBAL(gCdFadeStep);
         }
-        gCdFadeVolume = fade - step;
-        if (gCdFadeVolume <= 0) {
-            CdControlF(9, 0);
-            gCdPlaybackMode = 0;
+        GAME_GLOBAL(gCdFadeVolume) = fade - step;
+        if (GAME_GLOBAL(gCdFadeVolume) <= 0) {
+            PSYQ(CdControlF)(9, 0);
+            GAME_GLOBAL(gCdPlaybackMode) = 0;
         }
     }
     result_index = 0;
     source = result;
     do {
-        gCdAudioResult[result_index] = *source++;
+        GAME_GLOBAL(gCdAudioResult)[result_index] = *source++;
         result_index++;
     } while (result_index < 8);
     if (result[4] & 0x80) {
-        gCdAudioPendingPosition.minute = result[3];
-        gCdAudioPendingPosition.second = result[4];
-        gCdAudioPendingPosition.sector = result[5];
-        gCdAudioPendingPosition.track = result[1];
+        GAME_GLOBAL(gCdAudioPendingPosition).minute = result[3];
+        GAME_GLOBAL(gCdAudioPendingPosition).second = result[4];
+        GAME_GLOBAL(gCdAudioPendingPosition).sector = result[5];
+        GAME_GLOBAL(gCdAudioPendingPosition).track = result[1];
         return;
     }
-    ((volatile CdlLOC *)&gCdAudioCurrentPosition.minute)->minute = result[3];
-    gCdAudioCurrentPosition.second = result[4];
-    gCdAudioCurrentPosition.sector = result[5];
-    gCdAudioCurrentPosition.track = result[1];
-    if (CdPosToInt((CdlLOC *)&(*((volatile CdlLOC *)&gCdAudioCurrentPosition.minute))) <= gCdEndSector) {
+    ((volatile CdlLOC *)&GAME_GLOBAL(gCdAudioCurrentPosition).minute)->minute = result[3];
+    GAME_GLOBAL(gCdAudioCurrentPosition).second = result[4];
+    GAME_GLOBAL(gCdAudioCurrentPosition).sector = result[5];
+    GAME_GLOBAL(gCdAudioCurrentPosition).track = result[1];
+    if (PSYQ(CdPosToInt)((CdlLOC *)&(*((volatile CdlLOC *)&GAME_GLOBAL(gCdAudioCurrentPosition).minute))) <= GAME_GLOBAL(gCdEndSector)) {
         return;
     }
-    switch (gCdPlaybackMode) {
+    switch (GAME_GLOBAL(gCdPlaybackMode)) {
     case 1:
     case 3:
-        CdControlF(9, 0);
-        gCdPlaybackMode = 0;
+        PSYQ(CdControlF)(9, 0);
+        GAME_GLOBAL(gCdPlaybackMode) = 0;
         break;
     case 2:
-        CdControlF(3, &gCdAudioStarts[gCdTrackEnd.track].minute);
-        gCdPlaylistIndex++;
+        PSYQ(CdControlF)(3, &GAME_GLOBAL(gCdAudioStarts)[GAME_GLOBAL(gCdTrackEnd).track].minute);
+        GAME_GLOBAL(gCdPlaylistIndex)++;
         break;
     case 5:
-        gCdPlaylistIndex++;
-        if (gCdPlaylistIndex >= 10) {
-            gCdPlaylistIndex = 0;
+        GAME_GLOBAL(gCdPlaylistIndex)++;
+        if (GAME_GLOBAL(gCdPlaylistIndex) >= 10) {
+            GAME_GLOBAL(gCdPlaylistIndex) = 0;
         }
-        track = gCdPlaylist[gCdPlaylistIndex];
-        gCdTrackEnd = gCdAudioEnds[track];
-        gCdTrackEnd.track = track;
-        gCdEndSector = CdPosToInt(&gCdTrackEnd);
-        if (gTrimTrackEnding != 0) {
-            gCdEndSector -= 75;
+        track = GAME_GLOBAL(gCdPlaylist)[GAME_GLOBAL(gCdPlaylistIndex)];
+        GAME_GLOBAL(gCdTrackEnd) = GAME_GLOBAL(gCdAudioEnds)[track];
+        GAME_GLOBAL(gCdTrackEnd).track = track;
+        GAME_GLOBAL(gCdEndSector) = PSYQ(CdPosToInt)(&GAME_GLOBAL(gCdTrackEnd));
+        if (GAME_GLOBAL(gTrimTrackEnding) != 0) {
+            GAME_GLOBAL(gCdEndSector) -= 75;
         }
-        CdControlF(3, &gCdAudioStarts[gCdTrackEnd.track].minute);
+        PSYQ(CdControlF)(3, &GAME_GLOBAL(gCdAudioStarts)[GAME_GLOBAL(gCdTrackEnd).track].minute);
         break;
     }
 }
@@ -7328,7 +7677,9 @@ void HandleCdAudioEvent(unsigned char status, unsigned char *result)
 // FUNCTION: SCUS_943.58:0x8001D5C8
 void QueueCourseVariantAssets(CourseLoadState *course_load_state, short *selection, int course)
 {
+    GAME_FRAME(0x8001D5C8, 1)
     PlayerFileIndices file_indices;
+    GAME_LOCAL(file_indices, 0)
     int course_file_variant_index;
     int variant;
     int subvariant;
@@ -7347,7 +7698,7 @@ void QueueCourseVariantAssets(CourseLoadState *course_load_state, short *selecti
     course_file_variant_index = selection[0];
     variant = selection[2];
     subvariant = selection[3];
-    file_indices = gPlayerFileIndices;
+    GAME_VAR(file_indices) = GAME_GLOBAL(gPlayerFileIndices);
     data_file = course + 0xEF;
     preload_file = course + 0x101;
     do {
@@ -7360,8 +7711,8 @@ void QueueCourseVariantAssets(CourseLoadState *course_load_state, short *selecti
     } while (0);
     base_file += 0xB4;
     variant_file = index_base + base_file;
-    random_value = rand();
-    random_base = gCourseFileVariants[course_file_variant_index] * 4;
+    random_value = PSYQ(rand)();
+    random_base = GAME_GLOBAL(gCourseFileVariants)[course_file_variant_index] * 4;
     random_offset = random_value % 4 + 0xE5;
     random_file = random_base + random_offset;
     QueueDiscRead(preload_file, 0, 0, 0x104);
@@ -7385,7 +7736,7 @@ void QueueCourseVariantAssets(CourseLoadState *course_load_state, short *selecti
         break;
     }
     QueueDiscRead(data_file, 0, (int)&((CourseRandomLoadState *)course_load_state)->course_data, 1);
-    QueueDiscRead(file_indices.entries[course_file_variant_index], 0, (int)&((CourseRandomLoadState *)course_load_state)->geometry, 1);
+    QueueDiscRead(GAME_VAR(file_indices).entries[course_file_variant_index], 0, (int)&((CourseRandomLoadState *)course_load_state)->geometry, 1);
     switch (*(int *)(selection + 12)) {
     case 6:
         QueueDiscRead(random_file, 0, (int)&((CourseRandomLoadState *)course_load_state)->workspace, 1);
@@ -7414,7 +7765,7 @@ void QueueCourseVariantAssets(CourseLoadState *course_load_state, short *selecti
         break;
     default:
         selected_file = variant_file;
-        if (gGameState.options[3] != 0) {
+        if (GAME_GLOBAL(gGameState).options[3] != 0) {
             switch (course_file_variant_index) {
             case 2: selected_file = selection[2] + 0xDE; break;
             case 3: selected_file = selection[2] + 0xE1; break;
@@ -7428,3962 +7779,5057 @@ void QueueCourseVariantAssets(CourseLoadState *course_load_state, short *selecti
 
 // FUNCTION: SCUS_943.58:0x8003D498
 // PSYQ: SioSyncroWrite
+#ifndef CB2_NATIVE
 int SioSyncroWrite(unsigned char *source, int count)
 {
     UNIMPL();
 }
-
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003D714
 // PSYQ: _comb_control
+#ifndef CB2_NATIVE
 long _comb_control(unsigned long cmd, unsigned long arg, unsigned long param)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001F5DC
 // PSYQ: rsin
+#ifndef CB2_NATIVE
 int rsin(int a)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001F6A8
 // PSYQ: rcos
+#ifndef CB2_NATIVE
 int rcos(int a)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001F748
 // PSYQ: catan
+#ifndef CB2_NATIVE
 int catan(int a)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001F8AC
 // PSYQ: SquareRoot0
+#ifndef CB2_NATIVE
 long SquareRoot0(long a)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001F93C
 // PSYQ: InvSquareRoot
+#ifndef CB2_NATIVE
 void InvSquareRoot(long a, long * b, long * c)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001F9C8
 // PSYQ: VectorNormalS
+#ifndef CB2_NATIVE
 long VectorNormalS(VECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001F9DC
 // PSYQ: VectorNormal
+#ifndef CB2_NATIVE
 long VectorNormal(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001FA08
 // PSYQ: VectorNormalSS
+#ifndef CB2_NATIVE
 long VectorNormalSS(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001FAF4
 // PSYQ: MatrixNormal
+#ifndef CB2_NATIVE
 void MatrixNormal(MATRIX * m, MATRIX * n)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001FBDC
 // PSYQ: SquareRoot12
+#ifndef CB2_NATIVE
 long SquareRoot12(long a)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001FC7C
 // PSYQ: ApplyMatrixLV
+#ifndef CB2_NATIVE
 VECTOR * ApplyMatrixLV(MATRIX * m, VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001FDDC
 // PSYQ: PushMatrix
+#ifndef CB2_NATIVE
 void PushMatrix(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001FE7C
 // PSYQ: PopMatrix
+#ifndef CB2_NATIVE
 void PopMatrix(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001FF1C
 // PSYQ: ApplyMatrixSV
+#ifndef CB2_NATIVE
 SVECTOR * ApplyMatrixSV(MATRIX * m, SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001FF7C
 // PSYQ: TransMatrix
+#ifndef CB2_NATIVE
 MATRIX *TransMatrix(MATRIX *matrix, VECTOR *translation)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001FFAC
 // PSYQ: ScaleMatrix
+#ifndef CB2_NATIVE
 MATRIX * ScaleMatrix(MATRIX * m, VECTOR * v)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800200DC
 // PSYQ: SetRotMatrix
+#ifndef CB2_NATIVE
 void SetRotMatrix(MATRIX * m)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002010C
 // PSYQ: SetTransMatrix
+#ifndef CB2_NATIVE
 void SetTransMatrix(MATRIX * m)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002012C
 // PSYQ: ReadGeomOffset
+#ifndef CB2_NATIVE
 void ReadGeomOffset(long * ofx, long * ofy)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002015C
 // PSYQ: LocalLight
+#ifndef CB2_NATIVE
 void LocalLight(SVECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80020180
 // PSYQ: DpqColor
+#ifndef CB2_NATIVE
 void DpqColor(CVECTOR * sdk_unnamed_2, long p, CVECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002019C
 // PSYQ: NormalColor
+#ifndef CB2_NATIVE
 void NormalColor(SVECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800201B8
 // PSYQ: NormalColor3
+#ifndef CB2_NATIVE
 void NormalColor3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * v3, CVECTOR * v4, CVECTOR * v5)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800201F4
 // PSYQ: NormalColorDpq
+#ifndef CB2_NATIVE
 void NormalColorDpq(SVECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, long p, CVECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80020218
 // PSYQ: NormalColorDpq3
+#ifndef CB2_NATIVE
 void NormalColorDpq3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * v3, long p, CVECTOR * v4, CVECTOR * v5, CVECTOR * v6)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80020260
 // PSYQ: NormalColorCol
+#ifndef CB2_NATIVE
 void NormalColorCol(SVECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, CVECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80020280
 // PSYQ: NormalColorCol3
+#ifndef CB2_NATIVE
 void NormalColorCol3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * v3, CVECTOR * v4, CVECTOR * v5, CVECTOR * v6)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800202C4
 // PSYQ: ColorDpq
+#ifndef CB2_NATIVE
 void ColorDpq(VECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, long p, CVECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800202EC
 // PSYQ: ColorCol
+#ifndef CB2_NATIVE
 void ColorCol(VECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, CVECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002033C
 // PSYQ: RotTransSV
+#ifndef CB2_NATIVE
 void RotTransSV(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002036C
 // PSYQ: SquareSS12
+#ifndef CB2_NATIVE
 SVECTOR * SquareSS12(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800203A4
 // PSYQ: SquareSS0
+#ifndef CB2_NATIVE
 SVECTOR * SquareSS0(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800203DC
 // PSYQ: SquareSL12
+#ifndef CB2_NATIVE
 VECTOR * SquareSL12(SVECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002040C
 // PSYQ: SquareSL0
+#ifndef CB2_NATIVE
 VECTOR * SquareSL0(SVECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002043C
 // PSYQ: RotTransPers
+#ifndef CB2_NATIVE
 long RotTransPers(SVECTOR * sdk_unnamed_2, long * sxy, long * p, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002046C
 // PSYQ: RotTransPers4
+#ifndef CB2_NATIVE
 long RotTransPers4(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, long * sxy0, long * sxy1, long * sxy2, long * sxy3, long * p, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800204EC
 // PSYQ: RotAverage4
+#ifndef CB2_NATIVE
 long RotAverage4(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, long * sxy0, long * sxy1, long * sxy2, long * sxy3, long * p, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002056C
 // PSYQ: RotAverageNclip3
+#ifndef CB2_NATIVE
 long RotAverageNclip3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, long * sxy0, long * sxy1, long * sxy2, long * p, long * otz, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800205FC
 // PSYQ: RotAverageNclip4
+#ifndef CB2_NATIVE
 long RotAverageNclip4(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, long * sxy0, long * sxy1, long * sxy2, long * sxy3, long * p, long * otz, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800206AC
 // PSYQ: RotMatrix
+#ifndef CB2_NATIVE
 MATRIX * RotMatrix(SVECTOR * r, MATRIX * m)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002093C
 // PSYQ: RotMatrixX
+#ifndef CB2_NATIVE
 MATRIX * RotMatrixX(long r, MATRIX * m)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80020ADC
 // PSYQ: RotMatrixY
+#ifndef CB2_NATIVE
 MATRIX * RotMatrixY(long r, MATRIX * m)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80020C7C
 // PSYQ: RotMatrixZ
+#ifndef CB2_NATIVE
 MATRIX * RotMatrixZ(long r, MATRIX * m)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80020E1C
 // PSYQ: InitClip
+#ifndef CB2_NATIVE
 void InitClip(EVECTOR * evbfad, long hw, long vw, long h, long arg5, long arg6)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80020F24
 // PSYQ: Clip3FP
+#ifndef CB2_NATIVE
 long Clip3FP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80020F94
 // PSYQ: Clip3F
+#ifndef CB2_NATIVE
 long Clip3F(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800210DC
 // PSYQ: RotTrans
+#ifndef CB2_NATIVE
 void RotTrans(SVECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800219B8
 // PSYQ: LoadAverage12
+#ifndef CB2_NATIVE
 void LoadAverage12(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, long p0, long p1, VECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80021A08
 // PSYQ: LoadAverage0
+#ifndef CB2_NATIVE
 void LoadAverage0(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, long p0, long p1, VECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80021A58
 // PSYQ: LoadAverageShort12
+#ifndef CB2_NATIVE
 void LoadAverageShort12(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, long p0, long p1, SVECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80021AE0
 // PSYQ: LoadAverageShort0
+#ifndef CB2_NATIVE
 void LoadAverageShort0(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, long p0, long p1, SVECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80021B68
 // PSYQ: LoadAverageByte
+#ifndef CB2_NATIVE
 void LoadAverageByte(u_char * sdk_unnamed_2, u_char * sdk_unnamed_3, long p0, long p1, u_char * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80021BC8
 // PSYQ: LoadAverageCol
+#ifndef CB2_NATIVE
 void LoadAverageCol(u_char * sdk_unnamed_2, u_char * sdk_unnamed_3, long p0, long p1, u_char * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80021C48
 // PSYQ: Clip3GP
+#ifndef CB2_NATIVE
 long Clip3GP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80021CD0
 // PSYQ: Clip4GP
+#ifndef CB2_NATIVE
 long Clip4GP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, CVECTOR * rgb3, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80021D68
 // PSYQ: Clip3G
+#ifndef CB2_NATIVE
 long Clip3G(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80021F0C
 // PSYQ: Clip4G
+#ifndef CB2_NATIVE
 long Clip4G(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, CVECTOR * rgb3, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80022A18
 // PSYQ: Clip3FTP
+#ifndef CB2_NATIVE
 long Clip3FTP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, short * uv0, short * uv1, short * uv2, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80022AA0
 // PSYQ: Clip4FTP
+#ifndef CB2_NATIVE
 long Clip4FTP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, short * uv0, short * uv1, short * uv2, short * uv3, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80022B38
 // PSYQ: Clip3FT
+#ifndef CB2_NATIVE
 long Clip3FT(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, short * uv0, short * uv1, short * uv2, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80022CA8
 // PSYQ: Clip4FT
+#ifndef CB2_NATIVE
 long Clip4FT(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, short * uv0, short * uv1, short * uv2, short * uv3, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80023770
 // PSYQ: Clip3GTP
+#ifndef CB2_NATIVE
 long Clip3GTP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, short * uv0, short * uv1, short * uv2, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80023810
 // PSYQ: Clip4GTP
+#ifndef CB2_NATIVE
 long Clip4GTP(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, short * uv0, short * uv1, short * uv2, short * uv3, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, CVECTOR * rgb3, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800238C8
 // PSYQ: Clip3GT
+#ifndef CB2_NATIVE
 long Clip3GT(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, short * uv0, short * uv1, short * uv2, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80023A98
 // PSYQ: Clip4GT
+#ifndef CB2_NATIVE
 long Clip4GT(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, short * uv0, short * uv1, short * uv2, short * uv3, CVECTOR * rgb0, CVECTOR * rgb1, CVECTOR * rgb2, CVECTOR * rgb3, EVECTOR * * evmx)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80024918
 // PSYQ: RotAverage3
+#ifndef CB2_NATIVE
 long RotAverage3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, long * sxy0, long * sxy1, long * sxy2, long * p, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80024978
 // PSYQ: RotAverageNclipColorCol3
+#ifndef CB2_NATIVE
 long RotAverageNclipColorCol3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, SVECTOR * v4, SVECTOR * v5, CVECTOR * v6, long * sxy0, long * sxy1, long * sxy2, CVECTOR * v7, CVECTOR * v8, CVECTOR * v9, long * otz, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80025560
 // PSYQ: ratan2
+#ifndef CB2_NATIVE
 long ratan2(long y, long x)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027CE0
 // PSYQ: LoadTPage
+#ifndef CB2_NATIVE
 u_short LoadTPage(u_long * pix, int tp, int abr, int x, int y, int w, int h)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027DCC
 // PSYQ: LoadClut
+#ifndef CB2_NATIVE
 u_short LoadClut(u_long * clut, int x, int y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027E34
 // PSYQ: LoadClut2
+#ifndef CB2_NATIVE
 u_short LoadClut2(u_long * clut, int x, int y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027E9C
 // PSYQ: SetDefDrawEnv
+#ifndef CB2_NATIVE
 DRAWENV * SetDefDrawEnv(DRAWENV * env, int x, int y, int w, int h)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027F6C
 // PSYQ: SetDefDispEnv
+#ifndef CB2_NATIVE
 DISPENV * SetDefDispEnv(DISPENV * env, int x, int y, int w, int h)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027FA8
 // PSYQ: SetDumpFnt
+#ifndef CB2_NATIVE
 void SetDumpFnt(int id)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027FE8
 // PSYQ: FntLoad
+#ifndef CB2_NATIVE
 void FntLoad(int tx, int ty)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002808C
 // PSYQ: FntOpen
+#ifndef CB2_NATIVE
 int FntOpen(int x, int y, int w, int h, int isbg, int n)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028344
 // PSYQ: FntFlush
+#ifndef CB2_NATIVE
 u_long * FntFlush(int id)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028A3C
 // PSYQ: GetTPage
+#ifndef CB2_NATIVE
 u_short GetTPage(int tp, int abr, int x, int y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028B0C
 // PSYQ: GetClut
+#ifndef CB2_NATIVE
 u_short GetClut(int x, int y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028B24
 // PSYQ: DumpTPage
+#ifndef CB2_NATIVE
 void DumpTPage(u_short tpage)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028BF4
 // PSYQ: DumpClut
+#ifndef CB2_NATIVE
 void DumpClut(u_short clut)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028C34
 // PSYQ: NextPrim
+#ifndef CB2_NATIVE
 void * NextPrim(void * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028C50
 // PSYQ: IsEndPrim
+#ifndef CB2_NATIVE
 int IsEndPrim(void * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028C6C
 // PSYQ: AddPrim
+#ifndef CB2_NATIVE
 void AddPrim(void * ot, void * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028CA8
 // PSYQ: AddPrims
+#ifndef CB2_NATIVE
 void AddPrims(void * ot, void * p0, void * p1)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028CE4
 // PSYQ: CatPrim
+#ifndef CB2_NATIVE
 void CatPrim(void * p0, void * p1)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028D08
 // PSYQ: TermPrim
+#ifndef CB2_NATIVE
 void TermPrim(void * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028D20
 // PSYQ: SetSemiTrans
+#ifndef CB2_NATIVE
 void SetSemiTrans(void * p, int abe)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028D48
 // PSYQ: SetShadeTex
+#ifndef CB2_NATIVE
 void SetShadeTex(void * p, int tge)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028D70
 // PSYQ: SetPolyF3
+#ifndef CB2_NATIVE
 void SetPolyF3(POLY_F3 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028D84
 // PSYQ: SetPolyFT3
+#ifndef CB2_NATIVE
 void SetPolyFT3(POLY_FT3 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028D98
 // PSYQ: SetPolyG3
+#ifndef CB2_NATIVE
 void SetPolyG3(POLY_G3 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028DAC
 // PSYQ: SetPolyGT3
+#ifndef CB2_NATIVE
 void SetPolyGT3(POLY_GT3 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028DC0
 // PSYQ: SetPolyF4
+#ifndef CB2_NATIVE
 void SetPolyF4(POLY_F4 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028DD4
 // PSYQ: SetPolyFT4
+#ifndef CB2_NATIVE
 void SetPolyFT4(POLY_FT4 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028DE8
 // PSYQ: SetPolyG4
+#ifndef CB2_NATIVE
 void SetPolyG4(POLY_G4 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028DFC
 // PSYQ: SetPolyGT4
+#ifndef CB2_NATIVE
 void SetPolyGT4(POLY_GT4 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028E10
 // PSYQ: SetSprt8
+#ifndef CB2_NATIVE
 void SetSprt8(SPRT_8 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028E24
 // PSYQ: SetSprt16
+#ifndef CB2_NATIVE
 void SetSprt16(SPRT_16 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028E38
 // PSYQ: SetSprt
+#ifndef CB2_NATIVE
 void SetSprt(SPRT * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028E4C
 // PSYQ: SetTile1
+#ifndef CB2_NATIVE
 void SetTile1(TILE_1 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028E60
 // PSYQ: SetTile8
+#ifndef CB2_NATIVE
 void SetTile8(TILE_8 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028E74
 // PSYQ: SetTile16
+#ifndef CB2_NATIVE
 void SetTile16(TILE_16 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028E88
 // PSYQ: SetTile
+#ifndef CB2_NATIVE
 void SetTile(TILE * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028E9C
 // PSYQ: SetLineF2
+#ifndef CB2_NATIVE
 void SetLineF2(LINE_F2 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028EB0
 // PSYQ: SetLineG2
+#ifndef CB2_NATIVE
 void SetLineG2(LINE_G2 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028EC4
 // PSYQ: SetLineF3
+#ifndef CB2_NATIVE
 void SetLineF3(LINE_F3 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028EE4
 // PSYQ: SetLineG3
+#ifndef CB2_NATIVE
 void SetLineG3(LINE_G3 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028F04
 // PSYQ: SetLineF4
+#ifndef CB2_NATIVE
 void SetLineF4(LINE_F4 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028F24
 // PSYQ: SetLineG4
+#ifndef CB2_NATIVE
 void SetLineG4(LINE_G4 * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028F44
 // PSYQ: SetDrawTPage
+#ifndef CB2_NATIVE
 void SetDrawTPage(DR_TPAGE * p, int dfe, int dtd, int tpage)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80028FF8
 // PSYQ: SetDrawMove
+#ifndef CB2_NATIVE
 void SetDrawMove(DR_MOVE * p, RECT * rect, int x, int y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029058
 // PSYQ: SetDrawLoad
+#ifndef CB2_NATIVE
 void SetDrawLoad(DR_LOAD * p, RECT * rect)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800290C4
 // PSYQ: MargePrim
+#ifndef CB2_NATIVE
 int MargePrim(void * p0, void * p1)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800290FC
 // PSYQ: DumpDrawEnv
+#ifndef CB2_NATIVE
 void DumpDrawEnv(DRAWENV * env)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002927C
 // PSYQ: DumpDispEnv
+#ifndef CB2_NATIVE
 void DumpDispEnv(DISPENV * env)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029328
 // PSYQ: ResetGraph
+#ifndef CB2_NATIVE
 int ResetGraph(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800294AC
 // PSYQ: SetGraphReverse
+#ifndef CB2_NATIVE
 int SetGraphReverse(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800295C0
 // PSYQ: SetGraphDebug
+#ifndef CB2_NATIVE
 int SetGraphDebug(int level)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029624
 // PSYQ: SetGraphQueue
+#ifndef CB2_NATIVE
 int SetGraphQueue(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800296D0
 // PSYQ: GetGraphType
+#ifndef CB2_NATIVE
 int GetGraphType(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800296E0
 // PSYQ: GetGraphDebug
+#ifndef CB2_NATIVE
 int GetGraphDebug(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800296F0
 // PSYQ: DrawSyncCallback
+#ifndef CB2_NATIVE
 u_long DrawSyncCallback(CB2SdkCallback_func * callback)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002974C
 // PSYQ: SetDispMask
+#ifndef CB2_NATIVE
 void SetDispMask(int mask)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800297E8
 // PSYQ: DrawSync
+#ifndef CB2_NATIVE
 int DrawSync(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002997C
 // PSYQ: ClearImage
+#ifndef CB2_NATIVE
 int ClearImage(RECT * rect, u_char r, u_char g, u_char b)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029A10
 // PSYQ: ClearImage2
+#ifndef CB2_NATIVE
 int ClearImage2(RECT * rect, u_char r, u_char g, u_char b)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029AAC
 // PSYQ: LoadImage
+#ifndef CB2_NATIVE
 int LoadImage(RECT * rect, u_long * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029B10
 // PSYQ: StoreImage
+#ifndef CB2_NATIVE
 int StoreImage(RECT * rect, u_long * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029B74
 // PSYQ: MoveImage
+#ifndef CB2_NATIVE
 int MoveImage(RECT * rect, int x, int y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029C38
 // PSYQ: ClearOTag
+#ifndef CB2_NATIVE
 u_long * ClearOTag(u_long * ot, int n)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029CF0
 // PSYQ: ClearOTagR
+#ifndef CB2_NATIVE
 u_long * ClearOTagR(u_long * ot, int n)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029D88
 // PSYQ: DrawPrim
+#ifndef CB2_NATIVE
 void DrawPrim(void * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029DE8
 // PSYQ: DrawOTag
+#ifndef CB2_NATIVE
 void DrawOTag(u_long * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029E5C
 // PSYQ: PutDrawEnv
+#ifndef CB2_NATIVE
 DRAWENV * PutDrawEnv(DRAWENV * env)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029F60
 // PSYQ: DrawOTagEnv
+#ifndef CB2_NATIVE
 void DrawOTagEnv(u_long * p, DRAWENV * env)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A07C
 // PSYQ: GetDrawEnv
+#ifndef CB2_NATIVE
 DRAWENV * GetDrawEnv(DRAWENV * env)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A0B4
 // PSYQ: PutDispEnv
+#ifndef CB2_NATIVE
 DISPENV * PutDispEnv(DISPENV * env)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A55C
 // PSYQ: GetDispEnv
+#ifndef CB2_NATIVE
 DISPENV * GetDispEnv(DISPENV * env)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A594
 // PSYQ: GetODE
+#ifndef CB2_NATIVE
 int GetODE(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A5C4
 // PSYQ: SetTexWindow
+#ifndef CB2_NATIVE
 void SetTexWindow(DR_TWIN * p, RECT * tw)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A600
 // PSYQ: SetDrawArea
+#ifndef CB2_NATIVE
 void SetDrawArea(DR_AREA * p, RECT * r)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A684
 // PSYQ: SetDrawOffset
+#ifndef CB2_NATIVE
 void SetDrawOffset(DR_OFFSET * p, u_short * ofs)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A6F4
 // PSYQ: SetDrawMode
+#ifndef CB2_NATIVE
 void SetDrawMode(DR_MODE * p, int dfe, int dtd, int tpage, RECT * tw)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A74C
 // PSYQ: SetDrawEnv
+#ifndef CB2_NATIVE
 void SetDrawEnv(DR_ENV * dr_env, DRAWENV * env)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002C390
 // PSYQ: memset
-void * memset_8002C390(unsigned char * arg1, unsigned char arg2, int arg3)
+#ifndef CB2_NATIVE
+void * memset_8002C390(unsigned char * destination, unsigned char value, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002C3BC
 // PSYQ: OpenTIM
+#ifndef CB2_NATIVE
 int OpenTIM(u_long * addr)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002C3CC
 // PSYQ: ReadTIM
+#ifndef CB2_NATIVE
 TIM_IMAGE * ReadTIM(TIM_IMAGE * timimg)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002C434
 // PSYQ: OpenTMD
+#ifndef CB2_NATIVE
 int OpenTMD(u_long * tmd, int obj_no)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002C474
 // PSYQ: ReadTMD
+#ifndef CB2_NATIVE
 TMD_PRIM * ReadTMD(TMD_PRIM * tmdprim)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002DB58
 // PSYQ: GsInitGraph
+#ifndef CB2_NATIVE
 void GsInitGraph(unsigned short x, unsigned short y, unsigned short intmode, unsigned short dith, unsigned short varmmode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002DD40
 // PSYQ: GsInitGraph2
+#ifndef CB2_NATIVE
 void GsInitGraph2(u_short x, u_short y, u_short intmode, u_short dith, u_short vrammode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E01C
 // PSYQ: GsSortClear
-void GsSortClear(unsigned char arg1, unsigned char arg2, unsigned char arg3, GsOT * arg4)
+#ifndef CB2_NATIVE
+void GsSortClear(unsigned char red, unsigned char green, unsigned char blue, GsOT * ordering_table)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E158
 // PSYQ: GsGetActiveBuff
+#ifndef CB2_NATIVE
 int GsGetActiveBuff(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E168
 // PSYQ: GsSetDrawBuffOffset
+#ifndef CB2_NATIVE
 void GsSetDrawBuffOffset(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E29C
 // PSYQ: GsSetDrawBuffClip
+#ifndef CB2_NATIVE
 void GsSetDrawBuffClip(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E32C
 // PSYQ: GsSetOffset
+#ifndef CB2_NATIVE
 void GsSetOffset(long x, long y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E424
 // PSYQ: GsSetClip
+#ifndef CB2_NATIVE
 void GsSetClip(RECT * clip)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E4A4
 // PSYQ: GsSwapDispBuff
+#ifndef CB2_NATIVE
 void GsSwapDispBuff(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E558
 // PSYQ: GsInitCoordinate2
+#ifndef CB2_NATIVE
 void GsInitCoordinate2(GsCOORDINATE2 * super, GsCOORDINATE2 * base)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E5D4
 // PSYQ: GsInitCoord2param
-void GsInitCoord2param(GsCOORD2PARAM * arg1)
+#ifndef CB2_NATIVE
+void GsInitCoord2param(GsCOORD2PARAM * parameters)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E600
 // PSYQ: GsSetLsMatrix
+#ifndef CB2_NATIVE
 void GsSetLsMatrix(MATRIX * mp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E630
 // PSYQ: GsSetLightMatrix
+#ifndef CB2_NATIVE
 void GsSetLightMatrix(MATRIX * mp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E6CC
 // PSYQ: GsSetLightMatrix2
+#ifndef CB2_NATIVE
 void GsSetLightMatrix2(MATRIX * mp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E700
 // PSYQ: GsMulCoord0
+#ifndef CB2_NATIVE
 void GsMulCoord0(MATRIX * m1, MATRIX * m2, MATRIX * m3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E794
 // PSYQ: GsMulCoord2
+#ifndef CB2_NATIVE
 void GsMulCoord2(MATRIX * m1, MATRIX * m2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E818
 // PSYQ: GsMulCoord3
+#ifndef CB2_NATIVE
 void GsMulCoord3(MATRIX * m1, MATRIX * m2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002E940
 // PSYQ: MulMatrix0
+#ifndef CB2_NATIVE
 MATRIX * MulMatrix0(MATRIX * m0, MATRIX * m1, MATRIX * m2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002EA50
 // PSYQ: MulMatrix
+#ifndef CB2_NATIVE
 MATRIX * MulMatrix(MATRIX * m0, MATRIX * m1)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002EB60
 // PSYQ: MulMatrix2
+#ifndef CB2_NATIVE
 MATRIX * MulMatrix2(MATRIX * m0, MATRIX * m1)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002EC70
 // PSYQ: SetLightMatrix
+#ifndef CB2_NATIVE
 void SetLightMatrix(MATRIX * m)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002ED50
 // PSYQ: GsInit3D
+#ifndef CB2_NATIVE
 void GsInit3D(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002EDC8
 // PSYQ: GsMapModelingData
+#ifndef CB2_NATIVE
 void GsMapModelingData(unsigned long * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002EE70
 // PSYQ: GsSetFlatLight
+#ifndef CB2_NATIVE
 int GsSetFlatLight(int id, GsF_LIGHT * lt)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F404
 // PSYQ: SetColorMatrix
+#ifndef CB2_NATIVE
 void SetColorMatrix(MATRIX * m)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F434
 // PSYQ: GsSetLightMode
+#ifndef CB2_NATIVE
 void GsSetLightMode(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F4C0
 // PSYQ: GsSetFogParam
+#ifndef CB2_NATIVE
 void GsSetFogParam(GsFOGPARAM * fogparm)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F620
 // PSYQ: SetFarColor
+#ifndef CB2_NATIVE
 void SetFarColor(long rfc, long gfc, long bfc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F640
 // PSYQ: GsSetAmbient
+#ifndef CB2_NATIVE
 void GsSetAmbient(long r, long g, long b)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F668
 // PSYQ: SetBackColor
+#ifndef CB2_NATIVE
 void SetBackColor(long rbk, long gbk, long bbk)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F688
 // PSYQ: GsDrawOt
+#ifndef CB2_NATIVE
 void GsDrawOt(GsOT * ot)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F6AC
 // PSYQ: GsClearOt
+#ifndef CB2_NATIVE
 void GsClearOt(unsigned short offset, unsigned short point, GsOT * otp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F704
 // PSYQ: gte_init
+#ifndef CB2_NATIVE
 void gte_init(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F760
 // PSYQ: GsSetRefView2
+#ifndef CB2_NATIVE
 int GsSetRefView2(GsRVIEW2 * pv)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002FD08
 // PSYQ: TransposeMatrix
+#ifndef CB2_NATIVE
 MATRIX * TransposeMatrix(MATRIX * m0, MATRIX * m1)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002FD58
 // PSYQ: gte_rotate_z_matrix
+#ifndef CB2_NATIVE
 void gte_rotate_z_matrix(MATRIX * m, long rz)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002FE10
 // PSYQ: Gssub_make_matrix
+#ifndef CB2_NATIVE
 void Gssub_make_matrix(MATRIX * mp, short s, short c, char rotate)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002FED4
 // PSYQ: GsGetLw
+#ifndef CB2_NATIVE
 void GsGetLw(GsCOORDINATE2 * m, MATRIX * out)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80030198
 // PSYQ: GsGetLs
+#ifndef CB2_NATIVE
 void GsGetLs(GsCOORDINATE2 * m, MATRIX * out)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003046C
 // PSYQ: GsGetLws
+#ifndef CB2_NATIVE
 void GsGetLws(GsCOORDINATE2 * m, MATRIX * outw, MATRIX * outs)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003078C
 // PSYQ: GsScaleScreen
+#ifndef CB2_NATIVE
 void GsScaleScreen(SVECTOR * scale)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800308B4
 // PSYQ: GsSetRefView2L
+#ifndef CB2_NATIVE
 int GsSetRefView2L(GsRVIEW2 * pv)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031014
 // PSYQ: csqrt
+#ifndef CB2_NATIVE
 int csqrt(int a)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800310B0
 // PSYQ: LightColor
+#ifndef CB2_NATIVE
 void LightColor(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800310D8
 // PSYQ: DpqColorLight
+#ifndef CB2_NATIVE
 void DpqColorLight(VECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, long p, CVECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031100
 // PSYQ: DpqColor3
+#ifndef CB2_NATIVE
 void DpqColor3(CVECTOR * sdk_unnamed_2, CVECTOR * sdk_unnamed_3, CVECTOR * v2, long p, CVECTOR * v3, CVECTOR * v4, CVECTOR * v5)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003113C
 // PSYQ: Intpl
+#ifndef CB2_NATIVE
 void Intpl(VECTOR * sdk_unnamed_2, long p, CVECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031160
 // PSYQ: Square12
+#ifndef CB2_NATIVE
 VECTOR * Square12(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031188
 // PSYQ: Square0
+#ifndef CB2_NATIVE
 VECTOR * Square0(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800311B0
 // PSYQ: AverageZ3
+#ifndef CB2_NATIVE
 long AverageZ3(long sz0, long sz1, long sz2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800311D0
 // PSYQ: AverageZ4
+#ifndef CB2_NATIVE
 long AverageZ4(long sz0, long sz1, long sz2, long sz3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800311F4
 // PSYQ: OuterProduct12
+#ifndef CB2_NATIVE
 void OuterProduct12(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, VECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003124C
 // PSYQ: OuterProduct0
+#ifndef CB2_NATIVE
 void OuterProduct0(VECTOR * sdk_unnamed_2, VECTOR * sdk_unnamed_3, VECTOR * v2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800312A4
 // PSYQ: Lzc
+#ifndef CB2_NATIVE
 long Lzc(long data)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800312C0
 // PSYQ: GsLinkObject3
+#ifndef CB2_NATIVE
 u_long GsLinkObject3(unsigned long pmd_base, GsDOBJ3 * objp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031344
 // PSYQ: GsSortObject3
+#ifndef CB2_NATIVE
 void GsSortObject3(GsDOBJ3 * objp, GsOT * ot, int shift)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003167C
 // PSYQ: RotPMD_F3
+#ifndef CB2_NATIVE
 void RotPMD_F3(long * pa, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003176C
 // PSYQ: RotPMD_G3
+#ifndef CB2_NATIVE
 void RotPMD_G3(long * pa, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003185C
 // PSYQ: RotPMD_FT3
+#ifndef CB2_NATIVE
 void RotPMD_FT3(long * pa, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031964
 // PSYQ: RotPMD_GT3
+#ifndef CB2_NATIVE
 void RotPMD_GT3(long * pa, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031A6C
 // PSYQ: RotPMD_F4
+#ifndef CB2_NATIVE
 void RotPMD_F4(long * pa, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031B58
 // PSYQ: RotPMD_G4
+#ifndef CB2_NATIVE
 void RotPMD_G4(long * pa, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031C44
 // PSYQ: RotPMD_FT4
+#ifndef CB2_NATIVE
 void RotPMD_FT4(long * pa, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031D48
 // PSYQ: RotPMD_GT4
+#ifndef CB2_NATIVE
 void RotPMD_GT4(long * pa, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031E4C
 // PSYQ: RotPMD_SV_F3
+#ifndef CB2_NATIVE
 void RotPMD_SV_F3(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80031F58
 // PSYQ: RotPMD_SV_G3
+#ifndef CB2_NATIVE
 void RotPMD_SV_G3(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80032064
 // PSYQ: RotPMD_SV_FT3
+#ifndef CB2_NATIVE
 void RotPMD_SV_FT3(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80032188
 // PSYQ: RotPMD_SV_GT3
+#ifndef CB2_NATIVE
 void RotPMD_SV_GT3(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800322AC
 // PSYQ: RotPMD_SV_F4
+#ifndef CB2_NATIVE
 void RotPMD_SV_F4(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800323D8
 // PSYQ: RotPMD_SV_G4
+#ifndef CB2_NATIVE
 void RotPMD_SV_G4(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80032504
 // PSYQ: RotPMD_SV_FT4
+#ifndef CB2_NATIVE
 void RotPMD_SV_FT4(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80032648
 // PSYQ: RotPMD_SV_GT4
+#ifndef CB2_NATIVE
 void RotPMD_SV_GT4(long * pa, long * va, u_long * ot, int otlen, int id, int backc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003278C
 // PSYQ: GsLinkObject4
+#ifndef CB2_NATIVE
 void GsLinkObject4(unsigned long tmd_base, GsDOBJ2 * objp, int n)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80032908
 // PSYQ: GsSortObject4
+#ifndef CB2_NATIVE
 void GsSortObject4(GsDOBJ2 * objp, GsOT * ot, int shift, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003360C
 // PSYQ: RotAverageNclipColorDpq3
+#ifndef CB2_NATIVE
 long RotAverageNclipColorDpq3(SVECTOR * sdk_unnamed_2, SVECTOR * sdk_unnamed_3, SVECTOR * v2, SVECTOR * v3, SVECTOR * v4, SVECTOR * v5, CVECTOR * v6, long * sxy0, long * sxy1, long * sxy2, CVECTOR * v7, CVECTOR * v8, CVECTOR * v9, long * otz, long * flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003A478
 // PSYQ: GsTMDfastG3GL
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastG3GL(TMD_P_G3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003A664
 // PSYQ: GsTMDfastG3GLFG
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastG3GLFG(TMD_P_G3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003A850
 // PSYQ: GsTMDfastG3GNL
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastG3GNL(TMD_P_G3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003A9B8
 // PSYQ: GsTMDfastF3GL
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastF3GL(TMD_P_F3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003ABBC
 // PSYQ: GsTMDfastF3GLFG
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastF3GLFG(TMD_P_F3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003ADC0
 // PSYQ: GsTMDfastF3GNL
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastF3GNL(TMD_P_F3G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003AF3C
 // PSYQ: GsTMDfastF4GL
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastF4GL(TMD_P_F4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003B1C4
 // PSYQ: GsTMDfastF4GLFG
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastF4GLFG(TMD_P_F4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003B44C
 // PSYQ: GsTMDfastF4GNL
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastF4GNL(TMD_P_F4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003B624
 // PSYQ: GsTMDfastG4GL
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastG4GL(TMD_P_G4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003B894
 // PSYQ: GsTMDfastG4GLFG
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastG4GLFG(TMD_P_G4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BB04
 // PSYQ: GsTMDfastG4GNL
+#ifndef CB2_NATIVE
 PACKET * GsTMDfastG4GNL(TMD_P_G4G * op, VERT * vp, VERT * np, PACKET * pk, int n, int shift, GsOT * ot, u_long * scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BCC8
 // PSYQ: PadInit
+#ifndef CB2_NATIVE
 void PadInit(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BD18
 // PSYQ: PadRead
+#ifndef CB2_NATIVE
 u_long PadRead(int id)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BD40
 // PSYQ: PadStop
+#ifndef CB2_NATIVE
 void PadStop(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BD60
 // PSYQ: VSync
+#ifndef CB2_NATIVE
 int VSync(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BF44
 // PSYQ: ResetCallback
+#ifndef CB2_NATIVE
 int ResetCallback(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BFD4
 // PSYQ: VSyncCallback
+#ifndef CB2_NATIVE
 int VSyncCallback(CB2SdkCallback_f * callback)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C038
 // PSYQ: StopCallback
+#ifndef CB2_NATIVE
 int StopCallback(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C068
 // PSYQ: RestartCallback
+#ifndef CB2_NATIVE
 int RestartCallback(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C098
 // PSYQ: CheckCallback
+#ifndef CB2_NATIVE
 int CheckCallback(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CA4C
 // PSYQ: InitHeap
-void InitHeap(unsigned long * arg1, unsigned long arg2)
+#ifndef CB2_NATIVE
+void InitHeap(unsigned long * heap_start, unsigned long size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CB2C
 // PSYQ: EnterCriticalSection
+#ifndef CB2_NATIVE
 void EnterCriticalSection(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CB3C
 // PSYQ: ExitCriticalSection
+#ifndef CB2_NATIVE
 void ExitCriticalSection(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CBAC
 // PSYQ: ChangeClearPAD
+#ifndef CB2_NATIVE
 void ChangeClearPAD(long mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CD34
 // PSYQ: StopPAD
+#ifndef CB2_NATIVE
 void StopPAD(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003E428
 // PSYQ: SpuStart
+#ifndef CB2_NATIVE
 void SpuStart(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F074
 // PSYQ: SpuInit
+#ifndef CB2_NATIVE
 void SpuInit(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F120
 // PSYQ: SpuSetMute
+#ifndef CB2_NATIVE
 long SpuSetMute(long on_off)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F178
 // PSYQ: SpuSetNoiseVoice
+#ifndef CB2_NATIVE
 unsigned long SpuSetNoiseVoice(long on_off, unsigned long voice_bit)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F3A4
 // PSYQ: SpuSetNoiseClock
+#ifndef CB2_NATIVE
 long SpuSetNoiseClock(long n_clock)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F3F4
 // PSYQ: SpuSetKey
+#ifndef CB2_NATIVE
 void SpuSetKey(long on_off, unsigned long voice_bit)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F5F0
 // PSYQ: SpuSetKeyOnWithAttr
+#ifndef CB2_NATIVE
 void SpuSetKeyOnWithAttr(SpuVoiceAttr * attr)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F624
 // PSYQ: SpuGetKeyStatus
+#ifndef CB2_NATIVE
 long SpuGetKeyStatus(unsigned long voice_bit)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F6B8
 // PSYQ: SpuRead
+#ifndef CB2_NATIVE
 unsigned long SpuRead(unsigned char * addr, unsigned long size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F718
 // PSYQ: SpuSetTransferStartAddr
+#ifndef CB2_NATIVE
 unsigned long SpuSetTransferStartAddr(unsigned long addr)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F770
 // PSYQ: SpuSetTransferMode
+#ifndef CB2_NATIVE
 long SpuSetTransferMode(long mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F7A4
 // PSYQ: SpuWritePartly
+#ifndef CB2_NATIVE
 unsigned long SpuWritePartly(unsigned char * addr, unsigned long size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F830
 // PSYQ: SpuIsTransferCompleted
+#ifndef CB2_NATIVE
 long SpuIsTransferCompleted(long flag)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F8D8
 // PSYQ: SpuSetCommonAttr
+#ifndef CB2_NATIVE
 void SpuSetCommonAttr(SpuCommonAttr * attr)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003FC6C
 // PSYQ: SpuSetVoiceAttr
+#ifndef CB2_NATIVE
 void SpuSetVoiceAttr(SpuVoiceAttr * arg)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040550
 // PSYQ: StSetRing
+#ifndef CB2_NATIVE
 void StSetRing(u_long * ring_addr, u_long ring_size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040580
 // PSYQ: CdInit
+#ifndef CB2_NATIVE
 int CdInit(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040688
 // PSYQ: CdStatus
+#ifndef CB2_NATIVE
 int CdStatus(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040698
 // PSYQ: CdMode
+#ifndef CB2_NATIVE
 int CdMode(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800406A8
 // PSYQ: CdLastCom
+#ifndef CB2_NATIVE
 int CdLastCom(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800406B8
 // PSYQ: CdLastPos
+#ifndef CB2_NATIVE
 CdlLOC * CdLastPos(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800406C8
 // PSYQ: CdReset
+#ifndef CB2_NATIVE
 int CdReset(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040734
 // PSYQ: CdFlush
+#ifndef CB2_NATIVE
 void CdFlush(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040754
 // PSYQ: CdSetDebug
+#ifndef CB2_NATIVE
 int CdSetDebug(int level)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004076C
 // PSYQ: CdComstr
+#ifndef CB2_NATIVE
 char * CdComstr(u_char com)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800407A0
 // PSYQ: CdIntstr
+#ifndef CB2_NATIVE
 char * CdIntstr(u_char intr)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800407D4
 // PSYQ: CdSync
+#ifndef CB2_NATIVE
 int CdSync(int mode, u_char * result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800407F4
 // PSYQ: CdReady
+#ifndef CB2_NATIVE
 int CdReady(int mode, u_char * result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040814
 // PSYQ: CdSyncCallback
+#ifndef CB2_NATIVE
 CdlCB CdSyncCallback(CdlCB callback)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004082C
 // PSYQ: CdReadyCallback
+#ifndef CB2_NATIVE
 CdlCB CdReadyCallback(CdlCB callback)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040844
 // PSYQ: CdControl
+#ifndef CB2_NATIVE
 int CdControl(u_char com, u_char * param, u_char * result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004097C
 // PSYQ: CdControlF
+#ifndef CB2_NATIVE
 int CdControlF(u_char com, u_char * param)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040AA8
 // PSYQ: CdControlB
+#ifndef CB2_NATIVE
 int CdControlB(u_char com, u_char * param, u_char * result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040BEC
 // PSYQ: CdMix
+#ifndef CB2_NATIVE
 int CdMix(CdlATV * vol)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040C0C
 // PSYQ: CdGetSector
+#ifndef CB2_NATIVE
 int CdGetSector(void * madr, int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040C2C
 // PSYQ: CdDataCallback
+#ifndef CB2_NATIVE
 CB2SdkCallback__func_49 * CdDataCallback(CB2SdkCallback_func * callback)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040C50
 // PSYQ: CdDataSync
+#ifndef CB2_NATIVE
 int CdDataSync(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040C70
 // PSYQ: CdIntToPos
+#ifndef CB2_NATIVE
 CdlLOC * CdIntToPos(int i, CdlLOC * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040D74
 // PSYQ: CdPosToInt
+#ifndef CB2_NATIVE
 int CdPosToInt(CdlLOC * p)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800424DC
 // PSYQ: CdSearchFile
+#ifndef CB2_NATIVE
 CdlFILE * CdSearchFile(CdlFILE * sdk_unnamed_30, char * name)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004327C
 // PSYQ: CdReadBreak
+#ifndef CB2_NATIVE
 void CdReadBreak(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800432CC
 // PSYQ: CdRead
+#ifndef CB2_NATIVE
 int CdRead(int sectors, u_long * buf, int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800433AC
 // PSYQ: CdReadSync
+#ifndef CB2_NATIVE
 int CdReadSync(int mode, u_char * result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80043478
 // PSYQ: CdReadCallback
+#ifndef CB2_NATIVE
 CdlCB CdReadCallback(CdlCB callback)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80043490
 // PSYQ: CdRead2
+#ifndef CB2_NATIVE
 int CdRead2(long mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80043544
 // PSYQ: StClearRing
+#ifndef CB2_NATIVE
 void StClearRing(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004368C
 // PSYQ: StGetBackloc
+#ifndef CB2_NATIVE
 int StGetBackloc(CdlLOC * loc)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800436EC
 // PSYQ: StSetStream
+#ifndef CB2_NATIVE
 void StSetStream(u_long mode, u_long start_frame, u_long end_frame, CB2SdkCallback_func1 * callback1, CB2SdkCallback_func2 * callback2)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80043774
 // PSYQ: StFreeRing
+#ifndef CB2_NATIVE
 u_long StFreeRing(u_long * base)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80043868
 // PSYQ: StGetNext
-u_long StGetNext(u_long * * addr, u_long * * header)
+#ifndef CB2_NATIVE
+u_long StGetNext(u_long * GAME_PTR * addr, u_long * GAME_PTR * header)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004394C
 // PSYQ: StCdInterrupt
+#ifndef CB2_NATIVE
 void StCdInterrupt(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044840
 // PSYQ: PCcreat
+#ifndef CB2_NATIVE
 int PCcreat(char * name, int perms)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044860
 // PSYQ: PCread
+#ifndef CB2_NATIVE
 int PCread(int fd, char * buff, int len)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044938
 // PSYQ: exit
+#ifndef CB2_NATIVE
 void exit(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044950
 // PSYQ: puts
+#ifndef CB2_NATIVE
 void puts(char *text)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044978
 // PSYQ: strcat
-char * strcat(char * arg1, char * arg2)
+#ifndef CB2_NATIVE
+char * strcat(char * destination, char * source)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044998
 // PSYQ: strncmp
-int strncmp(char * arg1, char * arg2, int arg3)
+#ifndef CB2_NATIVE
+int strncmp(char * first, char * second, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800449A8
 // PSYQ: strcpy
+#ifndef CB2_NATIVE
 char *strcpy(char *destination, const char *source)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800449C8
 // PSYQ: bzero
-void * bzero(unsigned char * arg1, int arg2)
+#ifndef CB2_NATIVE
+void * bzero(unsigned char * destination, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800449E8
 // PSYQ: memset
-void * memset_800449E8(unsigned char * arg1, unsigned char arg2, int arg3)
+#ifndef CB2_NATIVE
+void * memset_800449E8(unsigned char * destination, unsigned char value, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800449F8
 // PSYQ: rand
+#ifndef CB2_NATIVE
 int rand(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044A08
 // PSYQ: srand
-void srand(unsigned int arg1)
+#ifndef CB2_NATIVE
+void srand(unsigned int seed)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044A18
 // PSYQ: printf
+#ifndef CB2_NATIVE
 int printf(char * fmt, ...)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044A28
 // PSYQ: sprintf
+#ifndef CB2_NATIVE
 int sprintf(char * buffer, char * fmt, ...)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80045284
 // PSYQ: memchr
-void * memchr(unsigned char * arg1, unsigned char arg2, int arg3)
+#ifndef CB2_NATIVE
+void * memchr(unsigned char * buffer, unsigned char value, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80045294
 // PSYQ: memmove
-void * memmove(unsigned char * arg1, unsigned char * arg2, int arg3)
+#ifndef CB2_NATIVE
+void * memmove(unsigned char * destination, unsigned char * source, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80045300
 // PSYQ: bcmp
-int bcmp(unsigned char * arg1, unsigned char * arg2, int arg3)
+#ifndef CB2_NATIVE
+int bcmp(unsigned char * first, unsigned char * second, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800256E0
 // PSYQ: _patch_gte
+#ifndef CB2_NATIVE
 void _patch_gte(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CA5C
 // PSYQ: FlushCache
+#ifndef CB2_NATIVE
 void FlushCache(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CA7C
 // PSYQ: _bu_init
+#ifndef CB2_NATIVE
 void _bu_init(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CAAC
 // PSYQ: OpenEvent
+#ifndef CB2_NATIVE
 long OpenEvent(unsigned long event_class, long specification, long mode,
                       long (*callback)(void))
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CABC
 // PSYQ: CloseEvent
+#ifndef CB2_NATIVE
 long CloseEvent(long event)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CACC
 // PSYQ: TestEvent
+#ifndef CB2_NATIVE
 long TestEvent(long event)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CADC
 // PSYQ: EnableEvent
+#ifndef CB2_NATIVE
 long EnableEvent(long event)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CB4C
 // PSYQ: open
+#ifndef CB2_NATIVE
 long open(char *filename, unsigned long mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CB5C
 // PSYQ: lseek
+#ifndef CB2_NATIVE
 long lseek(long fd, long offset, long origin)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CB6C
 // PSYQ: read
+#ifndef CB2_NATIVE
 long read(long fd, void *buffer, long size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CB7C
 // PSYQ: write
+#ifndef CB2_NATIVE
 long write(long fd, void *buffer, long size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CB8C
 // PSYQ: close
+#ifndef CB2_NATIVE
 long close(long fd)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CB9C
 // PSYQ: format
+#ifndef CB2_NATIVE
 long format(char *device)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CC78
 // PSYQ: InitPAD
+#ifndef CB2_NATIVE
 long InitPAD(char *buffer0, long length0, char *buffer1, long length1)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CD04
 // PSYQ: StartPAD
+#ifndef CB2_NATIVE
 long StartPAD(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CFB4
 // PSYQ: SendPAD
+#ifndef CB2_NATIVE
 long SendPAD(char *buffer0, long length0, char *buffer1, long length1)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003E300
 // PSYQ: DeliverEvent
+#ifndef CB2_NATIVE
 void DeliverEvent(unsigned long event, unsigned long spec)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003E310
 // PSYQ: AddDrv
+#ifndef CB2_NATIVE
 int AddDrv(void *device)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003E320
 // PSYQ: DelDrv
+#ifndef CB2_NATIVE
 int DelDrv(char *name)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F050
 // PSYQ: _SpuDataCallback
+#ifndef CB2_NATIVE
 CB2SdkCallback_func *_SpuDataCallback(CB2SdkCallback_func *callback)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F110
 // PSYQ: DisableEvent
+#ifndef CB2_NATIVE
 long DisableEvent(long event)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80042E68
 // PSYQ: memcpy
+#ifndef CB2_NATIVE
 void *memcpy_80042E68(void *destination, const void *source, unsigned int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800444AC
 // PSYQ: _card_info
+#ifndef CB2_NATIVE
 long _card_info(long channel)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800444BC
 // PSYQ: _card_load
+#ifndef CB2_NATIVE
 long _card_load(long channel)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800444CC
 // PSYQ: _card_clear
+#ifndef CB2_NATIVE
 long _card_clear(long channel)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800445E0
 // PSYQ: InitCARD2
+#ifndef CB2_NATIVE
 void InitCARD2(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800445F0
 // PSYQ: StartCARD2
+#ifndef CB2_NATIVE
 void StartCARD2(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044668
 // PSYQ: _patch_card
+#ifndef CB2_NATIVE
 void _patch_card(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044720
 // PSYQ: _patch_card2
+#ifndef CB2_NATIVE
 void _patch_card2(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800449B8
 // PSYQ: strlen
+#ifndef CB2_NATIVE
 int strlen(const char *text)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800449D8
 // PSYQ: memcpy
+#ifndef CB2_NATIVE
 void *memcpy_800449D8(void *destination, const void *source, unsigned int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800445B0
 // PSYQ: StopCARD
+#ifndef CB2_NATIVE
 long StopCARD(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80024600
 // PSYQ: GsTMDdivTF3L
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80024A48
 // PSYQ: GsTMDdivTG3L
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80024CC0
 // PSYQ: RCpolyFT3
+#ifndef CB2_NATIVE
 u_long *RCpolyFT3(POLY_FT3 *packet, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800250C0
 // PSYQ: RCpolyGT3
+#ifndef CB2_NATIVE
 u_long *RCpolyGT3(POLY_GT3 *packet, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80025780
 // PSYQ: GsTMDfastNF3
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastNF3(TMD_P_NF3 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800258BC
 // PSYQ: GsTMDfastF3NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastF3NL(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800259FC
 // PSYQ: GsTMDfastF3L
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastF3L(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80025B44
 // PSYQ: GsTMDfastF3LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastF3LFG(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80025C90
 // PSYQ: GsTMDfastNF4
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastNF4(TMD_P_NF4 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80025DF8
 // PSYQ: GsTMDfastF4NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastF4NL(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80025F64
 // PSYQ: GsTMDfastF4L
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastF4L(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800260DC
 // PSYQ: GsTMDfastF4LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastF4LFG(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80026260
 // PSYQ: GsTMDfastNG3
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastNG3(TMD_P_NG3 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800263A8
 // PSYQ: GsTMDfastG3NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastG3NL(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800264E8
 // PSYQ: GsTMDfastG3L
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastG3L(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80026678
 // PSYQ: GsTMDfastG3LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastG3LFG(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80026810
 // PSYQ: GsTMDfastNG4
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastNG4(TMD_P_NG4 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80026990
 // PSYQ: GsTMDfastG4NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastG4NL(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80026B04
 // PSYQ: GsTMDfastG4L
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastG4L(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80026CE4
 // PSYQ: GsTMDfastG4LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastG4LFG(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80026ED0
 // PSYQ: GsTMDfastTNF4
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTNF4(TMD_P_TNF4 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027070
 // PSYQ: GsTMDfastTF4NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTF4NL(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002720C
 // PSYQ: GsTMDfastTF4L
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTF4L(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800273B8
 // PSYQ: GsTMDfastTF4LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTF4LFG(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027570
 // PSYQ: GsTMDfastTNG4
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTNG4(TMD_P_TNG4 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002772C
 // PSYQ: GsTMDfastTG4NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTG4NL(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800278C4
 // PSYQ: GsTMDfastTG4L
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTG4L(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80027AD0
 // PSYQ: GsTMDfastTG4LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTG4LFG(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003319C
 // PSYQ: GsTMDdivF3L
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivF3L(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800336DC
 // PSYQ: GsTMDdivF3NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivF3NL(TMD_P_F3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800338C4
 // PSYQ: GsTMDdivNF3
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivNF3(TMD_P_NF3 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80033AAC
 // PSYQ: GsTMDdivTF3LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTF3LFG(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80033DAC
 // PSYQ: GsTMDdivTF3NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTF3NL(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80034034
 // PSYQ: GsTMDdivTNF3
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTNF3(TMD_P_TNF3 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800342BC
 // PSYQ: GsTMDdivG3L
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivG3L(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80034844
 // PSYQ: GsTMDdivG3NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivG3NL(TMD_P_G3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80034A3C
 // PSYQ: GsTMDdivNG3
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivNG3(TMD_P_NG3 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80034EB0
 // PSYQ: GsTMDdivTG3NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTG3NL(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800350E0
 // PSYQ: GsTMDdivTNG3
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTNG3(TMD_P_TNG3 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003531C
 // PSYQ: GsTMDdivF4L
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivF4L(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800355A4
 // PSYQ: GsTMDdivF4LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivF4LFG(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80035810
 // PSYQ: GsTMDdivF4NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivF4NL(TMD_P_F4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80035A48
 // PSYQ: GsTMDdivNF4
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivNF4(TMD_P_NF4 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80035C84
 // PSYQ: GsTMDdivTF4L
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTF4L(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80035F20
 // PSYQ: GsTMDdivTF4LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTF4LFG(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800361C0
 // PSYQ: GsTMDdivTF4NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTF4NL(TMD_P_TF4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80036440
 // PSYQ: GsTMDdivTNF4
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTNF4(TMD_P_TNF4 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800366C4
 // PSYQ: GsTMDdivG4L
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivG4L(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003696C
 // PSYQ: GsTMDdivG4LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivG4LFG(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80036C2C
 // PSYQ: GsTMDdivG4NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivG4NL(TMD_P_G4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80036E84
 // PSYQ: GsTMDdivNG4
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivNG4(TMD_P_NG4 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800370E0
 // PSYQ: GsTMDdivTG4L
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTG4L(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800373C8
 // PSYQ: GsTMDdivTG4LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTG4LFG(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800376C8
 // PSYQ: GsTMDdivTG4NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTG4NL(TMD_P_TG4 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80037950
 // PSYQ: GsTMDdivTNG4
+#ifndef CB2_NATIVE
 PACKET *GsTMDdivTNG4(TMD_P_TNG4 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80037BF8
 // PSYQ: RCpolyF3
+#ifndef CB2_NATIVE
 u_long *RCpolyF3(POLY_F3 *packet, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80037F68
 // PSYQ: RCpolyG3
+#ifndef CB2_NATIVE
 u_long *RCpolyG3(POLY_G3 *packet, DIVPOLYGON3 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80038378
 // PSYQ: RCpolyF4
+#ifndef CB2_NATIVE
 u_long *RCpolyF4(POLY_F4 *packet, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800387F8
 // PSYQ: RCpolyFT4
+#ifndef CB2_NATIVE
 u_long *RCpolyFT4(POLY_FT4 *packet, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80038D18
 // PSYQ: RCpolyG4
+#ifndef CB2_NATIVE
 u_long *RCpolyG4(POLY_G4 *packet, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80039268
 // PSYQ: RCpolyGT4
+#ifndef CB2_NATIVE
 u_long *RCpolyGT4(POLY_GT4 *packet, DIVPOLYGON4 *divp)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80039888
 // PSYQ: GsTMDfastTNF3
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTNF3(TMD_P_TNF3 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800399F4
 // PSYQ: GsTMDfastTF3NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTF3NL(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80039B58
 // PSYQ: GsTMDfastTF3L
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTF3L(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80039CC8
 // PSYQ: GsTMDfastTF3LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTF3LFG(TMD_P_TF3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80039E38
 // PSYQ: GsTMDfastTNG3
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTNG3(TMD_P_TNG3 *op, VERT *vp, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80039FB0
 // PSYQ: GsTMDfastTG3NL
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTG3NL(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003A10C
 // PSYQ: GsTMDfastTG3L
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTG3L(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003A2C0
 // PSYQ: GsTMDfastTG3LFG
+#ifndef CB2_NATIVE
 PACKET *GsTMDfastTG3LFG(TMD_P_TG3 *op, VERT *vp, VERT *np, PACKET *pk,
                   int n, int shift, GsOT *ot, u_long *scratch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CAFC
 // PSYQ: ReturnFromException
+#ifndef CB2_NATIVE
 void ReturnFromException(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CF24
 // PSYQ: EnablePAD
+#ifndef CB2_NATIVE
 void EnablePAD(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044504
 // PSYQ: _card_write
+#ifndef CB2_NATIVE
 long _card_write(long channel, long block, unsigned char *buffer)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044514
 // PSYQ: _new_card
+#ifndef CB2_NATIVE
 void _new_card(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044988
 // PSYQ: strcmp
+#ifndef CB2_NATIVE
 int strcmp(const char *first, const char *second)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8001F618
 // PSYQ: sin_1
+#ifndef CB2_NATIVE
 int sin_1(int angle)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002865C
 // PSYQ: FntPrint
+#ifndef CB2_NATIVE
 int FntPrint(const char *format_or_id, ...)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80029854
 // PSYQ: checkRECT
+#ifndef CB2_NATIVE
 void checkRECT(const char *label, RECT *area)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A6C8
 // PSYQ: SetPriority
+#ifndef CB2_NATIVE
 void SetPriority(DR_PRIO *packet, int pbc, int pbw)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002A964
 // PSYQ: SetDrawEnv2
+#ifndef CB2_NATIVE
 void SetDrawEnv2(DR_ENV *packet, DRAWENV *environment)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002ABF4
 // PSYQ: get_mode
+#ifndef CB2_NATIVE
 u_long get_mode(int draw_enable, int dither, int texture_page)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002AC4C
 // PSYQ: get_cs
+#ifndef CB2_NATIVE
 u_long get_cs(short x, short y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002AD18
 // PSYQ: get_ce
+#ifndef CB2_NATIVE
 u_long get_ce(short x, short y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002ADE4
 // PSYQ: get_ofs
+#ifndef CB2_NATIVE
 u_long get_ofs(short x, short y)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002AE28
 // PSYQ: get_tw
+#ifndef CB2_NATIVE
 u_long get_tw(RECT *window)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002AEAC
 // PSYQ: get_dx
+#ifndef CB2_NATIVE
 u_long get_dx(DISPENV *environment)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002AF5C
 // PSYQ: _status
+#ifndef CB2_NATIVE
 u_long _status(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002AF74
 // PSYQ: _otc
+#ifndef CB2_NATIVE
 int _otc(u_long *table, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B05C
 // PSYQ: _clr
+#ifndef CB2_NATIVE
 int _clr(RECT *area, u_long color)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B2B8
 // PSYQ: _dws
+#ifndef CB2_NATIVE
 int _dws(RECT *area, u_long *buffer)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B4F4
 // PSYQ: _drs
+#ifndef CB2_NATIVE
 int _drs(RECT *area, u_long *buffer)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B778
 // PSYQ: _ctl
+#ifndef CB2_NATIVE
 void _ctl(u_long command)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B7A0
 // PSYQ: _getctl
+#ifndef CB2_NATIVE
 int _getctl(int index)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B7B4
 // PSYQ: _cwb
+#ifndef CB2_NATIVE
 int _cwb(u_long *buffer, int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B804
 // PSYQ: _cwc
+#ifndef CB2_NATIVE
 void _cwc(u_long *command)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B850
 // PSYQ: _param
+#ifndef CB2_NATIVE
 int _param(int index)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B880
 // PSYQ: _addque
+#ifndef CB2_NATIVE
 void _addque(PsyQCallback operation, u_long *parameters, int value)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002B8A4
 // PSYQ: _addque2
+#ifndef CB2_NATIVE
 int _addque2(PsyQCallback operation, void *parameters, int length, int value)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002BB84
 // PSYQ: _exeque
+#ifndef CB2_NATIVE
 int _exeque(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002BE70
 // PSYQ: _reset
+#ifndef CB2_NATIVE
 int _reset(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002BFCC
 // PSYQ: _sync
+#ifndef CB2_NATIVE
 int _sync(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002C114
 // PSYQ: set_alarm
+#ifndef CB2_NATIVE
 void set_alarm(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002C148
 // PSYQ: get_alarm
+#ifndef CB2_NATIVE
 int get_alarm(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002C2B4
 // PSYQ: _version
+#ifndef CB2_NATIVE
 int _version(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F608
 // PSYQ: SetDQA
+#ifndef CB2_NATIVE
 void SetDQA(long value)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8002F614
 // PSYQ: SetDQB
+#ifndef CB2_NATIVE
 void SetDQB(long value)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BEA8
 // PSYQ: v_wait
+#ifndef CB2_NATIVE
 void v_wait(int count, int limit)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BF74
 // PSYQ: InterruptCallback
+#ifndef CB2_NATIVE
 void InterruptCallback(int interrupt, PsyQCallback handler)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003BFA4
 // PSYQ: DMACallback
+#ifndef CB2_NATIVE
 void *DMACallback(int channel, PsyQCallback handler)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C008
 // PSYQ: VSyncCallbacks
+#ifndef CB2_NATIVE
 int VSyncCallbacks(int channel, PsyQCallback handler)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C0A8
 // PSYQ: GetIntrMask
+#ifndef CB2_NATIVE
 u_short GetIntrMask(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C0C0
 // PSYQ: SetIntrMask
+#ifndef CB2_NATIVE
 u_short SetIntrMask(u_short mask)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C0DC
 // PSYQ: startIntr
+#ifndef CB2_NATIVE
 void *startIntr(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C1B8
 // PSYQ: trapIntr
+#ifndef CB2_NATIVE
 void trapIntr(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C3A0
 // PSYQ: setIntr
+#ifndef CB2_NATIVE
 PsyQCallback setIntr(int interrupt, PsyQCallback handler)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C4F4
 // PSYQ: stopIntr
+#ifndef CB2_NATIVE
 void *stopIntr(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C5A0
 // PSYQ: restartIntr
+#ifndef CB2_NATIVE
 void *restartIntr(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C628
 // PSYQ: memclr
+#ifndef CB2_NATIVE
 void memclr_8003C628(void *destination, int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C654
 // PSYQ: startIntrVSync
+#ifndef CB2_NATIVE
 void *startIntrVSync(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C6AC
 // PSYQ: trapIntrVSync
+#ifndef CB2_NATIVE
 void trapIntrVSync(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C724
 // PSYQ: setIntrVSync
+#ifndef CB2_NATIVE
 void setIntrVSync(int channel, PsyQCallback handler)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C750
 // PSYQ: memclr
+#ifndef CB2_NATIVE
 void memclr_8003C750(int *destination, int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C77C
 // PSYQ: startIntrDMA
+#ifndef CB2_NATIVE
 void *startIntrDMA(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C7CC
 // PSYQ: trapIntrDMA
+#ifndef CB2_NATIVE
 void trapIntrDMA(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C950
 // PSYQ: setIntrDMA
+#ifndef CB2_NATIVE
 PsyQCallback setIntrDMA(int channel, PsyQCallback handler)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003C9F8
 // PSYQ: memclr
+#ifndef CB2_NATIVE
 void memclr_8003C9F8(int *destination, int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CA6C
 // PSYQ: GPU_cw
+#ifndef CB2_NATIVE
 void GPU_cw(u_long command)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CBBC
 // PSYQ: ChangeClearRCnt
+#ifndef CB2_NATIVE
 void ChangeClearRCnt(int counter, int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CBCC
 // PSYQ: SetInitPadFlag
+#ifndef CB2_NATIVE
 void SetInitPadFlag(int enabled)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CBDC
 // PSYQ: ReadInitPadFlag
+#ifndef CB2_NATIVE
 int ReadInitPadFlag(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CBEC
 // PSYQ: PAD_init
+#ifndef CB2_NATIVE
 long PAD_init(long mode, long *table, long arg2, long arg3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CD64
 // PSYQ: SetPatchPad
+#ifndef CB2_NATIVE
 int SetPatchPad(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CDE4
 // PSYQ: RemovePatchPad
+#ifndef CB2_NATIVE
 int RemovePatchPad(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CE1C
 // PSYQ: _Pad1
+#ifndef CB2_NATIVE
 int _Pad1(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CE84
 // PSYQ: _IsVSync
+#ifndef CB2_NATIVE
 int _IsVSync(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CEC4
 // PSYQ: InitPAD2
+#ifndef CB2_NATIVE
 void InitPAD2(char *first, long first_size, char *second, long second_size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CED4
 // PSYQ: StartPAD2
+#ifndef CB2_NATIVE
 void StartPAD2(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CEE4
 // PSYQ: StopPAD2
+#ifndef CB2_NATIVE
 void StopPAD2(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CEF4
 // PSYQ: PAD_init2
+#ifndef CB2_NATIVE
 void PAD_init2(long mode, long *table, long arg2, long arg3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CF04
 // PSYQ: SysEnqIntRP
+#ifndef CB2_NATIVE
 int SysEnqIntRP(int priority, void *entry)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CF14
 // PSYQ: SysDeqIntRP
+#ifndef CB2_NATIVE
 int SysDeqIntRP(int priority, void *entry)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CF38
 // PSYQ: DesablePAD
+#ifndef CB2_NATIVE
 void DesablePAD(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CF4C
 // PSYQ: _patch_pad
+#ifndef CB2_NATIVE
 void _patch_pad(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003D03C
 // PSYQ: _send_pad
+#ifndef CB2_NATIVE
 void _send_pad(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003E330
 // PSYQ: _SpuInit
+#ifndef CB2_NATIVE
 void _SpuInit(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003E4A4
 // PSYQ: _spu_init
+#ifndef CB2_NATIVE
 int _spu_init(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003E738
 // PSYQ: _spu_writeByIO
+#ifndef CB2_NATIVE
 int _spu_writeByIO(u_char *source, unsigned int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003E904
 // PSYQ: _spu_FiDMA
+#ifndef CB2_NATIVE
 void _spu_FiDMA(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003E9D4
 // PSYQ: _spu_r_
+#ifndef CB2_NATIVE
 void _spu_r_(int address, u_short transfer_address, int blocks)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003EA90
 // PSYQ: _spu_t
+#ifndef CB2_NATIVE
 int _spu_t(int command, ...)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003ED20
 // PSYQ: _spu_write
+#ifndef CB2_NATIVE
 int _spu_write(u_char *source, unsigned int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003EDA8
 // PSYQ: _spu_read
+#ifndef CB2_NATIVE
 int _spu_read(int address, unsigned int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003EE10
 // PSYQ: _spu_FsetRXX
+#ifndef CB2_NATIVE
 void _spu_FsetRXX(unsigned int offset, unsigned int value, unsigned int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003EE58
 // PSYQ: _spu_FsetRXXa
+#ifndef CB2_NATIVE
 unsigned int _spu_FsetRXXa(int offset, unsigned int value)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003EEFC
 // PSYQ: _spu_FgetRXXa
+#ifndef CB2_NATIVE
 int _spu_FgetRXXa(int offset, int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003EF38
 // PSYQ: _spu_FsetPCR
+#ifndef CB2_NATIVE
 void _spu_FsetPCR(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003EF98
 // PSYQ: _spu_FsetDelayW
+#ifndef CB2_NATIVE
 void _spu_FsetDelayW(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003EFC4
 // PSYQ: _spu_FsetDelayR
+#ifndef CB2_NATIVE
 void _spu_FsetDelayR(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003EFF0
 // PSYQ: _spu_FwaitFs
+#ifndef CB2_NATIVE
 void _spu_FwaitFs(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003F19C
 // PSYQ: _SpuSetAnyVoice
+#ifndef CB2_NATIVE
 unsigned int _SpuSetAnyVoice(long enabled, unsigned long voices, int first, int second)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003FC94
 // PSYQ: _SpuSetVoiceAttr
+#ifndef CB2_NATIVE
 int _SpuSetVoiceAttr(SpuVoiceAttr *attributes, int first, int last, int wait)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040304
 // PSYQ: _spu_note2pitch
+#ifndef CB2_NATIVE
 int _spu_note2pitch(int center, u_short center_fraction, int offset, u_short offset_fraction)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800403F4
 // PSYQ: _spu_pitch2note
+#ifndef CB2_NATIVE
 int _spu_pitch2note(u_short note, u_short fine, u_short pitch)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040610
 // PSYQ: def_cbsync
+#ifndef CB2_NATIVE
 void def_cbsync(u_char interrupt, u_char *result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040638
 // PSYQ: def_cbready
+#ifndef CB2_NATIVE
 void def_cbready(u_char interrupt, u_char *result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040660
 // PSYQ: def_cbread
+#ifndef CB2_NATIVE
 void def_cbread(u_char interrupt, u_char *result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80040DF4
 // PSYQ: getintr
+#ifndef CB2_NATIVE
 int getintr(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004137C
 // PSYQ: CD_sync
+#ifndef CB2_NATIVE
 int CD_sync(int mode, u_char *result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800415FC
 // PSYQ: CD_ready
+#ifndef CB2_NATIVE
 int CD_ready(int mode, u_char *result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800418C8
 // PSYQ: CD_cw
+#ifndef CB2_NATIVE
 int CD_cw(u_char command, u_char *parameters, u_char *result, int async)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80041CE4
 // PSYQ: CD_vol
+#ifndef CB2_NATIVE
 int CD_vol(CdlATV *volume)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80041D6C
 // PSYQ: CD_flush
+#ifndef CB2_NATIVE
 int CD_flush(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80041E4C
 // PSYQ: CD_initvol
+#ifndef CB2_NATIVE
 int CD_initvol(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80041F40
 // PSYQ: CD_initintr
+#ifndef CB2_NATIVE
 void CD_initintr(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80041F90
 // PSYQ: CD_init
+#ifndef CB2_NATIVE
 int CD_init(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004217C
 // PSYQ: CD_datasync
+#ifndef CB2_NATIVE
 int CD_datasync(int mode)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800422E8
 // PSYQ: CD_getsector
+#ifndef CB2_NATIVE
 int CD_getsector(void *destination, unsigned int size)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800423E8
 // PSYQ: CD_set_test_parmnum
+#ifndef CB2_NATIVE
 void CD_set_test_parmnum(int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800423F8
 // PSYQ: callback
+#ifndef CB2_NATIVE
 void callback(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800427A8
 // PSYQ: _cmp
+#ifndef CB2_NATIVE
 int _cmp(const char *first, const char *second)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800427C8
 // PSYQ: CD_newmedia
+#ifndef CB2_NATIVE
 int CD_newmedia(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80042AA8
 // PSYQ: CD_searchdir
+#ifndef CB2_NATIVE
 int CD_searchdir(int directory, char *name)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80042B50
 // PSYQ: CD_cachefile
+#ifndef CB2_NATIVE
 int CD_cachefile(int directory)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80042DFC
 // PSYQ: cd_read
+#ifndef CB2_NATIVE
 int cd_read(int sectors, int position, u_long *destination)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80042E9C
 // PSYQ: cb_read
+#ifndef CB2_NATIVE
 void cb_read(u_char interrupt, u_char *result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800430B0
 // PSYQ: cd_read_retry
+#ifndef CB2_NATIVE
 int cd_read_retry(int retry)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80043524
 // PSYQ: StCdInterrupt2
+#ifndef CB2_NATIVE
 void StCdInterrupt2(u_char interrupt, u_char *result)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800435FC
 // PSYQ: data_ready_callback
+#ifndef CB2_NATIVE
 void data_ready_callback(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8004382C
 // PSYQ: init_ring_status
+#ifndef CB2_NATIVE
 int init_ring_status(int start, unsigned int count)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800442BC
 // PSYQ: mem2mem
+#ifndef CB2_NATIVE
 void mem2mem(int *destination, int *source, unsigned int count, unsigned int arg3)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800442F0
 // PSYQ: dma_execute
+#ifndef CB2_NATIVE
 void dma_execute(int channel, void *address, int blocks, int words, int control, u_char cause, int arg6)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044600
 // PSYQ: StopCARD2
+#ifndef CB2_NATIVE
 void StopCARD2(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x80044968
 // PSYQ: setjmp
+#ifndef CB2_NATIVE
 int setjmp(int *environment)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CA94
 // PSYQ: _96_remove
+#ifndef CB2_NATIVE
 void _96_remove(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x8003CAEC
 // PSYQ: PAD_dr
+#ifndef CB2_NATIVE
 void PAD_dr(void)
 {
     UNIMPL();
 }
+#endif
 
 // FUNCTION: SCUS_943.58:0x800140A0
 void HandleDiscSector(unsigned char status, unsigned char *result)
 {
+    GAME_FRAME(0x800140A0, 2)
     CdlLOC disc_position;
+    GAME_LOCAL(disc_position, 0)
     unsigned char sector_buffer[2048];
+    GAME_LOCAL(sector_buffer, 1)
     int request_index;
     int current;
     int next;
     int sector;
-    unsigned long bytes;
-    unsigned long words;
+    GameULong bytes;
+    GameULong words;
 
-    CdReadyCallback(0);
-    gDiscSectorCallbacks++;
+    PSYQ(CdReadyCallback)(0);
+    GAME_GLOBAL(gDiscSectorCallbacks)++;
     if (status != 1) {
         if (status == 5) {
-            int errors = gDiscReadErrors;
-            int failed = gDiscQueueHead;
-            gDiscReadErrors = errors + 1;
-            (void)gDiscReadErrors;
+            int errors = GAME_GLOBAL(gDiscReadErrors);
+            int failed = GAME_GLOBAL(gDiscQueueHead);
+            GAME_GLOBAL(gDiscReadErrors) = errors + 1;
+            (void)GAME_GLOBAL(gDiscReadErrors);
             StartDiscRead(failed);
         }
         return;
     }
 
-    CdGetSector(sector_buffer, 3);
-    sector = CdPosToInt((CdlLOC *)sector_buffer);
-    request_index = gDiscQueueHead;
-    if (sector != gSharedReadRequests[request_index].sector) {
-        CdIntToPos(gSharedReadRequests[request_index].sector, &disc_position);
-        CdReadyCallback(HandleDiscSector);
-        CdControl(6, (unsigned char *)&disc_position, 0);
-        gDiscReadRetries++;
+    PSYQ(CdGetSector)(GAME_VAR(sector_buffer), 3);
+    sector = PSYQ(CdPosToInt)((CdlLOC *)GAME_VAR(sector_buffer));
+    request_index = GAME_GLOBAL(gDiscQueueHead);
+    if (sector != GAME_GLOBAL(gSharedReadRequests)[request_index].sector) {
+        PSYQ(CdIntToPos)(GAME_GLOBAL(gSharedReadRequests)[request_index].sector, &GAME_VAR(disc_position));
+        PSYQ(CdReadyCallback)(HandleDiscSector);
+        PSYQ(CdControl)(6, (unsigned char *)&GAME_VAR(disc_position), 0);
+        GAME_GLOBAL(gDiscReadRetries)++;
         return;
     }
 
-    bytes = gSharedReadRequests[request_index].remaining;
+    bytes = GAME_GLOBAL(gSharedReadRequests)[request_index].remaining;
     bytes = bytes > 2048 ? 2048 : bytes;
     words = (bytes + 3) >> 2;
-    CdGetSector(gSharedReadRequests[request_index].cursor, words);
-    current = gDiscQueueHead;
-    gSharedReadRequests[current].cursor += words * 4;
-    gSharedReadRequests[current].remaining -= bytes;
-    if ((int)gSharedReadRequests[current].remaining > 0) {
-        CdReadyCallback(HandleDiscSector);
-        next = gDiscQueueHead;
-        sector = gSharedReadRequests[next].sector;
+    PSYQ(CdGetSector)(GAME_LOAD(GAME_GLOBAL(gSharedReadRequests)[request_index].cursor), words);
+    current = GAME_GLOBAL(gDiscQueueHead);
+    GAME_GLOBAL(gSharedReadRequests)[current].cursor += words * 4;
+    GAME_GLOBAL(gSharedReadRequests)[current].remaining -= bytes;
+    if ((int)GAME_GLOBAL(gSharedReadRequests)[current].remaining > 0) {
+        PSYQ(CdReadyCallback)(HandleDiscSector);
+        next = GAME_GLOBAL(gDiscQueueHead);
+        sector = GAME_GLOBAL(gSharedReadRequests)[next].sector;
         sector++;
-        gSharedReadRequests[next].sector = sector;
-        gDiscReadSector = sector;
-        gDiscReadStartFrame = VSync(-1);
+        GAME_GLOBAL(gSharedReadRequests)[next].sector = sector;
+        GAME_GLOBAL(gDiscReadSector) = sector;
+        GAME_GLOBAL(gDiscReadStartFrame) = PSYQ(VSync)(-1);
     } else {
-        gSharedReadRequests[current].flags &= 0xFFFE;
-        CdControl(9, 0, 0);
-        gDiscReadSector = 0;
+        GAME_GLOBAL(gSharedReadRequests)[current].flags &= 0xFFFE;
+        PSYQ(CdControl)(9, 0, 0);
+        GAME_GLOBAL(gDiscReadSector) = 0;
     }
 }
 
 // FUNCTION: SCUS_943.58:0x8001B5D0
 void UpdateRumble(void)
 {
+    GAME_FRAME(0x8001B5D0, 0)
     int port;
 
     for (port = 0; port < 2; port++) {
-        if (--(gRumbleTimers)[port] >= 0) {
-            gPadSendBuffers[port][0] = 1;
-            gPadSendBuffers[port][1] = 0x40;
-            gPadSendBuffers[port][2] = 1;
+        if (--(GAME_GLOBAL(gRumbleTimers))[port] >= 0) {
+            GAME_GLOBAL(gPadSendBuffers)[port][0] = 1;
+            GAME_GLOBAL(gPadSendBuffers)[port][1] = 0x40;
+            GAME_GLOBAL(gPadSendBuffers)[port][2] = 1;
         } else {
-            gPadSendBuffers[port][0] = 1;
-            gPadSendBuffers[port][1] = 0x40;
-            gPadSendBuffers[port][2] = 0;
-            (gRumbleTimers)[port] = 0;
+            GAME_GLOBAL(gPadSendBuffers)[port][0] = 1;
+            GAME_GLOBAL(gPadSendBuffers)[port][1] = 0x40;
+            GAME_GLOBAL(gPadSendBuffers)[port][2] = 0;
+            (GAME_GLOBAL(gRumbleTimers))[port] = 0;
         }
     }
 }
@@ -11391,6 +12837,7 @@ void UpdateRumble(void)
 // FUNCTION: SCUS_943.58:0x8001B6A8
 void DecodeControllerState(unsigned char *input, unsigned char *output)
 {
+    GAME_FRAME(0x8001B6A8, 0)
     int axis_index;
     short delta;
     short negative;
@@ -11399,50 +12846,50 @@ void DecodeControllerState(unsigned char *input, unsigned char *output)
     case 0x53:
     case 0x73:
         for (axis_index = 0; axis_index < 4; axis_index++) {
-            delta = input[axis_index] - gPadCalibration.sticks[axis_index / 2].center[axis_index % 2];
+            delta = input[axis_index] - GAME_GLOBAL(gPadCalibration).sticks[axis_index / 2].center[axis_index % 2];
             if (delta < 0) {
                 delta = -delta;
                 negative = -1;
             } else {
                 negative = 0;
             }
-            delta -= gPadCalibration.sticks[axis_index / 2].deadZone;
+            delta -= GAME_GLOBAL(gPadCalibration).sticks[axis_index / 2].deadZone;
             if (delta < 0) {
                 delta = 0;
-            } else if (delta > gPadCalibration.sticks[axis_index / 2].range) {
+            } else if (delta > GAME_GLOBAL(gPadCalibration).sticks[axis_index / 2].range) {
                 delta = 127;
             } else {
-                delta = delta * 127 / gPadCalibration.sticks[axis_index / 2].range;
+                delta = delta * 127 / GAME_GLOBAL(gPadCalibration).sticks[axis_index / 2].range;
             }
             output[axis_index] = negative ? -delta + 128 : delta + 128;
         }
         break;
 
     case 0x23:
-        delta = input[0] - gPadCalibration.twistCenter;
+        delta = input[0] - GAME_GLOBAL(gPadCalibration).twistCenter;
         if (delta < 0) {
             delta = -delta;
             negative = -1;
         } else {
             negative = 0;
         }
-        delta -= gPadCalibration.twistDeadZone;
+        delta -= GAME_GLOBAL(gPadCalibration).twistDeadZone;
         if (delta < 0) {
             delta = 0;
-        } else if (delta > gPadCalibration.twistRange) {
+        } else if (delta > GAME_GLOBAL(gPadCalibration).twistRange) {
             delta = 127;
         } else {
-            delta = delta * 127 / gPadCalibration.twistRange;
+            delta = delta * 127 / GAME_GLOBAL(gPadCalibration).twistRange;
         }
         output[0] = negative ? -delta + 128 : delta + 128;
         for (axis_index = 1; axis_index < 4; axis_index++) {
-            delta = input[axis_index] - gPadCalibration.buttonDeadZone;
+            delta = input[axis_index] - GAME_GLOBAL(gPadCalibration).buttonDeadZone;
             if (delta < 0) {
                 output[axis_index] = 0;
-            } else if (delta > gPadCalibration.buttonRange) {
+            } else if (delta > GAME_GLOBAL(gPadCalibration).buttonRange) {
                 output[axis_index] = 255;
             } else {
-                output[axis_index] = delta * 255 / gPadCalibration.buttonRange;
+                output[axis_index] = delta * 255 / GAME_GLOBAL(gPadCalibration).buttonRange;
             }
         }
         break;

@@ -3,8 +3,9 @@
 
 static __inline__ int card_ghost_read_validate(CardGhostHeader *data)
 {
+    GAME_FRAME(0x00000000, 0)
     CardGhostHeader *header = data;
-    unsigned char *signature = gCardGhostReadSignature;
+    unsigned char *signature = GAME_GLOBAL(gCardGhostReadSignature);
     unsigned char *expected = signature;
     CardGhostHeader *input = data;
     unsigned char *payload = (unsigned char *)header + header->data_offset;

@@ -3,6 +3,35 @@
 
 #include "sdk.h"
 
+/* Resident data shared by multiple images. */
+GAME_ADDRESS(gDisplayBuffer, 0x8004534C)
+GAME_ADDRESS(gSaveVersion, 0x80045370)
+GAME_ADDRESS(gSoundLock, 0x800478D0)
+GAME_ADDRESS(gCdTrackOrder, 0x80047CF8)
+GAME_ADDRESS(gSavingEnabled, 0x80047D10)
+GAME_ADDRESS(gSavePending, 0x80047D14)
+GAME_ADDRESS(gMenuPulsePhase, 0x80047DC0)
+GAME_ADDRESS(gTotalEvents, 0x80057FDC)
+GAME_ADDRESS(gCategoryCounters, 0x80057FE0)
+GAME_ADDRESS(gSessionEvents, 0x80058000)
+GAME_ADDRESS(gSessionCategoryCounters, 0x80058004)
+GAME_ADDRESS(gModelAttributeBit8, 0x80058024)
+GAME_ADDRESS(gModelAttributeBit6, 0x80058038)
+GAME_ADDRESS(gModelBlendMode, 0x8005803C)
+GAME_ADDRESS(gModelAttributeBit5, 0x80058040)
+GAME_ADDRESS(gLoadingDisplayData, 0x80058090)
+GAME_ADDRESS(gPacketCursor, 0x80058ACC)
+GAME_ADDRESS(gMovieCdInterruptPending, 0x80058B08)
+GAME_ADDRESS(gDisplayEnvironment, 0x80058C00)
+GAME_ADDRESS(gScreenWidth, 0x80058E10)
+GAME_ADDRESS(gScreenHeight, 0x80058E18)
+GAME_ADDRESS(gIdentityMatrix, 0x80058E20)
+GAME_ADDRESS(gViewMatrix, 0x80058EE0)
+GAME_ADDRESS(gModelAttributeBit30, 0x8005A7A8)
+GAME_ADDRESS(gMenuBuffer, 0x8005AB3C)
+GAME_ADDRESS(gTriangleSubdivisionEnabled, 0x8005AB58)
+GAME_ADDRESS(gSerialLinkState, 0x8005AB5C)
+
 typedef struct DR_PRIO DR_PRIO;
 typedef struct DIVPOLYGON3 DIVPOLYGON3;
 typedef struct DIVPOLYGON4 DIVPOLYGON4;
@@ -30,14 +59,14 @@ typedef struct OverlayFileIndices {
 } OverlayFileIndices;
 
 typedef struct OverlayHeapStarts {
-    char *entries[14];
+    char * GAME_PTR entries[14];
 } OverlayHeapStarts;
 
 typedef struct RenderBuffer {
     DRAWENV draw;
     DISPENV disp;
     unsigned char unknown_70[4];
-    void *allocation;
+    GamePtr allocation;
     unsigned char unknown_78[4];
 } RenderBuffer;
 
@@ -60,7 +89,7 @@ typedef struct Sprite16Texture {
 
 typedef struct DiscFileRecord {
     CdlLOC pos;
-    unsigned long size;
+    GameULong size;
 } DiscFileRecord;
 
 /* Storage views for the resident CD and serial routines. The original
@@ -102,14 +131,14 @@ typedef struct SerialTransfer {
 } SerialTransfer;
 
 typedef struct FileReadRequest {
-    char *cursor;
-    char *destination;
-    char **completion;
+    char * GAME_PTR cursor;
+    char * GAME_PTR destination;
+    char * GAME_PTR * GAME_PTR completion;
     unsigned int flags;
     int file_index;
-    unsigned long size;
+    GameULong size;
     int sector;
-    unsigned long remaining;
+    GameULong remaining;
 } FileReadRequest;
 
 /* Six word fields read by func_800143E0; semantic names remain uncertain. */
@@ -123,9 +152,9 @@ typedef struct ModeDisplayData {
 } ModeDisplayData;
 
 typedef struct SoundBankDescriptor {
-    unsigned long *offsets;
+    GameULong * GAME_PTR offsets;
     int sample_count;
-    unsigned long pitch;
+    GameULong pitch;
     int unknown_0c;
 } SoundBankDescriptor;
 
@@ -134,32 +163,32 @@ typedef struct SoundDiscTransfer {
     unsigned char voice;
     unsigned char transfer_pending;
     CdlLOC positions[2];
-    unsigned long sizes[2];
+    GameULong sizes[2];
     int sector;
-    unsigned long remaining;
+    GameULong remaining;
     unsigned char data[2048];
 } SoundDiscTransfer;
 
 typedef struct SoundTransferBank {
     short bank_index;
     unsigned char unknown_02[2];
-    unsigned long transfer_start;
-    unsigned long size;
-    unsigned long *offsets;
+    GameULong transfer_start;
+    GameULong size;
+    GameULong * GAME_PTR offsets;
     int sample_count;
 } SoundTransferBank;
 
 /* File-table entries overlap the descriptor view starting at the next word. */
 typedef struct SoundBankFileRecord {
     int file_index;
-    unsigned long *offsets;
+    GameULong * GAME_PTR offsets;
     int sample_count;
-    unsigned long pitch;
+    GameULong pitch;
 } SoundBankFileRecord;
 
 /* Queue commands: 0/1 select automatic voices, larger values are voice masks. */
 typedef struct SoundCommand {
-    volatile unsigned long command;
+    volatile GameULong command;
     unsigned char sample_index;
     unsigned char volume;
     unsigned short pitch;
@@ -303,7 +332,7 @@ typedef struct CardGhostFrame {
 } CardGhostFrame;
 
 typedef struct CardGhostAssetPointers {
-    unsigned char *entries[7];
+    unsigned char * GAME_PTR entries[7];
 } CardGhostAssetPointers;
 
 /* Serialized ghost header embedded at byte 256 of CardGhostSaveBlock. */
@@ -345,12 +374,12 @@ typedef struct CardBoardSaveBlock {
 typedef struct FileLoadState {
     int active;
     int unknown_04;
-    char *file_5c;
-    char *file_13;
-    char *file_14;
+    char * GAME_PTR file_5c;
+    char * GAME_PTR file_13;
+    char * GAME_PTR file_14;
     int mode;
-    char *file_17;
-    char *file_18;
+    char * GAME_PTR file_17;
+    char * GAME_PTR file_18;
     unsigned int unknown_20[8];
 } FileLoadState;
 
@@ -363,7 +392,7 @@ typedef struct AssetFileIndices {
 typedef struct AssetLoadState {
     int active;
     int unknown_04;
-    char *assets[7];
+    char * GAME_PTR assets[7];
     unsigned int unknown_24[7];
 } AssetLoadState;
 
@@ -371,13 +400,13 @@ typedef struct AssetLoadState {
 typedef struct File56LoadState {
     int active;
     int unknown_04;
-    char *file_56;
+    char * GAME_PTR file_56;
     unsigned int unknown_0c[13];
 } File56LoadState;
 
 /* Fixed tables copied by the course-asset loader. */
 typedef struct CourseAssetPaths {
-    char *entries[10];
+    char * GAME_PTR entries[10];
 } CourseAssetPaths;
 
 typedef struct CourseFileIndices {
@@ -397,14 +426,14 @@ typedef struct CourseImageData {
 
 typedef struct CourseLoadState {
     unsigned int unknown_00[3];
-    char *course_data;
-    char *geometry;
-    char *workspace;
-    char *alternate_data;
-    CourseImageData *images;
-    char *common_data;
-    char *variant_data;
-    char *extra_data;
+    char * GAME_PTR course_data;
+    char * GAME_PTR geometry;
+    char * GAME_PTR workspace;
+    char * GAME_PTR alternate_data;
+    CourseImageData * GAME_PTR images;
+    char * GAME_PTR common_data;
+    char * GAME_PTR variant_data;
+    char * GAME_PTR extra_data;
 } CourseLoadState;
 
 /* Prefix of the loaded selection record consumed by func_8001D8B4. */
@@ -430,8 +459,8 @@ typedef struct BackgroundTextures {
 
 /* Header preceding each payload in the doubly linked heap block list. */
 typedef struct HeapBlock {
-    struct HeapBlock *previous;
-    struct HeapBlock *next;
+    struct HeapBlock * GAME_PTR previous;
+    struct HeapBlock * GAME_PTR next;
     unsigned int size;
     int allocated;
 } HeapBlock;
@@ -451,7 +480,7 @@ typedef struct SerialIoRegisters {
 /* Shared state for the synchronous and asynchronous serial receive routines. */
 typedef struct SerialReadState {
     int active;
-    unsigned char *cursor;
+    unsigned char * GAME_PTR cursor;
     int remaining;
 } SerialReadState;
 
@@ -473,8 +502,8 @@ typedef struct ModeAssetFileIndices {
 typedef struct ModeAssetLoadState {
     int active;
     int flags;
-    char *base_asset;
-    char *mode_asset;
+    char * GAME_PTR base_asset;
+    char * GAME_PTR mode_asset;
     int selection;
     unsigned int unknown_14[11];
 } ModeAssetLoadState;
@@ -505,7 +534,7 @@ typedef struct CourseProgressRecord {
 /* Scratch shared by the selection flag and progress-table cursor. */
 typedef union CourseSelectionScratch {
     int value;
-    short *cursor;
+    short * GAME_PTR cursor;
 } CourseSelectionScratch;
 
 typedef struct DisplayTextureSet3 {
@@ -537,12 +566,12 @@ typedef struct DisplayPositions {
 } DisplayPositions;
 
 extern void InitializeLoadingBuffers(DRAWENV *draw, DISPENV *disp);
-extern unsigned char *DrawAnimatedGlyphs(unsigned long *ot, unsigned char *packet,
+extern unsigned char *DrawAnimatedGlyphs(GameULong *ot, unsigned char *packet,
     SpriteTexture *texture, int mode, int delay, int x, int y,
     unsigned char *text, int count, int frame);
-extern SPRT *AppendColoredSprite(unsigned long *ot, SPRT *packet, short x, short y,
+extern SPRT *AppendColoredSprite(GameULong *ot, SPRT *packet, short x, short y,
     SpriteTexture *texture, CVECTOR *color, int semitransparent);
-extern unsigned char *DrawRightAlignedNumber(unsigned long *ot, unsigned char *packet, RECT *texture,
+extern unsigned char *DrawRightAlignedNumber(GameULong *ot, unsigned char *packet, RECT *texture,
     unsigned short clut, int x, int y, unsigned int number, int max_digits, CVECTOR *color);
 
 /* File-index tables copied by the two-player asset loader. */
@@ -557,24 +586,24 @@ typedef struct PlayerAltFileIndices {
 /* Observed prefix: queued assets and the mode checked by this loader. */
 typedef struct PlayerAssetLoadState {
     unsigned int unknown_00[3];
-    char *course_data;
-    char *player_data[2];
-    char *variant_data;
-    char *extra_data;
-    char *common_data;
-    char *player_variants[2];
+    char * GAME_PTR course_data;
+    char * GAME_PTR player_data[2];
+    char * GAME_PTR variant_data;
+    char * GAME_PTR extra_data;
+    char * GAME_PTR common_data;
+    char * GAME_PTR player_variants[2];
     unsigned int mode;
 } PlayerAssetLoadState;
 
 /* Completion slots used by the randomized loader; differs after offset 0x18. */
 typedef struct CourseRandomLoadState {
     unsigned int unknown_00[3];
-    char *course_data;
-    char *geometry;
-    char *workspace;
-    char *alternate_data;
-    char *common_data;
-    char *variant_data;
+    char * GAME_PTR course_data;
+    char * GAME_PTR geometry;
+    char * GAME_PTR workspace;
+    char * GAME_PTR alternate_data;
+    char * GAME_PTR common_data;
+    char * GAME_PTR variant_data;
 } CourseRandomLoadState;
 
 /* Offsets are relative to the start of the serialized triangle image. */
@@ -598,13 +627,17 @@ typedef struct TriangleImage {
 /* State used by the polled serial transmitter. */
 typedef struct SerialWriteState {
     volatile int active;
-    unsigned char *volatile cursor;
+    unsigned char * GAME_PTR volatile cursor;
     volatile int remaining;
     int parity;
 } SerialWriteState;
 
 /* Resumable allocation-failure breakpoint, explicitly authorized for these heaps. */
+#ifdef CB2_NATIVE
+#define BREAK_1_7() cb_break()
+#else
 #define BREAK_1_7() __asm__ volatile ("break 0x407" ::: "memory")
+#endif
 
 /* Two leading bytes align the BMP's 32-bit fields in the scratch buffer. */
 typedef struct BmpHeaderBuffer {
@@ -710,51 +743,57 @@ typedef struct GameState {
     GameEntry entries[3];
 } GameState;
 
-extern GameState gGameState;
+extern GameState gGameState; GAME_ADDRESS(gGameState, 0x800570C8)
 
 /* Canonical resident storage shared by all images. */
-extern short gCourseScoreThresholds[8];
-extern unsigned char * gEventMenuLabels[13];
-extern DiscFileRecord gDiscFileRecords[];
-extern FileReadRequest gSharedReadRequests[20];
-extern volatile unsigned short gSoundTransferStatus;
-extern SoundTransferBank gSoundTransferBanks[2];
-extern CardAudioSettings gCardAudioSettings;
-extern void *gSoundDiscTransfer;
-extern SoundCommand gSoundCommands[16];
-extern PadCalibration gPadCalibration;
+extern short gCourseScoreThresholds[8]; GAME_ADDRESS(gCourseScoreThresholds, 0x80010CD4)
+extern unsigned char * GAME_PTR  gEventMenuLabels[13]; GAME_ADDRESS(gEventMenuLabels, 0x80047DC4)
+extern DiscFileRecord gDiscFileRecords[]; GAME_ADDRESS(gDiscFileRecords, 0x800580A8)
+extern FileReadRequest gSharedReadRequests[20]; GAME_ADDRESS(gSharedReadRequests, 0x800502E8)
+extern volatile unsigned short gSoundTransferStatus; GAME_ADDRESS(gSoundTransferStatus, 0x80050568)
+extern SoundTransferBank gSoundTransferBanks[2]; GAME_ADDRESS(gSoundTransferBanks, 0x80058F80)
+extern CardAudioSettings gCardAudioSettings; GAME_ADDRESS(gCardAudioSettings, 0x80057FB8)
+extern void * GAME_PTR gSoundDiscTransfer; GAME_ADDRESS(gSoundDiscTransfer, 0x80047CF4)
+extern SoundCommand gSoundCommands[16]; GAME_ADDRESS(gSoundCommands, 0x80058C48)
+extern PadCalibration gPadCalibration; GAME_ADDRESS(gPadCalibration, 0x80057FC2)
 
 
 /* Shared declarations for authored storage objects. */
-extern unsigned char gLoadingPulseText[0x4/sizeof(unsigned char)];
-extern unsigned char gCardSavingText[0xf/sizeof(unsigned char)];
-extern short gCourseFileVariants[8];
-extern int gNextSampleVoice;
-extern volatile SoundBankFileRecord gSoundBankFiles[66];
-extern int gRumbleTimers[2];
-extern short gCourseScoreLimits[30];
-extern unsigned char gNameAlphabet[0x31/sizeof(unsigned char)];
-extern int gRankingPoints[8];
-extern int gSerialReadHandle;
+extern unsigned char gLoadingPulseText[0x4/sizeof(unsigned char)]; GAME_ADDRESS(gLoadingPulseText, 0x800101FC)
+extern unsigned char gCardSavingText[0xf/sizeof(unsigned char)]; GAME_ADDRESS(gCardSavingText, 0x80010260)
+extern short gCourseFileVariants[8]; GAME_ADDRESS(gCourseFileVariants, 0x80010CE4)
+extern int gNextSampleVoice; GAME_ADDRESS(gNextSampleVoice, 0x800478CC)
+extern volatile SoundBankFileRecord gSoundBankFiles[66]; GAME_ADDRESS(gSoundBankFiles, 0x800478D4)
+extern int gRumbleTimers[2]; GAME_ADDRESS(gRumbleTimers, 0x80047D18)
+extern short gCourseScoreLimits[30]; GAME_ADDRESS(gCourseScoreLimits, 0x80047D20)
+extern unsigned char gNameAlphabet[0x31/sizeof(unsigned char)]; GAME_ADDRESS(gNameAlphabet, 0x80047D6C)
+extern int gRankingPoints[8]; GAME_ADDRESS(gRankingPoints, 0x80047DA0)
+extern int gSerialReadHandle; GAME_ADDRESS(gSerialReadHandle, 0x80050698)
 
-extern int gDiscReadStartFrame;
-extern int gDiscReadSector;
-extern volatile int gDiscSectorCallbacks;
-extern volatile int gDiscReadErrors;
-extern volatile int gDiscReadRetries;
-extern int gDiscQueueTail;
-extern volatile int gDiscQueueHead;
-extern int gCdPlaylist[10];
-extern unsigned char gCdAudioResult[8];
-extern CdlLOC gCdAudioCurrentPosition;
-extern CdlLOC gCdAudioPendingPosition;
-extern CdlLOC gCdTrackEnd;
-extern int gCdEndSector;
-extern int gCdPlaybackMode;
-extern int gCdPlaylistIndex;
-extern int gCdFadeStep;
-extern int gCdFadeVolume;
-extern CdlLOC gCdPlaybackPosition;
-extern int gCdResumeMode;
+extern int gDiscReadStartFrame; GAME_ADDRESS(gDiscReadStartFrame, 0x80045350)
+extern int gDiscReadSector; GAME_ADDRESS(gDiscReadSector, 0x80045354)
+extern volatile int gDiscSectorCallbacks; GAME_ADDRESS(gDiscSectorCallbacks, 0x80045358)
+extern volatile int gDiscReadErrors; GAME_ADDRESS(gDiscReadErrors, 0x8004535C)
+extern volatile int gDiscReadRetries; GAME_ADDRESS(gDiscReadRetries, 0x80045360)
+extern int gDiscQueueTail; GAME_ADDRESS(gDiscQueueTail, 0x80045364)
+extern volatile int gDiscQueueHead; GAME_ADDRESS(gDiscQueueHead, 0x80045368)
+extern int gCdPlaylist[10]; GAME_ADDRESS(gCdPlaylist, 0x80050640)
+extern unsigned char gCdAudioResult[8]; GAME_ADDRESS(gCdAudioResult, 0x80050668)
+extern CdlLOC gCdAudioCurrentPosition; GAME_ADDRESS(gCdAudioCurrentPosition, 0x80050670)
+extern CdlLOC gCdAudioPendingPosition; GAME_ADDRESS(gCdAudioPendingPosition, 0x80050674)
+extern CdlLOC gCdTrackEnd; GAME_ADDRESS(gCdTrackEnd, 0x80050678)
+extern int gCdEndSector; GAME_ADDRESS(gCdEndSector, 0x8005067C)
+extern int gCdPlaybackMode; GAME_ADDRESS(gCdPlaybackMode, 0x80050680)
+extern int gCdPlaylistIndex; GAME_ADDRESS(gCdPlaylistIndex, 0x80050684)
+extern int gCdFadeStep; GAME_ADDRESS(gCdFadeStep, 0x80050688)
+extern int gCdFadeVolume; GAME_ADDRESS(gCdFadeVolume, 0x8005068C)
+extern CdlLOC gCdPlaybackPosition; GAME_ADDRESS(gCdPlaybackPosition, 0x80050690)
+extern int gCdResumeMode; GAME_ADDRESS(gCdResumeMode, 0x80050694)
+
+#ifdef CB2_NATIVE
+_Static_assert(sizeof(VECTOR) == 16 && sizeof(MATRIX) == 32, "GTE data layout");
+_Static_assert(sizeof(DiscFileRecord) == 8, "Disc record layout");
+_Static_assert(sizeof(OverlayHeapStarts) == 56, "Heap address table layout");
+#endif
 
 #endif

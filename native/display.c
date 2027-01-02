@@ -7,7 +7,7 @@
 #include "gpu.h"
 #include "gte.h"
 #include "memory.h"
-#include "native_sdk.h"
+#include "sdk.h"
 #include "window.h"
 
 #include <SDL3/SDL_filesystem.h>
@@ -50,7 +50,9 @@ _Static_assert(sizeof(OrderingTable) == 20 && sizeof(CBMatrix) == 32, "LIBGS lay
 
 static struct {
     int headless, enabled;
-    uint32_t video, draw_callback, vblank[8];
+    uint32_t video;
+    void (*draw_callback)(void);
+    void (*vblank[8])(void);
     DrawEnv draw;
     DispEnv disp;
     int16_t colors[9];
@@ -112,38 +114,38 @@ uint32_t psx_VSync(uint32_t mode)
         cb_tick();
         for (unsigned n = 0; n < 8; ++n)
             if (display.vblank[n])
-                cb_call(display.vblank[n], 0, 0, 0, 0);
+                display.vblank[n]();
     }
     cb_write32(0x8004e2c4u, frame);
     return 0;
 }
 
-uint32_t psx_VSyncCallbacks(uint32_t channel, uint32_t callback)
+uint32_t psx_VSyncCallbacks(uint32_t channel, void (*callback)(void))
 {
     if (channel >= 8)
         return UINT32_MAX;
-    uint32_t old = display.vblank[channel];
+    void (*old)(void) = display.vblank[channel];
     display.vblank[channel] = callback;
-    return old;
+    return (uint32_t)(uintptr_t)old;
 }
 
-uint32_t psx_VSyncCallback(uint32_t callback)
+uint32_t psx_VSyncCallback(void (*callback)(void))
 {
     return psx_VSyncCallbacks(0, callback);
 }
 
-uint32_t psx_DrawSyncCallback(uint32_t callback)
+uint32_t psx_DrawSyncCallback(void (*callback)(void))
 {
-    uint32_t old = display.draw_callback;
+    void (*old)(void) = display.draw_callback;
     display.draw_callback = callback;
-    return old;
+    return (uint32_t)(uintptr_t)old;
 }
 
 uint32_t psx_DrawSync(uint32_t mode)
 {
     /* All GP0 submissions complete synchronously. */
     if (!mode && display.draw_callback)
-        cb_call(display.draw_callback, 0, 0, 0, 0);
+        display.draw_callback();
     return 0;
 }
 

@@ -20,12 +20,12 @@
 #include <unistd.h>
 #endif
 
-extern uint32_t cb_call(uint32_t address, uint32_t a, uint32_t b, uint32_t c, uint32_t d);
 
 /* BIOS events. Polled events latch one completion until TestEvent consumes
  * it. Interrupt-mode handlers run on the same thread as the guest. */
 typedef struct {
-    uint32_t cls, spec, mode, handler;
+    uint32_t cls, spec, mode;
+    int (*handler)(void);
     bool used, enabled, pending;
 } Event;
 
@@ -41,10 +41,10 @@ static Event *lookup(uint32_t id)
     return slot < EVENT_COUNT && events[slot].used ? &events[slot] : NULL;
 }
 
-static void dispatch(uint32_t handler)
+static void dispatch(int (*handler)(void))
 {
     in_callback = true;
-    cb_call(handler, 0, 0, 0, 0);
+    handler();
     in_callback = false;
 }
 
@@ -86,7 +86,7 @@ uint32_t psx_RestartCallback(void) { callbacks_enabled = true; return 0; }
 uint32_t psx_CheckCallback(void) { return in_callback; }
 
 
-uint32_t psx_OpenEvent(uint32_t cls, uint32_t spec, uint32_t mode, uint32_t handler)
+uint32_t psx_OpenEvent(uint32_t cls, uint32_t spec, uint32_t mode, int (*handler)(void))
 {
     for (unsigned i = 0; i < EVENT_COUNT; ++i) {
         if (!events[i].used) {
@@ -322,7 +322,7 @@ uint32_t psx_DelCOMB(void)
     return 0;
 }
 
-uint32_t psx__comb_control(uint32_t command, uint32_t arg, uint32_t value)
+uint32_t psx__comb_control(uint32_t command, uint32_t arg, uintptr_t value)
 {
     if (!console_id) return 0;
     if (command == 1 && arg == 1) lines = value;

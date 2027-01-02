@@ -77,7 +77,7 @@ typedef struct BpRiderProfile {
 
 typedef struct BpCourseRecordList {
     int count;
-    void *records;
+    void * GAME_PTR records;
 } BpCourseRecordList;
 
 typedef struct BpRiderTuningEntry {

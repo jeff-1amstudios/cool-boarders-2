@@ -18,9 +18,8 @@ The [SDL3 preview](native-mac.md) uses the project’s platform layer and psxsta
 See the [native reuse review](native-reuse.md) for subsystem decisions.
 The arm64 link resolves 206 of the 207 names directly through `psx_`
 bindings. The PS1 compiler startup hook `__main` has no native import.
-See `reports/native/progress.json` after `make native` for the actual
-imports, which also include platform helpers. Some bindings emulate
-disconnected devices or implement only the observed calls. The table below
+Some adapters emulate disconnected devices or implement only the observed
+calls. The table below
 estimates third-party source coverage independently of that link.
 
 ## Provider comparison

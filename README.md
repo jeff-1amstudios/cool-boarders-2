@@ -92,6 +92,17 @@ controller replay:
 | --- | --- |
 | ![Cool Boarders 2 title screen from the native macOS build](docs/images/native-macos-title.png) | ![Free Style racing at White Resort from the native macOS build](docs/images/native-macos-race.png) |
 
+Build the native executable directly with CMake and 64-bit Clang. The
+native build and package targets require no Python or PS1 build outputs.
+
+```sh
+cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native --parallel
+```
+
+The Makefile also provides shortcuts. The optional two-console launcher
+uses Python.
+
 ```sh
 make native-run        # build and play using your local USA BIN/CUE
 make native-package    # stage a local package under build/native/

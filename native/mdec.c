@@ -9,7 +9,8 @@
 #include <string.h>
 #include <stdio.h>
 
-static uint32_t callback, dest, words, seed;
+static void (*callback)(void);
+static uint32_t dest, words, seed;
 static int pumping;
 static const uint16_t *run, *end;
 static float basis[8][8];
@@ -30,17 +31,18 @@ static _Noreturn void invalid_at(int line)
 void psx_DecDCTReset(uint32_t mode)
 {
     if (mode>1) invalid_at(__LINE__);
-    dest=words=callback=pumping=0;
+    dest=words=pumping=0;
+    callback = NULL;
     for (int x=0;x<8;x++)
         for (int u=0;u<8;u++)
             basis[x][u]=u ? 0.5f*cosf((2*x+1)*u*0.19634954085f) : 0.35355339f;
 }
 
-uint32_t psx_DecDCToutCallback(uint32_t address)
+int psx_DecDCToutCallback(void (*address)(void))
 {
-    uint32_t old=callback;
+    void (*old)(void) = callback;
     callback=address;
-    return old;
+    return (int)(uintptr_t)old;
 }
 
 void psx_DecDCTvlcBuild(uint32_t address)
@@ -183,7 +185,7 @@ void psx_DecDCTout(uint32_t p,uint32_t count)
     while (dest) {
         slice(cb_ptr(dest,4ull*words),4*words);
         dest=0;
-        if (callback) cb_call(callback,0,0,0,0);
+        if (callback) callback();
     }
     pumping=0;
 }

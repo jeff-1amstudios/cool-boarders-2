@@ -52,7 +52,7 @@ unsigned char *ModeSelDrawCenterModeItem(GsOT *buffers, unsigned char *packet, s
 unsigned char *ModeSelDrawModeEffects(GsOT *buffers, unsigned char *packet, short selection);
 
 typedef struct ModeResourceRow {
-    int *entries[72];
+    int * GAME_PTR entries[72];
 } ModeResourceRow;
 
 unsigned char *ModeSelDrawRandomModeEffect(GsOT *buffers, unsigned char *packet);
@@ -105,13 +105,13 @@ int ModeSelPlayMovieStream(struct DiscFileRecord *file, int count);
 struct EndingMovieState;
 void ModeSelAllocateMovieBuffers(struct EndingMovieState *state);
 
-unsigned long *ModeSelInitializeMovieStream(struct DiscFileRecord *file, void (*callback)(void));
+GameULong *ModeSelInitializeMovieStream(struct DiscFileRecord *file, void (*callback)(void));
 
 void ModeSelStartMovieRead(struct DiscFileRecord *file);
 
 int ModeSelDecodeMovieFrame(struct EndingMovieState *state);
 
-unsigned long *ModeSelReadMovieBitstream(struct EndingMovieState *state);
+GameULong *ModeSelReadMovieBitstream(struct EndingMovieState *state);
 
 void ModeSelWaitForMovieFrame(struct EndingMovieState *state);
 
@@ -145,23 +145,23 @@ typedef struct ModeEntryRecord {
     unsigned char extra;
 } ModeEntryRecord;
 
-PACKET *ModeSelDrawEntryLabel(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *ModeSelDrawEntryLabel(GameULong *ot, PACKET *packet, int x, int y,
                       int label, ModeEntryRecord *entry);
 
-PACKET *ModeSelDrawHighlightedTime(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *ModeSelDrawHighlightedTime(GameULong *ot, PACKET *packet, int x, int y,
                       int value, int highlight);
 
-unsigned char *ModeSelDrawMenuText(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *ModeSelDrawMenuText(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, unsigned char *text);
 
-PACKET *ModeSelDrawHighlightedNumber(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *ModeSelDrawHighlightedNumber(GameULong *ot, PACKET *packet, int x, int y,
                       unsigned int value, int highlight, int mode);
 
 typedef struct ModePairIcons {
     Sprite16Texture entries[2];
 } ModePairIcons;
 
-PACKET *ModeSelDrawPairedIcons(unsigned long *ot, PACKET *packet, int x, int y, int spacing);
+PACKET *ModeSelDrawPairedIcons(GameULong *ot, PACKET *packet, int x, int y, int spacing);
 
 int ModeSelRunRecordSelection(int mode, int option);
 
@@ -169,21 +169,21 @@ typedef struct ModePageArrows {
     SpriteTexture entries[2];
 } ModePageArrows;
 
-PACKET *ModeSelDrawRecordPage(unsigned long *ot, PACKET *packet, unsigned int buttons,
+PACKET *ModeSelDrawRecordPage(GameULong *ot, PACKET *packet, unsigned int buttons,
                       int *state, int x, int y);
 
-PACKET *ModeSelDrawAlternateEntryLabel(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *ModeSelDrawAlternateEntryLabel(GameULong *ot, PACKET *packet, int x, int y,
                       int label, ModeEntryRecord *entry);
 
-unsigned char *ModeSelDrawRecordMenuText(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *ModeSelDrawRecordMenuText(GameULong *ordering_table, unsigned char *packet,
                              int x, int y, unsigned char *text);
 
-PACKET *ModeSelDrawRecordNumber(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *ModeSelDrawRecordNumber(GameULong *ot, PACKET *packet, int x, int y,
                       unsigned int value, int highlight, int mode);
 
 void ModeSelShowRecordPage(int mode, int option);
 
-unsigned char *ModeSelDrawRecordSelection(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *ModeSelDrawRecordSelection(GameULong *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *state, int x, int y);
 
 typedef struct ModeMenuColors {
@@ -194,29 +194,29 @@ typedef struct ModeProgressTextures {
     SpriteTexture entries[2];
 } ModeProgressTextures;
 
-PACKET *ModeSelDrawRecordPanel(unsigned long *ordering_table, PACKET *packet,
+PACKET *ModeSelDrawRecordPanel(GameULong *ordering_table, PACKET *packet,
                       int x, int y, int selection, int phase);
 
-PACKET *ModeSelDrawRecordText(unsigned long *ordering_table, PACKET *packet,
+PACKET *ModeSelDrawRecordText(GameULong *ordering_table, PACKET *packet,
                       int x, int y, unsigned char *record);
 
-unsigned char *ModeSelDrawGameRecordSelection(unsigned long *ordering_table, unsigned char *packet,
+unsigned char *ModeSelDrawGameRecordSelection(GameULong *ordering_table, unsigned char *packet,
                              unsigned int buttons, int *state, int x, int y);
 
-PACKET *ModeSelDrawGameRecords(unsigned long *ordering_table, PACKET *packet,
+PACKET *ModeSelDrawGameRecords(GameULong *ordering_table, PACKET *packet,
                       int x, int y, int selection, int phase);
 
-PACKET *ModeSelDrawGameEntry(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *ModeSelDrawGameEntry(GameULong *ot, PACKET *packet, int x, int y,
                       int row, CardGameEntry *entry, int selected);
 
 typedef struct ModeStripTextures {
     SpriteTexture entries[11];
 } ModeStripTextures;
 
-PACKET *ModeSelDrawEntryValue(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *ModeSelDrawEntryValue(GameULong *ot, PACKET *packet, int x, int y,
                       unsigned int value, int selected);
 
-PACKET *ModeSelDrawEntryPair(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *ModeSelDrawEntryPair(GameULong *ot, PACKET *packet, int x, int y,
                       unsigned int first, unsigned int second);
 
 short ModeSelExchangeModeSelection(short selection, short *source, short *destination, unsigned char state);
@@ -229,33 +229,33 @@ PACKET *ModeSelDrawLowerOption(GsOT *buffers, PACKET *packet, short selection);
 
 short ModeSelSynchronizeSelection(short index, short *source, short *settings);
 
-int func_8005AB6C(FileLoadState *state);
+int ModeSelRunModeSelectionOverlay(FileLoadState *state);
 
-void func_8005B7D4(GsOT *tables);
+void ModeSelRunModeTransitionEffect(GsOT *tables);
 
 typedef struct ModeTitleTable {
-    const unsigned char *entries[6];
+    const unsigned char * GAME_PTR entries[6];
 } ModeTitleTable;
 
-PACKET *func_8005E560(GsOT *buffers, PACKET *packet, short selection);
+PACKET *ModeSelDrawModeSelectionScreen(GsOT *buffers, PACKET *packet, short selection);
 
-PACKET *func_80060B34(GsOT *buffers, PACKET *packet, short selection);
+PACKET *ModeSelDrawSelectedModeItem(GsOT *buffers, PACKET *packet, short selection);
 
 typedef union ModeQuadScratch {
-    PrimitiveTag *tag;
+    PrimitiveTag * GAME_PTR tag;
     int index;
 } ModeQuadScratch;
 
-PACKET *func_80062110(GsOT *buffers, PACKET *packet);
+PACKET *ModeSelDrawModeBorderTiles(GsOT *buffers, PACKET *packet);
 
-PACKET *func_800638D8(GsOT *buffers, PACKET *packet, short glyph, short x, short y,
+PACKET *ModeSelDrawRotatedTitleGlyph(GsOT *buffers, PACKET *packet, short glyph, short x, short y,
                       SVECTOR *rotation);
 
 struct CardGameSettings;
-PACKET *func_8006717C(GsOT *buffers, PACKET *packet, struct CardGameSettings *settings, int mode);
+PACKET *ModeSelDrawPlayerInitials(GsOT *buffers, PACKET *packet, struct CardGameSettings *settings, int mode);
 
 typedef struct ModeCardMessages {
-    const char *text[14];
+    const char * GAME_PTR text[14];
 } ModeCardMessages;
 
 typedef struct ModeCardAudioVolumes {
@@ -263,28 +263,28 @@ typedef struct ModeCardAudioVolumes {
     short effect_volume;
 } ModeCardAudioVolumes;
 
-PACKET *func_80067878(GsOT *buffers, PACKET *packet, short *transition);
+PACKET *ModeSelUpdateSettingsSaveDialog(GsOT *buffers, PACKET *packet, short *transition);
 
-PACKET *func_80068E34(unsigned long *ot, PACKET *packet, unsigned int buttons,
+PACKET *ModeSelDrawRecordBrowser(GameULong *ot, PACKET *packet, unsigned int buttons,
                       int *state, int x, int y);
 
-PACKET *func_8006BFB0(unsigned long *ordering_table, PACKET *packet,
+PACKET *ModeSelDrawRecordEntryPanel(GameULong *ordering_table, PACKET *packet,
                       int result, int x, int y, int selection, int fade);
 
-PACKET *func_8006DA44(unsigned long *ot, PACKET *packet, int x, int y,
+PACKET *ModeSelDrawRecordValue(GameULong *ot, PACKET *packet, int x, int y,
                       unsigned int value, int highlight, int mode);
 
-PACKET *func_8006E604(unsigned long *ot, PACKET *packet, int x, int y, int value);
+PACKET *ModeSelAppendFormattedRecordTime(GameULong *ot, PACKET *packet, int x, int y, int value);
 
-short func_80065BD4(unsigned int selection);
+short ModeSelUpdateModeCursor(unsigned int selection);
 
-PACKET *func_8006D55C(unsigned long *ordering_table, PACKET *packet,
+PACKET *ModeSelDrawSavedEntryLabel(GameULong *ordering_table, PACKET *packet,
                       int x, int y, int label, ModeEntryRecord *entry, int selected);
 
 
 /* Shared declarations for authored storage objects. */
-extern unsigned char * gModeSelSettingsNameTable;
-extern ModeResourceRow gModeSelModeTexturesA[6];
-extern short gModeSelModeTextureCountA[6];
+extern unsigned char * GAME_PTR  gModeSelSettingsNameTable; GAME_ADDRESS(gModeSelSettingsNameTable, 0x800704E4)
+extern ModeResourceRow gModeSelModeTexturesA[6]; GAME_ADDRESS(gModeSelModeTexturesA, 0x80071510)
+extern short gModeSelModeTextureCountA[6]; GAME_ADDRESS(gModeSelModeTextureCountA, 0x80071BD0)
 
 #endif

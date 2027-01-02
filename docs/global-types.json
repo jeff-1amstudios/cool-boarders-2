@@ -2354,7 +2354,7 @@
     "size": "0x1E"
   },
   "BP.BIN:0x80096904": {
-    "name": "D_80096904",
+    "name": "gBpYesNoText",
     "type": "char[9]",
     "size": "0x9"
   },
@@ -2484,37 +2484,37 @@
     "size": "0x4"
   },
   "BP.BIN:0x800970E0": {
-    "name": "D_800970E0",
+    "name": "gBpTimeRecordColors",
     "type": "struct BpRecordColors",
     "size": "0x8"
   },
   "BP.BIN:0x800970E8": {
-    "name": "D_800970E8",
+    "name": "gBpTimeRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "BP.BIN:0x800970FC": {
-    "name": "D_800970FC",
+    "name": "gBpRecordStageLabel",
     "type": "unsigned char[3]",
     "size": "0x3"
   },
   "BP.BIN:0x80097100": {
-    "name": "D_80097100",
+    "name": "gBpScoreRecordColors",
     "type": "struct BpRecordColors",
     "size": "0x8"
   },
   "BP.BIN:0x80097108": {
-    "name": "D_80097108",
+    "name": "gBpScoreRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "BP.BIN:0x8009711C": {
-    "name": "D_8009711C",
+    "name": "gBpTrickRecordColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "BP.BIN:0x80097120": {
-    "name": "D_80097120",
+    "name": "gBpTrickRecordTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
@@ -2549,32 +2549,32 @@
     "size": "0x8"
   },
   "BP.BIN:0x80097204": {
-    "name": "D_80097204",
+    "name": "gBpNameEntryFilename",
     "type": "char[18]",
     "size": "0x12"
   },
   "BP.BIN:0x80097218": {
-    "name": "D_80097218",
+    "name": "gBpSpecialBoardFilename",
     "type": "char[17]",
     "size": "0x11"
   },
   "BP.BIN:0x8009722C": {
-    "name": "D_8009722C",
+    "name": "gBpRecordResultTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "BP.BIN:0x80097238": {
-    "name": "D_80097238",
+    "name": "gBpRecordResultFontRect",
     "type": "struct RECT",
     "size": "0x8"
   },
   "BP.BIN:0x80097240": {
-    "name": "D_80097240",
+    "name": "gBpRecordResultTextColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "BP.BIN:0x80097244": {
-    "name": "D_80097244",
+    "name": "gBpResultMenuChoices",
     "type": "struct BpResultMenuChoices",
     "size": "0x20"
   },
@@ -2594,32 +2594,32 @@
     "size": "0x10"
   },
   "BP.BIN:0x800972F8": {
-    "name": "D_800972F8",
+    "name": "gBpScoreMenuTextures",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "BP.BIN:0x80097320": {
-    "name": "D_80097320",
+    "name": "gBpScoreSubmenuTextures",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "BP.BIN:0x80097348": {
-    "name": "D_80097348",
+    "name": "gBpScoreMenuLabels",
     "type": "struct BpMessageTextures",
     "size": "0x3C"
   },
   "BP.BIN:0x80097384": {
-    "name": "D_80097384",
+    "name": "gBpScoreLabelPositions",
     "type": "struct BpScoreLabelPositions",
     "size": "0x30"
   },
   "BP.BIN:0x800973B4": {
-    "name": "D_800973B4",
+    "name": "gBpScoreMenuHeadingTextures",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "BP.BIN:0x800973DC": {
-    "name": "D_800973DC",
+    "name": "gBpScoreHeadingPositions",
     "type": "struct BpScoreHeadingPositions",
     "size": "0x10"
   },
@@ -2644,12 +2644,12 @@
     "size": "0xA"
   },
   "BP.BIN:0x8009744C": {
-    "name": "D_8009744C",
+    "name": "gBpResultBarLimits",
     "type": "struct BpResultBarLimits",
     "size": "0x12"
   },
   "BP.BIN:0x80097460": {
-    "name": "D_80097460",
+    "name": "gBpBarHeights",
     "type": "struct BpBarHeights",
     "size": "0x14"
   },
@@ -2839,7 +2839,7 @@
     "size": "0x2"
   },
   "BP.BIN:0x80097FBC": {
-    "name": "D_80097FBC",
+    "name": "gBpConfirmationOffsetX",
     "type": "int",
     "size": "0x4"
   },
@@ -3763,7 +3763,7 @@
     "size": "0x4"
   },
   "BP.BIN:0x8009FA48": {
-    "name": "D_8009FA48",
+    "name": "gBpRecordName",
     "type": "unsigned int",
     "size": "0x4"
   },
@@ -4232,12 +4232,12 @@
     "size": "0x20"
   },
   "COMB.BIN:0x80098938": {
-    "name": "D_80098938",
+    "name": "gCombTurnRate",
     "type": "int",
     "size": "0x4"
   },
   "COMB.BIN:0x8009893C": {
-    "name": "D_8009893C",
+    "name": "gCombBrakeTurnRate",
     "type": "int",
     "size": "0x4"
   },
@@ -4462,27 +4462,27 @@
     "size": "0x2"
   },
   "COMB.BIN:0x80098EF8": {
-    "name": "D_80098EF8",
+    "name": "gCombTriggerSounds",
     "type": "struct CombTriggerSounds",
     "size": "0x6"
   },
   "COMB.BIN:0x80099078": {
-    "name": "D_80099078",
+    "name": "gCombImpactLossTable",
     "type": "struct CombCollisionTable",
     "size": "0x1E"
   },
   "COMB.BIN:0x80099098": {
-    "name": "D_80099098",
+    "name": "gCombImpactThresholds",
     "type": "struct CombCollisionTable",
     "size": "0x1E"
   },
   "COMB.BIN:0x800991E8": {
-    "name": "D_800991E8",
+    "name": "gCombYesNoText",
     "type": "char[9]",
     "size": "0x9"
   },
   "COMB.BIN:0x800991F4": {
-    "name": "D_800991F4",
+    "name": "gCombMenuArrowText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -4552,22 +4552,22 @@
     "size": "0x14"
   },
   "COMB.BIN:0x80099374": {
-    "name": "D_80099374",
+    "name": "gCombNoisePitchRanges",
     "type": "struct BpSoundTable",
     "size": "0x14"
   },
   "COMB.BIN:0x80099388": {
-    "name": "D_80099388",
+    "name": "gCombNoisePitchBases",
     "type": "struct BpSoundTable",
     "size": "0x14"
   },
   "COMB.BIN:0x8009939C": {
-    "name": "D_8009939C",
+    "name": "gCombNoiseVolumes",
     "type": "struct BpSoundTable",
     "size": "0x14"
   },
   "COMB.BIN:0x800993B0": {
-    "name": "D_800993B0",
+    "name": "gCombSampleVolumes",
     "type": "struct BpSoundTable",
     "size": "0x14"
   },
@@ -4692,37 +4692,37 @@
     "size": "0x4"
   },
   "COMB.BIN:0x80099A38": {
-    "name": "D_80099A38",
+    "name": "gCombTimeRecordColors",
     "type": "struct BpRecordColors",
     "size": "0x8"
   },
   "COMB.BIN:0x80099A40": {
-    "name": "D_80099A40",
+    "name": "gCombTimeRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "COMB.BIN:0x80099A54": {
-    "name": "D_80099A54",
+    "name": "gCombRecordStageLabel",
     "type": "unsigned char[3]",
     "size": "0x3"
   },
   "COMB.BIN:0x80099A58": {
-    "name": "D_80099A58",
+    "name": "gCombScoreRecordColors",
     "type": "struct BpRecordColors",
     "size": "0x8"
   },
   "COMB.BIN:0x80099A60": {
-    "name": "D_80099A60",
+    "name": "gCombScoreRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "COMB.BIN:0x80099A74": {
-    "name": "D_80099A74",
+    "name": "gCombTrickRecordColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "COMB.BIN:0x80099A78": {
-    "name": "D_80099A78",
+    "name": "gCombTrickRecordTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
@@ -4757,32 +4757,32 @@
     "size": "0x8"
   },
   "COMB.BIN:0x80099B5C": {
-    "name": "D_80099B5C",
+    "name": "gCombNameEntryFilename",
     "type": "char[18]",
     "size": "0x12"
   },
   "COMB.BIN:0x80099B70": {
-    "name": "D_80099B70",
+    "name": "gCombSpecialBoardFilename",
     "type": "char[17]",
     "size": "0x11"
   },
   "COMB.BIN:0x80099B84": {
-    "name": "D_80099B84",
+    "name": "gCombRecordResultTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "COMB.BIN:0x80099B90": {
-    "name": "D_80099B90",
+    "name": "gCombRecordResultFontRect",
     "type": "struct RECT",
     "size": "0x8"
   },
   "COMB.BIN:0x80099B98": {
-    "name": "D_80099B98",
+    "name": "gCombRecordResultTextColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "COMB.BIN:0x80099B9C": {
-    "name": "D_80099B9C",
+    "name": "gCombResultMenuChoices",
     "type": "struct BpResultMenuChoices",
     "size": "0x20"
   },
@@ -4802,32 +4802,32 @@
     "size": "0x10"
   },
   "COMB.BIN:0x80099C50": {
-    "name": "D_80099C50",
+    "name": "gCombScoreMenuTextures",
     "type": "struct CombMenuTextures",
     "size": "0x28"
   },
   "COMB.BIN:0x80099C78": {
-    "name": "D_80099C78",
+    "name": "gCombScoreSubmenuTextures",
     "type": "struct CombMenuTextures",
     "size": "0x28"
   },
   "COMB.BIN:0x80099CA0": {
-    "name": "D_80099CA0",
+    "name": "gCombScoreMenuLabels",
     "type": "struct CombAnnouncementTextures",
     "size": "0x3C"
   },
   "COMB.BIN:0x80099CDC": {
-    "name": "D_80099CDC",
+    "name": "gCombMenuPositions",
     "type": "struct CombMenuPositions",
     "size": "0x30"
   },
   "COMB.BIN:0x80099D0C": {
-    "name": "D_80099D0C",
+    "name": "gCombScoreMenuHeadingTextures",
     "type": "struct CombMenuTextures",
     "size": "0x28"
   },
   "COMB.BIN:0x80099D34": {
-    "name": "D_80099D34",
+    "name": "gCombMenuPairPositions",
     "type": "struct CombMenuPairPositions",
     "size": "0x10"
   },
@@ -4837,27 +4837,27 @@
     "size": "0xA"
   },
   "COMB.BIN:0x80099D50": {
-    "name": "D_80099D50",
+    "name": "gCombTransitionTiles",
     "type": "struct BpMenuTextures",
     "size": "0x1E"
   },
   "COMB.BIN:0x80099D70": {
-    "name": "D_80099D70",
+    "name": "gCombModeLogos",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "COMB.BIN:0x80099D98": {
-    "name": "D_80099D98",
+    "name": "gCombModeBorder",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "COMB.BIN:0x80099DA4": {
-    "name": "D_80099DA4",
+    "name": "gCombResultBarLimits",
     "type": "struct BpResultBarLimits",
     "size": "0x12"
   },
   "COMB.BIN:0x80099DB8": {
-    "name": "D_80099DB8",
+    "name": "gCombBarHeights",
     "type": "struct BpBarHeights",
     "size": "0x14"
   },
@@ -4967,7 +4967,7 @@
     "size": "0x6C"
   },
   "COMB.BIN:0x8009A5EC": {
-    "name": "D_8009A5EC",
+    "name": "gCombRandomMoveChoices",
     "type": "short[3]",
     "size": "0x6"
   },
@@ -4997,12 +4997,12 @@
     "size": "0x18"
   },
   "COMB.BIN:0x8009A6D4": {
-    "name": "D_8009A6D4",
+    "name": "gCombCollisionProbeOffsetX",
     "type": "short",
     "size": "0x2"
   },
   "COMB.BIN:0x8009A6D6": {
-    "name": "D_8009A6D6",
+    "name": "gCombCollisionProbeOffsetZ",
     "type": "short",
     "size": "0x2"
   },
@@ -5052,7 +5052,7 @@
     "size": "0x2"
   },
   "COMB.BIN:0x8009A90C": {
-    "name": "D_8009A90C",
+    "name": "gCombConfirmationOffsetX",
     "type": "int",
     "size": "0x4"
   },
@@ -5691,27 +5691,27 @@
     "size": "0x2"
   },
   "COMB.BIN:0x800A4D60": {
-    "name": "D_800A4D60",
+    "name": "gCombSoundPitchBase",
     "type": "int",
     "size": "0x4"
   },
   "COMB.BIN:0x800A4D64": {
-    "name": "D_800A4D64",
+    "name": "gCombSmoothedSoundLevel",
     "type": "int",
     "size": "0x4"
   },
   "COMB.BIN:0x800A4D68": {
-    "name": "D_800A4D68",
+    "name": "gCombNoiseMode",
     "type": "int",
     "size": "0x4"
   },
   "COMB.BIN:0x800A4D6C": {
-    "name": "D_800A4D6C",
+    "name": "gCombNoiseClock",
     "type": "int",
     "size": "0x4"
   },
   "COMB.BIN:0x800A4D70": {
-    "name": "D_800A4D70",
+    "name": "gCombSmoothedVolume",
     "type": "int",
     "size": "0x4"
   },
@@ -5781,72 +5781,72 @@
     "size": "0x80"
   },
   "COMB.BIN:0x800A5108": {
-    "name": "D_800A5108",
+    "name": "gCombCourseRotationX",
     "type": "long[2]",
     "size": "0x8"
   },
   "COMB.BIN:0x800A5110": {
-    "name": "D_800A5110",
+    "name": "gCombCourseRotationY",
     "type": "long[2]",
     "size": "0x8"
   },
   "COMB.BIN:0x800A5118": {
-    "name": "D_800A5118",
+    "name": "gCombCourseRotationZ",
     "type": "long[2]",
     "size": "0x8"
   },
   "COMB.BIN:0x800A5120": {
-    "name": "D_800A5120",
+    "name": "gCombCoursePositionX",
     "type": "long[2]",
     "size": "0x8"
   },
   "COMB.BIN:0x800A5128": {
-    "name": "D_800A5128",
+    "name": "gCombCoursePositionY",
     "type": "long[2]",
     "size": "0x8"
   },
   "COMB.BIN:0x800A5130": {
-    "name": "D_800A5130",
+    "name": "gCombCoursePositionZ",
     "type": "long[2]",
     "size": "0x8"
   },
   "COMB.BIN:0x800A5138": {
-    "name": "D_800A5138",
+    "name": "gCombCourseModelCoordinate",
     "type": "struct _GsCOORDINATE2",
     "size": "0x50"
   },
   "COMB.BIN:0x800A5188": {
-    "name": "D_800A5188",
+    "name": "gCombCourseModelObject",
     "type": "struct GsDOBJ2",
     "size": "0x10"
   },
   "COMB.BIN:0x800A5198": {
-    "name": "D_800A5198",
+    "name": "gCombEffectFrameLimits",
     "type": "short[2]",
     "size": "0x4"
   },
   "COMB.BIN:0x800A519C": {
-    "name": "D_800A519C",
+    "name": "gCombEffectRotations",
     "type": "struct SVECTOR",
     "size": "0x8"
   },
   "COMB.BIN:0x800A51A4": {
-    "name": "D_800A51A4",
+    "name": "gCombCourseModelYaw",
     "type": "short",
     "size": "0x2"
   },
   "COMB.BIN:0x800A51A6": {
-    "name": "D_800A51A6",
+    "name": "gCombCourseModelRoll",
     "type": "short",
     "size": "0x2"
   },
   "COMB.BIN:0x800A51A8": {
-    "name": "D_800A51A8",
+    "name": "gCombCourseModelAngle",
     "type": "short",
     "size": "0x2"
   },
   "COMB.BIN:0x800A51AC": {
-    "name": "D_800A51AC",
+    "name": "gCombEffectFrames",
     "type": "short[2]",
     "size": "0x4"
   },
@@ -5861,32 +5861,32 @@
     "size": "0x300"
   },
   "COMB.BIN:0x800A57B0": {
-    "name": "D_800A57B0",
+    "name": "gCombCameraWorldX",
     "type": "int",
     "size": "0x4"
   },
   "COMB.BIN:0x800A57B4": {
-    "name": "D_800A57B4",
+    "name": "gCombCameraWorldY",
     "type": "int",
     "size": "0x4"
   },
   "COMB.BIN:0x800A57B8": {
-    "name": "D_800A57B8",
+    "name": "gCombCameraWorldZ",
     "type": "int",
     "size": "0x4"
   },
   "COMB.BIN:0x800A57BC": {
-    "name": "D_800A57BC",
+    "name": "gCombCameraSection",
     "type": "short",
     "size": "0x2"
   },
   "COMB.BIN:0x800A57C0": {
-    "name": "D_800A57C0",
+    "name": "gCombCameraPhase",
     "type": "short",
     "size": "0x2"
   },
   "COMB.BIN:0x800A57C4": {
-    "name": "D_800A57C4",
+    "name": "gCombCameraVariant",
     "type": "short",
     "size": "0x2"
   },
@@ -5916,7 +5916,7 @@
     "size": "0x2"
   },
   "COMB.BIN:0x800A57E0": {
-    "name": "D_800A57E0",
+    "name": "gCombModelDrawMode",
     "type": "struct DR_MODE",
     "size": "0xC"
   },
@@ -5971,7 +5971,7 @@
     "size": "0x4"
   },
   "COMB.BIN:0x800A5B08": {
-    "name": "D_800A5B08",
+    "name": "gCombRecordName",
     "type": "unsigned int",
     "size": "0x4"
   },
@@ -6246,57 +6246,57 @@
     "size": "0xD"
   },
   "ENDING.BIN:0x80062EE4": {
-    "name": "D_80062EE4",
+    "name": "gEndingImageColumns",
     "type": "struct EndingImageColumns",
     "size": "0x8"
   },
   "ENDING.BIN:0x80062EEC": {
-    "name": "D_80062EEC",
+    "name": "gEndingInitialActorPositions",
     "type": "struct EndingPositions",
     "size": "0x30"
   },
   "ENDING.BIN:0x80062F1C": {
-    "name": "D_80062F1C",
+    "name": "gEndingResultActorPositions",
     "type": "struct EndingPositions",
     "size": "0x30"
   },
   "ENDING.BIN:0x80062F4C": {
-    "name": "D_80062F4C",
+    "name": "gEndingHardModeText",
     "type": "char[12]",
     "size": "0xC"
   },
   "ENDING.BIN:0x80062F58": {
-    "name": "D_80062F58",
+    "name": "gEndingMirrorModeText",
     "type": "char[12]",
     "size": "0xC"
   },
   "ENDING.BIN:0x80062F64": {
-    "name": "D_80062F64",
+    "name": "gEndingBoostModeText",
     "type": "char[12]",
     "size": "0xC"
   },
   "ENDING.BIN:0x80062F70": {
-    "name": "D_80062F70",
+    "name": "gEndingModeNames",
     "type": "struct EndingModeNames",
     "size": "0xC"
   },
   "ENDING.BIN:0x80062F7C": {
-    "name": "D_80062F7C",
+    "name": "gEndingCongratulationsText",
     "type": "char[17]",
     "size": "0x11"
   },
   "ENDING.BIN:0x80062F90": {
-    "name": "D_80062F90",
+    "name": "gEndingNextLevelText",
     "type": "char[30]",
     "size": "0x1E"
   },
   "ENDING.BIN:0x80062FB0": {
-    "name": "D_80062FB0",
+    "name": "gEndingSavingText",
     "type": "char[12]",
     "size": "0xC"
   },
   "ENDING.BIN:0x80062FBC": {
-    "name": "D_80062FBC",
+    "name": "gEndingSaveSuccessfulText",
     "type": "char[17]",
     "size": "0x11"
   },
@@ -6546,22 +6546,22 @@
     "size": "0x10"
   },
   "FREE.BIN:0x80096168": {
-    "name": "D_80096168",
+    "name": "gFreeContinueText",
     "type": "char[9]",
     "size": "0x9"
   },
   "FREE.BIN:0x80096174": {
-    "name": "D_80096174",
+    "name": "gFreeExitText",
     "type": "char[5]",
     "size": "0x5"
   },
   "FREE.BIN:0x8009617C": {
-    "name": "D_8009617C",
+    "name": "gFreeRestartText",
     "type": "char[8]",
     "size": "0x8"
   },
   "FREE.BIN:0x80096184": {
-    "name": "D_80096184",
+    "name": "gFreeSelectText",
     "type": "char[7]",
     "size": "0x7"
   },
@@ -6571,12 +6571,12 @@
     "size": "0x4"
   },
   "FREE.BIN:0x80096190": {
-    "name": "D_80096190",
+    "name": "gFreePauseText",
     "type": "char[7]",
     "size": "0x7"
   },
   "FREE.BIN:0x80096198": {
-    "name": "D_80096198",
+    "name": "gFreeResumePrompt",
     "type": "char[31]",
     "size": "0x1F"
   },
@@ -6686,12 +6686,12 @@
     "size": "0x20"
   },
   "FREE.BIN:0x80096A18": {
-    "name": "D_80096A18",
+    "name": "gFreeTurnRate",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x80096A1C": {
-    "name": "D_80096A1C",
+    "name": "gFreeBrakeTurnRate",
     "type": "int",
     "size": "0x4"
   },
@@ -6786,7 +6786,7 @@
     "size": "0x7"
   },
   "FREE.BIN:0x80096B78": {
-    "name": "D_80096B78",
+    "name": "gFreeBlankText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -6896,32 +6896,32 @@
     "size": "0x5"
   },
   "FREE.BIN:0x80096C70": {
-    "name": "D_80096C70",
+    "name": "gFreeCounterFormat",
     "type": "char[6]",
     "size": "0x6"
   },
   "FREE.BIN:0x80096FC8": {
-    "name": "D_80096FC8",
+    "name": "gFreeTriggerSounds",
     "type": "struct FreeTriggerSounds",
     "size": "0x6"
   },
   "FREE.BIN:0x80097148": {
-    "name": "D_80097148",
+    "name": "gFreeImpactLossTable",
     "type": "struct FreeResponseTable",
     "size": "0x1E"
   },
   "FREE.BIN:0x80097168": {
-    "name": "D_80097168",
+    "name": "gFreeImpactThresholds",
     "type": "struct FreeResponseTable",
     "size": "0x1E"
   },
   "FREE.BIN:0x800972B8": {
-    "name": "D_800972B8",
+    "name": "gFreeYesNoText",
     "type": "char[9]",
     "size": "0x9"
   },
   "FREE.BIN:0x800972C4": {
-    "name": "D_800972C4",
+    "name": "gFreeMenuArrowText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -6946,12 +6946,12 @@
     "size": "0x14"
   },
   "FREE.BIN:0x80097318": {
-    "name": "D_80097318",
+    "name": "gFreeScoreTextures",
     "type": "struct FreeScoreTextures",
     "size": "0x46"
   },
   "FREE.BIN:0x80097360": {
-    "name": "D_80097360",
+    "name": "gFreeScoreTimings",
     "type": "struct FreeScoreTimings",
     "size": "0x2A"
   },
@@ -6981,32 +6981,32 @@
     "size": "0x4"
   },
   "FREE.BIN:0x8009741C": {
-    "name": "D_8009741C",
+    "name": "gFreeSoundPitch",
     "type": "int[5]",
     "size": "0x14"
   },
   "FREE.BIN:0x80097430": {
-    "name": "D_80097430",
+    "name": "gFreeSoundSample",
     "type": "int[5]",
     "size": "0x14"
   },
   "FREE.BIN:0x80097444": {
-    "name": "D_80097444",
+    "name": "gFreeSoundClockScale",
     "type": "struct FreeSoundTable",
     "size": "0x14"
   },
   "FREE.BIN:0x80097458": {
-    "name": "D_80097458",
+    "name": "gFreeSoundClockBase",
     "type": "struct FreeSoundTable",
     "size": "0x14"
   },
   "FREE.BIN:0x8009746C": {
-    "name": "D_8009746C",
+    "name": "gFreeNoiseScale",
     "type": "struct FreeSoundTable",
     "size": "0x14"
   },
   "FREE.BIN:0x80097480": {
-    "name": "D_80097480",
+    "name": "gFreeSampleScale",
     "type": "struct FreeSoundTable",
     "size": "0x14"
   },
@@ -7041,57 +7041,57 @@
     "size": "0x4"
   },
   "FREE.BIN:0x8009791C": {
-    "name": "D_8009791C",
+    "name": "gFreeTimeRecordColors",
     "type": "struct FreeRecordColors",
     "size": "0x8"
   },
   "FREE.BIN:0x80097924": {
-    "name": "D_80097924",
+    "name": "gFreeTimeRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "FREE.BIN:0x80097938": {
-    "name": "D_80097938",
+    "name": "gFreeRecordStageLabel",
     "type": "unsigned char[3]",
     "size": "0x3"
   },
   "FREE.BIN:0x8009793C": {
-    "name": "D_8009793C",
+    "name": "gFreeScoreRecordColors",
     "type": "struct FreeRecordColors",
     "size": "0x8"
   },
   "FREE.BIN:0x80097944": {
-    "name": "D_80097944",
+    "name": "gFreeScoreRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "FREE.BIN:0x80097958": {
-    "name": "D_80097958",
+    "name": "gFreeTrickRecordColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "FREE.BIN:0x8009795C": {
-    "name": "D_8009795C",
+    "name": "gFreeTrickRecordTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "FREE.BIN:0x80097968": {
-    "name": "D_80097968",
+    "name": "gFreeRecordLabels",
     "type": "struct DisplayTextureSet3",
     "size": "0x1E"
   },
   "FREE.BIN:0x80097988": {
-    "name": "D_80097988",
+    "name": "gFreeStatusIcons",
     "type": "struct FreeStatusIcons",
     "size": "0x1C"
   },
   "FREE.BIN:0x800979A4": {
-    "name": "D_800979A4",
+    "name": "gFreeStatusPages",
     "type": "struct FreeStatusPages",
     "size": "0xE"
   },
   "FREE.BIN:0x800979B4": {
-    "name": "D_800979B4",
+    "name": "gFreeRankingTextures",
     "type": "struct FreeRankingTextures",
     "size": "0x78"
   },
@@ -7106,32 +7106,32 @@
     "size": "0x8"
   },
   "FREE.BIN:0x80097A40": {
-    "name": "D_80097A40",
+    "name": "gFreeNameEntryFilename",
     "type": "char[18]",
     "size": "0x12"
   },
   "FREE.BIN:0x80097A54": {
-    "name": "D_80097A54",
+    "name": "gFreeSpecialBoardFilename",
     "type": "char[17]",
     "size": "0x11"
   },
   "FREE.BIN:0x80097A68": {
-    "name": "D_80097A68",
+    "name": "gFreeRecordResultTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "FREE.BIN:0x80097A74": {
-    "name": "D_80097A74",
+    "name": "gFreeRecordResultFontRect",
     "type": "struct RECT",
     "size": "0x8"
   },
   "FREE.BIN:0x80097A7C": {
-    "name": "D_80097A7C",
+    "name": "gFreeRecordResultTextColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "FREE.BIN:0x80097A80": {
-    "name": "D_80097A80",
+    "name": "gFreeResultMenuChoices",
     "type": "struct FreeResultMenuChoices",
     "size": "0x20"
   },
@@ -7151,32 +7151,32 @@
     "size": "0x10"
   },
   "FREE.BIN:0x80097B34": {
-    "name": "D_80097B34",
+    "name": "gFreeScoreMenuTextures",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "FREE.BIN:0x80097B5C": {
-    "name": "D_80097B5C",
+    "name": "gFreeScoreSubmenuTextures",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "FREE.BIN:0x80097B84": {
-    "name": "D_80097B84",
+    "name": "gFreeScoreMenuLabels",
     "type": "struct FreeScoreMenuLabels",
     "size": "0x3C"
   },
   "FREE.BIN:0x80097BC0": {
-    "name": "D_80097BC0",
+    "name": "gFreeScoreLabelPositions",
     "type": "struct FreeScoreLabelPositions",
     "size": "0x30"
   },
   "FREE.BIN:0x80097BF0": {
-    "name": "D_80097BF0",
+    "name": "gFreeScoreMenuHeadingTextures",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "FREE.BIN:0x80097C18": {
-    "name": "D_80097C18",
+    "name": "gFreeScoreHeadingPositions",
     "type": "struct FreeScoreHeadingPositions",
     "size": "0x10"
   },
@@ -7186,27 +7186,27 @@
     "size": "0xA"
   },
   "FREE.BIN:0x80097C34": {
-    "name": "D_80097C34",
+    "name": "gFreeTransitionTiles",
     "type": "struct DisplayTextureSet3",
     "size": "0x1E"
   },
   "FREE.BIN:0x80097C54": {
-    "name": "D_80097C54",
+    "name": "gFreeModeLogos",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "FREE.BIN:0x80097C7C": {
-    "name": "D_80097C7C",
+    "name": "gFreeModeBorder",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "FREE.BIN:0x80097C88": {
-    "name": "D_80097C88",
+    "name": "gFreeResultBarLimits",
     "type": "struct FreeResultBarLimits",
     "size": "0x12"
   },
   "FREE.BIN:0x80097C9C": {
-    "name": "D_80097C9C",
+    "name": "gFreeBarHeights",
     "type": "struct FreeBarHeights",
     "size": "0x14"
   },
@@ -7221,7 +7221,7 @@
     "size": "0x4"
   },
   "FREE.BIN:0x80097DBC": {
-    "name": "D_80097DBC",
+    "name": "gFreeCourseRecords",
     "type": "FreeMenuEntry[16][10]",
     "size": "0x3C0"
   },
@@ -7251,12 +7251,12 @@
     "size": "0x28"
   },
   "FREE.BIN:0x800982A8": {
-    "name": "D_800982A8",
+    "name": "gFreePrimaryCoordinateIndices",
     "type": "int[12]",
     "size": "0x30"
   },
   "FREE.BIN:0x800982D8": {
-    "name": "D_800982D8",
+    "name": "gFreeAlternateCoordinateIndices",
     "type": "int[7]",
     "size": "0x1C"
   },
@@ -7266,12 +7266,12 @@
     "size": "0x80"
   },
   "FREE.BIN:0x80098374": {
-    "name": "D_80098374",
+    "name": "gFreeCourseModelInitialized",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x80098378": {
-    "name": "D_80098378",
+    "name": "gFreeRiderAnimationIndices",
     "type": "unsigned char[101]",
     "size": "0x65"
   },
@@ -7316,7 +7316,7 @@
     "size": "0x6C"
   },
   "FREE.BIN:0x800984D0": {
-    "name": "D_800984D0",
+    "name": "gFreeRandomMoveChoices",
     "type": "short[3]",
     "size": "0x6"
   },
@@ -7346,12 +7346,12 @@
     "size": "0x18"
   },
   "FREE.BIN:0x800985B8": {
-    "name": "D_800985B8",
+    "name": "gFreeCollisionProbeOffsetX",
     "type": "short",
     "size": "0x2"
   },
   "FREE.BIN:0x800985BA": {
-    "name": "D_800985BA",
+    "name": "gFreeCollisionProbeOffsetZ",
     "type": "short",
     "size": "0x2"
   },
@@ -7401,7 +7401,7 @@
     "size": "0x2"
   },
   "FREE.BIN:0x800987F0": {
-    "name": "D_800987F0",
+    "name": "gFreeConfirmationOffsetX",
     "type": "int",
     "size": "0x4"
   },
@@ -7421,12 +7421,12 @@
     "size": "0x18"
   },
   "FREE.BIN:0x8009A3FC": {
-    "name": "D_8009A3FC",
+    "name": "gFreePopupPhase",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x8009A400": {
-    "name": "D_8009A400",
+    "name": "gFreePopupScore",
     "type": "int",
     "size": "0x4"
   },
@@ -7571,7 +7571,7 @@
     "size": "0x8"
   },
   "FREE.BIN:0x8009DE48": {
-    "name": "D_8009DE48",
+    "name": "gFreeSceneScreenScale",
     "type": "struct SVECTOR",
     "size": "0x8"
   },
@@ -7606,12 +7606,12 @@
     "size": "0x8"
   },
   "FREE.BIN:0x8009DE70": {
-    "name": "D_8009DE70",
+    "name": "gFreeActivePlayerData",
     "type": "FreeSurfaceState *",
     "size": "0x4"
   },
   "FREE.BIN:0x8009DE74": {
-    "name": "D_8009DE74",
+    "name": "gFreeRiders",
     "type": "FreeObjectState[4]",
     "size": "0x4A20"
   },
@@ -7676,12 +7676,12 @@
     "size": "0x2"
   },
   "FREE.BIN:0x800A28E4": {
-    "name": "D_800A28E4",
+    "name": "gFreeCurrentRunMenu",
     "type": "FreeMenuEntry *",
     "size": "0x4"
   },
   "FREE.BIN:0x800A28E8": {
-    "name": "D_800A28E8",
+    "name": "gFreeRunStatus",
     "type": "int",
     "size": "0x4"
   },
@@ -7721,7 +7721,7 @@
     "size": "0x10"
   },
   "FREE.BIN:0x800A293C": {
-    "name": "D_800A293C",
+    "name": "gFreeRunStateData",
     "type": "int",
     "size": "0x4"
   },
@@ -7731,12 +7731,12 @@
     "size": "0x4"
   },
   "FREE.BIN:0x800A2948": {
-    "name": "D_800A2948",
+    "name": "gFreeAnimationTable",
     "type": "FreeRelativeTableHeader *",
     "size": "0x4"
   },
   "FREE.BIN:0x800A294C": {
-    "name": "D_800A294C",
+    "name": "gFreeAlternateAnimationTable",
     "type": "FreeRelativeTableHeader *",
     "size": "0x4"
   },
@@ -7756,7 +7756,7 @@
     "size": "0x4"
   },
   "FREE.BIN:0x800A295C": {
-    "name": "D_800A295C",
+    "name": "gFreeCourseGeometry",
     "type": "FreeGeometryHeader *",
     "size": "0x4"
   },
@@ -7766,7 +7766,7 @@
     "size": "0x4"
   },
   "FREE.BIN:0x800A2964": {
-    "name": "D_800A2964",
+    "name": "gFreeRiderAnimationArchive",
     "type": "FreeRelativeTableHeader *",
     "size": "0x4"
   },
@@ -7786,27 +7786,27 @@
     "size": "0x4"
   },
   "FREE.BIN:0x800A2974": {
-    "name": "D_800A2974",
+    "name": "gFreeCourseModelData",
     "type": "unsigned long *",
     "size": "0x4"
   },
   "FREE.BIN:0x800A2978": {
-    "name": "D_800A2978",
+    "name": "gFreePlayerModelObject",
     "type": "struct GsDOBJ2",
     "size": "0x10"
   },
   "FREE.BIN:0x800A2988": {
-    "name": "D_800A2988",
+    "name": "gFreePlayerModelCoordinate",
     "type": "struct _GsCOORDINATE2",
     "size": "0x50"
   },
   "FREE.BIN:0x800A29D8": {
-    "name": "D_800A29D8",
+    "name": "gFreeCourseEffectModel",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
   "FREE.BIN:0x800A29DC": {
-    "name": "D_800A29DC",
+    "name": "gFreeSpecialCourseFilename",
     "type": "int",
     "size": "0x4"
   },
@@ -7981,27 +7981,27 @@
     "size": "0x2"
   },
   "FREE.BIN:0x800A2C18": {
-    "name": "D_800A2C18",
+    "name": "gFreeSoundPitchBase",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x800A2C1C": {
-    "name": "D_800A2C1C",
+    "name": "gFreeSmoothedSoundLevel",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x800A2C20": {
-    "name": "D_800A2C20",
+    "name": "gFreeNoiseMode",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x800A2C24": {
-    "name": "D_800A2C24",
+    "name": "gFreeNoiseClock",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x800A2C28": {
-    "name": "D_800A2C28",
+    "name": "gFreeSmoothedVolume",
     "type": "int",
     "size": "0x4"
   },
@@ -8141,32 +8141,32 @@
     "size": "0x300"
   },
   "FREE.BIN:0x800A3668": {
-    "name": "D_800A3668",
+    "name": "gFreeCameraWorldX",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x800A366C": {
-    "name": "D_800A366C",
+    "name": "gFreeCameraWorldY",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x800A3670": {
-    "name": "D_800A3670",
+    "name": "gFreeCameraWorldZ",
     "type": "int",
     "size": "0x4"
   },
   "FREE.BIN:0x800A3674": {
-    "name": "D_800A3674",
+    "name": "gFreeCameraSection",
     "type": "short",
     "size": "0x2"
   },
   "FREE.BIN:0x800A3678": {
-    "name": "D_800A3678",
+    "name": "gFreeCameraPhase",
     "type": "short",
     "size": "0x2"
   },
   "FREE.BIN:0x800A367C": {
-    "name": "D_800A367C",
+    "name": "gFreeCameraVariant",
     "type": "short",
     "size": "0x2"
   },
@@ -8196,7 +8196,7 @@
     "size": "0x2"
   },
   "FREE.BIN:0x800A3698": {
-    "name": "D_800A3698",
+    "name": "gFreeModelDrawMode",
     "type": "struct DR_MODE",
     "size": "0xC"
   },
@@ -8251,7 +8251,7 @@
     "size": "0x4"
   },
   "FREE.BIN:0x800A39C0": {
-    "name": "D_800A39C0",
+    "name": "gFreeRecordName",
     "type": "unsigned int",
     "size": "0x4"
   },
@@ -8260,7 +8260,7 @@
     "type": "FreeObject *[]"
   },
   "FREE.BIN:0x800A39CC": {
-    "name": "D_800A39CC",
+    "name": "gFreePlaybackPlayer",
     "type": "FreePlayerInit *",
     "size": "0x4"
   },
@@ -8270,7 +8270,7 @@
     "size": "0x2"
   },
   "FREE.BIN:0x800A39D4": {
-    "name": "D_800A39D4",
+    "name": "gFreeGameSettings",
     "type": "CardGameSettings *",
     "size": "0x4"
   },
@@ -8325,7 +8325,7 @@
     "size": "0x4"
   },
   "FREE.BIN:0x800A3BCC": {
-    "name": "D_800A3BCC",
+    "name": "gFreeSelectedRecord",
     "type": "volatile int *",
     "size": "0x4"
   },
@@ -8395,7 +8395,7 @@
     "size": "0x4"
   },
   "FREE.BIN:0x800A3C08": {
-    "name": "D_800A3C08",
+    "name": "gFreeAudioSettings",
     "type": "CardAudioSettings *",
     "size": "0x4"
   },
@@ -8435,7 +8435,7 @@
     "size": "0x20"
   },
   "FREE.BIN:0x800A3C48": {
-    "name": "D_800A3C48",
+    "name": "gFreeAdditiveIntensity",
     "type": "unsigned char",
     "size": "0x1"
   },
@@ -8470,7 +8470,7 @@
     "size": "0x4"
   },
   "FREE.BIN:0x800A3D6C": {
-    "name": "D_800A3D6C",
+    "name": "gFreeAlternateCourseModel",
     "type": "unsigned long *",
     "size": "0x4"
   },
@@ -8485,26 +8485,26 @@
     "size": "0x4"
   },
   "FREE.BIN:0x800A3D98": {
-    "name": "D_800A3D98",
+    "name": "gFreePauseMenuItems",
     "type": "char *[]"
   },
   "FREE.BIN:0x800A3DA0": {
-    "name": "D_800A3DA0",
+    "name": "gFreeContinueMenuItem",
     "type": "char *",
     "size": "0x4"
   },
   "FREE.BIN:0x800A3DA4": {
-    "name": "D_800A3DA4",
+    "name": "gFreeRestartLabel",
     "type": "char *",
     "size": "0x4"
   },
   "FREE.BIN:0x800A3DA8": {
-    "name": "D_800A3DA8",
+    "name": "gFreeSelectLabel",
     "type": "char *",
     "size": "0x4"
   },
   "FREE.BIN:0x800A3DAC": {
-    "name": "D_800A3DAC",
+    "name": "gFreeExitLabel",
     "type": "char *",
     "size": "0x4"
   },
@@ -8584,37 +8584,37 @@
     "size": "0x10"
   },
   "HP.BIN:0x80091870": {
-    "name": "D_80091870",
+    "name": "gHpContinueText",
     "type": "char[9]",
     "size": "0x9"
   },
   "HP.BIN:0x8009187C": {
-    "name": "D_8009187C",
+    "name": "gHpExitText",
     "type": "char[5]",
     "size": "0x5"
   },
   "HP.BIN:0x80091884": {
-    "name": "D_80091884",
+    "name": "gHpRestartText",
     "type": "char[8]",
     "size": "0x8"
   },
   "HP.BIN:0x8009188C": {
-    "name": "D_8009188C",
+    "name": "gHpSelectText",
     "type": "char[7]",
     "size": "0x7"
   },
   "HP.BIN:0x80091894": {
-    "name": "D_80091894",
+    "name": "gHpTrailColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "HP.BIN:0x80091898": {
-    "name": "D_80091898",
+    "name": "gHpPauseText",
     "type": "char[7]",
     "size": "0x7"
   },
   "HP.BIN:0x800918A0": {
-    "name": "D_800918A0",
+    "name": "gHpResumePrompt",
     "type": "char[31]",
     "size": "0x1F"
   },
@@ -8659,12 +8659,12 @@
     "size": "0xC0"
   },
   "HP.BIN:0x80091B08": {
-    "name": "D_80091B08",
+    "name": "gHpStartOffsetsX",
     "type": "struct BpStartOffsets",
     "size": "0xC0"
   },
   "HP.BIN:0x80091BC8": {
-    "name": "D_80091BC8",
+    "name": "gHpStartOffsetsZ",
     "type": "struct BpStartOffsets",
     "size": "0xC0"
   },
@@ -8719,12 +8719,12 @@
     "size": "0x20"
   },
   "HP.BIN:0x800920CC": {
-    "name": "D_800920CC",
+    "name": "gHpTurnRate",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x800920D0": {
-    "name": "D_800920D0",
+    "name": "gHpBrakeTurnRate",
     "type": "int",
     "size": "0x4"
   },
@@ -8819,32 +8819,32 @@
     "size": "0x9"
   },
   "HP.BIN:0x8009225C": {
-    "name": "D_8009225C",
+    "name": "gHpTrickLabels",
     "type": "struct HpTrickLabels",
     "size": "0x38"
   },
   "HP.BIN:0x80092294": {
-    "name": "D_80092294",
+    "name": "gHpDebugValueFormat",
     "type": "char[7]",
     "size": "0x7"
   },
   "HP.BIN:0x8009229C": {
-    "name": "D_8009229C",
+    "name": "gHpLipDebugFormat",
     "type": "char[7]",
     "size": "0x7"
   },
   "HP.BIN:0x800922A4": {
-    "name": "D_800922A4",
+    "name": "gHpLeftText",
     "type": "char[5]",
     "size": "0x5"
   },
   "HP.BIN:0x800922AC": {
-    "name": "D_800922AC",
+    "name": "gHpRightText",
     "type": "char[6]",
     "size": "0x6"
   },
   "HP.BIN:0x800922B4": {
-    "name": "D_800922B4",
+    "name": "gHpBlankText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -8984,17 +8984,17 @@
     "size": "0x6"
   },
   "HP.BIN:0x8009274C": {
-    "name": "D_8009274C",
+    "name": "gHpTriggerSounds",
     "type": "struct HpTriggerSounds",
     "size": "0x6"
   },
   "HP.BIN:0x800928CC": {
-    "name": "D_800928CC",
+    "name": "gHpImpactLossTable",
     "type": "struct HpCollisionTable",
     "size": "0x1E"
   },
   "HP.BIN:0x800928EC": {
-    "name": "D_800928EC",
+    "name": "gHpImpactThresholds",
     "type": "struct HpCollisionTable",
     "size": "0x1E"
   },
@@ -9004,17 +9004,17 @@
     "size": "0x6"
   },
   "HP.BIN:0x80092A44": {
-    "name": "D_80092A44",
+    "name": "gHpYesNoText",
     "type": "char[9]",
     "size": "0x9"
   },
   "HP.BIN:0x80092A50": {
-    "name": "D_80092A50",
+    "name": "gHpMenuArrowText",
     "type": "char[2]",
     "size": "0x2"
   },
   "HP.BIN:0x80092A6C": {
-    "name": "D_80092A6C",
+    "name": "gHpPointsSuffix",
     "type": "char[4]",
     "size": "0x4"
   },
@@ -9034,27 +9034,27 @@
     "size": "0x14"
   },
   "HP.BIN:0x80092AA4": {
-    "name": "D_80092AA4",
+    "name": "gHpRatingTextures",
     "type": "struct HpRatingTextures",
     "size": "0x46"
   },
   "HP.BIN:0x80092AEC": {
-    "name": "D_80092AEC",
+    "name": "gHpRatingTimings",
     "type": "struct HpRatingTimings",
     "size": "0x2A"
   },
   "HP.BIN:0x80092B34": {
-    "name": "D_80092B34",
+    "name": "gHpBannerTextures",
     "type": "struct HpBannerTextures",
     "size": "0x3C"
   },
   "HP.BIN:0x80092B70": {
-    "name": "D_80092B70",
+    "name": "gHpMessageIcons",
     "type": "struct HpMenuTextures",
     "size": "0x1E"
   },
   "HP.BIN:0x80092B90": {
-    "name": "D_80092B90",
+    "name": "gHpBounceTimes",
     "type": "struct HpBounceTimes",
     "size": "0x8"
   },
@@ -9099,7 +9099,7 @@
     "size": "0x14"
   },
   "HP.BIN:0x80092C20": {
-    "name": "D_80092C20",
+    "name": "gHpTurnChances",
     "type": "struct BpTurnChances",
     "size": "0x10"
   },
@@ -9124,7 +9124,7 @@
     "size": "0x1E"
   },
   "HP.BIN:0x800930BC": {
-    "name": "D_800930BC",
+    "name": "gHpModeMenuTitleTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
@@ -9229,7 +9229,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x80093370": {
-    "name": "D_80093370",
+    "name": "gHpRunMenuEntries",
     "type": "BpMenuEntry[160]",
     "size": "0x3C0"
   },
@@ -9294,17 +9294,17 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009399C": {
-    "name": "D_8009399C",
+    "name": "gHpTrickScoreValues",
     "type": "int[13]",
     "size": "0x34"
   },
   "HP.BIN:0x800939D0": {
-    "name": "D_800939D0",
+    "name": "gHpTrickHeightBonuses",
     "type": "unsigned short[16]",
     "size": "0x20"
   },
   "HP.BIN:0x800939F0": {
-    "name": "D_800939F0",
+    "name": "gHpTrickHeadingBonuses",
     "type": "unsigned short[8]",
     "size": "0x10"
   },
@@ -9324,7 +9324,7 @@
     "size": "0x6C"
   },
   "HP.BIN:0x80093A84": {
-    "name": "D_80093A84",
+    "name": "gHpRandomMoveChoices",
     "type": "short[3]",
     "size": "0x6"
   },
@@ -9379,12 +9379,12 @@
     "size": "0x18"
   },
   "HP.BIN:0x80093BE4": {
-    "name": "D_80093BE4",
+    "name": "gHpCollisionProbeOffsetX",
     "type": "short",
     "size": "0x2"
   },
   "HP.BIN:0x80093BE6": {
-    "name": "D_80093BE6",
+    "name": "gHpCollisionProbeOffsetZ",
     "type": "short",
     "size": "0x2"
   },
@@ -9424,17 +9424,17 @@
     "size": "0x78"
   },
   "HP.BIN:0x80093E18": {
-    "name": "D_80093E18",
+    "name": "gHpOverlayPanelEnabled",
     "type": "short",
     "size": "0x2"
   },
   "HP.BIN:0x80093E1A": {
-    "name": "D_80093E1A",
+    "name": "gHpOverlayPanelPhase",
     "type": "short",
     "size": "0x2"
   },
   "HP.BIN:0x80093E1C": {
-    "name": "D_80093E1C",
+    "name": "gHpConfirmationOffsetX",
     "type": "int",
     "size": "0x4"
   },
@@ -9454,12 +9454,12 @@
     "size": "0x18"
   },
   "HP.BIN:0x80095A28": {
-    "name": "D_80095A28",
+    "name": "gHpPopupPhase",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x80095A2C": {
-    "name": "D_80095A2C",
+    "name": "gHpPopupScore",
     "type": "int",
     "size": "0x4"
   },
@@ -9469,17 +9469,17 @@
     "size": "0x50"
   },
   "HP.BIN:0x80095A80": {
-    "name": "D_80095A80",
+    "name": "gHpFadeInDuration",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x80095A84": {
-    "name": "D_80095A84",
+    "name": "gHpFadeOutDuration",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x80095A88": {
-    "name": "D_80095A88",
+    "name": "gHpFadeTargetVolume",
     "type": "short",
     "size": "0x2"
   },
@@ -9609,7 +9609,7 @@
     "size": "0x8"
   },
   "HP.BIN:0x80099478": {
-    "name": "D_80099478",
+    "name": "gHpSceneScreenScale",
     "type": "struct SVECTOR",
     "size": "0x8"
   },
@@ -9623,12 +9623,12 @@
     "size": "0x4"
   },
   "HP.BIN:0x80099488": {
-    "name": "D_80099488",
+    "name": "gHpRunState",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x8009948C": {
-    "name": "D_8009948C",
+    "name": "gHpRunTimer",
     "type": "int",
     "size": "0x4"
   },
@@ -9643,12 +9643,12 @@
     "size": "0x4"
   },
   "HP.BIN:0x80099498": {
-    "name": "D_80099498",
+    "name": "gHpActivePlayerData",
     "type": "HpImpactCamera *",
     "size": "0x4"
   },
   "HP.BIN:0x8009949C": {
-    "name": "D_8009949C",
+    "name": "gHpRiders",
     "type": "HpRider[1]",
     "size": "0x1288"
   },
@@ -9708,17 +9708,17 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009A770": {
-    "name": "D_8009A770",
+    "name": "gHpShowScoreBreakdown",
     "type": "short",
     "size": "0x2"
   },
   "HP.BIN:0x8009A774": {
-    "name": "D_8009A774",
+    "name": "gHpCurrentRunMenu",
     "type": "BpMenuEntry *",
     "size": "0x4"
   },
   "HP.BIN:0x8009A778": {
-    "name": "D_8009A778",
+    "name": "gHpRunStatus",
     "type": "int",
     "size": "0x4"
   },
@@ -9753,7 +9753,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009A7BC": {
-    "name": "D_8009A7BC",
+    "name": "gHpCheckpointTimes",
     "type": "int[5]",
     "size": "0x14"
   },
@@ -9773,7 +9773,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009A7E0": {
-    "name": "D_8009A7E0",
+    "name": "gHpSceneResources",
     "type": "HpModelResources *",
     "size": "0x4"
   },
@@ -9788,7 +9788,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009A7EC": {
-    "name": "D_8009A7EC",
+    "name": "gHpCourseGeometry",
     "type": "HpGeometryHeader *",
     "size": "0x4"
   },
@@ -9798,7 +9798,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009A7F4": {
-    "name": "D_8009A7F4",
+    "name": "gHpRiderAnimationArchive",
     "type": "BpAnimationHeader **",
     "size": "0x4"
   },
@@ -9808,17 +9808,17 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009A7FC": {
-    "name": "D_8009A7FC",
+    "name": "gHpCourseObjectModel",
     "type": "HpModelHeader *",
     "size": "0x4"
   },
   "HP.BIN:0x8009A800": {
-    "name": "D_8009A800",
+    "name": "gHpPlayerModelObject",
     "type": "struct GsDOBJ2",
     "size": "0x10"
   },
   "HP.BIN:0x8009A810": {
-    "name": "D_8009A810",
+    "name": "gHpPlayerModelCoordinate",
     "type": "struct _GsCOORDINATE2",
     "size": "0x50"
   },
@@ -9828,7 +9828,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009A864": {
-    "name": "D_8009A864",
+    "name": "gHpSpecialCourseFilename",
     "type": "int",
     "size": "0x4"
   },
@@ -10043,47 +10043,47 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009AABC": {
-    "name": "D_8009AABC",
+    "name": "gHpSkyColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "HP.BIN:0x8009AAC0": {
-    "name": "D_8009AAC0",
+    "name": "gHpMessageBounceIndex",
     "type": "short",
     "size": "0x2"
   },
   "HP.BIN:0x8009AAC4": {
-    "name": "D_8009AAC4",
+    "name": "gHpMessageBounceTimer",
     "type": "short",
     "size": "0x2"
   },
   "HP.BIN:0x8009AAC8": {
-    "name": "D_8009AAC8",
+    "name": "gHpSoundPitchBase",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x8009AACC": {
-    "name": "D_8009AACC",
+    "name": "gHpSmoothedSoundLevel",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x8009AAD0": {
-    "name": "D_8009AAD0",
+    "name": "gHpNoiseMode",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x8009AAD4": {
-    "name": "D_8009AAD4",
+    "name": "gHpNoiseClock",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x8009AAD8": {
-    "name": "D_8009AAD8",
+    "name": "gHpSmoothedVolume",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x8009AAE0": {
-    "name": "D_8009AAE0",
+    "name": "gHpFadeElapsed",
     "type": "int",
     "size": "0x4"
   },
@@ -10093,22 +10093,22 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009AAEC": {
-    "name": "D_8009AAEC",
+    "name": "gHpPreviousPathX",
     "type": "int[8]",
     "size": "0x20"
   },
   "HP.BIN:0x8009AB0C": {
-    "name": "D_8009AB0C",
+    "name": "gHpPreviousPathZ",
     "type": "int[8]",
     "size": "0x20"
   },
   "HP.BIN:0x8009AB2C": {
-    "name": "D_8009AB2C",
+    "name": "gHpPathDirections",
     "type": "short[8]",
     "size": "0x10"
   },
   "HP.BIN:0x8009AB3C": {
-    "name": "D_8009AB3C",
+    "name": "gHpPathFlags",
     "type": "short[8]",
     "size": "0x10"
   },
@@ -10213,32 +10213,32 @@
     "size": "0x300"
   },
   "HP.BIN:0x8009B518": {
-    "name": "D_8009B518",
+    "name": "gHpCameraWorldX",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x8009B51C": {
-    "name": "D_8009B51C",
+    "name": "gHpCameraWorldY",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x8009B520": {
-    "name": "D_8009B520",
+    "name": "gHpCameraWorldZ",
     "type": "int",
     "size": "0x4"
   },
   "HP.BIN:0x8009B524": {
-    "name": "D_8009B524",
+    "name": "gHpCameraSection",
     "type": "short",
     "size": "0x2"
   },
   "HP.BIN:0x8009B528": {
-    "name": "D_8009B528",
+    "name": "gHpCameraPhase",
     "type": "short",
     "size": "0x2"
   },
   "HP.BIN:0x8009B52C": {
-    "name": "D_8009B52C",
+    "name": "gHpCameraVariant",
     "type": "short",
     "size": "0x2"
   },
@@ -10273,7 +10273,7 @@
     "size": "0x2"
   },
   "HP.BIN:0x8009B550": {
-    "name": "D_8009B550",
+    "name": "gHpModelDrawMode",
     "type": "struct DR_MODE",
     "size": "0xC"
   },
@@ -10283,7 +10283,7 @@
     "size": "0x2C0"
   },
   "HP.BIN:0x8009B820": {
-    "name": "D_8009B820",
+    "name": "gHpAnimationLights",
     "type": "GsF_LIGHT[3]",
     "size": "0x30"
   },
@@ -10318,7 +10318,7 @@
     "size": "0x8"
   },
   "HP.BIN:0x8009B870": {
-    "name": "D_8009B870",
+    "name": "gHpCurrentGameRecord",
     "type": "CardGameRecord *",
     "size": "0x4"
   },
@@ -10338,7 +10338,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009B880": {
-    "name": "D_8009B880",
+    "name": "gHpGameSettings",
     "type": "CardGameSettings *",
     "size": "0x4"
   },
@@ -10393,7 +10393,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009BA74": {
-    "name": "D_8009BA74",
+    "name": "gHpSelectedRecord",
     "type": "int *",
     "size": "0x4"
   },
@@ -10458,7 +10458,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009BAAC": {
-    "name": "D_8009BAAC",
+    "name": "gHpOverlayData",
     "type": "HpResourceSnapshot *",
     "size": "0x4"
   },
@@ -10483,7 +10483,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009BAC0": {
-    "name": "D_8009BAC0",
+    "name": "gHpGeomOffsetX",
     "type": "long",
     "size": "0x4"
   },
@@ -10493,7 +10493,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009BAC8": {
-    "name": "D_8009BAC8",
+    "name": "gHpGeomOffsetY",
     "type": "long",
     "size": "0x4"
   },
@@ -10503,7 +10503,7 @@
     "size": "0x20"
   },
   "HP.BIN:0x8009BAF0": {
-    "name": "D_8009BAF0",
+    "name": "gHpAdditiveIntensity",
     "type": "unsigned char",
     "size": "0x1"
   },
@@ -10518,12 +10518,12 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009BB08": {
-    "name": "D_8009BB08",
+    "name": "gHpBannerParticleOffsets",
     "type": "DVECTOR[4][16]",
     "size": "0x100"
   },
   "HP.BIN:0x8009BC08": {
-    "name": "D_8009BC08",
+    "name": "gHpMessageVariant",
     "type": "int",
     "size": "0x4"
   },
@@ -10543,7 +10543,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009BC18": {
-    "name": "D_8009BC18",
+    "name": "gHpAlternateCourseModel",
     "type": "HpModelHeader *",
     "size": "0x4"
   },
@@ -10558,7 +10558,7 @@
     "size": "0x4"
   },
   "HP.BIN:0x8009BC48": {
-    "name": "D_8009BC48",
+    "name": "gHpPauseOptions",
     "type": "char *[6]",
     "size": "0x18"
   },
@@ -10573,17 +10573,17 @@
     "size": "0x4"
   },
   "INIT.BIN:0x8005CB88": {
-    "name": "D_8005CB88",
+    "name": "gInitMisty360Text",
     "type": "char[10]",
     "size": "0xA"
   },
   "INIT.BIN:0x8005CB94": {
-    "name": "D_8005CB94",
+    "name": "gInitMisty360IndyGrabText",
     "type": "char[20]",
     "size": "0x14"
   },
   "INIT.BIN:0x8005CBA8": {
-    "name": "D_8005CBA8",
+    "name": "gInitMctwistIndyGrabText",
     "type": "char[18]",
     "size": "0x12"
   },
@@ -10598,12 +10598,12 @@
     "size": "0x14"
   },
   "INIT.BIN:0x8005CBDC": {
-    "name": "D_8005CBDC",
+    "name": "gInitStartupEffectFilename",
     "type": "char[18]",
     "size": "0x12"
   },
   "INIT.BIN:0x8005CBF0": {
-    "name": "D_8005CBF0",
+    "name": "gInitStartupSoundFilename",
     "type": "char[20]",
     "size": "0x14"
   },
@@ -12203,57 +12203,57 @@
     "size": "0xC"
   },
   "INIT.BIN:0x8005ECB0": {
-    "name": "D_8005ECB0",
+    "name": "gInitDefaultRecordHeaders",
     "type": "unsigned int[10][3]",
     "size": "0x78"
   },
   "INIT.BIN:0x8005ED28": {
-    "name": "D_8005ED28",
+    "name": "gInitDefaultTimeRecords",
     "type": "InitScore[10][3]",
     "size": "0x168"
   },
   "INIT.BIN:0x8005EE90": {
-    "name": "D_8005EE90",
+    "name": "gInitDefaultScoreRecords",
     "type": "InitScore[10][3]",
     "size": "0x168"
   },
   "INIT.BIN:0x8005EFF8": {
-    "name": "D_8005EFF8",
+    "name": "gInitDefaultTrickRecords",
     "type": "InitScore[10][3]",
     "size": "0x168"
   },
   "INIT.BIN:0x8005F160": {
-    "name": "D_8005F160",
+    "name": "gInitDefaultRecordValues",
     "type": "unsigned int[10]",
     "size": "0x28"
   },
   "INIT.BIN:0x8005F188": {
-    "name": "D_8005F188",
+    "name": "gInitDefaultRecordNames",
     "type": "char *[10]",
     "size": "0x28"
   },
   "INIT.BIN:0x8005F1B0": {
-    "name": "D_8005F1B0",
+    "name": "gInitDefaultResultScores",
     "type": "InitScore[3][3]",
     "size": "0x6C"
   },
   "INIT.BIN:0x8005F21C": {
-    "name": "D_8005F21C",
+    "name": "gInitDefaultResultNames",
     "type": "char *[3]",
     "size": "0xC"
   },
   "INIT.BIN:0x8005F228": {
-    "name": "D_8005F228",
+    "name": "gInitDefaultProgressScores",
     "type": "InitScore[3]",
     "size": "0x24"
   },
   "INIT.BIN:0x8005F24C": {
-    "name": "D_8005F24C",
+    "name": "gInitDefaultProgressName",
     "type": "char *",
     "size": "0x4"
   },
   "INIT.BIN:0x8005F250": {
-    "name": "D_8005F250",
+    "name": "gInitDefaultEntryViews",
     "type": "InitEntryView[3]",
     "size": "0x30"
   },
@@ -12268,12 +12268,12 @@
     "size": "0x20"
   },
   "MAIN_SEL.BIN:0x80079E48": {
-    "name": "D_80079E48",
+    "name": "gMainSelLoadingText",
     "type": "char[15]",
     "size": "0xF"
   },
   "MAIN_SEL.BIN:0x80079EC0": {
-    "name": "D_80079EC0",
+    "name": "gMainSelBarHeights",
     "type": "struct MainSelBarHeights",
     "size": "0x14"
   },
@@ -12298,12 +12298,12 @@
     "size": "0x18"
   },
   "MAIN_SEL.BIN:0x80079F8C": {
-    "name": "D_80079F8C",
+    "name": "gMainSelMovementTable",
     "type": "struct SelectionMovementTable",
     "size": "0x14"
   },
   "MAIN_SEL.BIN:0x80079FA0": {
-    "name": "D_80079FA0",
+    "name": "gMainSelHeadingExpansion",
     "type": "struct SelectionHeadingExpansion",
     "size": "0xE"
   },
@@ -12388,7 +12388,7 @@
     "size": "0xD"
   },
   "MAIN_SEL.BIN:0x8007A0A8": {
-    "name": "D_8007A0A8",
+    "name": "gMainSelBoardSlideSteps",
     "type": "struct SelectionSlideSteps",
     "size": "0x10"
   },
@@ -12398,7 +12398,7 @@
     "size": "0x60"
   },
   "MAIN_SEL.BIN:0x8007A164": {
-    "name": "D_8007A164",
+    "name": "gMainSelBoardHeaderPulseOffsets",
     "type": "struct SelectionPulseOffsets",
     "size": "0xE"
   },
@@ -12488,7 +12488,7 @@
     "size": "0xC"
   },
   "MAIN_SEL.BIN:0x8007A2AC": {
-    "name": "D_8007A2AC",
+    "name": "gMainSelMeshMotionWeights",
     "type": "struct SelectionMotionWeights",
     "size": "0x14"
   },
@@ -12503,62 +12503,62 @@
     "size": "0x48"
   },
   "MAIN_SEL.BIN:0x8007A31C": {
-    "name": "D_8007A31C",
+    "name": "gMainSelMeshHeaderPulseOffsets",
     "type": "struct SelectionPulseOffsets",
     "size": "0xE"
   },
   "MAIN_SEL.BIN:0x8007A32C": {
-    "name": "D_8007A32C",
+    "name": "gMainSelCursorPositions",
     "type": "struct SelectionCursorPositions",
     "size": "0x10"
   },
   "MAIN_SEL.BIN:0x8007A33C": {
-    "name": "D_8007A33C",
+    "name": "gMainSelOptionSlideSteps",
     "type": "struct SelectionSlideSteps",
     "size": "0x10"
   },
   "MAIN_SEL.BIN:0x8007A34C": {
-    "name": "D_8007A34C",
+    "name": "gMainSelStringFormat",
     "type": "char[3]",
     "size": "0x3"
   },
   "MAIN_SEL.BIN:0x8007A350": {
-    "name": "D_8007A350",
+    "name": "gMainSelOptionHeadings",
     "type": "struct SelectionOptionHeadings",
     "size": "0x24"
   },
   "MAIN_SEL.BIN:0x8007A374": {
-    "name": "D_8007A374",
+    "name": "gMainSelOptionLabels",
     "type": "struct SelectionOptionLabels",
     "size": "0x60"
   },
   "MAIN_SEL.BIN:0x8007A3D4": {
-    "name": "D_8007A3D4",
+    "name": "gMainSelOptionFooter",
     "type": "struct SelectionOptionFooter",
     "size": "0xC"
   },
   "MAIN_SEL.BIN:0x8007A3E0": {
-    "name": "D_8007A3E0",
+    "name": "gMainSelOptionCounts",
     "type": "struct SelectionOptionCounts",
     "size": "0x8"
   },
   "MAIN_SEL.BIN:0x8007A3E8": {
-    "name": "D_8007A3E8",
+    "name": "gMainSelOptionOrigins",
     "type": "struct SelectionOptionOrigins",
     "size": "0x10"
   },
   "MAIN_SEL.BIN:0x8007A3F8": {
-    "name": "D_8007A3F8",
+    "name": "gMainSelOptionOffsets",
     "type": "struct SelectionOptionOffsets",
     "size": "0x40"
   },
   "MAIN_SEL.BIN:0x8007A438": {
-    "name": "D_8007A438",
+    "name": "gMainSelOptionFooterOffsets",
     "type": "struct SelectionOptionFooterOffsets",
     "size": "0x8"
   },
   "MAIN_SEL.BIN:0x8007A440": {
-    "name": "D_8007A440",
+    "name": "gMainSelMenuCoordinates",
     "type": "struct SelectionMenuCoordinates",
     "size": "0x8"
   },
@@ -12688,7 +12688,7 @@
     "size": "0x13"
   },
   "MAIN_SEL.BIN:0x8007A780": {
-    "name": "D_8007A780",
+    "name": "gMainSelCourseNames",
     "type": "struct SelectionCourseNames",
     "size": "0x28"
   },
@@ -12728,7 +12728,7 @@
     "size": "0x8"
   },
   "MAIN_SEL.BIN:0x8007A7DC": {
-    "name": "D_8007A7DC",
+    "name": "gMainSelPlayerNames",
     "type": "struct SelectionPlayerNames",
     "size": "0x20"
   },
@@ -12758,7 +12758,7 @@
     "size": "0xA"
   },
   "MAIN_SEL.BIN:0x8007A838": {
-    "name": "D_8007A838",
+    "name": "gMainSelGhostBoardNames",
     "type": "struct SelectionBoardNames",
     "size": "0x14"
   },
@@ -12783,32 +12783,32 @@
     "size": "0x8"
   },
   "MAIN_SEL.BIN:0x8007A86C": {
-    "name": "D_8007A86C",
+    "name": "gMainSelBoardTypes",
     "type": "struct SelectionBoardTypes",
     "size": "0x10"
   },
   "MAIN_SEL.BIN:0x8007A87C": {
-    "name": "D_8007A87C",
+    "name": "gMainSelNoDataText",
     "type": "char[8]",
     "size": "0x8"
   },
   "MAIN_SEL.BIN:0x8007A884": {
-    "name": "D_8007A884",
+    "name": "gMainSelCourseText",
     "type": "char[7]",
     "size": "0x7"
   },
   "MAIN_SEL.BIN:0x8007A88C": {
-    "name": "D_8007A88C",
+    "name": "gMainSelPlayerText",
     "type": "char[7]",
     "size": "0x7"
   },
   "MAIN_SEL.BIN:0x8007A894": {
-    "name": "D_8007A894",
+    "name": "gMainSelBoardText",
     "type": "char[7]",
     "size": "0x7"
   },
   "MAIN_SEL.BIN:0x8007A89C": {
-    "name": "D_8007A89C",
+    "name": "gMainSelMirrorModeLabel",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -12828,37 +12828,37 @@
     "size": "0x4"
   },
   "MAIN_SEL.BIN:0x8007A8E0": {
-    "name": "D_8007A8E0",
+    "name": "gMainSelTimeRecordColors",
     "type": "struct FreeRecordColors",
     "size": "0x8"
   },
   "MAIN_SEL.BIN:0x8007A8E8": {
-    "name": "D_8007A8E8",
+    "name": "gMainSelTimeRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "MAIN_SEL.BIN:0x8007A8FC": {
-    "name": "D_8007A8FC",
+    "name": "gMainSelRecordStageLabel",
     "type": "unsigned char[3]",
     "size": "0x3"
   },
   "MAIN_SEL.BIN:0x8007A900": {
-    "name": "D_8007A900",
+    "name": "gMainSelScoreRecordColors",
     "type": "struct FreeRecordColors",
     "size": "0x8"
   },
   "MAIN_SEL.BIN:0x8007A908": {
-    "name": "D_8007A908",
+    "name": "gMainSelScoreRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "MAIN_SEL.BIN:0x8007A91C": {
-    "name": "D_8007A91C",
+    "name": "gMainSelTrickRecordColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "MAIN_SEL.BIN:0x8007A920": {
-    "name": "D_8007A920",
+    "name": "gMainSelTrickRecordTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
@@ -12908,12 +12908,12 @@
     "size": "0x4"
   },
   "MAIN_SEL.BIN:0x8007AA1C": {
-    "name": "D_8007AA1C",
+    "name": "gMainSelRecordEntryColors",
     "type": "struct SelectionMenuColors",
     "size": "0x8"
   },
   "MAIN_SEL.BIN:0x8007AA24": {
-    "name": "D_8007AA24",
+    "name": "gMainSelRecordEntryTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
@@ -13023,12 +13023,12 @@
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007ACA8": {
-    "name": "D_8007ACA8",
+    "name": "gMainSelCourseTitleLines",
     "type": "char[14][26]",
     "size": "0x16C"
   },
   "MAIN_SEL.BIN:0x8007AE14": {
-    "name": "D_8007AE14",
+    "name": "gMainSelOrderingTableTags",
     "type": "GsOT_TAG *[2]",
     "size": "0x8"
   },
@@ -13098,7 +13098,7 @@
     "size": "0x4"
   },
   "MAIN_SEL.BIN:0x8007AE5C": {
-    "name": "D_8007AE5C",
+    "name": "gMainSelGradientBarQuad",
     "type": "POLY_F4 *",
     "size": "0x4"
   },
@@ -13153,7 +13153,7 @@
     "size": "0x30"
   },
   "MAIN_SEL.BIN:0x8007AF20": {
-    "name": "D_8007AF20",
+    "name": "gMainSelTextQuad",
     "type": "POLY_FT4 *",
     "size": "0x4"
   },
@@ -13168,12 +13168,12 @@
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007AF2C": {
-    "name": "D_8007AF2C",
+    "name": "gMainSelRiderHeaderPulseStep",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007AF30": {
-    "name": "D_8007AF30",
+    "name": "gMainSelRiderHeaderPulseTimer",
     "type": "short",
     "size": "0x2"
   },
@@ -13388,12 +13388,12 @@
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007C16C": {
-    "name": "D_8007C16C",
+    "name": "gMainSelBoardHeaderPulseStep",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007C170": {
-    "name": "D_8007C170",
+    "name": "gMainSelBoardHeaderPulseTimer",
     "type": "short",
     "size": "0x2"
   },
@@ -13483,17 +13483,17 @@
     "size": "0x400"
   },
   "MAIN_SEL.BIN:0x8007CBC0": {
-    "name": "D_8007CBC0",
+    "name": "gMainSelMeshPreviewRotation",
     "type": "struct SVECTOR",
     "size": "0x8"
   },
   "MAIN_SEL.BIN:0x8007CBC8": {
-    "name": "D_8007CBC8",
+    "name": "gMainSelMeshHeaderPulseStep",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CBCC": {
-    "name": "D_8007CBCC",
+    "name": "gMainSelMeshHeaderPulseTimer",
     "type": "short",
     "size": "0x2"
   },
@@ -13668,32 +13668,32 @@
     "size": "0x24"
   },
   "MAIN_SEL.BIN:0x8007CD10": {
-    "name": "D_8007CD10",
+    "name": "gMainSelOptionsHeaderPulseStep",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CD14": {
-    "name": "D_8007CD14",
+    "name": "gMainSelOptionsHeaderPulseTimer",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CD18": {
-    "name": "D_8007CD18",
+    "name": "gMainSelGhostHeaderPulseStep",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CD1C": {
-    "name": "D_8007CD1C",
+    "name": "gMainSelGhostHeaderPulseTimer",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CD20": {
-    "name": "D_8007CD20",
+    "name": "gMainSelCourseHeaderPulseStep",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CD24": {
-    "name": "D_8007CD24",
+    "name": "gMainSelCourseHeaderPulseTimer",
     "type": "short",
     "size": "0x2"
   },
@@ -13713,27 +13713,27 @@
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CD34": {
-    "name": "D_8007CD34",
+    "name": "gMainSelOptionsQuad",
     "type": "POLY_FT4 *",
     "size": "0x4"
   },
   "MAIN_SEL.BIN:0x8007CD38": {
-    "name": "D_8007CD38",
+    "name": "gMainSelOptionsPanelX",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CD3A": {
-    "name": "D_8007CD3A",
+    "name": "gMainSelOptionsPanelY",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CD3C": {
-    "name": "D_8007CD3C",
+    "name": "gMainSelOptionsPanelWidth",
     "type": "short",
     "size": "0x2"
   },
   "MAIN_SEL.BIN:0x8007CD3E": {
-    "name": "D_8007CD3E",
+    "name": "gMainSelOptionsPanelHeight",
     "type": "short",
     "size": "0x2"
   },
@@ -13828,37 +13828,37 @@
     "size": "0xE"
   },
   "MODE_SEL.BIN:0x8006FC08": {
-    "name": "D_8006FC08",
+    "name": "gModeSelCompetitionText",
     "type": "char[12]",
     "size": "0xC"
   },
   "MODE_SEL.BIN:0x8006FC14": {
-    "name": "D_8006FC14",
+    "name": "gModeSelBigAirText",
     "type": "char[8]",
     "size": "0x8"
   },
   "MODE_SEL.BIN:0x8006FC1C": {
-    "name": "D_8006FC1C",
+    "name": "gModeSelHalfpipeText",
     "type": "char[10]",
     "size": "0xA"
   },
   "MODE_SEL.BIN:0x8006FC28": {
-    "name": "D_8006FC28",
+    "name": "gModeSelFreestyleText",
     "type": "char[11]",
     "size": "0xB"
   },
   "MODE_SEL.BIN:0x8006FC34": {
-    "name": "D_8006FC34",
+    "name": "gModeSelBoardParkText",
     "type": "char[11]",
     "size": "0xB"
   },
   "MODE_SEL.BIN:0x8006FC40": {
-    "name": "D_8006FC40",
+    "name": "gModeSelOptionsText",
     "type": "char[8]",
     "size": "0x8"
   },
   "MODE_SEL.BIN:0x8006FC48": {
-    "name": "D_8006FC48",
+    "name": "gModeSelTitleTable",
     "type": "struct ModeTitleTable",
     "size": "0x18"
   },
@@ -13963,17 +13963,17 @@
     "size": "0x24"
   },
   "MODE_SEL.BIN:0x8006FECC": {
-    "name": "D_8006FECC",
+    "name": "gModeSelCardMessages",
     "type": "struct ModeCardMessages",
     "size": "0x38"
   },
   "MODE_SEL.BIN:0x8006FF04": {
-    "name": "D_8006FF04",
+    "name": "gModeSelOkCancelText",
     "type": "char[16]",
     "size": "0x10"
   },
   "MODE_SEL.BIN:0x8006FF14": {
-    "name": "D_8006FF14",
+    "name": "gModeSelAnyButtonPrompt",
     "type": "char[16]",
     "size": "0x10"
   },
@@ -13993,7 +13993,7 @@
     "size": "0xC"
   },
   "MODE_SEL.BIN:0x8006FFF0": {
-    "name": "D_8006FFF0",
+    "name": "gModeSelRecordBrowserTitleTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
@@ -14008,42 +14008,42 @@
     "size": "0x4"
   },
   "MODE_SEL.BIN:0x80070008": {
-    "name": "D_80070008",
+    "name": "gModeSelRecordBrowserPageArrows",
     "type": "struct ModePageArrows",
     "size": "0x14"
   },
   "MODE_SEL.BIN:0x8007001C": {
-    "name": "D_8007001C",
+    "name": "gModeSelTimeRecordColors",
     "type": "struct FreeRecordColors",
     "size": "0x8"
   },
   "MODE_SEL.BIN:0x80070024": {
-    "name": "D_80070024",
+    "name": "gModeSelTimeRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "MODE_SEL.BIN:0x80070038": {
-    "name": "D_80070038",
+    "name": "gModeSelRecordStageLabel",
     "type": "unsigned char[3]",
     "size": "0x3"
   },
   "MODE_SEL.BIN:0x8007003C": {
-    "name": "D_8007003C",
+    "name": "gModeSelScoreRecordColors",
     "type": "struct FreeRecordColors",
     "size": "0x8"
   },
   "MODE_SEL.BIN:0x80070044": {
-    "name": "D_80070044",
+    "name": "gModeSelScoreRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "MODE_SEL.BIN:0x80070058": {
-    "name": "D_80070058",
+    "name": "gModeSelTrickRecordColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "MODE_SEL.BIN:0x8007005C": {
-    "name": "D_8007005C",
+    "name": "gModeSelTrickRecordTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
@@ -14098,12 +14098,12 @@
     "size": "0x14"
   },
   "MODE_SEL.BIN:0x8007016C": {
-    "name": "D_8007016C",
+    "name": "gModeSelRecordEntryColors",
     "type": "struct ModeMenuColors",
     "size": "0x8"
   },
   "MODE_SEL.BIN:0x80070174": {
-    "name": "D_80070174",
+    "name": "gModeSelRecordEntryTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
@@ -14148,22 +14148,22 @@
     "size": "0x14"
   },
   "MODE_SEL.BIN:0x80070280": {
-    "name": "D_80070280",
+    "name": "gModeSelSavedEntryLabels",
     "type": "struct ModeEntryLabels",
     "size": "0x1E"
   },
   "MODE_SEL.BIN:0x800702A0": {
-    "name": "D_800702A0",
+    "name": "gModeSelSavedEntryIcons",
     "type": "struct ModeEntryIcons",
     "size": "0x1C"
   },
   "MODE_SEL.BIN:0x800702BC": {
-    "name": "D_800702BC",
+    "name": "gModeSelSavedEntryPages",
     "type": "struct ModeEntryPages",
     "size": "0xE"
   },
   "MODE_SEL.BIN:0x800702CC": {
-    "name": "D_800702CC",
+    "name": "gModeSelSavedEntryExtras",
     "type": "struct ModeEntryExtras",
     "size": "0x78"
   },
@@ -14178,12 +14178,12 @@
     "size": "0x4"
   },
   "MODE_SEL.BIN:0x80070350": {
-    "name": "D_80070350",
+    "name": "gModeSelRecordValueSuffix",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "MODE_SEL.BIN:0x8007035C": {
-    "name": "D_8007035C",
+    "name": "gModeSelRecordValueSeparator",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
@@ -14238,7 +14238,7 @@
     "size": "0x2"
   },
   "MODE_SEL.BIN:0x800704E0": {
-    "name": "D_800704E0",
+    "name": "gModeSelPreviousTitleIndex",
     "type": "short",
     "size": "0x2"
   },
@@ -14368,7 +14368,7 @@
     "size": "0x1"
   },
   "MODE_SEL.BIN:0x800714C0": {
-    "name": "D_800714C0",
+    "name": "gModeSelTitleScrollX",
     "type": "short",
     "size": "0x2"
   },
@@ -14413,12 +14413,12 @@
     "size": "0x2"
   },
   "MODE_SEL.BIN:0x800714DC": {
-    "name": "D_800714DC",
+    "name": "gModeSelPreviousModeItem",
     "type": "short",
     "size": "0x2"
   },
   "MODE_SEL.BIN:0x800714E0": {
-    "name": "D_800714E0",
+    "name": "gModeSelModeItemPulseStep",
     "type": "short",
     "size": "0x2"
   },
@@ -14493,22 +14493,22 @@
     "size": "0xC"
   },
   "MODE_SEL.BIN:0x80071BE0": {
-    "name": "D_80071BE0",
+    "name": "gModeSelSaveDialogTimer",
     "type": "short",
     "size": "0x2"
   },
   "MODE_SEL.BIN:0x80071BE4": {
-    "name": "D_80071BE4",
+    "name": "gModeSelSaveDialogState",
     "type": "short",
     "size": "0x2"
   },
   "MODE_SEL.BIN:0x80071BE8": {
-    "name": "D_80071BE8",
+    "name": "gModeSelSaveDialogExpansion",
     "type": "short",
     "size": "0x2"
   },
   "MODE_SEL.BIN:0x80071BEC": {
-    "name": "D_80071BEC",
+    "name": "gModeSelSaveDialogPollTimer",
     "type": "short",
     "size": "0x2"
   },
@@ -14563,12 +14563,12 @@
     "size": "0x1"
   },
   "MODE_SEL.BIN:0x80082C48": {
-    "name": "D_80082C48",
+    "name": "gModeSelSavedGameSettings",
     "type": "struct CardGameSettings",
     "size": "0x1A"
   },
   "MODE_SEL.BIN:0x80082C68": {
-    "name": "D_80082C68",
+    "name": "gModeSelSavedAudioSettings",
     "type": "struct CardAudioSettings",
     "size": "0xA"
   },
@@ -14668,37 +14668,37 @@
     "size": "0x10"
   },
   "OMT.BIN:0x80091C6C": {
-    "name": "D_80091C6C",
+    "name": "gOmtContinueText",
     "type": "char[9]",
     "size": "0x9"
   },
   "OMT.BIN:0x80091C78": {
-    "name": "D_80091C78",
+    "name": "gOmtExitText",
     "type": "char[5]",
     "size": "0x5"
   },
   "OMT.BIN:0x80091C80": {
-    "name": "D_80091C80",
+    "name": "gOmtRestartText",
     "type": "char[8]",
     "size": "0x8"
   },
   "OMT.BIN:0x80091C88": {
-    "name": "D_80091C88",
+    "name": "gOmtSelectText",
     "type": "char[7]",
     "size": "0x7"
   },
   "OMT.BIN:0x80091C90": {
-    "name": "D_80091C90",
+    "name": "gOmtTrailColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "OMT.BIN:0x80091C94": {
-    "name": "D_80091C94",
+    "name": "gOmtPauseText",
     "type": "char[7]",
     "size": "0x7"
   },
   "OMT.BIN:0x80091C9C": {
-    "name": "D_80091C9C",
+    "name": "gOmtResumePrompt",
     "type": "char[31]",
     "size": "0x1F"
   },
@@ -14803,12 +14803,12 @@
     "size": "0x20"
   },
   "OMT.BIN:0x800924C8": {
-    "name": "D_800924C8",
+    "name": "gOmtTurnRate",
     "type": "int",
     "size": "0x4"
   },
   "OMT.BIN:0x800924CC": {
-    "name": "D_800924CC",
+    "name": "gOmtBrakeTurnRate",
     "type": "int",
     "size": "0x4"
   },
@@ -14903,7 +14903,7 @@
     "size": "0x7"
   },
   "OMT.BIN:0x80092628": {
-    "name": "D_80092628",
+    "name": "gOmtBlankText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -15018,27 +15018,27 @@
     "size": "0x6"
   },
   "OMT.BIN:0x80092A78": {
-    "name": "D_80092A78",
+    "name": "gOmtTriggerSounds",
     "type": "struct OmtTriggerSounds",
     "size": "0x6"
   },
   "OMT.BIN:0x80092BF8": {
-    "name": "D_80092BF8",
+    "name": "gOmtImpactLossTable",
     "type": "struct BpImpactTable",
     "size": "0x1E"
   },
   "OMT.BIN:0x80092C18": {
-    "name": "D_80092C18",
+    "name": "gOmtImpactThresholds",
     "type": "struct BpImpactTable",
     "size": "0x1E"
   },
   "OMT.BIN:0x80092D68": {
-    "name": "D_80092D68",
+    "name": "gOmtYesNoText",
     "type": "char[9]",
     "size": "0x9"
   },
   "OMT.BIN:0x80092D74": {
-    "name": "D_80092D74",
+    "name": "gOmtMenuArrowText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -15098,32 +15098,32 @@
     "size": "0x4"
   },
   "OMT.BIN:0x80092ECC": {
-    "name": "D_80092ECC",
+    "name": "gOmtSoundPitch",
     "type": "int[5]",
     "size": "0x14"
   },
   "OMT.BIN:0x80092EE0": {
-    "name": "D_80092EE0",
+    "name": "gOmtSoundSample",
     "type": "int[5]",
     "size": "0x14"
   },
   "OMT.BIN:0x80092EF4": {
-    "name": "D_80092EF4",
+    "name": "gOmtSoundClockScale",
     "type": "struct OmtAudioTable",
     "size": "0x14"
   },
   "OMT.BIN:0x80092F08": {
-    "name": "D_80092F08",
+    "name": "gOmtSoundClockBase",
     "type": "struct OmtAudioTable",
     "size": "0x14"
   },
   "OMT.BIN:0x80092F1C": {
-    "name": "D_80092F1C",
+    "name": "gOmtNoiseScale",
     "type": "struct OmtAudioTable",
     "size": "0x14"
   },
   "OMT.BIN:0x80092F30": {
-    "name": "D_80092F30",
+    "name": "gOmtSampleScale",
     "type": "struct OmtAudioTable",
     "size": "0x14"
   },
@@ -15143,27 +15143,27 @@
     "size": "0x30"
   },
   "OMT.BIN:0x800933B4": {
-    "name": "D_800933B4",
+    "name": "gOmtScoreTextures",
     "type": "struct OmtScoreTextures",
     "size": "0x3C"
   },
   "OMT.BIN:0x800933F0": {
-    "name": "D_800933F0",
+    "name": "gOmtResultScoreRowColors",
     "type": "struct OmtResultColors",
     "size": "0x8"
   },
   "OMT.BIN:0x800933F8": {
-    "name": "D_800933F8",
+    "name": "gOmtResultDigitTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "OMT.BIN:0x80093404": {
-    "name": "D_80093404",
+    "name": "gOmtResultSuffixTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "OMT.BIN:0x80093410": {
-    "name": "D_80093410",
+    "name": "gOmtResultDigitColors",
     "type": "struct OmtResultColors",
     "size": "0x8"
   },
@@ -15198,12 +15198,12 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009344C": {
-    "name": "D_8009344C",
+    "name": "gOmtRecordEntryColors",
     "type": "struct OmtResultColors",
     "size": "0x8"
   },
   "OMT.BIN:0x80093454": {
-    "name": "D_80093454",
+    "name": "gOmtRecordEntryTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
@@ -15273,7 +15273,7 @@
     "size": "0x18"
   },
   "OMT.BIN:0x800935C8": {
-    "name": "D_800935C8",
+    "name": "gOmtMarkerTextures",
     "type": "struct OmtMarkerTextures",
     "size": "0x8"
   },
@@ -15378,7 +15378,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x800938C8": {
-    "name": "D_800938C8",
+    "name": "gOmtRunMenuEntries",
     "type": "BpMenuEntry[160]",
     "size": "0x3C0"
   },
@@ -15473,7 +15473,7 @@
     "size": "0x6C"
   },
   "OMT.BIN:0x80093FDC": {
-    "name": "D_80093FDC",
+    "name": "gOmtRandomMoveChoices",
     "type": "short[3]",
     "size": "0x6"
   },
@@ -15503,7 +15503,7 @@
     "size": "0x18"
   },
   "OMT.BIN:0x800940C4": {
-    "name": "D_800940C4",
+    "name": "gOmtSurfaceOffsets",
     "type": "short[2]",
     "size": "0x4"
   },
@@ -15553,7 +15553,7 @@
     "size": "0x2"
   },
   "OMT.BIN:0x800942FC": {
-    "name": "D_800942FC",
+    "name": "gOmtConfirmationOffsetX",
     "type": "int",
     "size": "0x4"
   },
@@ -15738,7 +15738,7 @@
     "size": "0x8"
   },
   "OMT.BIN:0x80099968": {
-    "name": "D_80099968",
+    "name": "gOmtSceneScreenScale",
     "type": "struct SVECTOR",
     "size": "0x8"
   },
@@ -15753,7 +15753,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x80099978": {
-    "name": "D_80099978",
+    "name": "gOmtRunState",
     "type": "int",
     "size": "0x4"
   },
@@ -15773,12 +15773,12 @@
     "size": "0x4"
   },
   "OMT.BIN:0x80099988": {
-    "name": "D_80099988",
+    "name": "gOmtActivePlayerData",
     "type": "BpViewState *",
     "size": "0x4"
   },
   "OMT.BIN:0x8009998C": {
-    "name": "D_8009998C",
+    "name": "gOmtRiders",
     "type": "BpRider[1]",
     "size": "0x1288"
   },
@@ -15838,17 +15838,17 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009AC60": {
-    "name": "D_8009AC60",
+    "name": "gOmtViewMode",
     "type": "short",
     "size": "0x2"
   },
   "OMT.BIN:0x8009AC64": {
-    "name": "D_8009AC64",
+    "name": "gOmtCurrentRunMenu",
     "type": "BpMenuEntry *",
     "size": "0x4"
   },
   "OMT.BIN:0x8009AC68": {
-    "name": "D_8009AC68",
+    "name": "gOmtRunStatus",
     "type": "int",
     "size": "0x4"
   },
@@ -15883,7 +15883,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009ACAC": {
-    "name": "D_8009ACAC",
+    "name": "gOmtCheckpointTimes",
     "type": "int[5]",
     "size": "0x14"
   },
@@ -15903,7 +15903,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009ACD0": {
-    "name": "D_8009ACD0",
+    "name": "gOmtSceneResources",
     "type": "BpModelResources *",
     "size": "0x4"
   },
@@ -15918,7 +15918,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009ACDC": {
-    "name": "D_8009ACDC",
+    "name": "gOmtCourseGeometry",
     "type": "OmtGeometryHeader *",
     "size": "0x4"
   },
@@ -15928,7 +15928,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009ACE4": {
-    "name": "D_8009ACE4",
+    "name": "gOmtRiderAnimationArchive",
     "type": "OmtSetupRecord **",
     "size": "0x4"
   },
@@ -15938,17 +15938,17 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009ACEC": {
-    "name": "D_8009ACEC",
+    "name": "gOmtCourseObjectModel",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
   "OMT.BIN:0x8009ACF0": {
-    "name": "D_8009ACF0",
+    "name": "gOmtPlayerModelObject",
     "type": "struct GsDOBJ2",
     "size": "0x10"
   },
   "OMT.BIN:0x8009AD00": {
-    "name": "D_8009AD00",
+    "name": "gOmtPlayerModelCoordinate",
     "type": "struct _GsCOORDINATE2",
     "size": "0x50"
   },
@@ -15958,7 +15958,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009AD54": {
-    "name": "D_8009AD54",
+    "name": "gOmtFrameLimit",
     "type": "int",
     "size": "0x4"
   },
@@ -16133,27 +16133,27 @@
     "size": "0x2"
   },
   "OMT.BIN:0x8009AF90": {
-    "name": "D_8009AF90",
+    "name": "gOmtSoundPitchBase",
     "type": "int",
     "size": "0x4"
   },
   "OMT.BIN:0x8009AF94": {
-    "name": "D_8009AF94",
+    "name": "gOmtSmoothedSoundLevel",
     "type": "int",
     "size": "0x4"
   },
   "OMT.BIN:0x8009AF98": {
-    "name": "D_8009AF98",
+    "name": "gOmtNoiseMode",
     "type": "int",
     "size": "0x4"
   },
   "OMT.BIN:0x8009AF9C": {
-    "name": "D_8009AF9C",
+    "name": "gOmtNoiseClock",
     "type": "int",
     "size": "0x4"
   },
   "OMT.BIN:0x8009AFA0": {
-    "name": "D_8009AFA0",
+    "name": "gOmtSmoothedVolume",
     "type": "int",
     "size": "0x4"
   },
@@ -16308,32 +16308,32 @@
     "size": "0x300"
   },
   "OMT.BIN:0x8009B9E0": {
-    "name": "D_8009B9E0",
+    "name": "gOmtCameraWorldX",
     "type": "int",
     "size": "0x4"
   },
   "OMT.BIN:0x8009B9E4": {
-    "name": "D_8009B9E4",
+    "name": "gOmtCameraWorldY",
     "type": "int",
     "size": "0x4"
   },
   "OMT.BIN:0x8009B9E8": {
-    "name": "D_8009B9E8",
+    "name": "gOmtCameraWorldZ",
     "type": "int",
     "size": "0x4"
   },
   "OMT.BIN:0x8009B9EC": {
-    "name": "D_8009B9EC",
+    "name": "gOmtCameraSection",
     "type": "short",
     "size": "0x2"
   },
   "OMT.BIN:0x8009B9F0": {
-    "name": "D_8009B9F0",
+    "name": "gOmtCameraPhase",
     "type": "short",
     "size": "0x2"
   },
   "OMT.BIN:0x8009B9F4": {
-    "name": "D_8009B9F4",
+    "name": "gOmtCameraVariant",
     "type": "short",
     "size": "0x2"
   },
@@ -16363,7 +16363,7 @@
     "size": "0x2"
   },
   "OMT.BIN:0x8009BA10": {
-    "name": "D_8009BA10",
+    "name": "gOmtModelDrawMode",
     "type": "struct DR_MODE",
     "size": "0xC"
   },
@@ -16408,7 +16408,7 @@
     "size": "0x8"
   },
   "OMT.BIN:0x8009BD30": {
-    "name": "D_8009BD30",
+    "name": "gOmtCurrentGameRecord",
     "type": "CardGameRecord *",
     "size": "0x4"
   },
@@ -16428,7 +16428,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009BD40": {
-    "name": "D_8009BD40",
+    "name": "gOmtGameSettings",
     "type": "CardGameSettings *",
     "size": "0x4"
   },
@@ -16483,7 +16483,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009BF34": {
-    "name": "D_8009BF34",
+    "name": "gOmtSelectedRecord",
     "type": "int *",
     "size": "0x4"
   },
@@ -16548,7 +16548,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009BF6C": {
-    "name": "D_8009BF6C",
+    "name": "gOmtOverlayData",
     "type": "int",
     "size": "0x4"
   },
@@ -16563,7 +16563,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009BF78": {
-    "name": "D_8009BF78",
+    "name": "gOmtSubtractiveIntensity",
     "type": "unsigned char",
     "size": "0x1"
   },
@@ -16593,7 +16593,7 @@
     "size": "0x20"
   },
   "OMT.BIN:0x8009BFB0": {
-    "name": "D_8009BFB0",
+    "name": "gOmtAdditiveIntensity",
     "type": "unsigned char",
     "size": "0x1"
   },
@@ -16608,7 +16608,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009BFC8": {
-    "name": "D_8009BFC8",
+    "name": "gOmtBannerParticleOffsets",
     "type": "DVECTOR[4][16]",
     "size": "0x100"
   },
@@ -16628,7 +16628,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009C0D4": {
-    "name": "D_8009C0D4",
+    "name": "gOmtAlternateCourseModel",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
@@ -16643,7 +16643,7 @@
     "size": "0x4"
   },
   "OMT.BIN:0x8009C100": {
-    "name": "D_8009C100",
+    "name": "gOmtPauseOptions",
     "type": "char *[6]",
     "size": "0x18"
   },
@@ -16723,42 +16723,42 @@
     "size": "0x10"
   },
   "SBC1.BIN:0x8008A6A8": {
-    "name": "D_8008A6A8",
+    "name": "gSbc1ContinueText",
     "type": "char[9]",
     "size": "0x9"
   },
   "SBC1.BIN:0x8008A6B4": {
-    "name": "D_8008A6B4",
+    "name": "gSbc1ExitText",
     "type": "char[5]",
     "size": "0x5"
   },
   "SBC1.BIN:0x8008A6BC": {
-    "name": "D_8008A6BC",
+    "name": "gSbc1TrailColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008A6C0": {
-    "name": "D_8008A6C0",
+    "name": "gSbc1PauseText",
     "type": "char[7]",
     "size": "0x7"
   },
   "SBC1.BIN:0x8008A6C8": {
-    "name": "D_8008A6C8",
+    "name": "gSbc1ResumePrompt",
     "type": "char[31]",
     "size": "0x1F"
   },
   "SBC1.BIN:0x8008A748": {
-    "name": "D_8008A748",
+    "name": "gSbc1ResultMissText",
     "type": "char[7]",
     "size": "0x7"
   },
   "SBC1.BIN:0x8008A750": {
-    "name": "D_8008A750",
+    "name": "gSbc1BlankText",
     "type": "char[2]",
     "size": "0x2"
   },
   "SBC1.BIN:0x8008A754": {
-    "name": "D_8008A754",
+    "name": "gSbc1EmptyTrickText",
     "type": "char[1]",
     "size": "0x1"
   },
@@ -16798,7 +16798,7 @@
     "size": "0x1E"
   },
   "SBC1.BIN:0x8008A868": {
-    "name": "D_8008A868",
+    "name": "gSbc1CourseLighting",
     "type": "struct BpLightingTable",
     "size": "0xC0"
   },
@@ -16863,12 +16863,12 @@
     "size": "0x20"
   },
   "SBC1.BIN:0x8008AF04": {
-    "name": "D_8008AF04",
+    "name": "gSbc1TurnRate",
     "type": "int",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008AF08": {
-    "name": "D_8008AF08",
+    "name": "gSbc1BrakeTurnRate",
     "type": "int",
     "size": "0x4"
   },
@@ -17203,22 +17203,22 @@
     "size": "0x14"
   },
   "SBC1.BIN:0x8008BAB8": {
-    "name": "D_8008BAB8",
+    "name": "gSbc1SoundClockScale",
     "type": "struct SbcSoundTable",
     "size": "0x14"
   },
   "SBC1.BIN:0x8008BACC": {
-    "name": "D_8008BACC",
+    "name": "gSbc1SoundClockBase",
     "type": "struct SbcSoundTable",
     "size": "0x14"
   },
   "SBC1.BIN:0x8008BAE0": {
-    "name": "D_8008BAE0",
+    "name": "gSbc1NoiseScale",
     "type": "struct SbcSoundTable",
     "size": "0x14"
   },
   "SBC1.BIN:0x8008BAF4": {
-    "name": "D_8008BAF4",
+    "name": "gSbc1SampleScale",
     "type": "struct SbcSoundTable",
     "size": "0x14"
   },
@@ -17238,27 +17238,27 @@
     "size": "0x30"
   },
   "SBC1.BIN:0x8008BB78": {
-    "name": "D_8008BB78",
+    "name": "gSbc1ScoreTextures",
     "type": "struct OmtScoreTextures",
     "size": "0x3C"
   },
   "SBC1.BIN:0x8008BBB4": {
-    "name": "D_8008BBB4",
+    "name": "gSbc1ResultScoreRowColors",
     "type": "struct OmtResultColors",
     "size": "0x8"
   },
   "SBC1.BIN:0x8008BBBC": {
-    "name": "D_8008BBBC",
+    "name": "gSbc1ResultDigitTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "SBC1.BIN:0x8008BBC8": {
-    "name": "D_8008BBC8",
+    "name": "gSbc1ResultSuffixTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "SBC1.BIN:0x8008BBD4": {
-    "name": "D_8008BBD4",
+    "name": "gSbc1ResultDigitColors",
     "type": "struct OmtResultColors",
     "size": "0x8"
   },
@@ -17278,27 +17278,27 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x8008BC14": {
-    "name": "D_8008BC14",
+    "name": "gSbc1MenuTextures",
     "type": "struct SbcMenuTextures",
     "size": "0x78"
   },
   "SBC1.BIN:0x8008BC8C": {
-    "name": "D_8008BC8C",
+    "name": "gSbc1MenuBanners",
     "type": "struct SbcMenuBanners",
     "size": "0x14"
   },
   "SBC1.BIN:0x8008BCA0": {
-    "name": "D_8008BCA0",
+    "name": "gSbc1ResultScreenFont",
     "type": "struct RECT",
     "size": "0x8"
   },
   "SBC1.BIN:0x8008BCA8": {
-    "name": "D_8008BCA8",
+    "name": "gSbc1ResultScreenBackgroundColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008BCAC": {
-    "name": "D_8008BCAC",
+    "name": "gSbc1MenuColumns",
     "type": "struct SbcMenuColumns",
     "size": "0x1C"
   },
@@ -17378,7 +17378,7 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x8008BEF0": {
-    "name": "D_8008BEF0",
+    "name": "gSbc1CourseRecords",
     "type": "SbcCourseRecord[16][10]",
     "size": "0x3C0"
   },
@@ -17473,7 +17473,7 @@
     "size": "0x6C"
   },
   "SBC1.BIN:0x8008C604": {
-    "name": "D_8008C604",
+    "name": "gSbc1RandomMoveChoices",
     "type": "short[3]",
     "size": "0x6"
   },
@@ -17503,7 +17503,7 @@
     "size": "0x18"
   },
   "SBC1.BIN:0x8008C6EC": {
-    "name": "D_8008C6EC",
+    "name": "gSbc1SurfaceOffsets",
     "type": "short[2]",
     "size": "0x4"
   },
@@ -17723,7 +17723,7 @@
     "size": "0x8"
   },
   "SBC1.BIN:0x8008E618": {
-    "name": "D_8008E618",
+    "name": "gSbc1SceneScreenScale",
     "type": "struct SVECTOR",
     "size": "0x8"
   },
@@ -17758,12 +17758,12 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x8008E674": {
-    "name": "D_8008E674",
+    "name": "gSbc1ActivePlayerData",
     "type": "BpViewState *",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008E678": {
-    "name": "D_8008E678",
+    "name": "gSbc1Riders",
     "type": "BpRider[1]",
     "size": "0x1288"
   },
@@ -17828,12 +17828,12 @@
     "size": "0x2"
   },
   "SBC1.BIN:0x8008F950": {
-    "name": "D_8008F950",
+    "name": "gSbc1CurrentRunMenu",
     "type": "SbcCourseRecord *",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008F954": {
-    "name": "D_8008F954",
+    "name": "gSbc1RunStatus",
     "type": "int",
     "size": "0x4"
   },
@@ -17888,7 +17888,7 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x8008F9B8": {
-    "name": "D_8008F9B8",
+    "name": "gSbc1SceneResources",
     "type": "BpModelResources *",
     "size": "0x4"
   },
@@ -17903,7 +17903,7 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x8008F9C4": {
-    "name": "D_8008F9C4",
+    "name": "gSbc1CourseGeometry",
     "type": "SbcGeometryHeader *",
     "size": "0x4"
   },
@@ -17913,7 +17913,7 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x8008F9CC": {
-    "name": "D_8008F9CC",
+    "name": "gSbc1RiderAnimationArchive",
     "type": "BpAnimationHeader **",
     "size": "0x4"
   },
@@ -17923,17 +17923,17 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x8008F9D4": {
-    "name": "D_8008F9D4",
+    "name": "gSbc1CourseObjectModel",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008F9D8": {
-    "name": "D_8008F9D8",
+    "name": "gSbc1PlayerModelObject",
     "type": "struct GsDOBJ2",
     "size": "0x10"
   },
   "SBC1.BIN:0x8008F9E8": {
-    "name": "D_8008F9E8",
+    "name": "gSbc1PlayerModelCoordinate",
     "type": "struct _GsCOORDINATE2",
     "size": "0x50"
   },
@@ -17943,7 +17943,7 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x8008FA3C": {
-    "name": "D_8008FA3C",
+    "name": "gSbc1FrameLimit",
     "type": "int",
     "size": "0x4"
   },
@@ -18123,27 +18123,27 @@
     "size": "0x2"
   },
   "SBC1.BIN:0x8008FC88": {
-    "name": "D_8008FC88",
+    "name": "gSbc1SoundPitchBase",
     "type": "int",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008FC8C": {
-    "name": "D_8008FC8C",
+    "name": "gSbc1SmoothedSoundLevel",
     "type": "int",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008FC90": {
-    "name": "D_8008FC90",
+    "name": "gSbc1NoiseMode",
     "type": "int",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008FC94": {
-    "name": "D_8008FC94",
+    "name": "gSbc1NoiseClock",
     "type": "int",
     "size": "0x4"
   },
   "SBC1.BIN:0x8008FC98": {
-    "name": "D_8008FC98",
+    "name": "gSbc1SmoothedVolume",
     "type": "int",
     "size": "0x4"
   },
@@ -18293,7 +18293,7 @@
     "size": "0x300"
   },
   "SBC1.BIN:0x800906D8": {
-    "name": "D_800906D8",
+    "name": "gSbc1ModelDrawMode",
     "type": "struct DR_MODE",
     "size": "0xC"
   },
@@ -18538,7 +18538,7 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x80090C90": {
-    "name": "D_80090C90",
+    "name": "gSbc1BannerParticleOffsets",
     "type": "DVECTOR[4][16]",
     "size": "0x100"
   },
@@ -18558,7 +18558,7 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x80090D9C": {
-    "name": "D_80090D9C",
+    "name": "gSbc1AlternateCourseModel",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
@@ -18573,7 +18573,7 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x80090DC8": {
-    "name": "D_80090DC8",
+    "name": "gSbc1PauseOptions",
     "type": "char *[6]",
     "size": "0x18"
   },
@@ -18583,7 +18583,7 @@
     "size": "0x4"
   },
   "SBC1.BIN:0x80090DE8": {
-    "name": "D_80090DE8",
+    "name": "gSbc1SpecialAttributesEnabled",
     "type": "int",
     "size": "0x4"
   },
@@ -18653,22 +18653,22 @@
     "size": "0x10"
   },
   "SBC2.BIN:0x8008CE1C": {
-    "name": "D_8008CE1C",
+    "name": "gSbc2OpponentRiderTuning",
     "type": "struct BpRiderCourseFlags",
     "size": "0x140"
   },
   "SBC2.BIN:0x8008CF5C": {
-    "name": "D_8008CF5C",
+    "name": "gSbc2ContinueText",
     "type": "char[9]",
     "size": "0x9"
   },
   "SBC2.BIN:0x8008CF68": {
-    "name": "D_8008CF68",
+    "name": "gSbc2ExitText",
     "type": "char[5]",
     "size": "0x5"
   },
   "SBC2.BIN:0x8008CF70": {
-    "name": "D_8008CF70",
+    "name": "gSbc2RetireText",
     "type": "char[7]",
     "size": "0x7"
   },
@@ -18678,12 +18678,12 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8008CFA8": {
-    "name": "D_8008CFA8",
+    "name": "gSbc2PauseText",
     "type": "char[7]",
     "size": "0x7"
   },
   "SBC2.BIN:0x8008CFB0": {
-    "name": "D_8008CFB0",
+    "name": "gSbc2ResumePrompt",
     "type": "char[31]",
     "size": "0x1F"
   },
@@ -18783,12 +18783,12 @@
     "size": "0x20"
   },
   "SBC2.BIN:0x8008D7F8": {
-    "name": "D_8008D7F8",
+    "name": "gSbc2TurnRate",
     "type": "int",
     "size": "0x4"
   },
   "SBC2.BIN:0x8008D7FC": {
-    "name": "D_8008D7FC",
+    "name": "gSbc2BrakeTurnRate",
     "type": "int",
     "size": "0x4"
   },
@@ -18948,7 +18948,7 @@
     "size": "0x1E"
   },
   "SBC2.BIN:0x8008DFD8": {
-    "name": "D_8008DFD8",
+    "name": "gSbc2YesNoText",
     "type": "char[9]",
     "size": "0x9"
   },
@@ -19073,167 +19073,167 @@
     "size": "0x14"
   },
   "SBC2.BIN:0x8008E258": {
-    "name": "D_8008E258",
+    "name": "gSbc2ResultLabels",
     "type": "struct Sbc2ResultLabels",
     "size": "0x50"
   },
   "SBC2.BIN:0x8008E2A8": {
-    "name": "D_8008E2A8",
+    "name": "gSbc2ResultScoreLabelTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "SBC2.BIN:0x8008E2B4": {
-    "name": "D_8008E2B4",
+    "name": "gSbc2ResultRoundLabelTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "SBC2.BIN:0x8008E2C8": {
-    "name": "D_8008E2C8",
+    "name": "gSbc2ResultRoundNumberTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "SBC2.BIN:0x8008E2D4": {
-    "name": "D_8008E2D4",
+    "name": "gSbc2ResultFinalRoundTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "SBC2.BIN:0x8008E2E0": {
-    "name": "D_8008E2E0",
+    "name": "gSbc2ResultScreenDigitFont",
     "type": "struct RECT",
     "size": "0x8"
   },
   "SBC2.BIN:0x8008E2E8": {
-    "name": "D_8008E2E8",
+    "name": "gSbc2PanelColors",
     "type": "struct Sbc2PanelColors",
     "size": "0x8"
   },
   "SBC2.BIN:0x8008E2F0": {
-    "name": "D_8008E2F0",
+    "name": "gSbc2ColumnOffsets",
     "type": "struct Sbc2ColumnOffsets",
     "size": "0x14"
   },
   "SBC2.BIN:0x8008E304": {
-    "name": "D_8008E304",
+    "name": "gSbc2ResultButtonTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "SBC2.BIN:0x8008E318": {
-    "name": "D_8008E318",
+    "name": "gSbc2FormattingText",
     "type": "unsigned char[18]",
     "size": "0x12"
   },
   "SBC2.BIN:0x8008E32C": {
-    "name": "D_8008E32C",
+    "name": "gSbc2CardSavingText",
     "type": "unsigned char[14]",
     "size": "0xE"
   },
   "SBC2.BIN:0x8008E33C": {
-    "name": "D_8008E33C",
+    "name": "gSbc2CardRemovalWarning",
     "type": "unsigned char[27]",
     "size": "0x1B"
   },
   "SBC2.BIN:0x8008E358": {
-    "name": "D_8008E358",
+    "name": "gSbc2CardNotFormattedText",
     "type": "unsigned char[30]",
     "size": "0x1E"
   },
   "SBC2.BIN:0x8008E378": {
-    "name": "D_8008E378",
+    "name": "gSbc2CardFormatPrompt",
     "type": "unsigned char[23]",
     "size": "0x17"
   },
   "SBC2.BIN:0x8008E390": {
-    "name": "D_8008E390",
+    "name": "gSbc2CardOkCancelText",
     "type": "unsigned char[16]",
     "size": "0x10"
   },
   "SBC2.BIN:0x8008E3A0": {
-    "name": "D_8008E3A0",
+    "name": "gSbc2CardOverwritePrompt",
     "type": "unsigned char[14]",
     "size": "0xE"
   },
   "SBC2.BIN:0x8008E3B0": {
-    "name": "D_8008E3B0",
+    "name": "gSbc2LoadingText",
     "type": "unsigned char[15]",
     "size": "0xF"
   },
   "SBC2.BIN:0x8008E3C0": {
-    "name": "D_8008E3C0",
+    "name": "gSbc2EmptyNameText",
     "type": "unsigned char[5]",
     "size": "0x5"
   },
   "SBC2.BIN:0x8008E470": {
-    "name": "D_8008E470",
+    "name": "gSbc2ResultTextures",
     "type": "struct SbcResultTextures",
     "size": "0x50"
   },
   "SBC2.BIN:0x8008E4C0": {
-    "name": "D_8008E4C0",
+    "name": "gSbc2ResultBadgeTextures",
     "type": "struct DisplayTextureSet3",
     "size": "0x1E"
   },
   "SBC2.BIN:0x8008E4E0": {
-    "name": "D_8008E4E0",
+    "name": "gSbc2ResultSuffixTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "SBC2.BIN:0x8008E4EC": {
-    "name": "D_8008E4EC",
+    "name": "gSbc2ResultRemainingTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "SBC2.BIN:0x8008E4F8": {
-    "name": "D_8008E4F8",
+    "name": "gSbc2ResultMissingTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "SBC2.BIN:0x8008E504": {
-    "name": "D_8008E504",
+    "name": "gSbc2ResultSeparatorTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "SBC2.BIN:0x8008E510": {
-    "name": "D_8008E510",
+    "name": "gSbc2FirstTimeLabel",
     "type": "unsigned char[4]",
     "size": "0x4"
   },
   "SBC2.BIN:0x8008E514": {
-    "name": "D_8008E514",
+    "name": "gSbc2SecondTimeLabel",
     "type": "unsigned char[4]",
     "size": "0x4"
   },
   "SBC2.BIN:0x8008E518": {
-    "name": "D_8008E518",
+    "name": "gSbc2ThirdTimeLabel",
     "type": "unsigned char[4]",
     "size": "0x4"
   },
   "SBC2.BIN:0x8008E51C": {
-    "name": "D_8008E51C",
+    "name": "gSbc2SpecialPointsLabel",
     "type": "unsigned char[3]",
     "size": "0x3"
   },
   "SBC2.BIN:0x8008E520": {
-    "name": "D_8008E520",
+    "name": "gSbc2ResultRowLabels",
     "type": "struct SbcResultLabels",
     "size": "0x10"
   },
   "SBC2.BIN:0x8008E530": {
-    "name": "D_8008E530",
+    "name": "gSbc2ResultColors",
     "type": "struct Sbc2ResultColors",
     "size": "0xC"
   },
   "SBC2.BIN:0x8008E53C": {
-    "name": "D_8008E53C",
+    "name": "gSbc2ResultRowDigitFont",
     "type": "struct RECT",
     "size": "0x8"
   },
   "SBC2.BIN:0x8008E544": {
-    "name": "D_8008E544",
+    "name": "gSbc2ResultRowTimeFont",
     "type": "struct RECT",
     "size": "0x8"
   },
   "SBC2.BIN:0x8008E54C": {
-    "name": "D_8008E54C",
+    "name": "gSbc2ResultRowFont",
     "type": "struct RECT",
     "size": "0x8"
   },
@@ -19338,7 +19338,7 @@
     "size": "0x10"
   },
   "SBC2.BIN:0x8008E7F0": {
-    "name": "D_8008E7F0",
+    "name": "gSbc2RankCommentaryCooldown",
     "type": "short",
     "size": "0x2"
   },
@@ -19348,7 +19348,7 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8008E7F8": {
-    "name": "D_8008E7F8",
+    "name": "gSbc2CourseRecords",
     "type": "SbcCourseRecord[16][10]",
     "size": "0x3C0"
   },
@@ -19368,27 +19368,27 @@
     "size": "0x40"
   },
   "SBC2.BIN:0x8008ECB8": {
-    "name": "D_8008ECB8",
+    "name": "gSbc2Course5RouteTransitions",
     "type": "SbcRouteTransition[3]",
     "size": "0x18"
   },
   "SBC2.BIN:0x8008ECD0": {
-    "name": "D_8008ECD0",
+    "name": "gSbc2Course8RouteTransitions",
     "type": "SbcRouteTransition[3]",
     "size": "0x18"
   },
   "SBC2.BIN:0x8008ECE8": {
-    "name": "D_8008ECE8",
+    "name": "gSbc2Course6RouteTransitions",
     "type": "SbcRouteTransition[3]",
     "size": "0x18"
   },
   "SBC2.BIN:0x8008ED00": {
-    "name": "D_8008ED00",
+    "name": "gSbc2Course0RouteTransitions",
     "type": "SbcRouteTransition[2]",
     "size": "0x10"
   },
   "SBC2.BIN:0x8008ED10": {
-    "name": "D_8008ED10",
+    "name": "gSbc2Course9RouteTransitions",
     "type": "SbcRouteTransition[11]",
     "size": "0x58"
   },
@@ -19468,7 +19468,7 @@
     "size": "0x6C"
   },
   "SBC2.BIN:0x8008EFBC": {
-    "name": "D_8008EFBC",
+    "name": "gSbc2RandomMoveChoices",
     "type": "short[3]",
     "size": "0x6"
   },
@@ -19498,7 +19498,7 @@
     "size": "0x18"
   },
   "SBC2.BIN:0x8008F0A4": {
-    "name": "D_8008F0A4",
+    "name": "gSbc2CollisionProbeOffsets",
     "type": "DVECTOR[1]",
     "size": "0x4"
   },
@@ -19548,7 +19548,7 @@
     "size": "0x2"
   },
   "SBC2.BIN:0x8008F2DC": {
-    "name": "D_8008F2DC",
+    "name": "gSbc2ConfirmationOffsetX",
     "type": "int",
     "size": "0x4"
   },
@@ -19628,17 +19628,17 @@
     "size": "0x8"
   },
   "SBC2.BIN:0x80090FA0": {
-    "name": "D_80090FA0",
+    "name": "gSbc2ResultTextColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "SBC2.BIN:0x80090FA4": {
-    "name": "D_80090FA4",
+    "name": "gSbc2ResultDialogPhase",
     "type": "int",
     "size": "0x4"
   },
   "SBC2.BIN:0x80090FA8": {
-    "name": "D_80090FA8",
+    "name": "gSbc2ResultDialogPending",
     "type": "int",
     "size": "0x4"
   },
@@ -19738,12 +19738,12 @@
     "size": "0x8"
   },
   "SBC2.BIN:0x80091028": {
-    "name": "D_80091028",
+    "name": "gSbc2InverseRankTable",
     "type": "unsigned char[8]",
     "size": "0x8"
   },
   "SBC2.BIN:0x80091030": {
-    "name": "D_80091030",
+    "name": "gSbc2RankSpeedAdjustments",
     "type": "short *",
     "size": "0x4"
   },
@@ -19773,7 +19773,7 @@
     "size": "0xC"
   },
   "SBC2.BIN:0x80091050": {
-    "name": "D_80091050",
+    "name": "gSbc2ActivePlayerData",
     "type": "SbcRenderState *",
     "size": "0x4"
   },
@@ -19837,17 +19837,17 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A4E0": {
-    "name": "D_8009A4E0",
+    "name": "gSbc2ViewMode",
     "type": "short",
     "size": "0x2"
   },
   "SBC2.BIN:0x8009A4E4": {
-    "name": "D_8009A4E4",
+    "name": "gSbc2CurrentRunMenu",
     "type": "SbcCourseRecord *",
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A4E8": {
-    "name": "D_8009A4E8",
+    "name": "gSbc2RunStatus",
     "type": "int",
     "size": "0x4"
   },
@@ -19907,12 +19907,12 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A554": {
-    "name": "D_8009A554",
+    "name": "gSbc2AnimationSource",
     "type": "int",
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A558": {
-    "name": "D_8009A558",
+    "name": "gSbc2SceneResources",
     "type": "Sbc2CourseResources *",
     "size": "0x4"
   },
@@ -19927,7 +19927,7 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A564": {
-    "name": "D_8009A564",
+    "name": "gSbc2CourseGeometry",
     "type": "SbcGeometryHeader *",
     "size": "0x4"
   },
@@ -19937,22 +19937,22 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A56C": {
-    "name": "D_8009A56C",
+    "name": "gSbc2CourseArchive",
     "type": "BpAnimationHeader **",
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A570": {
-    "name": "D_8009A570",
+    "name": "gSbc2PlayerHudModel",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A574": {
-    "name": "D_8009A574",
+    "name": "gSbc2PlayerHudObjects",
     "type": "GsDOBJ2[1]",
     "size": "0x10"
   },
   "SBC2.BIN:0x8009A584": {
-    "name": "D_8009A584",
+    "name": "gSbc2PlayerModelCoordinate",
     "type": "struct _GsCOORDINATE2",
     "size": "0x50"
   },
@@ -20112,7 +20112,7 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A80C": {
-    "name": "D_8009A80C",
+    "name": "gSbc2SkyColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
@@ -20172,22 +20172,22 @@
     "size": "0x20"
   },
   "SBC2.BIN:0x8009A87C": {
-    "name": "D_8009A87C",
+    "name": "gSbc2PreviousTurnDirections",
     "type": "short[8]",
     "size": "0x10"
   },
   "SBC2.BIN:0x8009A88C": {
-    "name": "D_8009A88C",
+    "name": "gSbc2TurnOverrideFlags",
     "type": "short[8]",
     "size": "0x10"
   },
   "SBC2.BIN:0x8009A8A0": {
-    "name": "D_8009A8A0",
+    "name": "gSbc2TextureCycleTimer",
     "type": "unsigned int",
     "size": "0x4"
   },
   "SBC2.BIN:0x8009A8A4": {
-    "name": "D_8009A8A4",
+    "name": "gSbc2TextureFrame",
     "type": "short",
     "size": "0x2"
   },
@@ -20302,7 +20302,7 @@
     "size": "0x300"
   },
   "SBC2.BIN:0x8009B268": {
-    "name": "D_8009B268",
+    "name": "gSbc2ModelDrawMode",
     "type": "struct DR_MODE",
     "size": "0xC"
   },
@@ -20312,7 +20312,7 @@
     "size": "0x2C0"
   },
   "SBC2.BIN:0x8009B538": {
-    "name": "D_8009B538",
+    "name": "gSbc2AnimationLights",
     "type": "GsF_LIGHT[3]",
     "size": "0x30"
   },
@@ -20362,7 +20362,7 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8009B594": {
-    "name": "D_8009B594",
+    "name": "gSbc2NearbyRacers",
     "type": "SbcRenderPlayer *[2]",
     "size": "0x8"
   },
@@ -20577,7 +20577,7 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8009B93C": {
-    "name": "D_8009B93C",
+    "name": "gSbc2CourseObjectModel",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
@@ -20592,7 +20592,7 @@
     "size": "0x4"
   },
   "SBC2.BIN:0x8009B968": {
-    "name": "D_8009B968",
+    "name": "gSbc2PauseOptions",
     "type": "char *[6]",
     "size": "0x18"
   },
@@ -20667,32 +20667,32 @@
     "size": "0x10"
   },
   "TM.BIN:0x80091E6C": {
-    "name": "D_80091E6C",
+    "name": "gTmContinueText",
     "type": "char[9]",
     "size": "0x9"
   },
   "TM.BIN:0x80091E78": {
-    "name": "D_80091E78",
+    "name": "gTmExitText",
     "type": "char[5]",
     "size": "0x5"
   },
   "TM.BIN:0x80091E80": {
-    "name": "D_80091E80",
+    "name": "gTmRestartText",
     "type": "char[8]",
     "size": "0x8"
   },
   "TM.BIN:0x80091E88": {
-    "name": "D_80091E88",
+    "name": "gTmTrailColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "TM.BIN:0x80091E8C": {
-    "name": "D_80091E8C",
+    "name": "gTmPauseText",
     "type": "char[7]",
     "size": "0x7"
   },
   "TM.BIN:0x80091E94": {
-    "name": "D_80091E94",
+    "name": "gTmResumePrompt",
     "type": "char[31]",
     "size": "0x1F"
   },
@@ -20797,12 +20797,12 @@
     "size": "0x20"
   },
   "TM.BIN:0x800926B8": {
-    "name": "D_800926B8",
+    "name": "gTmTurnRate",
     "type": "int",
     "size": "0x4"
   },
   "TM.BIN:0x800926BC": {
-    "name": "D_800926BC",
+    "name": "gTmBrakeTurnRate",
     "type": "int",
     "size": "0x4"
   },
@@ -20897,7 +20897,7 @@
     "size": "0x7"
   },
   "TM.BIN:0x80092818": {
-    "name": "D_80092818",
+    "name": "gTmBlankText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -21012,7 +21012,7 @@
     "size": "0x5"
   },
   "TM.BIN:0x80092920": {
-    "name": "D_80092920",
+    "name": "gTmCounterFormat",
     "type": "char[6]",
     "size": "0x6"
   },
@@ -21022,17 +21022,17 @@
     "size": "0xB"
   },
   "TM.BIN:0x80092C84": {
-    "name": "D_80092C84",
+    "name": "gTmTriggerChoices",
     "type": "struct TmTriggerChoices",
     "size": "0x6"
   },
   "TM.BIN:0x80092E04": {
-    "name": "D_80092E04",
+    "name": "gTmImpactLossTable",
     "type": "struct SbcImpactTable",
     "size": "0x1E"
   },
   "TM.BIN:0x80092E24": {
-    "name": "D_80092E24",
+    "name": "gTmImpactThresholds",
     "type": "struct SbcImpactTable",
     "size": "0x1E"
   },
@@ -21042,7 +21042,7 @@
     "size": "0x9"
   },
   "TM.BIN:0x80092F80": {
-    "name": "D_80092F80",
+    "name": "gTmMenuArrowText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -21132,7 +21132,7 @@
     "size": "0x14"
   },
   "TM.BIN:0x80093150": {
-    "name": "D_80093150",
+    "name": "gTmSteeringChances",
     "type": "struct TmSteeringChances",
     "size": "0x10"
   },
@@ -21177,17 +21177,17 @@
     "size": "0x7"
   },
   "TM.BIN:0x80093628": {
-    "name": "D_80093628",
+    "name": "gTmResultStripBackgroundTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "TM.BIN:0x80093634": {
-    "name": "D_80093634",
+    "name": "gTmResultStripTextures",
     "type": "struct TmStripTextures",
     "size": "0x6E"
   },
   "TM.BIN:0x800936A4": {
-    "name": "D_800936A4",
+    "name": "gTmRunOptionsTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
@@ -21237,7 +21237,7 @@
     "size": "0x2"
   },
   "TM.BIN:0x80093770": {
-    "name": "D_80093770",
+    "name": "gTmNameEntryFilename",
     "type": "char[18]",
     "size": "0x12"
   },
@@ -21277,32 +21277,32 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009388C": {
-    "name": "D_8009388C",
+    "name": "gTmProgressVertices",
     "type": "struct TmProgressVertices",
     "size": "0x18"
   },
   "TM.BIN:0x800938A4": {
-    "name": "D_800938A4",
+    "name": "gTmTrainingProgressTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "TM.BIN:0x800938B0": {
-    "name": "D_800938B0",
+    "name": "gTmTrainingProgressFont",
     "type": "struct RECT",
     "size": "0x8"
   },
   "TM.BIN:0x800938B8": {
-    "name": "D_800938B8",
+    "name": "gTmStoolieRatingText",
     "type": "unsigned char[8]",
     "size": "0x8"
   },
   "TM.BIN:0x800938C0": {
-    "name": "D_800938C0",
+    "name": "gTmCoolBoarderRatingText",
     "type": "unsigned char[15]",
     "size": "0xF"
   },
   "TM.BIN:0x800938D0": {
-    "name": "D_800938D0",
+    "name": "gTmMarkerTextures",
     "type": "struct BpMarkerTextures",
     "size": "0x8"
   },
@@ -21317,7 +21317,7 @@
     "size": "0x4"
   },
   "TM.BIN:0x800939E4": {
-    "name": "D_800939E4",
+    "name": "gTmCourseRecords",
     "type": "BpMenuEntry[16][10]",
     "size": "0x3C0"
   },
@@ -21362,7 +21362,7 @@
     "size": "0x80"
   },
   "TM.BIN:0x80093F9C": {
-    "name": "D_80093F9C",
+    "name": "gTmCourseModelInitialized",
     "type": "int",
     "size": "0x4"
   },
@@ -21412,7 +21412,7 @@
     "size": "0x6C"
   },
   "TM.BIN:0x800940F8": {
-    "name": "D_800940F8",
+    "name": "gTmRandomMoveChoices",
     "type": "short[3]",
     "size": "0x6"
   },
@@ -21512,7 +21512,7 @@
     "size": "0x8"
   },
   "TM.BIN:0x80096018": {
-    "name": "D_80096018",
+    "name": "gTmTrainingStageCounts",
     "type": "short[20]",
     "size": "0x28"
   },
@@ -21687,7 +21687,7 @@
     "size": "0x8"
   },
   "TM.BIN:0x8009B558": {
-    "name": "D_8009B558",
+    "name": "gTmSceneScreenScale",
     "type": "struct SVECTOR",
     "size": "0x8"
   },
@@ -21702,7 +21702,7 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009B568": {
-    "name": "D_8009B568",
+    "name": "gTmRunState",
     "type": "int",
     "size": "0x4"
   },
@@ -21717,17 +21717,17 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009B574": {
-    "name": "D_8009B574",
+    "name": "gTmPlayerBuffers",
     "type": "BpStartMotion *[1]",
     "size": "0x4"
   },
   "TM.BIN:0x8009B578": {
-    "name": "D_8009B578",
+    "name": "gTmActivePlayerData",
     "type": "BpStartMotion *",
     "size": "0x4"
   },
   "TM.BIN:0x8009B57C": {
-    "name": "D_8009B57C",
+    "name": "gTmRiders",
     "type": "BpRider[1]",
     "size": "0x1288"
   },
@@ -21737,12 +21737,12 @@
     "size": "0x28"
   },
   "TM.BIN:0x8009C82C": {
-    "name": "D_8009C82C",
+    "name": "gTmFirstOrderingTableTags",
     "type": "GsOT_TAG *",
     "size": "0x4"
   },
   "TM.BIN:0x8009C830": {
-    "name": "D_8009C830",
+    "name": "gTmSecondOrderingTableTags",
     "type": "GsOT_TAG *",
     "size": "0x4"
   },
@@ -21777,12 +21777,12 @@
     "size": "0x8"
   },
   "TM.BIN:0x8009C848": {
-    "name": "D_8009C848",
+    "name": "gTmSceneDrawCount",
     "type": "int",
     "size": "0x4"
   },
   "TM.BIN:0x8009C84C": {
-    "name": "D_8009C84C",
+    "name": "gTmRunWorkspace",
     "type": "int *",
     "size": "0x4"
   },
@@ -21792,12 +21792,12 @@
     "size": "0x2"
   },
   "TM.BIN:0x8009C854": {
-    "name": "D_8009C854",
+    "name": "gTmCurrentRunMenu",
     "type": "BpMenuEntry *",
     "size": "0x4"
   },
   "TM.BIN:0x8009C858": {
-    "name": "D_8009C858",
+    "name": "gTmRunStatus",
     "type": "int",
     "size": "0x4"
   },
@@ -21832,12 +21832,12 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009C89C": {
-    "name": "D_8009C89C",
+    "name": "gTmCheckpointTimes",
     "type": "int[5]",
     "size": "0x14"
   },
   "TM.BIN:0x8009C8B0": {
-    "name": "D_8009C8B0",
+    "name": "gTmHighlightedSceneIndex",
     "type": "int",
     "size": "0x4"
   },
@@ -21852,22 +21852,22 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009C8C0": {
-    "name": "D_8009C8C0",
+    "name": "gTmSceneResources",
     "type": "TmRelativeTableHeader *",
     "size": "0x4"
   },
   "TM.BIN:0x8009C8C4": {
-    "name": "D_8009C8C4",
+    "name": "gTmCourseModelData",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
   "TM.BIN:0x8009C8C8": {
-    "name": "D_8009C8C8",
+    "name": "gTmCourseSceneData",
     "type": "unsigned char *",
     "size": "0x4"
   },
   "TM.BIN:0x8009C8CC": {
-    "name": "D_8009C8CC",
+    "name": "gTmCourseGeometry",
     "type": "SbcGeometryHeader *",
     "size": "0x4"
   },
@@ -21877,7 +21877,7 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009C8D4": {
-    "name": "D_8009C8D4",
+    "name": "gTmCourseArchive",
     "type": "TmRelativeTableHeader *",
     "size": "0x4"
   },
@@ -21892,22 +21892,22 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009C8E0": {
-    "name": "D_8009C8E0",
+    "name": "gTmPlayerModelObject",
     "type": "struct GsDOBJ2",
     "size": "0x10"
   },
   "TM.BIN:0x8009C8F0": {
-    "name": "D_8009C8F0",
+    "name": "gTmPlayerModelCoordinate",
     "type": "struct _GsCOORDINATE2",
     "size": "0x50"
   },
   "TM.BIN:0x8009C940": {
-    "name": "D_8009C940",
+    "name": "gTmCourseEffectModel",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
   "TM.BIN:0x8009C944": {
-    "name": "D_8009C944",
+    "name": "gTmSpecialCourseFilename",
     "type": "int",
     "size": "0x4"
   },
@@ -22197,12 +22197,12 @@
     "size": "0x20"
   },
   "TM.BIN:0x8009CC1C": {
-    "name": "D_8009CC1C",
+    "name": "gTmPreviousTurnDirections",
     "type": "short[8]",
     "size": "0x10"
   },
   "TM.BIN:0x8009CC2C": {
-    "name": "D_8009CC2C",
+    "name": "gTmTurnOverrideFlags",
     "type": "short[8]",
     "size": "0x10"
   },
@@ -22327,32 +22327,32 @@
     "size": "0x300"
   },
   "TM.BIN:0x8009D608": {
-    "name": "D_8009D608",
+    "name": "gTmCameraWorldX",
     "type": "int",
     "size": "0x4"
   },
   "TM.BIN:0x8009D60C": {
-    "name": "D_8009D60C",
+    "name": "gTmCameraWorldY",
     "type": "int",
     "size": "0x4"
   },
   "TM.BIN:0x8009D610": {
-    "name": "D_8009D610",
+    "name": "gTmCameraWorldZ",
     "type": "int",
     "size": "0x4"
   },
   "TM.BIN:0x8009D614": {
-    "name": "D_8009D614",
+    "name": "gTmCameraSection",
     "type": "short",
     "size": "0x2"
   },
   "TM.BIN:0x8009D618": {
-    "name": "D_8009D618",
+    "name": "gTmCameraPhase",
     "type": "short",
     "size": "0x2"
   },
   "TM.BIN:0x8009D61C": {
-    "name": "D_8009D61C",
+    "name": "gTmCameraVariant",
     "type": "short",
     "size": "0x2"
   },
@@ -22407,7 +22407,7 @@
     "size": "0x2"
   },
   "TM.BIN:0x8009D650": {
-    "name": "D_8009D650",
+    "name": "gTmModelDrawMode",
     "type": "struct DR_MODE",
     "size": "0xC"
   },
@@ -22457,7 +22457,7 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009D974": {
-    "name": "D_8009D974",
+    "name": "gTmSceneObjects",
     "type": "GsDOBJ2 *",
     "size": "0x4"
   },
@@ -22532,7 +22532,7 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009DB78": {
-    "name": "D_8009DB78",
+    "name": "gTmSceneCoordinateArray",
     "type": "GsCOORDINATE2 *",
     "size": "0x4"
   },
@@ -22607,7 +22607,7 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009DBB8": {
-    "name": "D_8009DBB8",
+    "name": "gTmFinishFadeIntensity",
     "type": "unsigned char",
     "size": "0x1"
   },
@@ -22637,7 +22637,7 @@
     "size": "0x20"
   },
   "TM.BIN:0x8009DBF0": {
-    "name": "D_8009DBF0",
+    "name": "gTmAdditiveIntensity",
     "type": "unsigned char",
     "size": "0x1"
   },
@@ -22652,7 +22652,7 @@
     "size": "0x4"
   },
   "TM.BIN:0x8009DC08": {
-    "name": "D_8009DC08",
+    "name": "gTmBannerParticleOffsets",
     "type": "DVECTOR[4][16]",
     "size": "0x100"
   },
@@ -22677,7 +22677,7 @@
     "size": "0x4064"
   },
   "TM.BIN:0x800A1D7C": {
-    "name": "D_800A1D7C",
+    "name": "gTmAlternateCourseModel",
     "type": "BpModelHeader *",
     "size": "0x4"
   },
@@ -22692,7 +22692,7 @@
     "size": "0x4"
   },
   "TM.BIN:0x800A1DA8": {
-    "name": "D_800A1DA8",
+    "name": "gTmPauseOptions",
     "type": "char *[6]",
     "size": "0x18"
   },
@@ -22772,27 +22772,27 @@
     "size": "0x10"
   },
   "VS.BIN:0x800959C8": {
-    "name": "D_800959C8",
+    "name": "gVsContinueText",
     "type": "char[9]",
     "size": "0x9"
   },
   "VS.BIN:0x800959D4": {
-    "name": "D_800959D4",
+    "name": "gVsRetireText",
     "type": "char[7]",
     "size": "0x7"
   },
   "VS.BIN:0x800959DC": {
-    "name": "D_800959DC",
+    "name": "gVsTrailColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "VS.BIN:0x800959E0": {
-    "name": "D_800959E0",
+    "name": "gVsPauseText",
     "type": "char[7]",
     "size": "0x7"
   },
   "VS.BIN:0x800959E8": {
-    "name": "D_800959E8",
+    "name": "gVsResumePrompt",
     "type": "char[31]",
     "size": "0x1F"
   },
@@ -22897,12 +22897,12 @@
     "size": "0x20"
   },
   "VS.BIN:0x80096214": {
-    "name": "D_80096214",
+    "name": "gVsTurnRate",
     "type": "int",
     "size": "0x4"
   },
   "VS.BIN:0x80096218": {
-    "name": "D_80096218",
+    "name": "gVsBrakeTurnRate",
     "type": "int",
     "size": "0x4"
   },
@@ -22997,7 +22997,7 @@
     "size": "0x7"
   },
   "VS.BIN:0x80096374": {
-    "name": "D_80096374",
+    "name": "gVsBlankText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -23112,27 +23112,27 @@
     "size": "0x6"
   },
   "VS.BIN:0x800967C4": {
-    "name": "D_800967C4",
+    "name": "gVsTriggerSamples",
     "type": "struct VsTriggerSamples",
     "size": "0x6"
   },
   "VS.BIN:0x80096944": {
-    "name": "D_80096944",
+    "name": "gVsImpactLosses",
     "type": "struct VsResponseTable",
     "size": "0x1E"
   },
   "VS.BIN:0x80096964": {
-    "name": "D_80096964",
+    "name": "gVsImpactThresholds",
     "type": "struct VsResponseTable",
     "size": "0x1E"
   },
   "VS.BIN:0x80096AB4": {
-    "name": "D_80096AB4",
+    "name": "gVsYesNoText",
     "type": "char[9]",
     "size": "0x9"
   },
   "VS.BIN:0x80096AC0": {
-    "name": "D_80096AC0",
+    "name": "gVsMenuArrowText",
     "type": "char[2]",
     "size": "0x2"
   },
@@ -23202,27 +23202,27 @@
     "size": "0x14"
   },
   "VS.BIN:0x80096C40": {
-    "name": "D_80096C40",
+    "name": "gVsSoundClockScale",
     "type": "struct VsSoundTable",
     "size": "0x14"
   },
   "VS.BIN:0x80096C54": {
-    "name": "D_80096C54",
+    "name": "gVsSoundClockBase",
     "type": "struct VsSoundTable",
     "size": "0x14"
   },
   "VS.BIN:0x80096C68": {
-    "name": "D_80096C68",
+    "name": "gVsNoiseScale",
     "type": "struct VsSoundTable",
     "size": "0x14"
   },
   "VS.BIN:0x80096C7C": {
-    "name": "D_80096C7C",
+    "name": "gVsSampleScale",
     "type": "struct VsSoundTable",
     "size": "0x14"
   },
   "VS.BIN:0x80096C90": {
-    "name": "D_80096C90",
+    "name": "gVsSteeringChances",
     "type": "struct VsSteeringChances",
     "size": "0x10"
   },
@@ -23237,7 +23237,7 @@
     "size": "0x30"
   },
   "VS.BIN:0x80097100": {
-    "name": "D_80097100",
+    "name": "gVsGaugeRects",
     "type": "struct VsGaugeRects",
     "size": "0x10"
   },
@@ -23257,37 +23257,37 @@
     "size": "0x4"
   },
   "VS.BIN:0x80097128": {
-    "name": "D_80097128",
+    "name": "gVsTimeRecordColors",
     "type": "struct BpRecordColors",
     "size": "0x8"
   },
   "VS.BIN:0x80097130": {
-    "name": "D_80097130",
+    "name": "gVsTimeRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "VS.BIN:0x80097144": {
-    "name": "D_80097144",
+    "name": "gVsRecordStageLabel",
     "type": "unsigned char[3]",
     "size": "0x3"
   },
   "VS.BIN:0x80097148": {
-    "name": "D_80097148",
+    "name": "gVsScoreRecordColors",
     "type": "struct BpRecordColors",
     "size": "0x8"
   },
   "VS.BIN:0x80097150": {
-    "name": "D_80097150",
+    "name": "gVsScoreRecordTextures",
     "type": "struct BackgroundTextures",
     "size": "0x14"
   },
   "VS.BIN:0x80097164": {
-    "name": "D_80097164",
+    "name": "gVsTrickRecordColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "VS.BIN:0x80097168": {
-    "name": "D_80097168",
+    "name": "gVsTrickRecordTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
@@ -23322,32 +23322,32 @@
     "size": "0x8"
   },
   "VS.BIN:0x8009724C": {
-    "name": "D_8009724C",
+    "name": "gVsNameEntryFilename",
     "type": "char[18]",
     "size": "0x12"
   },
   "VS.BIN:0x80097260": {
-    "name": "D_80097260",
+    "name": "gVsSpecialBoardFilename",
     "type": "char[17]",
     "size": "0x11"
   },
   "VS.BIN:0x80097274": {
-    "name": "D_80097274",
+    "name": "gVsRecordResultTexture",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "VS.BIN:0x80097280": {
-    "name": "D_80097280",
+    "name": "gVsRecordResultFontRect",
     "type": "struct RECT",
     "size": "0x8"
   },
   "VS.BIN:0x80097288": {
-    "name": "D_80097288",
+    "name": "gVsRecordResultTextColor",
     "type": "struct CVECTOR",
     "size": "0x4"
   },
   "VS.BIN:0x8009728C": {
-    "name": "D_8009728C",
+    "name": "gVsResultMenuChoices",
     "type": "struct BpResultMenuChoices",
     "size": "0x20"
   },
@@ -23367,32 +23367,32 @@
     "size": "0x10"
   },
   "VS.BIN:0x80097340": {
-    "name": "D_80097340",
+    "name": "gVsScoreMenuTextures",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "VS.BIN:0x80097368": {
-    "name": "D_80097368",
+    "name": "gVsScoreSubmenuTextures",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "VS.BIN:0x80097390": {
-    "name": "D_80097390",
+    "name": "gVsMessageTextures",
     "type": "struct BpMessageTextures",
     "size": "0x3C"
   },
   "VS.BIN:0x800973CC": {
-    "name": "D_800973CC",
+    "name": "gVsScoreLabelPositions",
     "type": "struct BpScoreLabelPositions",
     "size": "0x30"
   },
   "VS.BIN:0x800973FC": {
-    "name": "D_800973FC",
+    "name": "gVsScoreMenuHeadingTextures",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "VS.BIN:0x80097424": {
-    "name": "D_80097424",
+    "name": "gVsScoreHeadingPositions",
     "type": "struct BpScoreHeadingPositions",
     "size": "0x10"
   },
@@ -23407,22 +23407,22 @@
     "size": "0x1E"
   },
   "VS.BIN:0x80097460": {
-    "name": "D_80097460",
+    "name": "gVsModeLogos",
     "type": "struct DisplayTextureSet4",
     "size": "0x28"
   },
   "VS.BIN:0x80097488": {
-    "name": "D_80097488",
+    "name": "gVsModeBorder",
     "type": "struct SpriteTexture",
     "size": "0xA"
   },
   "VS.BIN:0x80097494": {
-    "name": "D_80097494",
+    "name": "gVsResultBarLimits",
     "type": "struct BpResultBarLimits",
     "size": "0x12"
   },
   "VS.BIN:0x800974A8": {
-    "name": "D_800974A8",
+    "name": "gVsBarHeights",
     "type": "struct BpBarHeights",
     "size": "0x14"
   },
@@ -23437,7 +23437,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x800975C8": {
-    "name": "D_800975C8",
+    "name": "gVsRunMenuEntries",
     "type": "BpMenuEntry[160]",
     "size": "0x3C0"
   },
@@ -23527,7 +23527,7 @@
     "size": "0x6C"
   },
   "VS.BIN:0x80097CDC": {
-    "name": "D_80097CDC",
+    "name": "gVsRandomMoveChoices",
     "type": "short[3]",
     "size": "0x6"
   },
@@ -23557,7 +23557,7 @@
     "size": "0x18"
   },
   "VS.BIN:0x80097DC6": {
-    "name": "D_80097DC6",
+    "name": "gVsCollisionProbeOffsetZ",
     "type": "short",
     "size": "0x2"
   },
@@ -23607,7 +23607,7 @@
     "size": "0x2"
   },
   "VS.BIN:0x80097FFC": {
-    "name": "D_80097FFC",
+    "name": "gVsConfirmationOffsetX",
     "type": "int",
     "size": "0x4"
   },
@@ -23777,7 +23777,7 @@
     "size": "0x8"
   },
   "VS.BIN:0x8009D650": {
-    "name": "D_8009D650",
+    "name": "gVsSceneScreenScale",
     "type": "struct SVECTOR",
     "size": "0x8"
   },
@@ -23802,12 +23802,12 @@
     "size": "0x28"
   },
   "VS.BIN:0x8009D690": {
-    "name": "D_8009D690",
+    "name": "gVsSharedOrderingTableTags0",
     "type": "GsOT_TAG *",
     "size": "0x4"
   },
   "VS.BIN:0x8009D694": {
-    "name": "D_8009D694",
+    "name": "gVsSharedOrderingTableTags1",
     "type": "GsOT_TAG *",
     "size": "0x4"
   },
@@ -23847,12 +23847,12 @@
     "size": "0x4"
   },
   "VS.BIN:0x8009D6A8": {
-    "name": "D_8009D6A8",
+    "name": "gVsRunOptionEnabled",
     "type": "int",
     "size": "0x4"
   },
   "VS.BIN:0x8009D6AC": {
-    "name": "D_8009D6AC",
+    "name": "gVsPlayerBoost",
     "type": "int",
     "size": "0x4"
   },
@@ -23867,7 +23867,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x8009D6B8": {
-    "name": "D_8009D6B8",
+    "name": "gVsGameplayLoopState",
     "type": "int",
     "size": "0x4"
   },
@@ -23887,7 +23887,7 @@
     "size": "0x8"
   },
   "VS.BIN:0x8009D6CC": {
-    "name": "D_8009D6CC",
+    "name": "gVsActivePlayerData",
     "type": "short *",
     "size": "0x4"
   },
@@ -23982,17 +23982,17 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A2178": {
-    "name": "D_800A2178",
+    "name": "gVsViewMode",
     "type": "short",
     "size": "0x2"
   },
   "VS.BIN:0x800A217C": {
-    "name": "D_800A217C",
+    "name": "gVsCurrentRunMenu",
     "type": "BpMenuEntry *",
     "size": "0x4"
   },
   "VS.BIN:0x800A2180": {
-    "name": "D_800A2180",
+    "name": "gVsRunStatus",
     "type": "int",
     "size": "0x4"
   },
@@ -24047,7 +24047,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A21E8": {
-    "name": "D_800A21E8",
+    "name": "gVsSceneResources",
     "type": "BpModelResources *",
     "size": "0x4"
   },
@@ -24062,7 +24062,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A21F4": {
-    "name": "D_800A21F4",
+    "name": "gVsSceneModel",
     "type": "VsDonorGeometryHeader *",
     "size": "0x4"
   },
@@ -24072,7 +24072,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A21FC": {
-    "name": "D_800A21FC",
+    "name": "gVsRiderArchive",
     "type": "VsDonorResourceArchive *",
     "size": "0x4"
   },
@@ -24092,17 +24092,17 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A220C": {
-    "name": "D_800A220C",
+    "name": "gVsCourseModelData",
     "type": "unsigned long *",
     "size": "0x4"
   },
   "VS.BIN:0x800A2210": {
-    "name": "D_800A2210",
+    "name": "gVsPlayerModelObject",
     "type": "struct GsDOBJ2",
     "size": "0x10"
   },
   "VS.BIN:0x800A2220": {
-    "name": "D_800A2220",
+    "name": "gVsPlayerModelCoordinate",
     "type": "struct _GsCOORDINATE2",
     "size": "0x50"
   },
@@ -24112,7 +24112,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A2274": {
-    "name": "D_800A2274",
+    "name": "gVsFrameLimit",
     "type": "int",
     "size": "0x4"
   },
@@ -24332,12 +24332,12 @@
     "size": "0x20"
   },
   "VS.BIN:0x800A2514": {
-    "name": "D_800A2514",
+    "name": "gVsPreviousTurnDirections",
     "type": "short[8]",
     "size": "0x10"
   },
   "VS.BIN:0x800A2524": {
-    "name": "D_800A2524",
+    "name": "gVsTurnOverrideFlags",
     "type": "short[8]",
     "size": "0x10"
   },
@@ -24462,32 +24462,32 @@
     "size": "0x300"
   },
   "VS.BIN:0x800A2F00": {
-    "name": "D_800A2F00",
+    "name": "gVsCameraWorldX",
     "type": "int",
     "size": "0x4"
   },
   "VS.BIN:0x800A2F04": {
-    "name": "D_800A2F04",
+    "name": "gVsCameraWorldY",
     "type": "int",
     "size": "0x4"
   },
   "VS.BIN:0x800A2F08": {
-    "name": "D_800A2F08",
+    "name": "gVsCameraWorldZ",
     "type": "int",
     "size": "0x4"
   },
   "VS.BIN:0x800A2F0C": {
-    "name": "D_800A2F0C",
+    "name": "gVsCameraSection",
     "type": "short",
     "size": "0x2"
   },
   "VS.BIN:0x800A2F10": {
-    "name": "D_800A2F10",
+    "name": "gVsCameraPhase",
     "type": "short",
     "size": "0x2"
   },
   "VS.BIN:0x800A2F14": {
-    "name": "D_800A2F14",
+    "name": "gVsCameraVariant",
     "type": "short",
     "size": "0x2"
   },
@@ -24517,7 +24517,7 @@
     "size": "0x2"
   },
   "VS.BIN:0x800A2F30": {
-    "name": "D_800A2F30",
+    "name": "gVsModelDrawMode",
     "type": "struct DR_MODE",
     "size": "0xC"
   },
@@ -24577,7 +24577,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A3258": {
-    "name": "D_800A3258",
+    "name": "gVsRecordName",
     "type": "unsigned int",
     "size": "0x4"
   },
@@ -24677,7 +24677,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A3484": {
-    "name": "D_800A3484",
+    "name": "gVsCourseTextureData",
     "type": "void *",
     "size": "0x4"
   },
@@ -24762,7 +24762,7 @@
     "size": "0x20"
   },
   "VS.BIN:0x800A34E8": {
-    "name": "D_800A34E8",
+    "name": "gVsAdditiveIntensity",
     "type": "unsigned char",
     "size": "0x1"
   },
@@ -24797,7 +24797,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A360C": {
-    "name": "D_800A360C",
+    "name": "gVsAlternateCourseModel",
     "type": "unsigned long *",
     "size": "0x4"
   },
@@ -24812,7 +24812,7 @@
     "size": "0x4"
   },
   "VS.BIN:0x800A3638": {
-    "name": "D_800A3638",
+    "name": "gVsPauseOptions",
     "type": "char *[6]",
     "size": "0x18"
   },

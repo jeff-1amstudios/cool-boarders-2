@@ -4,11 +4,12 @@
 /* Inlined form of func_8008F878. */
 static inline short BpClipCode(short x, short y)
 {
-    short code = x < gVsClipLeft;
+    GAME_FRAME(0x00000000, 0)
+    short code = x < GAME_GLOBAL(gVsClipLeft);
 
-    if (gVsClipRight < x) code |= 2;
-    if (y < gVsClipTop) code |= 4;
-    if (gVsClipBottom < y) code |= 8;
+    if (GAME_GLOBAL(gVsClipRight) < x) code |= 2;
+    if (y < GAME_GLOBAL(gVsClipTop)) code |= 4;
+    if (GAME_GLOBAL(gVsClipBottom) < y) code |= 8;
     return code;
 }
 

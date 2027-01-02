@@ -4,11 +4,12 @@
 /* Inline CombGetClipCode for the shared triangle test in bp_tnf3.h. */
 static inline short BpClipCode(short x, short y)
 {
-    short code = x < gCombClipLeft;
+    GAME_FRAME(0x00000000, 0)
+    short code = x < GAME_GLOBAL(gCombClipLeft);
 
-    if (gCombClipRight < x) code |= 2;
-    if (y < gCombClipTop) code |= 4;
-    if (gCombClipBottom < y) code |= 8;
+    if (GAME_GLOBAL(gCombClipRight) < x) code |= 2;
+    if (y < GAME_GLOBAL(gCombClipTop)) code |= 4;
+    if (GAME_GLOBAL(gCombClipBottom) < y) code |= 8;
     return code;
 }
 

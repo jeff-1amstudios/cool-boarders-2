@@ -1,77 +1,81 @@
 #ifndef CB2_CARD_FORMAT_H
 #define CB2_CARD_FORMAT_H
 
-static __inline__ void card_format_open_events(long *events)
+static __inline__ void card_format_open_events(GameLong *events)
 {
-    long event;
+    GAME_FRAME(0x00000000, 0)
+    GameLong event;
     int i;
-    long *cursor;
+    GameLong *cursor;
 
-    EnterCriticalSection();
-    events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
-    events[1] = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
-    events[2] = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
-    events[3] = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
-    events[4] = OpenEvent(0xF0000011, 4, 0x2000, 0);
-    events[5] = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
-    events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
-    events[7] = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
-    ExitCriticalSection();
+    PSYQ(EnterCriticalSection)();
+    events[0] = PSYQ(OpenEvent)(0xF4000001, 4, 0x2000, 0);
+    events[1] = PSYQ(OpenEvent)(0xF4000001, 0x8000, 0x2000, 0);
+    events[2] = PSYQ(OpenEvent)(0xF4000001, 0x100, 0x2000, 0);
+    events[3] = PSYQ(OpenEvent)(0xF4000001, 0x2000, 0x2000, 0);
+    events[4] = PSYQ(OpenEvent)(0xF0000011, 4, 0x2000, 0);
+    events[5] = PSYQ(OpenEvent)(0xF0000011, 0x8000, 0x2000, 0);
+    events[6] = PSYQ(OpenEvent)(0xF0000011, 0x100, 0x2000, 0);
+    events[7] = PSYQ(OpenEvent)(0xF0000011, 0x2000, 0x2000, 0);
+    PSYQ(ExitCriticalSection)();
     i = 0;
     cursor = events;
     do {
         event = *cursor++;
         i++;
-        EnableEvent(event);
+        PSYQ(EnableEvent)(event);
     } while (i < 8);
 }
 
-static __inline__ void card_format_close_events(long *events)
+static __inline__ void card_format_close_events(GameLong *events)
 {
-    long event;
+    GAME_FRAME(0x00000000, 0)
+    GameLong event;
     int i;
-    long *cursor;
+    GameLong *cursor;
 
-    EnterCriticalSection();
+    PSYQ(EnterCriticalSection)();
     i = 0;
     cursor = events;
     do {
         event = *cursor++;
         i++;
-        CloseEvent(event);
+        PSYQ(CloseEvent)(event);
     } while (i < 8);
-    ExitCriticalSection();
+    PSYQ(ExitCriticalSection)();
 }
 
-static __inline__ int card_format_load_result(long *events)
+static __inline__ int card_format_load_result(GameLong *events)
 {
+    GAME_FRAME(0x00000000, 1)
     CardLoadResultTable results;
-    long event;
+    GAME_LOCAL(results, 0)
+    GameLong event;
     int i;
-    long *cursor;
+    GameLong *cursor;
     int index;
     int retries;
     int result;
-    long status;
+    GameLong status;
     int result_offset;
-    long *event_base;
+    GameLong *event_base;
 
-    results = gCardLoadResultTable;
+    GAME_VAR(results) = GAME_GLOBAL(gCardLoadResultTable);
     i = 0;
     event_base = events;
     cursor = event_base;
     do {
         event = *cursor++;
         i++;
-        TestEvent(event);
+        PSYQ(TestEvent)(event);
     } while (i < 4);
     retries = 0;
     do {
-        _card_load(0);
+        PSYQ(_card_load)(0);
         do {
             index = 0;
             do {
-                status = TestEvent(event_base[index]);
+                status = PSYQ(TestEvent)(event_base[index]);
                 result_offset = index * sizeof(int);
                 if (status != 0) {
                     goto load_event;
@@ -86,7 +90,7 @@ load_event:
         retries++;
     } while (retries < 16);
     /* Keep byte-offset address addition in the original operand order. */
-    result = *(int *)(result_offset + (unsigned long)&results);
+    result = *GAME_LOAD((int *)(result_offset + (GameULong)&GAME_VAR(results)));
     return result;
 }
 

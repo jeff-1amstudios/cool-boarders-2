@@ -5,7 +5,9 @@ static inline void TmDrawTimeDigits(GsOT_TAG *tag, SPRT *sprite, int x, int y,
                                     int input, int width, int length, int alignment,
                                     int absolute, int fill)
 {
+    GAME_FRAME(0x00000000, 1)
     short digits[16];
+    GAME_LOCAL(digits, 0)
     int value = input;
     int places = length;
     int blank = fill;
@@ -21,20 +23,20 @@ static inline void TmDrawTimeDigits(GsOT_TAG *tag, SPRT *sprite, int x, int y,
         if (count >= places) {
             break;
         }
-        digits[count++] = value % 10;
+        GAME_VAR(digits)[count++] = value % 10;
     }
     if (count == 0) {
         count = 1;
-        digits[0] = 0;
+        GAME_VAR(digits)[0] = 0;
     }
     while (count < places) {
-        digits[count++] = blank;
+        GAME_VAR(digits)[count++] = blank;
     }
     sprite->x0 = x;
     sprite->y0 = y;
     for (count = places - 1; count >= 0; count--) {
-        if (digits[count] >= 0) {
-            int offset = sprite->w * digits[count];
+        if (GAME_VAR(digits)[count] >= 0) {
+            int offset = sprite->w * GAME_VAR(digits)[count];
             saved_u = sprite->u0;
             sprite->u0 = saved_u + offset;
             TmAppendSpriteCopy(tag, sprite);

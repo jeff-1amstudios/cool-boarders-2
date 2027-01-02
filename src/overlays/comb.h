@@ -8,11 +8,11 @@ void CombReleaseLoadedFiles(FileLoadState *state);
 
 typedef struct CombPlayer {
     unsigned char unknown_0000[0x1F4];
-    void *buffer_1f4;
-    void *buffer_1f8;
-    void *buffer_1fc;
+    void * GAME_PTR buffer_1f4;
+    void * GAME_PTR buffer_1f8;
+    void * GAME_PTR buffer_1fc;
     unsigned char unknown_0200[0x4714];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned char unknown_4918[12];
 } CombPlayer;
 
@@ -48,7 +48,7 @@ typedef struct CombRenderView {
     unsigned char unknown_000[0x188];
     GsCOORDINATE2 coordinate;
     unsigned char unknown_1d8[12];
-    GsDOBJ3 *objects;
+    GsDOBJ3 * GAME_PTR objects;
     int object_count;
     unsigned char unknown_1ec[0xA68];
     short forward_order;
@@ -76,15 +76,15 @@ typedef struct CombPlayerHeadingView {
     unsigned char unknown_014c[0x8E];
     short heading;
     unsigned char unknown_01dc[0x4FC];
-    unsigned short *surface;
+    unsigned short * GAME_PTR surface;
     unsigned char unknown_06dc[0x48];
     int value_724;
     unsigned char unknown_0728[6];
     short mode;
     unsigned char unknown_0730[0x41B8];
-    long motion_x;
+    GameLong motion_x;
     unsigned char unknown_48ec[4];
-    long motion_z;
+    GameLong motion_z;
 } CombPlayerHeadingView;
 
 void CombUpdatePlayerSound(CombPlayerHeadingView *view, int value);
@@ -126,7 +126,7 @@ typedef struct CombPlayerHudView {
     unsigned char unknown_0000[0x3C];
     short state;
     unsigned char unknown_003e[0x69A];
-    short *surface;
+    short * GAME_PTR surface;
     unsigned char unknown_06dc[0x28];
     int progress;
     unsigned char unknown_0708[0x2C];
@@ -138,7 +138,7 @@ typedef struct CombPlayerHudView {
     unsigned char unknown_07c2[6];
     CombHudState hud;
     unsigned char unknown_0828[0x28];
-    CombHudEntry *entries;
+    CombHudEntry * GAME_PTR entries;
     unsigned char unknown_0854[0x36];
     short entry_count;
     unsigned char unknown_088c[0x42A];
@@ -161,14 +161,14 @@ typedef struct CombRaceStateView {
 
 typedef struct CombPlayerRaceHudView {
     CombPlayerHudView player;
-    CombRaceStateView *race;
+    CombRaceStateView * GAME_PTR race;
 } CombPlayerRaceHudView;
 
 typedef struct CombPlayerRenderStateView {
     unsigned char unknown_000[0x1E0];
     int result;
     unsigned char unknown_1e4[0x4F4];
-    short *surface;
+    short * GAME_PTR surface;
 } CombPlayerRenderStateView;
 
 void CombInitializePlayerHud(int mode, unsigned int mask);
@@ -183,7 +183,7 @@ typedef struct CombSetupLink {
     unsigned char unknown_00[0x1C];
     int value;
     unsigned char unknown_20[0x28];
-    int *progress;
+    int * GAME_PTR progress;
 } CombSetupLink;
 
 typedef struct CombSetupSource {
@@ -191,7 +191,7 @@ typedef struct CombSetupSource {
     CombSetupValues values;
     unsigned int word_0c;
     unsigned char unknown_0080[0x1200];
-    CombSetupLink *link;
+    CombSetupLink * GAME_PTR link;
     short value;
 } CombSetupSource;
 
@@ -201,7 +201,7 @@ typedef struct CombSetupState {
     unsigned char unknown_0010[0x4DC];
     short value;
     unsigned char unknown_04ee[2];
-    CombSetupLink *link;
+    CombSetupLink * GAME_PTR link;
 } CombSetupState;
 
 void CombCopySetupValues(CombSetupState *state, CombSetupSource *source, int *progress);
@@ -247,7 +247,7 @@ typedef struct CombMotionState {
     int history_a[16];
     int history_b[16];
     short angles[4];
-    short *angle_buffer;
+    short * GAME_PTR angle_buffer;
     short mode;
     short unknown_116;
     int value;
@@ -285,7 +285,7 @@ typedef struct CombMotionPlayer {
     unsigned char unknown_040[0x19A];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    CombMotionState *motion;
+    CombMotionState * GAME_PTR motion;
     unsigned char unknown_6dc[0x28];
     int progress;
     unsigned char unknown_708[0x544];
@@ -315,7 +315,7 @@ typedef struct CombPoseInput {
 typedef struct CombPosePlayer {
     CombMotionPlayer player;
     unsigned char unknown_48e8[0x38];
-    CombPoseInput *pose;
+    CombPoseInput * GAME_PTR pose;
 } CombPosePlayer;
 
 typedef struct CombPoseState {
@@ -372,7 +372,7 @@ typedef struct CombPlayerSurfaceMotionView {
     unsigned char unknown_000[0x1DA];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    CombSurfaceMotionView *motion;
+    CombSurfaceMotionView * GAME_PTR motion;
     unsigned char unknown_6dc[0x578];
     short reverse;
 } CombPlayerSurfaceMotionView;
@@ -398,7 +398,7 @@ typedef struct CombPlayerCameraView {
     unsigned char unknown_0010[0x20];
     int target_y;
     unsigned char unknown_0034[0x6A4];
-    CombCameraModeView *camera;
+    CombCameraModeView * GAME_PTR camera;
     unsigned char unknown_06dc[0x4242];
     signed char secondary_view;
 } CombPlayerCameraView;
@@ -431,7 +431,7 @@ typedef struct CombCameraPlayerView {
     unsigned char unknown_1e0[0x4E4];
     int state;
     unsigned char unknown_6c8[0x10];
-    CombMotionState *motion;
+    CombMotionState * GAME_PTR motion;
     unsigned char unknown_6dc[0x64];
     short angle_a;
     short angle_b;
@@ -443,7 +443,7 @@ typedef struct CombCameraPlayerView {
     unsigned char unknown_cb4[0x3C34];
     VECTOR velocity;
     unsigned char unknown_48f8[0x28];
-    CombPoseInput *pose;
+    CombPoseInput * GAME_PTR pose;
 } CombCameraPlayerView;
 
 int CombUpdatePlayerCamera(CombCameraPlayerView *player, int update);
@@ -461,7 +461,7 @@ typedef struct CombResultState {
 
 typedef struct CombPlayerResultView {
     unsigned char unknown_0000[0x850];
-    CombResultEntry *entries;
+    CombResultEntry * GAME_PTR entries;
     unsigned char unknown_0854[0x34];
     short entry_count;
     unsigned char unknown_088a[0x448];
@@ -475,13 +475,13 @@ typedef struct CombPlayerResultView {
     unsigned char unknown_0e20[0x3AFC];
     short rank;
     unsigned char unknown_491e[2];
-    CombResultState *result;
+    CombResultState * GAME_PTR result;
 } CombPlayerResultView;
 
 void CombAssignPlayerRanks(CombPlayerResultView *first, CombPlayerResultView *second, int result);
 
 typedef union CombResultWork {
-    CombResultEntry *entry;
+    CombResultEntry * GAME_PTR entry;
     int value;
 } CombResultWork;
 
@@ -501,7 +501,7 @@ typedef struct CombPitchMotionState {
     int history_a[16];
     int history_b[16];
     short angles[4];
-    short *angle_buffer;
+    short * GAME_PTR angle_buffer;
     short mode;
     short unknown_116;
     int value;
@@ -532,7 +532,7 @@ typedef struct CombPitchMotionPlayer {
     unsigned char unknown_040[0x19A];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    CombMotionExtended *motion;
+    CombMotionExtended * GAME_PTR motion;
     unsigned char unknown_6dc[0x6C];
     int movement;
     unsigned char unknown_74c[0x508];
@@ -548,7 +548,7 @@ int CombUpdateMotionTransform(CombCameraPlayerView *player, int active, int froz
 typedef union CombPitchWork {
     int value;
     unsigned int bits;
-    short *cursor;
+    short * GAME_PTR cursor;
 } CombPitchWork;
 
 typedef struct CombMotionTransformView {
@@ -568,7 +568,7 @@ typedef struct CombPlayerMotionView {
     unsigned char unknown_0040[0x19A];
     short heading;
     unsigned char unknown_01dc[0x4FC];
-    CombMotionState *motion;
+    CombMotionState * GAME_PTR motion;
     unsigned char unknown_06dc[0x28];
     int progress;
     unsigned char unknown_0708[0x54C];
@@ -593,7 +593,7 @@ typedef struct CombSpeedPlayer {
     unsigned char unknown_073c[0x30];
     unsigned short timer;
     unsigned char unknown_076e[0x4CA];
-    CombSpeedParameters *parameters;
+    CombSpeedParameters * GAME_PTR parameters;
     unsigned char unknown_0c3c[0x20];
     int slow;
     unsigned char unknown_0c60[0x3C78];
@@ -621,7 +621,7 @@ typedef struct CombPlayerSlopeView {
     unsigned char unknown_188[0x52];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    CombMotionState *motion;
+    CombMotionState * GAME_PTR motion;
     unsigned char unknown_6dc[0x5E4];
     int history_index;
 } CombPlayerSlopeView;
@@ -634,7 +634,7 @@ typedef struct CombImpulseParameters {
 
 typedef struct CombPlayerImpulseView {
     unsigned char unknown_0000[0xC38];
-    CombImpulseParameters *parameters;
+    CombImpulseParameters * GAME_PTR parameters;
     unsigned char unknown_0c3c[0x3CA0];
     int acceleration_y;
 } CombPlayerImpulseView;
@@ -686,7 +686,7 @@ void CombInitializeCourseSession(CombSettings *settings, int state, int update, 
 
 void CombSelectRecordPath(int course);
 
-void CombInitializeOrderingTable(GsOT *ot, GsOT_TAG *tags, unsigned long length);
+void CombInitializeOrderingTable(GsOT *ot, GsOT_TAG *tags, GameULong length);
 
 void CombInitializePlayerCamera(CombPlayerCameraView *player);
 
@@ -742,7 +742,7 @@ typedef struct CombObjectState {
     unsigned char flag;
     unsigned char index;
     CombObjectParameters parameters;
-    CombObjectEntry *entry;
+    CombObjectEntry * GAME_PTR entry;
     short count;
     unsigned char reverse;
     volatile unsigned char flag_5b;
@@ -757,7 +757,7 @@ typedef struct CombObjectState {
     CombSetupValues values;
     unsigned int word_0c;
     unsigned char unknown_0080[0x1200];
-    CombSetupLink *link;
+    CombSetupLink * GAME_PTR link;
     short value;
 } CombObjectState;
 
@@ -891,7 +891,7 @@ typedef struct CombPlaybackPlayerView {
     int velocity_y;
     int velocity_z;
     unsigned char unknown_48f4[0x20];
-    void *effects;
+    void * GAME_PTR effects;
 } CombPlaybackPlayerView;
 
 int CombUpdatePlaybackFrame(CombPlaybackPlayerView *player, int frame);
@@ -910,7 +910,7 @@ typedef struct CombPlayerCoordinates {
 void CombUpdatePlayerCoordinates(CombPlayerCoordinates *player);
 
 typedef struct CombStartLocation {
-    CombSceneEntry *entry;
+    CombSceneEntry * GAME_PTR entry;
     int x, y, z;
     unsigned char unknown_10[4];
     short related[3];
@@ -993,7 +993,7 @@ void CombResetMotionHistory(CombMotionPlayer *player);
 void CombDrawScoreEntry(GsOT *ot, CombHudEntry *entry, int *state, int direction, int shift, int extra);
 
 typedef struct CombScoreLabels {
-    char *text[14];
+    char * GAME_PTR text[14];
 } CombScoreLabels;
 
 typedef struct CombHudFont {
@@ -1126,7 +1126,7 @@ typedef struct CombPlayerTransitionView {
     unsigned char unknown_0c5c[0x3C8C];
     VECTOR motion;
     unsigned char unknown_48f8[0x1C];
-    void *effects;
+    void * GAME_PTR effects;
 } CombPlayerTransitionView;
 
 void CombRunPlayerSequence(CombPlayer *player, CombPlayer *second, int mode);
@@ -1152,7 +1152,7 @@ typedef struct CombPlaybackRecord {
 
 typedef struct CombPlaybackResetView {
     unsigned char unknown_0000[0x850];
-    CombResultEntry *entries;
+    CombResultEntry * GAME_PTR entries;
     CombResultEntry current_entry;
     unsigned char unknown_0888[0x434];
     int history_count;
@@ -1171,7 +1171,7 @@ typedef struct CombCameraTransitionPlayer {
     unsigned char unknown_0000[0x3C];
     short surface;
     unsigned char unknown_003e[0x69A];
-    CombCameraModeView *camera;
+    CombCameraModeView * GAME_PTR camera;
     unsigned char unknown_06dc[0xE6];
     short reset_7c2;
     unsigned char unknown_07c4[0x4EC];
@@ -1190,7 +1190,7 @@ typedef struct CombCameraTransitionPlayer {
     unsigned char unknown_491a[4];
     signed char secondary_view;
     unsigned char sound_enabled;
-    CombTransitionSettings *settings;
+    CombTransitionSettings * GAME_PTR settings;
 } CombCameraTransitionPlayer;
 
 void CombUpdateTimedView(CombCameraTransitionPlayer *player, int value, VECTOR *saved);
@@ -1208,7 +1208,7 @@ typedef struct CombPlayerHistoryView {
     unsigned short input_history[7500];
     int reset_48b8;
     unsigned char unknown_48bc[0x58];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned char unknown_4918[6];
     signed char secondary_view;
     unsigned char sound_enabled;
@@ -1218,7 +1218,7 @@ void CombUpdateRespawnState(CombPlayerHistoryView *player, int unused, int entry
 
 typedef struct CombManualControlMotion {
     unsigned char unknown_000[0x28];
-    int *reset_value;
+    int * GAME_PTR reset_value;
 } CombManualControlMotion;
 
 typedef struct CombManualControlPlayer {
@@ -1233,7 +1233,7 @@ typedef struct CombManualControlPlayer {
     SVECTOR rotation;
     unsigned char unknown_1e0[4];
     BpAnimationPlayback playback;
-    CombManualControlMotion *motion;
+    CombManualControlMotion * GAME_PTR motion;
     unsigned char unknown_6dc[0x578];
     short direction;
 } CombManualControlPlayer;
@@ -1298,7 +1298,7 @@ typedef struct CombEffectEntry {
 } CombEffectEntry;
 
 typedef struct CombEffects {
-    CombEffectEntry *entries;
+    CombEffectEntry * GAME_PTR entries;
     int count;
     int value_08;
     short unknown_0c;
@@ -1374,7 +1374,7 @@ typedef struct CombMarkerTextures {
     Sprite16Texture entries[2];
 } CombMarkerTextures;
 
-DR_TPAGE *CombDrawSpacedIcons(unsigned long *ordering_table, SPRT_16 *sprite,
+DR_TPAGE *CombDrawSpacedIcons(GameULong *ordering_table, SPRT_16 *sprite,
                         int x, int y, int spacing);
 
 typedef struct CombMenuResults {
@@ -1389,7 +1389,7 @@ int CombTestTriangleBounds(DVECTOR *first, DVECTOR *second, DVECTOR *third);
 
 void CombInitializeClipping(GsRVIEW2 *view, int distance);
 
-long CombGetPlanarLength(short x, short z);
+GameLong CombGetPlanarLength(short x, short z);
 
 void CombSetFontColor(int font, unsigned char red, unsigned char green, unsigned char blue);
 
@@ -1406,21 +1406,21 @@ int CombRelocatePointerTable(unsigned int *entry);
 
 typedef union CombSceneObjectReference {
     unsigned int index;
-    GsDOBJ2 *object;
+    GsDOBJ2 * GAME_PTR object;
 } CombSceneObjectReference;
 
 typedef struct CombSceneModelView {
-    long position[3];
+    GameLong position[3];
     short linked_entries[3];
     unsigned char unknown_12[6];
-    unsigned char *data_18;
-    unsigned char *data_1c;
+    unsigned char * GAME_PTR data_18;
+    unsigned char * GAME_PTR data_1c;
     CombSceneObjectReference objects[6];
 } CombSceneModelView;
 
 typedef union CombSceneModelScratch {
     unsigned int index;
-    CombSceneModelView *entry;
+    CombSceneModelView * GAME_PTR entry;
 } CombSceneModelScratch;
 
 void CombLinkSceneObjects(void *data, CombSceneEntry *entries, int count);
@@ -1444,11 +1444,11 @@ typedef struct CombPointsSuffix {
     char text[4];
 } CombPointsSuffix;
 
-#define COMB_PATH_CONTROLS(row) ((BpPathControls *)&gCombPathRows[row])
+#define COMB_PATH_CONTROLS(row) ((BpPathControls *)&GAME_LOAD(GAME_GLOBAL(gCombPathRows))[row])
 
 typedef struct CombCourseList {
     int count;
-    void *entries;
+    void * GAME_PTR entries;
 } CombCourseList;
 
 typedef struct CombRankingRecord {
@@ -1465,12 +1465,12 @@ void CombBuildRankings(int mode, int *ranks, CombRankingRecord *records);
 /* Scratch shared by the score accumulation and ranking phases. */
 typedef union CombRankingWork {
     int index;
-    int *sum;
+    int * GAME_PTR sum;
 } CombRankingWork;
 
 typedef struct CombRankingScreen {
     int mode;
-    CombRankingRecord *records;
+    CombRankingRecord * GAME_PTR records;
     int player;
     int unknown_0c;
     int rank;
@@ -1516,16 +1516,16 @@ typedef struct CombRankingBoard {
     CombRankingRow rows[8];
 } CombRankingBoard;
 
-#define COMB_RANK_BOARD(screen) ((CombRankingBoard *)(screen)->records)
+#define COMB_RANK_BOARD(screen) ((CombRankingBoard *)GAME_LOAD((screen)->records))
 #define COMB_RANK_TEXT(screen, player) COMB_RANK_BOARD(screen)->rows[player].text[COMB_RANK_BOARD(screen)->group]
-#define COMB_RANK_BANNER(screen) banners.entries[COMB_RANK_BOARD(screen)->group]
+#define COMB_RANK_BANNER(screen) GAME_VAR(banners).entries[COMB_RANK_BOARD(screen)->group]
 
 typedef struct CombResultTextures {
     SpriteTexture entries[8];
 } CombResultTextures;
 
 typedef struct CombResultLabels {
-    unsigned char *entries[4];
+    unsigned char * GAME_PTR entries[4];
 } CombResultLabels;
 
 typedef struct CombResultColors {
@@ -1534,18 +1534,21 @@ typedef struct CombResultColors {
 
 static __inline__ int comb_result_center_offset(short width, int center)
 {
+    GAME_FRAME(0x00000000, 0)
     int offset = width / 2 - center;
     return offset;
 }
 
 static __inline__ int comb_result_label_position(int x)
 {
+    GAME_FRAME(0x00000000, 0)
     int position = x + 112;
     return position;
 }
 
 static __inline__ int comb_result_shift_offset(int shift, int column)
 {
+    GAME_FRAME(0x00000000, 0)
     int offset = shift - column;
     return offset;
 }
@@ -1562,7 +1565,7 @@ int CombRunCombOverlay(FileLoadState *state);
 
 typedef struct CombPlayerObjectView {
     unsigned char unknown_0000[0x4920];
-    CombObjectState *object;
+    CombObjectState * GAME_PTR object;
 } CombPlayerObjectView;
 
 typedef struct CombOptionView {
@@ -1609,11 +1612,11 @@ typedef struct CombRenderPlayer {
     unsigned char unknown_00ec[0x9C];
     GsCOORDINATE2 render_transform;
     unsigned char unknown_01d8[0x1C];
-    void *buffer_1f4;
-    void *buffer_1f8;
-    void *buffer_1fc;
+    void * GAME_PTR buffer_1f4;
+    void * GAME_PTR buffer_1f8;
+    void * GAME_PTR buffer_1fc;
     unsigned char unknown_0200[0x4D8];
-    CombCamera *camera;
+    CombCamera * GAME_PTR camera;
     unsigned char unknown_06dc[0x5C];
     int motion;
     int previous_motion;
@@ -1625,11 +1628,11 @@ typedef struct CombRenderPlayer {
     short state;
     short previous_state;
     unsigned char unknown_490a[0xA];
-    CombEffects *effects;
+    CombEffects * GAME_PTR effects;
     unsigned char unknown_4918[4];
     short marker_parameter;
     short unknown_491e;
-    CombPoseInput *pose;
+    CombPoseInput * GAME_PTR pose;
 } CombRenderPlayer;
 
 int CombRenderPlayerView(GsOT *ot, int view, int first, int second, int mode);
@@ -1649,11 +1652,11 @@ typedef struct CombRacePlayer {
     unsigned char unknown_01dc[0x4];
     int distance;
     unsigned char unknown_01e4[0x10];
-    void *buffer_1f4;
-    void *buffer_1f8;
-    void *buffer_1fc;
+    void * GAME_PTR buffer_1f4;
+    void * GAME_PTR buffer_1f8;
+    void * GAME_PTR buffer_1fc;
     unsigned char unknown_0200[0x4D8];
-    BpViewState *view;
+    BpViewState * GAME_PTR view;
     unsigned char unknown_06dc[0x20];
     int field_06fc;
     unsigned char unknown_0700[0xAC];
@@ -1663,7 +1666,7 @@ typedef struct CombRacePlayer {
     unsigned char unknown_07d8[0x30];
     int remaining;
     unsigned char unknown_080c[0x44];
-    CombResultEntry *entries;
+    CombResultEntry * GAME_PTR entries;
     unsigned char unknown_0854[0x34];
     short entry_count;
     short entry_index;
@@ -1685,25 +1688,25 @@ typedef struct CombRacePlayer {
     VECTOR motion;
     int field_48f8;
     unsigned char unknown_48fc[0x18];
-    void *effects;
+    void * GAME_PTR effects;
     unsigned short flags;
     unsigned char unknown_491a[0x4];
     signed char secondary_view;
     unsigned char unknown_491f[0x1];
-    CombObjectState *object;
+    CombObjectState * GAME_PTR object;
 } CombRacePlayer;
 
 typedef struct CombResetView {
     CombRenderView render;
     unsigned char unknown_c58[8];
-    unsigned long reset_c60;
+    GameULong reset_c60;
 } CombResetView;
 
 typedef struct CombPlayerRankingView {
     unsigned char unknown_0000[0x84];
-    long x;
-    long y;
-    long z;
+    GameLong x;
+    GameLong y;
+    GameLong z;
     unsigned char unknown_0090[4];
     short entry;
 } CombPlayerRankingView;
@@ -1723,7 +1726,7 @@ typedef struct CombPlayerCollisionView {
     unsigned char unknown_00ec[0xEE];
     short heading;
     unsigned char unknown_01dc[0xA5C];
-    CombCollisionSurface *surface;
+    CombCollisionSurface * GAME_PTR surface;
     unsigned char unknown_0c3c[0x18];
     short forward_order;
     unsigned char unknown_0c56[0x3C92];
@@ -1731,7 +1734,7 @@ typedef struct CombPlayerCollisionView {
     unsigned char unknown_48f8[8];
     int collision_distance;
     unsigned char unknown_4904[0x1C];
-    CombObjectState *object;
+    CombObjectState * GAME_PTR object;
 } CombPlayerCollisionView;
 
 void CombUpdatePlayerHeading(void);
@@ -1758,11 +1761,11 @@ typedef struct CombSpawnPlayerView {
     short heading;
     unsigned char unknown_01dc[8];
     CombSpawnSetup setup;
-    CombSpawnMotion *motion;
+    CombSpawnMotion * GAME_PTR motion;
     CombObjectParameters parameters;
     short value_72c, mode;
     unsigned char unknown_0730[0x508];
-    CombObjectEntry *entry;
+    CombObjectEntry * GAME_PTR entry;
     unsigned char unknown_0c3c[0x18];
     short forward_order;
     unsigned char unknown_0c56[0xA];
@@ -1771,11 +1774,11 @@ typedef struct CombSpawnPlayerView {
     VECTOR velocity;
     int saved_speed;
     unsigned char unknown_48fc[0x18];
-    CombEffects *effects;
+    CombEffects * GAME_PTR effects;
     unsigned char unknown_4918[4];
     short spawn_count;
     unsigned char reverse, spawn_flags;
-    CombObjectState *spawn;
+    CombObjectState * GAME_PTR spawn;
 } CombSpawnPlayerView;
 
 typedef struct CombTextureSettingsView {
@@ -1796,20 +1799,20 @@ typedef struct CombResourceArchive {
     unsigned char unknown_00[2];
     unsigned char relocated;
     unsigned char count;
-    void *entries[1];
+    void * GAME_PTR entries[1];
 } CombResourceArchive;
 
 int CombPrepareCourseResources(FileLoadState *files, CombSettings *settings);
 
 typedef union CombAssetScratch {
-    void *image;
-    void **archive;
+    void * GAME_PTR image;
+    void * GAME_PTR * GAME_PTR archive;
 } CombAssetScratch;
 
 typedef union CombTextureScratch {
     int character;
-    RECT *rectangle;
-    unsigned long *model;
+    RECT * GAME_PTR rectangle;
+    GameULong * GAME_PTR model;
 } CombTextureScratch;
 
 typedef struct CombHudSlot {
@@ -1824,7 +1827,7 @@ typedef struct CombPlayerInit {
     CombSurfaceState extra_surface;
     GsCOORDINATE2 coordinate;
     unsigned char unknown_01d8[0x500];
-    CombSpawnMotion *motion;
+    CombSpawnMotion * GAME_PTR motion;
     CombObjectParameters parameters;
     short value_072c;
     short mode;
@@ -1866,13 +1869,13 @@ typedef struct CombPlayerInit {
     int word_0818;
     int word_081c;
     int word_0820;
-    GsDOBJ2 *auxiliary;
+    GsDOBJ2 * GAME_PTR auxiliary;
     short values_0828[12];
     short value_0840;
     short values_0842[5];
     short value_084c;
     unsigned char unknown_084e[0x2];
-    CombResultEntry *entries;
+    CombResultEntry * GAME_PTR entries;
     unsigned char unknown_0854[0x1];
     unsigned char byte_0855;
     unsigned char byte_0856;
@@ -1904,7 +1907,7 @@ typedef struct CombPlayerInit {
     short entry_index;
     int word_088c;
     CombMoveState moves[13];
-    CombObjectEntry *entry;
+    CombObjectEntry * GAME_PTR entry;
     short value_0c3c;
     short value_0c3e;
     short value_0c40;
@@ -1942,12 +1945,12 @@ typedef struct CombPlayerInit {
     short spawn_count;
     signed char secondary_view;
     unsigned char spawn_flags;
-    CombObjectState *spawn;
+    CombObjectState * GAME_PTR spawn;
 } CombPlayerInit;
 
-int func_8006BD38(GsOT *ot, CombPlayer *player, int shift, int limit);
+int CombTestPlayerVisibility(GsOT *ot, CombPlayer *player, int shift, int limit);
 
-void func_8006BEF8(GsOT *ot, void *state, int checkpoint, CombHudEntry *entries,
+void CombDrawRunSplits(GsOT *ot, void *state, int checkpoint, CombHudEntry *entries,
                    int count, int x, int y, int mode, int speed);
 
 typedef struct CombCoursePlayer {
@@ -1984,20 +1987,20 @@ typedef struct CombCoursePlayer {
     short course_button;
 } CombCoursePlayer;
 
-void func_8006CB0C(CombCoursePlayer *player);
+void CombUpdateCourseProgress(CombCoursePlayer *player);
 
-int func_8006D510(CombCoursePlayer *player, int high_clearance);
+int CombResolveSurfaceContact(CombCoursePlayer *player, int high_clearance);
 
-unsigned int func_8006E534(BpModelObject *object, SVECTOR *point, CombSurfaceState *surface);
+unsigned int CombFindSurfaceTriangle(BpModelObject *object, SVECTOR *point, CombSurfaceState *surface);
 
-int func_8006F494(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
+int CombIntersectCollisionGeometry(BpCollisionGeometry *geometry, SVECTOR *start, SVECTOR *end,
                   SVECTOR *hit_start, SVECTOR *hit_end, int mode);
 
 typedef struct CombCollisionScene {
     unsigned char unknown_00[0x14];
     unsigned short edge_count;
     unsigned short unknown_16;
-    unsigned short *edges;
+    unsigned short * GAME_PTR edges;
 } CombCollisionScene;
 
 typedef struct CombCollisionMotion {
@@ -2007,7 +2010,7 @@ typedef struct CombCollisionMotion {
 } CombCollisionMotion;
 
 typedef struct CombCollisionPlayer {
-    CombCollisionScene *scene;
+    CombCollisionScene * GAME_PTR scene;
     unsigned char unknown_0004[0xC8];
     int height;
     unsigned char unknown_00d0[0x664];
@@ -2030,7 +2033,7 @@ typedef struct CombCollisionEdge {
     unsigned short first, second, kind;
 } CombCollisionEdge;
 
-int func_80070E10(CombCoursePlayer *player, VECTOR *start, VECTOR *end, int height);
+int CombCheckBarrierImpact(CombCoursePlayer *player, VECTOR *start, VECTOR *end, int height);
 
 typedef struct CombTriggerSounds {
     short samples[3];
@@ -2049,7 +2052,7 @@ typedef struct CombTriggerList {
 } CombTriggerList;
 
 typedef struct CombTriggerPlayer {
-    BpTriggerCourse *surface;
+    BpTriggerCourse * GAME_PTR surface;
     unsigned char unknown_04[0x3A];
     short state;
     unsigned char unknown_40[0x69C];
@@ -2061,7 +2064,7 @@ typedef struct CombTriggerPlayer {
     unsigned char unknown_7e0[0x48];
     CombTriggerList triggers;
     unsigned char unknown_84e[2];
-    BpRunScore *entries;
+    BpRunScore * GAME_PTR entries;
     unsigned char unknown_854[0x34];
     short capacity, entry_count;
     int blocked;
@@ -2097,7 +2100,7 @@ typedef struct CombImpactPlayerView {
     unsigned char unknown_0000[0x1DA];
     short heading;
     unsigned char unknown_01dc[0x4FC];
-    CombCameraModeView *camera;
+    CombCameraModeView * GAME_PTR camera;
     unsigned char unknown_06dc[0x58];
     CombCollisionResponse response;
     unsigned char unknown_0774[0x4E0];
@@ -2113,10 +2116,10 @@ typedef struct CombImpactPlayerView {
     unsigned char unknown_491a[4];
     signed char secondary_view;
     unsigned char volume;
-    CombObjectState *object;
+    CombObjectState * GAME_PTR object;
 } CombImpactPlayerView;
 
-void func_800728EC(CombPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
+void CombApplyImpactResponse(CombPlayer *player, SVECTOR *movement, SVECTOR *edge, int surface);
 
 typedef struct CombResultPlayerView {
     unsigned char unknown_0000[0x1A];
@@ -2146,7 +2149,7 @@ typedef struct CombResultPlayerView {
     unsigned char unknown_491a[2];
     short place;
     unsigned char unknown_491e[2];
-    CombResultState *result_state;
+    CombResultState * GAME_PTR result_state;
 } CombResultPlayerView;
 
 typedef struct CombResultAnimation {
@@ -2156,7 +2159,7 @@ typedef struct CombResultAnimation {
     int offset;
 } CombResultAnimation;
 
-void func_80073F68(CombRacePlayer *player, CombRacePlayer *second, int result);
+void CombShowFinishResult(CombRacePlayer *player, CombRacePlayer *second, int result);
 
 typedef struct CombPlayerUpdateMotion {
     int mode;
@@ -2195,7 +2198,7 @@ typedef struct CombPlayerUpdateFeedback {
 } CombPlayerUpdateFeedback;
 
 typedef union CombPlayerUpdateScoreWork {
-    BpScore *score;
+    BpScore * GAME_PTR score;
     int slope;
 } CombPlayerUpdateScoreWork;
 
@@ -2213,7 +2216,7 @@ typedef struct CombPlayerUpdateView {
     SVECTOR rotation;
     int distance;
     BpAnimationPlayback playback;
-    CombMotionState *terrain;
+    CombMotionState * GAME_PTR terrain;
     CombTuningParameters tuning;
     short tuning_mode;
     short tuning_result;
@@ -2227,7 +2230,7 @@ typedef struct CombPlayerUpdateView {
     CombPlayerUpdateFeedback feedback;
     CombHudState hud;
     unsigned char unknown_0828[0x28];
-    CombResultEntry *entries;
+    CombResultEntry * GAME_PTR entries;
     BpScore score;
     short value_0884;
     short unknown_0886;
@@ -2235,7 +2238,7 @@ typedef struct CombPlayerUpdateView {
     short entry_index;
     int score_pending;
     CombMoveState moves[13];
-    CombSpeedParameters *parameters;
+    CombSpeedParameters * GAME_PTR parameters;
     short steering;
     short air_time;
     short short_jump;
@@ -2277,13 +2280,13 @@ typedef struct CombPlayerUpdateView {
     short rail_side;
     short rail_hold;
     short unknown_4912;
-    CombEffects *effects;
+    CombEffects * GAME_PTR effects;
     short flags;
     short transition;
     short unknown_491c;
     signed char secondary_view;
     unsigned char volume;
-    CombObjectState *spawn;
+    CombObjectState * GAME_PTR spawn;
 } CombPlayerUpdateView;
 
 typedef struct CombRecoveryPlayer {
@@ -2293,13 +2296,13 @@ typedef struct CombRecoveryPlayer {
     SVECTOR rotation;
     int distance;
     BpAnimationPlayback playback;
-    CombMotionState *motion;
+    CombMotionState * GAME_PTR motion;
     unsigned char unknown_06dc[0x50];
     short start_mode;
     unsigned char unknown_072e[0x7E];
     unsigned char opacity;
     unsigned char unknown_07ad[0xA3];
-    BpRunScore *entries;
+    BpRunScore * GAME_PTR entries;
     BpScore score;
     unsigned char unknown_0884[4];
     short entry_count;
@@ -2320,20 +2323,20 @@ typedef struct CombRecoveryPlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_48fc[0x18];
-    CombEffects *effects;
+    CombEffects * GAME_PTR effects;
     unsigned char unknown_4918[6];
     signed char secondary_view;
 } CombRecoveryPlayer;
 
-void func_800751B0(CombRacePlayer *player, int side);
+void CombRespawnPlayerFunction(CombRacePlayer *player, int side);
 
-PACKET *func_8007C8E8(GsOT_TAG *tag, PACKET *packet, int value, int frame);
+PACKET *CombAppendBouncingRatingDigits(GsOT_TAG *tag, PACKET *packet, int value, int frame);
 
-void func_8007E048(int unused, int mode);
+void CombConfigureNoiseVoices(int unused, int mode);
 
-int func_8007E198(int speed, short angle, int active, int mode, int extra);
+int CombUpdateSpatialSound(int speed, short angle, int active, int mode, int extra);
 
-void func_80080D78(GsOT *ot, int effect, int update, int mode,
+void CombDrawEffectObject(GsOT *ot, int effect, int update, int mode,
                    VECTOR *position, int shift, u_long *scratch);
 
 typedef struct CombCameraCue {
@@ -2374,9 +2377,9 @@ typedef struct CombCourseCameraPlayer {
     unsigned char unknown_00ec[0xEC];
     SVECTOR rotation;
     unsigned char unknown_01e0[0x4F8];
-    CombCourseCamera *camera;
+    CombCourseCamera * GAME_PTR camera;
     unsigned char unknown_06dc[0x174];
-    CombResultEntry *entries;
+    CombResultEntry * GAME_PTR entries;
     unsigned char unknown_0854[0x400];
     short reverse;
     unsigned char unknown_0c56[0x3CA2];
@@ -2475,7 +2478,7 @@ typedef struct CombPmdFormat15 {
     unsigned char geometry[0x10];
 } CombPmdFormat15;
 
-void func_800968B4(GsDOBJ3 *object);
+void CombPrepareObjectGroups(GsDOBJ3 *object);
 
 typedef struct CombPreviewPlayerView {
     unsigned char unknown_000[0x14];
@@ -2487,60 +2490,60 @@ typedef struct CombPreviewPlayerView {
     unsigned char unknown_096[0x144];
     short heading;
     unsigned char unknown_1dc[0x4FC];
-    short *surface;
+    short * GAME_PTR surface;
     unsigned char unknown_6dc[0x578];
     short direction;
 } CombPreviewPlayerView;
 
 
 /* Shared declarations for authored storage objects. */
-extern const int gCombSoundPitch[5];
-extern const int gCombSoundSample[5];
-extern int gCombControllerPacketLengths[3];
-extern short gCombBannerSpacing[12];
-extern long gCombObjectScales[2];
-extern void * gCombFirstOrderingTableTags[1];
-extern RacePadState gCombControllerBuffers[2];
-extern RaceHudFont gCombFonts[8];
+extern const int gCombSoundPitch[5]; GAME_ADDRESS(gCombSoundPitch, 0x8009934C)
+extern const int gCombSoundSample[5]; GAME_ADDRESS(gCombSoundSample, 0x80099360)
+extern int gCombControllerPacketLengths[3]; GAME_ADDRESS(gCombControllerPacketLengths, 0x8009C500)
+extern short gCombBannerSpacing[12]; GAME_ADDRESS(gCombBannerSpacing, 0x8009C50C)
+extern GameLong gCombObjectScales[2]; GAME_ADDRESS(gCombObjectScales, 0x8009FF88)
+extern void * GAME_PTR  gCombFirstOrderingTableTags[1]; GAME_ADDRESS(gCombFirstOrderingTableTags, 0x800A4A0C)
+extern RacePadState gCombControllerBuffers[2]; GAME_ADDRESS(gCombControllerBuffers, 0x800A4CBC)
+extern RaceHudFont gCombFonts[8]; GAME_ADDRESS(gCombFonts, 0x800A5B38)
 
 
 /* Image-local names for shared DATA initializers. */
 
-extern int gCombPauseOptionCount;
-extern RaceModeValue gCombEffectCourseIds[4];
-extern RaceVolumeRange gCombMenuRanges[16];
-extern RaceCourseColors gCombCourseColors[16];
-extern RaceSkyAngles gCombPlayerSetupModes[16];
-extern const int gCombPrimaryCoordinateIndices[12];
-extern const int gCombAlternateCoordinateIndices[7];
-extern BpRiderProfile gCombRiderProfiles[8];
-extern const unsigned char gCombAnimationIndices[101];
-extern BpRiderTuningEntry gCombRiderTuning[14];
-extern RaceRespawnStart gCombCourseStartTables[10][58];
-extern unsigned short gCombPathLayouts[5][6];
-extern BpCameraRecord gCombCourseCameraRecords[405];
-extern BpCourseRecordList gCombCameraRecordLists[16];
+extern int gCombPauseOptionCount; GAME_ADDRESS(gCombPauseOptionCount, 0x800980D4)
+extern RaceModeValue gCombEffectCourseIds[4]; GAME_ADDRESS(gCombEffectCourseIds, 0x800980DC)
+extern RaceVolumeRange gCombMenuRanges[16]; GAME_ADDRESS(gCombMenuRanges, 0x8009A298)
+extern RaceCourseColors gCombCourseColors[16]; GAME_ADDRESS(gCombCourseColors, 0x8009A2D8)
+extern RaceSkyAngles gCombPlayerSetupModes[16]; GAME_ADDRESS(gCombPlayerSetupModes, 0x8009A358)
+extern const int gCombPrimaryCoordinateIndices[12]; GAME_ADDRESS(gCombPrimaryCoordinateIndices, 0x8009A3C4)
+extern const int gCombAlternateCoordinateIndices[7]; GAME_ADDRESS(gCombAlternateCoordinateIndices, 0x8009A3F4)
+extern BpRiderProfile gCombRiderProfiles[8]; GAME_ADDRESS(gCombRiderProfiles, 0x8009A410)
+extern const unsigned char gCombAnimationIndices[101]; GAME_ADDRESS(gCombAnimationIndices, 0x8009A494)
+extern BpRiderTuningEntry gCombRiderTuning[14]; GAME_ADDRESS(gCombRiderTuning, 0x8009A5F4)
+extern RaceRespawnStart gCombCourseStartTables[10][58]; GAME_ADDRESS(gCombCourseStartTables, 0x8009A910)
+extern unsigned short gCombPathLayouts[5][6]; GAME_ADDRESS(gCombPathLayouts, 0x8009C588)
+extern BpCameraRecord gCombCourseCameraRecords[405]; GAME_ADDRESS(gCombCourseCameraRecords, 0x8009C5CC)
+extern BpCourseRecordList gCombCameraRecordLists[16]; GAME_ADDRESS(gCombCameraRecordLists, 0x8009FEC0)
 
-extern unsigned short gCombUpMask;
-extern unsigned short gCombDownMask;
-extern unsigned short gCombLeftMask;
-extern unsigned short gCombRightMask;
-extern unsigned short gCombTriangleMask;
-extern unsigned short gCombCrossMask;
-extern unsigned short gCombSquareMask;
-extern unsigned short gCombCircleMask;
-extern unsigned short gCombBit9Mask;
-extern unsigned short gCombBit10Mask;
-extern unsigned short gCombSelectMask;
-extern unsigned short gCombR1Mask;
-extern unsigned short gCombR2Mask;
-extern unsigned short gCombL1Mask;
-extern unsigned short gCombL2Mask;
-extern unsigned short gCombStartMask;
+extern unsigned short gCombUpMask; GAME_ADDRESS(gCombUpMask, 0x8009FF58)
+extern unsigned short gCombDownMask; GAME_ADDRESS(gCombDownMask, 0x8009FF5A)
+extern unsigned short gCombLeftMask; GAME_ADDRESS(gCombLeftMask, 0x8009FF5C)
+extern unsigned short gCombRightMask; GAME_ADDRESS(gCombRightMask, 0x8009FF5E)
+extern unsigned short gCombTriangleMask; GAME_ADDRESS(gCombTriangleMask, 0x8009FF60)
+extern unsigned short gCombCrossMask; GAME_ADDRESS(gCombCrossMask, 0x8009FF62)
+extern unsigned short gCombSquareMask; GAME_ADDRESS(gCombSquareMask, 0x8009FF64)
+extern unsigned short gCombCircleMask; GAME_ADDRESS(gCombCircleMask, 0x8009FF66)
+extern unsigned short gCombBit9Mask; GAME_ADDRESS(gCombBit9Mask, 0x8009FF68)
+extern unsigned short gCombBit10Mask; GAME_ADDRESS(gCombBit10Mask, 0x8009FF6A)
+extern unsigned short gCombSelectMask; GAME_ADDRESS(gCombSelectMask, 0x8009FF6C)
+extern unsigned short gCombR1Mask; GAME_ADDRESS(gCombR1Mask, 0x8009FF6E)
+extern unsigned short gCombR2Mask; GAME_ADDRESS(gCombR2Mask, 0x8009FF70)
+extern unsigned short gCombL1Mask; GAME_ADDRESS(gCombL1Mask, 0x8009FF72)
+extern unsigned short gCombL2Mask; GAME_ADDRESS(gCombL2Mask, 0x8009FF74)
+extern unsigned short gCombStartMask; GAME_ADDRESS(gCombStartMask, 0x8009FF76)
 
-extern volatile short gCombPauseMenuX;
-extern short gCombPauseMenuY;
-extern int gCombFadeInDuration;
-extern int gCombFadeOutDuration;
+extern volatile short gCombPauseMenuX; GAME_ADDRESS(gCombPauseMenuX, 0x800980D8)
+extern short gCombPauseMenuY; GAME_ADDRESS(gCombPauseMenuY, 0x800980DA)
+extern int gCombFadeInDuration; GAME_ADDRESS(gCombFadeInDuration, 0x8009C57C)
+extern int gCombFadeOutDuration; GAME_ADDRESS(gCombFadeOutDuration, 0x8009C580)
 
 #endif

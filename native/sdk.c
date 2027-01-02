@@ -1,12 +1,32 @@
 /* Synchronous GPU and CD entry points. Host pointers for calls, 32-bit
  * addresses inside packets. The game owns ordering and buffer selection. */
-#include "native_sdk.h"
+#include "sdk.h"
 #include "disc.h"
 #include "gpu.h"
 #include "memory.h"
 
 #include <stdio.h>
 #include <stdlib.h>
+
+_Static_assert(sizeof(SpuVolume) == 4, "SpuVolume layout");
+_Static_assert(sizeof(SpuExtAttr) == 12, "SpuExtAttr layout");
+_Static_assert(sizeof(SpuCommonAttr) == 40, "SpuCommonAttr layout");
+_Static_assert(sizeof(SpuVoiceAttr) == 64, "SpuVoiceAttr layout");
+_Static_assert(sizeof(CdlLOC) == 4, "CdlLOC layout");
+_Static_assert(sizeof(CdlFILE) == 24, "CdlFILE layout");
+_Static_assert(sizeof(RECT) == 8, "RECT layout");
+_Static_assert(sizeof(DR_TPAGE) == 8, "DR_TPAGE layout");
+_Static_assert(sizeof(SPRT) == 20, "SPRT layout");
+_Static_assert(sizeof(TILE) == 16, "TILE layout");
+_Static_assert(sizeof(POLY_F3) == 20, "POLY_F3 layout");
+_Static_assert(sizeof(POLY_F4) == 24, "POLY_F4 layout");
+_Static_assert(sizeof(POLY_FT3) == 32, "POLY_FT3 layout");
+_Static_assert(sizeof(POLY_FT4) == 40, "POLY_FT4 layout");
+_Static_assert(sizeof(POLY_G3) == 28, "POLY_G3 layout");
+_Static_assert(sizeof(POLY_G4) == 36, "POLY_G4 layout");
+_Static_assert(sizeof(POLY_GT3) == 40, "POLY_GT3 layout");
+_Static_assert(sizeof(POLY_GT4) == 52, "POLY_GT4 layout");
+_Static_assert(offsetof(SpuVoiceAttr, addr) == 28, "SPU address layout");
 
 static uint8_t bcd(unsigned n) { return (n / 10) * 16 + n % 10; }
 static int decimal(uint8_t x) { return (x >> 4) * 10 + (x & 15); }

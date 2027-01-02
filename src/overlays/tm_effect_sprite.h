@@ -16,7 +16,7 @@ static __inline__ PACKET *tm_append_effect_sprite(GsOT_TAG *tag, SPRT_8 *sprite,
     sprite->clut = 0x733f;
     sprite->r0 = sprite->g0 = sprite->b0 = 128;
     ((PrimitiveTag *)sprite)->address = ((PrimitiveTag *)tag)->address;
-    ((PrimitiveTag *)tag)->address = (unsigned long)sprite;
+    ((PrimitiveTag *)tag)->address = (GameULong)sprite;
     return next;
 }
 

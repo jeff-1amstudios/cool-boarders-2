@@ -4,11 +4,12 @@
 /* Inline FreeGetClipCode for the shared triangle test in bp_tnf3.h. */
 static inline short BpClipCode(short x, short y)
 {
-    short code = x < gFreeClipLeft;
+    GAME_FRAME(0x00000000, 0)
+    short code = x < GAME_GLOBAL(gFreeClipLeft);
 
-    if (gFreeClipRight < x) code |= 2;
-    if (y < gFreeClipTop) code |= 4;
-    if (gFreeClipBottom < y) code |= 8;
+    if (GAME_GLOBAL(gFreeClipRight) < x) code |= 2;
+    if (y < GAME_GLOBAL(gFreeClipTop)) code |= 4;
+    if (GAME_GLOBAL(gFreeClipBottom) < y) code |= 8;
     return code;
 }
 

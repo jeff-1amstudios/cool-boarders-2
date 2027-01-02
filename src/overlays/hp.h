@@ -6,7 +6,7 @@
 
 typedef struct HpCleanupResource {
     unsigned char unknown_0000[0x5274];
-    void *allocation;
+    void * GAME_PTR allocation;
 } HpCleanupResource;
 
 typedef struct HpRenderEntry {
@@ -30,7 +30,7 @@ typedef struct HpMotion {
 
 typedef union HpOrderScratch {
     int value;
-    HpRenderEntry *entry;
+    HpRenderEntry * GAME_PTR entry;
 } HpOrderScratch;
 
 typedef struct HpPoseState {
@@ -77,7 +77,7 @@ typedef struct HpRideResource {
     unsigned char unknown_01dc[0x4e8];
     int active;
     unsigned char unknown_06c8[0x10];
-    unsigned char *state;
+    unsigned char * GAME_PTR state;
     HpRuntimeMotion motion;
     unsigned char unknown_0730[0x5ac];
     int value_0cdc;
@@ -87,12 +87,12 @@ typedef struct HpRideResource {
     VECTOR velocity;
     int speed;
     unsigned char unknown_525c[0x18];
-    void *allocation;
+    void * GAME_PTR allocation;
     unsigned char unknown_5278[4];
     short order;
     unsigned char value_527e;
     unsigned char value_527f;
-    HpStartRecord *record;
+    HpStartRecord * GAME_PTR record;
 } HpRideResource;
 
 typedef struct HpTransitionState {
@@ -110,7 +110,7 @@ typedef struct HpCameraState {
     int x, y, z;
     int rotation_x, rotation_y, rotation_z;
     int value_24;
-    unsigned char *target;
+    unsigned char * GAME_PTR target;
     SVECTOR rotation;
     unsigned char unknown_34[0x50];
     short width, height;
@@ -122,7 +122,7 @@ typedef struct HpCameraOwner {
     unsigned char unknown_10[0x20];
     int value_30;
     unsigned char unknown_34[0x6a4];
-    HpCameraState *camera;
+    HpCameraState * GAME_PTR camera;
     unsigned char unknown_6dc[0x4ba2];
     signed char view;
 } HpCameraOwner;
@@ -140,7 +140,7 @@ typedef struct HpMotionState {
     int history_a[16];
     int history_b[16];
     short angles[4];
-    short *angle_buffer;
+    short * GAME_PTR angle_buffer;
     short mode;
     short unknown_116;
     int value;
@@ -192,7 +192,7 @@ typedef struct HpSlopeOwner {
     unsigned char unknown_040[0x19a];
     short angle;
     unsigned char unknown_1dc[0x4fc];
-    HpSlopeExtended *state;
+    HpSlopeExtended * GAME_PTR state;
     unsigned char unknown_6dc[0x6c];
     int airborne;
     unsigned char unknown_74c[0x5ac];
@@ -215,7 +215,7 @@ typedef struct HpMotionPlayer {
     unsigned char unknown_000[0x2c];
     int position[3];
     unsigned char unknown_038[0x6a0];
-    HpMotionState *motion;
+    HpMotionState * GAME_PTR motion;
 } HpMotionPlayer;
 
 /* Camera view of the shared motion allocation. */
@@ -241,9 +241,9 @@ typedef struct HpRampOwner {
     unsigned char unknown_0000[0x3c];
     short pose;
     unsigned char unknown_003e[0x69a];
-    HpRampState *state;
+    HpRampState * GAME_PTR state;
     unsigned char unknown_06dc[0x4ba4];
-    HpStartRecord *record;
+    HpStartRecord * GAME_PTR record;
 } HpRampOwner;
 
 typedef struct HpForceOwner {
@@ -271,7 +271,7 @@ typedef struct HpSpeedOwner {
     int braking_mode;
     int braking;
     unsigned char unknown_073c[0x5a0];
-    HpSpeedTuning *tuning;
+    HpSpeedTuning * GAME_PTR tuning;
     unsigned char unknown_0ce0[0x20];
     int damping;
     unsigned char unknown_0d04[0x4534];
@@ -289,14 +289,14 @@ typedef struct HpSlopeHistoryOwner {
     unsigned char unknown_0188[0x52];
     short angle;
     unsigned char unknown_01dc[0x4fc];
-    HpMotionState *motion;
+    HpMotionState * GAME_PTR motion;
     unsigned char unknown_06dc[0x688];
     int sample_index;
 } HpSlopeHistoryOwner;
 
 typedef struct HpVerticalForceOwner {
     unsigned char unknown_0000[0xcdc];
-    int *tuning;
+    int * GAME_PTR tuning;
     unsigned char unknown_0ce0[0x4558];
     VECTOR force;
 } HpVerticalForceOwner;
@@ -336,7 +336,7 @@ typedef struct HpSetupLink {
     unsigned char unknown_00[0x1C];
     int value;
     unsigned char unknown_20[0x28];
-    int *progress;
+    int * GAME_PTR progress;
 } HpSetupLink;
 
 typedef struct HpRiderProfile {
@@ -356,7 +356,7 @@ typedef struct HpRider {
     unsigned char flags;
     unsigned char character;
     HpRiderTuning tuning;
-    HpRiderProfile *profile;
+    HpRiderProfile * GAME_PTR profile;
     short variant;
     unsigned char alternate;
     volatile unsigned char unknown_5b;
@@ -371,7 +371,7 @@ typedef struct HpRider {
     HpSetupValues values;
     unsigned int word_7c;
     unsigned char unknown_0080[0x1200];
-    HpSetupLink *link;
+    HpSetupLink * GAME_PTR link;
     short value;
 } HpRider;
 
@@ -397,13 +397,13 @@ typedef struct HpSetupState {
     unsigned char unknown_0010[0x4DC];
     short value;
     unsigned char unknown_04ee[2];
-    HpSetupLink *link;
+    HpSetupLink * GAME_PTR link;
 } HpSetupState;
 
 typedef struct HpSetupInputs {
-    void *first;
-    void *second;
-    void *third;
+    void * GAME_PTR first;
+    void * GAME_PTR second;
+    void * GAME_PTR third;
 } HpSetupInputs;
 
 typedef struct HpSelectionView {
@@ -477,7 +477,7 @@ typedef struct HpRotationOwner {
 } HpRotationOwner;
 
 typedef struct HpStartLocation {
-    HpRenderEntry *entry;
+    HpRenderEntry * GAME_PTR entry;
     int x, y, z;
     unsigned char unknown_10[4];
     short related[3];
@@ -655,7 +655,7 @@ typedef struct HpTransitionPlayer {
     unsigned char unknown_0d00[0x4548];
     VECTOR velocity;
     unsigned char unknown_5258[0x1c];
-    void *allocation;
+    void * GAME_PTR allocation;
 } HpTransitionPlayer;
 
 typedef struct HpFinishPlayer {
@@ -682,7 +682,7 @@ typedef struct HpFinishAnimation {
 } HpFinishAnimation;
 
 typedef struct HpCourseStartSelection {
-    short *entries;
+    short * GAME_PTR entries;
 } HpCourseStartSelection;
 
 typedef struct HpImpactCamera {
@@ -696,7 +696,7 @@ typedef struct HpImpactPlayer {
     unsigned char unknown_0000[0x3c];
     short pose;
     unsigned char unknown_003e[0x69a];
-    HpImpactCamera *camera;
+    HpImpactCamera * GAME_PTR camera;
     unsigned char unknown_06dc[0xe6];
     short timer;
     unsigned char unknown_07c4[0x590];
@@ -715,7 +715,7 @@ typedef struct HpImpactPlayer {
     unsigned char unknown_527a[4];
     signed char view;
     unsigned char sound;
-    HpStartRecord *record;
+    HpStartRecord * GAME_PTR record;
 } HpImpactPlayer;
 
 typedef struct HpFramePlayer {
@@ -737,7 +737,7 @@ typedef struct HpFramePlayer {
 
 typedef struct HpControlState {
     unsigned char unknown_00[0x28];
-    int *value;
+    int * GAME_PTR value;
 } HpControlState;
 
 typedef struct HpControlPlayer {
@@ -750,7 +750,7 @@ typedef struct HpControlPlayer {
     SVECTOR rotation;
     int render_index;
     BpAnimationPlayback playback;
-    HpControlState *state;
+    HpControlState * GAME_PTR state;
     unsigned char unknown_06dc[0x61c];
     short reverse;
 } HpControlPlayer;
@@ -773,7 +773,7 @@ typedef struct HpEffectEntry {
 } HpEffectEntry;
 
 typedef struct HpEffects {
-    HpEffectEntry *entries;
+    HpEffectEntry * GAME_PTR entries;
     int count;
     int value_08;
     short unknown_0c;
@@ -786,9 +786,9 @@ HpEffects *HpAllocateTrail(int count, CVECTOR *color);
 
 typedef struct HpModelResources {
     unsigned int unknown_00;
-    HpModelHeader *model;
-    HpCoordinateHeader *coordinates;
-    void *data;
+    HpModelHeader * GAME_PTR model;
+    HpCoordinateHeader * GAME_PTR coordinates;
+    void * GAME_PTR data;
 } HpModelResources;
 
 void HpPrepareModelResources(HpModelResources *resources);
@@ -827,12 +827,12 @@ typedef struct HpStatusTextures {
 } HpStatusTextures;
 
 typedef union HpTextWork {
-    unsigned char *pointer;
+    unsigned char * GAME_PTR pointer;
     unsigned int value;
 } HpTextWork;
 
 typedef union HpScoreTagWork {
-    unsigned long value;
+    GameULong value;
     PrimitiveTag tag;
 } HpScoreTagWork;
 
@@ -890,7 +890,7 @@ typedef struct HpCollisionPlayer {
     unsigned char unknown_00ec[0xee];
     short angle;
     unsigned char unknown_01dc[0xb00];
-    short *parameters;
+    short * GAME_PTR parameters;
     unsigned char unknown_0ce0[0x18];
     short reverse;
     unsigned char unknown_0cfa[0x454e];
@@ -905,7 +905,7 @@ typedef struct HpScoreEntry {
 
 typedef struct HpResultState {
     unsigned char unknown_0000[0x8f4];
-    HpScoreEntry *entries;
+    HpScoreEntry * GAME_PTR entries;
     unsigned char unknown_08f8[0x482];
     short penalty;
     unsigned char unknown_0d7c[0x9f4];
@@ -925,7 +925,7 @@ typedef struct HpSamplePlayer {
 } HpSamplePlayer;
 
 typedef struct HpTrickLabels {
-    char *names[14];
+    char * GAME_PTR names[14];
 } HpTrickLabels;
 
 typedef struct HpTrickScore {
@@ -979,7 +979,7 @@ typedef struct HpBounceTimes {
     short entries[4];
 } HpBounceTimes;
 
-#define HP_PATH_CONTROLS(row) ((BpPathControls *)&gHpPathRows[row])
+#define HP_PATH_CONTROLS(row) ((BpPathControls *)&GAME_LOAD(GAME_GLOBAL(gHpPathRows))[row])
 
 typedef struct HpRunPlayer {
     unsigned char unknown_0000[0x28];
@@ -988,7 +988,7 @@ typedef struct HpRunPlayer {
     SVECTOR rotation;
     int render_index;
     unsigned char unknown_01e4[0x4f4];
-    HpImpactCamera *camera;
+    HpImpactCamera * GAME_PTR camera;
     HpRuntimeMotion motion;
     unsigned char unknown_0730[0x7c];
     unsigned char shade;
@@ -997,7 +997,7 @@ typedef struct HpRunPlayer {
     unsigned char unknown_07d8[0x28];
     int remaining;
     unsigned char unknown_0804[0xf0];
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     unsigned char unknown_08f8[0x36];
     short score_index;
     unsigned char unknown_0930[0x424];
@@ -1024,7 +1024,7 @@ typedef struct HpRunPlayer {
     unsigned char unknown_527a[4];
     signed char view;
     unsigned char sound;
-    HpStartRecord *record;
+    HpStartRecord * GAME_PTR record;
 } HpRunPlayer;
 
 typedef struct HpRunDelays {
@@ -1052,7 +1052,7 @@ typedef struct HpHudState {
 
 typedef struct HpHudPlayer {
     unsigned char unknown_0000[0x6d8];
-    HpImpactCamera *camera;
+    HpImpactCamera * GAME_PTR camera;
     unsigned char unknown_06dc[0x58];
     HpHudMotion motion;
     unsigned char unknown_0754[0x18];
@@ -1063,7 +1063,7 @@ typedef struct HpHudPlayer {
     short move_left;
     unsigned char unknown_07c2[6];
     HpHudState hud;
-    HpScoreRecord *records;
+    HpScoreRecord * GAME_PTR records;
     unsigned char unknown_08f8[0x36];
     short score_index;
     unsigned char unknown_0930[0x42a];
@@ -1099,7 +1099,7 @@ typedef struct HpPathOwner {
     unsigned char unknown_040[0x34];
     int reference_height;
     unsigned char unknown_078[0x660];
-    HpSlopeExtended *state;
+    HpSlopeExtended * GAME_PTR state;
 } HpPathOwner;
 
 /* View-controller layout of the shared player and motion allocations. */
@@ -1127,7 +1127,7 @@ typedef struct HpViewOwner {
     unsigned char unknown_03e[0x686];
     int action;
     unsigned char unknown_6c8[0x10];
-    HpViewState *state;
+    HpViewState * GAME_PTR state;
     unsigned char unknown_6dc[0x64];
     short input_previous;
     short input_current;
@@ -1139,12 +1139,12 @@ typedef struct HpViewOwner {
     unsigned char unknown_d58[0x44f0];
     VECTOR velocity;
     unsigned char unknown_5258[0x28];
-    HpStartRecord *record;
+    HpStartRecord * GAME_PTR record;
 } HpViewOwner;
 
 typedef union HpViewWork {
     int value;
-    HpViewState *state;
+    HpViewState * GAME_PTR state;
 } HpViewWork;
 
 typedef struct HpInitializationResource {
@@ -1152,7 +1152,7 @@ typedef struct HpInitializationResource {
     BpSurfaceState surfaces[4];
     GsCOORDINATE2 coordinate;
     unsigned char unknown_01d8[0x500];
-    BpMotionSetup *camera;
+    BpMotionSetup * GAME_PTR camera;
     HpRuntimeMotion motion;
     short value_0730;
     short value_0732;
@@ -1191,19 +1191,19 @@ typedef struct HpInitializationResource {
     int value_0810;
     int value_0814;
     int value_0818;
-    GsDOBJ2 *model;
+    GsDOBJ2 * GAME_PTR model;
     short indices[98];
     short value_08e4;
     short secondary_indices[5];
     short value_08f0;
     unsigned char unknown_08f2[2];
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     BpRunScore current;
     short score_limit;
     short score_index;
     int value_0930;
     BpMoveInput moves[13];
-    HpRiderProfile *profile;
+    HpRiderProfile * GAME_PTR profile;
     short value_0ce0, value_0ce2, value_0ce4, value_0ce6;
     short value_0ce8, value_0cea, value_0cec, value_0cee;
     short value_0cf0, value_0cf2, value_0cf4, value_0cf6;
@@ -1233,7 +1233,7 @@ typedef struct HpInitializationResource {
     short order;
     signed char view;
     unsigned char sound;
-    HpStartRecord *record;
+    HpStartRecord * GAME_PTR record;
 } HpInitializationResource;
 
 #include "bp.h"
@@ -1251,7 +1251,7 @@ typedef struct HpScorePlayer {
     unsigned char unknown_0700[0x34];
     BpScoreMotion motion;
     unsigned char unknown_075c[0x198];
-    unsigned char *records;
+    unsigned char * GAME_PTR records;
     unsigned char unknown_08f8[0x36];
     short record_index;
     unsigned char unknown_0930[4];
@@ -1265,7 +1265,7 @@ typedef struct HpScorePlayer {
 } HpScorePlayer;
 
 typedef struct HpCoursePlayer {
-    HpRenderEntry *entry;
+    HpRenderEntry * GAME_PTR entry;
     int render_x, render_y, render_z;
     unsigned char unknown_0010[4];
     short related[3];
@@ -1326,7 +1326,7 @@ typedef struct HpBoundaryList {
     unsigned char unknown_00[0x14];
     unsigned short count;
     unsigned short unknown_16;
-    unsigned short *segments;
+    unsigned short * GAME_PTR segments;
 } HpBoundaryList;
 
 typedef struct HpTriggerSounds {
@@ -1336,8 +1336,8 @@ typedef struct HpTriggerSounds {
 typedef struct HpTriggerList {
     unsigned char unknown_00[0x16];
     unsigned short count;
-    unsigned short *segments;
-    unsigned short *indices;
+    unsigned short * GAME_PTR segments;
+    unsigned short * GAME_PTR indices;
 } HpTriggerList;
 
 /* The two index lists beginning at HpInitializationResource.indices. */
@@ -1365,7 +1365,7 @@ typedef struct HpCollisionOwner {
     unsigned char unknown_0000[0x1da];
     short angle;
     unsigned char unknown_01dc[0x4fc];
-    HpImpactCamera *camera;
+    HpImpactCamera * GAME_PTR camera;
     unsigned char unknown_06dc[0x58];
     HpCollisionResponse response;
     unsigned char unknown_0774[0x584];
@@ -1380,7 +1380,7 @@ typedef struct HpCollisionOwner {
     unsigned char unknown_527a[4];
     signed char view;
     unsigned char volume;
-    HpStartRecord *record;
+    HpStartRecord * GAME_PTR record;
 } HpCollisionOwner;
 
 typedef struct HpReplayState {
@@ -1399,7 +1399,7 @@ typedef struct HpReplayState {
 
 typedef struct HpReplayPlayer {
     unsigned char unknown_0000[0x8f4];
-    BpRunScore *scores;
+    BpRunScore * GAME_PTR scores;
     BpRunScore current;
     unsigned char unknown_092c[0x434];
     int frame;
@@ -1414,13 +1414,13 @@ typedef struct HpRecoveryPlayer {
     SVECTOR rotation;
     int render_index;
     BpAnimationPlayback playback;
-    HpImpactCamera *camera;
+    HpImpactCamera * GAME_PTR camera;
     unsigned char unknown_06dc[0x50];
     short direction;
     unsigned char unknown_072e[0x7e];
     unsigned char fade;
     unsigned char unknown_07ad[0x147];
-    BpRunScore *records;
+    BpRunScore * GAME_PTR records;
     BpRunScore saved_score;
     short record_count;
     short record_index;
@@ -1440,7 +1440,7 @@ typedef struct HpRecoveryPlayer {
     VECTOR velocity;
     int speed;
     unsigned char unknown_525c[0x18];
-    HpEffects *effects;
+    HpEffects * GAME_PTR effects;
     unsigned char unknown_5278[6];
     signed char view;
 } HpRecoveryPlayer;
@@ -1490,7 +1490,7 @@ typedef struct HpRideUpdate {
     SVECTOR rotation;
     int render_index;
     BpAnimationPlayback playback;
-    HpMotionState *motion;
+    HpMotionState * GAME_PTR motion;
     HpRuntimeMotion tuning;
     short value_0730;
     short value_0732;
@@ -1498,13 +1498,13 @@ typedef struct HpRideUpdate {
     BpControlFlags flags;
     BpControlEffects effects;
     unsigned char unknown_0818[0xdc];
-    HpScore *scores;
+    HpScore * GAME_PTR scores;
     HpScore score;
     short score_limit;
     short score_index;
     int recording;
     BpMoveInput moves[13];
-    HpRiderProfile *profile;
+    HpRiderProfile * GAME_PTR profile;
     short lean;
     short air_frames;
     short short_landing;
@@ -1549,62 +1549,62 @@ typedef struct HpRideUpdate {
     short order;
     unsigned char view;
     unsigned char sound;
-    HpStartRecord *record;
+    HpStartRecord * GAME_PTR record;
 } HpRideUpdate;
 
 
 /* Shared declarations for authored storage objects. */
-extern const int gHpSoundPitch[5];
-extern const int gHpSoundSample[5];
-extern const int gHpNoiseScale[5];
-extern const int gHpNoiseBase[5];
-extern const int gHpNoiseVolume[5];
-extern const int gHpVoiceVolume[5];
-extern HpScoreLabelPositions gHpScoreLabelPositions;
-extern int gHpCourseTargetTimes[10];
-extern short gHpTrickSoundTable[6];
-extern short gHpAlternateTrickSounds[8];
-extern short gHpTrickSoundIndices[14];
-extern short gHpTrickVoiceTable[2];
-extern int gHpCourseValueTables[16][3];
-extern short gHpBannerSpacing[12];
-extern RacePadState gHpControllerBuffers[2];
+extern const int gHpSoundPitch[5]; GAME_ADDRESS(gHpSoundPitch, 0x80092BA8)
+extern const int gHpSoundSample[5]; GAME_ADDRESS(gHpSoundSample, 0x80092BBC)
+extern const int gHpNoiseScale[5]; GAME_ADDRESS(gHpNoiseScale, 0x80092BD0)
+extern const int gHpNoiseBase[5]; GAME_ADDRESS(gHpNoiseBase, 0x80092BE4)
+extern const int gHpNoiseVolume[5]; GAME_ADDRESS(gHpNoiseVolume, 0x80092BF8)
+extern const int gHpVoiceVolume[5]; GAME_ADDRESS(gHpVoiceVolume, 0x80092C0C)
+extern HpScoreLabelPositions gHpScoreLabelPositions; GAME_ADDRESS(gHpScoreLabelPositions, 0x80093244)
+extern int gHpCourseTargetTimes[10]; GAME_ADDRESS(gHpCourseTargetTimes, 0x80093834)
+extern short gHpTrickSoundTable[6]; GAME_ADDRESS(gHpTrickSoundTable, 0x80093B18)
+extern short gHpAlternateTrickSounds[8]; GAME_ADDRESS(gHpAlternateTrickSounds, 0x80093B24)
+extern short gHpTrickSoundIndices[14]; GAME_ADDRESS(gHpTrickSoundIndices, 0x80093B34)
+extern short gHpTrickVoiceTable[2]; GAME_ADDRESS(gHpTrickVoiceTable, 0x80093B50)
+extern int gHpCourseValueTables[16][3]; GAME_ADDRESS(gHpCourseValueTables, 0x80095950)
+extern short gHpBannerSpacing[12]; GAME_ADDRESS(gHpBannerSpacing, 0x80095A10)
+extern RacePadState gHpControllerBuffers[2]; GAME_ADDRESS(gHpControllerBuffers, 0x8009AA24)
 
 
 /* Image-local names for shared DATA initializers. */
 
-extern int gHpPauseOptionCount;
-extern RaceModeValue gHpEffectCourseIds[4];
-extern RaceVolumeRange gHpMenuRanges[16];
-extern RaceCourseColors gHpCourseColors[16];
-extern RaceSkyAngles gHpPlayerSetupModes[16];
-extern const int gHpPrimaryCoordinateIndices[12];
-extern const int gHpAlternateCoordinateIndices[7];
-extern const unsigned char gHpAnimationIndices[101];
-extern BpRiderTuningEntry gHpRiderTuning[14];
-extern RaceRespawnStart gHpCourseStartTables[10][58];
-extern int gHpCourseProgressLimits[10][2];
-extern unsigned short gHpPathLayouts[5][6];
-extern BpCameraRecord gHpCourseCameraRecords[405];
-extern BpCourseRecordList gHpCameraRecordLists[16];
+extern int gHpPauseOptionCount; GAME_ADDRESS(gHpPauseOptionCount, 0x80091858)
+extern RaceModeValue gHpEffectCourseIds[4]; GAME_ADDRESS(gHpEffectCourseIds, 0x80091860)
+extern RaceVolumeRange gHpMenuRanges[16]; GAME_ADDRESS(gHpMenuRanges, 0x80093730)
+extern RaceCourseColors gHpCourseColors[16]; GAME_ADDRESS(gHpCourseColors, 0x80093770)
+extern RaceSkyAngles gHpPlayerSetupModes[16]; GAME_ADDRESS(gHpPlayerSetupModes, 0x800937F0)
+extern const int gHpPrimaryCoordinateIndices[12]; GAME_ADDRESS(gHpPrimaryCoordinateIndices, 0x8009385C)
+extern const int gHpAlternateCoordinateIndices[7]; GAME_ADDRESS(gHpAlternateCoordinateIndices, 0x8009388C)
+extern const unsigned char gHpAnimationIndices[101]; GAME_ADDRESS(gHpAnimationIndices, 0x8009392C)
+extern BpRiderTuningEntry gHpRiderTuning[14]; GAME_ADDRESS(gHpRiderTuning, 0x80093A8C)
+extern RaceRespawnStart gHpCourseStartTables[10][58]; GAME_ADDRESS(gHpCourseStartTables, 0x80093E20)
+extern int gHpCourseProgressLimits[10][2]; GAME_ADDRESS(gHpCourseProgressLimits, 0x80095A30)
+extern unsigned short gHpPathLayouts[5][6]; GAME_ADDRESS(gHpPathLayouts, 0x80095A8C)
+extern BpCameraRecord gHpCourseCameraRecords[405]; GAME_ADDRESS(gHpCourseCameraRecords, 0x80095AD0)
+extern BpCourseRecordList gHpCameraRecordLists[16]; GAME_ADDRESS(gHpCameraRecordLists, 0x800993C4)
 
-extern unsigned short gHpUpMask;
-extern unsigned short gHpDownMask;
-extern unsigned short gHpLeftMask;
-extern unsigned short gHpRightMask;
-extern unsigned short gHpTriangleMask;
-extern unsigned short gHpCrossMask;
-extern unsigned short gHpSquareMask;
-extern unsigned short gHpCircleMask;
-extern unsigned short gHpBit9Mask;
-extern unsigned short gHpBit10Mask;
-extern unsigned short gHpSelectMask;
-extern unsigned short gHpR1Mask;
-extern unsigned short gHpR2Mask;
-extern unsigned short gHpL1Mask;
-extern unsigned short gHpL2Mask;
-extern unsigned short gHpStartMask;
+extern unsigned short gHpUpMask; GAME_ADDRESS(gHpUpMask, 0x8009944C)
+extern unsigned short gHpDownMask; GAME_ADDRESS(gHpDownMask, 0x8009944E)
+extern unsigned short gHpLeftMask; GAME_ADDRESS(gHpLeftMask, 0x80099450)
+extern unsigned short gHpRightMask; GAME_ADDRESS(gHpRightMask, 0x80099452)
+extern unsigned short gHpTriangleMask; GAME_ADDRESS(gHpTriangleMask, 0x80099454)
+extern unsigned short gHpCrossMask; GAME_ADDRESS(gHpCrossMask, 0x80099456)
+extern unsigned short gHpSquareMask; GAME_ADDRESS(gHpSquareMask, 0x80099458)
+extern unsigned short gHpCircleMask; GAME_ADDRESS(gHpCircleMask, 0x8009945A)
+extern unsigned short gHpBit9Mask; GAME_ADDRESS(gHpBit9Mask, 0x8009945C)
+extern unsigned short gHpBit10Mask; GAME_ADDRESS(gHpBit10Mask, 0x8009945E)
+extern unsigned short gHpSelectMask; GAME_ADDRESS(gHpSelectMask, 0x80099460)
+extern unsigned short gHpR1Mask; GAME_ADDRESS(gHpR1Mask, 0x80099462)
+extern unsigned short gHpR2Mask; GAME_ADDRESS(gHpR2Mask, 0x80099464)
+extern unsigned short gHpL1Mask; GAME_ADDRESS(gHpL1Mask, 0x80099466)
+extern unsigned short gHpL2Mask; GAME_ADDRESS(gHpL2Mask, 0x80099468)
+extern unsigned short gHpStartMask; GAME_ADDRESS(gHpStartMask, 0x8009946A)
 
-extern volatile short gHpPauseMenuX;
-extern short gHpPauseMenuY;
+extern volatile short gHpPauseMenuX; GAME_ADDRESS(gHpPauseMenuX, 0x8009185C)
+extern short gHpPauseMenuY; GAME_ADDRESS(gHpPauseMenuY, 0x8009185E)
 #endif
